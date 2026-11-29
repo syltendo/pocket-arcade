@@ -32691,6 +32691,88 @@
   "tsnap_jp": null
  },
  {
+  "title": "Kickle Cubicle",
+  "set": "kikcubic",
+  "year": "1988",
+  "manufacturer": "Irem",
+  "players": 2,
+  "sim": false,
+  "coop": false,
+  "comp": false,
+  "buttons": null,
+  "vertical": false,
+  "genre": "Puzzle, Maze",
+  "genres": [
+   "Puzzle",
+   "Maze"
+  ],
+  "genre_top": "Puzzle",
+  "regional": [
+   {
+    "t": "Meikyu Jima",
+    "r": [
+     "Japan"
+    ]
+   }
+  ],
+  "west": null,
+  "west_console": false,
+  "title_console": true,
+  "wiki": "https://en.wikipedia.org/wiki/Kickle_Cubicle",
+  "patreon": true,
+  "hack": false,
+  "brew": false,
+  "has_main": true,
+  "platforms": [
+   "jtmeikyu"
+  ],
+  "core_authors": [
+   {
+    "platform": "jtmeikyu",
+    "authors": [
+     {
+      "name": "jotego",
+      "url": "https://github.com/jotego/jtbin"
+     }
+    ]
+   }
+  ],
+  "home_ports": [
+   "NES"
+  ],
+  "port_years": {
+   "NES": 1990
+  },
+  "ports_aka": {},
+  "cores": [
+   "jtmeikyu"
+  ],
+  "authors": [
+   "jotego"
+  ],
+  "boards": [
+   "jtmeikyu"
+  ],
+  "versions": [
+   {
+    "set": "kikcubic",
+    "label": "Japan",
+    "title": "Meikyu Jima (Japan)",
+    "cores": [
+     "jtmeikyu"
+    ],
+    "alt": false,
+    "patreon": true,
+    "mtitle": "Meikyu Jima",
+    "region": "Japan"
+   }
+  ],
+  "snap": "kikcubic.png",
+  "tsnap": "kikcubic-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
+ },
+ {
   "title": "KiKi KaiKai",
   "set": "kikikai",
   "year": "1986",
@@ -38039,84 +38121,6 @@
   ],
   "snap": "megazone.png",
   "tsnap": "megazone-title.png",
-  "tsnap_us": null,
-  "tsnap_jp": null
- },
- {
-  "title": "Meikyu Jima",
-  "set": "kikcubic",
-  "year": "1988",
-  "manufacturer": "Irem",
-  "players": 2,
-  "sim": false,
-  "coop": false,
-  "comp": false,
-  "buttons": null,
-  "vertical": false,
-  "genre": "Puzzle, Maze",
-  "genres": [
-   "Puzzle",
-   "Maze"
-  ],
-  "genre_top": "Puzzle",
-  "regional": [
-   {
-    "t": "Meikyu Jima",
-    "r": [
-     "Japan"
-    ]
-   }
-  ],
-  "west": null,
-  "west_console": false,
-  "title_console": false,
-  "wiki": null,
-  "patreon": true,
-  "hack": false,
-  "brew": false,
-  "has_main": true,
-  "platforms": [
-   "jtmeikyu"
-  ],
-  "core_authors": [
-   {
-    "platform": "jtmeikyu",
-    "authors": [
-     {
-      "name": "jotego",
-      "url": "https://github.com/jotego/jtbin"
-     }
-    ]
-   }
-  ],
-  "home_ports": [],
-  "port_years": {},
-  "ports_aka": {},
-  "cores": [
-   "jtmeikyu"
-  ],
-  "authors": [
-   "jotego"
-  ],
-  "boards": [
-   "jtmeikyu"
-  ],
-  "versions": [
-   {
-    "set": "kikcubic",
-    "label": "Japan",
-    "title": "Meikyu Jima (Japan)",
-    "cores": [
-     "jtmeikyu"
-    ],
-    "alt": false,
-    "patreon": true,
-    "mtitle": "Meikyu Jima",
-    "region": "Japan"
-   }
-  ],
-  "snap": "kikcubic.png",
-  "tsnap": "kikcubic-title.png",
   "tsnap_us": null,
   "tsnap_jp": null
  },
@@ -82614,108 +82618,6 @@
   "tsnap_jp": null
  },
  {
-  "title": "Wally wo Sagase!",
-  "set": "wwallyj",
-  "year": "1992",
-  "manufacturer": "Sega",
-  "players": 3,
-  "sim": true,
-  "coop": false,
-  "comp": false,
-  "buttons": null,
-  "vertical": false,
-  "genre": "Puzzle, Action",
-  "genres": [
-   "Puzzle",
-   "Action"
-  ],
-  "genre_top": "Puzzle",
-  "regional": [
-   {
-    "t": "Wally wo Sagase!",
-    "r": [
-     "Japan"
-    ]
-   }
-  ],
-  "west": null,
-  "west_console": false,
-  "title_console": false,
-  "wiki": null,
-  "patreon": false,
-  "hack": false,
-  "brew": false,
-  "has_main": true,
-  "platforms": [
-   "Sega System 18 · jts18"
-  ],
-  "core_authors": [
-   {
-    "platform": "Sega System 18",
-    "authors": [
-     {
-      "name": "jotego",
-      "url": "https://github.com/jotego/jtbin"
-     }
-    ]
-   }
-  ],
-  "home_ports": [],
-  "port_years": {},
-  "ports_aka": {},
-  "cores": [
-   "jts18"
-  ],
-  "authors": [
-   "jotego"
-  ],
-  "boards": [
-   "Sega System 18"
-  ],
-  "versions": [
-   {
-    "set": "wwallyj",
-    "label": "FD1094 317-0197B",
-    "title": "Wally wo Sagase! (rev B, Japan, 2 players) (FD1094 317-0197B)",
-    "cores": [
-     "Sega System 18 · jts18"
-    ],
-    "alt": false,
-    "patreon": false,
-    "mtitle": "Wally wo Sagase!",
-    "region": "Japan"
-   },
-   {
-    "set": "wwallyja",
-    "label": "FD1094 317-0197A",
-    "title": "Wally wo Sagase! (rev A, Japan, 2 players) (FD1094 317-0197A)",
-    "cores": [
-     "Sega System 18 · jts18"
-    ],
-    "alt": true,
-    "patreon": false,
-    "mtitle": "Wally wo Sagase!",
-    "region": "Japan"
-   },
-   {
-    "set": "wwallyja3p",
-    "label": "FD1094 317-0198A",
-    "title": "Wally wo Sagase! (rev A, Japan, 3 players) (FD1094 317-0198A)",
-    "cores": [
-     "Sega System 18 · jts18"
-    ],
-    "alt": true,
-    "patreon": false,
-    "mtitle": "Wally wo Sagase!",
-    "region": "Japan"
-   }
-  ],
-  "snap": "wwallyj.png",
-  "tsnap": "wwallyj-title.png",
-  "tsnap_us": null,
-  "tsnap_jp": null
- },
- {
   "title": "Warriors of Fate",
   "set": "wof",
   "year": "1992",
@@ -83034,6 +82936,109 @@
   ],
   "snap": "waterski.png",
   "tsnap": "waterski-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
+ },
+ {
+  "title": "Where's Wally?",
+  "set": "wwallyj",
+  "year": "1992",
+  "manufacturer": "Sega",
+  "players": 3,
+  "sim": true,
+  "coop": false,
+  "comp": false,
+  "buttons": null,
+  "vertical": false,
+  "genre": "Puzzle, Action",
+  "genres": [
+   "Puzzle",
+   "Action"
+  ],
+  "genre_top": "Puzzle",
+  "regional": [
+   {
+    "t": "Wally wo Sagase!",
+    "r": [
+     "Japan"
+    ]
+   }
+  ],
+  "west": null,
+  "west_console": false,
+  "title_console": true,
+  "wiki": null,
+  "patreon": false,
+  "hack": false,
+  "brew": false,
+  "has_main": true,
+  "platforms": [
+   "Sega System 18 · jts18"
+  ],
+  "core_authors": [
+   {
+    "platform": "Sega System 18",
+    "authors": [
+     {
+      "name": "jotego",
+      "url": "https://github.com/jotego/jtbin"
+     }
+    ]
+   }
+  ],
+  "home_ports": [],
+  "port_years": {},
+  "ports_aka": {},
+  "cores": [
+   "jts18"
+  ],
+  "authors": [
+   "jotego"
+  ],
+  "boards": [
+   "Sega System 18"
+  ],
+  "versions": [
+   {
+    "set": "wwallyj",
+    "label": "FD1094 317-0197B",
+    "title": "Wally wo Sagase! (rev B, Japan, 2 players) (FD1094 317-0197B)",
+    "cores": [
+     "Sega System 18 · jts18"
+    ],
+    "alt": false,
+    "patreon": false,
+    "mtitle": "Wally wo Sagase!",
+    "region": "Japan"
+   },
+   {
+    "set": "wwallyja",
+    "label": "FD1094 317-0197A",
+    "title": "Wally wo Sagase! (rev A, Japan, 2 players) (FD1094 317-0197A)",
+    "cores": [
+     "Sega System 18 · jts18"
+    ],
+    "alt": true,
+    "patreon": false,
+    "mtitle": "Wally wo Sagase!",
+    "region": "Japan"
+   },
+   {
+    "set": "wwallyja3p",
+    "label": "FD1094 317-0198A",
+    "title": "Wally wo Sagase! (rev A, Japan, 3 players) (FD1094 317-0198A)",
+    "cores": [
+     "Sega System 18 · jts18"
+    ],
+    "alt": true,
+    "patreon": false,
+    "mtitle": "Wally wo Sagase!",
+    "region": "Japan"
+   }
+  ],
+  "title_tip": "Not a US arcade title — 'Where's Wally?' is the US title of the media franchise; the game was not released outside Japan.",
+  "snap": "wwallyj.png",
+  "tsnap": "wwallyj-title.png",
   "tsnap_us": null,
   "tsnap_jp": null
  },
