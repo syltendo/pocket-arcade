@@ -579,9 +579,10 @@ function apply(){
         pat = $("f-pat").checked,
         hacks = $("f-hacks").checked;
   const nq = normSearch(q);
+  const qtoks = [...new Set(nq.split(/[^a-z0-9]+/).filter(t => t.length >= 2))];
   const cq = q.replace(/[^a-z0-9]+/g, "");
   let out = DATA.filter(r => {
-    if (q && !r._q.includes(nq) && !(cq.length >= 4 && (r._qc || "").includes(cq))) return false;
+    if (q && !r._q.includes(nq) && !(qtoks.length > 1 && r._qt && qtoks.every(t => r._qt.has(t))) && !(cq.length >= 4 && (r._qc || "").includes(cq))) return false;
     if (genre && !(r.genres || []).includes(genre)) return false;
     if (pub && r.manufacturer !== pub) return false;
     if (core && !r.cores.includes(core)) return false;
@@ -737,7 +738,8 @@ function indexNotes(){
     if (r._nq) return;
     let note = NOTES[keyOf(r)] || NOTES[r.title];
     if (note && typeof note !== "string") note = Object.values(note).join(" ");
-    if (note) { r._q += " " + normSearch(note); r._qc = (r._qc || "") + note.toLowerCase().replace(/[^a-z0-9]+/g, ""); r._nq = true; }
+    if (note) { r._q += " " + normSearch(note); r._qc = (r._qc || "") + note.toLowerCase().replace(/[^a-z0-9]+/g, ""); r._nq = true;
+      (r._qt = r._qt || new Set()); normSearch(note).split(/[^a-z0-9]+/).filter(Boolean).forEach(t => r._qt.add(t)); }
   });
 }
 
@@ -834,6 +836,23 @@ function seriesSpans(text){
     if (nameStart >= 0) spans.push({ start: nameStart, end: idx + 7, name: text.slice(nameStart, idx) });
     from = idx + 7;
   }
+  // Explicit series terms (Syl, 2026-11-29): a bare "SF II" in a note
+  // is a series reference too, even without the word "series".
+  const SERIES_TERMS = ["SF II"];
+  for (const term of SERIES_TERMS){
+    let i = 0;
+    for (;;){
+      const j = text.indexOf(term, i);
+      if (j < 0) break;
+      const b = text[j - 1], a = text[j + term.length];
+      const okB = !b || !/[A-Za-z0-9]/.test(b);
+      const okA = !a || !/[A-Za-z0-9]/.test(a);
+      const overlap = spans.some(sp => j < sp.start + sp.name.length && j + term.length > sp.start);
+      if (okB && okA && !overlap) spans.push({ start: j, end: j + term.length, name: term });
+      i = j + term.length;
+    }
+  }
+  spans.sort((x, y) => x.start - y.start);
   return spans;
 }
 function linkifyGames(text, selfKey){
@@ -1497,7 +1516,8 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(d => {
                     ...Object.values(r.ports_aka || {}),
                     ...(r.series || []),
                     ...r.versions.flatMap(v => [v.set||"", v.title])].join(" "))}));
-  DATA.forEach(r => { r._qc = [r.title, r.set||"", ...r.regional.map(e => e.t), ...(r.west ? [r.west] : []),
+  DATA.forEach(r => { r._qt = new Set(r._q.split(/[^a-z0-9]+/).filter(Boolean));
+    r._qc = [r.title, r.set||"", ...r.regional.map(e => e.t), ...(r.west ? [r.west] : []),
                     ...Object.values(r.ports_aka || {}),
                     ...(r.series || []),
                     ...r.versions.flatMap(v => [v.set||"", v.title])].join(" ").toLowerCase().replace(/[^a-z0-9]+/g, ""); });

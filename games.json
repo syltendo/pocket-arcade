@@ -30314,6 +30314,9 @@
     "region": "Japan"
    }
   ],
+  "series": [
+   "SF II"
+  ],
   "snap": "hsf2.png",
   "tsnap": "hsf2-title.png",
   "tsnap_us": null,
@@ -65874,6 +65877,9 @@
     "region": null
    }
   ],
+  "series": [
+   "SF II"
+  ],
   "snap": "sf2ce.png",
   "tsnap": "sf2ce-title.png",
   "tsnap_us": "sf2ce-title-us.png",
@@ -65985,6 +65991,9 @@
     "mtitle": "Street Fighter II': Hyper Fighting",
     "region": "USA"
    }
+  ],
+  "series": [
+   "SF II"
   ],
   "snap": "sf2hf.png",
   "tsnap": "sf2hf-title.png",
@@ -66351,6 +66360,9 @@
     "mtitle": "Street Fighter II: The World Warrior",
     "region": "USA"
    }
+  ],
+  "series": [
+   "SF II"
   ],
   "snap": "sf2.png",
   "tsnap": "sf2-title.png",
@@ -69539,6 +69551,9 @@
     "region": "Japan"
    }
   ],
+  "series": [
+   "SF II"
+  ],
   "snap": "ssf2t.png",
   "tsnap": "ssf2t-title.png",
   "tsnap_us": "ssf2t-title-us.png",
@@ -69841,6 +69856,9 @@
     "mtitle": "Super Street Fighter II: The New Challengers",
     "region": "USA"
    }
+  ],
+  "series": [
+   "SF II"
   ],
   "snap": "ssf2.png",
   "tsnap": "ssf2-title.png",
