@@ -12061,7 +12061,7 @@
   "players": 2,
   "sim": true,
   "coop": false,
-  "comp": false,
+  "comp": true,
   "buttons": null,
   "vertical": false,
   "genre": "Racing",
@@ -50644,8 +50644,8 @@
    "GB": 1994
   },
   "ports_aka": {
-   "Mega Drive / Genesis": "Dr. Robotnik's Mean Bean Machine",
-   "SNES": "Kirby's Avalanche / Kirby's Ghost Trap"
+   "SNES": "Kirby's Avalanche / Kirby's Ghost Trap",
+   "Mega Drive / Genesis": "Dr. Robotnik's Mean Bean Machine"
   },
   "cores": [
    "system_c"
