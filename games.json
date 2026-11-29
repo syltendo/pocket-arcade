@@ -65491,6 +65491,79 @@
   "tsnap_jp": null
  },
  {
+  "title": "Street Fighter II' Special Champion Edition",
+  "set": null,
+  "year": null,
+  "manufacturer": null,
+  "players": null,
+  "sim": false,
+  "coop": false,
+  "comp": false,
+  "buttons": null,
+  "vertical": null,
+  "genre": null,
+  "genres": [],
+  "genre_top": null,
+  "regional": [
+   {
+    "t": "Street Fighter II' Special Champion Edition",
+    "r": []
+   }
+  ],
+  "west": null,
+  "west_console": false,
+  "title_console": false,
+  "wiki": null,
+  "patreon": false,
+  "hack": true,
+  "brew": false,
+  "has_main": true,
+  "platforms": [
+   "Capcom CPS-1 · jtcps1"
+  ],
+  "core_authors": [
+   {
+    "platform": "Capcom CPS-1",
+    "authors": [
+     {
+      "name": "jotego",
+      "url": "https://github.com/jotego/jtbin"
+     }
+    ]
+   }
+  ],
+  "home_ports": [],
+  "port_years": {},
+  "ports_aka": {},
+  "cores": [
+   "jtcps1"
+  ],
+  "authors": [
+   "jotego"
+  ],
+  "boards": [
+   "Capcom CPS-1"
+  ],
+  "versions": [
+   {
+    "set": "sf2hfsce",
+    "label": "Street Fighter II' Special Champion Edition (Sr Street hack)",
+    "title": "Street Fighter II' Special Champion Edition (Sr Street hack)",
+    "cores": [
+     "Capcom CPS-1 · jtcps1"
+    ],
+    "alt": false,
+    "patreon": false,
+    "mtitle": "Street Fighter II' Special Champion Edition",
+    "region": null
+   }
+  ],
+  "snap": null,
+  "tsnap": null,
+  "tsnap_us": null,
+  "tsnap_jp": null
+ },
+ {
   "title": "Street Fighter II': Champion Edition",
   "set": "sf2ce",
   "year": "1992",
@@ -65917,87 +65990,6 @@
   "tsnap": "sf2hf-title.png",
   "tsnap_us": "sf2hf-title-us.png",
   "tsnap_jp": "sf2hf-title-jp.png"
- },
- {
-  "title": "Street Fighter II: Special Champion Edition",
-  "set": "msi_sf2",
-  "year": "2018",
-  "manufacturer": "MSI / Capcom / Sega",
-  "players": 1,
-  "sim": false,
-  "coop": false,
-  "comp": false,
-  "buttons": null,
-  "vertical": false,
-  "genre": "Other",
-  "genres": [
-   "Other"
-  ],
-  "genre_top": "Other",
-  "regional": [
-   {
-    "t": "Street Fighter II: Special Champion Edition",
-    "r": [
-     "Europe"
-    ]
-   }
-  ],
-  "west": null,
-  "west_console": false,
-  "title_console": false,
-  "wiki": null,
-  "patreon": false,
-  "hack": false,
-  "brew": false,
-  "has_main": true,
-  "platforms": [
-   "Capcom CPS-1 · jtcps1"
-  ],
-  "core_authors": [
-   {
-    "platform": "Capcom CPS-1",
-    "authors": [
-     {
-      "name": "jotego",
-      "url": "https://github.com/jotego/jtbin"
-     }
-    ]
-   }
-  ],
-  "home_ports": [
-   "Mega Drive / Genesis"
-  ],
-  "port_years": {
-   "Mega Drive / Genesis": 1993
-  },
-  "ports_aka": {},
-  "cores": [
-   "jtcps1"
-  ],
-  "authors": [
-   "jotego"
-  ],
-  "boards": [
-   "Capcom CPS-1"
-  ],
-  "versions": [
-   {
-    "set": "msi_sf2",
-    "label": "Europe",
-    "title": "Street Fighter II' Special Champion Edition (Sr Street hack)",
-    "cores": [
-     "Capcom CPS-1 · jtcps1"
-    ],
-    "alt": false,
-    "patreon": false,
-    "mtitle": "Street Fighter II: Special Champion Edition",
-    "region": "Europe"
-   }
-  ],
-  "snap": "msi_sf2.png",
-  "tsnap": "msi_sf2-title.png",
-  "tsnap_us": null,
-  "tsnap_jp": null
  },
  {
   "title": "Street Fighter II: The World Warrior",
