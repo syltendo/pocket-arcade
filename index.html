@@ -499,6 +499,7 @@ function titleSet(r){
     : `<div class="ports">🇺🇸 ${esc(r.west)}</div>`) : "";
   const altHtml = r.regional.filter(e => e.t !== r.title)
     .filter(e => e.r.includes("Japan") || e.r.includes("Europe") || e.r.includes("UK"))
+    .sort((a, b) => (a.r.includes("Japan") ? 0 : 1) - (b.r.includes("Japan") ? 0 : 1))
     .map(e => `<div class="ports">${esc((e.r.includes("Japan") ? "🇯🇵" : "") + (e.r.includes("Europe") || e.r.includes("UK") ? "🇪🇺" : ""))} ${esc(e.t)}</div>`).join("");
   if (TMODE === "mix") return { head: r.title, headHtml: r.title_console ? `<span class="westcon" data-tip="${esc(westTip(r))}">${esc(r.title)}${INFO_SVG}</span>` : esc(r.title), subsHtml: westHtml + altHtml };
   const jpE = r.regional.find(e => e.t !== r.title && e.r.includes("Japan"));
@@ -530,6 +531,7 @@ function cardHtml(r){
   const ts = titleSet(r);
   const alts = r.regional.filter(e => e.t !== r.title);
   const altHtml = alts.filter(e => e.r.includes("Japan") || e.r.includes("Europe") || e.r.includes("UK"))
+    .sort((a, b) => (a.r.includes("Japan") ? 0 : 1) - (b.r.includes("Japan") ? 0 : 1))
     .map(e => `<div class="ports">${esc((e.r.includes("Japan") ? "🇯🇵" : "") + (e.r.includes("Europe") || e.r.includes("UK") ? "🇪🇺" : ""))} ${esc(e.t)}</div>`).join("");
   const westHtml = r.west ? `<div class="ports">🇺🇸 ${esc(r.west)}</div>` : "";
   const noteTxt = noteOf(r);
@@ -625,6 +627,7 @@ function apply(){
     const main = r.regional.find(e => e.t === r.title);
     const alts = r.regional.filter(e => e.t !== r.title);
     const altHtml = alts.filter(e => e.r.includes("Japan") || e.r.includes("Europe") || e.r.includes("UK"))
+    .sort((a, b) => (a.r.includes("Japan") ? 0 : 1) - (b.r.includes("Japan") ? 0 : 1))
       .map(e => `<div class="ports">${esc((e.r.includes("Japan") ? "🇯🇵" : "") + (e.r.includes("Europe") || e.r.includes("UK") ? "🇪🇺" : ""))} ${esc(e.t)}</div>`).join("");
     const westHtml = r.west ? `<div class="ports">🇺🇸 ${esc(r.west)}</div>` : "";
     const ts = titleSet(r);

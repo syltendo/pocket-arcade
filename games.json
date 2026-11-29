@@ -105,6 +105,7 @@
   ],
   "snap": "88games.png",
   "tsnap": "88games-title.png",
+  "tsnap_us": null,
   "tsnap_jp": "88games-title-jp.png"
  },
  {
@@ -212,7 +213,9 @@
    }
   ],
   "snap": "gtmr.png",
-  "tsnap": "gtmr-title.png"
+  "tsnap": "gtmr-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "1941: Counter Attack",
@@ -470,7 +473,9 @@
    }
   ],
   "snap": "1942.png",
-  "tsnap": "1942-title.png"
+  "tsnap": "1942-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "1943 Kai: Midway Kaisen",
@@ -554,7 +559,9 @@
    "194X"
   ],
   "snap": "1943kai.png",
-  "tsnap": "1943kai-title.png"
+  "tsnap": "1943kai-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "1943: The Battle of Midway",
@@ -787,7 +794,9 @@
    "194X"
   ],
   "snap": "1943mii.png",
-  "tsnap": "1943mii-title.png"
+  "tsnap": "1943mii-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "1944: The Loop Master",
@@ -900,6 +909,7 @@
   ],
   "snap": "1944.png",
   "tsnap": "1944-title.png",
+  "tsnap_us": null,
   "tsnap_jp": "1944-title-jp.png"
  },
  {
@@ -1161,7 +1171,9 @@
    }
   ],
   "snap": "openice.png",
-  "tsnap": "openice-title.png"
+  "tsnap": "openice-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "2020 Super Baseball",
@@ -1277,7 +1289,9 @@
    }
   ],
   "snap": "2020bb.png",
-  "tsnap": "2020bb-title.png"
+  "tsnap": "2020bb-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "3 Count Bout",
@@ -1367,6 +1381,7 @@
   ],
   "snap": "3countb.png",
   "tsnap": "3countb-title.png",
+  "tsnap_us": null,
   "tsnap_jp": "3countb-title-jp.png"
  },
  {
@@ -1448,7 +1463,9 @@
    }
   ],
   "snap": "4dwarrio.png",
-  "tsnap": "4dwarrio-title.png"
+  "tsnap": "4dwarrio-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "720 Degrees",
@@ -1527,7 +1544,9 @@
    }
   ],
   "snap": "720.png",
-  "tsnap": "720-title.png"
+  "tsnap": "720-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Ace Attacker",
@@ -1603,6 +1622,7 @@
   ],
   "snap": "aceattac.png",
   "tsnap": "aceattac-title.png",
+  "tsnap_us": null,
   "tsnap_jp": "aceattac-title-jp.png"
  },
  {
@@ -1795,7 +1815,9 @@
    }
   ],
   "snap": "afighter.png",
-  "tsnap": "afighter-title.png"
+  "tsnap": "afighter-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Adventure Quiz Capcom World 2",
@@ -1894,7 +1916,9 @@
    }
   ],
   "snap": "cworld2j.png",
-  "tsnap": "cworld2j-title.png"
+  "tsnap": "cworld2j-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Aero Fighters 2",
@@ -1984,6 +2008,7 @@
   ],
   "snap": "sonicwi2.png",
   "tsnap": "sonicwi2-title.png",
+  "tsnap_us": null,
   "tsnap_jp": "sonicwi2-title-jp.png"
  },
  {
@@ -2073,7 +2098,9 @@
    }
   ],
   "snap": "sonicwi3.png",
-  "tsnap": "sonicwi3-title.png"
+  "tsnap": "sonicwi3-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Aggressors of Dark Kombat",
@@ -2163,6 +2190,7 @@
   ],
   "snap": "aodk.png",
   "tsnap": "aodk-title.png",
+  "tsnap_us": null,
   "tsnap_jp": "aodk-title-jp.png"
  },
  {
@@ -2238,7 +2266,9 @@
    }
   ],
   "snap": "airduel.png",
-  "tsnap": "airduel-title.png"
+  "tsnap": "airduel-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Air Gallet",
@@ -2456,6 +2486,7 @@
   ],
   "snap": "agallet.png",
   "tsnap": "agallet-title.png",
+  "tsnap_us": null,
   "tsnap_jp": "agallet-title-jp.png"
  },
  {
@@ -2545,7 +2576,9 @@
    }
   ],
   "snap": "alexkidd.png",
-  "tsnap": "alexkidd-title.png"
+  "tsnap": "alexkidd-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Alien Arena",
@@ -2618,7 +2651,9 @@
    }
   ],
   "snap": "alienar.png",
-  "tsnap": "alienar-title.png"
+  "tsnap": "alienar-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Alien Sector",
@@ -2712,6 +2747,7 @@
   ],
   "snap": "aliensec.png",
   "tsnap": "aliensec-title.png",
+  "tsnap_us": null,
   "tsnap_jp": "aliensec-title-jp.png"
  },
  {
@@ -2839,7 +2875,8 @@
   ],
   "snap": "astorm.png",
   "tsnap": "astorm-title.png",
-  "tsnap_us": "astorm-title-us.png"
+  "tsnap_us": "astorm-title-us.png",
+  "tsnap_jp": null
  },
  {
   "title": "Alien Syndrome",
@@ -3017,7 +3054,9 @@
    }
   ],
   "snap": "aliensyn.png",
-  "tsnap": "aliensyn-title.png"
+  "tsnap": "aliensyn-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Alien vs. Predator",
@@ -3160,7 +3199,8 @@
   ],
   "snap": "avsp.png",
   "tsnap": "avsp-title.png",
-  "tsnap_us": "avsp-title-us.png"
+  "tsnap_us": "avsp-title-us.png",
+  "tsnap_jp": null
  },
  {
   "title": "Aliens",
@@ -3439,7 +3479,8 @@
   ],
   "snap": "aso.png",
   "tsnap": "aso-title.png",
-  "tsnap_us": "aso-title-us.png"
+  "tsnap_us": "aso-title-us.png",
+  "tsnap_jp": null
  },
  {
   "title": "Alpha Mission II",
@@ -3541,7 +3582,9 @@
    }
   ],
   "snap": "alpham2.png",
-  "tsnap": "alpham2-title.png"
+  "tsnap": "alpham2-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Alpine Ski",
@@ -3618,7 +3661,9 @@
    }
   ],
   "snap": "alpine.png",
-  "tsnap": "alpine-title.png"
+  "tsnap": "alpine-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Altered Beast",
@@ -3803,6 +3848,7 @@
   ],
   "snap": "altbeast.png",
   "tsnap": "altbeast-title.png",
+  "tsnap_us": null,
   "tsnap_jp": "altbeast-title-jp.png"
  },
  {
@@ -3888,7 +3934,9 @@
    }
   ],
   "snap": "androdun.png",
-  "tsnap": "androdun-title.png"
+  "tsnap": "androdun-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "APB - All Points Bulletin",
@@ -3961,7 +4009,9 @@
    }
   ],
   "snap": "apb.png",
-  "tsnap": "apb-title.png"
+  "tsnap": "apb-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Arabian Magic",
@@ -4034,7 +4084,9 @@
    }
   ],
   "snap": "arabianm.png",
-  "tsnap": "arabianm-title.png"
+  "tsnap": "arabianm-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Arbalester",
@@ -4107,7 +4159,9 @@
    }
   ],
   "snap": "arbalest.png",
-  "tsnap": "arbalest-title.png"
+  "tsnap": "arbalest-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Arkanoid - Revenge of DOH",
@@ -4237,7 +4291,8 @@
   ],
   "snap": "arknoid2.png",
   "tsnap": "arknoid2-title.png",
-  "tsnap_us": "arknoid2-title-us.png"
+  "tsnap_us": "arknoid2-title-us.png",
+  "tsnap_jp": null
  },
  {
   "title": "Arkanoid Returns",
@@ -4312,7 +4367,9 @@
    }
   ],
   "snap": "arkretrn.png",
-  "tsnap": "arkretrn-title.png"
+  "tsnap": "arkretrn-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Arm Wrestling",
@@ -4385,7 +4442,9 @@
    }
   ],
   "snap": "armwrest.png",
-  "tsnap": "armwrest-title.png"
+  "tsnap": "armwrest-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Armed Police Batrider",
@@ -4461,7 +4520,8 @@
   ],
   "snap": "batrider.png",
   "tsnap": "batrider-title.png",
-  "tsnap_us": "batrider-title-us.png"
+  "tsnap_us": "batrider-title-us.png",
+  "tsnap_jp": null
  },
  {
   "title": "Armored Warriors",
@@ -4749,7 +4809,9 @@
    }
   ],
   "snap": "aof.png",
-  "tsnap": "aof-title.png"
+  "tsnap": "aof-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Art of Fighting 2",
@@ -4854,6 +4916,7 @@
   ],
   "snap": "aof2.png",
   "tsnap": "aof2-title.png",
+  "tsnap_us": null,
   "tsnap_jp": "aof2-title-jp.png"
  },
  {
@@ -4960,6 +5023,7 @@
   ],
   "snap": "aof3.png",
   "tsnap": "aof3-title.png",
+  "tsnap_us": null,
   "tsnap_jp": "aof3-title-jp.png"
  },
  {
@@ -5033,7 +5097,9 @@
    }
   ],
   "snap": "asterix.png",
-  "tsnap": "asterix-title.png"
+  "tsnap": "asterix-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Asteroids",
@@ -5119,7 +5185,9 @@
    }
   ],
   "snap": "asteroid.png",
-  "tsnap": "asteroid-title.png"
+  "tsnap": "asteroid-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Asteroids Deluxe",
@@ -5196,7 +5264,9 @@
    }
   ],
   "snap": "astdelux.png",
-  "tsnap": "astdelux-title.png"
+  "tsnap": "astdelux-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Athena",
@@ -5277,7 +5347,9 @@
    }
   ],
   "snap": "athena.png",
-  "tsnap": "athena-title.png"
+  "tsnap": "athena-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Aurail",
@@ -5380,6 +5452,7 @@
   ],
   "snap": "aurail.png",
   "tsnap": "aurail-title.png",
+  "tsnap_us": null,
   "tsnap_jp": "aurail-title-jp.png"
  },
  {
@@ -5522,6 +5595,7 @@
   ],
   "snap": "avengers.png",
   "tsnap": "avengers-title.png",
+  "tsnap_us": null,
   "tsnap_jp": "avengers-title-jp.png"
  },
  {
@@ -5625,6 +5699,7 @@
   ],
   "snap": "baddudes.png",
   "tsnap": "baddudes-title.png",
+  "tsnap_us": null,
   "tsnap_jp": "baddudes-title-jp.png"
  },
  {
@@ -5702,7 +5777,9 @@
    }
   ],
   "snap": "bagman.png",
-  "tsnap": "bagman-title.png"
+  "tsnap": "bagman-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Bakatonosama Mahjong Manyuuki",
@@ -5787,7 +5864,9 @@
    }
   ],
   "snap": "bakatono.png",
-  "tsnap": "bakatono-title.png"
+  "tsnap": "bakatono-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Bakutotsu Kijuutei",
@@ -5860,7 +5939,9 @@
    }
   ],
   "snap": "bakutotu.png",
-  "tsnap": "bakutotu-title.png"
+  "tsnap": "bakutotu-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Balloon Brothers",
@@ -5933,7 +6014,9 @@
    }
   ],
   "snap": "ballbros.png",
-  "tsnap": "ballbros-title.png"
+  "tsnap": "ballbros-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Baluba-louk no Densetsu",
@@ -6008,7 +6091,9 @@
    }
   ],
   "snap": "baluba.png",
-  "tsnap": "baluba-title.png"
+  "tsnap": "baluba-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Bang Bang Busters",
@@ -6095,7 +6180,9 @@
    }
   ],
   "snap": "b2b.png",
-  "tsnap": "b2b-title.png"
+  "tsnap": "b2b-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Bang Bead",
@@ -6176,7 +6263,9 @@
    }
   ],
   "snap": "bangbead.png",
-  "tsnap": "bangbead-title.png"
+  "tsnap": "bangbead-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Bank Panic",
@@ -6257,7 +6346,9 @@
    }
   ],
   "snap": "bankp.png",
-  "tsnap": "bankp-title.png"
+  "tsnap": "bankp-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Baseball Stars 2",
@@ -6344,7 +6435,9 @@
    }
   ],
   "snap": "bstars2.png",
-  "tsnap": "bstars2-title.png"
+  "tsnap": "bstars2-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Baseball Stars Professional",
@@ -6444,7 +6537,9 @@
    }
   ],
   "snap": "bstars.png",
-  "tsnap": "bstars-title.png"
+  "tsnap": "bstars-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Batsugun",
@@ -6573,7 +6668,9 @@
    }
   ],
   "snap": "batsugun.png",
-  "tsnap": "batsugun-title.png"
+  "tsnap": "batsugun-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Battle Bakraid",
@@ -6648,7 +6745,9 @@
    }
   ],
   "snap": "bbakraid.png",
-  "tsnap": "bbakraid-title.png"
+  "tsnap": "bbakraid-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Battle Chopper",
@@ -6728,6 +6827,7 @@
   ],
   "snap": "bchopper.png",
   "tsnap": "bchopper-title.png",
+  "tsnap_us": null,
   "tsnap_jp": "bchopper-title-jp.png"
  },
  {
@@ -6841,6 +6941,7 @@
   ],
   "snap": "batcir.png",
   "tsnap": "batcir-title.png",
+  "tsnap_us": null,
   "tsnap_jp": "batcir-title-jp.png"
  },
  {
@@ -6922,7 +7023,9 @@
    }
   ],
   "snap": "flipshot.png",
-  "tsnap": "flipshot-title.png"
+  "tsnap": "flipshot-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Battle Garegga",
@@ -7001,7 +7104,9 @@
    }
   ],
   "snap": "bgaregga.png",
-  "tsnap": "bgaregga-title.png"
+  "tsnap": "bgaregga-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Battle K-Road",
@@ -7088,7 +7193,9 @@
    }
   ],
   "snap": "btlkroad.png",
-  "tsnap": "btlkroad-title.png"
+  "tsnap": "btlkroad-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Bay Route",
@@ -7332,7 +7439,9 @@
    }
   ],
   "snap": "berzerk.png",
-  "tsnap": "berzerk-title.png"
+  "tsnap": "berzerk-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Big Karnak",
@@ -7405,7 +7514,9 @@
    }
   ],
   "snap": "bigkarnk.png",
-  "tsnap": "bigkarnk-title.png"
+  "tsnap": "bigkarnk-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Bio Attack",
@@ -7478,7 +7589,9 @@
    }
   ],
   "snap": "bioatack.png",
-  "tsnap": "bioatack-title.png"
+  "tsnap": "bioatack-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Biomechanical Toy",
@@ -7588,7 +7701,9 @@
    }
   ],
   "snap": "biomtoy.png",
-  "tsnap": "biomtoy-title.png"
+  "tsnap": "biomtoy-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Bionic Commando",
@@ -7872,6 +7987,7 @@
   ],
   "snap": "blktiger.png",
   "tsnap": "blktiger-title.png",
+  "tsnap_us": null,
   "tsnap_jp": "blktiger-title-jp.png"
  },
  {
@@ -7947,7 +8063,9 @@
    }
   ],
   "snap": "bmaster.png",
-  "tsnap": "bmaster-title.png"
+  "tsnap": "bmaster-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Blast Off",
@@ -8022,7 +8140,9 @@
    }
   ],
   "snap": "blastoff.png",
-  "tsnap": "blastoff-title.png"
+  "tsnap": "blastoff-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Blazer",
@@ -8098,7 +8218,9 @@
    }
   ],
   "snap": "blazer.png",
-  "tsnap": "blazer-title.png"
+  "tsnap": "blazer-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Blazing Star",
@@ -8183,7 +8305,9 @@
    }
   ],
   "snap": "blazstar.png",
-  "tsnap": "blazstar-title.png"
+  "tsnap": "blazstar-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Block Block",
@@ -8295,7 +8419,9 @@
    }
   ],
   "snap": "block.png",
-  "tsnap": "block-title.png"
+  "tsnap": "block-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Block Gal",
@@ -8376,7 +8502,9 @@
    }
   ],
   "snap": "blockgal.png",
-  "tsnap": "blockgal-title.png"
+  "tsnap": "blockgal-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Block Out",
@@ -8494,7 +8622,9 @@
    }
   ],
   "snap": "blockout.png",
-  "tsnap": "blockout-title.png"
+  "tsnap": "blockout-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Bloxeed",
@@ -8630,7 +8760,8 @@
   ],
   "snap": "bloxeed.png",
   "tsnap": "bloxeed-title.png",
-  "tsnap_us": "bloxeed-title-us.png"
+  "tsnap_us": "bloxeed-title-us.png",
+  "tsnap_jp": null
  },
  {
   "title": "Blue's Journey",
@@ -8719,7 +8850,9 @@
    }
   ],
   "snap": "bjourney.png",
-  "tsnap": "bjourney-title.png"
+  "tsnap": "bjourney-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Body Slam",
@@ -8811,6 +8944,7 @@
   ],
   "snap": "bodyslam.png",
   "tsnap": "bodyslam-title.png",
+  "tsnap_us": null,
   "tsnap_jp": "bodyslam-title-jp.png"
  },
  {
@@ -8938,7 +9072,9 @@
    }
   ],
   "snap": "bombjack.png",
-  "tsnap": "bombjack-title.png"
+  "tsnap": "bombjack-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Boot Camp",
@@ -9050,7 +9186,8 @@
   ],
   "snap": "combatsc.png",
   "tsnap": "combatsc-title.png",
-  "tsnap_us": "combatsc-title-us.png"
+  "tsnap_us": "combatsc-title-us.png",
+  "tsnap_jp": null
  },
  {
   "title": "Borench",
@@ -9149,7 +9286,9 @@
    }
   ],
   "snap": "borench.png",
-  "tsnap": "borench-title.png"
+  "tsnap": "borench-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Bosconian - Star Destroyer",
@@ -9222,7 +9361,9 @@
    }
   ],
   "snap": "bosco.png",
-  "tsnap": "bosco-title.png"
+  "tsnap": "bosco-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Botanic",
@@ -9295,7 +9436,9 @@
    }
   ],
   "snap": "botanic.png",
-  "tsnap": "botanic-title.png"
+  "tsnap": "botanic-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Boulder Dash / Boulder Dash Part 2",
@@ -9383,7 +9526,9 @@
    }
   ],
   "snap": "bouldash.png",
-  "tsnap": "bouldash-title.png"
+  "tsnap": "bouldash-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Boxy Boy",
@@ -9489,6 +9634,7 @@
   ],
   "snap": "boxyboy.png",
   "tsnap": "boxyboy-title.png",
+  "tsnap_us": null,
   "tsnap_jp": "boxyboy-title-jp.png"
  },
  {
@@ -9570,7 +9716,9 @@
    }
   ],
   "snap": "brain.png",
-  "tsnap": "brain-title.png"
+  "tsnap": "brain-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Bravoman",
@@ -9661,7 +9809,9 @@
    }
   ],
   "snap": "berabohm.png",
-  "tsnap": "berabohm-title.png"
+  "tsnap": "berabohm-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Breakers",
@@ -9748,7 +9898,9 @@
    }
   ],
   "snap": "breakers.png",
-  "tsnap": "breakers-title.png"
+  "tsnap": "breakers-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Breakers Revenge",
@@ -9829,7 +9981,9 @@
    }
   ],
   "snap": "breakrev.png",
-  "tsnap": "breakrev-title.png"
+  "tsnap": "breakrev-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Bubble Bobble",
@@ -10048,7 +10202,8 @@
   ],
   "snap": "bublbobl.png",
   "tsnap": "bublbobl-title.png",
-  "tsnap_us": "bublbobl-title-us.png"
+  "tsnap_us": "bublbobl-title-us.png",
+  "tsnap_jp": null
  },
  {
   "title": "Bubble Bobble II",
@@ -10123,7 +10278,9 @@
    }
   ],
   "snap": "bublbob2.png",
-  "tsnap": "bublbob2-title.png"
+  "tsnap": "bublbob2-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Bubble Memories: The Story Of Bubble Bobble III",
@@ -10196,7 +10353,9 @@
    }
   ],
   "snap": "bubblem.png",
-  "tsnap": "bubblem-title.png"
+  "tsnap": "bubblem-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Bubbles",
@@ -10269,7 +10428,9 @@
    }
   ],
   "snap": "bubbles.png",
-  "tsnap": "bubbles-title.png"
+  "tsnap": "bubbles-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Bucky O'Hare",
@@ -10342,7 +10503,9 @@
    }
   ],
   "snap": "bucky.png",
-  "tsnap": "bucky-title.png"
+  "tsnap": "bucky-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Bullet",
@@ -10415,7 +10578,9 @@
    }
   ],
   "snap": "bullet.png",
-  "tsnap": "bullet-title.png"
+  "tsnap": "bullet-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Bullfight",
@@ -10496,7 +10661,9 @@
    }
   ],
   "snap": "bullfgt.png",
-  "tsnap": "bullfgt-title.png"
+  "tsnap": "bullfgt-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Burning Fight",
@@ -10583,7 +10750,9 @@
    }
   ],
   "snap": "burningf.png",
-  "tsnap": "burningf-title.png"
+  "tsnap": "burningf-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Cabal",
@@ -10715,7 +10884,9 @@
    }
   ],
   "snap": "cabal.png",
-  "tsnap": "cabal-title.png"
+  "tsnap": "cabal-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Cadash",
@@ -10797,7 +10968,9 @@
    }
   ],
   "snap": "cadash.png",
-  "tsnap": "cadash-title.png"
+  "tsnap": "cadash-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Cadillacs and Dinosaurs",
@@ -10993,7 +11166,9 @@
    }
   ],
   "snap": "calibr50.png",
-  "tsnap": "calibr50-title.png"
+  "tsnap": "calibr50-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Capcom Sports Club",
@@ -11142,6 +11317,7 @@
   ],
   "snap": "csclub.png",
   "tsnap": "csclub-title.png",
+  "tsnap_us": null,
   "tsnap_jp": "csclub-title-jp.png"
  },
  {
@@ -11217,7 +11393,9 @@
    }
   ],
   "snap": "cworld.png",
-  "tsnap": "cworld-title.png"
+  "tsnap": "cworld-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Captain America and The Avengers",
@@ -11391,7 +11569,9 @@
    }
   ],
   "snap": "captaven.png",
-  "tsnap": "captaven-title.png"
+  "tsnap": "captaven-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Captain Commando",
@@ -11523,7 +11703,8 @@
   ],
   "snap": "captcomm.png",
   "tsnap": "captcomm-title.png",
-  "tsnap_us": "captcomm-title-us.png"
+  "tsnap_us": "captcomm-title-us.png",
+  "tsnap_jp": null
  },
  {
   "title": "Captain Tomaday",
@@ -11604,7 +11785,9 @@
    }
   ],
   "snap": "ctomaday.png",
-  "tsnap": "ctomaday-title.png"
+  "tsnap": "ctomaday-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Carrier Air Wing",
@@ -11867,6 +12050,7 @@
   ],
   "snap": "cninja.png",
   "tsnap": "cninja-title.png",
+  "tsnap_us": null,
   "tsnap_jp": "cninja-title-jp.png"
  },
  {
@@ -11948,7 +12132,9 @@
    }
   ],
   "snap": "csprint.png",
-  "tsnap": "csprint-title.png"
+  "tsnap": "csprint-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Chelnov - Atomic Runner",
@@ -12142,7 +12328,9 @@
    }
   ],
   "snap": "marukodq.png",
-  "tsnap": "marukodq-title.png"
+  "tsnap": "marukodq-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Choplifter",
@@ -12252,7 +12440,9 @@
    }
   ],
   "snap": "choplift.png",
-  "tsnap": "choplift-title.png"
+  "tsnap": "choplift-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Chuka Taisen",
@@ -12520,7 +12710,9 @@
    }
   ],
   "snap": "circusc.png",
-  "tsnap": "circusc-title.png"
+  "tsnap": "circusc-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Cleopatra Fortune",
@@ -12598,7 +12790,9 @@
    }
   ],
   "snap": "cleopatr.png",
-  "tsnap": "cleopatr-title.png"
+  "tsnap": "cleopatr-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Cloak & Dagger",
@@ -12671,7 +12865,9 @@
    }
   ],
   "snap": "cloak.png",
-  "tsnap": "cloak-title.png"
+  "tsnap": "cloak-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Clockwork Aquario",
@@ -12740,7 +12936,11 @@
     "mtitle": "Clockwork Aquario",
     "region": null
    }
-  ]
+  ],
+  "snap": null,
+  "tsnap": null,
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Clutch Hitter",
@@ -12833,6 +13033,7 @@
   ],
   "snap": "cltchitr.png",
   "tsnap": "cltchitr-title.png",
+  "tsnap_us": null,
   "tsnap_jp": "cltchitr-title-jp.png"
  },
  {
@@ -12906,7 +13107,9 @@
    }
   ],
   "snap": "colony7.png",
-  "tsnap": "colony7-title.png"
+  "tsnap": "colony7-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Columns",
@@ -13145,6 +13348,7 @@
   ],
   "snap": "columns2.png",
   "tsnap": "columns2-title.png",
+  "tsnap_us": null,
   "tsnap_jp": "columns2-title-jp.png"
  },
  {
@@ -13218,7 +13422,9 @@
    }
   ],
   "snap": "combh.png",
-  "tsnap": "combh-title.png"
+  "tsnap": "combh-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Command War - Super Special Battle & War Game",
@@ -13291,7 +13497,9 @@
    }
   ],
   "snap": "commandw.png",
-  "tsnap": "commandw-title.png"
+  "tsnap": "commandw-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Commando",
@@ -13473,6 +13681,7 @@
   ],
   "snap": "commando.png",
   "tsnap": "commando-title.png",
+  "tsnap_us": null,
   "tsnap_jp": "commando-title-jp.png"
  },
  {
@@ -13577,7 +13786,9 @@
    }
   ],
   "snap": "congo.png",
-  "tsnap": "congo-title.png"
+  "tsnap": "congo-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Contra",
@@ -13747,6 +13958,7 @@
   ],
   "snap": "contra.png",
   "tsnap": "contra-title.png",
+  "tsnap_us": null,
   "tsnap_jp": "contra-title-jp.png"
  },
  {
@@ -13823,6 +14035,7 @@
   ],
   "snap": "cosmccop.png",
   "tsnap": "cosmccop-title.png",
+  "tsnap_us": null,
   "tsnap_jp": "cosmccop-title-jp.png"
  },
  {
@@ -14132,7 +14345,9 @@
    }
   ],
   "snap": "crsword.png",
-  "tsnap": "crsword-title.png"
+  "tsnap": "crsword-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Crossed Swords 2",
@@ -14217,7 +14432,9 @@
    }
   ],
   "snap": "crswd2bl.png",
-  "tsnap": "crswd2bl-title.png"
+  "tsnap": "crswd2bl-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Cue Brick",
@@ -14297,6 +14514,7 @@
   ],
   "snap": "cuebrick.png",
   "tsnap": "cuebrick-title.png",
+  "tsnap_us": null,
   "tsnap_jp": "cuebrick-title-jp.png"
  },
  {
@@ -14383,7 +14601,9 @@
    }
   ],
   "snap": "cyberlip.png",
-  "tsnap": "cyberlip-title.png"
+  "tsnap": "cyberlip-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Cyberbots: Fullmetal Madness",
@@ -14591,7 +14811,9 @@
    }
   ],
   "snap": "cyclshtg.png",
-  "tsnap": "cyclshtg-title.png"
+  "tsnap": "cyclshtg-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "D. D. Crew",
@@ -14728,7 +14950,9 @@
    }
   ],
   "snap": "ddcrew.png",
-  "tsnap": "ddcrew-title.png"
+  "tsnap": "ddcrew-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "DakkoChan House",
@@ -14809,7 +15033,9 @@
    }
   ],
   "snap": "dakkochn.png",
-  "tsnap": "dakkochn-title.png"
+  "tsnap": "dakkochn-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Dan-Ku-Ga",
@@ -14882,7 +15108,9 @@
    }
   ],
   "snap": "dankuga.png",
-  "tsnap": "dankuga-title.png"
+  "tsnap": "dankuga-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Dancing Eyes",
@@ -14957,7 +15185,9 @@
    }
   ],
   "snap": "danceyes.png",
-  "tsnap": "danceyes-title.png"
+  "tsnap": "danceyes-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Dangerous Seed",
@@ -15036,7 +15266,9 @@
    }
   ],
   "snap": "dangseed.png",
-  "tsnap": "dangseed-title.png"
+  "tsnap": "dangseed-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Darius Gaiden - Silver Hawk",
@@ -15109,7 +15341,9 @@
    }
   ],
   "snap": "dariusg.png",
-  "tsnap": "dariusg-title.png"
+  "tsnap": "dariusg-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Darius Gaiden - Silver Hawk Extra Version",
@@ -15182,7 +15416,120 @@
    }
   ],
   "snap": "dariusgx.png",
-  "tsnap": "dariusgx-title.png"
+  "tsnap": "dariusgx-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
+ },
+ {
+  "title": "Dark Adventure",
+  "set": "devilw",
+  "year": "1987",
+  "manufacturer": "Konami",
+  "players": 3,
+  "sim": true,
+  "coop": true,
+  "comp": false,
+  "buttons": null,
+  "vertical": false,
+  "genre": "Run 'n' Gun",
+  "genres": [
+   "Run 'n' Gun"
+  ],
+  "genre_top": "Run 'n' Gun",
+  "regional": [
+   {
+    "t": "Dark Adventure",
+    "r": []
+   },
+   {
+    "t": "Devil World",
+    "r": [
+     "Europe"
+    ]
+   },
+   {
+    "t": "Majuu no Ohkoku",
+    "r": [
+     "Japan"
+    ]
+   }
+  ],
+  "west": null,
+  "west_console": false,
+  "title_console": false,
+  "wiki": "https://en.wikipedia.org/wiki/Dark_Adventure",
+  "patreon": false,
+  "hack": false,
+  "brew": false,
+  "has_main": true,
+  "platforms": [
+   "jttwin16"
+  ],
+  "core_authors": [
+   {
+    "platform": "jttwin16",
+    "authors": [
+     {
+      "name": "jotego",
+      "url": "https://github.com/jotego/jtbin"
+     }
+    ]
+   }
+  ],
+  "home_ports": [],
+  "port_years": {},
+  "ports_aka": {},
+  "cores": [
+   "jttwin16"
+  ],
+  "authors": [
+   "jotego"
+  ],
+  "boards": [
+   "jttwin16"
+  ],
+  "versions": [
+   {
+    "set": "devilw",
+    "label": "Devil World",
+    "title": "Devil World",
+    "cores": [
+     "jttwin16"
+    ],
+    "alt": false,
+    "patreon": false,
+    "mtitle": "Devil World",
+    "region": null
+   },
+   {
+    "set": "darkadv",
+    "label": "",
+    "title": "Dark Adventure",
+    "cores": [
+     "jttwin16"
+    ],
+    "alt": true,
+    "patreon": false,
+    "mtitle": "Dark Adventure",
+    "region": null
+   },
+   {
+    "set": "majuu",
+    "label": "Majuu no Ohkoku (Japan)",
+    "title": "Majuu no Ohkoku (Japan)",
+    "cores": [
+     "jttwin16"
+    ],
+    "alt": true,
+    "patreon": false,
+    "mtitle": "Majuu no Ohkoku",
+    "region": null
+   }
+  ],
+  "snap": "devilw.png",
+  "tsnap": "devilw-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": "devilw-title-jp.png"
  },
  {
   "title": "Darkstalkers: The Night Warriors",
@@ -15453,7 +15800,9 @@
    }
   ],
   "snap": "defender.png",
-  "tsnap": "defender-title.png"
+  "tsnap": "defender-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Demon's World",
@@ -15593,7 +15942,9 @@
    }
   ],
   "snap": "demonwld.png",
-  "tsnap": "demonwld-title.png"
+  "tsnap": "demonwld-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Desert Assault",
@@ -15806,117 +16157,8 @@
   ],
   "snap": "desertbr.png",
   "tsnap": "desertbr-title.png",
+  "tsnap_us": null,
   "tsnap_jp": "desertbr-title-jp.png"
- },
- {
-  "title": "Devil World",
-  "set": "devilw",
-  "year": "1987",
-  "manufacturer": "Konami",
-  "players": 3,
-  "sim": true,
-  "coop": true,
-  "comp": false,
-  "buttons": null,
-  "vertical": false,
-  "genre": "Run 'n' Gun",
-  "genres": [
-   "Run 'n' Gun"
-  ],
-  "genre_top": "Run 'n' Gun",
-  "regional": [
-   {
-    "t": "Devil World",
-    "r": [
-     "Europe"
-    ]
-   },
-   {
-    "t": "Dark Adventure",
-    "r": []
-   },
-   {
-    "t": "Majuu no Ohkoku",
-    "r": [
-     "Japan"
-    ]
-   }
-  ],
-  "west": "Dark Adventure",
-  "west_console": false,
-  "title_console": false,
-  "wiki": "https://en.wikipedia.org/wiki/Dark_Adventure",
-  "patreon": false,
-  "hack": false,
-  "brew": false,
-  "has_main": true,
-  "platforms": [
-   "jttwin16"
-  ],
-  "core_authors": [
-   {
-    "platform": "jttwin16",
-    "authors": [
-     {
-      "name": "jotego",
-      "url": "https://github.com/jotego/jtbin"
-     }
-    ]
-   }
-  ],
-  "home_ports": [],
-  "port_years": {},
-  "ports_aka": {},
-  "cores": [
-   "jttwin16"
-  ],
-  "authors": [
-   "jotego"
-  ],
-  "boards": [
-   "jttwin16"
-  ],
-  "versions": [
-   {
-    "set": "devilw",
-    "label": "",
-    "title": "Devil World",
-    "cores": [
-     "jttwin16"
-    ],
-    "alt": false,
-    "patreon": false,
-    "mtitle": "Devil World",
-    "region": null
-   },
-   {
-    "set": "darkadv",
-    "label": "Dark Adventure",
-    "title": "Dark Adventure",
-    "cores": [
-     "jttwin16"
-    ],
-    "alt": true,
-    "patreon": false,
-    "mtitle": "Dark Adventure",
-    "region": null
-   },
-   {
-    "set": "majuu",
-    "label": "Majuu no Ohkoku (Japan)",
-    "title": "Majuu no Ohkoku (Japan)",
-    "cores": [
-     "jttwin16"
-    ],
-    "alt": true,
-    "patreon": false,
-    "mtitle": "Majuu no Ohkoku",
-    "region": null
-   }
-  ],
-  "snap": "devilw.png",
-  "tsnap": "devilw-title.png",
-  "tsnap_jp": "devilw-title-jp.png"
  },
  {
   "title": "Diet Go Go",
@@ -16041,6 +16283,7 @@
   ],
   "snap": "dietgo.png",
   "tsnap": "dietgo-title.png",
+  "tsnap_us": null,
   "tsnap_jp": "dietgo-title-jp.png"
  },
  {
@@ -16185,7 +16428,9 @@
    }
   ],
   "snap": "digdug.png",
-  "tsnap": "digdug-title.png"
+  "tsnap": "digdug-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Dig Dug II",
@@ -16265,7 +16510,9 @@
    }
   ],
   "snap": "digdug2.png",
-  "tsnap": "digdug2-title.png"
+  "tsnap": "digdug2-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Digger Man",
@@ -16346,7 +16593,9 @@
    }
   ],
   "snap": "diggerma.png",
-  "tsnap": "diggerma-title.png"
+  "tsnap": "diggerma-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Dimahoo",
@@ -16558,6 +16807,7 @@
   ],
   "snap": "ddonpach.png",
   "tsnap": "ddonpach-title.png",
+  "tsnap_us": null,
   "tsnap_jp": "ddonpach-title-jp.png"
  },
  {
@@ -16667,7 +16917,9 @@
    }
   ],
   "snap": "dogyuun.png",
-  "tsnap": "dogyuun-title.png"
+  "tsnap": "dogyuun-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Dokaben",
@@ -16742,7 +16994,9 @@
    }
   ],
   "snap": "dokaben.png",
-  "tsnap": "dokaben-title.png"
+  "tsnap": "dokaben-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Dokaben 2",
@@ -16817,7 +17071,9 @@
    }
   ],
   "snap": "dokaben2.png",
-  "tsnap": "dokaben2-title.png"
+  "tsnap": "dokaben2-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Dominos",
@@ -16890,7 +17146,9 @@
    }
   ],
   "snap": "dominos.png",
-  "tsnap": "dominos-title.png"
+  "tsnap": "dominos-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Donkey Kong",
@@ -17081,6 +17339,7 @@
   ],
   "snap": "dkong.png",
   "tsnap": "dkong-title.png",
+  "tsnap_us": null,
   "tsnap_jp": "dkong-title-jp.png"
  },
  {
@@ -17150,7 +17409,11 @@
     "mtitle": "Donkey Kong (2 marios) - HBMame",
     "region": null
    }
-  ]
+  ],
+  "snap": null,
+  "tsnap": null,
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Donkey Kong (2600 graphics) - HBMame",
@@ -17219,7 +17482,11 @@
     "mtitle": "Donkey Kong (2600 graphics) - HBMame",
     "region": null
    }
-  ]
+  ],
+  "snap": null,
+  "tsnap": null,
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Donkey Kong (Pacman graphics) - HBMame",
@@ -17288,7 +17555,11 @@
     "mtitle": "Donkey Kong (Pacman graphics) - HBMame",
     "region": null
    }
-  ]
+  ],
+  "snap": null,
+  "tsnap": null,
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Donkey Kong (patched) - HBMame",
@@ -17357,7 +17628,11 @@
     "mtitle": "Donkey Kong (patched) - HBMame",
     "region": null
    }
-  ]
+  ],
+  "snap": null,
+  "tsnap": null,
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Donkey Kong (US set 1 with barrel control coloring) - HBMame",
@@ -17428,7 +17703,11 @@
     "mtitle": "Donkey Kong (US set 1 with barrel control coloring) - HBMame",
     "region": "USA"
    }
-  ]
+  ],
+  "snap": null,
+  "tsnap": null,
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Donkey Kong 3",
@@ -17501,7 +17780,11 @@
     "mtitle": "Donkey Kong 3",
     "region": null
    }
-  ]
+  ],
+  "snap": null,
+  "tsnap": null,
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Donkey Kong Foundry - HBMame",
@@ -17570,7 +17853,11 @@
     "mtitle": "Donkey Kong Foundry - HBMame",
     "region": null
    }
-  ]
+  ],
+  "snap": null,
+  "tsnap": null,
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Donkey Kong Junior",
@@ -17690,7 +17977,9 @@
    }
   ],
   "snap": "dkongjr.png",
-  "tsnap": "dkongjr-title.png"
+  "tsnap": "dkongjr-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Donkey Kong Remix demo 1.8 - HBMame",
@@ -17759,7 +18048,11 @@
     "mtitle": "Donkey Kong Remix demo 1.8 - HBMame",
     "region": null
    }
-  ]
+  ],
+  "snap": null,
+  "tsnap": null,
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "DonPachi",
@@ -17892,6 +18185,7 @@
   ],
   "snap": "donpachi.png",
   "tsnap": "donpachi-title.png",
+  "tsnap_us": null,
   "tsnap_jp": "donpachi-title-jp.png"
  },
  {
@@ -17981,7 +18275,9 @@
    }
   ],
   "snap": "doubledr.png",
-  "tsnap": "doubledr-title.png"
+  "tsnap": "doubledr-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Double Dragon",
@@ -18155,7 +18451,8 @@
   ],
   "snap": "ddragon.png",
   "tsnap": "ddragon-title.png",
-  "tsnap_us": "ddragon-title-us.png"
+  "tsnap_us": "ddragon-title-us.png",
+  "tsnap_jp": null
  },
  {
   "title": "Double Dragon 3: The Rosetta Stone",
@@ -18234,7 +18531,9 @@
    }
   ],
   "snap": "ddragon3.png",
-  "tsnap": "ddragon3-title.png"
+  "tsnap": "ddragon3-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Double Dragon II: The Revenge",
@@ -18362,6 +18661,7 @@
   ],
   "snap": "ddragon2.png",
   "tsnap": "ddragon2-title.png",
+  "tsnap_us": null,
   "tsnap_jp": "ddragon2-title-jp.png"
  },
  {
@@ -18439,7 +18739,9 @@
    }
   ],
   "snap": "ddribble.png",
-  "tsnap": "ddribble-title.png"
+  "tsnap": "ddribble-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Double Wings",
@@ -18538,7 +18840,9 @@
    }
   ],
   "snap": "dblewing.png",
-  "tsnap": "dblewing-title.png"
+  "tsnap": "dblewing-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Dr. Toppel's Adventure",
@@ -18729,7 +19033,9 @@
    }
   ],
   "snap": "dbreed.png",
-  "tsnap": "dbreed-title.png"
+  "tsnap": "dbreed-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Dragon Buster",
@@ -18811,7 +19117,9 @@
    }
   ],
   "snap": "drgnbstr.png",
-  "tsnap": "drgnbstr-title.png"
+  "tsnap": "drgnbstr-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Dragon Spirit",
@@ -18918,7 +19226,9 @@
    }
   ],
   "snap": "dspirit.png",
-  "tsnap": "dspirit-title.png"
+  "tsnap": "dspirit-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Dragon's Heaven",
@@ -18998,7 +19308,10 @@
     "region": null
    }
   ],
-  "snap": "dragonsh.png"
+  "snap": "dragonsh.png",
+  "tsnap": null,
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Dream Soccer '94",
@@ -19073,7 +19386,9 @@
    }
   ],
   "snap": "dsoccr94.png",
-  "tsnap": "dsoccr94-title.png"
+  "tsnap": "dsoccr94-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Dungeons & Dragons: Shadow over Mystara",
@@ -19613,7 +19928,9 @@
    }
   ],
   "snap": "dunkmnia.png",
-  "tsnap": "dunkmnia-title.png"
+  "tsnap": "dunkmnia-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Dunk Shot",
@@ -19714,7 +20031,9 @@
    }
   ],
   "snap": "dunkshot.png",
-  "tsnap": "dunkshot-title.png"
+  "tsnap": "dunkshot-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Dynamite Dux",
@@ -19825,7 +20144,9 @@
    }
   ],
   "snap": "ddux.png",
-  "tsnap": "ddux-title.png"
+  "tsnap": "ddux-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Dynasty Wars",
@@ -19956,6 +20277,7 @@
   ],
   "snap": "dynwar.png",
   "tsnap": "dynwar-title.png",
+  "tsnap_us": null,
   "tsnap_jp": "dynwar-title-jp.png"
  },
  {
@@ -20314,7 +20636,9 @@
    }
   ],
   "snap": "eightman.png",
-  "tsnap": "eightman-title.png"
+  "tsnap": "eightman-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Elevator Action",
@@ -20404,7 +20728,9 @@
    }
   ],
   "snap": "elevator.png",
-  "tsnap": "elevator-title.png"
+  "tsnap": "elevator-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Elevator Action Returns",
@@ -20482,7 +20808,9 @@
    }
   ],
   "snap": "elvactr.png",
-  "tsnap": "elvactr-title.png"
+  "tsnap": "elvactr-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Enduro Racer",
@@ -20601,7 +20929,9 @@
    }
   ],
   "snap": "enduror.png",
-  "tsnap": "enduror-title.png"
+  "tsnap": "enduror-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Escape from the Planet of the Robot Monsters",
@@ -20683,7 +21013,9 @@
    }
   ],
   "snap": "eprom.png",
-  "tsnap": "eprom-title.png"
+  "tsnap": "eprom-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Escape Kids",
@@ -20772,6 +21104,7 @@
   ],
   "snap": "esckids.png",
   "tsnap": "esckids-title.png",
+  "tsnap_us": null,
   "tsnap_jp": "esckids-title-jp.png"
  },
  {
@@ -20873,6 +21206,7 @@
   ],
   "snap": "esprade.png",
   "tsnap": "esprade-title.png",
+  "tsnap_us": null,
   "tsnap_jp": "esprade-title-jp.png"
  },
  {
@@ -20946,7 +21280,9 @@
    }
   ],
   "snap": "exctleag.png",
-  "tsnap": "exctleag-title.png"
+  "tsnap": "exctleag-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Exed Exes",
@@ -21039,7 +21375,9 @@
    }
   ],
   "snap": "exedexes.png",
-  "tsnap": "exedexes-title.png"
+  "tsnap": "exedexes-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Exerion",
@@ -21120,7 +21458,9 @@
    }
   ],
   "snap": "exerion.png",
-  "tsnap": "exerion-title.png"
+  "tsnap": "exerion-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Extermination",
@@ -21312,7 +21652,9 @@
    }
   ],
   "snap": "f1dream.png",
-  "tsnap": "f1dream-title.png"
+  "tsnap": "f1dream-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Face Off",
@@ -21391,7 +21733,9 @@
    }
   ],
   "snap": "faceoff.png",
-  "tsnap": "faceoff-title.png"
+  "tsnap": "faceoff-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Fantasy Zone",
@@ -21525,7 +21869,9 @@
    }
   ],
   "snap": "fantzone.png",
-  "tsnap": "fantzone-title.png"
+  "tsnap": "fantzone-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Fantasy Zone II - The Tears of Opa-Opa",
@@ -21618,7 +21964,9 @@
    }
   ],
   "snap": "fantzn2x.png",
-  "tsnap": "fantzn2x-title.png"
+  "tsnap": "fantzn2x-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Far East of Eden - Kabuki Klash",
@@ -21706,6 +22054,7 @@
   ],
   "snap": "kabukikl.png",
   "tsnap": "kabukikl-title.png",
+  "tsnap_us": null,
   "tsnap_jp": "kabukikl-title-jp.png"
  },
  {
@@ -21780,7 +22129,9 @@
    }
   ],
   "snap": "fastlane.png",
-  "tsnap": "fastlane-title.png"
+  "tsnap": "fastlane-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Fatal Fury - King of Fighters",
@@ -21874,6 +22225,7 @@
   ],
   "snap": "fatfury1.png",
   "tsnap": "fatfury1-title.png",
+  "tsnap_us": null,
   "tsnap_jp": "fatfury1-title-jp.png"
  },
  {
@@ -21968,6 +22320,7 @@
   ],
   "snap": "fatfury2.png",
   "tsnap": "fatfury2-title.png",
+  "tsnap_us": null,
   "tsnap_jp": "fatfury2-title-jp.png"
  },
  {
@@ -22058,6 +22411,7 @@
   ],
   "snap": "fatfury3.png",
   "tsnap": "fatfury3-title.png",
+  "tsnap_us": null,
   "tsnap_jp": "fatfury3-title-jp.png"
  },
  {
@@ -22156,6 +22510,7 @@
   ],
   "snap": "fatfursp.png",
   "tsnap": "fatfursp-title.png",
+  "tsnap_us": null,
   "tsnap_jp": "fatfursp-title-jp.png"
  },
  {
@@ -22250,6 +22605,7 @@
   ],
   "snap": "feversos.png",
   "tsnap": "feversos-title.png",
+  "tsnap_us": null,
   "tsnap_jp": "feversos-title-jp.png"
  },
  {
@@ -22326,7 +22682,9 @@
    }
   ],
   "snap": "fightfev.png",
-  "tsnap": "fightfev-title.png"
+  "tsnap": "fightfev-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Final Fight",
@@ -22882,7 +23240,9 @@
    }
   ],
   "snap": "fpoint.png",
-  "tsnap": "fpoint-title.png"
+  "tsnap": "fpoint-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Flicky",
@@ -22971,7 +23331,9 @@
    }
   ],
   "snap": "flicky.png",
-  "tsnap": "flicky-title.png"
+  "tsnap": "flicky-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Football Frenzy",
@@ -23062,7 +23424,9 @@
    }
   ],
   "snap": "fbfrenzy.png",
-  "tsnap": "fbfrenzy-title.png"
+  "tsnap": "fbfrenzy-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Forgotten Worlds",
@@ -23353,7 +23717,9 @@
    }
   ],
   "snap": "frenzy.png",
-  "tsnap": "frenzy-title.png"
+  "tsnap": "frenzy-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Frog Feast",
@@ -23438,7 +23804,11 @@
     "mtitle": "Frog Feast",
     "region": null
    }
-  ]
+  ],
+  "snap": null,
+  "tsnap": null,
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Future Spy",
@@ -23511,7 +23881,9 @@
    }
   ],
   "snap": "futspy.png",
-  "tsnap": "futspy-title.png"
+  "tsnap": "futspy-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "G.I. Joe",
@@ -23636,7 +24008,9 @@
    }
   ],
   "snap": "gijoe.png",
-  "tsnap": "gijoe-title.png"
+  "tsnap": "gijoe-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Gaia Crusaders",
@@ -23709,7 +24083,9 @@
    }
   ],
   "snap": "gaia.png",
-  "tsnap": "gaia-title.png"
+  "tsnap": "gaia-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Gaiapolis",
@@ -23796,7 +24172,9 @@
    }
   ],
   "snap": "gaiapols.png",
-  "tsnap": "gaiapols-title.png"
+  "tsnap": "gaiapols-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Galaga",
@@ -23951,7 +24329,9 @@
    }
   ],
   "snap": "galaga.png",
-  "tsnap": "galaga-title.png"
+  "tsnap": "galaga-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Galaga '88",
@@ -24058,7 +24438,9 @@
    }
   ],
   "snap": "galaga88.png",
-  "tsnap": "galaga88-title.png"
+  "tsnap": "galaga88-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Galaga (Enduring Freedom) [HBMAME]",
@@ -24127,7 +24509,11 @@
     "mtitle": "Galaga (Enduring Freedom) [HBMAME]",
     "region": null
    }
-  ]
+  ],
+  "snap": null,
+  "tsnap": null,
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Galaga (Fast Shoot) [HBMAME]",
@@ -24198,7 +24584,9 @@
    }
   ],
   "snap": "galagads.png",
-  "tsnap": "galagads-title.png"
+  "tsnap": "galagads-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Galaga Ghost (Set 1) [HBMAME]",
@@ -24267,7 +24655,11 @@
     "mtitle": "Galaga Ghost (Set 1) [HBMAME]",
     "region": null
    }
-  ]
+  ],
+  "snap": null,
+  "tsnap": null,
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Galaga Ghost (Set 2 - 2002-11-28) [HBMAME]",
@@ -24336,7 +24728,11 @@
     "mtitle": "Galaga Ghost (Set 2 - 2002-11-28) [HBMAME]",
     "region": null
    }
-  ]
+  ],
+  "snap": null,
+  "tsnap": null,
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Galagalaxian [HBMAME]",
@@ -24405,7 +24801,11 @@
     "mtitle": "Galagalaxian [HBMAME]",
     "region": null
    }
-  ]
+  ],
+  "snap": null,
+  "tsnap": null,
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Galapede (Fast Shoot) [HBMAME]",
@@ -24474,7 +24874,11 @@
     "mtitle": "Galapede (Fast Shoot) [HBMAME]",
     "region": null
    }
-  ]
+  ],
+  "snap": null,
+  "tsnap": null,
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Galaxy Fight - Universal Warriors",
@@ -24565,7 +24969,9 @@
    }
   ],
   "snap": "galaxyfg.png",
-  "tsnap": "galaxyfg-title.png"
+  "tsnap": "galaxyfg-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Gals Panic",
@@ -24674,7 +25080,9 @@
    }
   ],
   "snap": "galpanic.png",
-  "tsnap": "galpanic-title.png"
+  "tsnap": "galpanic-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Gang Busters",
@@ -24778,6 +25186,7 @@
   ],
   "snap": "gbusters.png",
   "tsnap": "gbusters-title.png",
+  "tsnap_us": null,
   "tsnap_jp": "gbusters-title-jp.png"
  },
  {
@@ -24861,7 +25270,9 @@
    }
   ],
   "snap": "ganryu.png",
-  "tsnap": "ganryu-title.png"
+  "tsnap": "ganryu-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Gaous",
@@ -24930,7 +25341,11 @@
     "mtitle": "Gaous",
     "region": null
    }
-  ]
+  ],
+  "snap": null,
+  "tsnap": null,
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Gaplus",
@@ -25023,7 +25438,9 @@
    }
   ],
   "snap": "gaplus.png",
-  "tsnap": "gaplus-title.png"
+  "tsnap": "gaplus-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Gardia",
@@ -25104,7 +25521,9 @@
    }
   ],
   "snap": "gardia.png",
-  "tsnap": "gardia-title.png"
+  "tsnap": "gardia-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Garou - Mark of the Wolves",
@@ -25229,7 +25648,9 @@
    }
   ],
   "snap": "garou.png",
-  "tsnap": "garou-title.png"
+  "tsnap": "garou-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Gate of Doom",
@@ -25364,7 +25785,8 @@
   ],
   "snap": "darkseal.png",
   "tsnap": "darkseal-title.png",
-  "tsnap_us": "darkseal-title-us.png"
+  "tsnap_us": "darkseal-title-us.png",
+  "tsnap_jp": null
  },
  {
   "title": "Gauntlet",
@@ -25467,7 +25889,9 @@
    }
   ],
   "snap": "gauntlet.png",
-  "tsnap": "gauntlet-title.png"
+  "tsnap": "gauntlet-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Gauntlet II",
@@ -25568,7 +25992,9 @@
    }
   ],
   "snap": "gaunt2.png",
-  "tsnap": "gaunt2-title.png"
+  "tsnap": "gaunt2-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Gekirindan",
@@ -25645,7 +26071,9 @@
    }
   ],
   "snap": "gekiridn.png",
-  "tsnap": "gekiridn-title.png"
+  "tsnap": "gekiridn-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Gemini Wing",
@@ -25746,7 +26174,9 @@
    }
   ],
   "snap": "gemini.png",
-  "tsnap": "gemini-title.png"
+  "tsnap": "gemini-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Ghost Pilots",
@@ -25848,7 +26278,9 @@
    }
   ],
   "snap": "gpilots.png",
-  "tsnap": "gpilots-title.png"
+  "tsnap": "gpilots-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Ghostlop",
@@ -25929,7 +26361,9 @@
    }
   ],
   "snap": "ghostlop.png",
-  "tsnap": "ghostlop-title.png"
+  "tsnap": "ghostlop-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Ghosts'n Goblins",
@@ -26434,6 +26868,7 @@
   ],
   "snap": "gigawing.png",
   "tsnap": "gigawing-title.png",
+  "tsnap_us": null,
   "tsnap_jp": "gigawing-title-jp.png"
  },
  {
@@ -26519,7 +26954,9 @@
    }
   ],
   "snap": "gigandes.png",
-  "tsnap": "gigandes-title.png"
+  "tsnap": "gigandes-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Goal! Goal! Goal!",
@@ -26600,7 +27037,9 @@
    }
   ],
   "snap": "goalx3.png",
-  "tsnap": "goalx3-title.png"
+  "tsnap": "goalx3-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Golden Axe",
@@ -26759,6 +27198,7 @@
   ],
   "snap": "goldnaxe.png",
   "tsnap": "goldnaxe-title.png",
+  "tsnap_us": null,
   "tsnap_jp": "goldnaxe-title-jp.png"
  },
  {
@@ -26951,7 +27391,8 @@
   ],
   "snap": "glfgreat.png",
   "tsnap": "glfgreat-title.png",
-  "tsnap_us": "glfgreat-title-us.png"
+  "tsnap_us": "glfgreat-title-us.png",
+  "tsnap_jp": null
  },
  {
   "title": "Gradius",
@@ -27211,6 +27652,7 @@
   ],
   "snap": "vulcan.png",
   "tsnap": "vulcan-title.png",
+  "tsnap_us": null,
   "tsnap_jp": "vulcan-title-jp.png"
  },
  {
@@ -27347,6 +27789,7 @@
   ],
   "snap": "gradius3.png",
   "tsnap": "gradius3-title.png",
+  "tsnap_us": null,
   "tsnap_jp": "gradius3-title-jp.png"
  },
  {
@@ -27420,7 +27863,9 @@
    }
   ],
   "snap": "gseeker.png",
-  "tsnap": "gseeker-title.png"
+  "tsnap": "gseeker-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Gridiron Fight",
@@ -27493,7 +27938,9 @@
    }
   ],
   "snap": "gridiron.png",
-  "tsnap": "gridiron-title.png"
+  "tsnap": "gridiron-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Grind Stormer",
@@ -27601,6 +28048,7 @@
   ],
   "snap": "grindstm.png",
   "tsnap": "grindstm-title.png",
+  "tsnap_us": null,
   "tsnap_jp": "grindstm-title-jp.png"
  },
  {
@@ -27675,7 +28123,9 @@
    }
   ],
   "snap": "grobda.png",
-  "tsnap": "grobda-title.png"
+  "tsnap": "grobda-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Guardian",
@@ -27756,7 +28206,9 @@
    }
   ],
   "snap": "grdian.png",
-  "tsnap": "grdian-title.png"
+  "tsnap": "grdian-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Gulun.Pa!",
@@ -27831,7 +28283,9 @@
    }
   ],
   "snap": "gulunpa.png",
-  "tsnap": "gulunpa-title.png"
+  "tsnap": "gulunpa-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Gun Force II",
@@ -27907,7 +28361,9 @@
    }
   ],
   "snap": "gunforc2.png",
-  "tsnap": "gunforc2-title.png"
+  "tsnap": "gunforc2-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Gun.Smoke",
@@ -28170,6 +28626,7 @@
   ],
   "snap": "gunbird.png",
   "tsnap": "gunbird-title.png",
+  "tsnap_us": null,
   "tsnap_jp": "gunbird-title-jp.png"
  },
  {
@@ -28250,7 +28707,9 @@
    }
   ],
   "snap": "gunforce.png",
-  "tsnap": "gunforce-title.png"
+  "tsnap": "gunforce-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Gururin",
@@ -28331,7 +28790,9 @@
    }
   ],
   "snap": "gururin.png",
-  "tsnap": "gururin-title.png"
+  "tsnap": "gururin-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Guts n' Glory",
@@ -28404,7 +28865,9 @@
    }
   ],
   "snap": "guts.png",
-  "tsnap": "guts-title.png"
+  "tsnap": "guts-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Guwange",
@@ -28492,7 +28955,9 @@
    }
   ],
   "snap": "guwange.png",
-  "tsnap": "guwange-title.png"
+  "tsnap": "guwange-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Gyruss",
@@ -28579,7 +29044,9 @@
    }
   ],
   "snap": "gyruss.png",
-  "tsnap": "gyruss-title.png"
+  "tsnap": "gyruss-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Hammer Away",
@@ -28654,7 +29121,9 @@
    }
   ],
   "snap": "hamaway.png",
-  "tsnap": "hamaway-title.png"
+  "tsnap": "hamaway-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Hammerin' Harry",
@@ -28856,7 +29325,9 @@
    }
   ],
   "snap": "hangon.png",
-  "tsnap": "hangon-title.png"
+  "tsnap": "hangon-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Haunted Castle",
@@ -28984,6 +29455,7 @@
   ],
   "snap": "hcastle.png",
   "tsnap": "hcastle-title.png",
+  "tsnap_us": null,
   "tsnap_jp": "hcastle-title-jp.png"
  },
  {
@@ -29077,7 +29549,8 @@
   ],
   "snap": "hbarrel.png",
   "tsnap": "hbarrel-title.png",
-  "tsnap_us": "hbarrel-title-us.png"
+  "tsnap_us": "hbarrel-title-us.png",
+  "tsnap_jp": null
  },
  {
   "title": "Heavy Metal",
@@ -29167,7 +29640,9 @@
    }
   ],
   "snap": "hvymetal.png",
-  "tsnap": "hvymetal-title.png"
+  "tsnap": "hvymetal-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "High Impact Football",
@@ -29240,7 +29715,9 @@
    }
   ],
   "snap": "hiimpact.png",
-  "tsnap": "hiimpact-title.png"
+  "tsnap": "hiimpact-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "High Way Race",
@@ -29313,7 +29790,9 @@
    }
   ],
   "snap": "hwrace.png",
-  "tsnap": "hwrace-title.png"
+  "tsnap": "hwrace-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Hippodrome",
@@ -29443,6 +29922,7 @@
   ],
   "snap": "hippodrm.png",
   "tsnap": "hippodrm-title.png",
+  "tsnap_us": null,
   "tsnap_jp": "hippodrm-title-jp.png"
  },
  {
@@ -29526,7 +30006,9 @@
    }
   ],
   "snap": "hook.png",
-  "tsnap": "hook-title.png"
+  "tsnap": "hook-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Hopping Mappy",
@@ -29599,7 +30081,9 @@
    }
   ],
   "snap": "hopmappy.png",
-  "tsnap": "hopmappy-title.png"
+  "tsnap": "hopmappy-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Hyper Sports",
@@ -29705,6 +30189,7 @@
   ],
   "snap": "hyperspt.png",
   "tsnap": "hyperspt-title.png",
+  "tsnap_us": null,
   "tsnap_jp": "hyperspt-title-jp.png"
  },
  {
@@ -29831,6 +30316,7 @@
   ],
   "snap": "hsf2.png",
   "tsnap": "hsf2-title.png",
+  "tsnap_us": null,
   "tsnap_jp": "hsf2-title-jp.png"
  },
  {
@@ -29904,7 +30390,11 @@
     "mtitle": "Hypernoid",
     "region": null
    }
-  ]
+  ],
+  "snap": null,
+  "tsnap": null,
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Hyprnoid",
@@ -29973,7 +30463,11 @@
     "mtitle": "Hyprnoid",
     "region": null
    }
-  ]
+  ],
+  "snap": null,
+  "tsnap": null,
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "I'm Sorry",
@@ -30056,7 +30550,9 @@
    }
   ],
   "snap": "imsorry.png",
-  "tsnap": "imsorry-title.png"
+  "tsnap": "imsorry-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Idol Mahjong Final Romance 2",
@@ -30143,7 +30639,9 @@
    }
   ],
   "snap": "froman2b.png",
-  "tsnap": "froman2b-title.png"
+  "tsnap": "froman2b-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Image Fight",
@@ -30224,7 +30722,9 @@
    }
   ],
   "snap": "imgfight.png",
-  "tsnap": "imgfight-title.png"
+  "tsnap": "imgfight-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "In The Hunt",
@@ -30305,7 +30805,9 @@
    }
   ],
   "snap": "inthunt.png",
-  "tsnap": "inthunt-title.png"
+  "tsnap": "inthunt-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Indiana Jones and the Temple of Doom",
@@ -30389,7 +30891,9 @@
    }
   ],
   "snap": "indytemp.png",
-  "tsnap": "indytemp-title.png"
+  "tsnap": "indytemp-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Inferno",
@@ -30471,7 +30975,9 @@
    }
   ],
   "snap": "inferno.png",
-  "tsnap": "inferno-title.png"
+  "tsnap": "inferno-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Insector X",
@@ -30578,6 +31084,7 @@
   ],
   "snap": "insectx.png",
   "tsnap": "insectx-title.png",
+  "tsnap_us": null,
   "tsnap_jp": "insectx-title-jp.png"
  },
  {
@@ -30651,7 +31158,9 @@
    }
   ],
   "snap": "intcup94.png",
-  "tsnap": "intcup94-title.png"
+  "tsnap": "intcup94-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Iron Clad",
@@ -30740,7 +31249,9 @@
    }
   ],
   "snap": "ironclad.png",
-  "tsnap": "ironclad-title.png"
+  "tsnap": "ironclad-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Jail Break",
@@ -30819,7 +31330,9 @@
    }
   ],
   "snap": "jailbrek.png",
-  "tsnap": "jailbrek-title.png"
+  "tsnap": "jailbrek-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Janpai Puzzle Choukou",
@@ -30895,7 +31408,9 @@
    }
   ],
   "snap": "choko.png",
-  "tsnap": "choko-title.png"
+  "tsnap": "choko-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Janshin Densetsu - Quest of Jongmaster",
@@ -30980,7 +31495,9 @@
    }
   ],
   "snap": "janshin.png",
-  "tsnap": "janshin-title.png"
+  "tsnap": "janshin-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Jin",
@@ -31053,7 +31570,9 @@
    }
   ],
   "snap": "jin.png",
-  "tsnap": "jin-title.png"
+  "tsnap": "jin-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Jockey Grand Prix",
@@ -31130,7 +31649,9 @@
    }
   ],
   "snap": "jockeygp.png",
-  "tsnap": "jockeygp-title.png"
+  "tsnap": "jockeygp-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Joust",
@@ -31219,7 +31740,9 @@
    }
   ],
   "snap": "joust.png",
-  "tsnap": "joust-title.png"
+  "tsnap": "joust-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Joust 2 - Survival of the Fittest",
@@ -31292,7 +31815,9 @@
    }
   ],
   "snap": "joust2.png",
-  "tsnap": "joust2-title.png"
+  "tsnap": "joust2-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Jungle King",
@@ -31383,7 +31908,9 @@
    }
   ],
   "snap": "junglek.png",
-  "tsnap": "junglek-title.png"
+  "tsnap": "junglek-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Jyangokushi: Haoh no Saihai",
@@ -31458,7 +31985,9 @@
    }
   ],
   "snap": "jyangoku.png",
-  "tsnap": "jyangoku-title.png"
+  "tsnap": "jyangoku-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Kageki",
@@ -31572,7 +32101,8 @@
   ],
   "snap": "kageki.png",
   "tsnap": "kageki-title.png",
-  "tsnap_us": "kageki-title-us.png"
+  "tsnap_us": "kageki-title-us.png",
+  "tsnap_jp": null
  },
  {
   "title": "Kaiser Knuckle",
@@ -31645,7 +32175,9 @@
    }
   ],
   "snap": "kaiserkn.png",
-  "tsnap": "kaiserkn-title.png"
+  "tsnap": "kaiserkn-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Karate Champ",
@@ -31848,6 +32380,7 @@
   ],
   "snap": "kchamp.png",
   "tsnap": "kchamp-title.png",
+  "tsnap_us": null,
   "tsnap_jp": "kchamp-title-jp.png"
  },
  {
@@ -31959,6 +32492,7 @@
   ],
   "snap": "karnov.png",
   "tsnap": "karnov-title.png",
+  "tsnap_us": null,
   "tsnap_jp": "karnov-title-jp.png"
  },
  {
@@ -32050,7 +32584,9 @@
    }
   ],
   "snap": "karnovr.png",
-  "tsnap": "karnovr-title.png"
+  "tsnap": "karnovr-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Kicker",
@@ -32146,7 +32682,9 @@
    }
   ],
   "snap": "kicker.png",
-  "tsnap": "kicker-title.png"
+  "tsnap": "kicker-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "KiKi KaiKai",
@@ -32226,7 +32764,9 @@
    }
   ],
   "snap": "kikikai.png",
-  "tsnap": "kikikai-title.png"
+  "tsnap": "kikikai-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "King of the Monsters",
@@ -32328,7 +32868,9 @@
    }
   ],
   "snap": "kotm.png",
-  "tsnap": "kotm-title.png"
+  "tsnap": "kotm-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "King of the Monsters 2 - The Next Thing",
@@ -32432,7 +32974,9 @@
    }
   ],
   "snap": "kotm2.png",
-  "tsnap": "kotm2-title.png"
+  "tsnap": "kotm2-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Kingdom Grandprix",
@@ -32507,7 +33051,9 @@
    }
   ],
   "snap": "kingdmgp.png",
-  "tsnap": "kingdmgp-title.png"
+  "tsnap": "kingdmgp-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Kizuna Encounter - Super Tag Battle",
@@ -32595,6 +33141,7 @@
   ],
   "snap": "kizuna.png",
   "tsnap": "kizuna-title.png",
+  "tsnap_us": null,
   "tsnap_jp": "kizuna-title-jp.png"
  },
  {
@@ -32710,7 +33257,9 @@
    }
   ],
   "snap": "klax.png",
-  "tsnap": "klax-title.png"
+  "tsnap": "klax-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Knights of the Round",
@@ -32914,7 +33463,9 @@
    }
   ],
   "snap": "kbash.png",
-  "tsnap": "kbash-title.png"
+  "tsnap": "kbash-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Konami's Ping-Pong",
@@ -32996,7 +33547,9 @@
    }
   ],
   "snap": "pingpong.png",
-  "tsnap": "pingpong-title.png"
+  "tsnap": "pingpong-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Kosodate Quiz My Angel 3",
@@ -33071,7 +33624,9 @@
    }
   ],
   "snap": "myangel3.png",
-  "tsnap": "myangel3-title.png"
+  "tsnap": "myangel3-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Labyrinth Runner",
@@ -33146,7 +33701,9 @@
    }
   ],
   "snap": "labyrunrf.png",
-  "tsnap": "labyrunrf-title.png"
+  "tsnap": "labyrunrf-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Land Maker",
@@ -33221,7 +33778,9 @@
    }
   ],
   "snap": "landmakr.png",
-  "tsnap": "landmakr-title.png"
+  "tsnap": "landmakr-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Laser Ghost",
@@ -33415,7 +33974,9 @@
    }
   ],
   "snap": "lasthope.png",
-  "tsnap": "lasthope-title.png"
+  "tsnap": "lasthope-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Last Resort",
@@ -33515,7 +34076,9 @@
    }
   ],
   "snap": "lresort.png",
-  "tsnap": "lresort-title.png"
+  "tsnap": "lresort-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Last Striker",
@@ -33590,7 +34153,9 @@
    }
   ],
   "snap": "kyustrkr.png",
-  "tsnap": "kyustrkr-title.png"
+  "tsnap": "kyustrkr-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "League Bowling",
@@ -33677,7 +34242,9 @@
    }
   ],
   "snap": "lbowling.png",
-  "tsnap": "lbowling-title.png"
+  "tsnap": "lbowling-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Lee Trevino's Fighting Golf",
@@ -33756,7 +34323,9 @@
    }
   ],
   "snap": "fitegolf.png",
-  "tsnap": "fitegolf-title.png"
+  "tsnap": "fitegolf-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Legend of Hero Tonma",
@@ -33836,6 +34405,7 @@
   ],
   "snap": "loht.png",
   "tsnap": "loht-title.png",
+  "tsnap_us": null,
   "tsnap_jp": "loht-title-jp.png"
  },
  {
@@ -33923,7 +34493,9 @@
    }
   ],
   "snap": "legendos.png",
-  "tsnap": "legendos-title.png"
+  "tsnap": "legendos-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Legendary Wings",
@@ -34045,6 +34617,7 @@
   ],
   "snap": "lwings.png",
   "tsnap": "lwings-title.png",
+  "tsnap_us": null,
   "tsnap_jp": "lwings-title-jp.png"
  },
  {
@@ -34120,7 +34693,9 @@
    }
   ],
   "snap": "lethalth.png",
-  "tsnap": "lethalth-title.png"
+  "tsnap": "lethalth-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Light Bringer",
@@ -34195,7 +34770,9 @@
    }
   ],
   "snap": "lightbr.png",
-  "tsnap": "lightbr-title.png"
+  "tsnap": "lightbr-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Lightning Fighters",
@@ -34393,7 +34970,9 @@
    }
   ],
   "snap": "llander.png",
-  "tsnap": "llander-title.png"
+  "tsnap": "llander-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "M.I.A. - Missing in Action",
@@ -34478,7 +35057,9 @@
    }
   ],
   "snap": "mia.png",
-  "tsnap": "mia-title.png"
+  "tsnap": "mia-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Magic Sword: Heroic Fantasy",
@@ -34699,7 +35280,9 @@
    }
   ],
   "snap": "mcatadv.png",
-  "tsnap": "mcatadv-title.png"
+  "tsnap": "mcatadv-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Magical Drop II",
@@ -34785,7 +35368,9 @@
    }
   ],
   "snap": "magdrop2.png",
-  "tsnap": "magdrop2-title.png"
+  "tsnap": "magdrop2-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Magical Drop III",
@@ -34875,7 +35460,9 @@
    }
   ],
   "snap": "magdrop3.png",
-  "tsnap": "magdrop3-title.png"
+  "tsnap": "magdrop3-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Magical Pumpkin: Puroland de Daibouken",
@@ -34950,7 +35537,9 @@
    }
   ],
   "snap": "mpumpkin.png",
-  "tsnap": "mpumpkin-title.png"
+  "tsnap": "mpumpkin-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Magician Lord",
@@ -35051,7 +35640,9 @@
    }
   ],
   "snap": "maglord.png",
-  "tsnap": "maglord-title.png"
+  "tsnap": "maglord-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Mahjong Kyo Retsuden",
@@ -35136,7 +35727,9 @@
    }
   ],
   "snap": "mahretsu.png",
-  "tsnap": "mahretsu-title.png"
+  "tsnap": "mahretsu-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Major League",
@@ -35209,7 +35802,9 @@
    }
   ],
   "snap": "mjleague.png",
-  "tsnap": "mjleague-title.png"
+  "tsnap": "mjleague-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Major Title 2",
@@ -35284,7 +35879,9 @@
    }
   ],
   "snap": "majtitl2.png",
-  "tsnap": "majtitl2-title.png"
+  "tsnap": "majtitl2-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Mania Challenge",
@@ -35371,7 +35968,9 @@
    }
   ],
   "snap": "maniach.png",
-  "tsnap": "maniach-title.png"
+  "tsnap": "maniach-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Mappy",
@@ -35457,7 +36056,9 @@
    }
   ],
   "snap": "mappy.png",
-  "tsnap": "mappy-title.png"
+  "tsnap": "mappy-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Marble Madness",
@@ -35553,7 +36154,9 @@
    }
   ],
   "snap": "marble.png",
-  "tsnap": "marble-title.png"
+  "tsnap": "marble-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Marchen Maze",
@@ -35647,7 +36250,9 @@
    }
   ],
   "snap": "mmaze.png",
-  "tsnap": "mmaze-title.png"
+  "tsnap": "mmaze-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Mario Bros",
@@ -35730,7 +36335,11 @@
     "mtitle": "Mario Bros",
     "region": null
    }
-  ]
+  ],
+  "snap": null,
+  "tsnap": null,
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Mars Matrix: Hyper Solid Shooting",
@@ -35844,6 +36453,7 @@
   ],
   "snap": "mmatrix.png",
   "tsnap": "mmatrix-title.png",
+  "tsnap_us": null,
   "tsnap_jp": "mmatrix-title-jp.png"
  },
  {
@@ -36539,7 +37149,9 @@
    }
   ],
   "snap": "masterw.png",
-  "tsnap": "masterw-title.png"
+  "tsnap": "masterw-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Mat Mania",
@@ -36633,7 +37245,9 @@
    }
   ],
   "snap": "matmania.png",
-  "tsnap": "matmania-title.png"
+  "tsnap": "matmania-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Matrimelee",
@@ -36720,7 +37334,9 @@
    }
   ],
   "snap": "matrim.png",
-  "tsnap": "matrim-title.png"
+  "tsnap": "matrim-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Mayday",
@@ -36797,7 +37413,9 @@
    }
   ],
   "snap": "mayday.png",
-  "tsnap": "mayday-title.png"
+  "tsnap": "mayday-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Mazinger Z",
@@ -36876,7 +37494,9 @@
    }
   ],
   "snap": "mazinger.png",
-  "tsnap": "mazinger-title.png"
+  "tsnap": "mazinger-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Mega Man 2: The Power Fighters",
@@ -37007,6 +37627,7 @@
   ],
   "snap": "megaman2.png",
   "tsnap": "megaman2-title.png",
+  "tsnap_us": null,
   "tsnap_jp": "megaman2-title-jp.png"
  },
  {
@@ -37174,6 +37795,7 @@
   ],
   "snap": "megaman.png",
   "tsnap": "megaman-title.png",
+  "tsnap_us": null,
   "tsnap_jp": "megaman-title-jp.png"
  },
  {
@@ -37277,6 +37899,7 @@
   ],
   "snap": "mtwins.png",
   "tsnap": "mtwins-title.png",
+  "tsnap_us": null,
   "tsnap_jp": "mtwins-title-jp.png"
  },
  {
@@ -37411,7 +38034,9 @@
    }
   ],
   "snap": "megazone.png",
-  "tsnap": "megazone-title.png"
+  "tsnap": "megazone-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Meikyu Jima",
@@ -37487,7 +38112,9 @@
    }
   ],
   "snap": "kikcubic.png",
-  "tsnap": "kikcubic-title.png"
+  "tsnap": "kikcubic-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Mercs",
@@ -37690,7 +38317,9 @@
    }
   ],
   "snap": "metafox.png",
-  "tsnap": "metafox-title.png"
+  "tsnap": "metafox-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Metal Slug - Super Vehicle-001",
@@ -37780,7 +38409,9 @@
    }
   ],
   "snap": "mslug.png",
-  "tsnap": "mslug-title.png"
+  "tsnap": "mslug-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Metal Slug 2 - Super Vehicle-001/II",
@@ -37883,7 +38514,9 @@
    }
   ],
   "snap": "mslug2.png",
-  "tsnap": "mslug2-title.png"
+  "tsnap": "mslug2-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Metal Slug 3",
@@ -37982,7 +38615,9 @@
    }
   ],
   "snap": "mslug3.png",
-  "tsnap": "mslug3-title.png"
+  "tsnap": "mslug3-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Metal Slug 4",
@@ -38098,7 +38733,9 @@
    }
   ],
   "snap": "mslug4.png",
-  "tsnap": "mslug4-title.png"
+  "tsnap": "mslug4-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Metal Slug 5",
@@ -38213,7 +38850,9 @@
    }
   ],
   "snap": "mslug5.png",
-  "tsnap": "mslug5-title.png"
+  "tsnap": "mslug5-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Metal Slug 6",
@@ -38295,7 +38934,9 @@
    }
   ],
   "snap": "mslug6.png",
-  "tsnap": "mslug6-title.png"
+  "tsnap": "mslug6-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Metal Slug X - Super Vehicle-001",
@@ -38381,7 +39022,9 @@
    }
   ],
   "snap": "mslugx.png",
-  "tsnap": "mslugx-title.png"
+  "tsnap": "mslugx-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Metamorphic Force",
@@ -38454,7 +39097,9 @@
    }
   ],
   "snap": "metamrph.png",
-  "tsnap": "metamrph-title.png"
+  "tsnap": "metamrph-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Metro-Cross",
@@ -38548,7 +39193,9 @@
    }
   ],
   "snap": "metrocrs.png",
-  "tsnap": "metrocrs-title.png"
+  "tsnap": "metrocrs-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Michael Jackson's Moonwalker",
@@ -38784,7 +39431,8 @@
   ],
   "snap": "midres.png",
   "tsnap": "midres-title.png",
-  "tsnap_us": "midres-title-us.png"
+  "tsnap_us": "midres-title-us.png",
+  "tsnap_jp": null
  },
  {
   "title": "Mighty! Pang",
@@ -39043,7 +39691,9 @@
    }
   ],
   "snap": "mikie.png",
-  "tsnap": "mikie-title.png"
+  "tsnap": "mikie-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Mille Miglia 2: Great 1000 Miles Rally",
@@ -39132,7 +39782,9 @@
    }
   ],
   "snap": "gtmr2.png",
-  "tsnap": "gtmr2-title.png"
+  "tsnap": "gtmr2-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Minasan no Okagesamadesu! Dai Sugoroku Taikai",
@@ -39217,7 +39869,9 @@
    }
   ],
   "snap": "minasan.png",
-  "tsnap": "minasan-title.png"
+  "tsnap": "minasan-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Mirax",
@@ -39302,7 +39956,9 @@
    }
   ],
   "snap": "mirax.png",
-  "tsnap": "mirax-title.png"
+  "tsnap": "mirax-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Mister Viking",
@@ -39383,7 +40039,9 @@
    }
   ],
   "snap": "mrviking.png",
-  "tsnap": "mrviking-title.png"
+  "tsnap": "mrviking-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Money Puzzle Exchanger",
@@ -39472,7 +40130,9 @@
    }
   ],
   "snap": "miexchng.png",
-  "tsnap": "miexchng-title.png"
+  "tsnap": "miexchng-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Monita to Rimoko no Head On Channel",
@@ -39554,7 +40214,9 @@
    }
   ],
   "snap": "headonch.png",
-  "tsnap": "headonch-title.png"
+  "tsnap": "headonch-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Monitor Test ROM",
@@ -39631,7 +40293,11 @@
     "mtitle": "Monitor Test ROM",
     "region": null
    }
-  ]
+  ],
+  "snap": null,
+  "tsnap": null,
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Moon Patrol",
@@ -39715,7 +40381,9 @@
    }
   ],
   "snap": "mpatrol.png",
-  "tsnap": "mpatrol-title.png"
+  "tsnap": "mpatrol-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Moriguchi Hiroko no Quiz de Hyuu!Hyuu!",
@@ -39788,7 +40456,9 @@
    }
   ],
   "snap": "quizhuhu.png",
-  "tsnap": "quizhuhu-title.png"
+  "tsnap": "quizhuhu-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Mortal Kombat",
@@ -39877,7 +40547,9 @@
    }
   ],
   "snap": "mk.png",
-  "tsnap": "mk-title.png"
+  "tsnap": "mk-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Motos",
@@ -39959,7 +40631,9 @@
    }
   ],
   "snap": "motos.png",
-  "tsnap": "motos-title.png"
+  "tsnap": "motos-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Mr. Goemon",
@@ -40034,7 +40708,9 @@
    }
   ],
   "snap": "mrgoemon.png",
-  "tsnap": "mrgoemon-title.png"
+  "tsnap": "mrgoemon-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Ms. Pac-Man",
@@ -40147,7 +40823,9 @@
    }
   ],
   "snap": "mspacman.png",
-  "tsnap": "mspacman-title.png"
+  "tsnap": "mspacman-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Muscle Bomber Duo: Ultimate Team Battle",
@@ -40243,6 +40921,7 @@
   ],
   "snap": "mbombrd.png",
   "tsnap": "mbombrd-title.png",
+  "tsnap_us": null,
   "tsnap_jp": "mbombrd-title-jp.png"
  },
  {
@@ -40399,6 +41078,7 @@
   ],
   "snap": "mutantf.png",
   "tsnap": "mutantf-title.png",
+  "tsnap_us": null,
   "tsnap_jp": "mutantf-title-jp.png"
  },
  {
@@ -40486,7 +41166,9 @@
    }
   ],
   "snap": "mutnat.png",
-  "tsnap": "mutnat-title.png"
+  "tsnap": "mutnat-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "MVP",
@@ -40575,6 +41257,7 @@
   ],
   "snap": "mvp.png",
   "tsnap": "mvp-title.png",
+  "tsnap_us": null,
   "tsnap_jp": "mvp-title-jp.png"
  },
  {
@@ -40679,6 +41362,7 @@
   ],
   "snap": "mx5000.png",
   "tsnap": "mx5000-title.png",
+  "tsnap_us": null,
   "tsnap_jp": "mx5000-title-jp.png"
  },
  {
@@ -40766,7 +41450,9 @@
    }
   ],
   "snap": "myhero.png",
-  "tsnap": "myhero-title.png"
+  "tsnap": "myhero-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Mystic Marathon",
@@ -40839,7 +41525,9 @@
    }
   ],
   "snap": "mysticm.png",
-  "tsnap": "mysticm-title.png"
+  "tsnap": "mysticm-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Mystic Riders",
@@ -40914,7 +41602,9 @@
    }
   ],
   "snap": "mysticri.png",
-  "tsnap": "mysticri-title.png"
+  "tsnap": "mysticri-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Mystic Warriors",
@@ -40987,7 +41677,9 @@
    }
   ],
   "snap": "mystwarr.png",
-  "tsnap": "mystwarr-title.png"
+  "tsnap": "mystwarr-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "N.Y. Captor",
@@ -41076,7 +41768,9 @@
    }
   ],
   "snap": "nycaptor.png",
-  "tsnap": "nycaptor-title.png"
+  "tsnap": "nycaptor-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Naked Donkey Kong - HBMame",
@@ -41145,7 +41839,11 @@
     "mtitle": "Naked Donkey Kong - HBMame",
     "region": null
    }
-  ]
+  ],
+  "snap": null,
+  "tsnap": null,
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "NAM-1975",
@@ -41232,7 +41930,9 @@
    }
   ],
   "snap": "nam1975.png",
-  "tsnap": "nam1975-title.png"
+  "tsnap": "nam1975-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Namco Classic Collection Vol.1",
@@ -41305,7 +42005,9 @@
    }
   ],
   "snap": "ncv1.png",
-  "tsnap": "ncv1-title.png"
+  "tsnap": "ncv1-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Namco Classic Collection Vol.2",
@@ -41378,7 +42080,9 @@
    }
   ],
   "snap": "ncv2.png",
-  "tsnap": "ncv2-title.png"
+  "tsnap": "ncv2-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Narc",
@@ -41462,7 +42166,9 @@
    }
   ],
   "snap": "narc.png",
-  "tsnap": "narc-title.png"
+  "tsnap": "narc-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "NBA Jam",
@@ -41561,7 +42267,9 @@
    }
   ],
   "snap": "nbajam.png",
-  "tsnap": "nbajam-title.png"
+  "tsnap": "nbajam-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "NBA Jam Tournament Edition",
@@ -41649,7 +42357,9 @@
    }
   ],
   "snap": "nbajamte.png",
-  "tsnap": "nbajamte-title.png"
+  "tsnap": "nbajamte-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Nemo",
@@ -41762,6 +42472,7 @@
   ],
   "snap": "nemo.png",
   "tsnap": "nemo-title.png",
+  "tsnap_us": null,
   "tsnap_jp": "nemo-title-jp.png"
  },
  {
@@ -41839,7 +42550,11 @@
     "mtitle": "Neo Black Tiger",
     "region": null
    }
-  ]
+  ],
+  "snap": null,
+  "tsnap": null,
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Neo Bomberman",
@@ -41920,7 +42635,9 @@
    }
   ],
   "snap": "neobombe.png",
-  "tsnap": "neobombe-title.png"
+  "tsnap": "neobombe-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Neo Drift Out - New Technology",
@@ -42001,7 +42718,9 @@
    }
   ],
   "snap": "neodrift.png",
-  "tsnap": "neodrift-title.png"
+  "tsnap": "neodrift-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Neo Fight",
@@ -42078,7 +42797,11 @@
     "mtitle": "Neo Fight",
     "region": null
    }
-  ]
+  ],
+  "snap": null,
+  "tsnap": null,
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Neo Mr. Do!",
@@ -42165,7 +42888,9 @@
    }
   ],
   "snap": "neomrdo.png",
-  "tsnap": "neomrdo-title.png"
+  "tsnap": "neomrdo-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Neo Thunder",
@@ -42242,7 +42967,11 @@
     "mtitle": "Neo Thunder",
     "region": null
    }
-  ]
+  ],
+  "snap": null,
+  "tsnap": null,
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Neo Turf Masters",
@@ -42331,7 +43060,9 @@
    }
   ],
   "snap": "turfmast.png",
-  "tsnap": "turfmast-title.png"
+  "tsnap": "turfmast-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Neo-Geo Cup '98 - The Road to the Victory",
@@ -42417,7 +43148,9 @@
    }
   ],
   "snap": "neocup98.png",
-  "tsnap": "neocup98-title.png"
+  "tsnap": "neocup98-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "NeoTRIS",
@@ -42498,7 +43231,11 @@
     "mtitle": "NeoTRIS",
     "region": null
    }
-  ]
+  ],
+  "snap": null,
+  "tsnap": null,
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "New Rally X",
@@ -42572,7 +43309,9 @@
    }
   ],
   "snap": "nrallyx.png",
-  "tsnap": "nrallyx-title.png"
+  "tsnap": "nrallyx-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "New Super Mario Bros. Demo",
@@ -42645,7 +43384,11 @@
     "mtitle": "New Super Mario Bros. Demo",
     "region": null
    }
-  ]
+  ],
+  "snap": null,
+  "tsnap": null,
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Nibbler",
@@ -42722,7 +43465,9 @@
    }
   ],
   "snap": "nibbler.png",
-  "tsnap": "nibbler-title.png"
+  "tsnap": "nibbler-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Night Warriors: Darkstalkers' Revenge",
@@ -43013,7 +43758,9 @@
    }
   ],
   "snap": "nitd.png",
-  "tsnap": "nitd-title.png"
+  "tsnap": "nitd-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Ninja Baseball Bat Man",
@@ -43088,7 +43835,9 @@
    }
   ],
   "snap": "nbbatman.png",
-  "tsnap": "nbbatman-title.png"
+  "tsnap": "nbbatman-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Ninja Combat",
@@ -43188,7 +43937,9 @@
    }
   ],
   "snap": "ncombat.png",
-  "tsnap": "ncombat-title.png"
+  "tsnap": "ncombat-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Ninja Commando",
@@ -43279,7 +44030,9 @@
    }
   ],
   "snap": "ncommand.png",
-  "tsnap": "ncommand-title.png"
+  "tsnap": "ncommand-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Ninja Gaiden",
@@ -43520,7 +44273,9 @@
    }
   ],
   "snap": "ninjamas.png",
-  "tsnap": "ninjamas-title.png"
+  "tsnap": "ninjamas-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Ninja Spirit",
@@ -43608,6 +44363,7 @@
   ],
   "snap": "nspirit.png",
   "tsnap": "nspirit-title.png",
+  "tsnap_us": null,
   "tsnap_jp": "nspirit-title-jp.png"
  },
  {
@@ -43726,6 +44482,7 @@
   ],
   "snap": "nitrobal.png",
   "tsnap": "nitrobal-title.png",
+  "tsnap_us": null,
   "tsnap_jp": "nitrobal-title-jp.png"
  },
  {
@@ -43810,7 +44567,9 @@
    }
   ],
   "snap": "nob.png",
-  "tsnap": "nob-title.png"
+  "tsnap": "nob-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Onna Sanshirou - Typhoon Gal",
@@ -43895,7 +44654,9 @@
    }
   ],
   "snap": "onna34ro.png",
-  "tsnap": "onna34ro-title.png"
+  "tsnap": "onna34ro-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "OOPArts",
@@ -43976,7 +44737,9 @@
    }
   ],
   "snap": "ooparts.png",
-  "tsnap": "ooparts-title.png"
+  "tsnap": "ooparts-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Operation Wolf",
@@ -44337,7 +45100,9 @@
    }
   ],
   "snap": "outrun.png",
-  "tsnap": "outrun-title.png"
+  "tsnap": "outrun-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Over Top",
@@ -44422,7 +45187,9 @@
    }
   ],
   "snap": "overtop.png",
-  "tsnap": "overtop-title.png"
+  "tsnap": "overtop-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Pac & Pal",
@@ -44511,7 +45278,9 @@
    }
   ],
   "snap": "pacnpal.png",
-  "tsnap": "pacnpal-title.png"
+  "tsnap": "pacnpal-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Pac-Land",
@@ -44663,7 +45432,9 @@
    }
   ],
   "snap": "pacland.png",
-  "tsnap": "pacland-title.png"
+  "tsnap": "pacland-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Pac-Man",
@@ -44781,7 +45552,9 @@
    }
   ],
   "snap": "puckman.png",
-  "tsnap": "puckman-title.png"
+  "tsnap": "puckman-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Pac-Mania",
@@ -44896,7 +45669,9 @@
    }
   ],
   "snap": "pacmania.png",
-  "tsnap": "pacmania-title.png"
+  "tsnap": "pacmania-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Pang",
@@ -45150,6 +45925,7 @@
   ],
   "snap": "pang3.png",
   "tsnap": "pang3-title.png",
+  "tsnap_us": null,
   "tsnap_jp": "pang3-title-jp.png"
  },
  {
@@ -45236,7 +46012,9 @@
    }
   ],
   "snap": "panicbom.png",
-  "tsnap": "panicbom-title.png"
+  "tsnap": "panicbom-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Paperboy",
@@ -45334,7 +46112,9 @@
    }
   ],
   "snap": "paperboy.png",
-  "tsnap": "paperboy-title.png"
+  "tsnap": "paperboy-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Parodius Da!: Shinwa kara Owarai e",
@@ -45454,6 +46234,7 @@
   ],
   "snap": "parodius.png",
   "tsnap": "parodius-title.png",
+  "tsnap_us": null,
   "tsnap_jp": "parodius-title-jp.png"
  },
  {
@@ -45605,6 +46386,7 @@
   ],
   "snap": "passsht.png",
   "tsnap": "passsht-title.png",
+  "tsnap_us": null,
   "tsnap_jp": "passsht-title-jp.png"
  },
  {
@@ -45681,7 +46463,9 @@
    }
   ],
   "snap": "perfrman.png",
-  "tsnap": "perfrman-title.png"
+  "tsnap": "perfrman-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Peter Pack Rat",
@@ -45761,7 +46545,9 @@
    }
   ],
   "snap": "peterpak.png",
-  "tsnap": "peterpak-title.png"
+  "tsnap": "peterpak-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Phoenix",
@@ -45842,7 +46628,9 @@
    }
   ],
   "snap": "phoenix.png",
-  "tsnap": "phoenix-title.png"
+  "tsnap": "phoenix-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Pickin'",
@@ -45916,7 +46704,9 @@
    }
   ],
   "snap": "pickin.png",
-  "tsnap": "pickin-title.png"
+  "tsnap": "pickin-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Pipi & Bibis",
@@ -45991,7 +46781,9 @@
    }
   ],
   "snap": "pipibibs.png",
-  "tsnap": "pipibibs-title.png"
+  "tsnap": "pipibibs-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Pirate Ship Higemaru",
@@ -46067,7 +46859,9 @@
    }
   ],
   "snap": "higemaru.png",
-  "tsnap": "higemaru-title.png"
+  "tsnap": "higemaru-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Pistol Daimyo no Bouken",
@@ -46142,7 +46936,9 @@
    }
   ],
   "snap": "pistoldm.png",
-  "tsnap": "pistoldm-title.png"
+  "tsnap": "pistoldm-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Pitfall II",
@@ -46235,7 +47031,9 @@
    }
   ],
   "snap": "pitfall2.png",
-  "tsnap": "pitfall2-title.png"
+  "tsnap": "pitfall2-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "PlayBall!",
@@ -46308,7 +47106,9 @@
    }
   ],
   "snap": "playball.png",
-  "tsnap": "playball-title.png"
+  "tsnap": "playball-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Pleasure Goal",
@@ -46395,7 +47195,9 @@
    }
   ],
   "snap": "pgoal.png",
-  "tsnap": "pgoal-title.png"
+  "tsnap": "pgoal-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Pleiads",
@@ -46468,7 +47270,9 @@
    }
   ],
   "snap": "pleiads.png",
-  "tsnap": "pleiads-title.png"
+  "tsnap": "pleiads-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Pnickies",
@@ -46543,7 +47347,9 @@
    }
   ],
   "snap": "pnickj.png",
-  "tsnap": "pnickj-title.png"
+  "tsnap": "pnickj-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Pochi and Nyaa",
@@ -46624,7 +47430,9 @@
    }
   ],
   "snap": "pnyaa.png",
-  "tsnap": "pnyaa-title.png"
+  "tsnap": "pnyaa-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Pocket Fighter",
@@ -46763,6 +47571,7 @@
   ],
   "snap": "sgemf.png",
   "tsnap": "sgemf-title.png",
+  "tsnap_us": null,
   "tsnap_jp": "sgemf-title-jp.png"
  },
  {
@@ -46922,7 +47731,9 @@
    }
   ],
   "snap": "pcktgal.png",
-  "tsnap": "pcktgal-title.png"
+  "tsnap": "pcktgal-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Pocket Racer",
@@ -46997,7 +47808,9 @@
    }
   ],
   "snap": "pocketrc.png",
-  "tsnap": "pocketrc-title.png"
+  "tsnap": "pocketrc-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Point Blank 2",
@@ -47094,7 +47907,9 @@
    }
   ],
   "snap": "ptblank2.png",
-  "tsnap": "ptblank2-title.png"
+  "tsnap": "ptblank2-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Pokonyan! Balloon",
@@ -47169,7 +47984,9 @@
    }
   ],
   "snap": "pokonyan.png",
-  "tsnap": "pokonyan-title.png"
+  "tsnap": "pokonyan-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Pole Position",
@@ -47250,7 +48067,11 @@
     "mtitle": "Pole Position",
     "region": null
    }
-  ]
+  ],
+  "snap": null,
+  "tsnap": null,
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Pong",
@@ -47323,7 +48144,9 @@
    }
   ],
   "snap": "pong.png",
-  "tsnap": "pong-title.png"
+  "tsnap": "pong-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Pooyan",
@@ -47434,7 +48257,9 @@
    }
   ],
   "snap": "pooyan.png",
-  "tsnap": "pooyan-title.png"
+  "tsnap": "pooyan-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Pooyan Tester - HBMame",
@@ -47503,7 +48328,11 @@
     "mtitle": "Pooyan Tester - HBMame",
     "region": null
    }
-  ]
+  ],
+  "snap": null,
+  "tsnap": null,
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Pop 'n Bounce",
@@ -47586,7 +48415,9 @@
    }
   ],
   "snap": "popbounc.png",
-  "tsnap": "popbounc-title.png"
+  "tsnap": "popbounc-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Pop'n Pop",
@@ -47666,7 +48497,9 @@
    }
   ],
   "snap": "popnpop.png",
-  "tsnap": "popnpop-title.png"
+  "tsnap": "popnpop-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Popeye",
@@ -47793,7 +48626,9 @@
    }
   ],
   "snap": "popeye.png",
-  "tsnap": "popeye-title.png"
+  "tsnap": "popeye-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Poto Poto",
@@ -47868,7 +48703,9 @@
    }
   ],
   "snap": "potopoto.png",
-  "tsnap": "potopoto-title.png"
+  "tsnap": "potopoto-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Power Spikes II",
@@ -47953,7 +48790,9 @@
    }
   ],
   "snap": "pspikes2.png",
-  "tsnap": "pspikes2-title.png"
+  "tsnap": "pspikes2-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Prehistoric Isle 2",
@@ -48034,7 +48873,9 @@
    }
   ],
   "snap": "preisle2.png",
-  "tsnap": "preisle2-title.png"
+  "tsnap": "preisle2-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Premier Soccer",
@@ -48119,7 +48960,9 @@
    }
   ],
   "snap": "prmrsocr.png",
-  "tsnap": "prmrsocr-title.png"
+  "tsnap": "prmrsocr-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Pretty Soldier Sailor Moon",
@@ -48503,7 +49346,9 @@
    }
   ],
   "snap": "primglex.png",
-  "tsnap": "primglex-title.png"
+  "tsnap": "primglex-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Print Club",
@@ -48591,7 +49436,9 @@
    }
   ],
   "snap": "pclubjv2.png",
-  "tsnap": "pclubjv2-title.png"
+  "tsnap": "pclubjv2-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Print Club",
@@ -48666,7 +49513,9 @@
    }
   ],
   "snap": "pclubj.png",
-  "tsnap": "pclubj-title.png"
+  "tsnap": "pclubj-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Print Club",
@@ -48741,7 +49590,9 @@
    }
   ],
   "snap": "pclubjv3.png",
-  "tsnap": "pclubjv3-title.png"
+  "tsnap": "pclubjv3-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Print Club",
@@ -48816,7 +49667,9 @@
    }
   ],
   "snap": "pclubjv4.png",
-  "tsnap": "pclubjv4-title.png"
+  "tsnap": "pclubjv4-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Print Club",
@@ -48891,7 +49744,9 @@
    }
   ],
   "snap": "pclubjv5.png",
-  "tsnap": "pclubjv5-title.png"
+  "tsnap": "pclubjv5-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Pro Tennis World Court",
@@ -48974,7 +49829,9 @@
    }
   ],
   "snap": "wldcourt.png",
-  "tsnap": "wldcourt-title.png"
+  "tsnap": "wldcourt-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Pro Yakyuu World Stadium",
@@ -49089,7 +49946,9 @@
    }
   ],
   "snap": "ws.png",
-  "tsnap": "ws-title.png"
+  "tsnap": "ws-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Progear",
@@ -49232,6 +50091,7 @@
   ],
   "snap": "progear.png",
   "tsnap": "progear-title.png",
+  "tsnap_us": null,
   "tsnap_jp": "progear-title-jp.png"
  },
  {
@@ -49347,7 +50207,8 @@
   ],
   "snap": "oscar.png",
   "tsnap": "oscar-title.png",
-  "tsnap_us": "oscar-title-us.png"
+  "tsnap_us": "oscar-title-us.png",
+  "tsnap_jp": null
  },
  {
   "title": "Puchi Carat",
@@ -49427,7 +50288,9 @@
    }
   ],
   "snap": "puchicar.png",
-  "tsnap": "puchicar-title.png"
+  "tsnap": "puchicar-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Pulstar",
@@ -49514,7 +50377,9 @@
    }
   ],
   "snap": "pulstar.png",
-  "tsnap": "pulstar-title.png"
+  "tsnap": "pulstar-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Punch-Out!!",
@@ -49591,7 +50456,9 @@
    }
   ],
   "snap": "punchout.png",
-  "tsnap": "punchout-title.png"
+  "tsnap": "punchout-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Punk Shot",
@@ -49705,6 +50572,7 @@
   ],
   "snap": "punkshot.png",
   "tsnap": "punkshot-title.png",
+  "tsnap_us": null,
   "tsnap_jp": "punkshot-title-jp.png"
  },
  {
@@ -49835,6 +50703,7 @@
   ],
   "snap": "puyo.png",
   "tsnap": "puyo-title.png",
+  "tsnap_us": null,
   "tsnap_jp": "puyo-title-jp.png"
  },
  {
@@ -49916,7 +50785,9 @@
    }
   ],
   "snap": "puyopuy2.png",
-  "tsnap": "puyopuy2-title.png"
+  "tsnap": "puyopuy2-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Puzz Loop 2",
@@ -50028,6 +50899,7 @@
   ],
   "snap": "pzloop2.png",
   "tsnap": "pzloop2-title.png",
+  "tsnap_us": null,
   "tsnap_jp": "pzloop2-title-jp.png"
  },
  {
@@ -50170,6 +51042,7 @@
   ],
   "snap": "ichir.png",
   "tsnap": "ichir-title.png",
+  "tsnap_us": null,
   "tsnap_jp": "ichir-title-jp.png"
  },
  {
@@ -50326,7 +51199,9 @@
    }
   ],
   "snap": "tantr.png",
-  "tsnap": "tantr-title.png"
+  "tsnap": "tantr-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Puzzle Bobble",
@@ -50412,7 +51287,9 @@
    }
   ],
   "snap": "pbobblen.png",
-  "tsnap": "pbobblen-title.png"
+  "tsnap": "pbobblen-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Puzzle Bobble 2",
@@ -50488,7 +51365,9 @@
    }
   ],
   "snap": "pbobbl2n.png",
-  "tsnap": "pbobbl2n-title.png"
+  "tsnap": "pbobbl2n-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Puzzle Bobble 2",
@@ -50566,7 +51445,9 @@
    }
   ],
   "snap": "pbobble2.png",
-  "tsnap": "pbobble2-title.png"
+  "tsnap": "pbobble2-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Puzzle Bobble 3",
@@ -50649,7 +51530,9 @@
    }
   ],
   "snap": "pbobble3.png",
-  "tsnap": "pbobble3-title.png"
+  "tsnap": "pbobble3-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Puzzle Bobble 4",
@@ -50729,7 +51612,9 @@
    }
   ],
   "snap": "pbobble4.png",
-  "tsnap": "pbobble4-title.png"
+  "tsnap": "pbobble4-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Puzzle De Pon!",
@@ -50810,7 +51695,9 @@
    }
   ],
   "snap": "puzzledp.png",
-  "tsnap": "puzzledp-title.png"
+  "tsnap": "puzzledp-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Puzzle De Pon! R!",
@@ -50891,7 +51778,9 @@
    }
   ],
   "snap": "puzzldpr.png",
-  "tsnap": "puzzldpr-title.png"
+  "tsnap": "puzzldpr-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Puzzle Uo Poko",
@@ -50979,7 +51868,9 @@
    }
   ],
   "snap": "uopoko.png",
-  "tsnap": "uopoko-title.png"
+  "tsnap": "uopoko-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Puzzled",
@@ -51072,7 +51963,9 @@
    }
   ],
   "snap": "joyjoy.png",
-  "tsnap": "joyjoy-title.png"
+  "tsnap": "joyjoy-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Pyros",
@@ -51300,7 +52193,9 @@
    }
   ],
   "snap": "qbert.png",
-  "tsnap": "qbert-title.png"
+  "tsnap": "qbert-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Quartet",
@@ -51427,7 +52322,9 @@
    }
   ],
   "snap": "quartet.png",
-  "tsnap": "quartet-title.png"
+  "tsnap": "quartet-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Quester",
@@ -51520,7 +52417,9 @@
    }
   ],
   "snap": "quester.png",
-  "tsnap": "quester-title.png"
+  "tsnap": "quester-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Quiz & Dragons: Capcom Quiz Game",
@@ -51609,6 +52508,7 @@
   ],
   "snap": "qad.png",
   "tsnap": "qad-title.png",
+  "tsnap_us": null,
   "tsnap_jp": "qad-title-jp.png"
  },
  {
@@ -51694,7 +52594,9 @@
    }
   ],
   "snap": "quizdais.png",
-  "tsnap": "quizdais-title.png"
+  "tsnap": "quizdais-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Quiz King of Fighters",
@@ -51796,7 +52698,9 @@
    }
   ],
   "snap": "quizkof.png",
-  "tsnap": "quizkof-title.png"
+  "tsnap": "quizkof-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Quiz Meitantei Neo & Geo - Quiz Daisousa Sen part 2",
@@ -51881,7 +52785,9 @@
    }
   ],
   "snap": "quizdai2.png",
-  "tsnap": "quizdai2-title.png"
+  "tsnap": "quizdai2-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Quiz Nanairo Dreams: Nijiirochou no Kiseki",
@@ -51960,7 +52866,9 @@
    }
   ],
   "snap": "qndream.png",
-  "tsnap": "qndream-title.png"
+  "tsnap": "qndream-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Quiz Theater - 3tsu no Monogatari",
@@ -52033,7 +52941,9 @@
    }
   ],
   "snap": "qtheater.png",
-  "tsnap": "qtheater-title.png"
+  "tsnap": "qtheater-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Quiz Tonosama no Yabou 2: Zenkoku-ban",
@@ -52108,7 +53018,9 @@
    }
   ],
   "snap": "qtono2j.png",
-  "tsnap": "qtono2j-title.png"
+  "tsnap": "qtono2j-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "R-Type",
@@ -52213,7 +53125,9 @@
    }
   ],
   "snap": "rtype.png",
-  "tsnap": "rtype-title.png"
+  "tsnap": "rtype-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "R-Type II",
@@ -52308,6 +53222,7 @@
   ],
   "snap": "rtype2.png",
   "tsnap": "rtype2-title.png",
+  "tsnap_us": null,
   "tsnap_jp": "rtype2-title-jp.png"
  },
  {
@@ -52383,7 +53298,9 @@
    }
   ],
   "snap": "rtypeleo.png",
-  "tsnap": "rtypeleo-title.png"
+  "tsnap": "rtypeleo-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Radar Scope",
@@ -52469,7 +53386,9 @@
    }
   ],
   "snap": "radarscp.png",
-  "tsnap": "radarscp-title.png"
+  "tsnap": "radarscp-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Rafflesia",
@@ -52550,7 +53469,9 @@
    }
   ],
   "snap": "raflesia.png",
-  "tsnap": "raflesia-title.png"
+  "tsnap": "raflesia-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Rage of the Dragons",
@@ -52648,7 +53569,9 @@
    }
   ],
   "snap": "rotd.png",
-  "tsnap": "rotd-title.png"
+  "tsnap": "rotd-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Ragnagard",
@@ -52737,7 +53660,9 @@
    }
   ],
   "snap": "ragnagrd.png",
-  "tsnap": "ragnagrd-title.png"
+  "tsnap": "ragnagrd-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Raiga - Strato Fighter",
@@ -52826,6 +53751,7 @@
   ],
   "snap": "stratof.png",
   "tsnap": "stratof-title.png",
+  "tsnap_us": null,
   "tsnap_jp": "stratof-title-jp.png"
  },
  {
@@ -52895,7 +53821,11 @@
     "mtitle": "Rainbow Donkey Kong - HBMame",
     "region": null
    }
-  ]
+  ],
+  "snap": null,
+  "tsnap": null,
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Rainbow Islands",
@@ -53006,7 +53936,9 @@
    }
   ],
   "snap": "rbisland.png",
-  "tsnap": "rbisland-title.png"
+  "tsnap": "rbisland-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Rainbow Islands - Extra Version",
@@ -53079,7 +54011,9 @@
    }
   ],
   "snap": "rbislande.png",
-  "tsnap": "rbislande-title.png"
+  "tsnap": "rbislande-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Rally Bike",
@@ -53160,7 +54094,9 @@
    }
   ],
   "snap": "rallybik.png",
-  "tsnap": "rallybik-title.png"
+  "tsnap": "rallybik-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Rally X",
@@ -53240,7 +54176,9 @@
    }
   ],
   "snap": "rallyx.png",
-  "tsnap": "rallyx-title.png"
+  "tsnap": "rallyx-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Rastan",
@@ -53555,7 +54493,9 @@
    }
   ],
   "snap": "gunlock.png",
-  "tsnap": "gunlock-title.png"
+  "tsnap": "gunlock-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Real Bout Fatal Fury",
@@ -53660,6 +54600,7 @@
   ],
   "snap": "rbff1.png",
   "tsnap": "rbff1-title.png",
+  "tsnap_us": null,
   "tsnap_jp": "rbff1-title-jp.png"
  },
  {
@@ -53780,6 +54721,7 @@
   ],
   "snap": "rbff2.png",
   "tsnap": "rbff2-title.png",
+  "tsnap_us": null,
   "tsnap_jp": "rbff2-title-jp.png"
  },
  {
@@ -53870,6 +54812,7 @@
   ],
   "snap": "rbffspec.png",
   "tsnap": "rbffspec-title.png",
+  "tsnap_us": null,
   "tsnap_jp": "rbffspec-title-jp.png"
  },
  {
@@ -53943,7 +54886,9 @@
    }
   ],
   "snap": "recalh.png",
-  "tsnap": "recalh-title.png"
+  "tsnap": "recalh-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Regulus",
@@ -54025,7 +54970,9 @@
    }
   ],
   "snap": "regulus.png",
-  "tsnap": "regulus-title.png"
+  "tsnap": "regulus-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Renegade",
@@ -54157,6 +55104,7 @@
   ],
   "snap": "renegade.png",
   "tsnap": "renegade-title.png",
+  "tsnap_us": null,
   "tsnap_jp": "renegade-title-jp.png"
  },
  {
@@ -54244,7 +55192,9 @@
    }
   ],
   "snap": "ribbit.png",
-  "tsnap": "ribbit-title.png"
+  "tsnap": "ribbit-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Riding Fight",
@@ -54317,7 +55267,9 @@
    }
   ],
   "snap": "ridingf.png",
-  "tsnap": "ridingf-title.png"
+  "tsnap": "ridingf-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Riding Hero",
@@ -54417,7 +55369,9 @@
    }
   ],
   "snap": "ridhero.png",
-  "tsnap": "ridhero-title.png"
+  "tsnap": "ridhero-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Ring King",
@@ -54564,6 +55518,7 @@
   ],
   "snap": "kingofb.png",
   "tsnap": "kingofb-title.png",
+  "tsnap_us": null,
   "tsnap_jp": "kingofb-title-jp.png"
  },
  {
@@ -54719,6 +55674,7 @@
   ],
   "snap": "ringdest.png",
   "tsnap": "ringdest-title.png",
+  "tsnap_us": null,
   "tsnap_jp": "ringdest-title-jp.png"
  },
  {
@@ -54796,7 +55752,9 @@
    }
   ],
   "snap": "ringrage.png",
-  "tsnap": "ringrage-title.png"
+  "tsnap": "ringrage-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Riot City",
@@ -54871,7 +55829,9 @@
    }
   ],
   "snap": "riotcity.png",
-  "tsnap": "riotcity-title.png"
+  "tsnap": "riotcity-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Road Blasters",
@@ -54958,7 +55918,9 @@
    }
   ],
   "snap": "roadblst.png",
-  "tsnap": "roadblst-title.png"
+  "tsnap": "roadblst-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Road Fighter",
@@ -55064,7 +56026,9 @@
    }
   ],
   "snap": "roadf.png",
-  "tsnap": "roadf-title.png"
+  "tsnap": "roadf-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Road Runner",
@@ -55149,7 +56113,9 @@
    }
   ],
   "snap": "roadrunn.png",
-  "tsnap": "roadrunn-title.png"
+  "tsnap": "roadrunn-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Robo Army",
@@ -55236,7 +56202,9 @@
    }
   ],
   "snap": "roboarmy.png",
-  "tsnap": "roboarmy-title.png"
+  "tsnap": "roboarmy-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Robocop",
@@ -55382,7 +56350,8 @@
   ],
   "snap": "robocop.png",
   "tsnap": "robocop-title.png",
-  "tsnap_us": "robocop-title-us.png"
+  "tsnap_us": "robocop-title-us.png",
+  "tsnap_jp": null
  },
  {
   "title": "Robocop 2",
@@ -55592,7 +56561,9 @@
    }
   ],
   "snap": "robotron.png",
-  "tsnap": "robotron-title.png"
+  "tsnap": "robotron-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Roc'n Rope",
@@ -55685,7 +56656,9 @@
    }
   ],
   "snap": "rocnrope.png",
-  "tsnap": "rocnrope-title.png"
+  "tsnap": "rocnrope-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Rohga Armor Force",
@@ -55936,6 +56909,7 @@
   ],
   "snap": "rollerg.png",
   "tsnap": "rollerg-title.png",
+  "tsnap_us": null,
   "tsnap_jp": "rollerg-title-jp.png"
  },
  {
@@ -56071,7 +57045,9 @@
    }
   ],
   "snap": "rthunder.png",
-  "tsnap": "rthunder-title.png"
+  "tsnap": "rthunder-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Rompers",
@@ -56158,7 +57134,9 @@
    }
   ],
   "snap": "rompers.png",
-  "tsnap": "rompers-title.png"
+  "tsnap": "rompers-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Rumba Lumber",
@@ -56231,7 +57209,9 @@
    }
   ],
   "snap": "rumba.png",
-  "tsnap": "rumba-title.png"
+  "tsnap": "rumba-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Run and Gun",
@@ -56328,7 +57308,9 @@
    }
   ],
   "snap": "rungun.png",
-  "tsnap": "rungun-title.png"
+  "tsnap": "rungun-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Rush'n Attack",
@@ -56439,7 +57421,8 @@
   ],
   "snap": "gberet.png",
   "tsnap": "gberet-title.png",
-  "tsnap_us": "gberet-title-us.png"
+  "tsnap_us": "gberet-title-us.png",
+  "tsnap_jp": null
  },
  {
   "title": "Rygar",
@@ -56557,6 +57540,7 @@
   ],
   "snap": "rygar.png",
   "tsnap": "rygar-title.png",
+  "tsnap_us": null,
   "tsnap_jp": "rygar-title-jp.png"
  },
  {
@@ -56650,6 +57634,7 @@
   ],
   "snap": "ryukyu.png",
   "tsnap": "ryukyu-title.png",
+  "tsnap_us": null,
   "tsnap_jp": "ryukyu-title-jp.png"
  },
  {
@@ -56734,7 +57719,9 @@
    }
   ],
   "snap": "stunrun.png",
-  "tsnap": "stunrun-title.png"
+  "tsnap": "stunrun-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Samurai Aces",
@@ -56815,7 +57802,9 @@
    }
   ],
   "snap": "samuraia.png",
-  "tsnap": "samuraia-title.png"
+  "tsnap": "samuraia-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Samurai Shodown",
@@ -56928,6 +57917,7 @@
   ],
   "snap": "samsho.png",
   "tsnap": "samsho-title.png",
+  "tsnap_us": null,
   "tsnap_jp": "samsho-title-jp.png"
  },
  {
@@ -57020,6 +58010,7 @@
   ],
   "snap": "samsho2.png",
   "tsnap": "samsho2-title.png",
+  "tsnap_us": null,
   "tsnap_jp": "samsho2-title-jp.png"
  },
  {
@@ -57142,6 +58133,7 @@
   ],
   "snap": "samsho3.png",
   "tsnap": "samsho3-title.png",
+  "tsnap_us": null,
   "tsnap_jp": "samsho3-title-jp.png"
  },
  {
@@ -57251,6 +58243,7 @@
   ],
   "snap": "samsho4.png",
   "tsnap": "samsho4-title.png",
+  "tsnap_us": null,
   "tsnap_jp": "samsho4-title-jp.png"
  },
  {
@@ -57365,6 +58358,7 @@
   ],
   "snap": "samsho5.png",
   "tsnap": "samsho5-title.png",
+  "tsnap_us": null,
   "tsnap_jp": "samsho5-title-jp.png"
  },
  {
@@ -57442,7 +58436,11 @@
     "mtitle": "Samurai Shodown V Perfect",
     "region": null
    }
-  ]
+  ],
+  "snap": null,
+  "tsnap": null,
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Samurai Shodown V Special",
@@ -57528,6 +58526,7 @@
   ],
   "snap": "samsh5sp.png",
   "tsnap": "samsh5sp-title.png",
+  "tsnap_us": null,
   "tsnap_jp": "samsh5sp-title-jp.png"
  },
  {
@@ -57605,7 +58604,11 @@
     "mtitle": "Samurai Shodown V Special Final Edition",
     "region": null
    }
-  ]
+  ],
+  "snap": null,
+  "tsnap": null,
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Satan's Hollow",
@@ -57694,7 +58697,9 @@
    }
   ],
   "snap": "shollow.png",
-  "tsnap": "shollow-title.png"
+  "tsnap": "shollow-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Saturday Night Slam Masters",
@@ -57897,6 +58902,7 @@
   ],
   "snap": "savagere.png",
   "tsnap": "savagere-title.png",
+  "tsnap_us": null,
   "tsnap_jp": "savagere-title-jp.png"
  },
  {
@@ -58024,7 +59030,9 @@
    }
   ],
   "snap": "sdi.png",
-  "tsnap": "sdi-title.png"
+  "tsnap": "sdi-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Section Z",
@@ -58115,7 +59123,9 @@
    }
   ],
   "snap": "sectionz.png",
-  "tsnap": "sectionz-title.png"
+  "tsnap": "sectionz-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Sega Ninja",
@@ -58199,7 +59209,9 @@
    }
   ],
   "snap": "seganinj.png",
-  "tsnap": "seganinj-title.png"
+  "tsnap": "seganinj-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "SegaSonic Bros.",
@@ -58280,7 +59292,9 @@
    }
   ],
   "snap": "ssonicbr.png",
-  "tsnap": "ssonicbr-title.png"
+  "tsnap": "ssonicbr-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "SegaSonic Cosmo Fighter",
@@ -58376,7 +59390,9 @@
    }
   ],
   "snap": "sonicfgt.png",
-  "tsnap": "sonicfgt-title.png"
+  "tsnap": "sonicfgt-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "SegaSonic Popcorn Shop",
@@ -58449,7 +59465,9 @@
    }
   ],
   "snap": "sonicpop.png",
-  "tsnap": "sonicpop-title.png"
+  "tsnap": "sonicpop-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "SegaSonic The Hedgehog",
@@ -58536,7 +59554,9 @@
    }
   ],
   "snap": "sonic.png",
-  "tsnap": "sonic-title.png"
+  "tsnap": "sonic-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Sengoku",
@@ -58641,6 +59661,7 @@
   ],
   "snap": "sengoku.png",
   "tsnap": "sengoku-title.png",
+  "tsnap_us": null,
   "tsnap_jp": "sengoku-title-jp.png"
  },
  {
@@ -58731,6 +59752,7 @@
   ],
   "snap": "sengoku2.png",
   "tsnap": "sengoku2-title.png",
+  "tsnap_us": null,
   "tsnap_jp": "sengoku2-title-jp.png"
  },
  {
@@ -58815,6 +59837,7 @@
   ],
   "snap": "sengoku3.png",
   "tsnap": "sengoku3-title.png",
+  "tsnap_us": null,
   "tsnap_jp": "sengoku3-title-jp.png"
  },
  {
@@ -59040,6 +60063,7 @@
   ],
   "snap": "shadowld.png",
   "tsnap": "shadowld-title.png",
+  "tsnap_us": null,
   "tsnap_jp": "shadowld-title-jp.png"
  },
  {
@@ -59211,7 +60235,9 @@
    }
   ],
   "snap": "shinobi.png",
-  "tsnap": "shinobi-title.png"
+  "tsnap": "shinobi-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Shock Troopers",
@@ -59305,7 +60331,9 @@
    }
   ],
   "snap": "shocktro.png",
-  "tsnap": "shocktro-title.png"
+  "tsnap": "shocktro-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Shock Troopers - 2nd Squad",
@@ -59407,7 +60435,9 @@
    }
   ],
   "snap": "shocktr2.png",
-  "tsnap": "shocktr2-title.png"
+  "tsnap": "shocktr2-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Shougi no Tatsujin - Master of Shougi",
@@ -59492,7 +60522,9 @@
    }
   ],
   "snap": "moshougi.png",
-  "tsnap": "moshougi-title.png"
+  "tsnap": "moshougi-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Side Arms - Hyper Dyne",
@@ -59691,7 +60723,9 @@
    }
   ],
   "snap": "silkworm.png",
-  "tsnap": "silkworm-title.png"
+  "tsnap": "silkworm-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Sinistar",
@@ -59768,7 +60802,9 @@
    }
   ],
   "snap": "sinistar.png",
-  "tsnap": "sinistar-title.png"
+  "tsnap": "sinistar-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Sky Kid",
@@ -59879,7 +60915,9 @@
    }
   ],
   "snap": "skykid.png",
-  "tsnap": "skykid-title.png"
+  "tsnap": "skykid-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Sky Kid Deluxe",
@@ -59964,7 +61002,9 @@
    }
   ],
   "snap": "skykiddx.png",
-  "tsnap": "skykiddx-title.png"
+  "tsnap": "skykiddx-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Sky Shark",
@@ -60206,7 +61246,9 @@
    }
   ],
   "snap": "skyskipr.png",
-  "tsnap": "skyskipr-title.png"
+  "tsnap": "skyskipr-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Slap Fight",
@@ -60287,7 +61329,9 @@
    }
   ],
   "snap": "slapfigh.png",
-  "tsnap": "slapfigh-title.png"
+  "tsnap": "slapfigh-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Sly Spy",
@@ -60519,7 +61563,9 @@
    }
   ],
   "snap": "smashtv.png",
-  "tsnap": "smashtv-title.png"
+  "tsnap": "smashtv-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "SNK vs. Capcom - SVC Chaos",
@@ -60638,7 +61684,9 @@
    }
   ],
   "snap": "svc.png",
-  "tsnap": "svc-title.png"
+  "tsnap": "svc-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "SNK vs. Capcom Remix Ultra",
@@ -60711,7 +61759,11 @@
     "mtitle": "SNK vs. Capcom Remix Ultra",
     "region": null
    }
-  ]
+  ],
+  "snap": null,
+  "tsnap": null,
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Snow Board Championship",
@@ -60796,7 +61848,9 @@
    }
   ],
   "snap": "snowboar.png",
-  "tsnap": "snowboar-title.png"
+  "tsnap": "snowboar-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Snow Bros. - Nick & Tom",
@@ -60935,7 +61989,9 @@
    }
   ],
   "snap": "snowbros.png",
-  "tsnap": "snowbros-title.png"
+  "tsnap": "snowbros-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Snow Bros. 2 - With New Elves",
@@ -61010,7 +62066,9 @@
    }
   ],
   "snap": "snowbro2.png",
-  "tsnap": "snowbro2-title.png"
+  "tsnap": "snowbro2-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Soccer Brawl",
@@ -61095,7 +62153,9 @@
    }
   ],
   "snap": "socbrawl.png",
-  "tsnap": "socbrawl-title.png"
+  "tsnap": "socbrawl-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Solar-Warrior",
@@ -61329,7 +62389,9 @@
    }
   ],
   "snap": "sonicbom.png",
-  "tsnap": "sonicbom-title.png"
+  "tsnap": "sonicbom-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Sorcer Striker",
@@ -61404,7 +62466,9 @@
    }
   ],
   "snap": "sstriker.png",
-  "tsnap": "sstriker-title.png"
+  "tsnap": "sstriker-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Soreike! Anpanman Popcorn Koujou",
@@ -61477,7 +62541,9 @@
    }
   ],
   "snap": "anpanman.png",
-  "tsnap": "anpanman-title.png"
+  "tsnap": "anpanman-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Soul Edge",
@@ -61602,7 +62668,9 @@
    }
   ],
   "snap": "souledge.png",
-  "tsnap": "souledge-title.png"
+  "tsnap": "souledge-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Space Cruiser",
@@ -61675,7 +62743,9 @@
    }
   ],
   "snap": "spacecr.png",
-  "tsnap": "spacecr-title.png"
+  "tsnap": "spacecr-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Space Harrier",
@@ -61783,7 +62853,9 @@
    }
   ],
   "snap": "sharrier.png",
-  "tsnap": "sharrier-title.png"
+  "tsnap": "sharrier-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Space Invaders",
@@ -61888,7 +62960,9 @@
    }
   ],
   "snap": "invaders.png",
-  "tsnap": "invaders-title.png"
+  "tsnap": "invaders-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Space Invaders '95: The Attack Of Lunar Loonies",
@@ -61961,7 +63035,9 @@
    }
   ],
   "snap": "spcinv95.png",
-  "tsnap": "spcinv95-title.png"
+  "tsnap": "spcinv95-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Space Race",
@@ -62030,7 +63106,11 @@
     "mtitle": "Space Race",
     "region": null
    }
-  ]
+  ],
+  "snap": null,
+  "tsnap": null,
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Space Seeker",
@@ -62103,7 +63183,9 @@
    }
   ],
   "snap": "spaceskr.png",
-  "tsnap": "spaceskr-title.png"
+  "tsnap": "spaceskr-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Spatter",
@@ -62185,7 +63267,9 @@
    }
   ],
   "snap": "spatter.png",
-  "tsnap": "spatter-title.png"
+  "tsnap": "spatter-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Spider-Man: The Videogame",
@@ -62376,6 +63460,7 @@
   ],
   "snap": "spinmast.png",
   "tsnap": "spinmast-title.png",
+  "tsnap_us": null,
   "tsnap_jp": "spinmast-title-jp.png"
  },
  {
@@ -62455,7 +63540,9 @@
    }
   ],
   "snap": "splat.png",
-  "tsnap": "splat-title.png"
+  "tsnap": "splat-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Splatter House",
@@ -62556,6 +63643,7 @@
   ],
   "snap": "splatter.png",
   "tsnap": "splatter-title.png",
+  "tsnap_us": null,
   "tsnap_jp": "splatter-title-jp.png"
  },
  {
@@ -62658,7 +63746,9 @@
    }
   ],
   "snap": "spyhunt.png",
-  "tsnap": "spyhunt-title.png"
+  "tsnap": "spyhunt-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Squash",
@@ -62733,7 +63823,9 @@
    }
   ],
   "snap": "squash.png",
-  "tsnap": "squash-title.png"
+  "tsnap": "squash-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Squash",
@@ -62808,7 +63900,9 @@
    }
   ],
   "snap": "squaitsa.png",
-  "tsnap": "squaitsa-title.png"
+  "tsnap": "squaitsa-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Stack Columns",
@@ -62883,7 +63977,9 @@
    }
   ],
   "snap": "stkclmns.png",
-  "tsnap": "stkclmns-title.png"
+  "tsnap": "stkclmns-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Stakes Winner",
@@ -62970,7 +64066,9 @@
    }
   ],
   "snap": "stakwin.png",
-  "tsnap": "stakwin-title.png"
+  "tsnap": "stakwin-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Stakes Winner 2",
@@ -63058,7 +64156,9 @@
    }
   ],
   "snap": "stakwin2.png",
-  "tsnap": "stakwin2-title.png"
+  "tsnap": "stakwin2-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Star Force",
@@ -63139,7 +64239,9 @@
    }
   ],
   "snap": "starforc.png",
-  "tsnap": "starforc-title.png"
+  "tsnap": "starforc-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Star Jacker",
@@ -63236,7 +64338,9 @@
    }
   ],
   "snap": "starjack.png",
-  "tsnap": "starjack-title.png"
+  "tsnap": "starjack-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Star Sweep",
@@ -63315,7 +64419,9 @@
    }
   ],
   "snap": "starswep.png",
-  "tsnap": "starswep-title.png"
+  "tsnap": "starswep-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Stargate",
@@ -63400,7 +64506,9 @@
    }
   ],
   "snap": "stargate.png",
-  "tsnap": "stargate-title.png"
+  "tsnap": "stargate-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Street Fighter",
@@ -63522,6 +64630,7 @@
   ],
   "snap": "sf.png",
   "tsnap": "sf-title.png",
+  "tsnap_us": null,
   "tsnap_jp": "sf-title-jp.png"
  },
  {
@@ -63746,6 +64855,7 @@
   ],
   "snap": "sfa2.png",
   "tsnap": "sfa2-title.png",
+  "tsnap_us": null,
   "tsnap_jp": "sfa2-title-jp.png"
  },
  {
@@ -64374,7 +65484,11 @@
     "mtitle": "Street Fighter II' Champion Re-Edit",
     "region": null
    }
-  ]
+  ],
+  "snap": null,
+  "tsnap": null,
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Street Fighter II': Champion Edition",
@@ -64881,7 +65995,9 @@
    }
   ],
   "snap": "msi_sf2.png",
-  "tsnap": "msi_sf2-title.png"
+  "tsnap": "msi_sf2-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Street Fighter II: The World Warrior",
@@ -65390,6 +66506,7 @@
   ],
   "snap": "sfz2al.png",
   "tsnap": "sfz2al-title.png",
+  "tsnap_us": null,
   "tsnap_jp": "sfz2al-title-jp.png"
  },
  {
@@ -65486,6 +66603,7 @@
   ],
   "snap": "strhoop.png",
   "tsnap": "strhoop-title.png",
+  "tsnap_us": null,
   "tsnap_jp": "strhoop-title-jp.png"
  },
  {
@@ -65631,6 +66749,7 @@
   ],
   "snap": "strider.png",
   "tsnap": "strider-title.png",
+  "tsnap_us": null,
   "tsnap_jp": "strider-title-jp.png"
  },
  {
@@ -65704,7 +66823,9 @@
    }
   ],
   "snap": "strkforc.png",
-  "tsnap": "strkforc-title.png"
+  "tsnap": "strkforc-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Strikers 1945",
@@ -65811,6 +66932,7 @@
   ],
   "snap": "s1945.png",
   "tsnap": "s1945-title.png",
+  "tsnap_us": null,
   "tsnap_jp": "s1945-title-jp.png"
  },
  {
@@ -65896,7 +67018,9 @@
    }
   ],
   "snap": "s1945p.png",
-  "tsnap": "s1945p-title.png"
+  "tsnap": "s1945p-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Sukeban Jansi Ryuko",
@@ -65993,7 +67117,9 @@
    }
   ],
   "snap": "sjryuko.png",
-  "tsnap": "sjryuko-title.png"
+  "tsnap": "sjryuko-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Sunset Riders",
@@ -66217,7 +67343,9 @@
    }
   ],
   "snap": "ssriders.png",
-  "tsnap": "ssriders-title.png"
+  "tsnap": "ssriders-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Super Bagman",
@@ -66290,7 +67418,9 @@
    }
   ],
   "snap": "sbagman.png",
-  "tsnap": "sbagman-title.png"
+  "tsnap": "sbagman-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Super Basketball",
@@ -66403,7 +67533,9 @@
    }
   ],
   "snap": "sbasketb.png",
-  "tsnap": "sbasketb-title.png"
+  "tsnap": "sbasketb-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Super Breakout",
@@ -66483,7 +67615,9 @@
    }
   ],
   "snap": "sbrkout.png",
-  "tsnap": "sbrkout-title.png"
+  "tsnap": "sbrkout-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Super Bubble Pop",
@@ -66570,7 +67704,9 @@
    }
   ],
   "snap": "sbp.png",
-  "tsnap": "sbp-title.png"
+  "tsnap": "sbp-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Super Burger Time",
@@ -66671,6 +67807,7 @@
   ],
   "snap": "supbtime.png",
   "tsnap": "supbtime-title.png",
+  "tsnap_us": null,
   "tsnap_jp": "supbtime-title-jp.png"
  },
  {
@@ -66783,6 +67920,7 @@
   ],
   "snap": "scontra.png",
   "tsnap": "scontra-title.png",
+  "tsnap_us": null,
   "tsnap_jp": "scontra-title-jp.png"
  },
  {
@@ -66856,7 +67994,9 @@
    }
   ],
   "snap": "scfinals.png",
-  "tsnap": "scfinals-title.png"
+  "tsnap": "scfinals-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Super Dodge Ball",
@@ -66940,6 +68080,7 @@
   ],
   "snap": "sdodgeb.png",
   "tsnap": "sdodgeb-title.png",
+  "tsnap_us": null,
   "tsnap_jp": "sdodgeb-title-jp.png"
  },
  {
@@ -67091,7 +68232,9 @@
    }
   ],
   "snap": "shangon.png",
-  "tsnap": "shangon-title.png"
+  "tsnap": "shangon-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Super High Impact",
@@ -67170,7 +68313,9 @@
    }
   ],
   "snap": "shimpact.png",
-  "tsnap": "shimpact-title.png"
+  "tsnap": "shimpact-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Super League",
@@ -67252,7 +68397,9 @@
    }
   ],
   "snap": "suprleag.png",
-  "tsnap": "suprleag-title.png"
+  "tsnap": "suprleag-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Super Pac-Man",
@@ -67331,7 +68478,9 @@
    }
   ],
   "snap": "superpac.png",
-  "tsnap": "superpac-title.png"
+  "tsnap": "superpac-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Super Pang",
@@ -67520,7 +68669,9 @@
    }
   ],
   "snap": "spnchout.png",
-  "tsnap": "spnchout-title.png"
+  "tsnap": "spnchout-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Super Puzzle Fighter II Turbo",
@@ -67774,7 +68925,9 @@
    }
   ],
   "snap": "ssideki.png",
-  "tsnap": "ssideki-title.png"
+  "tsnap": "ssideki-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Super Sidekicks 2 - The World Championship",
@@ -67861,7 +69014,9 @@
    }
   ],
   "snap": "ssideki2.png",
-  "tsnap": "ssideki2-title.png"
+  "tsnap": "ssideki2-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Super Sidekicks 3 - The Next Glory",
@@ -67950,7 +69105,9 @@
    }
   ],
   "snap": "ssideki3.png",
-  "tsnap": "ssideki3-title.png"
+  "tsnap": "ssideki3-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Super Spacefortress Macross",
@@ -68029,7 +69186,9 @@
    }
   ],
   "snap": "macross.png",
-  "tsnap": "macross-title.png"
+  "tsnap": "macross-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Super Spacefortress Macross II",
@@ -68108,7 +69267,9 @@
    }
   ],
   "snap": "macross2.png",
-  "tsnap": "macross2-title.png"
+  "tsnap": "macross2-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Super Sprint",
@@ -68191,7 +69352,9 @@
    }
   ],
   "snap": "ssprint.png",
-  "tsnap": "ssprint-title.png"
+  "tsnap": "ssprint-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Super Street Fighter II Turbo",
@@ -68770,7 +69933,9 @@
    }
   ],
   "snap": "sxevious.png",
-  "tsnap": "sxevious-title.png"
+  "tsnap": "sxevious-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Super Zaxxon",
@@ -68852,7 +70017,9 @@
    }
   ],
   "snap": "szaxxon.png",
-  "tsnap": "szaxxon-title.png"
+  "tsnap": "szaxxon-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Superior Soldiers",
@@ -68933,7 +70100,9 @@
    }
   ],
   "snap": "ssoldier.png",
-  "tsnap": "ssoldier-title.png"
+  "tsnap": "ssoldier-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Superman",
@@ -69164,6 +70333,7 @@
   ],
   "snap": "suratk.png",
   "tsnap": "suratk-title.png",
+  "tsnap_us": null,
   "tsnap_jp": "suratk-title-jp.png"
  },
  {
@@ -69249,7 +70419,9 @@
    }
   ],
   "snap": "swat.png",
-  "tsnap": "swat-title.png"
+  "tsnap": "swat-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Taito Cup Finals",
@@ -69322,7 +70494,9 @@
    }
   ],
   "snap": "cupfinal.png",
-  "tsnap": "cupfinal-title.png"
+  "tsnap": "cupfinal-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Taito Power Goal",
@@ -69398,7 +70572,9 @@
    }
   ],
   "snap": "pwrgoal.png",
-  "tsnap": "pwrgoal-title.png"
+  "tsnap": "pwrgoal-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Tank Force",
@@ -69500,7 +70676,8 @@
   ],
   "snap": "tankfrce.png",
   "tsnap": "tankfrce-title.png",
-  "tsnap_us": "tankfrce-title-us.png"
+  "tsnap_us": "tankfrce-title-us.png",
+  "tsnap_jp": null
  },
  {
   "title": "Tapper",
@@ -69645,7 +70822,9 @@
    }
   ],
   "snap": "tapper.png",
-  "tsnap": "tapper-title.png"
+  "tsnap": "tapper-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Tecmo World Soccer '96",
@@ -69726,7 +70905,9 @@
    }
   ],
   "snap": "twsoc96.png",
-  "tsnap": "twsoc96-title.png"
+  "tsnap": "twsoc96-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "TeddyBoy Blues",
@@ -69808,7 +70989,9 @@
    }
   ],
   "snap": "teddybb.png",
-  "tsnap": "teddybb-title.png"
+  "tsnap": "teddybb-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Teenage Mutant Ninja Turtles",
@@ -70225,7 +71408,9 @@
    }
   ],
   "snap": "tmnt2.png",
-  "tsnap": "tmnt2-title.png"
+  "tsnap": "tmnt2-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Tehkan World Cup",
@@ -70346,7 +71531,9 @@
    }
   ],
   "snap": "tehkanwc.png",
-  "tsnap": "tehkanwc-title.png"
+  "tsnap": "tehkanwc-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Teki Paki",
@@ -70423,7 +71610,9 @@
    }
   ],
   "snap": "tekipaki.png",
-  "tsnap": "tekipaki-title.png"
+  "tsnap": "tekipaki-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Tekken",
@@ -70502,7 +71691,9 @@
    }
   ],
   "snap": "tekken.png",
-  "tsnap": "tekken-title.png"
+  "tsnap": "tekken-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Tekken 2",
@@ -70612,7 +71803,9 @@
    }
   ],
   "snap": "tekken2.png",
-  "tsnap": "tekken2-title.png"
+  "tsnap": "tekken2-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Tekken 3",
@@ -70691,7 +71884,9 @@
    }
   ],
   "snap": "tekken3.png",
-  "tsnap": "tekken3-title.png"
+  "tsnap": "tekken3-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Tempest",
@@ -70772,7 +71967,9 @@
    }
   ],
   "snap": "tempest.png",
-  "tsnap": "tempest-title.png"
+  "tsnap": "tempest-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Tengai",
@@ -70871,6 +72068,7 @@
   ],
   "snap": "tengai.png",
   "tsnap": "tengai-title.png",
+  "tsnap_us": null,
   "tsnap_jp": "tengai-title-jp.png"
  },
  {
@@ -70954,7 +72152,9 @@
    }
   ],
   "snap": "term2.png",
-  "tsnap": "term2-title.png"
+  "tsnap": "term2-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Tetris",
@@ -71049,7 +72249,11 @@
     "mtitle": "Tetris",
     "region": null
    }
-  ]
+  ],
+  "snap": null,
+  "tsnap": null,
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Tetris",
@@ -71192,7 +72396,9 @@
    }
   ],
   "snap": "tetris.png",
-  "tsnap": "tetris-title.png"
+  "tsnap": "tetris-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "The Cliffhanger - Edward Randy",
@@ -71305,6 +72511,7 @@
   ],
   "snap": "edrandy.png",
   "tsnap": "edrandy-title.png",
+  "tsnap_us": null,
   "tsnap_jp": "edrandy-title-jp.png"
  },
  {
@@ -71384,7 +72591,9 @@
    }
   ],
   "snap": "ctribe.png",
-  "tsnap": "ctribe-title.png"
+  "tsnap": "ctribe-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "The FairyLand Story",
@@ -71477,7 +72686,9 @@
    }
   ],
   "snap": "flstory.png",
-  "tsnap": "flstory-title.png"
+  "tsnap": "flstory-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "The Final Round",
@@ -71566,7 +72777,9 @@
    }
   ],
   "snap": "fround.png",
-  "tsnap": "fround-title.png"
+  "tsnap": "fround-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "The Genji and the Heike Clans",
@@ -71647,7 +72860,9 @@
    }
   ],
   "snap": "genpeitd.png",
-  "tsnap": "genpeitd-title.png"
+  "tsnap": "genpeitd-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "The Irritating Maze",
@@ -71730,7 +72945,9 @@
    }
   ],
   "snap": "irrmaze.png",
-  "tsnap": "irrmaze-title.png"
+  "tsnap": "irrmaze-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "The King of Dragons",
@@ -71960,7 +73177,9 @@
    }
   ],
   "snap": "kof94.png",
-  "tsnap": "kof94-title.png"
+  "tsnap": "kof94-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "The King of Fighters '95",
@@ -72079,7 +73298,9 @@
    }
   ],
   "snap": "kof95.png",
-  "tsnap": "kof95-title.png"
+  "tsnap": "kof95-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "The King of Fighters '96",
@@ -72184,7 +73405,9 @@
    }
   ],
   "snap": "kof96.png",
-  "tsnap": "kof96-title.png"
+  "tsnap": "kof96-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "The King of Fighters '97",
@@ -72351,7 +73574,9 @@
    }
   ],
   "snap": "kof97.png",
-  "tsnap": "kof97-title.png"
+  "tsnap": "kof97-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "The King of Fighters '98 - The Slugfest",
@@ -72490,6 +73715,7 @@
   ],
   "snap": "kof98.png",
   "tsnap": "kof98-title.png",
+  "tsnap_us": null,
   "tsnap_jp": "kof98-title-jp.png"
  },
  {
@@ -72627,7 +73853,9 @@
    }
   ],
   "snap": "kof99.png",
-  "tsnap": "kof99-title.png"
+  "tsnap": "kof99-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "The King of Fighters 2000",
@@ -72712,7 +73940,9 @@
    }
   ],
   "snap": "kof2000.png",
-  "tsnap": "kof2000-title.png"
+  "tsnap": "kof2000-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "The King of Fighters 2001",
@@ -72827,7 +74057,9 @@
    }
   ],
   "snap": "kof2001.png",
-  "tsnap": "kof2001-title.png"
+  "tsnap": "kof2001-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "The King of Fighters 2002",
@@ -73036,7 +74268,9 @@
    }
   ],
   "snap": "kof2002.png",
-  "tsnap": "kof2002-title.png"
+  "tsnap": "kof2002-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "The King of Fighters 2003",
@@ -73133,7 +74367,9 @@
    }
   ],
   "snap": "kof2003.png",
-  "tsnap": "kof2003-title.png"
+  "tsnap": "kof2003-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "The Last Blade",
@@ -73239,7 +74475,9 @@
    }
   ],
   "snap": "lastblad.png",
-  "tsnap": "lastblad-title.png"
+  "tsnap": "lastblad-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "The Last Blade 2",
@@ -73327,6 +74565,7 @@
   ],
   "snap": "lastbld2.png",
   "tsnap": "lastbld2-title.png",
+  "tsnap_us": null,
   "tsnap_jp": "lastbld2-title-jp.png"
  },
  {
@@ -73421,7 +74660,9 @@
    }
   ],
   "snap": "lkage.png",
-  "tsnap": "lkage-title.png"
+  "tsnap": "lkage-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "The Lost Castle In Darkmist",
@@ -73494,7 +74735,9 @@
    }
   ],
   "snap": "darkmist.png",
-  "tsnap": "darkmist-title.png"
+  "tsnap": "darkmist-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "The NewZealand Story",
@@ -73658,7 +74901,8 @@
   ],
   "snap": "tnzs.png",
   "tsnap": "tnzs-title.png",
-  "tsnap_us": "tnzs-title-us.png"
+  "tsnap_us": "tnzs-title-us.png",
+  "tsnap_jp": null
  },
  {
   "title": "The Punisher",
@@ -73858,7 +75102,9 @@
    }
   ],
   "snap": "roishtar.png",
-  "tsnap": "roishtar-title.png"
+  "tsnap": "roishtar-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "The Simpsons",
@@ -74032,6 +75278,7 @@
   ],
   "snap": "simpsons.png",
   "tsnap": "simpsons-title.png",
+  "tsnap_us": null,
   "tsnap_jp": "simpsons-title-jp.png"
  },
  {
@@ -74149,6 +75396,7 @@
   ],
   "snap": "srumbler.png",
   "tsnap": "srumbler-title.png",
+  "tsnap_us": null,
   "tsnap_jp": "srumbler-title-jp.png"
  },
  {
@@ -74236,7 +75484,9 @@
    }
   ],
   "snap": "superspy.png",
-  "tsnap": "superspy-title.png"
+  "tsnap": "superspy-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "The Tower of Druaga",
@@ -74319,7 +75569,9 @@
    }
   ],
   "snap": "todruaga.png",
-  "tsnap": "todruaga-title.png"
+  "tsnap": "todruaga-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "The Ultimate 11 - The SNK Football Championship",
@@ -74406,7 +75658,9 @@
    }
   ],
   "snap": "ssideki4.png",
-  "tsnap": "ssideki4-title.png"
+  "tsnap": "ssideki4-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Thrash Rally",
@@ -74491,7 +75745,9 @@
    }
   ],
   "snap": "trally.png",
-  "tsnap": "trally-title.png"
+  "tsnap": "trally-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Three Wonders",
@@ -74615,6 +75871,7 @@
   ],
   "snap": "3wonders.png",
   "tsnap": "3wonders-title.png",
+  "tsnap_us": null,
   "tsnap_jp": "3wonders-title-jp.png"
  },
  {
@@ -74726,7 +75983,9 @@
    }
   ],
   "snap": "thunderx.png",
-  "tsnap": "thunderx-title.png"
+  "tsnap": "thunderx-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Thunder Cross II",
@@ -74828,6 +76087,7 @@
   ],
   "snap": "thndrx2.png",
   "tsnap": "thndrx2-title.png",
+  "tsnap_us": null,
   "tsnap_jp": "thndrx2-title-jp.png"
  },
  {
@@ -74938,7 +76198,9 @@
    }
   ],
   "snap": "tfrceac.png",
-  "tsnap": "tfrceac-title.png"
+  "tsnap": "tfrceac-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Thunder Heroes",
@@ -75027,7 +76289,9 @@
    }
   ],
   "snap": "theroes.png",
-  "tsnap": "theroes-title.png"
+  "tsnap": "theroes-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Thunder Hoop",
@@ -75101,7 +76365,9 @@
    }
   ],
   "snap": "thoop.png",
-  "tsnap": "thoop-title.png"
+  "tsnap": "thoop-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Tiger Road",
@@ -75218,6 +76484,7 @@
   ],
   "snap": "tigeroad.png",
   "tsnap": "tigeroad-title.png",
+  "tsnap_us": null,
   "tsnap_jp": "tigeroad-title-jp.png"
  },
  {
@@ -75296,7 +76563,9 @@
    }
   ],
   "snap": "tigerh.png",
-  "tsnap": "tigerh-title.png"
+  "tsnap": "tigerh-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Timber",
@@ -75369,7 +76638,9 @@
    }
   ],
   "snap": "timber.png",
-  "tsnap": "timber-title.png"
+  "tsnap": "timber-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Time Pilot",
@@ -75450,7 +76721,9 @@
    }
   ],
   "snap": "timeplt.png",
-  "tsnap": "timeplt-title.png"
+  "tsnap": "timeplt-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Time Pilot '84",
@@ -75523,7 +76796,9 @@
    }
   ],
   "snap": "tp84.png",
-  "tsnap": "tp84-title.png"
+  "tsnap": "tp84-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Time Scanner",
@@ -75640,7 +76915,9 @@
    }
   ],
   "snap": "timescan.png",
-  "tsnap": "timescan-title.png"
+  "tsnap": "timescan-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Time Tunnel",
@@ -75718,7 +76995,9 @@
    }
   ],
   "snap": "timetunl.png",
-  "tsnap": "timetunl-title.png"
+  "tsnap": "timetunl-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Toki",
@@ -75942,7 +77221,9 @@
    }
   ],
   "snap": "tokisens.png",
-  "tsnap": "tokisens-title.png"
+  "tsnap": "tokisens-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Tokio",
@@ -76058,7 +77339,8 @@
   ],
   "snap": "tokio.png",
   "tsnap": "tokio-title.png",
-  "tsnap_us": "tokio-title-us.png"
+  "tsnap_us": "tokio-title-us.png",
+  "tsnap_jp": null
  },
  {
   "title": "Toobin'",
@@ -76143,7 +77425,9 @@
    }
   ],
   "snap": "toobin.png",
-  "tsnap": "toobin-title.png"
+  "tsnap": "toobin-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Top Hunter - Roddy & Cathy",
@@ -76228,7 +77512,9 @@
    }
   ],
   "snap": "tophuntr.png",
-  "tsnap": "tophuntr-title.png"
+  "tsnap": "tophuntr-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Top Player's Golf",
@@ -76315,7 +77601,9 @@
    }
   ],
   "snap": "tpgolf.png",
-  "tsnap": "tpgolf-title.png"
+  "tsnap": "tpgolf-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Top Ranking Stars",
@@ -76388,7 +77676,9 @@
    }
   ],
   "snap": "trstar.png",
-  "tsnap": "trstar-title.png"
+  "tsnap": "trstar-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Toryumon",
@@ -76461,7 +77751,9 @@
    }
   ],
   "snap": "toryumon.png",
-  "tsnap": "toryumon-title.png"
+  "tsnap": "toryumon-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Total Carnage",
@@ -76542,7 +77834,9 @@
    }
   ],
   "snap": "totcarn.png",
-  "tsnap": "totcarn-title.png"
+  "tsnap": "totcarn-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Tough Turf",
@@ -76618,7 +77912,8 @@
   ],
   "snap": "tturf.png",
   "tsnap": "tturf-title.png",
-  "tsnap_us": "tturf-title-us.png"
+  "tsnap_us": "tturf-title-us.png",
+  "tsnap_jp": null
  },
  {
   "title": "Track & Field",
@@ -76729,6 +78024,7 @@
   ],
   "snap": "trackfld.png",
   "tsnap": "trackfld-title.png",
+  "tsnap_us": null,
   "tsnap_jp": "trackfld-title-jp.png"
  },
  {
@@ -76812,7 +78108,11 @@
     "mtitle": "Treasure of the Caribbean",
     "region": null
    }
-  ]
+  ],
+  "snap": null,
+  "tsnap": null,
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Trick Trap",
@@ -76919,6 +78219,7 @@
   ],
   "snap": "tricktrp.png",
   "tsnap": "tricktrp-title.png",
+  "tsnap_us": null,
   "tsnap_jp": "tricktrp-title-jp.png"
  },
  {
@@ -76998,7 +78299,9 @@
    }
   ],
   "snap": "trog.png",
-  "tsnap": "trog-title.png"
+  "tsnap": "trog-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Trojan",
@@ -77144,6 +78447,7 @@
   ],
   "snap": "trojan.png",
   "tsnap": "trojan-title.png",
+  "tsnap_us": null,
   "tsnap_jp": "trojan-title-jp.png"
  },
  {
@@ -77223,7 +78527,9 @@
    }
   ],
   "snap": "tron.png",
-  "tsnap": "tron-title.png"
+  "tsnap": "tron-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Truxton II",
@@ -77298,7 +78604,9 @@
    }
   ],
   "snap": "truxton2.png",
-  "tsnap": "truxton2-title.png"
+  "tsnap": "truxton2-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Tumble Pop",
@@ -77391,6 +78699,7 @@
   ],
   "snap": "tumblep.png",
   "tsnap": "tumblep-title.png",
+  "tsnap_us": null,
   "tsnap_jp": "tumblep-title-jp.png"
  },
  {
@@ -77535,7 +78844,9 @@
    }
   ],
   "snap": "toutrun.png",
-  "tsnap": "toutrun-title.png"
+  "tsnap": "toutrun-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Turkey Shoot",
@@ -77608,7 +78919,9 @@
    }
   ],
   "snap": "tshoot.png",
-  "tsnap": "tshoot-title.png"
+  "tsnap": "tshoot-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Twin Cobra",
@@ -77829,7 +79142,9 @@
    }
   ],
   "snap": "tcobra2.png",
-  "tsnap": "tcobra2-title.png"
+  "tsnap": "tcobra2-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Twin Hawk",
@@ -78016,7 +79331,9 @@
    }
   ],
   "snap": "twinqix.png",
-  "tsnap": "twinqix-title.png"
+  "tsnap": "twinqix-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Twin Squash",
@@ -78089,7 +79406,9 @@
    }
   ],
   "snap": "twinsqua.png",
-  "tsnap": "twinsqua-title.png"
+  "tsnap": "twinsqua-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Twinkle Star Sprites",
@@ -78178,7 +79497,9 @@
    }
   ],
   "snap": "twinspri.png",
-  "tsnap": "twinspri-title.png"
+  "tsnap": "twinspri-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Two Crude",
@@ -78430,7 +79751,8 @@
   ],
   "snap": "ajax.png",
   "tsnap": "ajax-title.png",
-  "tsnap_us": "ajax-title-us.png"
+  "tsnap_us": "ajax-title-us.png",
+  "tsnap_jp": null
  },
  {
   "title": "U.N. Squadron",
@@ -78547,6 +79869,7 @@
   ],
   "snap": "unsquad.png",
   "tsnap": "unsquad-title.png",
+  "tsnap_us": null,
   "tsnap_jp": "unsquad-title-jp.png"
  },
  {
@@ -78629,7 +79952,9 @@
    }
   ],
   "snap": "ufosensi.png",
-  "tsnap": "ufosensi-title.png"
+  "tsnap": "ufosensi-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Undercover Cops",
@@ -78726,7 +80051,9 @@
    }
   ],
   "snap": "uccops.png",
-  "tsnap": "uccops-title.png"
+  "tsnap": "uccops-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Up'n Down",
@@ -78816,7 +80143,9 @@
    }
   ],
   "snap": "upndown.png",
-  "tsnap": "upndown-title.png"
+  "tsnap": "upndown-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "V-Liner",
@@ -78893,7 +80222,9 @@
    }
   ],
   "snap": "vliner.png",
-  "tsnap": "vliner-title.png"
+  "tsnap": "vliner-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Vampire Hunter 2: Darkstalkers Revenge",
@@ -78992,7 +80323,9 @@
    }
   ],
   "snap": "vhunt2.png",
-  "tsnap": "vhunt2-title.png"
+  "tsnap": "vhunt2-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Vampire Savior 2: The Lord of Vampire",
@@ -79086,7 +80419,9 @@
    "Darkstalkers"
   ],
   "snap": "vsav2.png",
-  "tsnap": "vsav2-title.png"
+  "tsnap": "vsav2-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Vampire Savior: The Lord of Vampire",
@@ -79554,7 +80889,11 @@
     "mtitle": "Vector Galaga [HBMAME]",
     "region": null
    }
-  ]
+  ],
+  "snap": null,
+  "tsnap": null,
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Vector Galaga Fast Shoot [HBMAME]",
@@ -79623,7 +80962,11 @@
     "mtitle": "Vector Galaga Fast Shoot [HBMAME]",
     "region": null
    }
-  ]
+  ],
+  "snap": null,
+  "tsnap": null,
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Vector Galaga Midway [HBMAME]",
@@ -79692,7 +81035,11 @@
     "mtitle": "Vector Galaga Midway [HBMAME]",
     "region": null
    }
-  ]
+  ],
+  "snap": null,
+  "tsnap": null,
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Vendetta",
@@ -79976,7 +81323,9 @@
    }
   ],
   "snap": "victnine.png",
-  "tsnap": "victnine-title.png"
+  "tsnap": "victnine-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Viewpoint",
@@ -80069,7 +81418,9 @@
    }
   ],
   "snap": "viewpoin.png",
-  "tsnap": "viewpoin-title.png"
+  "tsnap": "viewpoin-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Vigilante",
@@ -80310,7 +81661,9 @@
    }
   ],
   "snap": "vindctr2.png",
-  "tsnap": "vindctr2-title.png"
+  "tsnap": "vindctr2-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Violent Storm",
@@ -80383,7 +81736,9 @@
    }
   ],
   "snap": "viostorm.png",
-  "tsnap": "viostorm-title.png"
+  "tsnap": "viostorm-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Volfied",
@@ -80624,7 +81979,9 @@
    }
   ],
   "snap": "gowcaizr.png",
-  "tsnap": "gowcaizr-title.png"
+  "tsnap": "gowcaizr-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Vulgus",
@@ -80739,7 +82096,9 @@
    }
   ],
   "snap": "vulgus.png",
-  "tsnap": "vulgus-title.png"
+  "tsnap": "vulgus-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Waku Waku 7",
@@ -80826,7 +82185,9 @@
    }
   ],
   "snap": "wakuwak7.png",
-  "tsnap": "wakuwak7-title.png"
+  "tsnap": "wakuwak7-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Waku Waku Anpanman",
@@ -80907,7 +82268,9 @@
    }
   ],
   "snap": "wwanpanm.png",
-  "tsnap": "wwanpanm-title.png"
+  "tsnap": "wwanpanm-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Waku Waku Jumbo",
@@ -80988,7 +82351,9 @@
    }
   ],
   "snap": "wwjumbo.png",
-  "tsnap": "wwjumbo-title.png"
+  "tsnap": "wwjumbo-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Waku Waku Marine",
@@ -81069,7 +82434,9 @@
    }
   ],
   "snap": "wwmarine.png",
-  "tsnap": "wwmarine-title.png"
+  "tsnap": "wwmarine-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Waku Waku Pajero",
@@ -81150,7 +82517,9 @@
    }
   ],
   "snap": "wwpajero.png",
-  "tsnap": "wwpajero-title.png"
+  "tsnap": "wwpajero-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Waku Waku Sonic Patrol Car",
@@ -81231,7 +82600,9 @@
    }
   ],
   "snap": "soniccar.png",
-  "tsnap": "soniccar-title.png"
+  "tsnap": "soniccar-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Wally wo Sagase!",
@@ -81331,7 +82702,9 @@
    }
   ],
   "snap": "wwallyj.png",
-  "tsnap": "wwallyj-title.png"
+  "tsnap": "wwallyj-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Warriors of Fate",
@@ -81572,7 +82945,9 @@
    }
   ],
   "snap": "wmatch.png",
-  "tsnap": "wmatch-title.png"
+  "tsnap": "wmatch-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Water Ski",
@@ -81649,7 +83024,9 @@
    }
   ],
   "snap": "waterski.png",
-  "tsnap": "waterski-title.png"
+  "tsnap": "waterski-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Wild Fang",
@@ -81753,6 +83130,7 @@
   ],
   "snap": "wildfang.png",
   "tsnap": "wildfang-title.png",
+  "tsnap_us": null,
   "tsnap_jp": "wildfang-title-jp.png"
  },
  {
@@ -81841,7 +83219,9 @@
    }
   ],
   "snap": "moomesa.png",
-  "tsnap": "moomesa-title.png"
+  "tsnap": "moomesa-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Wild Western",
@@ -81914,7 +83294,9 @@
    }
   ],
   "snap": "wwestern.png",
-  "tsnap": "wwestern-title.png"
+  "tsnap": "wwestern-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Willow",
@@ -82119,7 +83501,9 @@
    }
   ],
   "snap": "wjammers.png",
-  "tsnap": "wjammers-title.png"
+  "tsnap": "wjammers-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Windjammers Supersonic",
@@ -82196,7 +83580,11 @@
     "mtitle": "Windjammers Supersonic",
     "region": null
    }
-  ]
+  ],
+  "snap": null,
+  "tsnap": null,
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Wizard Fire",
@@ -82303,6 +83691,7 @@
   ],
   "snap": "wizdfire.png",
   "tsnap": "wizdfire-title.png",
+  "tsnap_us": null,
   "tsnap_jp": "wizdfire-title-jp.png"
  },
  {
@@ -82419,7 +83808,9 @@
    }
   ],
   "snap": "wboy.png",
-  "tsnap": "wboy-title.png"
+  "tsnap": "wboy-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Wonder Boy - Monster Land",
@@ -82528,7 +83919,9 @@
    }
   ],
   "snap": "wbml.png",
-  "tsnap": "wbml-title.png"
+  "tsnap": "wbml-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Wonder Boy III - Monster Lair",
@@ -82684,6 +84077,7 @@
   ],
   "snap": "wb3.png",
   "tsnap": "wb3-title.png",
+  "tsnap_us": null,
   "tsnap_jp": "wb3-title-jp.png"
  },
  {
@@ -82761,7 +84155,9 @@
    }
   ],
   "snap": "wndrmomo.png",
-  "tsnap": "wndrmomo-title.png"
+  "tsnap": "wndrmomo-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Wonder Planet",
@@ -82836,7 +84232,9 @@
    }
   ],
   "snap": "wndrplnt.png",
-  "tsnap": "wndrplnt-title.png"
+  "tsnap": "wndrplnt-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "World Heroes",
@@ -82953,7 +84351,9 @@
    }
   ],
   "snap": "wh1.png",
-  "tsnap": "wh1-title.png"
+  "tsnap": "wh1-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "World Heroes 2",
@@ -83043,7 +84443,9 @@
    }
   ],
   "snap": "wh2.png",
-  "tsnap": "wh2-title.png"
+  "tsnap": "wh2-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "World Heroes 2 Jet",
@@ -83132,7 +84534,9 @@
    }
   ],
   "snap": "wh2j.png",
-  "tsnap": "wh2j-title.png"
+  "tsnap": "wh2j-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "World Heroes Perfect",
@@ -83221,7 +84625,9 @@
    }
   ],
   "snap": "whp.png",
-  "tsnap": "whp-title.png"
+  "tsnap": "whp-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "World Rally",
@@ -83408,7 +84814,9 @@
    }
   ],
   "snap": "wrally.png",
-  "tsnap": "wrally-title.png"
+  "tsnap": "wrally-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "World Rally 2: Twin Racing",
@@ -83541,7 +84949,9 @@
    }
   ],
   "snap": "wrally2.png",
-  "tsnap": "wrally2-title.png"
+  "tsnap": "wrally2-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Wrestle War",
@@ -83646,6 +85056,7 @@
   ],
   "snap": "wrestwar.png",
   "tsnap": "wrestwar-title.png",
+  "tsnap_us": null,
   "tsnap_jp": "wrestwar-title-jp.png"
  },
  {
@@ -83863,7 +85274,9 @@
    }
   ],
   "snap": "wwfwfest.png",
-  "tsnap": "wwfwfest-title.png"
+  "tsnap": "wwfwfest-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "X Multiply",
@@ -83938,7 +85351,9 @@
    }
   ],
   "snap": "xmultipl.png",
-  "tsnap": "xmultipl-title.png"
+  "tsnap": "xmultipl-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "X-Men",
@@ -84131,7 +85546,9 @@
    }
   ],
   "snap": "xmen.png",
-  "tsnap": "xmen-title.png"
+  "tsnap": "xmen-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "X-Men Vs. Street Fighter",
@@ -84735,7 +86152,11 @@
     "mtitle": "Xeno Crisis",
     "region": null
    }
-  ]
+  ],
+  "snap": null,
+  "tsnap": null,
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Xenophobe",
@@ -84825,7 +86246,9 @@
    }
   ],
   "snap": "xenophob.png",
-  "tsnap": "xenophob-title.png"
+  "tsnap": "xenophob-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Xevious",
@@ -84950,7 +86373,9 @@
    }
   ],
   "snap": "xevious.png",
-  "tsnap": "xevious-title.png"
+  "tsnap": "xevious-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Xevious 2002",
@@ -85019,7 +86444,11 @@
     "mtitle": "Xevious 2002",
     "region": null
    }
-  ]
+  ],
+  "snap": null,
+  "tsnap": null,
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Xevious 2003",
@@ -85088,7 +86517,11 @@
     "mtitle": "Xevious 2003",
     "region": null
    }
-  ]
+  ],
+  "snap": null,
+  "tsnap": null,
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Xevious 2004",
@@ -85157,7 +86590,11 @@
     "mtitle": "Xevious 2004",
     "region": null
    }
-  ]
+  ],
+  "snap": null,
+  "tsnap": null,
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Xevious 2005",
@@ -85226,7 +86663,11 @@
     "mtitle": "Xevious 2005",
     "region": null
    }
-  ]
+  ],
+  "snap": null,
+  "tsnap": null,
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Xevious 3D/G",
@@ -85305,7 +86746,9 @@
    }
   ],
   "snap": "xevi3dg.png",
-  "tsnap": "xevi3dg-title.png"
+  "tsnap": "xevi3dg-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Xevious Black",
@@ -85374,7 +86817,11 @@
     "mtitle": "Xevious Black",
     "region": null
    }
-  ]
+  ],
+  "snap": null,
+  "tsnap": null,
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Yie Ar Kung-Fu",
@@ -85473,7 +86920,9 @@
    }
   ],
   "snap": "yiear.png",
-  "tsnap": "yiear-title.png"
+  "tsnap": "yiear-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Zaxxon",
@@ -85562,7 +87011,9 @@
    }
   ],
   "snap": "zaxxon.png",
-  "tsnap": "zaxxon-title.png"
+  "tsnap": "zaxxon-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Zed Blade",
@@ -85645,7 +87096,9 @@
    }
   ],
   "snap": "zedblade.png",
-  "tsnap": "zedblade-title.png"
+  "tsnap": "zedblade-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Zero Wing",
@@ -85749,7 +87202,9 @@
    }
   ],
   "snap": "zerowing.png",
-  "tsnap": "zerowing-title.png"
+  "tsnap": "zerowing-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Zintrick",
@@ -85848,7 +87303,9 @@
    }
   ],
   "snap": "zintrckb.png",
-  "tsnap": "zintrckb-title.png"
+  "tsnap": "zintrckb-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Zunzunkyou no Yabou",
@@ -85923,7 +87380,9 @@
    }
   ],
   "snap": "zunkyou.png",
-  "tsnap": "zunkyou-title.png"
+  "tsnap": "zunkyou-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  },
  {
   "title": "Zupapa!",
@@ -86004,6 +87463,8 @@
    }
   ],
   "snap": "zupapa.png",
-  "tsnap": "zupapa-title.png"
+  "tsnap": "zupapa-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
  }
 ]
