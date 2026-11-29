@@ -15710,6 +15710,7 @@
     "region": "Japan"
    }
   ],
+  "series_pos": 0,
   "snap": "dstlk.png",
   "tsnap": "dstlk-title.png",
   "tsnap_us": "dstlk-title-us.png",
@@ -43664,6 +43665,7 @@
     "region": "Japan"
    }
   ],
+  "series_pos": 1,
   "snap": "nwarr.png",
   "tsnap": "nwarr-title.png",
   "tsnap_us": "nwarr-title-us.png",
@@ -80332,6 +80334,7 @@
     "region": "Japan"
    }
   ],
+  "series_pos": 3,
   "snap": "vhunt2.png",
   "tsnap": "vhunt2-title.png",
   "tsnap_us": null,
@@ -80428,6 +80431,7 @@
   "series": [
    "Darkstalkers"
   ],
+  "series_pos": 4,
   "snap": "vsav2.png",
   "tsnap": "vsav2-title.png",
   "tsnap_us": null,
@@ -80588,6 +80592,7 @@
     "region": "USA"
    }
   ],
+  "series_pos": 2,
   "snap": "vsav.png",
   "tsnap": "vsav-title.png",
   "tsnap_us": "vsav-title-us.png",

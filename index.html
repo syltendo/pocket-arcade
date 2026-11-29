@@ -614,6 +614,7 @@ function apply(){
       if (va === null || va === undefined) return vb === null || vb === undefined ? titleSet(a).head.localeCompare(titleSet(b).head) : 1;
       if (vb === null || vb === undefined) return -1;
       const c = (typeof va === "string" ? va.localeCompare(vb) : va - vb) * sortDir;
+      if (!c && sortKey === "year" && a.series_pos != null && b.series_pos != null) return a.series_pos - b.series_pos;
       return c || titleSet(a).head.localeCompare(titleSet(b).head);
     });
   }
