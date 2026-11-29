@@ -27012,7 +27012,6 @@
    "Amstrad CPC",
    "X68000",
    "ZX Spectrum",
-   "GB",
    "PCE / TG16"
   ],
   "port_years": {
@@ -27021,7 +27020,6 @@
    "Amstrad CPC": 1987,
    "X68000": 1987,
    "ZX Spectrum": 1987,
-   "GB": 1990,
    "PCE / TG16": 1991
   },
   "ports_aka": {},
@@ -49773,8 +49771,8 @@
    "GB": 1994
   },
   "ports_aka": {
-   "Mega Drive / Genesis": "Dr. Robotnik's Mean Bean Machine",
-   "SNES": "Kirby's Avalanche / Kirby's Ghost Trap"
+   "SNES": "Kirby's Avalanche / Kirby's Ghost Trap",
+   "Mega Drive / Genesis": "Dr. Robotnik's Mean Bean Machine"
   },
   "cores": [
    "system_c"
