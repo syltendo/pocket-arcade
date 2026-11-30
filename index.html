@@ -276,7 +276,8 @@
     .lb-nav{width:40px;height:56px}
   }
   @media (max-width:860px){
-    p#count{display:block}
+    p#count{display:inline-block;vertical-align:middle}
+    .listmenuwrap{display:inline-block;vertical-align:middle;margin:2px 8px 10px 0}
     #countbar{display:none}
     #tmodeswitch .tmlab{display:none}
     #apbtn .aplab{display:none}
@@ -1664,6 +1665,14 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(d => {
   });
   document.addEventListener("keydown", e => { if (e.key === "Escape" && qpop.classList.contains("open")) setQPop(false); });
   $("q").addEventListener("input", refreshQBtn);
+  const mqMobile = window.matchMedia("(max-width: 860px)");
+  const listWrap = document.querySelector(".listmenuwrap");
+  function placeLists(){
+    if (mqMobile.matches) $("count").before(listWrap);
+    else $("sbtoggle").after(listWrap);
+  }
+  if (mqMobile.addEventListener) mqMobile.addEventListener("change", placeLists);
+  placeLists();
   $("filtertoggle").addEventListener("click", () => {
     const f = document.querySelector(".filters");
     const collapsed = f.classList.toggle("collapsed");
