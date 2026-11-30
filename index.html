@@ -70,6 +70,8 @@
   .chip{display:inline-flex;align-items:center;gap:4px;padding:3px 4px 3px 10px;border:1px solid var(--accent);border-radius:20px;background:rgba(46,140,255,.10);font-size:12.5px}
   .chip button{border:none;background:none;color:inherit;cursor:pointer;font-size:15px;line-height:1;padding:2px 5px;border-radius:50%}
   .chip button:hover{background:rgba(46,140,255,.25)}
+  #backbtn{display:inline-flex;align-items:center;padding:4px 12px;border:1px solid var(--line);border-radius:20px;background:var(--panel2);color:var(--text);font-size:12.5px;font-weight:600;cursor:pointer}
+  #backbtn:hover{border-color:var(--accent);color:var(--accent)}
   #reset:hover{color:var(--text);border-color:var(--muted)}
   .count{color:var(--muted);margin:2px 0 10px}
   .count b{color:var(--accent)}
@@ -725,7 +727,7 @@ const FILTER_DEFS = [
     active: () => CARDF !== "all",
     text: () => CARDF === "on" ? "On my card" : "Not on my card",
     clear: () => setCardF("all") },
-  { id: "listhead", label: "List",
+  { id: "listhead", label: "List", nochip: true,
     active: () => !!activeList(),
     text: () => activeList() ? activeList().name : "",
     clear: () => { activeListId = ""; refreshListHead(); } },
@@ -738,8 +740,9 @@ function syncFilterUI(){
     el.classList.toggle("on", on);
     const lab = document.querySelector(`label[for="${d.id}"]`) || el.closest("label");
     if (lab) lab.classList.toggle("on", on);
-    if (on) { n++; const t = d.plain ? d.text() : `${d.label}: ${d.text()}`; chips.push(`<span class="chip">${esc(t)}<button type="button" data-clear="${d.id}" title="Remove this filter">×</button></span>`); }
+    if (on) { n++; if (!d.nochip) { const t = d.plain ? d.text() : `${d.label}: ${d.text()}`; chips.push(`<span class="chip">${esc(t)}<button type="button" data-clear="${d.id}" title="Remove this filter">×</button></span>`); } }
   }
+  if (activeList()) chips.unshift(`<button type="button" id="backbtn" title="Back to all games">&#8592; Back</button>`);
   $("chips").innerHTML = chips.join("");
   const rb = $("reset");
   rb.classList.toggle("on", n > 0);
@@ -748,6 +751,7 @@ function syncFilterUI(){
   if (ftc) { const nf = n - ($("q").value.trim() !== "" ? 1 : 0); ftc.textContent = nf > 0 ? `${nf} active` : ""; }
 }
 $("chips").addEventListener("click", e => {
+  if (e.target.closest("#backbtn")) { activeListId = ""; refreshListHead(); apply(); return; }
   const b = e.target.closest("button[data-clear]");
   if (!b) return;
   const d = FILTER_DEFS.find(x => x.id === b.dataset.clear);
