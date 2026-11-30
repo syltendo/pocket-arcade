@@ -570,7 +570,7 @@ function cardHtml(r){
   const wikiLine = wikiHtml ? `<div class="wikiline">${wikiHtml}</div>` : "";
   const kindHtml = (r.hack ? ' <span class="badge b-hack">HACK</span>'
     : r.brew ? ' <span class="badge b-brew">HOMEBREW</span>' : "")
-    + (r.proto ? ' <span class="badge b-proto">PROTOTYPE</span>' : "");
+    + (r.proto ? ' <span class="badge b-proto">PROTO</span>' : "");
   const coreLine = (r.core_authors && r.core_authors.length)
     ? r.core_authors.map(pa => `${esc(pa.platform)} (${pa.authors.map(a => esc(a.name)).join(", ")})${lockedPlatforms(r).has(pa.platform) ? LOCK_ICO : ""}`).join(", ")
     : esc(r.platforms.join(", "));
@@ -683,7 +683,7 @@ function apply(){
     const wikiLine = wikiHtml ? `<div class="wikiline">${wikiHtml}</div>` : "";
     const kindHtml = (r.hack ? ' <span class="badge b-hack">HACK</span>'
       : r.brew ? ' <span class="badge b-brew">HOMEBREW</span>' : "")
-      + (r.proto ? ' <span class="badge b-proto">PROTOTYPE</span>' : "");
+      + (r.proto ? ' <span class="badge b-proto">PROTO</span>' : "");
     return `<tr>
     <td class="snapcell c-snap">${thumbOf(r)?`<span class="snapwrap"><img class="snap ${r.vertical?"snap-v":"snap-h"}" loading="lazy" src="snaps/${esc(thumbOf(r))}" data-title="${esc(r.title)}" data-lbi="${r._lbi}" alt="" title="Click to enlarge">${cardPill(r)}</span>`:cardPill(r, true)}</td>
     <td class="title">${ts.headHtml}${r.vertical ? ' <span class="tate">TATE</span>' : ""}${kindHtml}<button class="favbtn${inAnyList(keyOf(r)) ? " on" : ""}" data-key="${esc(keyOf(r))}" title="Add to a list" type="button">${inAnyList(keyOf(r)) ? "★" : "☆"}</button>${ts.subsHtml}${noteHtml}${wikiLine}${blurbHtml}</td>
