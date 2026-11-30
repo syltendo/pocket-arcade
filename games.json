@@ -30725,6 +30725,12 @@
     "r": [
      "USA"
     ]
+   },
+   {
+    "t": "Gombe's I'm Sorry",
+    "r": [
+     "Japan"
+    ]
    }
   ],
   "west": null,
@@ -43371,7 +43377,7 @@
   "west": null,
   "west_console": false,
   "title_console": false,
-  "wiki": null,
+  "wiki": "https://en.wikipedia.org/wiki/Neo_Turf_Masters",
   "patreon": false,
   "hack": false,
   "brew": false,
@@ -51291,8 +51297,8 @@
    "GB": 1994
   },
   "ports_aka": {
-   "Genesis": "Dr. Robotnik's Mean Bean Machine",
-   "SNES": "Kirby's Avalanche / Kirby's Ghost Trap"
+   "SNES": "Kirby's Avalanche / Kirby's Ghost Trap",
+   "Genesis": "Dr. Robotnik's Mean Bean Machine"
   },
   "cores": [
    "system_c"
