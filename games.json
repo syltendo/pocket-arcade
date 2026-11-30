@@ -37573,7 +37573,9 @@
    },
    {
     "t": "Exciting Hour",
-    "r": []
+    "r": [
+     "Japan"
+    ]
    }
   ],
   "west": null,
@@ -37644,7 +37646,7 @@
   "snap": "matmania.png",
   "tsnap": "matmania-title.png",
   "tsnap_us": null,
-  "tsnap_jp": null
+  "tsnap_jp": "matmania-title-jp.png"
  },
  {
   "title": "Matrimelee",
