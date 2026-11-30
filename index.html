@@ -132,6 +132,7 @@
   .favbtn:hover{color:var(--accent)}
   .favbtn.on{color:var(--accent)}
   .frow{display:grid;grid-template-columns:1fr 1fr;gap:0 10px;align-items:end}
+  .frow>.wide{grid-column:1/-1}
   .listbtns{display:flex;gap:6px;flex-wrap:wrap}
   .listbtns button{padding:7px 10px;border-radius:7px;border:1px solid var(--line);background:transparent;color:var(--muted);cursor:pointer;font-size:12.5px;white-space:nowrap}
   .listbtns button:hover{color:var(--text);border-color:var(--muted)}
@@ -305,13 +306,9 @@
     <button id="filtertoggle" type="button" aria-expanded="false"><span>Filters</span><span id="ft-count"></span></button>
     <div class="side-h">Game</div>
     <div class="frow">
-      <div>
+      <div class="wide">
         <label for="f-pub">Publisher / Developer</label>
         <select id="f-pub"><option value="">All publishers</option></select>
-      </div>
-      <div>
-        <label for="f-year">Year</label>
-        <select id="f-year"><option value="">All years</option></select>
       </div>
     </div>
     <div class="frow">
@@ -320,20 +317,23 @@
         <select id="f-genre"><option value="">All genres</option></select>
       </div>
       <div>
+        <label for="f-year">Year</label>
+        <select id="f-year"><option value="">All years</option></select>
+      </div>
+    </div>
+    <div class="frow">
+      <div>
         <label for="f-screen">Orientation</label>
         <select id="f-screen">
           <option value="">Any orientation</option><option value="h">Horizontal</option><option value="v">Vertical (Tate)</option>
         </select>
       </div>
-    </div>
-    <div class="frow">
       <div>
         <label for="f-scroll">Scrolling</label>
         <select id="f-scroll">
           <option value="">Any scrolling</option><option value="v">Vertical</option><option value="h">Horizontal</option><option value="n">None</option>
         </select>
       </div>
-      <div></div>
     </div>
     <div class="side-h">Players</div>
     <div class="frow">
