@@ -378,7 +378,7 @@
     </div>
     <div class="side-h">Options</div>
     <label class="check"><input type="checkbox" id="f-pat"> Patreon cores only</label>
-    <label class="check"><input type="checkbox" id="f-hacks"> Hacks &amp; Homebrews</label>
+    <label class="check"><input type="checkbox" id="f-hacks"> Hacks &amp; homebrews only</label>
     <button id="reset">Reset all filters</button>
   </aside>
   <div class="head">
@@ -612,7 +612,7 @@ function apply(){
     if (port && !(r._ports || []).includes(port)) return false;
     if (year && decade(r.year) !== year) return false;
     if (players){ if (!r.players) return false; if (players === "4" ? r.players < 4 : r.players !== +players) return false; }
-    if (!hacks && (r.hack || r.brew)) return false;
+    if (!!(r.hack || r.brew) !== hacks) return false; // décoché : ni hacks ni homebrews ; coché : QUE des hacks & homebrews (Syl, 2026-11-29)
     if (mode === "coop" && !r.coop) return false;
     if (mode === "comp" && !r.comp) return false;
     if (screen === "v" && r.vertical !== true) return false;
@@ -722,7 +722,7 @@ const FILTER_DEFS = [
   selDef("f-board", "Platform"),
   selDef("f-port", "Ports"),
   chkDef("f-pat", "Patreon cores only"),
-  chkDef("f-hacks", "Hacks & Homebrews"),
+  chkDef("f-hacks", "Hacks & homebrews only"),
   { id: "cardswitch", label: "SD card", plain: true,
     active: () => CARDF !== "all",
     text: () => CARDF === "on" ? "On my card" : "Not on my card",
