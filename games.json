@@ -28291,84 +28291,6 @@
   "tsnap_jp": null
  },
  {
-  "title": "Gun Force II",
-  "set": "gunforc2",
-  "year": "1994",
-  "manufacturer": "Irem",
-  "players": 2,
-  "sim": true,
-  "coop": true,
-  "comp": false,
-  "buttons": null,
-  "vertical": false,
-  "genre": "Run 'n' Gun, Platformer",
-  "genres": [
-   "Run 'n' Gun",
-   "Platformer"
-  ],
-  "genre_top": "Run 'n' Gun",
-  "regional": [
-   {
-    "t": "Gun Force II",
-    "r": [
-     "USA"
-    ]
-   }
-  ],
-  "west": null,
-  "west_console": false,
-  "title_console": false,
-  "wiki": null,
-  "patreon": false,
-  "hack": false,
-  "brew": false,
-  "has_main": true,
-  "platforms": [
-   "Irem M92 · irem_m92"
-  ],
-  "core_authors": [
-   {
-    "platform": "Irem M92",
-    "authors": [
-     {
-      "name": "opengateware",
-      "url": "https://github.com/opengateware/arcade-irem_m92"
-     }
-    ]
-   }
-  ],
-  "home_ports": [],
-  "port_years": {},
-  "ports_aka": {},
-  "cores": [
-   "irem_m92"
-  ],
-  "authors": [
-   "opengateware"
-  ],
-  "boards": [
-   "Irem M92"
-  ],
-  "versions": [
-   {
-    "set": "gunforc2",
-    "label": "US",
-    "title": "Gun Force II (US)",
-    "cores": [
-     "Irem M92 · irem_m92"
-    ],
-    "alt": false,
-    "patreon": false,
-    "mtitle": "Gun Force II",
-    "region": "USA"
-   }
-  ],
-  "snap": "gunforc2.png",
-  "tsnap": "gunforc2-title.png",
-  "tsnap_us": null,
-  "tsnap_jp": null
- },
- {
   "title": "Gun.Smoke",
   "set": "gunsmoke",
   "year": "1985",
@@ -28633,7 +28555,7 @@
   "tsnap_jp": "gunbird-title-jp.png"
  },
  {
-  "title": "Gunforce - Battle Fire Engulfed Terror Island",
+  "title": "GunForce",
   "set": "gunforce",
   "year": "1991",
   "manufacturer": "Irem",
@@ -28660,7 +28582,7 @@
   "west": null,
   "west_console": false,
   "title_console": false,
-  "wiki": null,
+  "wiki": "https://en.wikipedia.org/wiki/GunForce",
   "patreon": false,
   "hack": false,
   "brew": false,
@@ -28711,6 +28633,84 @@
   ],
   "snap": "gunforce.png",
   "tsnap": "gunforce-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
+ },
+ {
+  "title": "GunForce II",
+  "set": "gunforc2",
+  "year": "1994",
+  "manufacturer": "Irem",
+  "players": 2,
+  "sim": true,
+  "coop": true,
+  "comp": false,
+  "buttons": null,
+  "vertical": false,
+  "genre": "Run 'n' Gun, Platformer",
+  "genres": [
+   "Run 'n' Gun",
+   "Platformer"
+  ],
+  "genre_top": "Run 'n' Gun",
+  "regional": [
+   {
+    "t": "Gun Force II",
+    "r": [
+     "USA"
+    ]
+   }
+  ],
+  "west": null,
+  "west_console": false,
+  "title_console": false,
+  "wiki": "https://en.wikipedia.org/wiki/GunForce_II",
+  "patreon": false,
+  "hack": false,
+  "brew": false,
+  "has_main": true,
+  "platforms": [
+   "Irem M92 · irem_m92"
+  ],
+  "core_authors": [
+   {
+    "platform": "Irem M92",
+    "authors": [
+     {
+      "name": "opengateware",
+      "url": "https://github.com/opengateware/arcade-irem_m92"
+     }
+    ]
+   }
+  ],
+  "home_ports": [],
+  "port_years": {},
+  "ports_aka": {},
+  "cores": [
+   "irem_m92"
+  ],
+  "authors": [
+   "opengateware"
+  ],
+  "boards": [
+   "Irem M92"
+  ],
+  "versions": [
+   {
+    "set": "gunforc2",
+    "label": "US",
+    "title": "Gun Force II (US)",
+    "cores": [
+     "Irem M92 · irem_m92"
+    ],
+    "alt": false,
+    "patreon": false,
+    "mtitle": "Gun Force II",
+    "region": "USA"
+   }
+  ],
+  "snap": "gunforc2.png",
+  "tsnap": "gunforc2-title.png",
   "tsnap_us": null,
   "tsnap_jp": null
  },
