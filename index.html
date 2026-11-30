@@ -280,6 +280,7 @@
     #apbtn{margin-left:2px;padding:7px 6px}
     #tmodeswitch button{padding:5px 7px}
     #toolbar .viewswitch button{padding:5px 7px}
+    #sbtoggle{display:none}
   }
 /* Hauteurs unifiées sur celle du bouton Lists (Syl, 2026-11-26) */
 #listmenu-btn{height:29px;box-sizing:border-box}
@@ -316,6 +317,15 @@
         <label for="f-year">Year</label>
         <select id="f-year"><option value="">All years</option></select>
       </div>
+    </div>
+    <div class="frow">
+      <div>
+        <label for="f-scroll">Scrolling</label>
+        <select id="f-scroll">
+          <option value="">Any scrolling</option><option value="v">Vertical</option><option value="h">Horizontal</option>
+        </select>
+      </div>
+      <div></div>
     </div>
     <div class="side-h">Players</div>
     <div class="frow">
@@ -574,7 +584,7 @@ function apply(){
   const q = $("q").value.trim().toLowerCase();
   const genre = $("f-genre").value, players = $("f-players").value, mode = $("f-mode").value, pub = $("f-pub").value,
         year = $("f-year").value, core = $("f-core").value, author = $("f-author").value,
-        board = $("f-board").value, screen = $("f-screen").value,
+        board = $("f-board").value, screen = $("f-screen").value, scroll = $("f-scroll").value,
         port = $("f-port").value,
         pat = $("f-pat").checked,
         hacks = $("f-hacks").checked;
@@ -596,6 +606,7 @@ function apply(){
     if (mode === "comp" && !r.comp) return false;
     if (screen === "v" && r.vertical !== true) return false;
     if (screen === "h" && r.vertical !== false) return false;
+    if (scroll && r.scroll !== scroll) return false;
     if (pat && !r.patreon) return false;
     if (CARDF === "on" && !cardHas(r)) return false;
     if (CARDF === "not" && cardHas(r)) return false;
@@ -691,6 +702,7 @@ const FILTER_DEFS = [
   selDef("f-pub", "Publisher"),
   selDef("f-year", "Year"),
   selDef("f-screen", "Screen"),
+  selDef("f-scroll", "Scrolling"),
   selDef("f-core", "Core"),
   selDef("f-author", "Author"),
   selDef("f-board", "Platform"),
@@ -1531,7 +1543,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(d => {
   fillSelect("f-board", DATA.flatMap(r => r.boards));
   fillSelect("f-port", DATA.flatMap(r => r._ports || []));
   fillSelect("f-year", DATA.map(r => decade(r.year)));
-  ["q","f-genre","f-players","f-mode","f-pub","f-year","f-core","f-author","f-board","f-port","f-screen","f-pat","f-hacks"]
+  ["q","f-genre","f-players","f-mode","f-pub","f-year","f-core","f-author","f-board","f-port","f-screen","f-scroll","f-pat","f-hacks"]
     .forEach(id => $(id).addEventListener("input", apply));
   $("rows").addEventListener("click", e => {
     const b = e.target.closest(".favbtn");
