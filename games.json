@@ -22919,6 +22919,94 @@
   "tsnap_jp": null
  },
  {
+  "title": "Fighting Golf",
+  "set": "fitegolf",
+  "year": "1988",
+  "manufacturer": "SNK",
+  "players": 2,
+  "sim": false,
+  "coop": false,
+  "comp": false,
+  "scroll": null,
+  "buttons": null,
+  "vertical": false,
+  "genre": "Sports",
+  "genres": [
+   "Sports"
+  ],
+  "genre_top": "Sports",
+  "regional": [
+   {
+    "t": "Fighting Golf",
+    "r": [
+     "Japan"
+    ]
+   },
+   {
+    "t": "Lee Trevino's Fighting Golf",
+    "r": [
+     "World"
+    ]
+   }
+  ],
+  "west": "Lee Trevino's Fighting Golf",
+  "west_console": false,
+  "title_console": false,
+  "wiki": "https://en.wikipedia.org/wiki/Fighting_Golf",
+  "patreon": false,
+  "hack": false,
+  "brew": false,
+  "has_main": true,
+  "platforms": [
+   "Athena"
+  ],
+  "core_authors": [
+   {
+    "platform": "Athena",
+    "authors": [
+     {
+      "name": "rolandking",
+      "url": "https://github.com/rolandking/openFPGA-Athena"
+     }
+    ]
+   }
+  ],
+  "home_ports": [
+   "NES"
+  ],
+  "port_years": {
+   "NES": 1988
+  },
+  "ports_aka": {},
+  "cores": [
+   "Athena"
+  ],
+  "authors": [
+   "rolandking"
+  ],
+  "boards": [
+   "Athena"
+  ],
+  "versions": [
+   {
+    "set": "fitegolf",
+    "label": "World?",
+    "title": "Fighting Golf",
+    "cores": [
+     "Athena"
+    ],
+    "alt": false,
+    "patreon": false,
+    "mtitle": "Lee Trevino's Fighting Golf",
+    "region": "World"
+   }
+  ],
+  "snap": "fitegolf.png",
+  "tsnap": "fitegolf-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
+ },
+ {
   "title": "Final Fight",
   "set": "ffight",
   "year": "1989",
@@ -31535,12 +31623,18 @@
    {
     "t": "Jail Break",
     "r": []
+   },
+   {
+    "t": "Manhattan 24th Precinct",
+    "r": [
+     "Japan"
+    ]
    }
   ],
   "west": null,
   "west_console": false,
   "title_console": false,
-  "wiki": null,
+  "wiki": "https://en.wikipedia.org/wiki/Jail_Break_(video_game)",
   "patreon": false,
   "hack": false,
   "brew": false,
@@ -34619,88 +34713,6 @@
   ],
   "snap": "lbowling.png",
   "tsnap": "lbowling-title.png",
-  "tsnap_us": null,
-  "tsnap_jp": null
- },
- {
-  "title": "Lee Trevino's Fighting Golf",
-  "set": "fitegolf",
-  "year": "1988",
-  "manufacturer": "SNK",
-  "players": 2,
-  "sim": false,
-  "coop": false,
-  "comp": false,
-  "scroll": null,
-  "buttons": null,
-  "vertical": false,
-  "genre": "Sports",
-  "genres": [
-   "Sports"
-  ],
-  "genre_top": "Sports",
-  "regional": [
-   {
-    "t": "Lee Trevino's Fighting Golf",
-    "r": [
-     "World"
-    ]
-   }
-  ],
-  "west": null,
-  "west_console": false,
-  "title_console": false,
-  "wiki": "https://en.wikipedia.org/wiki/Fighting_Golf",
-  "patreon": false,
-  "hack": false,
-  "brew": false,
-  "has_main": true,
-  "platforms": [
-   "Athena"
-  ],
-  "core_authors": [
-   {
-    "platform": "Athena",
-    "authors": [
-     {
-      "name": "rolandking",
-      "url": "https://github.com/rolandking/openFPGA-Athena"
-     }
-    ]
-   }
-  ],
-  "home_ports": [
-   "NES"
-  ],
-  "port_years": {
-   "NES": 1988
-  },
-  "ports_aka": {},
-  "cores": [
-   "Athena"
-  ],
-  "authors": [
-   "rolandking"
-  ],
-  "boards": [
-   "Athena"
-  ],
-  "versions": [
-   {
-    "set": "fitegolf",
-    "label": "World?",
-    "title": "Fighting Golf",
-    "cores": [
-     "Athena"
-    ],
-    "alt": false,
-    "patreon": false,
-    "mtitle": "Lee Trevino's Fighting Golf",
-    "region": "World"
-   }
-  ],
-  "snap": "fitegolf.png",
-  "tsnap": "fitegolf-title.png",
   "tsnap_us": null,
   "tsnap_jp": null
  },
@@ -51316,8 +51328,8 @@
    "GB": 1994
   },
   "ports_aka": {
-   "SNES": "Kirby's Avalanche / Kirby's Ghost Trap",
-   "Genesis": "Dr. Robotnik's Mean Bean Machine"
+   "Genesis": "Dr. Robotnik's Mean Bean Machine",
+   "SNES": "Kirby's Avalanche / Kirby's Ghost Trap"
   },
   "cores": [
    "system_c"
@@ -73080,7 +73092,7 @@
   "west": null,
   "west_console": false,
   "title_console": false,
-  "wiki": null,
+  "wiki": "https://en.wikipedia.org/wiki/Terminator_2:_Judgment_Day_(arcade_game)",
   "patreon": true,
   "hack": false,
   "brew": false,
@@ -78821,7 +78833,7 @@
   "west": null,
   "west_console": false,
   "title_console": false,
-  "wiki": null,
+  "wiki": "https://en.wikipedia.org/wiki/Total_Carnage",
   "patreon": true,
   "hack": false,
   "brew": false,
