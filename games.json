@@ -23470,7 +23470,7 @@
   "snap": "fpoint.png",
   "tsnap": "fpoint-title.png",
   "tsnap_us": null,
-  "tsnap_jp": null
+  "tsnap_jp": "fpoint-title-jp.png"
  },
  {
   "title": "Flicky",
@@ -30650,6 +30650,7 @@
   "brew": true,
   "has_main": true,
   "platforms": [
+   "Neo Geo · NeoGeo",
    "Neo Geo · NeoMillie"
   ],
   "core_authors": [
@@ -30671,9 +30672,11 @@
   "port_years": {},
   "ports_aka": {},
   "cores": [
+   "NeoGeo",
    "NeoMillie"
   ],
   "authors": [
+   "Mazamars312",
    "uniplexed"
   ],
   "boards": [
@@ -30685,85 +30688,12 @@
     "label": "",
     "title": "Hypernoid",
     "cores": [
+     "Neo Geo · NeoGeo",
      "Neo Geo · NeoMillie"
     ],
     "alt": false,
     "patreon": false,
     "mtitle": "Hypernoid",
-    "region": null
-   }
-  ],
-  "snap": null,
-  "tsnap": null,
-  "tsnap_us": null,
-  "tsnap_jp": null
- },
- {
-  "title": "Hyprnoid",
-  "set": null,
-  "year": null,
-  "manufacturer": null,
-  "players": null,
-  "sim": false,
-  "coop": false,
-  "comp": false,
-  "scroll": null,
-  "buttons": null,
-  "vertical": null,
-  "genre": null,
-  "genres": [],
-  "genre_top": null,
-  "regional": [
-   {
-    "t": "Hyprnoid",
-    "r": []
-   }
-  ],
-  "west": null,
-  "west_console": false,
-  "title_console": false,
-  "wiki": null,
-  "patreon": false,
-  "hack": false,
-  "brew": true,
-  "has_main": true,
-  "platforms": [
-   "Neo Geo · NeoGeo"
-  ],
-  "core_authors": [
-   {
-    "platform": "Neo Geo",
-    "authors": [
-     {
-      "name": "Mazamars312",
-      "url": "https://github.com/Mazamars312/Analogue_Pocket_Neogeo"
-     }
-    ]
-   }
-  ],
-  "home_ports": [],
-  "port_years": {},
-  "ports_aka": {},
-  "cores": [
-   "NeoGeo"
-  ],
-  "authors": [
-   "Mazamars312"
-  ],
-  "boards": [
-   "Neo Geo"
-  ],
-  "versions": [
-   {
-    "set": "hyprnoid",
-    "label": "",
-    "title": "Hyprnoid",
-    "cores": [
-     "Neo Geo · NeoGeo"
-    ],
-    "alt": false,
-    "patreon": false,
-    "mtitle": "Hyprnoid",
     "region": null
    }
   ],
