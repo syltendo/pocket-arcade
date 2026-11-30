@@ -187,7 +187,6 @@
   .card{transition:border-color .5s,box-shadow .5s}
   .card.flash{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
   .vcount{color:var(--muted);font-size:11.5px;margin-top:2px}
-  .tate{display:inline-block;margin-left:2px;padding:1px 5px;border-radius:4px;font-size:10px;font-weight:600;letter-spacing:.06em;background:#f5a623;color:#2a1800;vertical-align:2px;white-space:nowrap}
   .snap{cursor:zoom-in}
   /* View modes (Syl, 2026-11-25): Table / Grid / Compact switcher. */
   .titleswitch{border:1px solid var(--line);border-radius:8px;overflow:hidden;flex:0 0 auto}
@@ -582,7 +581,7 @@ function cardHtml(r){
   return `<div class="card">
     ${DISP.cols.snap ? `<div class="card-snap">${thumbOf(r) ? `<img class="snap" loading="lazy" src="snaps/${esc(thumbOf(r))}" data-lbi="${r._lbi}" alt="" title="Click to enlarge">${vid}` : `<span class="card-nosnap">No screenshot</span>`}${cardPill(r)}</div>` : ""}
     <div class="card-body">
-      <div class="card-title">${ts.headHtml}${r.vertical ? ' <span class="tate">TATE</span>' : ""}${kindHtml}<button class="favbtn${inAnyList(keyOf(r)) ? " on" : ""}" data-key="${esc(keyOf(r))}" title="Add to a list" type="button">${inAnyList(keyOf(r)) ? "★" : "☆"}</button></div>
+      <div class="card-title">${ts.headHtml}${kindHtml}<button class="favbtn${inAnyList(keyOf(r)) ? " on" : ""}" data-key="${esc(keyOf(r))}" title="Add to a list" type="button">${inAnyList(keyOf(r)) ? "★" : "☆"}</button></div>
       ${ts.subsHtml}
       ${meta1 ? `<div class="card-meta">${meta1}</div>` : ""}
       ${meta2 ? `<div class="card-meta">${meta2}</div>` : ""}
@@ -686,7 +685,7 @@ function apply(){
       + (r.proto ? ' <span class="badge b-proto">PROTO</span>' : "");
     return `<tr>
     <td class="snapcell c-snap">${thumbOf(r)?`<span class="snapwrap"><img class="snap ${r.vertical?"snap-v":"snap-h"}" loading="lazy" src="snaps/${esc(thumbOf(r))}" data-title="${esc(r.title)}" data-lbi="${r._lbi}" alt="" title="Click to enlarge">${cardPill(r)}</span>`:cardPill(r, true)}</td>
-    <td class="title">${ts.headHtml}${r.vertical ? ' <span class="tate">TATE</span>' : ""}${kindHtml}<button class="favbtn${inAnyList(keyOf(r)) ? " on" : ""}" data-key="${esc(keyOf(r))}" title="Add to a list" type="button">${inAnyList(keyOf(r)) ? "★" : "☆"}</button>${ts.subsHtml}${noteHtml}${wikiLine}${blurbHtml}</td>
+    <td class="title">${ts.headHtml}${kindHtml}<button class="favbtn${inAnyList(keyOf(r)) ? " on" : ""}" data-key="${esc(keyOf(r))}" title="Add to a list" type="button">${inAnyList(keyOf(r)) ? "★" : "☆"}</button>${ts.subsHtml}${noteHtml}${wikiLine}${blurbHtml}</td>
     <td class="c-year">${r.year||"—"}</td>
     <td class="c-pub">${esc(r.manufacturer||"—")}</td>
     <td class="c-genre">${esc((r.genres && r.genres.length ? r.genres.join(", ") : r.genre) || "—")}</td>
