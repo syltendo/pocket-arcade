@@ -1123,7 +1123,32 @@ function applyDisp(){
 function titleSnapOf(r){
   if (TMODE === "jp" && r.tsnap_jp) return r.tsnap_jp;
   if (TMODE === "us" && r.tsnap_us) return r.tsnap_us;
+  if (TMODE === "mix") {
+    // Mix : l'écran-titre suit le titre affiché — si le titre Mix est le
+    // nom japonais, on montre l'écran japonais ; si c'est le nom
+    // occidental, l'écran US quand il diffère (Syl, 2026-11-29).
+    const v = mixTitleVariant(r);
+    if (v === "jp" && r.tsnap_jp) return r.tsnap_jp;
+    if (v === "us" && r.tsnap_us) return r.tsnap_us;
+  }
   return r.tsnap || null;
+}
+// De quelle région relève le titre affiché en mode Mix : "jp" si le
+// titre est le nom japonais (et pas aussi un nom occidental), "us" si
+// c'est le nom occidental (et pas aussi le japonais), sinon null.
+function mixTitleVariant(r){
+  if (!r.regional || !r.regional.length) return null;
+  const h = normTitle(r.title);
+  let jp = false, west = false;
+  for (const g of r.regional) {
+    if (normTitle(g.t) !== h) continue;
+    const regs = g.r || [];
+    if (regs.includes("Japan")) jp = true;
+    if (regs.some(x => x !== "Japan")) west = true;
+  }
+  if (jp && !west) return "jp";
+  if (west && !jp) return "us";
+  return null;
 }
 function thumbOf(r){ return DISP.thumb === "title" ? (titleSnapOf(r) || r.snap) : (r.snap || titleSnapOf(r)); }
 function setThumb(m){ DISP.thumb = m; saveDisp(); applyDisp(); apply(); }
