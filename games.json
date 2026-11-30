@@ -29,7 +29,9 @@
    },
    {
     "t": "Konami '88",
-    "r": []
+    "r": [
+     "Europe"
+    ]
    }
   ],
   "west": null,
@@ -51157,8 +51159,8 @@
    "GB": 1994
   },
   "ports_aka": {
-   "Genesis": "Dr. Robotnik's Mean Bean Machine",
-   "SNES": "Kirby's Avalanche / Kirby's Ghost Trap"
+   "SNES": "Kirby's Avalanche / Kirby's Ghost Trap",
+   "Genesis": "Dr. Robotnik's Mean Bean Machine"
   },
   "cores": [
    "system_c"
