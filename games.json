@@ -9808,6 +9808,7 @@
     "region": "Japan"
    }
   ],
+  "title_tip": "Not a US arcade title — 'Bravoman' is the name of the console version.",
   "snap": "berabohm.png",
   "tsnap": "berabohm-title.png",
   "tsnap_us": null,
@@ -12470,8 +12471,8 @@
     ]
    }
   ],
-  "west": null,
-  "west_console": false,
+  "west": "Cloud Master",
+  "west_console": true,
   "title_console": false,
   "wiki": "https://en.wikipedia.org/wiki/Cloud_Master",
   "patreon": false,
@@ -12566,6 +12567,7 @@
     "region": "USA"
    }
   ],
+  "title_tip": "Not a US arcade title — 'Cloud Master' is the name of the console version.",
   "snap": "chukatai.png",
   "tsnap": "chukatai-title.png",
   "tsnap_us": "chukatai-title-us.png",
@@ -32767,6 +32769,7 @@
     "region": "Japan"
    }
   ],
+  "title_tip": "Not a US arcade title — 'Kickle Cubicle' is the name of the console version.",
   "snap": "kikcubic.png",
   "tsnap": "kikcubic-title.png",
   "tsnap_us": null,
@@ -45932,6 +45935,7 @@
     "region": null
    }
   ],
+  "title_tip": "Not a US arcade title — 'Buster Buddies' is the name of the console version.",
   "snap": "pang3.png",
   "tsnap": "pang3-title.png",
   "tsnap_us": null,
@@ -72869,6 +72873,7 @@
     "region": null
    }
   ],
+  "title_tip": "Not a US arcade title — 'The Genji and the Heike Clans' is the name of the console version.",
   "snap": "genpeitd.png",
   "tsnap": "genpeitd-title.png",
   "tsnap_us": null,
