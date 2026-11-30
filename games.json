@@ -18730,7 +18730,7 @@
   "title": "Dr. Toppel's Adventure",
   "set": "drtoppel",
   "year": "1987",
-  "manufacturer": "Kaneko / Taito Corporation Japan",
+  "manufacturer": "Kaneko / Taito",
   "players": 2,
   "sim": false,
   "coop": false,
@@ -31783,7 +31783,7 @@
   "title": "Kageki",
   "set": "kageki",
   "year": "1988",
-  "manufacturer": "Kaneko / Taito Corporation",
+  "manufacturer": "Kaneko / Taito",
   "players": 2,
   "sim": true,
   "coop": false,
@@ -50285,8 +50285,8 @@
    "GB": 1994
   },
   "ports_aka": {
-   "Mega Drive / Genesis": "Dr. Robotnik's Mean Bean Machine",
-   "SNES": "Kirby's Avalanche / Kirby's Ghost Trap"
+   "SNES": "Kirby's Avalanche / Kirby's Ghost Trap",
+   "Mega Drive / Genesis": "Dr. Robotnik's Mean Bean Machine"
   },
   "cores": [
    "system_c"
