@@ -17888,19 +17888,21 @@
  },
  {
   "title": "Donkey Kong 3",
-  "set": null,
-  "year": null,
-  "manufacturer": null,
-  "players": null,
+  "set": "dkong3",
+  "year": "1983",
+  "manufacturer": "Nintendo",
+  "players": 2,
   "sim": false,
   "coop": false,
   "comp": false,
-  "scroll": null,
+  "scroll": "n",
   "buttons": null,
-  "vertical": null,
-  "genre": null,
-  "genres": [],
-  "genre_top": null,
+  "vertical": true,
+  "genre": "Shoot 'em Up",
+  "genres": [
+   "Shoot 'em Up"
+  ],
+  "genre_top": "Shoot 'em Up",
   "regional": [
    {
     "t": "Donkey Kong 3",
@@ -17959,8 +17961,8 @@
     "region": null
    }
   ],
-  "snap": null,
-  "tsnap": null,
+  "snap": "dkong3.png",
+  "tsnap": "dkong3-title.png",
   "tsnap_us": null,
   "tsnap_jp": null
  },
@@ -36641,20 +36643,22 @@
   "tsnap_jp": null
  },
  {
-  "title": "Mario Bros",
-  "set": null,
-  "year": null,
-  "manufacturer": null,
-  "players": null,
-  "sim": false,
-  "coop": false,
+  "title": "Mario Bros.",
+  "set": "mario",
+  "year": "1983",
+  "manufacturer": "Nintendo",
+  "players": 2,
+  "sim": true,
+  "coop": true,
   "comp": false,
-  "scroll": null,
+  "scroll": "n",
   "buttons": null,
-  "vertical": null,
-  "genre": null,
-  "genres": [],
-  "genre_top": null,
+  "vertical": false,
+  "genre": "Platformer",
+  "genres": [
+   "Platformer"
+  ],
+  "genre_top": "Platformer",
   "regional": [
    {
     "t": "Mario Bros",
@@ -36664,7 +36668,7 @@
   "west": null,
   "west_console": false,
   "title_console": false,
-  "wiki": "https://en.wikipedia.org/wiki/Mario_Bros.",
+  "wiki": null,
   "patreon": false,
   "hack": false,
   "brew": false,
@@ -36712,7 +36716,7 @@
   "versions": [
    {
     "set": null,
-    "label": "",
+    "label": "Mario Bros",
     "title": "Mario Bros",
     "cores": [
      "Mario Bros · MarioBros"
@@ -36723,8 +36727,8 @@
     "region": null
    }
   ],
-  "snap": null,
-  "tsnap": null,
+  "snap": "mario.png",
+  "tsnap": "mario-title.png",
   "tsnap_us": null,
   "tsnap_jp": null
  },
