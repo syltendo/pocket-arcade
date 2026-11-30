@@ -60,6 +60,12 @@
   .listbar label.on{color:var(--accent)}
   .listbar select{width:auto;min-width:180px}
   .check{display:flex;gap:8px;align-items:center;margin-top:9px;font-size:14px;color:var(--text);text-transform:none;letter-spacing:0}
+  .pills{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+  .pill{font:inherit;font-size:12px;line-height:1;padding:5px 10px;border-radius:999px;border:1px solid var(--line);background:var(--panel2);color:var(--muted);cursor:pointer}
+  .pill:hover{color:var(--text);border-color:var(--muted)}
+  .pill.on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+  .flink{cursor:pointer;border-bottom:1px dotted var(--muted)}
+  .flink:hover{color:var(--accent);border-bottom-color:var(--accent)}
   .check input{accent-color:var(--accent)}
   #reset{margin-top:12px;width:100%;padding:8px;border-radius:7px;border:1px solid var(--line);background:transparent;color:var(--muted);cursor:pointer}
   select.on,#q.on{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent);background:rgba(46,140,255,.08)}
@@ -376,9 +382,11 @@
       </div>
     </div>
     <div class="side-h">Options</div>
-    <label class="check"><input type="checkbox" id="f-pat"> Patreon cores only</label>
-    <label class="check"><input type="checkbox" id="f-proto"> Prototypes only</label>
-    <label class="check"><input type="checkbox" id="f-hacks"> Hacks &amp; homebrews only</label>
+    <div class="pills" id="f-special">
+      <button type="button" class="pill" data-sp="pat">Patreon cores</button>
+      <button type="button" class="pill" data-sp="proto">Prototypes</button>
+      <button type="button" class="pill" data-sp="hacks">Hacks &amp; homebrews</button>
+    </div>
     <button id="reset">Reset all filters</button>
   </aside>
   <div class="head">
@@ -597,10 +605,7 @@ function apply(){
   const genre = $("f-genre").value, players = $("f-players").value, mode = $("f-mode").value, pub = $("f-pub").value,
         year = $("f-year").value, core = $("f-core").value, author = $("f-author").value,
         board = $("f-board").value, screen = $("f-screen").value, scroll = $("f-scroll").value,
-        port = $("f-port").value,
-        pat = $("f-pat").checked,
-        proto = $("f-proto").checked,
-        hacks = $("f-hacks").checked;
+        port = $("f-port").value;
   const nq = normSearch(q);
   const qtoks = [...new Set(nq.split(/[^a-z0-9]+/).filter(t => t.length >= 2))];
   const cq = q.replace(/[^a-z0-9]+/g, "");
@@ -613,9 +618,11 @@ function apply(){
     if (board && !r.boards.includes(board)) return false;
     if (port && !(r._ports || []).includes(port)) return false;
     if (year && decade(r.year) !== year) return false;
+    if (YEARF !== null && r.year !== YEARF) return false;
+    if (COREF && !(r.core_authors || []).some(pa => pa.platform === COREF) && !(r.platforms || []).includes(COREF)) return false;
     if (players){ if (!r.players) return false; if (players === "4" ? r.players < 4 : r.players !== +players) return false; }
-    if (proto && !r.proto) return false;
-    if (hacks && !(r.hack || r.brew)) return false; // coché : QUE des hacks & homebrews ; décoché : tout s'affiche (Syl, 2026-11-30)
+    if (SPECIAL === "proto" && !r.proto) return false;
+    if (SPECIAL === "hacks" && !(r.hack || r.brew)) return false; // pastille : QUE des hacks & homebrews (Syl, 2026-11-30)
     if (mode === "coop" && !r.coop) return false;
     if (mode === "comp" && !r.comp) return false;
     if (screen === "v" && r.vertical !== true) return false;
@@ -624,7 +631,7 @@ function apply(){
     if (scroll === "h" && r.scroll !== "h") return false;
     if (scroll === "m" && r.scroll !== "vh") return false;
     if (scroll === "n" && r.scroll !== "n") return false;
-    if (pat && !r.patreon) return false;
+    if (SPECIAL === "pat" && !r.patreon) return false;
     if (CARDF === "on" && !cardHas(r)) return false;
     if (CARDF === "not" && cardHas(r)) return false;
     const al = activeList();
@@ -687,11 +694,11 @@ function apply(){
     return `<tr>
     <td class="snapcell c-snap">${thumbOf(r)?`<span class="snapwrap"><img class="snap ${r.vertical?"snap-v":"snap-h"}" loading="lazy" src="snaps/${esc(thumbOf(r))}" data-title="${esc(r.title)}" data-lbi="${r._lbi}" alt="" title="Click to enlarge">${cardPill(r)}</span>`:cardPill(r, true)}</td>
     <td class="title">${ts.headHtml}${kindHtml}<button class="favbtn${inAnyList(keyOf(r)) ? " on" : ""}" data-key="${esc(keyOf(r))}" title="Add to a list" type="button">${inAnyList(keyOf(r)) ? "★" : "☆"}</button>${ts.subsHtml}${noteHtml}${wikiLine}${blurbHtml}</td>
-    <td class="c-year">${r.year||"—"}</td>
-    <td class="c-pub">${esc(r.manufacturer||"—")}</td>
+    <td class="c-year">${r.year ? `<span class="flink" data-year="${r.year}" title="Show only ${r.year}">${r.year}</span>` : "—"}</td>
+    <td class="c-pub">${r.manufacturer ? `<span class="flink" data-pub="${esc(r.manufacturer)}" title="Show only this publisher">${esc(r.manufacturer)}</span>` : "—"}</td>
     <td class="c-genre">${esc((r.genres && r.genres.length ? r.genres.join(", ") : r.genre) || "—")}</td>
     <td class="c-players">${r.players ? `${r.players} player${r.players>1?"s":""}${r.players>1 && !r.sim ? " (alternating)" : ""}` : "—"}${r.coop?' <span class="badge b-coop">CO-OP</span>':""}${r.comp?' <span class="badge b-vs">VERSUS</span>':""}</td>
-    <td class="ports c-core">${(r.core_authors && r.core_authors.length) ? r.core_authors.map(pa => `<div>${esc(pa.platform)} (${pa.authors.map(a => `<a href="${esc(a.url)}" target="_blank" rel="noopener">${esc(a.name)}</a>`).join(", ")})${lockedPlatforms(r).has(pa.platform) ? LOCK_ICO : ""}</div>`).join("") : esc(r.platforms.join(", "))}${r.versions.length > 1 ? `<div class="vcount">${r.versions.length} versions</div>` : ""}</td>
+    <td class="ports c-core">${(r.core_authors && r.core_authors.length) ? r.core_authors.map(pa => `<div><span class="flink" data-core="${esc(pa.platform)}" title="Show only this core">${esc(pa.platform)}</span> (${pa.authors.map(a => `<a href="${esc(a.url)}" target="_blank" rel="noopener">${esc(a.name)}</a>`).join(", ")})${lockedPlatforms(r).has(pa.platform) ? LOCK_ICO : ""}</div>`).join("") : r.platforms.map(p => `<span class="flink" data-core="${esc(p)}" title="Show only this core">${esc(p)}</span>`).join(", ")}${r.versions.length > 1 ? `<div class="vcount">${r.versions.length} versions</div>` : ""}</td>
     <td class="ports c-ports">${(r.home_ports || []).length ? (r.home_ports || []).map(p => { const a = (r.ports_aka || {})[p]; return esc(p) + (a ? ` <span class="aka">(${esc(a)})</span>` : ""); }).join(", ") : "—"}</td>
   </tr>`;
   }).join("");
@@ -701,6 +708,17 @@ function apply(){
 // ---- Active-filter visibility (Syl, 2026-11-24): highlight the controls
 // that are filtering, show removable chips above the table, and light up
 // the Reset button with the active count.
+// Pastilles exclusives Options + filtres rapides par clic dans le tableau
+// (année exacte, core affiché) — Syl, 2026-11-30.
+let SPECIAL = "";
+function setSpecial(v){
+  SPECIAL = v;
+  document.querySelectorAll("#f-special .pill").forEach(p => p.classList.toggle("on", p.dataset.sp === v));
+  apply();
+}
+let YEARF = null, COREF = "";
+function setYearF(y){ YEARF = (YEARF === y ? null : y); apply(); }
+function setCoreF(c){ COREF = (COREF === c ? "" : c); apply(); }
 const selDef = (id, label) => ({ id, label,
   active: () => $(id).value !== "",
   text: () => $(id).selectedOptions[0].textContent,
@@ -725,9 +743,18 @@ const FILTER_DEFS = [
   selDef("f-author", "Author"),
   selDef("f-board", "Platform"),
   selDef("f-port", "Ports"),
-  chkDef("f-pat", "Patreon cores only"),
-  chkDef("f-proto", "Prototypes only"),
-  chkDef("f-hacks", "Hacks & homebrews only"),
+  { id: "f-special", label: "Special", plain: true,
+    active: () => SPECIAL !== "",
+    text: () => SPECIAL === "pat" ? "Patreon cores only" : SPECIAL === "proto" ? "Prototypes only" : "Hacks & homebrews only",
+    clear: () => setSpecial("") },
+  { id: "f-yearq", label: "Year", noel: true,
+    active: () => YEARF !== null,
+    text: () => String(YEARF),
+    clear: () => { YEARF = null; } },
+  { id: "f-coreq", label: "Core", noel: true,
+    active: () => COREF !== "",
+    text: () => COREF,
+    clear: () => { COREF = ""; } },
   { id: "cardswitch", label: "SD card", plain: true,
     active: () => CARDF !== "all",
     text: () => CARDF === "on" ? "On my card" : "Not on my card",
@@ -740,11 +767,13 @@ const FILTER_DEFS = [
 function syncFilterUI(){
   let n = 0; const chips = [];
   for (const d of FILTER_DEFS) {
-    const el = $(d.id); if (!el) continue;
+    const el = $(d.id);
     const on = d.active();
-    el.classList.toggle("on", on);
-    const lab = document.querySelector(`label[for="${d.id}"]`) || el.closest("label");
-    if (lab) lab.classList.toggle("on", on);
+    if (el) {
+      el.classList.toggle("on", on);
+      const lab = document.querySelector(`label[for="${d.id}"]`) || el.closest("label");
+      if (lab) lab.classList.toggle("on", on);
+    }
     if (on) { n++; if (!d.nochip) { const t = d.plain ? d.text() : `${d.label}: ${d.text()}`; chips.push(`<span class="chip">${esc(t)}<button type="button" data-clear="${d.id}" title="Remove this filter">×</button></span>`); } }
   }
   if (activeList()) chips.unshift(`<button type="button" id="backbtn" title="Back to all games">&#8592; Back</button>`);
@@ -1588,8 +1617,18 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(d => {
   fillSelect("f-board", DATA.flatMap(r => r.boards));
   fillSelect("f-port", DATA.flatMap(r => r._ports || []));
   fillSelect("f-year", DATA.map(r => decade(r.year)));
-  ["q","f-genre","f-players","f-mode","f-pub","f-year","f-core","f-author","f-board","f-port","f-screen","f-scroll","f-pat","f-proto","f-hacks"]
+  ["q","f-genre","f-players","f-mode","f-pub","f-year","f-core","f-author","f-board","f-port","f-screen","f-scroll"]
     .forEach(id => $(id).addEventListener("input", apply));
+  $("f-special").addEventListener("click", e => {
+    const p = e.target.closest(".pill"); if (!p) return;
+    setSpecial(SPECIAL === p.dataset.sp ? "" : p.dataset.sp);
+  });
+  document.addEventListener("click", e => {
+    const f = e.target.closest(".flink"); if (!f) return;
+    if (f.dataset.year) setYearF(+f.dataset.year);
+    else if (f.dataset.pub) { const s = $("f-pub"); s.value = s.value === f.dataset.pub ? "" : f.dataset.pub; apply(); }
+    else if (f.dataset.core) setCoreF(f.dataset.core);
+  });
   $("rows").addEventListener("click", e => {
     const b = e.target.closest(".favbtn");
     if (b) openFavMenu(b, b.dataset.key);
