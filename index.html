@@ -612,7 +612,7 @@ function apply(){
     if (port && !(r._ports || []).includes(port)) return false;
     if (year && decade(r.year) !== year) return false;
     if (players){ if (!r.players) return false; if (players === "4" ? r.players < 4 : r.players !== +players) return false; }
-    if (!!(r.hack || r.brew) !== hacks) return false; // décoché : ni hacks ni homebrews ; coché : QUE des hacks & homebrews (Syl, 2026-11-29)
+    if (hacks && !(r.hack || r.brew)) return false; // coché : QUE des hacks & homebrews ; décoché : tout s'affiche (Syl, 2026-11-30)
     if (mode === "coop" && !r.coop) return false;
     if (mode === "comp" && !r.comp) return false;
     if (screen === "v" && r.vertical !== true) return false;
@@ -923,7 +923,6 @@ function gotoGame(key){
   if (!r) return;
   for (const d of FILTER_DEFS) if (d.active()) d.clear();
   refreshListHead();
-  if ((r.hack || r.brew) && !$("f-hacks").checked) $("f-hacks").checked = true;
   apply();
   requestAnimationFrame(() => {
     const btn = document.querySelector(`.favbtn[data-key="${CSS.escape(key)}"]`);
