@@ -10126,7 +10126,7 @@
   "west": null,
   "west_console": false,
   "title_console": false,
-  "wiki": "https://en.wikipedia.org/wiki/Bubble_Bobble",
+  "wiki": "https://en.wikipedia.org/wiki/Bubble_Bobble_(video_game)",
   "patreon": true,
   "hack": false,
   "brew": false,
@@ -10307,84 +10307,6 @@
   "tsnap_jp": null
  },
  {
-  "title": "Bubble Bobble II",
-  "set": "bublbob2",
-  "year": "1994",
-  "manufacturer": "Taito",
-  "players": 2,
-  "sim": true,
-  "coop": true,
-  "comp": false,
-  "scroll": "n",
-  "buttons": null,
-  "vertical": false,
-  "genre": "Platformer",
-  "genres": [
-   "Platformer"
-  ],
-  "genre_top": "Platformer",
-  "regional": [
-   {
-    "t": "Bubble Bobble II",
-    "r": []
-   }
-  ],
-  "west": null,
-  "west_console": false,
-  "title_console": false,
-  "wiki": "https://en.wikipedia.org/wiki/Bubble_Symphony",
-  "patreon": false,
-  "hack": false,
-  "brew": false,
-  "has_main": true,
-  "platforms": [
-   "Taito F3 System · SpaceFish"
-  ],
-  "core_authors": [
-   {
-    "platform": "Taito F3 System",
-    "authors": [
-     {
-      "name": "danimanx",
-      "url": "https://github.com/DanimanX/SpaceFish"
-     }
-    ]
-   }
-  ],
-  "home_ports": [
-   "Saturn"
-  ],
-  "port_years": {},
-  "ports_aka": {},
-  "cores": [
-   "SpaceFish"
-  ],
-  "authors": [
-   "danimanx"
-  ],
-  "boards": [
-   "Taito F3 System"
-  ],
-  "versions": [
-   {
-    "set": "bublbob2",
-    "label": "Ver 2.6O 1994/12/16",
-    "title": "Bubble Bobble II",
-    "cores": [
-     "Taito F3 System · SpaceFish"
-    ],
-    "alt": false,
-    "patreon": false,
-    "mtitle": "Bubble Bobble II",
-    "region": null
-   }
-  ],
-  "snap": "bublbob2.png",
-  "tsnap": "bublbob2-title.png",
-  "tsnap_us": null,
-  "tsnap_jp": null
- },
- {
   "title": "Bubble Memories: The Story Of Bubble Bobble III",
   "set": "bubblem",
   "year": "1995",
@@ -10457,6 +10379,94 @@
   ],
   "snap": "bubblem.png",
   "tsnap": "bubblem-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
+ },
+ {
+  "title": "Bubble Symphony",
+  "set": "bublbob2",
+  "year": "1994",
+  "manufacturer": "Taito",
+  "players": 2,
+  "sim": true,
+  "coop": true,
+  "comp": false,
+  "scroll": "n",
+  "buttons": null,
+  "vertical": false,
+  "genre": "Platformer",
+  "genres": [
+   "Platformer"
+  ],
+  "genre_top": "Platformer",
+  "regional": [
+   {
+    "t": "Bubble Symphony",
+    "r": [
+     "Japan"
+    ]
+   },
+   {
+    "t": "Bubble Bobble II",
+    "r": [
+     "Europe"
+    ]
+   }
+  ],
+  "west": null,
+  "west_console": false,
+  "title_console": false,
+  "wiki": "https://en.wikipedia.org/wiki/Bubble_Symphony",
+  "patreon": false,
+  "hack": false,
+  "brew": false,
+  "has_main": true,
+  "platforms": [
+   "Taito F3 System · SpaceFish"
+  ],
+  "core_authors": [
+   {
+    "platform": "Taito F3 System",
+    "authors": [
+     {
+      "name": "danimanx",
+      "url": "https://github.com/DanimanX/SpaceFish"
+     }
+    ]
+   }
+  ],
+  "home_ports": [
+   "Saturn"
+  ],
+  "port_years": {
+   "Saturn": 1997
+  },
+  "ports_aka": {},
+  "cores": [
+   "SpaceFish"
+  ],
+  "authors": [
+   "danimanx"
+  ],
+  "boards": [
+   "Taito F3 System"
+  ],
+  "versions": [
+   {
+    "set": "bublbob2",
+    "label": "Ver 2.6O 1994/12/16",
+    "title": "Bubble Bobble II",
+    "cores": [
+     "Taito F3 System · SpaceFish"
+    ],
+    "alt": false,
+    "patreon": false,
+    "mtitle": "Bubble Bobble II",
+    "region": null
+   }
+  ],
+  "snap": "bublbob2.png",
+  "tsnap": "bublbob2-title.png",
   "tsnap_us": null,
   "tsnap_jp": null
  },
@@ -13281,7 +13291,7 @@
   "west": null,
   "west_console": false,
   "title_console": false,
-  "wiki": null,
+  "wiki": "https://en.wikipedia.org/wiki/Columns_(video_game)",
   "patreon": false,
   "hack": false,
   "brew": false,
@@ -13431,7 +13441,7 @@
   "west": null,
   "west_console": false,
   "title_console": false,
-  "wiki": null,
+  "wiki": "https://en.wikipedia.org/wiki/Columns_II",
   "patreon": false,
   "hack": false,
   "brew": false,
@@ -20545,9 +20555,27 @@
     ]
    }
   ],
-  "home_ports": [],
-  "port_years": {},
-  "ports_aka": {},
+  "home_ports": [
+   "Amiga",
+   "Amstrad CPC",
+   "Atari ST",
+   "C64",
+   "Genesis",
+   "Master System",
+   "ZX Spectrum"
+  ],
+  "port_years": {
+   "Amiga": 1990,
+   "Amstrad CPC": 1990,
+   "Atari ST": 1990,
+   "C64": 1990,
+   "Genesis": 1990,
+   "Master System": 1990,
+   "ZX Spectrum": 1990
+  },
+  "ports_aka": {
+   "Genesis": "ESWAT: City Under Siege"
+  },
   "cores": [
    "jts16b"
   ],
@@ -47624,7 +47652,7 @@
   "west": null,
   "west_console": false,
   "title_console": false,
-  "wiki": "https://en.wikipedia.org/wiki/Pitfall_II:_Lost_Caverns",
+  "wiki": "https://en.wikipedia.org/wiki/Pitfall_II:_The_Lost_Caverns",
   "patreon": false,
   "hack": false,
   "brew": false,
@@ -55762,7 +55790,7 @@
   "west": null,
   "west_console": false,
   "title_console": false,
-  "wiki": null,
+  "wiki": "https://segaretro.org/Regulus",
   "patreon": false,
   "hack": false,
   "brew": false,
@@ -55982,7 +56010,7 @@
   "west": null,
   "west_console": false,
   "title_console": false,
-  "wiki": null,
+  "wiki": "https://segaretro.org/Ribbit!",
   "patreon": false,
   "hack": false,
   "brew": false,
@@ -59821,7 +59849,7 @@
   "west": null,
   "west_console": false,
   "title_console": false,
-  "wiki": null,
+  "wiki": "https://en.wikipedia.org/wiki/SDI_(1987_video_game)",
   "patreon": false,
   "hack": false,
   "brew": false,
@@ -60034,6 +60062,12 @@
    {
     "t": "Sega Ninja",
     "r": []
+   },
+   {
+    "t": "Ninja Princess",
+    "r": [
+     "Japan"
+    ]
    }
   ],
   "west": null,
@@ -60065,9 +60099,13 @@
   ],
   "home_ports": [
    "MSX",
+   "SG-1000",
    "Master System"
   ],
-  "port_years": {},
+  "port_years": {
+   "MSX": 1986,
+   "SG-1000": 1986
+  },
   "ports_aka": {},
   "cores": [
    "SEGASYS1",
@@ -63915,7 +63953,7 @@
   "west": null,
   "west_console": false,
   "title_console": false,
-  "wiki": null,
+  "wiki": "https://en.wikipedia.org/wiki/Space_Invaders_'95",
   "patreon": false,
   "hack": false,
   "brew": false,
