@@ -322,7 +322,7 @@
       <div>
         <label for="f-scroll">Scrolling</label>
         <select id="f-scroll">
-          <option value="">Any scrolling</option><option value="v">Vertical</option><option value="h">Horizontal</option>
+          <option value="">Any scrolling</option><option value="v">Vertical</option><option value="h">Horizontal</option><option value="n">None</option>
         </select>
       </div>
       <div></div>
@@ -606,7 +606,9 @@ function apply(){
     if (mode === "comp" && !r.comp) return false;
     if (screen === "v" && r.vertical !== true) return false;
     if (screen === "h" && r.vertical !== false) return false;
-    if (scroll && r.scroll !== scroll) return false;
+    if (scroll === "v" && !(r.scroll || "").includes("v")) return false;
+    if (scroll === "h" && !(r.scroll || "").includes("h")) return false;
+    if (scroll === "n" && r.scroll !== "n") return false;
     if (pat && !r.patreon) return false;
     if (CARDF === "on" && !cardHas(r)) return false;
     if (CARDF === "not" && cardHas(r)) return false;
