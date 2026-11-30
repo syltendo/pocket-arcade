@@ -12870,23 +12870,31 @@
  },
  {
   "title": "Clockwork Aquario",
-  "set": null,
-  "year": null,
-  "manufacturer": null,
-  "players": null,
-  "sim": false,
-  "coop": false,
+  "set": "aquario",
+  "year": "1992",
+  "manufacturer": "Sega / Westone",
+  "players": 2,
+  "sim": true,
+  "coop": true,
   "comp": false,
-  "scroll": null,
   "buttons": null,
-  "vertical": null,
-  "genre": null,
-  "genres": [],
-  "genre_top": null,
+  "vertical": false,
+  "scroll": "h",
+  "genre": "Platformer",
+  "genres": [
+   "Platformer"
+  ],
+  "genre_top": "Platformer",
   "regional": [
    {
     "t": "Clockwork Aquario",
     "r": []
+   },
+   {
+    "t": "Tokeijikake no Aquario",
+    "r": [
+     "Japan"
+    ]
    }
   ],
   "west": null,
@@ -12937,11 +12945,11 @@
     "region": null
    }
   ],
-  "proto": true,
-  "snap": null,
-  "tsnap": null,
+  "snap": "aquario.png",
+  "tsnap": "aquario-title.png",
   "tsnap_us": null,
-  "tsnap_jp": null
+  "tsnap_jp": null,
+  "proto": true
  },
  {
   "title": "Cloud Master",
