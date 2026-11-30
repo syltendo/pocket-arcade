@@ -48660,19 +48660,21 @@
  },
  {
   "title": "Pole Position",
-  "set": null,
-  "year": null,
-  "manufacturer": null,
-  "players": null,
+  "set": "polepos",
+  "year": "1982",
+  "manufacturer": "Namco",
+  "players": 1,
   "sim": false,
   "coop": false,
   "comp": false,
   "scroll": null,
   "buttons": null,
-  "vertical": null,
-  "genre": null,
-  "genres": [],
-  "genre_top": null,
+  "vertical": false,
+  "genre": "Racing",
+  "genres": [
+   "Racing"
+  ],
+  "genre_top": "Racing",
   "regional": [
    {
     "t": "Pole Position",
@@ -48682,7 +48684,7 @@
   "west": null,
   "west_console": false,
   "title_console": false,
-  "wiki": "https://en.wikipedia.org/wiki/Pole_Position",
+  "wiki": null,
   "patreon": false,
   "hack": false,
   "brew": false,
@@ -48739,8 +48741,8 @@
     "region": null
    }
   ],
-  "snap": null,
-  "tsnap": null,
+  "snap": "polepos.png",
+  "tsnap": "polepos-title.png",
   "tsnap_us": null,
   "tsnap_jp": null
  },
@@ -51336,8 +51338,8 @@
    "GB": 1994
   },
   "ports_aka": {
-   "Genesis": "Dr. Robotnik's Mean Bean Machine",
-   "SNES": "Kirby's Avalanche / Kirby's Ghost Trap"
+   "SNES": "Kirby's Avalanche / Kirby's Ghost Trap",
+   "Genesis": "Dr. Robotnik's Mean Bean Machine"
   },
   "cores": [
    "system_c"
