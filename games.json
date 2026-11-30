@@ -12446,134 +12446,6 @@
   "tsnap_jp": null
  },
  {
-  "title": "Chuka Taisen",
-  "set": "chukatai",
-  "year": "1988",
-  "manufacturer": "Taito",
-  "players": 2,
-  "sim": false,
-  "coop": false,
-  "comp": false,
-  "buttons": null,
-  "vertical": false,
-  "genre": "Shoot 'em Up",
-  "genres": [
-   "Shoot 'em Up"
-  ],
-  "genre_top": "Shoot 'em Up",
-  "regional": [
-   {
-    "t": "Chuka Taisen",
-    "r": [
-     "Japan",
-     "USA",
-     "World"
-    ]
-   }
-  ],
-  "west": "Cloud Master",
-  "west_console": true,
-  "title_console": false,
-  "wiki": "https://en.wikipedia.org/wiki/Cloud_Master",
-  "patreon": false,
-  "hack": false,
-  "brew": false,
-  "has_main": true,
-  "platforms": [
-   "jtkiwi"
-  ],
-  "core_authors": [
-   {
-    "platform": "jtkiwi",
-    "authors": [
-     {
-      "name": "jotego",
-      "url": "https://github.com/jotego/jtbin"
-     }
-    ]
-   }
-  ],
-  "home_ports": [
-   "Famicom",
-   "Master System",
-   "X68000",
-   "MSX",
-   "PCE / TG16"
-  ],
-  "port_years": {
-   "Famicom": 1989,
-   "Master System": 1989,
-   "X68000": 1991
-  },
-  "ports_aka": {
-   "Master System": "Cloud Master"
-  },
-  "cores": [
-   "jtkiwi"
-  ],
-  "authors": [
-   "jotego"
-  ],
-  "boards": [
-   "jtkiwi"
-  ],
-  "versions": [
-   {
-    "set": "chukatai",
-    "label": "P0-028-A PCB",
-    "title": "Chuka Taisen (World) (P0-028-A PCB)",
-    "cores": [
-     "jtkiwi"
-    ],
-    "alt": false,
-    "patreon": false,
-    "mtitle": "Chuka Taisen",
-    "region": "World"
-   },
-   {
-    "set": "chukataij",
-    "label": "P0-028-A PCB",
-    "title": "Chuka Taisen (Japan) (P0-028-A PCB)",
-    "cores": [
-     "jtkiwi"
-    ],
-    "alt": true,
-    "patreon": false,
-    "mtitle": "Chuka Taisen",
-    "region": "Japan"
-   },
-   {
-    "set": "chukataija",
-    "label": "P0-025-A PCB",
-    "title": "Chuka Taisen (Japan) (P0-025-A PCB)",
-    "cores": [
-     "jtkiwi"
-    ],
-    "alt": true,
-    "patreon": false,
-    "mtitle": "Chuka Taisen",
-    "region": "Japan"
-   },
-   {
-    "set": "chukataiu",
-    "label": "P0-028-A PCB",
-    "title": "Chuka Taisen (US) (P0-028-A PCB)",
-    "cores": [
-     "jtkiwi"
-    ],
-    "alt": true,
-    "patreon": false,
-    "mtitle": "Chuka Taisen",
-    "region": "USA"
-   }
-  ],
-  "title_tip": "Not a US arcade title — 'Cloud Master' is the name of the console version.",
-  "snap": "chukatai.png",
-  "tsnap": "chukatai-title.png",
-  "tsnap_us": "chukatai-title-us.png",
-  "tsnap_jp": "chukatai-title-jp.png"
- },
- {
   "title": "Circus Charlie",
   "set": "circusc",
   "year": "1984",
@@ -12943,6 +12815,134 @@
   "tsnap": null,
   "tsnap_us": null,
   "tsnap_jp": null
+ },
+ {
+  "title": "Cloud Master",
+  "set": "chukatai",
+  "year": "1988",
+  "manufacturer": "Taito",
+  "players": 2,
+  "sim": false,
+  "coop": false,
+  "comp": false,
+  "buttons": null,
+  "vertical": false,
+  "genre": "Shoot 'em Up",
+  "genres": [
+   "Shoot 'em Up"
+  ],
+  "genre_top": "Shoot 'em Up",
+  "regional": [
+   {
+    "t": "Chuka Taisen",
+    "r": [
+     "Japan",
+     "USA",
+     "World"
+    ]
+   }
+  ],
+  "west": null,
+  "west_console": false,
+  "title_console": true,
+  "wiki": "https://en.wikipedia.org/wiki/Cloud_Master",
+  "patreon": false,
+  "hack": false,
+  "brew": false,
+  "has_main": true,
+  "platforms": [
+   "jtkiwi"
+  ],
+  "core_authors": [
+   {
+    "platform": "jtkiwi",
+    "authors": [
+     {
+      "name": "jotego",
+      "url": "https://github.com/jotego/jtbin"
+     }
+    ]
+   }
+  ],
+  "home_ports": [
+   "Famicom",
+   "Master System",
+   "X68000",
+   "MSX",
+   "PCE / TG16"
+  ],
+  "port_years": {
+   "Famicom": 1989,
+   "Master System": 1989,
+   "X68000": 1991
+  },
+  "ports_aka": {
+   "Master System": "Cloud Master"
+  },
+  "cores": [
+   "jtkiwi"
+  ],
+  "authors": [
+   "jotego"
+  ],
+  "boards": [
+   "jtkiwi"
+  ],
+  "versions": [
+   {
+    "set": "chukatai",
+    "label": "P0-028-A PCB",
+    "title": "Chuka Taisen (World) (P0-028-A PCB)",
+    "cores": [
+     "jtkiwi"
+    ],
+    "alt": false,
+    "patreon": false,
+    "mtitle": "Chuka Taisen",
+    "region": "World"
+   },
+   {
+    "set": "chukataij",
+    "label": "P0-028-A PCB",
+    "title": "Chuka Taisen (Japan) (P0-028-A PCB)",
+    "cores": [
+     "jtkiwi"
+    ],
+    "alt": true,
+    "patreon": false,
+    "mtitle": "Chuka Taisen",
+    "region": "Japan"
+   },
+   {
+    "set": "chukataija",
+    "label": "P0-025-A PCB",
+    "title": "Chuka Taisen (Japan) (P0-025-A PCB)",
+    "cores": [
+     "jtkiwi"
+    ],
+    "alt": true,
+    "patreon": false,
+    "mtitle": "Chuka Taisen",
+    "region": "Japan"
+   },
+   {
+    "set": "chukataiu",
+    "label": "P0-028-A PCB",
+    "title": "Chuka Taisen (US) (P0-028-A PCB)",
+    "cores": [
+     "jtkiwi"
+    ],
+    "alt": true,
+    "patreon": false,
+    "mtitle": "Chuka Taisen",
+    "region": "USA"
+   }
+  ],
+  "title_tip": "Not a US arcade title — 'Cloud Master' is the name of the console version.",
+  "snap": "chukatai.png",
+  "tsnap": "chukatai-title.png",
+  "tsnap_us": "chukatai-title-us.png",
+  "tsnap_jp": "chukatai-title-jp.png"
  },
  {
   "title": "Clutch Hitter",
@@ -50652,8 +50652,8 @@
    "GB": 1994
   },
   "ports_aka": {
-   "SNES": "Kirby's Avalanche / Kirby's Ghost Trap",
-   "Mega Drive / Genesis": "Dr. Robotnik's Mean Bean Machine"
+   "Mega Drive / Genesis": "Dr. Robotnik's Mean Bean Machine",
+   "SNES": "Kirby's Avalanche / Kirby's Ghost Trap"
   },
   "cores": [
    "system_c"
