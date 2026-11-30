@@ -12937,6 +12937,7 @@
     "region": null
    }
   ],
+  "proto": true,
   "snap": null,
   "tsnap": null,
   "tsnap_us": null,
@@ -13631,6 +13632,7 @@
     "region": null
    }
   ],
+  "proto": true,
   "snap": "commandw.png",
   "tsnap": "commandw-title.png",
   "tsnap_us": null,
@@ -15257,6 +15259,7 @@
     "region": null
    }
   ],
+  "proto": true,
   "snap": "dankuga.png",
   "tsnap": "dankuga-title.png",
   "tsnap_us": null,
@@ -16757,6 +16760,7 @@
     "region": null
    }
   ],
+  "proto": true,
   "snap": "diggerma.png",
   "tsnap": "diggerma-title.png",
   "tsnap_us": null,
@@ -19503,6 +19507,7 @@
     "region": null
    }
   ],
+  "proto": true,
   "snap": "dragonsh.png",
   "tsnap": null,
   "tsnap_us": null,
@@ -26622,6 +26627,7 @@
     "region": null
    }
   ],
+  "proto": true,
   "snap": "ghostlop.png",
   "tsnap": "ghostlop-title.png",
   "tsnap_us": null,
@@ -28561,6 +28567,7 @@
     "region": "Japan"
    }
   ],
+  "proto": true,
   "snap": "gulunpa.png",
   "tsnap": "gulunpa-title.png",
   "tsnap_us": null,
@@ -29149,6 +29156,7 @@
     "region": null
    }
   ],
+  "proto": true,
   "snap": "guts.png",
   "tsnap": "guts-title.png",
   "tsnap_us": null,
@@ -29408,6 +29416,7 @@
     "region": "Japan"
    }
   ],
+  "proto": true,
   "snap": "hamaway.png",
   "tsnap": "hamaway-title.png",
   "tsnap_us": null,
@@ -31498,6 +31507,7 @@
     "region": null
    }
   ],
+  "proto": true,
   "snap": "ironclad.png",
   "tsnap": "ironclad-title.png",
   "tsnap_us": null,
@@ -40564,6 +40574,7 @@
     "region": null
    }
   ],
+  "proto": true,
   "snap": "headonch.png",
   "tsnap": "headonch-title.png",
   "tsnap_us": null,
@@ -45139,6 +45150,7 @@
     "region": null
    }
   ],
+  "proto": true,
   "snap": "ooparts.png",
   "tsnap": "ooparts-title.png",
   "tsnap_us": null,
@@ -47733,6 +47745,7 @@
     "region": null
    }
   ],
+  "proto": true,
   "snap": "playball.png",
   "tsnap": "playball-title.png",
   "tsnap_us": null,
@@ -55694,6 +55707,7 @@
     "region": null
    }
   ],
+  "proto": true,
   "snap": "recalh.png",
   "tsnap": "recalh-title.png",
   "tsnap_us": null,
@@ -60143,6 +60157,7 @@
     "region": null
    }
   ],
+  "proto": true,
   "snap": "ssonicbr.png",
   "tsnap": "ssonicbr-title.png",
   "tsnap_us": null,
@@ -80371,6 +80386,7 @@
     "region": null
    }
   ],
+  "proto": true,
   "snap": "twinqix.png",
   "tsnap": "twinqix-title.png",
   "tsnap_us": null,

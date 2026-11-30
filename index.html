@@ -155,6 +155,7 @@
   .b-vs{background:#d9534f;color:#fff}
   .b-hack{background:#b18cff;color:#25104d}
   .b-brew{background:#45c8dc;color:#05303a}
+  .b-proto{background:#ffd23e;color:#4a3500}
   .snapwrap{position:relative;display:inline-block;line-height:0}
   .cardpill{position:absolute;top:5px;left:5px;background:var(--accent);color:#fff;font-size:10.5px;font-weight:600;line-height:1.35;padding:1px 7px;border-radius:999px;box-shadow:0 1px 4px rgba(0,0,0,.45);z-index:2;white-space:nowrap}
   .cardpill.static{position:static;display:inline-block;margin:2px}
@@ -376,6 +377,7 @@
     </div>
     <div class="side-h">Options</div>
     <label class="check"><input type="checkbox" id="f-pat"> Patreon cores only</label>
+    <label class="check"><input type="checkbox" id="f-proto"> Prototypes only</label>
     <label class="check"><input type="checkbox" id="f-hacks"> Hacks &amp; homebrews only</label>
     <button id="reset">Reset all filters</button>
   </aside>
@@ -566,8 +568,9 @@ function cardHtml(r){
   const blurbHtml = blurbTxt ? `<div class="gblurb">${linkifyGames(blurbTxt, keyOf(r))}</div>` : "";
   const wikiHtml = r.wiki ? `<a class="wiki" href="${esc(r.wiki)}" target="_blank" rel="noopener" title="${r.wiki.includes("wikipedia.org") ? "Wikipedia article" : "Wiki article"}"><svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19 19H5V5h7V3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2v-7h-2v7zM14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3h-7z"/></svg></a>` : "";
   const wikiLine = wikiHtml ? `<div class="wikiline">${wikiHtml}</div>` : "";
-  const kindHtml = r.hack ? ' <span class="badge b-hack">HACK</span>'
-    : r.brew ? ' <span class="badge b-brew">HOMEBREW</span>' : "";
+  const kindHtml = (r.hack ? ' <span class="badge b-hack">HACK</span>'
+    : r.brew ? ' <span class="badge b-brew">HOMEBREW</span>' : "")
+    + (r.proto ? ' <span class="badge b-proto">PROTOTYPE</span>' : "");
   const coreLine = (r.core_authors && r.core_authors.length)
     ? r.core_authors.map(pa => `${esc(pa.platform)} (${pa.authors.map(a => esc(a.name)).join(", ")})${lockedPlatforms(r).has(pa.platform) ? LOCK_ICO : ""}`).join(", ")
     : esc(r.platforms.join(", "));
@@ -596,6 +599,7 @@ function apply(){
         board = $("f-board").value, screen = $("f-screen").value, scroll = $("f-scroll").value,
         port = $("f-port").value,
         pat = $("f-pat").checked,
+        proto = $("f-proto").checked,
         hacks = $("f-hacks").checked;
   const nq = normSearch(q);
   const qtoks = [...new Set(nq.split(/[^a-z0-9]+/).filter(t => t.length >= 2))];
@@ -610,6 +614,7 @@ function apply(){
     if (port && !(r._ports || []).includes(port)) return false;
     if (year && decade(r.year) !== year) return false;
     if (players){ if (!r.players) return false; if (players === "4" ? r.players < 4 : r.players !== +players) return false; }
+    if (proto && !r.proto) return false;
     if (hacks && !(r.hack || r.brew)) return false; // coché : QUE des hacks & homebrews ; décoché : tout s'affiche (Syl, 2026-11-30)
     if (mode === "coop" && !r.coop) return false;
     if (mode === "comp" && !r.comp) return false;
@@ -676,8 +681,9 @@ function apply(){
     // Wikipedia icon on its own line after the titles and the editorial
     // note; the personal note (when viewing a list) goes below it.
     const wikiLine = wikiHtml ? `<div class="wikiline">${wikiHtml}</div>` : "";
-    const kindHtml = r.hack ? ' <span class="badge b-hack">HACK</span>'
-      : r.brew ? ' <span class="badge b-brew">HOMEBREW</span>' : "";
+    const kindHtml = (r.hack ? ' <span class="badge b-hack">HACK</span>'
+      : r.brew ? ' <span class="badge b-brew">HOMEBREW</span>' : "")
+      + (r.proto ? ' <span class="badge b-proto">PROTOTYPE</span>' : "");
     return `<tr>
     <td class="snapcell c-snap">${thumbOf(r)?`<span class="snapwrap"><img class="snap ${r.vertical?"snap-v":"snap-h"}" loading="lazy" src="snaps/${esc(thumbOf(r))}" data-title="${esc(r.title)}" data-lbi="${r._lbi}" alt="" title="Click to enlarge">${cardPill(r)}</span>`:cardPill(r, true)}</td>
     <td class="title">${ts.headHtml}${r.vertical ? ' <span class="tate">TATE</span>' : ""}${kindHtml}<button class="favbtn${inAnyList(keyOf(r)) ? " on" : ""}" data-key="${esc(keyOf(r))}" title="Add to a list" type="button">${inAnyList(keyOf(r)) ? "★" : "☆"}</button>${ts.subsHtml}${noteHtml}${wikiLine}${blurbHtml}</td>
@@ -720,6 +726,7 @@ const FILTER_DEFS = [
   selDef("f-board", "Platform"),
   selDef("f-port", "Ports"),
   chkDef("f-pat", "Patreon cores only"),
+  chkDef("f-proto", "Prototypes only"),
   chkDef("f-hacks", "Hacks & homebrews only"),
   { id: "cardswitch", label: "SD card", plain: true,
     active: () => CARDF !== "all",
@@ -1581,7 +1588,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(d => {
   fillSelect("f-board", DATA.flatMap(r => r.boards));
   fillSelect("f-port", DATA.flatMap(r => r._ports || []));
   fillSelect("f-year", DATA.map(r => decade(r.year)));
-  ["q","f-genre","f-players","f-mode","f-pub","f-year","f-core","f-author","f-board","f-port","f-screen","f-scroll","f-pat","f-hacks"]
+  ["q","f-genre","f-players","f-mode","f-pub","f-year","f-core","f-author","f-board","f-port","f-screen","f-scroll","f-pat","f-proto","f-hacks"]
     .forEach(id => $(id).addEventListener("input", apply));
   $("rows").addEventListener("click", e => {
     const b = e.target.closest(".favbtn");
