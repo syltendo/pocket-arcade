@@ -47423,6 +47423,208 @@
   "tsnap_jp": null
  },
  {
+  "title": "Pit Fighter",
+  "set": "pitfight",
+  "year": "1990",
+  "manufacturer": "Atari Games",
+  "players": 3,
+  "sim": true,
+  "coop": false,
+  "comp": true,
+  "buttons": null,
+  "vertical": false,
+  "scroll": null,
+  "genre": "Vs. Fighting",
+  "genres": [
+   "Vs. Fighting"
+  ],
+  "genre_top": "Vs. Fighting",
+  "regional": [
+   {
+    "t": "Pit Fighter",
+    "r": [
+     "Japan",
+     "USA",
+     "World"
+    ]
+   }
+  ],
+  "west": null,
+  "west_console": false,
+  "title_console": false,
+  "wiki": "https://en.wikipedia.org/wiki/Pit_Fighter",
+  "patreon": false,
+  "hack": false,
+  "brew": false,
+  "has_main": true,
+  "platforms": [
+   "Pit-Fighter · AtariG1_PitFight"
+  ],
+  "core_authors": [
+   {
+    "platform": "Pit-Fighter",
+    "authors": [
+     {
+      "name": "Gm0rk",
+      "url": "https://github.com/Gm0rk/arcade-atari-g1_pocket"
+     }
+    ]
+   }
+  ],
+  "home_ports": [
+   "Amiga",
+   "Amstrad CPC",
+   "Genesis",
+   "ZX Spectrum",
+   "GB",
+   "SNES"
+  ],
+  "port_years": {
+   "Amiga": 1991,
+   "Amstrad CPC": 1991,
+   "Genesis": 1991,
+   "ZX Spectrum": 1991,
+   "GB": 1992,
+   "SNES": 1992
+  },
+  "ports_aka": {},
+  "cores": [
+   "AtariG1_PitFight"
+  ],
+  "authors": [
+   "Gm0rk"
+  ],
+  "boards": [
+   "Pit-Fighter"
+  ],
+  "versions": [
+   {
+    "set": "pitfight",
+    "label": "rev 9",
+    "title": "Pit Fighter (rev 9)",
+    "cores": [
+     "Pit-Fighter · AtariG1_PitFight"
+    ],
+    "alt": false,
+    "patreon": false,
+    "mtitle": "Pit Fighter",
+    "region": null
+   },
+   {
+    "set": "pitfight7",
+    "label": "rev 7",
+    "title": "Pit Fighter (rev 7)",
+    "cores": [
+     "Pit-Fighter · AtariG1_PitFight"
+    ],
+    "alt": true,
+    "patreon": false,
+    "mtitle": "Pit Fighter",
+    "region": null
+   },
+   {
+    "set": "pitfight6",
+    "label": "rev 6",
+    "title": "Pit Fighter (rev 6)",
+    "cores": [
+     "Pit-Fighter · AtariG1_PitFight"
+    ],
+    "alt": true,
+    "patreon": false,
+    "mtitle": "Pit Fighter",
+    "region": null
+   },
+   {
+    "set": "pitfight5",
+    "label": "rev 5",
+    "title": "Pit Fighter (rev 5)",
+    "cores": [
+     "Pit-Fighter · AtariG1_PitFight"
+    ],
+    "alt": true,
+    "patreon": false,
+    "mtitle": "Pit Fighter",
+    "region": null
+   },
+   {
+    "set": "pitfight4",
+    "label": "rev 4",
+    "title": "Pit Fighter (rev 4)",
+    "cores": [
+     "Pit-Fighter · AtariG1_PitFight"
+    ],
+    "alt": true,
+    "patreon": false,
+    "mtitle": "Pit Fighter",
+    "region": null
+   },
+   {
+    "set": "pitfight3",
+    "label": "rev 3",
+    "title": "Pit Fighter (rev 3)",
+    "cores": [
+     "Pit-Fighter · AtariG1_PitFight"
+    ],
+    "alt": true,
+    "patreon": false,
+    "mtitle": "Pit Fighter",
+    "region": null
+   },
+   {
+    "set": "pitfight2",
+    "label": "rev 2",
+    "title": "Pit Fighter (rev 2)",
+    "cores": [
+     "Pit-Fighter · AtariG1_PitFight"
+    ],
+    "alt": true,
+    "patreon": false,
+    "mtitle": "Pit Fighter",
+    "region": null
+   },
+   {
+    "set": "pitfight1p2",
+    "label": "rev 1 (2 players)",
+    "title": "Pit Fighter (rev 1, 2 players)",
+    "cores": [
+     "Pit-Fighter · AtariG1_PitFight"
+    ],
+    "alt": true,
+    "patreon": false,
+    "mtitle": "Pit Fighter",
+    "region": null
+   },
+   {
+    "set": "pitfightj",
+    "label": "Japan rev 3 (2 players)",
+    "title": "Pit Fighter (Japan rev 3, 2 players)",
+    "cores": [
+     "Pit-Fighter · AtariG1_PitFight"
+    ],
+    "alt": true,
+    "patreon": false,
+    "mtitle": "Pit Fighter",
+    "region": "Japan"
+   },
+   {
+    "set": "pitfightb",
+    "label": "Bootleg",
+    "title": "Pit Fighter (bootleg)",
+    "cores": [
+     "Pit-Fighter · AtariG1_PitFight"
+    ],
+    "alt": true,
+    "patreon": false,
+    "mtitle": "Pit Fighter",
+    "region": null
+   }
+  ],
+  "snap": "pitfight.png",
+  "tsnap": "pitfight-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
+ },
+ {
   "title": "Pitfall II",
   "set": "pitfall2",
   "year": "1985",
@@ -51159,8 +51361,8 @@
    "GB": 1994
   },
   "ports_aka": {
-   "SNES": "Kirby's Avalanche / Kirby's Ghost Trap",
-   "Genesis": "Dr. Robotnik's Mean Bean Machine"
+   "Genesis": "Dr. Robotnik's Mean Bean Machine",
+   "SNES": "Kirby's Avalanche / Kirby's Ghost Trap"
   },
   "cores": [
    "system_c"
