@@ -79519,7 +79519,7 @@
     "platform": "Tron",
     "authors": [
      {
-      "name": "August and Doctor Lucy",
+      "name": "August",
       "url": "https://github.com/augustinwinter/openfpga-tron"
      }
     ]
@@ -79538,7 +79538,7 @@
    "Tron"
   ],
   "authors": [
-   "August and Doctor Lucy"
+   "August"
   ],
   "boards": [
    "Tron"
