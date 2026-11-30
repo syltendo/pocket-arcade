@@ -60,7 +60,7 @@
   .check{display:flex;gap:8px;align-items:center;margin-top:9px;font-size:14px;color:var(--text);text-transform:none;letter-spacing:0}
   .check input{accent-color:var(--accent)}
   #reset{margin-top:12px;width:100%;padding:8px;border-radius:7px;border:1px solid var(--line);background:transparent;color:var(--muted);cursor:pointer}
-  select.on,.filters input[type="search"].on{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent);background:rgba(46,140,255,.08)}
+  select.on,#q.on{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent);background:rgba(46,140,255,.08)}
   .filters label.on{color:var(--accent)}
   .filters label.check.on{font-weight:700}
   #reset.on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
@@ -79,6 +79,10 @@
      counter line is mobile-only. */
   #toolbar{position:sticky;top:0;z-index:35;display:flex;align-items:center;gap:8px;background:var(--bg);height:54px;box-sizing:border-box;border-bottom:1px solid var(--line);margin:0 0 10px}
   #toolbar .count{margin:0}
+  #qwrap{display:flex;align-items:center;flex:1 1 auto;min-width:0;max-width:360px}
+  #qbtn{display:none}
+  #qpop{display:block;flex:1;min-width:0}
+  #q{width:100%;height:29px;box-sizing:border-box;padding:0 9px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--text);font:inherit;font-size:13.5px}
   #toolbar .viewswitch{margin-left:0}
   /* List head (Syl, 2026-11-26): the active list shows as a big title with
      an editable description; Share / Save a copy / Delete only appear
@@ -253,8 +257,7 @@
     #ft-count{color:var(--accent);font-weight:600;font-size:13px}
     .filters{max-height:none;overflow:visible}
     .filters{display:flex;flex-direction:column}
-    .filters.collapsed>*:not(#filtertoggle):not(#q):not([for="q"]){display:none}
-    .filters label[for="q"]{order:-2}
+    .filters.collapsed>*:not(#filtertoggle){display:none}
     .filters #q{order:-1;margin-bottom:10px}
     html,body{overflow-x:clip}
     body{-webkit-text-size-adjust:100%}
@@ -281,6 +284,12 @@
     #tmodeswitch button{padding:5px 7px}
     #toolbar .viewswitch button{padding:5px 7px}
     #sbtoggle{display:none}
+    #qwrap{flex:none;max-width:none}
+    #qbtn{display:flex;height:29px;width:31px;align-items:center;justify-content:center;padding:0;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--text);cursor:pointer}
+    #qbtn.on{border-color:var(--accent);color:var(--accent)}
+    #qpop{display:none;position:absolute;left:8px;right:8px;top:52px;z-index:60;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:8px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+    #qpop.open{display:block}
+    #qpop #q{height:38px;font-size:16px}
   }
 /* Hauteurs unifiées sur celle du bouton Lists (Syl, 2026-11-26) */
 #listmenu-btn{height:29px;box-sizing:border-box}
@@ -293,8 +302,6 @@
 <div class="shell">
   <aside class="filters collapsed">
     <button id="filtertoggle" type="button" aria-expanded="false"><span>Filters</span><span id="ft-count"></span></button>
-    <label for="q">Search</label>
-    <input type="search" id="q" placeholder="Title or MAME set (e.g. sf2ce)…">
     <div class="side-h">Game</div>
     <div class="frow">
       <div>
@@ -414,7 +421,7 @@
       </div>
       <p id="listdesc" hidden></p>
     </div>
-    <div id="toolbar"><button id="sbtoggle" type="button" title="Hide filters" aria-label="Hide filters" aria-expanded="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="9.5" y1="4" x2="9.5" y2="20"/></svg></button><span class="listmenuwrap"><button id="listmenu-btn" type="button" title="Lists" aria-label="Lists">Lists ▾</button><div id="listmenu" hidden></div></span><span id="countbar" class="count"></span><div class="titleswitch" id="tmodeswitch" role="group" aria-label="Title names"><button type="button" data-tmode="mix" class="on" title="US title first, then Japanese, then European">Mix</button><button type="button" data-tmode="us" title="US title first, strictly">🇺🇸 <span class="tmlab">US</span></button><button type="button" data-tmode="jp" title="Japanese title first">🇯🇵 <span class="tmlab">JP</span></button></div><div class="viewswitch" role="group" aria-label="View mode"><button type="button" data-view="table" class="on" title="Table view" aria-label="Table view"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="3" y1="9.5" x2="21" y2="9.5"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="9" y1="9.5" x2="9" y2="20"/></svg></button><button type="button" data-view="grid" title="Grid view" aria-label="Grid view"><svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg></button><button type="button" data-view="compact" title="Compact view" aria-label="Compact view"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="8" y1="5" x2="21" y2="5"/><line x1="8" y1="9.7" x2="21" y2="9.7"/><line x1="8" y1="14.3" x2="21" y2="14.3"/><line x1="8" y1="19" x2="21" y2="19"/><circle cx="4" cy="5" r="1.3" fill="currentColor" stroke="none"/><circle cx="4" cy="9.7" r="1.3" fill="currentColor" stroke="none"/><circle cx="4" cy="14.3" r="1.3" fill="currentColor" stroke="none"/><circle cx="4" cy="19" r="1.3" fill="currentColor" stroke="none"/></svg></button></div>
+    <div id="toolbar"><button id="sbtoggle" type="button" title="Hide filters" aria-label="Hide filters" aria-expanded="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="9.5" y1="4" x2="9.5" y2="20"/></svg></button><span class="listmenuwrap"><button id="listmenu-btn" type="button" title="Lists" aria-label="Lists">Lists ▾</button><div id="listmenu" hidden></div></span><span id="countbar" class="count"></span><span id="qwrap"><button id="qbtn" type="button" title="Search" aria-label="Search" aria-expanded="false"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="21" y2="21"/></svg></button><span id="qpop"><input type="search" id="q" placeholder="Title or MAME set (e.g. sf2ce)…" aria-label="Search"></span></span><div class="titleswitch" id="tmodeswitch" role="group" aria-label="Title names"><button type="button" data-tmode="mix" class="on" title="US title first, then Japanese, then European">Mix</button><button type="button" data-tmode="us" title="US title first, strictly">🇺🇸 <span class="tmlab">US</span></button><button type="button" data-tmode="jp" title="Japanese title first">🇯🇵 <span class="tmlab">JP</span></button></div><div class="viewswitch" role="group" aria-label="View mode"><button type="button" data-view="table" class="on" title="Table view" aria-label="Table view"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="3" y1="9.5" x2="21" y2="9.5"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="9" y1="9.5" x2="9" y2="20"/></svg></button><button type="button" data-view="grid" title="Grid view" aria-label="Grid view"><svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg></button><button type="button" data-view="compact" title="Compact view" aria-label="Compact view"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="8" y1="5" x2="21" y2="5"/><line x1="8" y1="9.7" x2="21" y2="9.7"/><line x1="8" y1="14.3" x2="21" y2="14.3"/><line x1="8" y1="19" x2="21" y2="19"/><circle cx="4" cy="5" r="1.3" fill="currentColor" stroke="none"/><circle cx="4" cy="9.7" r="1.3" fill="currentColor" stroke="none"/><circle cx="4" cy="14.3" r="1.3" fill="currentColor" stroke="none"/><circle cx="4" cy="19" r="1.3" fill="currentColor" stroke="none"/></svg></button></div>
       <button id="apbtn" type="button" title="Play every video in the current list, one after another">▶ <span class="aplab">Autoplay</span></button><span class="setwrap"><button id="setbtn" type="button" title="Display settings" aria-label="Display settings"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button><div id="setpanel" hidden><h4>Columns</h4><label><input type="checkbox" data-col="snap" checked> Screenshot</label><div class="titleswitch" id="thumbswitch" role="group" aria-label="Table screenshots" style="margin:2px 0 8px"><button type="button" data-thumb="title" class="on">Title screen</button><button type="button" data-thumb="snap">Gameplay</button></div><label><input type="checkbox" data-col="year" checked> Year</label><label><input type="checkbox" data-col="pub" checked> Publisher</label><label><input type="checkbox" data-col="genre" checked> Genre</label><label><input type="checkbox" data-col="players" checked> Players</label><label><input type="checkbox" data-col="core" checked> Core</label><label><input type="checkbox" data-col="ports" checked> Ports</label><h4>Notes</h4><label><input type="checkbox" id="dc-notes" checked> Game notes</label><h4>My SD card</h4><button id="scanbtn" type="button">Scan my SD card…</button><div id="scanstatus" class="scanstatus"></div><div class="titleswitch cardswitch" id="cardswitch" role="group" aria-label="SD card filter" hidden><button type="button" data-card="all" class="on">All</button><button type="button" data-card="on">On card</button><button type="button" data-card="not">Not on card</button></div><button id="setreset" type="button">Reset to defaults</button></div></span></div>
     <div class="tablewrap" id="tablewrap"><table>
       <thead><tr>
@@ -1642,6 +1649,21 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(d => {
     applySB();
   });
   applySB();
+  const qpop = $("qpop"), qbtn = $("qbtn");
+  function refreshQBtn(){ qbtn.classList.toggle("on", $("q").value.trim() !== "" || qpop.classList.contains("open")); }
+  function setQPop(open){
+    qpop.classList.toggle("open", open);
+    qbtn.setAttribute("aria-expanded", String(open));
+    refreshQBtn();
+    if (open) $("q").focus();
+  }
+  qbtn.addEventListener("click", e => { e.stopPropagation(); setQPop(!qpop.classList.contains("open")); });
+  document.addEventListener("click", e => {
+    if (qpop.classList.contains("open") && !e.target.closest("#qwrap")) setQPop(false);
+    refreshQBtn();
+  });
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && qpop.classList.contains("open")) setQPop(false); });
+  $("q").addEventListener("input", refreshQBtn);
   $("filtertoggle").addEventListener("click", () => {
     const f = document.querySelector(".filters");
     const collapsed = f.classList.toggle("collapsed");
