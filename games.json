@@ -51157,8 +51157,8 @@
    "GB": 1994
   },
   "ports_aka": {
-   "SNES": "Kirby's Avalanche / Kirby's Ghost Trap",
-   "Genesis": "Dr. Robotnik's Mean Bean Machine"
+   "Genesis": "Dr. Robotnik's Mean Bean Machine",
+   "SNES": "Kirby's Avalanche / Kirby's Ghost Trap"
   },
   "cores": [
    "system_c"
@@ -52859,6 +52859,108 @@
   "tsnap": "quartet-title.png",
   "tsnap_us": null,
   "tsnap_jp": null
+ },
+ {
+  "title": "Quarth",
+  "set": "blockhl",
+  "year": "1989",
+  "manufacturer": "Konami",
+  "players": 2,
+  "sim": true,
+  "coop": true,
+  "comp": false,
+  "buttons": null,
+  "vertical": false,
+  "scroll": "v",
+  "genre": "Puzzle",
+  "genres": [
+   "Puzzle"
+  ],
+  "genre_top": "Puzzle",
+  "regional": [
+   {
+    "t": "Quarth",
+    "r": [
+     "Japan"
+    ]
+   },
+   {
+    "t": "Block Hole",
+    "r": [
+     "World"
+    ]
+   }
+  ],
+  "west": "Block Hole",
+  "west_console": false,
+  "title_console": false,
+  "wiki": "https://en.wikipedia.org/wiki/Quarth",
+  "patreon": false,
+  "hack": false,
+  "brew": false,
+  "has_main": true,
+  "platforms": [
+   "quarth"
+  ],
+  "core_authors": [
+   {
+    "platform": "quarth",
+    "authors": [
+     {
+      "name": "syltendo",
+      "url": "https://github.com/syltendo/openfpga-quarth"
+     }
+    ]
+   }
+  ],
+  "home_ports": [
+   "GB",
+   "MSX"
+  ],
+  "port_years": {
+   "GB": 1990,
+   "MSX": 1990
+  },
+  "ports_aka": {},
+  "cores": [
+   "quarth"
+  ],
+  "authors": [
+   "syltendo"
+  ],
+  "boards": [
+   "quarth"
+  ],
+  "versions": [
+   {
+    "set": "blockhl",
+    "label": "World",
+    "title": "Block Hole",
+    "cores": [
+     "quarth"
+    ],
+    "alt": false,
+    "patreon": false,
+    "mtitle": "Block Hole",
+    "region": null
+   },
+   {
+    "set": "quarth",
+    "label": "Japan",
+    "title": "Quarth (Japan)",
+    "cores": [
+     "quarth"
+    ],
+    "alt": true,
+    "patreon": false,
+    "mtitle": "Quarth",
+    "region": "Japan"
+   }
+  ],
+  "snap": "blockhl.png",
+  "tsnap": "blockhl-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": "blockhl-title-jp.png"
  },
  {
   "title": "Quester",
