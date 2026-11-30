@@ -1634,6 +1634,36 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(d => {
     const b = e.target.closest(".favbtn");
     if (b) openFavMenu(b, b.dataset.key);
   });
+  // Survol du titre : la vignette bascule sur l'écran-titre (variante du
+  // mode de titre actif) tant que le pointeur est sur la cellule titre,
+  // avec préchargement dès que la ligne est survolée (Syl, 2026-11-30).
+  const _tsPre = new Set();
+  $("rows").addEventListener("mouseover", e => {
+    const tr = e.target.closest("tr");
+    if (tr) {
+      const img0 = tr.querySelector("img.snap");
+      if (img0) {
+        const r0 = LB_LIST[+img0.dataset.lbi], ts0 = r0 && titleSnapOf(r0);
+        if (ts0 && !_tsPre.has(ts0)) { _tsPre.add(ts0); const p = new Image(); p.src = "snaps/" + ts0; }
+      }
+    }
+    const cell = e.target.closest("td.title");
+    if (!cell || cell.contains(e.relatedTarget)) return;
+    const img = cell.closest("tr").querySelector("img.snap");
+    if (!img) return;
+    const r = LB_LIST[+img.dataset.lbi], ts = r && titleSnapOf(r);
+    if (!ts) return;
+    const target = "snaps/" + ts;
+    if (img.getAttribute("src") === target) return;
+    img.dataset.prev = img.getAttribute("src");
+    img.src = target;
+  });
+  $("rows").addEventListener("mouseout", e => {
+    const cell = e.target.closest("td.title");
+    if (!cell || cell.contains(e.relatedTarget)) return;
+    const img = cell.closest("tr").querySelector("img.snap");
+    if (img && img.dataset.prev) { img.src = img.dataset.prev; delete img.dataset.prev; }
+  });
   $("grid").addEventListener("click", e => {
     const b = e.target.closest(".favbtn");
     if (b) openFavMenu(b, b.dataset.key);
