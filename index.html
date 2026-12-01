@@ -105,7 +105,7 @@
   #listtitle.own:hover{background:var(--panel2)}
   #listtitle-input{font:inherit;color:var(--text);background:var(--panel);border:1px solid var(--accent);border-radius:6px;padding:2px 8px;width:min(480px,80vw)}
   .listmenuwrap{position:relative;flex:none}
-  #listmenu-btn{padding:6px 9px;border-radius:7px;border:1px solid var(--line);background:transparent;color:var(--muted);cursor:pointer;font-size:13px}
+  #listmenu-btn,#coresbtn{padding:6px 9px;border-radius:7px;border:1px solid var(--line);background:transparent;color:var(--muted);cursor:pointer;font-size:13px}
   #listmenu-btn:hover{color:var(--text);border-color:var(--muted)}
   #listmenu{position:absolute;left:0;top:calc(100% + 6px);z-index:60;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:6px;min-width:230px;max-height:320px;overflow-y:auto;box-shadow:0 10px 30px rgba(0,0,0,.5)}
   .lm-item{display:block;width:100%;text-align:left;padding:7px 9px;border:0;border-radius:7px;background:transparent;color:var(--text);cursor:pointer;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -180,6 +180,28 @@
   .westcon{border-bottom:1px dotted var(--muted);cursor:help}
   .infoic{vertical-align:-2px;margin-left:3px;color:var(--muted)}
   #tip{display:none;position:fixed;z-index:70;max-width:min(280px,86vw);background:#1c2733;color:#e8eef4;border:1px solid var(--line);border-radius:8px;padding:8px 11px;font-size:12.5px;line-height:1.45;box-shadow:0 8px 24px rgba(0,0,0,.45);pointer-events:none}
+  #coreview{max-width:1100px;margin:0 auto;padding:20px 16px 34px}
+  #coreview h2{margin:0 0 2px;font-size:25px}
+  .cv-back{background:none;border:none;color:var(--accent);cursor:pointer;font-size:14px;padding:0 0 12px}
+  .cv-authors{color:var(--muted);font-size:14px;margin-bottom:2px}
+  .cv-authors a{color:var(--muted)}
+  .cv-meta{color:var(--muted);font-size:13.5px;margin:2px 0 4px}
+  .cv-stats{color:var(--muted);font-size:13.5px;margin-bottom:14px}
+  .cv-games{list-style:none;margin:8px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:2px 30px}
+  .cv-games li{padding:3px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .cv-games a{color:var(--text);text-decoration:none}
+  .cv-games a:hover{color:var(--accent);text-decoration:underline}
+  .cv-year{color:var(--muted);font-size:12.5px}
+  .cv-hist{margin-top:16px;font-size:13px;color:var(--muted)}
+  .cv-hist summary{cursor:pointer;color:var(--text);font-size:14px}
+  .cv-hist div{padding:1.5px 0}
+  .cv-table{width:100%;border-collapse:collapse;font-size:14px}
+  .cv-table th{text-align:left;color:var(--muted);font-weight:600;padding:6px 8px;border-bottom:1px solid var(--line);cursor:pointer;white-space:nowrap}
+  .cv-table td{padding:5px 8px;border-bottom:1px solid var(--line)}
+  .cv-table td a{color:var(--text);text-decoration:none;font-weight:600}
+  .cv-table td a:hover{color:var(--accent)}
+  .corepage-link{color:var(--muted);text-decoration:none;font-weight:700;margin-left:6px;font-size:15px}
+  .corepage-link:hover{color:var(--accent)}
   .wikiline{margin-top:3px}
   .wikiline .wiki{margin-left:0}
   tbody td:nth-child(2){max-width:480px}
@@ -304,7 +326,7 @@
     #qpop #q{height:38px;font-size:16px}
   }
 /* Hauteurs unifiées sur celle du bouton Lists (Syl, 2026-11-26) */
-#listmenu-btn{height:29px;box-sizing:border-box}
+#listmenu-btn,#coresbtn{height:29px;box-sizing:border-box}
 #tmodeswitch button{height:29px;box-sizing:border-box}
 #toolbar .viewswitch button{height:29px;box-sizing:border-box;padding-top:0;padding-bottom:0}
 #setbtn,#apbtn{height:29px;box-sizing:border-box;padding-top:0;padding-bottom:0}
@@ -433,7 +455,7 @@
   <button id="s-view" type="button">View</button><button id="s-save" type="button">Save a copy</button><button id="s-dismiss" type="button">Dismiss</button>
 </div></div>
   </div>
-  <section>
+  <section id="mainview">
     <p class="count" id="count"></p>
     <div id="chips"></div>
     <div class="listhead" id="listhead" hidden>
@@ -444,7 +466,7 @@
       </div>
       <p id="listdesc" hidden></p>
     </div>
-    <div id="toolbar"><button id="sbtoggle" type="button" title="Hide filters" aria-label="Hide filters" aria-expanded="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="9.5" y1="4" x2="9.5" y2="20"/></svg></button><span class="listmenuwrap"><button id="listmenu-btn" type="button" title="Lists" aria-label="Lists">Lists ▾</button><div id="listmenu" hidden></div></span><span id="countbar" class="count"></span><span id="qwrap"><button id="qbtn" type="button" title="Search" aria-label="Search" aria-expanded="false"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="21" y2="21"/></svg></button><span id="qpop"><input type="search" id="q" placeholder="Title or MAME set (e.g. sf2ce)…" aria-label="Search"></span></span><div class="titleswitch" id="tmodeswitch" role="group" aria-label="Title names"><button type="button" data-tmode="mix" class="on" title="Best-known title for each game, regional variants below">Auto</button><button type="button" data-tmode="us" title="US title first, strictly">🇺🇸 <span class="tmlab">US</span></button><button type="button" data-tmode="jp" title="Japanese title first">🇯🇵 <span class="tmlab">JP</span></button></div><div class="viewswitch" role="group" aria-label="View mode"><button type="button" data-view="table" class="on" title="Table view" aria-label="Table view"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="3" y1="9.5" x2="21" y2="9.5"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="9" y1="9.5" x2="9" y2="20"/></svg></button><button type="button" data-view="grid" title="Grid view" aria-label="Grid view"><svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg></button><button type="button" data-view="compact" title="Compact view" aria-label="Compact view"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="8" y1="5" x2="21" y2="5"/><line x1="8" y1="9.7" x2="21" y2="9.7"/><line x1="8" y1="14.3" x2="21" y2="14.3"/><line x1="8" y1="19" x2="21" y2="19"/><circle cx="4" cy="5" r="1.3" fill="currentColor" stroke="none"/><circle cx="4" cy="9.7" r="1.3" fill="currentColor" stroke="none"/><circle cx="4" cy="14.3" r="1.3" fill="currentColor" stroke="none"/><circle cx="4" cy="19" r="1.3" fill="currentColor" stroke="none"/></svg></button></div>
+    <div id="toolbar"><button id="sbtoggle" type="button" title="Hide filters" aria-label="Hide filters" aria-expanded="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="9.5" y1="4" x2="9.5" y2="20"/></svg></button><span class="listmenuwrap"><button id="listmenu-btn" type="button" title="Lists" aria-label="Lists">Lists ▾</button><div id="listmenu" hidden></div></span><button id="coresbtn" type="button" title="Browse all cores">Cores</button><span id="countbar" class="count"></span><span id="qwrap"><button id="qbtn" type="button" title="Search" aria-label="Search" aria-expanded="false"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="21" y2="21"/></svg></button><span id="qpop"><input type="search" id="q" placeholder="Title or MAME set (e.g. sf2ce)…" aria-label="Search"></span></span><div class="titleswitch" id="tmodeswitch" role="group" aria-label="Title names"><button type="button" data-tmode="mix" class="on" title="Best-known title for each game, regional variants below">Auto</button><button type="button" data-tmode="us" title="US title first, strictly">🇺🇸 <span class="tmlab">US</span></button><button type="button" data-tmode="jp" title="Japanese title first">🇯🇵 <span class="tmlab">JP</span></button></div><div class="viewswitch" role="group" aria-label="View mode"><button type="button" data-view="table" class="on" title="Table view" aria-label="Table view"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="3" y1="9.5" x2="21" y2="9.5"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="9" y1="9.5" x2="9" y2="20"/></svg></button><button type="button" data-view="grid" title="Grid view" aria-label="Grid view"><svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg></button><button type="button" data-view="compact" title="Compact view" aria-label="Compact view"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="8" y1="5" x2="21" y2="5"/><line x1="8" y1="9.7" x2="21" y2="9.7"/><line x1="8" y1="14.3" x2="21" y2="14.3"/><line x1="8" y1="19" x2="21" y2="19"/><circle cx="4" cy="5" r="1.3" fill="currentColor" stroke="none"/><circle cx="4" cy="9.7" r="1.3" fill="currentColor" stroke="none"/><circle cx="4" cy="14.3" r="1.3" fill="currentColor" stroke="none"/><circle cx="4" cy="19" r="1.3" fill="currentColor" stroke="none"/></svg></button></div>
       <button id="apbtn" type="button" title="Play every video in the current list, one after another">▶ <span class="aplab">Autoplay</span></button><span class="setwrap"><button id="setbtn" type="button" title="Display settings" aria-label="Display settings"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button><div id="setpanel" hidden><h4>Columns</h4><label><input type="checkbox" data-col="snap" checked> Screenshot</label><div class="titleswitch" id="thumbswitch" role="group" aria-label="Table screenshots" style="margin:2px 0 8px"><button type="button" data-thumb="title" class="on">Title screen</button><button type="button" data-thumb="snap">Gameplay</button></div><label><input type="checkbox" data-col="year" checked> Year</label><label><input type="checkbox" data-col="pub" checked> Publisher</label><label><input type="checkbox" data-col="genre" checked> Genre</label><label><input type="checkbox" data-col="players" checked> Players</label><label><input type="checkbox" data-col="core" checked> Core</label><label><input type="checkbox" data-col="ports" checked> Ports</label><h4>Notes</h4><label><input type="checkbox" id="dc-notes" checked> Game notes</label><h4>My SD card</h4><button id="scanbtn" type="button">Scan my SD card…</button><div id="scanstatus" class="scanstatus"></div><div class="titleswitch cardswitch" id="cardswitch" role="group" aria-label="SD card filter" hidden><button type="button" data-card="all" class="on">All</button><button type="button" data-card="on">On card</button><button type="button" data-card="not">Not on card</button></div><button id="setreset" type="button">Reset to defaults</button></div></span></div>
     <div class="tablewrap" id="tablewrap"><table>
       <thead><tr>
@@ -455,6 +477,7 @@
     </table></div>
     <div id="grid" hidden></div>
   </section>
+  <section id="coreview" hidden></section>
   <footer>
   <p>Data: <a href="https://openfpga-library.github.io/analogue-pocket/">openFPGA Library</a> (core list &amp; releases; game lists come from each core's own instance files),
   MAME 0.264 metadata (year, publisher, players, orientation, parent/clone grouping), genres from
@@ -534,6 +557,101 @@ function coreTipAttr(r, name){
   const t = r.core_meta ? coreTip(r.core_meta[name]) : "";
   return t ? `data-tip="${esc(t)}"` : `title="Show only this core"`;
 }
+function fmtDate(d){ if (!d) return ""; const p = d.split("-").map(Number); return new Date(p[0], p[1] - 1, p[2]).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }); }
+function pidOfString(s){ const i = s.lastIndexOf(" \u00b7 "); return (i < 0 ? s : s.slice(i + 3)).toLowerCase(); }
+function corePageLink(r, name){
+  const s = (r.platforms || []).find(p => p === name || p.startsWith(name + " \u00b7 "));
+  if (!s) return "";
+  return `<a class="corepage-link" href="#c=${encodeURIComponent(pidOfString(s))}" title="Core page">\u203a</a>`;
+}
+let CORES = null, CVIEW = null, CV_SORT = { k: "platform", d: 1 };
+function coreInfoMap(){
+  const m = new Map();
+  for (const r of DATA) for (const p of r.platforms || []) {
+    const pid = pidOfString(p);
+    if (!m.has(pid)) m.set(pid, { pid, platform: p.split(" \u00b7 ")[0], authors: [], games: 0, versions: 0, patreon: false });
+    const e = m.get(pid); e.games++; e.versions += (r.versions || []).length;
+    if (r.patreon) e.patreon = true;
+  }
+  for (const r of DATA) for (const pa of r.core_authors || []) {
+    const s = (r.platforms || []).find(p => p === pa.platform || p.startsWith(pa.platform + " \u00b7 "));
+    if (!s) continue;
+    const e = m.get(pidOfString(s));
+    if (e && !e.authors.length && pa.authors && pa.authors.length) e.authors = pa.authors;
+  }
+  return m;
+}
+function verLabel(v){ return (v && /^v?\d+\.\d+/.test(v)) ? v.replace(/^v/, "") : "\u2014"; }
+function ensureCores(cb){ if (CORES) return cb(); fetch("cores.json", { cache: "no-cache" }).then(r => r.ok ? r.json() : {}).catch(() => ({})).then(c => { CORES = c; cb(); }); }
+function showCoreUI(){ $("mainview").hidden = true; const a = document.querySelector(".shell aside"); if (a) a.style.display = "none"; $("coreview").hidden = false; window.scrollTo(0, 0); }
+function closeCoreUI(){ $("coreview").hidden = true; $("mainview").hidden = false; const a = document.querySelector(".shell aside"); if (a) a.style.display = ""; }
+function renderCoreIndex(){
+  CVIEW = "index";
+  const infos = [...coreInfoMap().values()];
+  const k = CV_SORT.k, d = CV_SORT.d;
+  infos.sort((a, b) => {
+    let va, vb;
+    if (k === "games") { va = a.games; vb = b.games; }
+    else if (k === "updated") { va = (CORES[a.pid] || {}).u || ""; vb = (CORES[b.pid] || {}).u || ""; }
+    else { va = a.platform.toLowerCase(); vb = b.platform.toLowerCase(); }
+    return (va < vb ? -1 : va > vb ? 1 : 0) * d;
+  });
+  const arrow = key => CV_SORT.k === key ? (CV_SORT.d === 1 ? " \u2191" : " \u2193") : "";
+  $("coreview").innerHTML = `<button class="cv-back" id="cv-close">\u2190 All games</button>
+  <h2>Cores</h2><p class="cv-meta">${infos.length} cores \u00b7 click a core for its page</p>
+  <table class="cv-table"><thead><tr><th data-cvs="platform">Core${arrow("platform")}</th><th>Author</th><th data-cvs="games">Games${arrow("games")}</th><th>Version</th><th data-cvs="updated">Updated${arrow("updated")}</th></tr></thead>
+  <tbody>${infos.map(e => { const m = CORES[e.pid] || {}; return `<tr><td><a href="#c=${encodeURIComponent(e.pid)}">${esc(e.platform)}</a>${e.patreon ? " " + LOCK_ICO : ""}</td><td>${e.authors.map(a => esc(a.name)).join(", ") || "\u2014"}</td><td>${e.games}</td><td>${esc(verLabel(m.v))}</td><td>${m.u ? fmtDate(m.u) : "\u2014"}</td></tr>`; }).join("")}</tbody></table>`;
+  $("cv-close").addEventListener("click", () => { location.hash = ""; });
+  document.querySelectorAll("#coreview th[data-cvs]").forEach(th => th.addEventListener("click", () => {
+    const key = th.dataset.cvs;
+    if (CV_SORT.k === key) CV_SORT.d = -CV_SORT.d; else CV_SORT = { k: key, d: key === "platform" ? 1 : -1 };
+    renderCoreIndex();
+  }));
+  showCoreUI();
+}
+function renderCorePage(pid){
+  CVIEW = pid;
+  const e = coreInfoMap().get(pid);
+  const cv = $("coreview");
+  if (!e) {
+    cv.innerHTML = `<button class="cv-back" id="cv-back">\u2190 All cores</button><h2>Unknown core</h2>`;
+    $("cv-back").addEventListener("click", () => { location.hash = "cores"; });
+    showCoreUI(); return;
+  }
+  const m = CORES[pid] || {};
+  const games = DATA.filter(r => (r.platforms || []).some(p => pidOfString(p) === pid))
+    .sort((a, b) => titleSet(a).head.localeCompare(titleSet(b).head));
+  const years = games.map(r => r.year).filter(Boolean);
+  const metaParts = [];
+  if (m.v && /^v?\d+\.\d+/.test(m.v)) metaParts.push("Version " + m.v.replace(/^v/, ""));
+  if (m.u) metaParts.push("Updated " + fmtDate(m.u));
+  if (m.r && m.r !== m.u) metaParts.push("First released " + fmtDate(m.r));
+  const hist = (m.hist && m.hist.length) ? `<details class="cv-hist"><summary>Release history (${m.hist.length} releases)</summary>${m.hist.map(h => `<div>${fmtDate(h.d)} \u2014 ${esc(h.v)}</div>`).join("")}</details>` : "";
+  cv.innerHTML = `<button class="cv-back" id="cv-back">\u2190 All cores</button>
+  <h2>${esc(e.platform)}${e.patreon ? " " + LOCK_ICO : ""}</h2>
+  ${e.authors.length ? `<div class="cv-authors">by ${e.authors.map(a => `<a href="${esc(a.url)}" target="_blank" rel="noopener">${esc(a.name)}</a>`).join(", ")}</div>` : ""}
+  ${metaParts.length ? `<div class="cv-meta">${metaParts.join(" \u00b7 ")}</div>` : ""}
+  <div class="cv-stats">${games.length} games \u00b7 ${e.versions} versions${years.length ? ` \u00b7 ${Math.min(...years)}\u2013${Math.max(...years)}` : ""}</div>
+  <ul class="cv-games">${games.map(r => `<li><a href="#" data-game="${esc(keyOf(r))}">${esc(titleSet(r).head)}</a>${r.year ? ` <span class="cv-year">(${r.year})</span>` : ""}</li>`).join("")}</ul>
+  ${hist}`;
+  $("cv-back").addEventListener("click", () => { location.hash = "cores"; });
+  cv.querySelectorAll("a[data-game]").forEach(a => a.addEventListener("click", ev => {
+    ev.preventDefault();
+    const key = a.dataset.game;
+    location.hash = "";
+    closeCoreUI(); CVIEW = null;
+    gotoGame(key);
+  }));
+  showCoreUI();
+}
+function routeHash(){
+  const h = location.hash;
+  if (h.startsWith("#c=")) { const pid = decodeURIComponent(h.slice(3)).toLowerCase(); ensureCores(() => renderCorePage(pid)); }
+  else if (h === "#cores") ensureCores(renderCoreIndex);
+  else if (CVIEW) { closeCoreUI(); CVIEW = null; }
+}
+window.addEventListener("hashchange", routeHash);
+const _rhi = setInterval(() => { if (DATA.length) { clearInterval(_rhi); $("coresbtn").addEventListener("click", () => { location.hash = "cores"; }); routeHash(); } }, 120);
 function westTip(r){ if (r.title_tip) return r.title_tip; return `Not a US arcade title \u2014 '${r.west || r.title}' is the name of the console versions.`; }
 function westSpan(r){ return `<span class="westcon" data-tip="${esc(westTip(r))}">${esc(r.west)}${INFO_SVG}</span>`; }
 
@@ -724,7 +842,7 @@ function apply(){
     <td class="c-pub">${r.manufacturer ? `<span class="flink" data-pub="${esc(r.manufacturer)}" title="Show only this publisher">${esc(r.manufacturer)}</span>` : "—"}</td>
     <td class="c-genre">${esc((r.genres && r.genres.length ? r.genres.join(", ") : r.genre) || "—")}</td>
     <td class="c-players">${r.players ? `${r.players} player${r.players>1?"s":""}${r.players>1 && !r.sim ? " (alternating)" : ""}` : "—"}${r.coop?' <span class="badge b-coop">CO-OP</span>':""}${r.comp?' <span class="badge b-vs">VERSUS</span>':""}</td>
-    <td class="ports c-core">${(r.core_authors && r.core_authors.length) ? r.core_authors.map(pa => `<div><span class="flink" data-core="${esc(pa.platform)}" ${coreTipAttr(r, pa.platform)}>${esc(pa.platform)}</span> (${pa.authors.map(a => `<a href="${esc(a.url)}" target="_blank" rel="noopener">${esc(a.name)}</a>`).join(", ")})${lockedPlatforms(r).has(pa.platform) ? LOCK_ICO : ""}</div>`).join("") : r.platforms.map(p => `<span class="flink" data-core="${esc(p)}" ${coreTipAttr(r, p)}>${esc(p)}</span>`).join(", ")}${r.versions.length > 1 ? `<div class="vcount">${r.versions.length} versions</div>` : ""}</td>
+    <td class="ports c-core">${(r.core_authors && r.core_authors.length) ? r.core_authors.map(pa => `<div><span class="flink" data-core="${esc(pa.platform)}" ${coreTipAttr(r, pa.platform)}>${esc(pa.platform)}</span> (${pa.authors.map(a => `<a href="${esc(a.url)}" target="_blank" rel="noopener">${esc(a.name)}</a>`).join(", ")})${lockedPlatforms(r).has(pa.platform) ? LOCK_ICO : ""}${corePageLink(r, pa.platform)}</div>`).join("") : r.platforms.map(p => `<span class="flink" data-core="${esc(p)}" ${coreTipAttr(r, p)}>${esc(p)}</span>${corePageLink(r, p)}`).join(", ")}${r.versions.length > 1 ? `<div class="vcount">${r.versions.length} versions</div>` : ""}</td>
     <td class="ports c-ports">${(r.home_ports || []).length ? (r.home_ports || []).map(p => { const a = (r.ports_aka || {})[p]; return esc(p) + (a ? ` <span class="aka">(${esc(a)})</span>` : ""); }).join(", ") : "—"}</td>
   </tr>`;
   }).join("");
