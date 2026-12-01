@@ -7070,7 +7070,7 @@
   "west": null,
   "west_console": false,
   "title_console": false,
-  "wiki": null,
+  "wiki": "https://en.wikipedia.org/wiki/Battle_Bakraid",
   "patreon": false,
   "hack": false,
   "brew": false,
@@ -7349,7 +7349,7 @@
   "west": null,
   "west_console": false,
   "title_console": false,
-  "wiki": null,
+  "wiki": "https://snk.fandom.com/wiki/Battle_Flip_Shot",
   "patreon": false,
   "hack": false,
   "brew": false,
@@ -7622,7 +7622,7 @@
   "west": null,
   "west_console": false,
   "title_console": false,
-  "wiki": null,
+  "wiki": "https://segaretro.org/Bay_Route",
   "patreon": false,
   "hack": false,
   "brew": false,
@@ -7944,10 +7944,10 @@
     "r": []
    }
   ],
-  "west": null,
-  "west_console": false,
+  "west": "Fantastic Voyage",
+  "west_console": true,
   "title_console": false,
-  "wiki": null,
+  "wiki": "https://en.wikipedia.org/wiki/Fantastic_Voyage_(video_game)",
   "patreon": false,
   "hack": false,
   "brew": false,
@@ -7993,6 +7993,7 @@
     "region": null
    }
   ],
+  "title_tip": "Not an arcade title — 'Fantastic Voyage' is the name of the home versions.",
   "updated": "2023-06-30",
   "snap": "bioatack.png",
   "tsnap": "bioatack-title.png",
@@ -8885,7 +8886,7 @@
   "west": null,
   "west_console": false,
   "title_console": false,
-  "wiki": null,
+  "wiki": "https://segaretro.org/Block_Gal",
   "patreon": false,
   "hack": false,
   "brew": false,
@@ -9353,7 +9354,7 @@
   "west": null,
   "west_console": false,
   "title_console": false,
-  "wiki": null,
+  "wiki": "https://segaretro.org/Body_Slam",
   "patreon": false,
   "hack": false,
   "brew": false,
@@ -9770,7 +9771,7 @@
   "tsnap_jp": null
  },
  {
-  "title": "Bosconian - Star Destroyer",
+  "title": "Bosconian",
   "set": "bosco",
   "year": "1981",
   "manufacturer": "Namco",
@@ -10758,7 +10759,7 @@
   "west": null,
   "west_console": false,
   "title_console": false,
-  "wiki": null,
+  "wiki": "https://en.wikipedia.org/wiki/Bubble_Memories",
   "patreon": false,
   "hack": false,
   "brew": false,
@@ -11004,7 +11005,7 @@
   "west": null,
   "west_console": false,
   "title_console": false,
-  "wiki": "https://en.wikipedia.org/wiki/Bucky_O'Hare",
+  "wiki": "https://en.wikipedia.org/wiki/Bucky_O'Hare_(arcade_game)",
   "patreon": false,
   "hack": false,
   "brew": false,
@@ -11160,7 +11161,7 @@
   "west": null,
   "west_console": false,
   "title_console": false,
-  "wiki": null,
+  "wiki": "https://en.wikipedia.org/wiki/Bull_Fight",
   "patreon": false,
   "hack": false,
   "brew": false,
@@ -11778,7 +11779,7 @@
   "west": null,
   "west_console": false,
   "title_console": false,
-  "wiki": null,
+  "wiki": "https://capcom.fandom.com/wiki/Capcom_Sports_Club",
   "patreon": false,
   "hack": false,
   "brew": false,
@@ -12244,7 +12245,7 @@
   "west": null,
   "west_console": false,
   "title_console": false,
-  "wiki": null,
+  "wiki": "https://snk.fandom.com/wiki/Captain_Tomaday",
   "patreon": false,
   "hack": false,
   "brew": false,
@@ -21160,7 +21161,7 @@
   "west": null,
   "west_console": false,
   "title_console": false,
-  "wiki": null,
+  "wiki": "https://en.wikipedia.org/wiki/Cyber_Police_ESWAT",
   "patreon": false,
   "hack": false,
   "brew": false,
@@ -22207,14 +22208,18 @@
   "regional": [
    {
     "t": "Exed Exes",
-    "r": []
+    "r": [
+     "Japan"
+    ]
    },
    {
     "t": "Savage Bees",
-    "r": []
+    "r": [
+     "USA"
+    ]
    }
   ],
-  "west": null,
+  "west": "Savage Bees",
   "west_console": false,
   "title_console": false,
   "wiki": "https://en.wikipedia.org/wiki/Savage_Bees",
@@ -22282,7 +22287,7 @@
   "updated": "2026-11-11",
   "snap": "exedexes.png",
   "tsnap": "exedexes-title.png",
-  "tsnap_us": null,
+  "tsnap_us": "exedexes-title-us.png",
   "tsnap_jp": null
  },
  {
@@ -23791,7 +23796,7 @@
   "west": null,
   "west_console": false,
   "title_console": false,
-  "wiki": "https://en.wikipedia.org/wiki/Final_Fight",
+  "wiki": "https://en.wikipedia.org/wiki/Final_Fight_(video_game)",
   "patreon": false,
   "hack": false,
   "brew": false,
@@ -34036,7 +34041,9 @@
    },
    {
     "t": "Shao-lin's Road",
-    "r": []
+    "r": [
+     "Japan"
+    ]
    }
   ],
   "west": null,
@@ -34110,7 +34117,7 @@
   "snap": "kicker.png",
   "tsnap": "kicker-title.png",
   "tsnap_us": null,
-  "tsnap_jp": null
+  "tsnap_jp": "kicker-title-jp.png"
  },
  {
   "title": "Kickle Cubicle",
@@ -46358,7 +46365,7 @@
   "west": null,
   "west_console": false,
   "title_console": false,
-  "wiki": null,
+  "wiki": "https://dataeast.fandom.com/wiki/Nitro_Ball",
   "patreon": false,
   "hack": false,
   "brew": false,
@@ -46445,191 +46452,6 @@
   "tsnap": "nitrobal-title.png",
   "tsnap_us": null,
   "tsnap_jp": "nitrobal-title-jp.png"
- },
- {
-  "title": "Noboranka",
-  "set": "nob",
-  "year": "1986",
-  "manufacturer": "Coreland / Data East",
-  "players": 2,
-  "sim": false,
-  "coop": false,
-  "comp": false,
-  "scroll": "v",
-  "buttons": null,
-  "vertical": true,
-  "genre": "Action, Platformer",
-  "genres": [
-   "Action",
-   "Platformer"
-  ],
-  "genre_top": "Action",
-  "regional": [
-   {
-    "t": "Noboranka",
-    "r": [
-     "Japan"
-    ]
-   }
-  ],
-  "west": null,
-  "west_console": false,
-  "title_console": false,
-  "wiki": null,
-  "patreon": false,
-  "hack": false,
-  "brew": false,
-  "has_main": true,
-  "platforms": [
-   "Sega System 1/2 · SEGASYS1",
-   "Sega System 1/2 · segasystem1"
-  ],
-  "core_authors": [
-   {
-    "platform": "Sega System 1/2",
-    "pid": "segasys1",
-    "authors": [
-     {
-      "name": "finn2k1",
-      "url": "https://github.com/finner/openFPGA-SEGASYS1"
-     }
-    ]
-   },
-   {
-    "platform": "Sega System 1/2",
-    "pid": "segasystem1",
-    "authors": [
-     {
-      "name": "opengateware",
-      "url": "https://github.com/opengateware/openFPGA-vault"
-     }
-    ]
-   }
-  ],
-  "home_ports": [],
-  "port_years": {},
-  "ports_aka": {},
-  "cores": [
-   "SEGASYS1",
-   "segasystem1"
-  ],
-  "authors": [
-   "finn2k1",
-   "opengateware"
-  ],
-  "boards": [
-   "Sega System 1/2"
-  ],
-  "versions": [
-   {
-    "set": "nobb",
-    "label": "Japan, bootleg",
-    "title": "Noboranka",
-    "cores": [
-     "Sega System 1/2 · SEGASYS1",
-     "Sega System 1/2 · segasystem1"
-    ],
-    "alt": false,
-    "patreon": false,
-    "mtitle": "Noboranka",
-    "region": "Japan"
-   }
-  ],
-  "updated": "2026-11-28",
-  "snap": "nob.png",
-  "tsnap": "nob-title.png",
-  "tsnap_us": null,
-  "tsnap_jp": null
- },
- {
-  "title": "Onna Sanshirou - Typhoon Gal",
-  "set": "onna34ro",
-  "year": "1985",
-  "manufacturer": "Taito",
-  "players": 2,
-  "sim": false,
-  "coop": false,
-  "comp": true,
-  "scroll": null,
-  "buttons": null,
-  "vertical": false,
-  "genre": "Vs. Fighting",
-  "genres": [
-   "Vs. Fighting"
-  ],
-  "genre_top": "Vs. Fighting",
-  "regional": [
-   {
-    "t": "Onna Sanshirou - Typhoon Gal",
-    "r": []
-   }
-  ],
-  "west": null,
-  "west_console": false,
-  "title_console": false,
-  "wiki": null,
-  "patreon": false,
-  "hack": false,
-  "brew": false,
-  "has_main": true,
-  "platforms": [
-   "jtflstory"
-  ],
-  "core_authors": [
-   {
-    "platform": "jtflstory",
-    "pid": "jtflstory",
-    "authors": [
-     {
-      "name": "jotego",
-      "url": "https://github.com/jotego/jtbin"
-     }
-    ]
-   }
-  ],
-  "home_ports": [],
-  "port_years": {},
-  "ports_aka": {},
-  "cores": [
-   "jtflstory"
-  ],
-  "authors": [
-   "jotego"
-  ],
-  "boards": [
-   "jtflstory"
-  ],
-  "versions": [
-   {
-    "set": "onna34ro",
-    "label": "Onna Sanshirou - Typhoon Gal (rev 1)",
-    "title": "Onna Sanshirou - Typhoon Gal (rev 1)",
-    "cores": [
-     "jtflstory"
-    ],
-    "alt": false,
-    "patreon": false,
-    "mtitle": "Onna Sanshirou - Typhoon Gal",
-    "region": null
-   },
-   {
-    "set": "onna34roa",
-    "label": "bootleg",
-    "title": "Onna Sanshirou - Typhoon Gal (bootleg)",
-    "cores": [
-     "jtflstory"
-    ],
-    "alt": true,
-    "patreon": false,
-    "mtitle": "Onna Sanshirou - Typhoon Gal",
-    "region": null
-   }
-  ],
-  "updated": "2026-11-11",
-  "snap": "onna34ro.png",
-  "tsnap": "onna34ro-title.png",
-  "tsnap_us": null,
-  "tsnap_jp": null
  },
  {
   "title": "OOPArts",
@@ -48781,10 +48603,10 @@
     ]
    }
   ],
-  "west": null,
+  "west": "Pipi & Bibi's",
   "west_console": false,
   "title_console": false,
-  "wiki": null,
+  "wiki": "https://en.wikipedia.org/wiki/Pipi_&_Bibi's",
   "patreon": false,
   "hack": false,
   "brew": false,
@@ -50690,7 +50512,7 @@
   "west": null,
   "west_console": false,
   "title_console": false,
-  "wiki": null,
+  "wiki": "https://en.wikipedia.org/wiki/Pop'n_Bounce",
   "patreon": false,
   "hack": false,
   "brew": false,
@@ -53059,8 +52881,8 @@
    "GB": 1994
   },
   "ports_aka": {
-   "SNES": "Kirby's Avalanche / Kirby's Ghost Trap",
-   "Genesis": "Dr. Robotnik's Mean Bean Machine"
+   "Genesis": "Dr. Robotnik's Mean Bean Machine",
+   "SNES": "Kirby's Avalanche / Kirby's Ghost Trap"
   },
   "cores": [
    "system_c"
@@ -63635,9 +63457,17 @@
    }
   ],
   "home_ports": [
+   "Amstrad CPC",
+   "C64",
+   "ZX Spectrum",
+   "Amiga",
    "PCE"
   ],
   "port_years": {
+   "Amstrad CPC": 1987,
+   "C64": 1988,
+   "ZX Spectrum": 1988,
+   "Amiga": 1989,
    "PCE": 1989
   },
   "ports_aka": {},
@@ -67788,14 +67618,18 @@
   "home_ports": [
    "Amiga",
    "Amstrad CPC",
+   "PCECD / TGCD",
    "ZX Spectrum"
   ],
   "port_years": {
    "Amiga": 1988,
    "Amstrad CPC": 1988,
+   "PCECD / TGCD": 1988,
    "ZX Spectrum": 1988
   },
-  "ports_aka": {},
+  "ports_aka": {
+   "PCECD / TGCD": "Fighting Street"
+  },
   "cores": [
    "jtsf"
   ],
@@ -75774,7 +75608,7 @@
   "west": null,
   "west_console": false,
   "title_console": false,
-  "wiki": "https://en.wikipedia.org/wiki/Tetris",
+  "wiki": "https://tetris.wiki/Tetris_(Sega)",
   "patreon": false,
   "hack": false,
   "brew": false,
@@ -83602,6 +83436,96 @@
   "tsnap_jp": "ajax-title-jp.png"
  },
  {
+  "title": "Typhoon Gal",
+  "set": "onna34ro",
+  "year": "1985",
+  "manufacturer": "Taito",
+  "players": 2,
+  "sim": false,
+  "coop": false,
+  "comp": true,
+  "scroll": null,
+  "buttons": null,
+  "vertical": false,
+  "genre": "Vs. Fighting",
+  "genres": [
+   "Vs. Fighting"
+  ],
+  "genre_top": "Vs. Fighting",
+  "regional": [
+   {
+    "t": "Onna Sanshirou - Typhoon Gal",
+    "r": []
+   }
+  ],
+  "west": null,
+  "west_console": false,
+  "title_console": false,
+  "wiki": null,
+  "patreon": false,
+  "hack": false,
+  "brew": false,
+  "has_main": true,
+  "platforms": [
+   "jtflstory"
+  ],
+  "core_authors": [
+   {
+    "platform": "jtflstory",
+    "pid": "jtflstory",
+    "authors": [
+     {
+      "name": "jotego",
+      "url": "https://github.com/jotego/jtbin"
+     }
+    ]
+   }
+  ],
+  "home_ports": [],
+  "port_years": {},
+  "ports_aka": {},
+  "cores": [
+   "jtflstory"
+  ],
+  "authors": [
+   "jotego"
+  ],
+  "boards": [
+   "jtflstory"
+  ],
+  "versions": [
+   {
+    "set": "onna34ro",
+    "label": "Onna Sanshirou - Typhoon Gal (rev 1)",
+    "title": "Onna Sanshirou - Typhoon Gal (rev 1)",
+    "cores": [
+     "jtflstory"
+    ],
+    "alt": false,
+    "patreon": false,
+    "mtitle": "Onna Sanshirou - Typhoon Gal",
+    "region": null
+   },
+   {
+    "set": "onna34roa",
+    "label": "bootleg",
+    "title": "Onna Sanshirou - Typhoon Gal (bootleg)",
+    "cores": [
+     "jtflstory"
+    ],
+    "alt": true,
+    "patreon": false,
+    "mtitle": "Onna Sanshirou - Typhoon Gal",
+    "region": null
+   }
+  ],
+  "updated": "2026-11-11",
+  "snap": "onna34ro.png",
+  "tsnap": "onna34ro-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
+ },
+ {
   "title": "U.N. Squadron",
   "set": "unsquad",
   "year": "1989",
@@ -87924,9 +87848,20 @@
     ]
    }
   ],
-  "home_ports": [],
-  "port_years": {},
-  "ports_aka": {},
+  "home_ports": [
+   "Master System",
+   "Amstrad CPC",
+   "ZX Spectrum"
+  ],
+  "port_years": {
+   "Master System": 1988,
+   "Amstrad CPC": 1989,
+   "ZX Spectrum": 1989
+  },
+  "ports_aka": {
+   "Amstrad CPC": "Super Wonder Boy in Monster Land",
+   "ZX Spectrum": "Super Wonder Boy in Monster Land"
+  },
   "cores": [
    "SEGASYS1",
    "segasystem1"
@@ -89979,7 +89914,7 @@
   "west": null,
   "west_console": false,
   "title_console": false,
-  "wiki": null,
+  "wiki": "https://en.wikipedia.org/wiki/X-Men:_Children_of_the_Atom_(video_game)",
   "patreon": false,
   "hack": false,
   "brew": false,
@@ -91499,6 +91434,101 @@
   "updated": "2026-11-15",
   "snap": "zintrckb.png",
   "tsnap": "zintrckb-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
+ },
+ {
+  "title": "Zippy Bug",
+  "set": "nob",
+  "year": "1986",
+  "manufacturer": "Coreland / Data East",
+  "players": 2,
+  "sim": false,
+  "coop": false,
+  "comp": false,
+  "scroll": "v",
+  "buttons": null,
+  "vertical": true,
+  "genre": "Action, Platformer",
+  "genres": [
+   "Action",
+   "Platformer"
+  ],
+  "genre_top": "Action",
+  "regional": [
+   {
+    "t": "Noboranka",
+    "r": [
+     "Japan"
+    ]
+   }
+  ],
+  "west": null,
+  "west_console": false,
+  "title_console": false,
+  "wiki": null,
+  "patreon": false,
+  "hack": false,
+  "brew": false,
+  "has_main": true,
+  "platforms": [
+   "Sega System 1/2 · SEGASYS1",
+   "Sega System 1/2 · segasystem1"
+  ],
+  "core_authors": [
+   {
+    "platform": "Sega System 1/2",
+    "pid": "segasys1",
+    "authors": [
+     {
+      "name": "finn2k1",
+      "url": "https://github.com/finner/openFPGA-SEGASYS1"
+     }
+    ]
+   },
+   {
+    "platform": "Sega System 1/2",
+    "pid": "segasystem1",
+    "authors": [
+     {
+      "name": "opengateware",
+      "url": "https://github.com/opengateware/openFPGA-vault"
+     }
+    ]
+   }
+  ],
+  "home_ports": [],
+  "port_years": {},
+  "ports_aka": {},
+  "cores": [
+   "SEGASYS1",
+   "segasystem1"
+  ],
+  "authors": [
+   "finn2k1",
+   "opengateware"
+  ],
+  "boards": [
+   "Sega System 1/2"
+  ],
+  "versions": [
+   {
+    "set": "nobb",
+    "label": "Japan, bootleg",
+    "title": "Noboranka",
+    "cores": [
+     "Sega System 1/2 · SEGASYS1",
+     "Sega System 1/2 · segasystem1"
+    ],
+    "alt": false,
+    "patreon": false,
+    "mtitle": "Noboranka",
+    "region": "Japan"
+   }
+  ],
+  "updated": "2026-11-28",
+  "snap": "nob.png",
+  "tsnap": "nob-title.png",
   "tsnap_us": null,
   "tsnap_jp": null
  },
