@@ -1911,8 +1911,8 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(d => {
   markHeaders();
   refreshListHead();
   initAuth();
-  $("reset").addEventListener("click", () => location.reload());
-  document.querySelector("h1").addEventListener("click", () => {
+  $("reset").addEventListener("click", () => goHome());
+  const goHome = () => {
     for (const d of FILTER_DEFS) if (d.active()) d.clear();
     $("q").value = "";
     if (sharedList) { sharedList = null; $("sharebanner").style.display = "none"; }
@@ -1920,7 +1920,8 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(d => {
     COREVIEW = null; COREF = ""; $("f-core").value = "";
     history.replaceState(null, "", location.pathname + location.search);
     refreshListHead(); apply(); window.scrollTo(0, 0);
-  });
+  };
+  document.querySelector("h1").addEventListener("click", goHome);
   const _shell = document.querySelector(".shell");
   function applySB() {
     const closed = localStorage.getItem("padb_sidebar") === "closed";
