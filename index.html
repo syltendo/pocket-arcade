@@ -140,9 +140,12 @@
   .pat-ico svg{vertical-align:-2px}
   .wiki{display:inline-block;color:var(--muted);margin-left:6px;vertical-align:-1px;text-decoration:none}
   .wiki:hover{color:var(--text)}
-  .favbtn{background:none;border:none;cursor:pointer;color:var(--muted);font-size:15px;margin-left:6px;padding:0;vertical-align:-1px}
-  .favbtn:hover{color:var(--accent)}
-  .favbtn.on{color:var(--accent)}
+  .favbtn{position:absolute;top:3px;right:3px;width:23px;height:23px;display:flex;align-items:center;justify-content:center;padding:0;border:none;border-radius:6px;background:rgba(8,10,14,.55);color:rgba(255,255,255,.85);font-size:14px;line-height:1;cursor:pointer;z-index:3}
+  .favbtn:hover{color:#ffcf4d;background:rgba(8,10,14,.78)}
+  .favbtn.on{color:#ffcf4d}
+  .favbtn.favstatic{position:static;width:auto;height:auto;background:none;color:var(--muted);font-size:15px;border-radius:0}
+  .favbtn.favstatic:hover{color:var(--accent)}
+  .favbtn.favstatic.on{color:var(--accent)}
   .frow{display:grid;grid-template-columns:1fr 1fr;gap:0 10px;align-items:end}
   .frow>.wide{grid-column:1/-1}
   .listbtns{display:flex;gap:6px;flex-wrap:wrap}
@@ -203,8 +206,6 @@
   .corepage-link{color:var(--muted);text-decoration:none;font-weight:700;margin-left:6px;font-size:15px}
   .corepage-link:hover{color:var(--accent)}
   .corepill{display:inline-block;font-size:10px;font-weight:600;letter-spacing:.06em;padding:1px 5px;border-radius:4px;margin-left:6px;vertical-align:2px;white-space:nowrap;background:transparent;border:1px solid var(--accent);color:var(--accent)}
-  .wikiline{margin-top:3px}
-  .wikiline .wiki{margin-left:0}
   tbody td:nth-child(2){max-width:480px}
   .gblurb{color:var(--muted);font-size:13px;font-weight:400;margin-top:3px;max-width:440px;overflow-wrap:break-word;white-space:pre-wrap}
   .gblurb[data-edit]{cursor:text;border-radius:4px;padding:1px 5px;margin-left:-5px}
@@ -742,7 +743,8 @@ function cardHtml(r){
   const blurbTxt = al2 && al2.blurbs ? (al2.blurbs[keyOf(r)] || "") : "";
   const blurbHtml = blurbTxt ? `<div class="gblurb">${linkifyGames(blurbTxt, keyOf(r))}</div>` : "";
   const wikiHtml = r.wiki ? `<a class="wiki" href="${esc(r.wiki)}" target="_blank" rel="noopener" title="${r.wiki.includes("wikipedia.org") ? "Wikipedia article" : "Wiki article"}"><svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19 19H5V5h7V3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2v-7h-2v7zM14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3h-7z"/></svg></a>` : "";
-  const wikiLine = wikiHtml ? `<div class="wikiline">${wikiHtml}</div>` : "";
+  const favBtn = `<button class="favbtn${inAnyList(keyOf(r)) ? " on" : ""}" data-key="${esc(keyOf(r))}" title="Add to a list" type="button">${inAnyList(keyOf(r)) ? "★" : "☆"}</button>`;
+  const favBtnStatic = `<button class="favbtn favstatic${inAnyList(keyOf(r)) ? " on" : ""}" data-key="${esc(keyOf(r))}" title="Add to a list" type="button">${inAnyList(keyOf(r)) ? "★" : "☆"}</button>`;
   const kindHtml = (r.hack ? ' <span class="badge b-hack">HACK</span>'
     : r.brew ? ' <span class="badge b-brew">HOMEBREW</span>' : "")
     + (r.proto ? ' <span class="badge b-proto">PROTO</span>' : "");
@@ -755,14 +757,14 @@ function cardHtml(r){
   const meta2 = [DISP.cols.genre ? esc((r.genres && r.genres.length ? r.genres.join(", ") : r.genre) || "—") : "", DISP.cols.players ? playersPart.trim() : ""].filter(Boolean).join(" · ");
   const coreLineHtml = DISP.cols.core ? `<div class="card-meta">${coreLine}</div>` : "";
   return `<div class="card">
-    ${DISP.cols.snap ? `<div class="card-snap">${thumbOf(r) ? `<img class="snap" loading="lazy" src="snaps/${esc(thumbOf(r))}" data-lbi="${r._lbi}" alt="" title="Click to enlarge">${vid}` : `<span class="card-nosnap">No screenshot</span>`}${cardPill(r)}</div>` : ""}
+    ${DISP.cols.snap ? `<div class="card-snap">${thumbOf(r) ? `<img class="snap" loading="lazy" src="snaps/${esc(thumbOf(r))}" data-lbi="${r._lbi}" alt="" title="Click to enlarge">${vid}` : `<span class="card-nosnap">No screenshot</span>`}${cardPill(r)}${thumbOf(r) ? favBtn : favBtnStatic}</div>` : ""}
     <div class="card-body">
-      <div class="card-title">${ts.headHtml}${kindHtml}<button class="favbtn${inAnyList(keyOf(r)) ? " on" : ""}" data-key="${esc(keyOf(r))}" title="Add to a list" type="button">${inAnyList(keyOf(r)) ? "★" : "☆"}</button></div>
+      <div class="card-title">${ts.headHtml}${wikiHtml}${kindHtml}</div>
       ${ts.subsHtml}
       ${meta1 ? `<div class="card-meta">${meta1}</div>` : ""}
       ${meta2 ? `<div class="card-meta">${meta2}</div>` : ""}
       ${coreLineHtml}
-      ${noteHtml}${wikiLine}${blurbHtml}
+      ${noteHtml}${blurbHtml}
     </div>
   </div>`;
 }
@@ -854,15 +856,14 @@ function apply(){
       : blurbEdit ? `<div class="gblurb empty" data-edit="${esc(keyOf(r))}">✎ Add a note…</div>` : "";
     const wikiHtml = r.wiki ? `<a class="wiki" href="${esc(r.wiki)}" target="_blank" rel="noopener" title="${r.wiki.includes("wikipedia.org") ? "Wikipedia article" : "Wiki article"}"><svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19 19H5V5h7V3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2v-7h-2v7zM14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3h-7z"/></svg></a>` : "";
     const noteHtml = (noteTxt && DISP.notes) ? `<div class="gnote">${linkifyGames(noteTxt, keyOf(r))}</div>` : "";
-    // Wikipedia icon on its own line after the titles and the editorial
-    // note; the personal note (when viewing a list) goes below it.
-    const wikiLine = wikiHtml ? `<div class="wikiline">${wikiHtml}</div>` : "";
+    const favBtn = `<button class="favbtn${inAnyList(keyOf(r)) ? " on" : ""}" data-key="${esc(keyOf(r))}" title="Add to a list" type="button">${inAnyList(keyOf(r)) ? "★" : "☆"}</button>`;
+    const favBtnStatic = `<button class="favbtn favstatic${inAnyList(keyOf(r)) ? " on" : ""}" data-key="${esc(keyOf(r))}" title="Add to a list" type="button">${inAnyList(keyOf(r)) ? "★" : "☆"}</button>`;
     const kindHtml = (r.hack ? ' <span class="badge b-hack">HACK</span>'
       : r.brew ? ' <span class="badge b-brew">HOMEBREW</span>' : "")
       + (r.proto ? ' <span class="badge b-proto">PROTO</span>' : "");
     return `<tr>
-    <td class="snapcell c-snap">${thumbOf(r)?`<span class="snapwrap"><img class="snap ${r.vertical?"snap-v":"snap-h"}" loading="lazy" src="snaps/${esc(thumbOf(r))}" data-title="${esc(r.title)}" data-lbi="${r._lbi}" alt="" title="Click to enlarge">${cardPill(r)}</span>`:cardPill(r, true)}</td>
-    <td class="title">${ts.headHtml}${kindHtml}<button class="favbtn${inAnyList(keyOf(r)) ? " on" : ""}" data-key="${esc(keyOf(r))}" title="Add to a list" type="button">${inAnyList(keyOf(r)) ? "★" : "☆"}</button>${ts.subsHtml}${noteHtml}${wikiLine}${blurbHtml}</td>
+    <td class="snapcell c-snap">${thumbOf(r)?`<span class="snapwrap"><img class="snap ${r.vertical?"snap-v":"snap-h"}" loading="lazy" src="snaps/${esc(thumbOf(r))}" data-title="${esc(r.title)}" data-lbi="${r._lbi}" alt="" title="Click to enlarge">${cardPill(r)}${favBtn}</span>`:`${cardPill(r, true)}${favBtnStatic}`}</td>
+    <td class="title">${ts.headHtml}${wikiHtml}${kindHtml}${ts.subsHtml}${noteHtml}${blurbHtml}</td>
     <td class="c-year">${r.year ? `<span class="flink" data-year="${r.year}" title="Show only ${r.year}">${r.year}</span>` : "—"}</td>
     <td class="c-pub">${r.manufacturer ? `<span class="flink" data-pub="${esc(r.manufacturer)}" title="Show only this publisher">${esc(r.manufacturer)}</span>` : "—"}</td>
     <td class="c-genre">${esc((r.genres && r.genres.length ? r.genres.join(", ") : r.genre) || "—")}</td>
