@@ -1832,7 +1832,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(d => {
   document.querySelectorAll("#thumbswitch button").forEach(b => b.addEventListener("click", () => setThumb(b.dataset.thumb)));
   $("setreset").addEventListener("click", () => {
     DISP = { cols: { snap: 1, year: 1, pub: 1, genre: 1, players: 1, core: 1, ports: 1 }, notes: 1, thumb: "title" };
-    saveDisp(); applyDisp(); setTMode("mix"); apply();
+    saveDisp(); applyDisp(); apply();
   });
   const setpanel = $("setpanel");
   $("setbtn").addEventListener("click", e => { e.stopPropagation(); setpanel.hidden = !setpanel.hidden; $("setbtn").classList.toggle("open", !setpanel.hidden); });
