@@ -742,10 +742,10 @@ function cardHtml(r){
     : r.brew ? ' <span class="badge b-brew">HOMEBREW</span>' : "")
     + (r.proto ? ' <span class="badge b-proto">PROTO</span>' : "");
   const coreLine = (r.core_authors && r.core_authors.length)
-    ? r.core_authors.map(pa => `${esc(pa.platform)} (${pa.authors.map(a => esc(a.name)).join(", ")})${lockedPlatforms(r).has(pa.platform) ? LOCK_ICO : ""}`).join(", ")
-    : esc(r.platforms.join(", "));
+    ? r.core_authors.map(pa => `<span class="flink" data-core="${esc(pa.platform)}" ${coreTipAttr(r, pa.platform)}>${esc(pa.platform)}</span> (${pa.authors.map(a => `<a href="${esc(a.url)}" target="_blank" rel="noopener">${esc(a.name)}</a>`).join(", ")})${lockedPlatforms(r).has(pa.platform) ? LOCK_ICO : ""}${corePageLink(r, pa.platform)}`).join("<br>")
+    : r.platforms.map(p => `<span class="flink" data-core="${esc(p)}" ${coreTipAttr(r, p)}>${esc(p)}</span>${corePageLink(r, p)}`).join("<br>");
   const vid = VIDEOS[r.set] ? `<span class="vidtag">▶ Video</span>` : "";
-  const meta1 = [DISP.cols.year ? (r.year || "—") : "", DISP.cols.pub ? esc(r.manufacturer || "—") : ""].filter(Boolean).join(" · ");
+  const meta1 = [DISP.cols.year ? (r.year ? `<span class="flink" data-year="${r.year}" title="Show only ${r.year}">${r.year}</span>` : "—") : "", DISP.cols.pub ? (r.manufacturer ? `<span class="flink" data-pub="${esc(r.manufacturer)}" title="Show only this publisher">${esc(r.manufacturer)}</span>` : "—") : ""].filter(Boolean).join(" · ");
   const playersPart = (r.players ? `${r.players} player${r.players > 1 ? "s" : ""}${r.players > 1 && !r.sim ? " (alternating)" : ""}` : "") + (r.coop ? ' <span class="badge b-coop">CO-OP</span>' : "") + (r.comp ? ' <span class="badge b-vs">VERSUS</span>' : "");
   const meta2 = [DISP.cols.genre ? esc((r.genres && r.genres.length ? r.genres.join(", ") : r.genre) || "—") : "", DISP.cols.players ? playersPart.trim() : ""].filter(Boolean).join(" · ");
   const coreLineHtml = DISP.cols.core ? `<div class="card-meta">${coreLine}</div>` : "";
