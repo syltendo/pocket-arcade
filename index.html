@@ -1848,6 +1848,33 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(d => {
   $("grid").addEventListener("mouseover", tsHoverOver);
   $("rows").addEventListener("mouseout", tsHoverOut);
   $("grid").addEventListener("mouseout", tsHoverOut);
+  // Survol de l'IMAGE elle-même (Syl, 2026-12-01) : bascule vers l'autre
+  // capture — le gameplay si l'écran-titre est affiché, l'écran-titre du
+  // mode actif (Auto/US/JP) si c'est le gameplay. Tableau et grille.
+  const imgHoverOver = e => {
+    const img = e.target.closest("img.snap");
+    if (!img || img.contains(e.relatedTarget)) return;
+    if (img.dataset.prev) return;
+    const r = LB_LIST[+img.dataset.lbi];
+    if (!r) return;
+    const f = DISP.thumb === "title" ? r.snap : titleSnapOf(r);
+    if (!f) return;
+    const target = "snaps/" + f;
+    if (img.getAttribute("src") === target) return;
+    img.dataset.prev = img.getAttribute("src");
+    const pre = new Image();
+    pre.onload = () => { if (img.dataset.prev) img.src = target; };
+    pre.src = target;
+  };
+  const imgHoverOut = e => {
+    const img = e.target.closest("img.snap");
+    if (!img || img.contains(e.relatedTarget)) return;
+    if (img.dataset.prev) { img.src = img.dataset.prev; delete img.dataset.prev; }
+  };
+  $("rows").addEventListener("mouseover", imgHoverOver);
+  $("grid").addEventListener("mouseover", imgHoverOver);
+  $("rows").addEventListener("mouseout", imgHoverOut);
+  $("grid").addEventListener("mouseout", imgHoverOut);
   $("grid").addEventListener("click", e => {
     const b = e.target.closest(".favbtn");
     if (b) openFavMenu(b, b.dataset.key);
