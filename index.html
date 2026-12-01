@@ -565,7 +565,7 @@ function corePageLink(r, name){
   if (!s) return "";
   return `<a class="corepage-link" href="#c=${encodeURIComponent(pidOfString(s))}" title="Core page">\u203a</a>`;
 }
-let CORES = null, CVIEW = null, COREVIEW = null, CV_SORT = { k: "platform", d: 1 };
+let CORES = null, CVIEW = null, COREVIEW = null, _routed = false, CV_SORT = { k: "platform", d: 1 };
 function coreInfoMap(){
   const m = new Map();
   for (const r of DATA) for (const p of r.platforms || []) {
@@ -642,6 +642,7 @@ function openCorePage(pid){
   activeListId = "";
   COREVIEW = { pid, platform: e.platform };
   COREF = e.platform;
+  $("f-core").value = e.platform;
   refreshListHead(); apply(); window.scrollTo(0, 0);
   ensureCores(() => { if (COREVIEW && COREVIEW.pid === pid) refreshListHead(); });
 }
@@ -652,13 +653,20 @@ function openCoreByName(name){
   }
 }
 function routeHash(){
+  _routed = true;
   const h = location.hash;
   if (h.startsWith("#c=")) { const pid = decodeURIComponent(h.slice(3)).toLowerCase(); openCorePage(pid); }
   else if (h === "#cores") ensureCores(renderCoreIndex);
   else if (CVIEW) { closeCoreUI(); CVIEW = null; }
 }
 window.addEventListener("hashchange", routeHash);
-const _rhi = setInterval(() => { if (DATA.length) { clearInterval(_rhi); $("coresbtn").addEventListener("click", () => { location.hash = "cores"; }); routeHash(); } }, 120);
+const _rhi = setInterval(() => { if (DATA.length) { clearInterval(_rhi); $("coresbtn").addEventListener("click", () => { location.hash = "cores"; });
+  $("f-core").addEventListener("input", () => {
+    const v = $("f-core").value;
+    if (v) openCoreByName(v);
+    else if (COREVIEW) { COREVIEW = null; COREF = ""; refreshListHead(); apply(); }
+  });
+  routeHash(); } }, 120);
 function westTip(r){ if (r.title_tip) return r.title_tip; return `Not a US arcade title \u2014 '${r.west || r.title}' is the name of the console versions.`; }
 function westSpan(r){ return `<span class="westcon" data-tip="${esc(westTip(r))}">${esc(r.west)}${INFO_SVG}</span>`; }
 
@@ -751,7 +759,7 @@ function cardHtml(r){
 }
 
 function apply(){
-  if (COREVIEW && !COREF) { COREVIEW = null; refreshListHead(); }
+  if (COREVIEW && (!COREF || $("f-core").value !== COREVIEW.platform)) { COREVIEW = null; COREF = ""; $("f-core").value = ""; refreshListHead(); }
   const q = $("q").value.trim().toLowerCase();
   const genre = $("f-genre").value, players = $("f-players").value, mode = $("f-mode").value, pub = $("f-pub").value,
         year = $("f-year").value, core = $("f-core").value, author = $("f-author").value,
@@ -870,7 +878,7 @@ function setSpecial(v){
 }
 let YEARF = null, COREF = "";
 function setYearF(y){ YEARF = (YEARF === y ? null : y); apply(); }
-function setCoreF(c){ COREF = (COREF === c ? "" : c); if (COREVIEW && COREF !== COREVIEW.platform) { COREVIEW = null; if (location.hash.startsWith("#c=")) history.replaceState(null, "", location.pathname + location.search); refreshListHead(); } apply(); }
+function setCoreF(c){ COREF = (COREF === c ? "" : c); if (COREVIEW && COREF !== COREVIEW.platform) { COREVIEW = null; $("f-core").value = ""; if (location.hash.startsWith("#c=")) history.replaceState(null, "", location.pathname + location.search); refreshListHead(); } apply(); }
 const selDef = (id, label) => ({ id, label,
   active: () => $(id).value !== "",
   text: () => $(id).selectedOptions[0].textContent,
@@ -942,7 +950,7 @@ function syncFilterUI(){
   if (ftc) { const nf = n - ($("q").value.trim() !== "" ? 1 : 0); ftc.textContent = nf > 0 ? `${nf} active` : ""; }
 }
 $("chips").addEventListener("click", e => {
-  if (e.target.closest("#backbtn")) { activeListId = ""; if (COREVIEW) { COREVIEW = null; COREF = ""; if (location.hash.startsWith("#c=")) history.replaceState(null, "", location.pathname + location.search); } refreshListHead(); apply(); return; }
+  if (e.target.closest("#backbtn")) { activeListId = ""; if (COREVIEW) { COREVIEW = null; COREF = ""; $("f-core").value = ""; if (location.hash.startsWith("#c=")) history.replaceState(null, "", location.pathname + location.search); } refreshListHead(); apply(); return; }
   const b = e.target.closest("button[data-clear]");
   if (!b) return;
   const d = FILTER_DEFS.find(x => x.id === b.dataset.clear);
@@ -1372,6 +1380,7 @@ function activeList(){
 }
 function refreshListHead(){
   if (activeList()) COREVIEW = null;
+  if (_routed && !COREVIEW && location.hash.startsWith("#c=")) history.replaceState(null, "", location.pathname + location.search);
   if (COREVIEW) { renderCoreHead(); return; }
   if (activeListId === "shared" && !sharedList) activeListId = "";
   const l = activeList();
