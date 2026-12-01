@@ -202,6 +202,7 @@
   .cv-table td a:hover{color:var(--accent)}
   .corepage-link{color:var(--muted);text-decoration:none;font-weight:700;margin-left:6px;font-size:15px}
   .corepage-link:hover{color:var(--accent)}
+  .corepill{display:inline-block;vertical-align:middle;margin-left:10px;padding:2px 11px;border:1px solid var(--accent);border-radius:20px;color:var(--accent);font-size:12.5px;font-weight:600}
   .wikiline{margin-top:3px}
   .wikiline .wiki{margin-left:0}
   tbody td:nth-child(2){max-width:480px}
@@ -615,7 +616,7 @@ function renderCoreHead(){
   const m = (CORES && CORES[COREVIEW.pid]) || {};
   $("listhead").hidden = false;
   const title = $("listtitle");
-  title.innerHTML = esc(e.platform) + (e.patreon ? " " + LOCK_ICO : "");
+  title.innerHTML = esc(e.platform) + ' <span class="corepill">Core</span>' + (e.patreon ? " " + LOCK_ICO : "");
   title.classList.remove("own"); title.title = "";
   $("l-share").hidden = true; $("l-del").hidden = true; $("l-copy").hidden = true;
   const games = DATA.filter(r => (r.platforms || []).some(p => pidOfString(p) === COREVIEW.pid));
