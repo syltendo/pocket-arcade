@@ -52881,8 +52881,8 @@
    "GB": 1994
   },
   "ports_aka": {
-   "Genesis": "Dr. Robotnik's Mean Bean Machine",
-   "SNES": "Kirby's Avalanche / Kirby's Ghost Trap"
+   "SNES": "Kirby's Avalanche / Kirby's Ghost Trap",
+   "Genesis": "Dr. Robotnik's Mean Bean Machine"
   },
   "cores": [
    "system_c"
@@ -87849,16 +87849,19 @@
    }
   ],
   "home_ports": [
+   "PCE",
    "Master System",
    "Amstrad CPC",
    "ZX Spectrum"
   ],
   "port_years": {
+   "PCE": 1987,
    "Master System": 1988,
    "Amstrad CPC": 1989,
    "ZX Spectrum": 1989
   },
   "ports_aka": {
+   "PCE": "Bikkuriman World",
    "Amstrad CPC": "Super Wonder Boy in Monster Land",
    "ZX Spectrum": "Super Wonder Boy in Monster Land"
   },
