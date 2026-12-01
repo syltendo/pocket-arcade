@@ -930,7 +930,7 @@ function syncFilterUI(){
       const lab = document.querySelector(`label[for="${d.id}"]`) || el.closest("label");
       if (lab) lab.classList.toggle("on", on);
     }
-    if (on) { n++; if (!d.nochip && !(COREVIEW && (d.id === "f-core" || d.id === "f-coreq"))) { const t = d.plain ? d.text() : `${d.label}: ${d.text()}`; chips.push(`<span class="chip">${esc(t)}<button type="button" data-clear="${d.id}" title="Remove this filter">×</button></span>`); } }
+    if (on) { if (!(COREVIEW && (d.id === "f-core" || d.id === "corehead"))) n++; if (!d.nochip && !(COREVIEW && (d.id === "f-core" || d.id === "f-coreq"))) { const t = d.plain ? d.text() : `${d.label}: ${d.text()}`; chips.push(`<span class="chip">${esc(t)}<button type="button" data-clear="${d.id}" title="Remove this filter">×</button></span>`); } }
   }
   if (activeList() || COREVIEW) chips.unshift(`<button type="button" id="backbtn" title="Back to all games">&#8592; Back</button>`);
   $("chips").innerHTML = chips.join("");
