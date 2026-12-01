@@ -204,8 +204,6 @@
   .cv-table td{padding:5px 8px;border-bottom:1px solid var(--line)}
   .cv-table td a{color:var(--text);text-decoration:none;font-weight:600}
   .cv-table td a:hover{color:var(--accent)}
-  .corepage-link{color:var(--muted);text-decoration:none;font-weight:700;margin-left:6px;font-size:15px}
-  .corepage-link:hover{color:var(--accent)}
   .corepill{display:inline-block;font-size:10px;font-weight:600;letter-spacing:.06em;padding:1px 5px;border-radius:4px;margin-left:6px;vertical-align:2px;white-space:nowrap;background:transparent;border:1px solid var(--accent);color:var(--accent)}
   tbody td:nth-child(2){max-width:480px}
   .gblurb{color:var(--muted);font-size:13px;font-weight:400;margin-top:3px;max-width:440px;overflow-wrap:break-word;white-space:pre-wrap}
@@ -553,13 +551,6 @@ function platStringFor(r, name){
   const ln = name.toLowerCase();
   return (r.platforms || []).find(p => { const lp = p.toLowerCase(); return lp === ln || lp.startsWith(ln + " \u00b7 "); });
 }
-function corePageLink(r, x){
-  let pid = null;
-  if (typeof x === "string") { const s = platStringFor(r, x); if (s) pid = pidOfString(s); }
-  else pid = paPid(r, x);
-  if (!pid) return "";
-  return `<a class="corepage-link" href="#c=${encodeURIComponent(pid)}" title="Core page">\u203a</a>`;
-}
 let CORES = null, CVIEW = null, COREVIEW = null, _routed = false, CV_SORT = { k: "platform", d: 1 };
 function coreInfoMap(){
   const m = new Map();
@@ -750,8 +741,8 @@ function cardHtml(r){
     : r.brew ? ' <span class="badge b-brew">HOMEBREW</span>' : "")
     + (r.proto ? ' <span class="badge b-proto">PROTO</span>' : "");
   const coreLine = (r.core_authors && r.core_authors.length)
-    ? r.core_authors.map(pa => `<span class="flink" data-core="${esc(paLabel(r, pa))}">${esc(pa.platform)}</span> (${pa.authors.map(a => `<a href="${esc(a.url)}" target="_blank" rel="noopener">${esc(a.name)}</a>`).join(", ")})${lockedPlatforms(r).has(paPid(r, pa)) ? LOCK_ICO : ""}${corePageLink(r, pa)}`).join("<br>")
-    : r.platforms.map(p => `<span class="flink" data-core="${esc(coreLabels().get(pidOfString(p)) || p)}">${esc(p)}</span>${corePageLink(r, p)}`).join("<br>");
+    ? r.core_authors.map(pa => `<span class="flink" data-core="${esc(paLabel(r, pa))}">${esc(pa.platform)}</span> (${pa.authors.map(a => esc(a.name)).join(", ")})${lockedPlatforms(r).has(paPid(r, pa)) ? LOCK_ICO : ""}`).join("<br>")
+    : r.platforms.map(p => `<span class="flink" data-core="${esc(coreLabels().get(pidOfString(p)) || p)}">${esc(p)}</span>`).join("<br>");
   const vid = VIDEOS[r.set] ? `<span class="vidtag">▶ Video</span>` : "";
   const meta1 = [DISP.cols.year ? (r.year ? `<span class="flink" data-year="${r.year}" title="Show only ${r.year}">${r.year}</span>` : "—") : "", DISP.cols.pub ? (r.manufacturer ? `<span class="flink" data-pub="${esc(r.manufacturer)}" title="Show only this publisher">${esc(r.manufacturer)}</span>` : "—") : ""].filter(Boolean).join(" · ");
   const playersPart = (r.players ? `${r.players} player${r.players > 1 ? "s" : ""}${r.players > 1 && !r.sim ? " (alternating)" : ""}` : "") + (r.coop ? ' <span class="badge b-coop">CO-OP</span>' : "") + (r.comp ? ' <span class="badge b-vs">VERSUS</span>' : "");
@@ -869,7 +860,7 @@ function apply(){
     <td class="c-pub">${r.manufacturer ? `<span class="flink" data-pub="${esc(r.manufacturer)}" title="Show only this publisher">${esc(r.manufacturer)}</span>` : "—"}</td>
     <td class="c-genre">${esc((r.genres && r.genres.length ? r.genres.join(", ") : r.genre) || "—")}</td>
     <td class="c-players">${r.players ? `${r.players} player${r.players>1?"s":""}${r.players>1 && !r.sim ? " (alternating)" : ""}` : "—"}${r.coop?' <span class="badge b-coop">CO-OP</span>':""}${r.comp?' <span class="badge b-vs">VERSUS</span>':""}</td>
-    <td class="ports c-core">${(r.core_authors && r.core_authors.length) ? r.core_authors.map(pa => `<div><span class="flink" data-core="${esc(paLabel(r, pa))}">${esc(pa.platform)}</span> (${pa.authors.map(a => `<a href="${esc(a.url)}" target="_blank" rel="noopener">${esc(a.name)}</a>`).join(", ")})${lockedPlatforms(r).has(paPid(r, pa)) ? LOCK_ICO : ""}${corePageLink(r, pa)}</div>`).join("") : r.platforms.map(p => `<span class="flink" data-core="${esc(coreLabels().get(pidOfString(p)) || p)}">${esc(p)}</span>${corePageLink(r, p)}`).join(", ")}${r.versions.length > 1 ? `<div class="vcount">${r.versions.length} versions</div>` : ""}</td>
+    <td class="ports c-core">${(r.core_authors && r.core_authors.length) ? r.core_authors.map(pa => `<div><span class="flink" data-core="${esc(paLabel(r, pa))}">${esc(pa.platform)}</span> (${pa.authors.map(a => esc(a.name)).join(", ")})${lockedPlatforms(r).has(paPid(r, pa)) ? LOCK_ICO : ""}</div>`).join("") : r.platforms.map(p => `<span class="flink" data-core="${esc(coreLabels().get(pidOfString(p)) || p)}">${esc(p)}</span>`).join(", ")}${r.versions.length > 1 ? `<div class="vcount">${r.versions.length} versions</div>` : ""}</td>
     <td class="ports c-ports">${(r.home_ports || []).length ? (r.home_ports || []).map(p => { const a = (r.ports_aka || {})[p]; return esc(p) + (a ? ` <span class="aka">(${esc(a)})</span>` : ""); }).join(", ") : "—"}</td>
   </tr>`;
   }).join("");
