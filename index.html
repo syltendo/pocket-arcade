@@ -555,7 +555,7 @@ function coreTip(cm){
 }
 function coreTipAttr(r, name){
   const t = r.core_meta ? coreTip(r.core_meta[name]) : "";
-  return t ? `data-tip="${esc(t)}"` : `title="Show only this core"`;
+  return t ? `data-tip="${esc(t)}"` : `title="Open the core page"`;
 }
 function fmtDate(d){ if (!d) return ""; const p = d.split("-").map(Number); return new Date(p[0], p[1] - 1, p[2]).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }); }
 function pidOfString(s){ const i = s.lastIndexOf(" \u00b7 "); return (i < 0 ? s : s.slice(i + 3)).toLowerCase(); }
@@ -643,6 +643,12 @@ function openCorePage(pid){
   COREF = e.platform;
   refreshListHead(); apply(); window.scrollTo(0, 0);
   ensureCores(() => { if (COREVIEW && COREVIEW.pid === pid) refreshListHead(); });
+}
+function openCoreByName(name){
+  for (const r of DATA) {
+    const s = (r.platforms || []).find(p => p === name || p.startsWith(name + " · "));
+    if (s) { location.hash = "c=" + encodeURIComponent(pidOfString(s)); return; }
+  }
 }
 function routeHash(){
   const h = location.hash;
@@ -1783,7 +1789,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(d => {
     const f = e.target.closest(".flink"); if (!f) return;
     if (f.dataset.year) setYearF(+f.dataset.year);
     else if (f.dataset.pub) { const s = $("f-pub"); s.value = s.value === f.dataset.pub ? "" : f.dataset.pub; apply(); }
-    else if (f.dataset.core) setCoreF(f.dataset.core);
+    else if (f.dataset.core) openCoreByName(f.dataset.core);
   });
   $("rows").addEventListener("click", e => {
     const b = e.target.closest(".favbtn");
