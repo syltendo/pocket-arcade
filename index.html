@@ -764,7 +764,7 @@ function apply(){
     if (q && !r._q.includes(nq) && !(qtoks.length > 1 && r._qt && qtoks.every(t => r._qt.has(t))) && !(cq.length >= 4 && (r._qc || "").includes(cq))) return false;
     if (genre && !(r.genres || []).includes(genre)) return false;
     if (pub && r.manufacturer !== pub) return false;
-    if (core && !r.cores.includes(core)) return false;
+    if (core && !(r.platforms || []).some(p => p.split(" · ")[0] === core)) return false;
     if (author && !r.authors.includes(author)) return false;
     if (board && !r.boards.includes(board)) return false;
     if (port && !(r._ports || []).includes(port)) return false;
@@ -1775,7 +1775,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(d => {
   $("gen").textContent = new Date().toISOString().slice(0,10);
   fillSelect("f-genre", DATA.flatMap(r => r.genres || []));
   fillSelect("f-pub", DATA.map(r => r.manufacturer));
-  fillSelect("f-core", DATA.flatMap(r => r.cores));
+  fillSelect("f-core", DATA.flatMap(r => (r.platforms || []).map(p => p.split(" · ")[0])));
   fillSelect("f-author", DATA.flatMap(r => r.authors));
   fillSelect("f-board", DATA.flatMap(r => r.boards));
   fillSelect("f-port", DATA.flatMap(r => r._ports || []));
