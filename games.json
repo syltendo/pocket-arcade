@@ -23039,7 +23039,7 @@
   ],
   "snap": "fitegolf.png",
   "tsnap": "fitegolf-title.png",
-  "tsnap_us": null,
+  "tsnap_us": "fitegolf-title-us.png",
   "tsnap_jp": null
  },
  {
@@ -26171,7 +26171,7 @@
   "snap": "darkseal.png",
   "tsnap": "darkseal-title.png",
   "tsnap_us": "darkseal-title-us.png",
-  "tsnap_jp": null
+  "tsnap_jp": "darkseal-title-jp.png"
  },
  {
   "title": "Gauntlet",
@@ -27903,7 +27903,7 @@
   "snap": "nemesis.png",
   "tsnap": "nemesis-title.png",
   "tsnap_us": null,
-  "tsnap_jp": null
+  "tsnap_jp": "nemesis-title-jp.png"
  },
  {
   "title": "Gradius II - GOFER no Yabou",
@@ -31723,7 +31723,7 @@
   "snap": "jailbrek.png",
   "tsnap": "jailbrek-title.png",
   "tsnap_us": null,
-  "tsnap_jp": null
+  "tsnap_jp": "jailbrek-title-jp.png"
  },
  {
   "title": "Janpai Puzzle Choukou",
@@ -33173,7 +33173,7 @@
   "snap": "kikcubic.png",
   "tsnap": "kikcubic-title.png",
   "tsnap_us": null,
-  "tsnap_jp": null
+  "tsnap_jp": "kikcubic-title-jp.png"
  },
  {
   "title": "KiKi KaiKai",
@@ -35717,7 +35717,7 @@
   "snap": "mcatadv.png",
   "tsnap": "mcatadv-title.png",
   "tsnap_us": null,
-  "tsnap_jp": null
+  "tsnap_jp": "mcatadv-title-jp.png"
  },
  {
   "title": "Magical Drop II",
@@ -48606,7 +48606,7 @@
   "snap": "ptblank2.png",
   "tsnap": "ptblank2-title.png",
   "tsnap_us": null,
-  "tsnap_jp": null
+  "tsnap_jp": "ptblank2-title-jp.png"
  },
  {
   "title": "Pokonyan! Balloon",
@@ -53265,7 +53265,7 @@
   "snap": "quester.png",
   "tsnap": "quester-title.png",
   "tsnap_us": null,
-  "tsnap_jp": null
+  "tsnap_jp": "quester-title-jp.png"
  },
  {
   "title": "Quiz & Dragons: Capcom Quiz Game",
@@ -58705,7 +58705,7 @@
   "snap": "samuraia.png",
   "tsnap": "samuraia-title.png",
   "tsnap_us": null,
-  "tsnap_jp": null
+  "tsnap_jp": "samuraia-title-jp.png"
  },
  {
   "title": "Samurai Shodown",
@@ -71127,7 +71127,7 @@
   "snap": "ssoldier.png",
   "tsnap": "ssoldier-title.png",
   "tsnap_us": null,
-  "tsnap_jp": null
+  "tsnap_jp": "ssoldier-title-jp.png"
  },
  {
   "title": "Superman",
@@ -80873,7 +80873,7 @@
   "snap": "ajax.png",
   "tsnap": "ajax-title.png",
   "tsnap_us": "ajax-title-us.png",
-  "tsnap_jp": null
+  "tsnap_jp": "ajax-title-jp.png"
  },
  {
   "title": "U.N. Squadron",
