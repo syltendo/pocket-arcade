@@ -1908,7 +1908,7 @@
   "genre_top": "Quiz",
   "regional": [
    {
-    "t": "Capcom World",
+    "t": "Adventure Quiz: Capcom World",
     "r": [
      "Japan"
     ]
@@ -1988,7 +1988,7 @@
   "genre_top": "Quiz",
   "regional": [
    {
-    "t": "Adventure Quiz Capcom World 2",
+    "t": "Adventure Quiz: Capcom World 2",
     "r": [
      "Japan"
     ]
@@ -53059,8 +53059,8 @@
    "GB": 1994
   },
   "ports_aka": {
-   "Genesis": "Dr. Robotnik's Mean Bean Machine",
-   "SNES": "Kirby's Avalanche / Kirby's Ghost Trap"
+   "SNES": "Kirby's Avalanche / Kirby's Ghost Trap",
+   "Genesis": "Dr. Robotnik's Mean Bean Machine"
   },
   "cores": [
    "system_c"
