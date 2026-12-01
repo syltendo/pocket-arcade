@@ -140,10 +140,11 @@
   .pat-ico svg{vertical-align:-2px}
   .wiki{display:inline-block;color:var(--muted);margin-left:6px;vertical-align:-1px;text-decoration:none}
   .wiki:hover{color:var(--text)}
-  .favbtn{position:absolute;top:3px;right:3px;width:23px;height:23px;display:flex;align-items:center;justify-content:center;padding:0;border:none;border-radius:6px;background:rgba(8,10,14,.55);color:rgba(255,255,255,.85);font-size:14px;line-height:1;cursor:pointer;z-index:3}
-  .favbtn:hover{color:#ffcf4d;background:rgba(8,10,14,.78)}
-  .favbtn.on{color:#ffcf4d}
-  .favbtn.favstatic{position:static;width:auto;height:auto;background:none;color:var(--muted);font-size:15px;border-radius:0}
+  .favbtn{position:absolute;top:3px;right:3px;width:23px;height:23px;display:flex;align-items:center;justify-content:center;padding:0;border:none;border-radius:6px;background:none;color:rgba(255,255,255,.92);font-size:15px;line-height:1;cursor:pointer;z-index:3;text-shadow:0 1px 3px rgba(0,0,0,.7);opacity:0;pointer-events:none;transition:opacity .15s}
+  .favbtn:hover{color:#ffcf4d}
+  .favbtn.on{color:#ffcf4d;opacity:1;pointer-events:auto}
+  tr:hover .favbtn,.card-snap:hover .favbtn,.favbtn:focus-visible{opacity:1;pointer-events:auto}
+  .favbtn.favstatic{position:static;width:auto;height:auto;background:none;color:var(--muted);font-size:15px;border-radius:0;text-shadow:none;opacity:1;pointer-events:auto}
   .favbtn.favstatic:hover{color:var(--accent)}
   .favbtn.favstatic.on{color:var(--accent)}
   .frow{display:grid;grid-template-columns:1fr 1fr;gap:0 10px;align-items:end}
