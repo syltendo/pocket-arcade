@@ -1838,7 +1838,85 @@
   "tsnap_jp": null
  },
  {
-  "title": "Adventure Quiz Capcom World 2",
+  "title": "Adventure Quiz: Capcom World",
+  "set": "cworld",
+  "year": "1989",
+  "manufacturer": "Capcom",
+  "players": 2,
+  "sim": true,
+  "coop": false,
+  "comp": false,
+  "scroll": "n",
+  "buttons": null,
+  "vertical": false,
+  "genre": "Quiz",
+  "genres": [
+   "Quiz"
+  ],
+  "genre_top": "Quiz",
+  "regional": [
+   {
+    "t": "Capcom World",
+    "r": [
+     "Japan"
+    ]
+   }
+  ],
+  "west": null,
+  "west_console": false,
+  "title_console": false,
+  "wiki": "https://capcom.fandom.com/wiki/Adventure_Quiz:_Capcom_World",
+  "patreon": false,
+  "hack": false,
+  "brew": false,
+  "has_main": true,
+  "platforms": [
+   "jtpang"
+  ],
+  "core_authors": [
+   {
+    "platform": "jtpang",
+    "authors": [
+     {
+      "name": "jotego",
+      "url": "https://github.com/jotego/jtbin"
+     }
+    ]
+   }
+  ],
+  "home_ports": [],
+  "port_years": {},
+  "ports_aka": {},
+  "cores": [
+   "jtpang"
+  ],
+  "authors": [
+   "jotego"
+  ],
+  "boards": [
+   "jtpang"
+  ],
+  "versions": [
+   {
+    "set": "cworld",
+    "label": "Japan",
+    "title": "Capcom World (Japan)",
+    "cores": [
+     "jtpang"
+    ],
+    "alt": false,
+    "patreon": false,
+    "mtitle": "Capcom World",
+    "region": "Japan"
+   }
+  ],
+  "snap": "cworld.png",
+  "tsnap": "cworld-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
+ },
+ {
+  "title": "Adventure Quiz: Capcom World 2",
   "set": "cworld2j",
   "year": "1992",
   "manufacturer": "Capcom",
@@ -1865,7 +1943,7 @@
   "west": null,
   "west_console": false,
   "title_console": false,
-  "wiki": null,
+  "wiki": "https://capcom.fandom.com/wiki/Adventure_Quiz:_Capcom_World_2",
   "patreon": false,
   "hack": false,
   "brew": false,
@@ -11444,84 +11522,6 @@
   "tsnap_jp": "csclub-title-jp.png"
  },
  {
-  "title": "Capcom World",
-  "set": "cworld",
-  "year": "1989",
-  "manufacturer": "Capcom",
-  "players": 2,
-  "sim": true,
-  "coop": false,
-  "comp": false,
-  "scroll": "n",
-  "buttons": null,
-  "vertical": false,
-  "genre": "Quiz",
-  "genres": [
-   "Quiz"
-  ],
-  "genre_top": "Quiz",
-  "regional": [
-   {
-    "t": "Capcom World",
-    "r": [
-     "Japan"
-    ]
-   }
-  ],
-  "west": null,
-  "west_console": false,
-  "title_console": false,
-  "wiki": null,
-  "patreon": false,
-  "hack": false,
-  "brew": false,
-  "has_main": true,
-  "platforms": [
-   "jtpang"
-  ],
-  "core_authors": [
-   {
-    "platform": "jtpang",
-    "authors": [
-     {
-      "name": "jotego",
-      "url": "https://github.com/jotego/jtbin"
-     }
-    ]
-   }
-  ],
-  "home_ports": [],
-  "port_years": {},
-  "ports_aka": {},
-  "cores": [
-   "jtpang"
-  ],
-  "authors": [
-   "jotego"
-  ],
-  "boards": [
-   "jtpang"
-  ],
-  "versions": [
-   {
-    "set": "cworld",
-    "label": "Japan",
-    "title": "Capcom World (Japan)",
-    "cores": [
-     "jtpang"
-    ],
-    "alt": false,
-    "patreon": false,
-    "mtitle": "Capcom World",
-    "region": "Japan"
-   }
-  ],
-  "snap": "cworld.png",
-  "tsnap": "cworld-title.png",
-  "tsnap_us": null,
-  "tsnap_jp": null
- },
- {
   "title": "Captain America and The Avengers",
   "set": "captaven",
   "year": "1991",
@@ -20824,7 +20824,7 @@
   "west": null,
   "west_console": false,
   "title_console": false,
-  "wiki": "https://en.wikipedia.org/wiki/8_Man",
+  "wiki": "https://en.wikipedia.org/wiki/Eight_Man_(video_game)",
   "patreon": false,
   "hack": false,
   "brew": false,
@@ -21729,11 +21729,12 @@
   "scroll": null,
   "buttons": null,
   "vertical": true,
-  "genre": "Run 'n' Gun",
+  "genre": "Shoot 'em Up, Run 'n' Gun",
   "genres": [
+   "Shoot 'em Up",
    "Run 'n' Gun"
   ],
-  "genre_top": "Run 'n' Gun",
+  "genre_top": "Shoot 'em Up",
   "regional": [
    {
     "t": "Extermination",

@@ -935,12 +935,16 @@ function linkifyGames(text, selfKey){
   out += linkifySegment(text.slice(last), selfKey);
   return out;
 }
+const NOTE_NOLINK = { "s1945p": ["Strikers 1945 II"] };
 function linkifySegment(text, selfKey){
   if (!text) return "";
   const idx = titleIndex();
+  const deny = NOTE_NOLINK[selfKey] || [];
   const alnum = ch => !!ch && /[A-Za-z0-9]/.test(ch);
   let out = "", i = 0;
   while (i < text.length){
+    const dp = deny.find(p => text.startsWith(p, i));
+    if (dp){ out += esc(dp); i += dp.length; continue; }
     const bucket = idx.get(text[i]);
     let hit = null;
     if (bucket && !alnum(text[i - 1])){
