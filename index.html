@@ -345,6 +345,14 @@
         </select>
       </div>
     </div>
+    <div class="frow">
+      <div class="wide">
+        <label for="f-recency">Added / Updated</label>
+        <select id="f-recency">
+          <option value="">Any</option><option value="added">Recently added</option><option value="updated">Recently updated</option>
+        </select>
+      </div>
+    </div>
     <div class="side-h">Players</div>
     <div class="frow">
       <div>
@@ -608,7 +616,7 @@ function apply(){
   const q = $("q").value.trim().toLowerCase();
   const genre = $("f-genre").value, players = $("f-players").value, mode = $("f-mode").value, pub = $("f-pub").value,
         year = $("f-year").value, core = $("f-core").value, author = $("f-author").value,
-        board = $("f-board").value, screen = $("f-screen").value, scroll = $("f-scroll").value,
+        board = $("f-board").value, screen = $("f-screen").value, scroll = $("f-scroll").value, recency = $("f-recency").value,
         port = $("f-port").value;
   const nq = normSearch(q);
   const qtoks = [...new Set(nq.split(/[^a-z0-9]+/).filter(t => t.length >= 2))];
@@ -635,6 +643,7 @@ function apply(){
     if (scroll === "h" && r.scroll !== "h") return false;
     if (scroll === "m" && r.scroll !== "vh") return false;
     if (scroll === "n" && r.scroll !== "n") return false;
+    if (recency){ const t = recency === "added" ? r.added : r.updated; if (!t) return false; const days = (Date.now() - Date.parse(t)) / 864e5; if (days > 30 || days < -2) return false; }
     if (SPECIAL === "pat" && !r.patreon) return false;
     if (CARDF === "on" && !cardHas(r)) return false;
     if (CARDF === "not" && cardHas(r)) return false;
@@ -743,6 +752,7 @@ const FILTER_DEFS = [
   selDef("f-year", "Year"),
   selDef("f-screen", "Screen"),
   selDef("f-scroll", "Scrolling"),
+  selDef("f-recency", "Show"),
   selDef("f-core", "Core"),
   selDef("f-author", "Author"),
   selDef("f-board", "Platform"),
@@ -1625,7 +1635,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(d => {
   fillSelect("f-board", DATA.flatMap(r => r.boards));
   fillSelect("f-port", DATA.flatMap(r => r._ports || []));
   fillSelect("f-year", DATA.map(r => decade(r.year)));
-  ["q","f-genre","f-players","f-mode","f-pub","f-year","f-core","f-author","f-board","f-port","f-screen","f-scroll"]
+  ["q","f-genre","f-players","f-mode","f-pub","f-year","f-core","f-author","f-board","f-port","f-screen","f-scroll","f-recency"]
     .forEach(id => $(id).addEventListener("input", apply));
   $("f-special").addEventListener("click", e => {
     const p = e.target.closest(".pill"); if (!p) return;
