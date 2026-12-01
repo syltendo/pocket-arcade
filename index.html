@@ -560,8 +560,12 @@ function coreTipAttr(r, name){
 }
 function fmtDate(d){ if (!d) return ""; const p = d.split("-").map(Number); return new Date(p[0], p[1] - 1, p[2]).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }); }
 function pidOfString(s){ const i = s.lastIndexOf(" \u00b7 "); return (i < 0 ? s : s.slice(i + 3)).toLowerCase(); }
+function platStringFor(r, name){
+  const ln = name.toLowerCase();
+  return (r.platforms || []).find(p => { const lp = p.toLowerCase(); return lp === ln || lp.startsWith(ln + " \u00b7 "); });
+}
 function corePageLink(r, name){
-  const s = (r.platforms || []).find(p => p === name || p.startsWith(name + " \u00b7 "));
+  const s = platStringFor(r, name);
   if (!s) return "";
   return `<a class="corepage-link" href="#c=${encodeURIComponent(pidOfString(s))}" title="Core page">\u203a</a>`;
 }
@@ -575,10 +579,10 @@ function coreInfoMap(){
     if (r.patreon) e.patreon = true;
   }
   for (const r of DATA) for (const pa of r.core_authors || []) {
-    const s = (r.platforms || []).find(p => p === pa.platform || p.startsWith(pa.platform + " \u00b7 "));
+    const s = platStringFor(r, pa.platform);
     if (!s) continue;
     const e = m.get(pidOfString(s));
-    if (e && !e.authors.length && pa.authors && pa.authors.length) e.authors = pa.authors;
+    if (e) { e.platform = pa.platform; if (!e.authors.length && pa.authors && pa.authors.length) e.authors = pa.authors; }
   }
   return m;
 }
@@ -648,7 +652,7 @@ function openCorePage(pid){
 }
 function openCoreByName(name){
   for (const r of DATA) {
-    const s = (r.platforms || []).find(p => p === name || p.startsWith(name + " · "));
+    const s = platStringFor(r, name);
     if (s) { location.hash = "c=" + encodeURIComponent(pidOfString(s)); return; }
   }
 }
@@ -772,7 +776,7 @@ function apply(){
     if (q && !r._q.includes(nq) && !(qtoks.length > 1 && r._qt && qtoks.every(t => r._qt.has(t))) && !(cq.length >= 4 && (r._qc || "").includes(cq))) return false;
     if (genre && !(r.genres || []).includes(genre)) return false;
     if (pub && r.manufacturer !== pub) return false;
-    if (core && !(r.platforms || []).some(p => p.split(" · ")[0] === core)) return false;
+    if (core && !(r.core_authors || []).some(pa => pa.platform === core) && !(r.platforms || []).some(p => p.split(" · ")[0].toLowerCase() === core.toLowerCase())) return false;
     if (author && !r.authors.includes(author)) return false;
     if (board && !r.boards.includes(board)) return false;
     if (port && !(r._ports || []).includes(port)) return false;
@@ -939,7 +943,7 @@ function syncFilterUI(){
       const lab = document.querySelector(`label[for="${d.id}"]`) || el.closest("label");
       if (lab) lab.classList.toggle("on", on);
     }
-    if (on) { n++; if (!d.nochip) { const t = d.plain ? d.text() : `${d.label}: ${d.text()}`; chips.push(`<span class="chip">${esc(t)}<button type="button" data-clear="${d.id}" title="Remove this filter">×</button></span>`); } }
+    if (on) { n++; if (!d.nochip && !(COREVIEW && d.id === "f-core")) { const t = d.plain ? d.text() : `${d.label}: ${d.text()}`; chips.push(`<span class="chip">${esc(t)}<button type="button" data-clear="${d.id}" title="Remove this filter">×</button></span>`); } }
   }
   if (activeList() || COREVIEW) chips.unshift(`<button type="button" id="backbtn" title="Back to all games">&#8592; Back</button>`);
   $("chips").innerHTML = chips.join("");
@@ -1784,7 +1788,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(d => {
   $("gen").textContent = new Date().toISOString().slice(0,10);
   fillSelect("f-genre", DATA.flatMap(r => r.genres || []));
   fillSelect("f-pub", DATA.map(r => r.manufacturer));
-  fillSelect("f-core", DATA.flatMap(r => (r.platforms || []).map(p => p.split(" · ")[0])));
+  fillSelect("f-core", [...coreInfoMap().values()].map(e => e.platform));
   fillSelect("f-author", DATA.flatMap(r => r.authors));
   fillSelect("f-board", DATA.flatMap(r => r.boards));
   fillSelect("f-port", DATA.flatMap(r => r._ports || []));
