@@ -254,6 +254,10 @@
   #lb-snd:hover{background:rgba(255,255,255,.25)}
   #lb-snd[hidden]{display:none}
   #lb-cap{color:#eee;margin-top:12px;font-size:15px}
+  #lb-alts{color:#9aa7b8;font-size:12.5px;margin-top:3px}
+  #lb-alts .ports{display:inline-block;margin-right:12px}
+  #lb-alts [data-tsv]{cursor:pointer;border-bottom:1px dotted #667}
+  #lb-alts [data-tsv]:hover{color:#eee;border-bottom-color:#eee}
   footer{grid-area:foot;padding:0 0 36px;color:var(--muted);font-size:11.5px}
   a{color:var(--accent)}
   /* Mobile pass (2026-11-25): collapsible filters, table scrolls inside
@@ -1055,11 +1059,13 @@ function showLBMedia(){
     lb.hidden = false;
     lb.style.aspectRatio = ""; lb.style.removeProperty("--lbrn");
     lb.onload = () => fitLB(lb, lb.naturalWidth, lb.naturalHeight);
+    delete lb.dataset.prev;
     lb.src = it.src;
     if (lb.complete && lb.naturalWidth) fitLB(lb, lb.naturalWidth, lb.naturalHeight);
     lb.className = r.vertical ? "lb-v" : "";
   }
   $("lb-cap").textContent = titleSet(r).head;
+  $("lb-alts").innerHTML = titleSet(r).subsHtml;
   const lm = $("lb-media");
   lm.hidden = LB_MEDIA.length <= 1;
   lm.innerHTML = LB_MEDIA.map((m, i) => `<button type="button" data-mi="${i}" class="${i === LB_MI ? "on" : ""}">${m.tab}</button>`).join("");
@@ -1670,6 +1676,32 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(d => {
     const img = line.closest("tr").querySelector("img.snap");
     if (img && img.dataset.prev) { img.src = img.dataset.prev; delete img.dataset.prev; }
   });
+  // Même principe dans la lightbox : les titres alternatifs sont affichés
+  // en petit sous le titre principal (#lb-alts) et, quand le média affiché
+  // est l'écran-titre, leur survol bascule l'image sur l'écran de leur
+  // région (Syl, 2026-11-30).
+  $("lightbox").addEventListener("mouseover", e => {
+    const r = LB_LIST[LB_IDX];
+    if (r) for (const f of [r.tsnap_jp, r.tsnap_us]) {
+      if (f && !_tsPre.has(f)) { _tsPre.add(f); const p = new Image(); p.src = "snaps/" + f; }
+    }
+    const line = e.target.closest("[data-tsv]");
+    if (!line || line.contains(e.relatedTarget)) return;
+    const it = LB_MEDIA[LB_MI];
+    if (!it || lbTypeOf(it) !== "title" || !r) return;
+    const f = line.dataset.tsv === "jp" ? (r.tsnap_jp || r.tsnap) : (r.tsnap_us || r.tsnap);
+    if (!f) return;
+    const lb = $("lb-img"), target = "snaps/" + f;
+    if (lb.getAttribute("src") === target) return;
+    lb.dataset.prev = lb.getAttribute("src");
+    lb.src = target;
+  });
+  $("lightbox").addEventListener("mouseout", e => {
+    const line = e.target.closest("[data-tsv]");
+    if (!line || line.contains(e.relatedTarget)) return;
+    const lb = $("lb-img");
+    if (lb.dataset.prev) { lb.src = lb.dataset.prev; delete lb.dataset.prev; }
+  });
   $("grid").addEventListener("click", e => {
     const b = e.target.closest(".favbtn");
     if (b) openFavMenu(b, b.dataset.key);
@@ -1879,6 +1911,6 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(d => {
 });
 </script>
 <div id="tip" role="tooltip"></div>
-<div id="lightbox" hidden><button id="lb-prev" class="lb-nav" type="button" aria-label="Previous game">‹</button><img id="lb-img" alt=""><video id="lb-vid" hidden muted loop playsinline preload="none"></video><div id="lb-cap"></div><div id="lb-media" role="group" aria-label="Media" hidden></div><button id="lb-snd" type="button" hidden aria-label="Toggle sound"></button><button id="lb-next" class="lb-nav" type="button" aria-label="Next game">›</button></div>
+<div id="lightbox" hidden><button id="lb-prev" class="lb-nav" type="button" aria-label="Previous game">‹</button><img id="lb-img" alt=""><video id="lb-vid" hidden muted loop playsinline preload="none"></video><div id="lb-cap"></div><div id="lb-alts"></div><div id="lb-media" role="group" aria-label="Media" hidden></div><button id="lb-snd" type="button" hidden aria-label="Toggle sound"></button><button id="lb-next" class="lb-nav" type="button" aria-label="Next game">›</button></div>
 </body>
 </html>
