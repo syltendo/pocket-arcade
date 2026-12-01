@@ -763,7 +763,7 @@ function cardHtml(r){
 }
 
 function apply(){
-  if (COREVIEW && (!COREF || $("f-core").value !== COREVIEW.platform)) { COREVIEW = null; COREF = ""; $("f-core").value = ""; refreshListHead(); }
+  if (COREVIEW && (!COREF || $("f-core").value === "")) { COREVIEW = null; COREF = ""; $("f-core").value = ""; refreshListHead(); }
   const q = $("q").value.trim().toLowerCase();
   const genre = $("f-genre").value, players = $("f-players").value, mode = $("f-mode").value, pub = $("f-pub").value,
         year = $("f-year").value, core = $("f-core").value, author = $("f-author").value,
