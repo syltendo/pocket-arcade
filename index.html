@@ -1983,6 +1983,16 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(d => {
     const collapsed = f.classList.toggle("collapsed");
     $("filtertoggle").setAttribute("aria-expanded", String(!collapsed));
   });
+  // Mobile : le panneau se referme dès qu'un filtre est choisi (Syl, 2026-12-01)
+  const closeMobileFilters = () => {
+    if (!mqMobile.matches) return;
+    const f = document.querySelector(".filters");
+    if (f.classList.contains("collapsed")) return;
+    f.classList.add("collapsed");
+    $("filtertoggle").setAttribute("aria-expanded", "false");
+  };
+  document.querySelector(".filters").addEventListener("change", closeMobileFilters);
+  $("f-special").addEventListener("click", closeMobileFilters);
   // Screenshot lightbox: click a snap to see it large, click anywhere
   // (or Esc) to close. (Syl, 2026-11-24)
   const LB = $("lightbox");
