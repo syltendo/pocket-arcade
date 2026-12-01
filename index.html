@@ -1814,8 +1814,8 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(d => {
   // région de la ligne survolée, et revient au départ du pointeur. Les
   // variantes sont préchargées dès que la ligne est approchée (Syl, 2026-11-30).
   const _tsPre = new Set();
-  $("rows").addEventListener("mouseover", e => {
-    const tr = e.target.closest("tr");
+  const tsHoverOver = e => {
+    const tr = e.target.closest("tr") || e.target.closest(".card");
     if (tr) {
       const img0 = tr.querySelector("img.snap");
       if (img0) {
@@ -1828,7 +1828,8 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(d => {
     if (DISP.thumb !== "title") return;
     const line = e.target.closest("[data-tsv]");
     if (!line || line.contains(e.relatedTarget)) return;
-    const img = line.closest("tr").querySelector("img.snap");
+    const holder = line.closest("tr") || line.closest(".card");
+    const img = holder && holder.querySelector("img.snap");
     if (!img) return;
     const r = LB_LIST[+img.dataset.lbi];
     const f = r && (line.dataset.tsv === "jp" ? (r.tsnap_jp || r.tsnap) : (r.tsnap_us || r.tsnap));
@@ -1837,13 +1838,18 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(d => {
     if (img.getAttribute("src") === target) return;
     img.dataset.prev = img.getAttribute("src");
     img.src = target;
-  });
-  $("rows").addEventListener("mouseout", e => {
+  };
+  const tsHoverOut = e => {
     const line = e.target.closest("[data-tsv]");
     if (!line || line.contains(e.relatedTarget)) return;
-    const img = line.closest("tr").querySelector("img.snap");
+    const holder = line.closest("tr") || line.closest(".card");
+    const img = holder && holder.querySelector("img.snap");
     if (img && img.dataset.prev) { img.src = img.dataset.prev; delete img.dataset.prev; }
-  });
+  };
+  $("rows").addEventListener("mouseover", tsHoverOver);
+  $("grid").addEventListener("mouseover", tsHoverOver);
+  $("rows").addEventListener("mouseout", tsHoverOut);
+  $("grid").addEventListener("mouseout", tsHoverOut);
   $("grid").addEventListener("click", e => {
     const b = e.target.closest(".favbtn");
     if (b) openFavMenu(b, b.dataset.key);
