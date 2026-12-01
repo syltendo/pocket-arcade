@@ -71147,6 +71147,87 @@
   "tsnap_jp": null
  },
  {
+  "title": "Super Dimension Fortress Macross II",
+  "set": "macross2",
+  "year": "1993",
+  "manufacturer": "Banpresto",
+  "players": 2,
+  "sim": true,
+  "coop": true,
+  "comp": false,
+  "scroll": "h",
+  "buttons": null,
+  "vertical": false,
+  "genre": "Shoot 'em Up",
+  "genres": [
+   "Shoot 'em Up"
+  ],
+  "genre_top": "Shoot 'em Up",
+  "regional": [
+   {
+    "t": "Super Dimension Fortress Macross II",
+    "r": [
+     "Japan"
+    ]
+   }
+  ],
+  "west": null,
+  "west_console": false,
+  "title_console": false,
+  "wiki": "https://en.wikipedia.org/wiki/Super_Dimension_Fortress_Macross_II",
+  "patreon": false,
+  "hack": false,
+  "brew": false,
+  "has_main": true,
+  "platforms": [
+   "Macross II"
+  ],
+  "core_authors": [
+   {
+    "platform": "Macross II",
+    "pid": "macross ii",
+    "authors": [
+     {
+      "name": "August",
+      "url": "https://github.com/augustinwinter/openfpga-macross2"
+     }
+    ]
+   }
+  ],
+  "home_ports": [],
+  "port_years": {},
+  "ports_aka": {},
+  "cores": [
+   "Macross II"
+  ],
+  "authors": [
+   "August"
+  ],
+  "boards": [
+   "Macross II"
+  ],
+  "versions": [
+   {
+    "set": null,
+    "label": "Macross II",
+    "title": "Macross II",
+    "cores": [
+     "Macross II"
+    ],
+    "alt": false,
+    "patreon": false,
+    "mtitle": "Macross II",
+    "region": null
+   }
+  ],
+  "added": "2026-11-24",
+  "updated": "2026-10-15",
+  "snap": "macross2.png",
+  "tsnap": "macross2-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
+ },
+ {
   "title": "Super Dodge Ball",
   "set": "sdodgeb",
   "year": "1996",
@@ -72347,7 +72428,7 @@
   "west": null,
   "west_console": false,
   "title_console": false,
-  "wiki": null,
+  "wiki": "https://en.wikipedia.org/wiki/Super_Spacefortress_Macross_(video_game)",
   "patreon": false,
   "hack": false,
   "brew": false,
@@ -72397,91 +72478,6 @@
   "updated": "2026-10-03",
   "snap": "macross.png",
   "tsnap": "macross-title.png",
-  "tsnap_us": null,
-  "tsnap_jp": null
- },
- {
-  "title": "Super Spacefortress Macross II",
-  "set": "macross2",
-  "year": "1993",
-  "manufacturer": "Banpresto",
-  "players": 2,
-  "sim": true,
-  "coop": true,
-  "comp": false,
-  "scroll": "h",
-  "buttons": null,
-  "vertical": false,
-  "genre": "Shoot 'em Up",
-  "genres": [
-   "Shoot 'em Up"
-  ],
-  "genre_top": "Shoot 'em Up",
-  "regional": [
-   {
-    "t": "Chou-Jikuu Yousai Macross II",
-    "r": [
-     "Japan"
-    ]
-   },
-   {
-    "t": "Macross II",
-    "r": []
-   }
-  ],
-  "west": null,
-  "west_console": false,
-  "title_console": false,
-  "wiki": null,
-  "patreon": false,
-  "hack": false,
-  "brew": false,
-  "has_main": true,
-  "platforms": [
-   "Macross II"
-  ],
-  "core_authors": [
-   {
-    "platform": "Macross II",
-    "pid": "macross ii",
-    "authors": [
-     {
-      "name": "August",
-      "url": "https://github.com/augustinwinter/openfpga-macross2"
-     }
-    ]
-   }
-  ],
-  "home_ports": [],
-  "port_years": {},
-  "ports_aka": {},
-  "cores": [
-   "Macross II"
-  ],
-  "authors": [
-   "August"
-  ],
-  "boards": [
-   "Macross II"
-  ],
-  "versions": [
-   {
-    "set": null,
-    "label": "Macross II",
-    "title": "Macross II",
-    "cores": [
-     "Macross II"
-    ],
-    "alt": false,
-    "patreon": false,
-    "mtitle": "Macross II",
-    "region": null
-   }
-  ],
-  "added": "2026-11-24",
-  "updated": "2026-10-15",
-  "snap": "macross2.png",
-  "tsnap": "macross2-title.png",
   "tsnap_us": null,
   "tsnap_jp": null
  },
@@ -87861,8 +87857,8 @@
    "ZX Spectrum": 1989
   },
   "ports_aka": {
-   "PCE": "Bikkuriman World",
    "Amstrad CPC": "Super Wonder Boy in Monster Land",
+   "PCE": "Bikkuriman World",
    "ZX Spectrum": "Super Wonder Boy in Monster Land"
   },
   "cores": [
