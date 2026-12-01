@@ -107,6 +107,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "jt88game": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2026-10-11"
+   }
+  },
   "snap": "88games.png",
   "tsnap": "88games-title.png",
   "tsnap_us": null,
@@ -218,6 +225,13 @@
    }
   ],
   "updated": "2026-11-17",
+  "core_meta": {
+   "Great 1000 Miles Rally": {
+    "v": "1.1.1",
+    "u": "2026-11-17",
+    "r": "2026-10-11"
+   }
+  },
   "snap": "gtmr.png",
   "tsnap": "gtmr-title.png",
   "tsnap_us": null,
@@ -339,6 +353,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "Capcom CPS-1": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "1941.png",
   "tsnap": "1941-title.png",
   "tsnap_us": "1941-title-us.png",
@@ -482,6 +503,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "jt1942": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "1942.png",
   "tsnap": "1942-title.png",
   "tsnap_us": null,
@@ -570,6 +598,13 @@
    "194X"
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "jt1943": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "1943kai.png",
   "tsnap": "1943kai-title.png",
   "tsnap_us": null,
@@ -727,6 +762,13 @@
    "194X"
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "jt1943": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "1943.png",
   "tsnap": "1943-title.png",
   "tsnap_us": "1943-title-us.png",
@@ -809,6 +851,13 @@
    "194X"
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "jt1943": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "1943mii.png",
   "tsnap": "1943mii-title.png",
   "tsnap_us": null,
@@ -925,6 +974,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "Capcom CPS-2": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "1944.png",
   "tsnap": "1944-title.png",
   "tsnap_us": null,
@@ -1115,6 +1171,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "Capcom CPS-2": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "19xx.png",
   "tsnap": "19xx-title.png",
   "tsnap_us": "19xx-title-us.png",
@@ -1648,6 +1711,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "Sega System 16A": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "aceattac.png",
   "tsnap": "aceattac-title.png",
   "tsnap_us": null,
@@ -1844,6 +1914,18 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "Sega System 16A": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   },
+   "Sega System 16B": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "afighter.png",
   "tsnap": "afighter-title.png",
   "tsnap_us": null,
@@ -1923,6 +2005,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "jtpang": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "cworld.png",
   "tsnap": "cworld-title.png",
   "tsnap_us": null,
@@ -2026,6 +2115,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "Capcom CPS-1": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "cworld2j.png",
   "tsnap": "cworld2j-title.png",
   "tsnap_us": null,
@@ -2601,6 +2697,13 @@
    }
   ],
   "updated": "2026-11-05",
+  "core_meta": {
+   "Cave 68000": {
+    "v": "1.1.2",
+    "u": "2026-11-05",
+    "r": "2026-10-15"
+   }
+  },
   "snap": "agallet.png",
   "tsnap": "agallet-title.png",
   "tsnap_us": null,
@@ -2694,6 +2797,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "Sega System 16A": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "alexkidd.png",
   "tsnap": "alexkidd-title.png",
   "tsnap_us": null,
@@ -2771,6 +2881,13 @@
    }
   ],
   "updated": "2026-05-14",
+  "core_meta": {
+   "Robotron": {
+    "v": "0.9.4",
+    "u": "2026-05-14",
+    "r": "2024-03-09"
+   }
+  },
   "snap": "alienar.png",
   "tsnap": "alienar-title.png",
   "tsnap_us": null,
@@ -2868,6 +2985,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "jtthundr": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2025-04-25"
+   }
+  },
   "snap": "aliensec.png",
   "tsnap": "aliensec-title.png",
   "tsnap_us": null,
@@ -2998,6 +3122,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "Sega System 18": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-24"
+   }
+  },
   "snap": "astorm.png",
   "tsnap": "astorm-title.png",
   "tsnap_us": "astorm-title-us.png",
@@ -3180,6 +3311,18 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "Sega System 16A": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   },
+   "Sega System 16B": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "aliensyn.png",
   "tsnap": "aliensyn-title.png",
   "tsnap_us": null,
@@ -3326,6 +3469,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "Capcom CPS-2": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "avsp.png",
   "tsnap": "avsp-title.png",
   "tsnap_us": "avsp-title-us.png",
@@ -3493,6 +3643,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "jtaliens": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "aliens.png",
   "tsnap": "aliens-title.png",
   "tsnap_us": "aliens-title-us.png",
@@ -3982,6 +4139,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "Sega System 16B": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "altbeast.png",
   "tsnap": "altbeast-title.png",
   "tsnap_us": null,
@@ -4299,6 +4463,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "jtarblst": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2026-10-24"
+   }
+  },
   "snap": "arbalest.png",
   "tsnap": "arbalest-title.png",
   "tsnap_us": null,
@@ -4432,6 +4603,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "jtkiwi": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "arknoid2.png",
   "tsnap": "arknoid2-title.png",
   "tsnap_us": "arknoid2-title-us.png",
@@ -4665,6 +4843,13 @@
    }
   ],
   "updated": "2022-09-23",
+  "core_meta": {
+   "batrider": {
+    "v": "0.0.1",
+    "u": "2022-09-23",
+    "r": "2022-09-23"
+   }
+  },
   "snap": "batrider.png",
   "tsnap": "batrider-title.png",
   "tsnap_us": "batrider-title-us.png",
@@ -4860,6 +5045,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "Capcom CPS-2": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "armwar.png",
   "tsnap": "armwar-title.png",
   "tsnap_us": "armwar-title-us.png",
@@ -5250,6 +5442,13 @@
    }
   ],
   "updated": "2026-10-14",
+  "core_meta": {
+   "asterix": {
+    "v": "0.1.4",
+    "u": "2026-10-14",
+    "r": "2026-10-14"
+   }
+  },
   "snap": "asterix.png",
   "tsnap": "asterix-title.png",
   "tsnap_us": null,
@@ -5340,6 +5539,13 @@
    }
   ],
   "updated": "2022-10-11",
+  "core_meta": {
+   "Asteroids": {
+    "v": "1.0.1",
+    "u": "2022-10-11",
+    "r": "2022-09-09"
+   }
+  },
   "snap": "asteroid.png",
   "tsnap": "asteroid-title.png",
   "tsnap_us": null,
@@ -5505,6 +5711,13 @@
    }
   ],
   "updated": "2024-04-30",
+  "core_meta": {
+   "Athena": {
+    "v": "1.1.2",
+    "u": "2024-04-30",
+    "r": "2024-03-02"
+   }
+  },
   "snap": "athena.png",
   "tsnap": "athena-title.png",
   "tsnap_us": null,
@@ -5611,6 +5824,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "Sega System 16B": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "aurail.png",
   "tsnap": "aurail-title.png",
   "tsnap_us": null,
@@ -5756,6 +5976,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "jttrojan": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "avengers.png",
   "tsnap": "avengers-title.png",
   "tsnap_us": null,
@@ -5862,6 +6089,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "jtninja": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "baddudes.png",
   "tsnap": "baddudes-title.png",
   "tsnap_us": null,
@@ -5943,6 +6177,13 @@
    }
   ],
   "updated": "2025-02-28",
+  "core_meta": {
+   "Bagman": {
+    "v": "0.9.0",
+    "u": "2025-02-28",
+    "r": "2025-02-28"
+   }
+  },
   "snap": "bagman.png",
   "tsnap": "bagman-title.png",
   "tsnap_us": null,
@@ -6108,6 +6349,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "jtshouse": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "bakutotu.png",
   "tsnap": "bakutotu-title.png",
   "tsnap_us": null,
@@ -6185,6 +6433,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "jttaitox": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2026-09-04"
+   }
+  },
   "snap": "ballbros.png",
   "tsnap": "ballbros-title.png",
   "tsnap_us": null,
@@ -6264,6 +6519,13 @@
    }
   ],
   "updated": "2025-07-25",
+  "core_meta": {
+   "Starforce": {
+    "v": "0.9.1",
+    "u": "2025-07-25",
+    "r": "2025-07-23"
+   }
+  },
   "snap": "baluba.png",
   "tsnap": "baluba-title.png",
   "tsnap_us": null,
@@ -6848,6 +7110,13 @@
    }
   ],
   "updated": "2026-11-04",
+  "core_meta": {
+   "Toaplan V2": {
+    "v": "1.0.2",
+    "u": "2026-11-04",
+    "r": "2026-11-01"
+   }
+  },
   "snap": "batsugun.png",
   "tsnap": "batsugun-title.png",
   "tsnap_us": null,
@@ -7124,6 +7393,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "Capcom CPS-2": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "batcir.png",
   "tsnap": "batcir-title.png",
   "tsnap_us": null,
@@ -7486,6 +7762,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "Sega System 16B": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "bayroute.png",
   "tsnap": "bayroute-title.png",
   "tsnap_us": "bayroute-title-us.png",
@@ -7630,6 +7913,13 @@
    }
   ],
   "updated": "2026-09-14",
+  "core_meta": {
+   "Berzerk": {
+    "v": "1.1.1",
+    "u": "2026-09-14",
+    "r": "2026-09-14"
+   }
+  },
   "snap": "berzerk.png",
   "tsnap": "berzerk-title.png",
   "tsnap_us": null,
@@ -7707,6 +7997,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "jtgae1": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2026-07-05"
+   }
+  },
   "snap": "bigkarnk.png",
   "tsnap": "bigkarnk-title.png",
   "tsnap_us": null,
@@ -7897,6 +8194,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "jtgae1": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2026-07-05"
+   }
+  },
   "snap": "biomtoy.png",
   "tsnap": "biomtoy-title.png",
   "tsnap_us": null,
@@ -8068,6 +8372,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "jtbiocom": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-31"
+   }
+  },
   "snap": "bionicc.png",
   "tsnap": "bionicc-title.png",
   "tsnap_us": "bionicc-title-us.png",
@@ -8186,6 +8497,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "jtbtiger": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "blktiger.png",
   "tsnap": "blktiger-title.png",
   "tsnap_us": null,
@@ -8343,6 +8661,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "jtshouse": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "blastoff.png",
   "tsnap": "blastoff-title.png",
   "tsnap_us": null,
@@ -8423,6 +8748,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "jtshouse": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "blazer.png",
   "tsnap": "blazer-title.png",
   "tsnap_us": null,
@@ -8627,6 +8959,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "jtpang": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "block.png",
   "tsnap": "block-title.png",
   "tsnap_us": null,
@@ -8833,6 +9172,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "jtblkout": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2026-08-16"
+   }
+  },
   "snap": "blockout.png",
   "tsnap": "blockout-title.png",
   "tsnap_us": null,
@@ -8972,6 +9318,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "Sega System 18": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-24"
+   }
+  },
   "snap": "bloxeed.png",
   "tsnap": "bloxeed-title.png",
   "tsnap_us": "bloxeed-title-us.png",
@@ -9159,6 +9512,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "Sega System 16A": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "bodyslam.png",
   "tsnap": "bodyslam-title.png",
   "tsnap_us": null,
@@ -9404,6 +9764,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "jtcomsc": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "combatsc.png",
   "tsnap": "combatsc-title.png",
   "tsnap_us": "combatsc-title-us.png",
@@ -9584,6 +9951,13 @@
   ],
   "added": "2026-11-24",
   "updated": "2026-08-16",
+  "core_meta": {
+   "Bosconian": {
+    "v": "0.1.3",
+    "u": "2026-08-16",
+    "r": "2026-08-15"
+   }
+  },
   "snap": "bosco.png",
   "tsnap": "bosco-title.png",
   "tsnap_us": null,
@@ -9661,6 +10035,13 @@
    }
   ],
   "updated": "2025-02-28",
+  "core_meta": {
+   "Bagman": {
+    "v": "0.9.0",
+    "u": "2025-02-28",
+    "r": "2025-02-28"
+   }
+  },
   "snap": "botanic.png",
   "tsnap": "botanic-title.png",
   "tsnap_us": null,
@@ -9753,6 +10134,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "jtslyspy": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-06-14"
+   }
+  },
   "snap": "bouldash.png",
   "tsnap": "bouldash-title.png",
   "tsnap_us": null,
@@ -9862,6 +10250,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "jtshouse": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "boxyboy.png",
   "tsnap": "boxyboy-title.png",
   "tsnap_us": null,
@@ -10042,6 +10437,13 @@
   ],
   "title_tip": "Not a US arcade title — 'Bravoman' is the name of the console version.",
   "updated": "2026-11-11",
+  "core_meta": {
+   "jtshouse": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "berabohm.png",
   "tsnap": "berabohm-title.png",
   "tsnap_us": null,
@@ -10438,6 +10840,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "jtbubl": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "bublbobl.png",
   "tsnap": "bublbobl-title.png",
   "tsnap_us": "bublbobl-title-us.png",
@@ -10679,6 +11088,13 @@
    }
   ],
   "updated": "2026-05-14",
+  "core_meta": {
+   "Robotron": {
+    "v": "0.9.4",
+    "u": "2026-05-14",
+    "r": "2024-03-09"
+   }
+  },
   "snap": "bubbles.png",
   "tsnap": "bubbles-title.png",
   "tsnap_us": null,
@@ -10756,6 +11172,13 @@
    }
   ],
   "updated": "2026-10-14",
+  "core_meta": {
+   "moobucky": {
+    "v": "0.4.1",
+    "u": "2026-10-14",
+    "r": "2026-10-14"
+   }
+  },
   "snap": "bucky.png",
   "tsnap": "bucky-title.png",
   "tsnap_us": null,
@@ -10833,6 +11256,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "Sega System 16B": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "bullet.png",
   "tsnap": "bullet-title.png",
   "tsnap_us": null,
@@ -11143,6 +11573,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "jttoki": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "cabal.png",
   "tsnap": "cabal-title.png",
   "tsnap_us": null,
@@ -11229,6 +11666,13 @@
    }
   ],
   "updated": "2026-10-13",
+  "core_meta": {
+   "cadash": {
+    "v": "0.2.1",
+    "u": "2026-10-13",
+    "r": "2026-09-19"
+   }
+  },
   "snap": "cadash.png",
   "tsnap": "cadash-title.png",
   "tsnap_us": null,
@@ -11352,6 +11796,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "Capcom CPS-1.5": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "dino.png",
   "tsnap": "dino-title.png",
   "tsnap_us": "dino-title-us.png",
@@ -11431,6 +11882,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "jtcal50": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2026-03-13"
+   }
+  },
   "snap": "calibr50.png",
   "tsnap": "calibr50-title.png",
   "tsnap_us": null,
@@ -11583,6 +12041,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "Capcom CPS-2": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "csclub.png",
   "tsnap": "csclub-title.png",
   "tsnap_us": null,
@@ -11895,6 +12360,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "Capcom CPS-1": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "captcomm.png",
   "tsnap": "captcomm-title.png",
   "tsnap_us": "captcomm-title-us.png",
@@ -12113,6 +12585,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "Capcom CPS-1": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "cawing.png",
   "tsnap": "cawing-title.png",
   "tsnap_us": "cawing-title-us.png",
@@ -12441,6 +12920,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "jtkarnov": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "chelnov.png",
   "tsnap": "chelnov-title.png",
   "tsnap_us": "chelnov-title-us.png",
@@ -12787,6 +13273,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "jtcircus": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-08-30"
+   }
+  },
   "snap": "circusc.png",
   "tsnap": "circusc-title.png",
   "tsnap_us": null,
@@ -13031,7 +13524,14 @@
   "tsnap_us": null,
   "tsnap_jp": null,
   "proto": true,
-  "updated": "2026-11-11"
+  "updated": "2026-11-11",
+  "core_meta": {
+   "Sega System 18": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-24"
+   }
+  }
  },
  {
   "title": "Cloud Master",
@@ -13158,6 +13658,13 @@
   ],
   "title_tip": "Not a US arcade title — 'Cloud Master' is the name of the console version.",
   "updated": "2026-11-11",
+  "core_meta": {
+   "jtkiwi": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "chukatai.png",
   "tsnap": "chukatai-title.png",
   "tsnap_us": "chukatai-title-us.png",
@@ -13254,6 +13761,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "Sega System 18": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-24"
+   }
+  },
   "snap": "cltchitr.png",
   "tsnap": "cltchitr-title.png",
   "tsnap_us": null,
@@ -13331,6 +13845,13 @@
    }
   ],
   "updated": "2024-03-09",
+  "core_meta": {
+   "Defender": {
+    "v": "0.9.2",
+    "u": "2024-03-09",
+    "r": "2024-03-05"
+   }
+  },
   "snap": "colony7.png",
   "tsnap": "colony7-title.png",
   "tsnap_us": null,
@@ -13911,6 +14432,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "jtcommnd": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "commando.png",
   "tsnap": "commando-title.png",
   "tsnap_us": null,
@@ -14191,6 +14719,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "jtcontra": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "contra.png",
   "tsnap": "contra-title.png",
   "tsnap_us": null,
@@ -14390,6 +14925,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "Sega System 16B": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "cotton.png",
   "tsnap": "cotton-title.png",
   "tsnap_us": "cotton-title-us.png",
@@ -14495,6 +15037,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "jtaliens": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "crimfght.png",
   "tsnap": "crimfght-title.png",
   "tsnap_us": "crimfght-title-us.png",
@@ -14756,6 +15305,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "jttwin16": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2025-01-17"
+   }
+  },
   "snap": "cuebrick.png",
   "tsnap": "cuebrick-title.png",
   "tsnap_us": null,
@@ -14978,6 +15534,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "Capcom CPS-2": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "cybots.png",
   "tsnap": "cybots-title.png",
   "tsnap_us": "cybots-title-us.png",
@@ -15059,6 +15622,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "jtflstory": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-12-14"
+   }
+  },
   "snap": "cyclshtg.png",
   "tsnap": "cyclshtg-title.png",
   "tsnap_us": null,
@@ -15200,6 +15770,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "Sega System 18": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-24"
+   }
+  },
   "snap": "ddcrew.png",
   "tsnap": "ddcrew-title.png",
   "tsnap_us": null,
@@ -15522,6 +16099,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "jtshouse": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "dangseed.png",
   "tsnap": "dangseed-title.png",
   "tsnap_us": null,
@@ -15787,6 +16371,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "jttwin16": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2025-01-17"
+   }
+  },
   "snap": "devilw.png",
   "tsnap": "devilw-title.png",
   "tsnap_us": null,
@@ -15974,6 +16565,13 @@
   ],
   "series_pos": 0,
   "updated": "2026-11-11",
+  "core_meta": {
+   "Capcom CPS-2": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "dstlk.png",
   "tsnap": "dstlk-title.png",
   "tsnap_us": "dstlk-title-us.png",
@@ -16065,6 +16663,13 @@
    }
   ],
   "updated": "2024-03-09",
+  "core_meta": {
+   "Defender": {
+    "v": "0.9.2",
+    "u": "2024-03-09",
+    "r": "2024-03-05"
+   }
+  },
   "snap": "defender.png",
   "tsnap": "defender-title.png",
   "tsnap_us": null,
@@ -16425,6 +17030,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "Sega System 18": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-24"
+   }
+  },
   "snap": "desertbr.png",
   "tsnap": "desertbr-title.png",
   "tsnap_us": null,
@@ -16988,6 +17600,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "Capcom CPS-2": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "dimahoo.png",
   "tsnap": "dimahoo-title.png",
   "tsnap_us": "dimahoo-title-us.png",
@@ -17084,6 +17703,13 @@
    }
   ],
   "updated": "2026-11-05",
+  "core_meta": {
+   "Cave 68000": {
+    "v": "1.1.2",
+    "u": "2026-11-05",
+    "r": "2026-10-15"
+   }
+  },
   "snap": "ddonpach.png",
   "tsnap": "ddonpach-title.png",
   "tsnap_us": null,
@@ -17197,6 +17823,13 @@
    }
   ],
   "updated": "2026-11-04",
+  "core_meta": {
+   "Toaplan V2": {
+    "v": "1.0.2",
+    "u": "2026-11-04",
+    "r": "2026-11-01"
+   }
+  },
   "snap": "dogyuun.png",
   "tsnap": "dogyuun-title.png",
   "tsnap_us": null,
@@ -17276,6 +17909,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "jtpang": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "dokaben.png",
   "tsnap": "dokaben-title.png",
   "tsnap_us": null,
@@ -17355,6 +17995,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "jtpang": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "dokaben2.png",
   "tsnap": "dokaben2-title.png",
   "tsnap_us": null,
@@ -17432,6 +18079,13 @@
    }
   ],
   "updated": "2022-09-16",
+  "core_meta": {
+   "Dominos": {
+    "v": "0.0.1",
+    "u": "2022-09-16",
+    "r": "2022-09-16"
+   }
+  },
   "snap": "dominos.png",
   "tsnap": "dominos-title.png",
   "tsnap_us": null,
@@ -18484,6 +19138,13 @@
    }
   ],
   "updated": "2026-11-05",
+  "core_meta": {
+   "Cave 68000": {
+    "v": "1.1.2",
+    "u": "2026-11-05",
+    "r": "2026-10-15"
+   }
+  },
   "snap": "donpachi.png",
   "tsnap": "donpachi-title.png",
   "tsnap_us": null,
@@ -18753,6 +19414,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "jtdd": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "ddragon.png",
   "tsnap": "ddragon-title.png",
   "tsnap_us": "ddragon-title-us.png",
@@ -18967,6 +19635,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "jtdd2": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "ddragon2.png",
   "tsnap": "ddragon2-title.png",
   "tsnap_us": null,
@@ -19048,6 +19723,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "jtddrbl": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2026-07-05"
+   }
+  },
   "snap": "ddribble.png",
   "tsnap": "ddribble-title.png",
   "tsnap_us": null,
@@ -19260,6 +19942,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "jtkiwi": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "drtoppel.png",
   "tsnap": "drtoppel-title.png",
   "tsnap_us": "drtoppel-title-us.png",
@@ -19432,6 +20121,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "jtskykid": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2026-10-02"
+   }
+  },
   "snap": "drgnbstr.png",
   "tsnap": "drgnbstr-title.png",
   "tsnap_us": null,
@@ -19543,6 +20239,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "jtshouse": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "dspirit.png",
   "tsnap": "dspirit-title.png",
   "tsnap_us": null,
@@ -19948,6 +20651,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "Capcom CPS-2": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "ddsom.png",
   "tsnap": "ddsom-title.png",
   "tsnap_us": "ddsom-title-us.png",
@@ -20175,6 +20885,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "Capcom CPS-2": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "ddtod.png",
   "tsnap": "ddtod-title.png",
   "tsnap_us": "ddtod-title-us.png",
@@ -20358,6 +21075,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "Sega System 16B": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "dunkshot.png",
   "tsnap": "dunkshot-title.png",
   "tsnap_us": null,
@@ -20473,6 +21197,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "Sega System 16B": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "ddux.png",
   "tsnap": "ddux-title.png",
   "tsnap_us": null,
@@ -20607,6 +21338,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "Capcom CPS-1": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "dynwar.png",
   "tsnap": "dynwar-title.png",
   "tsnap_us": null,
@@ -20743,6 +21481,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "Sega System 16B": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "eswat.png",
   "tsnap": "eswat-title.png",
   "tsnap_us": "eswat-title-us.png",
@@ -20902,6 +21647,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "Capcom CPS-2": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "ecofghtr.png",
   "tsnap": "ecofghtr-title.png",
   "tsnap_us": "ecofghtr-title-us.png",
@@ -21287,6 +22039,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "jtharier": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2026-09-07"
+   }
+  },
   "snap": "enduror.png",
   "tsnap": "enduror-title.png",
   "tsnap_us": null,
@@ -21464,6 +22223,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "jtsimson": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "esckids.png",
   "tsnap": "esckids-title.png",
   "tsnap_us": null,
@@ -21568,6 +22334,13 @@
    }
   ],
   "updated": "2026-11-05",
+  "core_meta": {
+   "Cave 68000": {
+    "v": "1.1.2",
+    "u": "2026-11-05",
+    "r": "2026-10-15"
+   }
+  },
   "snap": "esprade.png",
   "tsnap": "esprade-title.png",
   "tsnap_us": null,
@@ -21645,6 +22418,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "Sega System 16B": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "exctleag.png",
   "tsnap": "exctleag-title.png",
   "tsnap_us": null,
@@ -21742,6 +22522,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "jtexed": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "exedexes.png",
   "tsnap": "exedexes-title.png",
   "tsnap_us": null,
@@ -21827,6 +22614,13 @@
    }
   ],
   "updated": "2022-11-17",
+  "core_meta": {
+   "exerion": {
+    "v": "0.1.0",
+    "u": "2022-11-17",
+    "r": "2022-11-17"
+   }
+  },
   "snap": "exerion.png",
   "tsnap": "exerion-title.png",
   "tsnap_us": null,
@@ -21945,6 +22739,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "jtkiwi": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "extrmatn.png",
   "tsnap": "extrmatn-title.png",
   "tsnap_us": "extrmatn-title-us.png",
@@ -22026,6 +22827,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "jttora": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "f1dream.png",
   "tsnap": "f1dream-title.png",
   "tsnap_us": null,
@@ -22109,6 +22917,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "jtshouse": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "faceoff.png",
   "tsnap": "faceoff-title.png",
   "tsnap_us": null,
@@ -22247,6 +23062,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "Sega System 16A": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "fantzone.png",
   "tsnap": "fantzone-title.png",
   "tsnap_us": null,
@@ -22344,6 +23166,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "Sega System 16B": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "fantzn2x.png",
   "tsnap": "fantzn2x-title.png",
   "tsnap_us": null,
@@ -22512,6 +23341,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "jtflane": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-07-12"
+   }
+  },
   "snap": "fastlane.png",
   "tsnap": "fastlane-title.png",
   "tsnap_us": null,
@@ -22993,6 +23829,13 @@
    }
   ],
   "updated": "2026-11-05",
+  "core_meta": {
+   "Cave 68000": {
+    "v": "1.1.2",
+    "u": "2026-11-05",
+    "r": "2026-10-15"
+   }
+  },
   "snap": "feversos.png",
   "tsnap": "feversos-title.png",
   "tsnap_us": null,
@@ -23161,6 +24004,13 @@
    }
   ],
   "updated": "2024-04-30",
+  "core_meta": {
+   "Athena": {
+    "v": "1.1.2",
+    "u": "2024-04-30",
+    "r": "2024-03-02"
+   }
+  },
   "snap": "fitegolf.png",
   "tsnap": "fitegolf-title.png",
   "tsnap_us": "fitegolf-title-us.png",
@@ -23386,6 +24236,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "Capcom CPS-1": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "ffight.png",
   "tsnap": "ffight-title.png",
   "tsnap_us": "ffight-title-us.png",
@@ -23632,6 +24489,13 @@
    }
   ],
   "updated": "2026-11-04",
+  "core_meta": {
+   "Toaplan V2": {
+    "v": "1.0.2",
+    "u": "2026-11-04",
+    "r": "2026-11-01"
+   }
+  },
   "snap": "fixeight.png",
   "tsnap": "fixeight-title.png",
   "tsnap_us": "fixeight-title-us.png",
@@ -23725,6 +24589,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "Sega System 16B": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "fpoint.png",
   "tsnap": "fpoint-title.png",
   "tsnap_us": null,
@@ -24124,6 +24995,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "Capcom CPS-1": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "forgottn.png",
   "tsnap": "forgottn-title.png",
   "tsnap_us": "forgottn-title-us.png",
@@ -24208,6 +25086,13 @@
    }
   ],
   "updated": "2026-09-14",
+  "core_meta": {
+   "Berzerk": {
+    "v": "1.1.1",
+    "u": "2026-09-14",
+    "r": "2026-09-14"
+   }
+  },
   "snap": "frenzy.png",
   "tsnap": "frenzy-title.png",
   "tsnap_us": null,
@@ -24375,6 +25260,13 @@
    }
   ],
   "updated": "2026-06-27",
+  "core_meta": {
+   "Zaxxon": {
+    "v": "1.3.1",
+    "u": "2026-06-27",
+    "r": "2026-06-27"
+   }
+  },
   "snap": "futspy.png",
   "tsnap": "futspy-title.png",
   "tsnap_us": null,
@@ -24580,6 +25472,13 @@
    }
   ],
   "updated": "2026-11-05",
+  "core_meta": {
+   "Cave 68000": {
+    "v": "1.1.2",
+    "u": "2026-11-05",
+    "r": "2026-10-15"
+   }
+  },
   "snap": "gaia.png",
   "tsnap": "gaia-title.png",
   "tsnap_us": null,
@@ -24829,6 +25728,13 @@
    }
   ],
   "updated": "2022-09-03",
+  "core_meta": {
+   "galaga": {
+    "v": "0.1.0",
+    "u": "2022-09-03",
+    "r": "2022-09-03"
+   }
+  },
   "snap": "galaga.png",
   "tsnap": "galaga-title.png",
   "tsnap_us": null,
@@ -24940,6 +25846,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "jtshouse": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "galaga88.png",
   "tsnap": "galaga88-title.png",
   "tsnap_us": null,
@@ -25015,6 +25928,13 @@
    }
   ],
   "updated": "2022-09-03",
+  "core_meta": {
+   "galaga": {
+    "v": "0.1.0",
+    "u": "2022-09-03",
+    "r": "2022-09-03"
+   }
+  },
   "snap": null,
   "tsnap": null,
   "tsnap_us": null,
@@ -25090,6 +26010,13 @@
    }
   ],
   "updated": "2022-09-03",
+  "core_meta": {
+   "galaga": {
+    "v": "0.1.0",
+    "u": "2022-09-03",
+    "r": "2022-09-03"
+   }
+  },
   "snap": "galagads.png",
   "tsnap": "galagads-title.png",
   "tsnap_us": null,
@@ -25165,6 +26092,13 @@
    }
   ],
   "updated": "2022-09-03",
+  "core_meta": {
+   "galaga": {
+    "v": "0.1.0",
+    "u": "2022-09-03",
+    "r": "2022-09-03"
+   }
+  },
   "snap": null,
   "tsnap": null,
   "tsnap_us": null,
@@ -25240,6 +26174,13 @@
    }
   ],
   "updated": "2022-09-03",
+  "core_meta": {
+   "galaga": {
+    "v": "0.1.0",
+    "u": "2022-09-03",
+    "r": "2022-09-03"
+   }
+  },
   "snap": null,
   "tsnap": null,
   "tsnap_us": null,
@@ -25315,6 +26256,13 @@
    }
   ],
   "updated": "2022-09-03",
+  "core_meta": {
+   "galaga": {
+    "v": "0.1.0",
+    "u": "2022-09-03",
+    "r": "2022-09-03"
+   }
+  },
   "snap": null,
   "tsnap": null,
   "tsnap_us": null,
@@ -25390,6 +26338,13 @@
    }
   ],
   "updated": "2022-09-03",
+  "core_meta": {
+   "galaga": {
+    "v": "0.1.0",
+    "u": "2022-09-03",
+    "r": "2022-09-03"
+   }
+  },
   "snap": null,
   "tsnap": null,
   "tsnap_us": null,
@@ -25597,6 +26552,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "jtgals": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2026-07-17"
+   }
+  },
   "snap": "galpanic.png",
   "tsnap": "galpanic-title.png",
   "tsnap_us": null,
@@ -25704,6 +26666,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "jtaliens": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "gbusters.png",
   "tsnap": "gbusters-title.png",
   "tsnap_us": null,
@@ -25865,6 +26834,13 @@
    }
   ],
   "updated": "2022-09-10",
+  "core_meta": {
+   "xevious": {
+    "v": "0.1.0",
+    "u": "2022-09-10",
+    "r": "2022-09-10"
+   }
+  },
   "snap": null,
   "tsnap": null,
   "tsnap_us": null,
@@ -25962,6 +26938,13 @@
    }
   ],
   "updated": "2024-04-03",
+  "core_meta": {
+   "Gaplus": {
+    "v": "0.9.0",
+    "u": "2024-04-03",
+    "r": "2024-04-03"
+   }
+  },
   "snap": "gaplus.png",
   "tsnap": "gaplus-title.png",
   "tsnap_us": null,
@@ -26418,6 +27401,13 @@
    }
   ],
   "updated": "2024-07-19",
+  "core_meta": {
+   "Gauntlet": {
+    "v": "1.0.2",
+    "u": "2024-07-19",
+    "r": "2024-06-12"
+   }
+  },
   "snap": "gauntlet.png",
   "tsnap": "gauntlet-title.png",
   "tsnap_us": null,
@@ -26523,6 +27513,13 @@
    }
   ],
   "updated": "2024-07-19",
+  "core_meta": {
+   "Gauntlet": {
+    "v": "1.0.2",
+    "u": "2024-07-19",
+    "r": "2024-06-12"
+   }
+  },
   "snap": "gaunt2.png",
   "tsnap": "gaunt2-title.png",
   "tsnap_us": null,
@@ -26708,6 +27705,13 @@
    }
   ],
   "updated": "2025-02-13",
+  "core_meta": {
+   "tecmo": {
+    "v": "2.1",
+    "u": "2025-02-13",
+    "r": "2025-02-13"
+   }
+  },
   "snap": "gemini.png",
   "tsnap": "gemini-title.png",
   "tsnap_us": null,
@@ -27118,6 +28122,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "jtgng": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "gng.png",
   "tsnap": "gng-title.png",
   "tsnap_us": "gng-title-us.png",
@@ -27256,6 +28267,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "Capcom CPS-1": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "ghouls.png",
   "tsnap": "ghouls-title.png",
   "tsnap_us": "ghouls-title-us.png",
@@ -27410,6 +28428,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "Capcom CPS-2": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "gigawing.png",
   "tsnap": "gigawing-title.png",
   "tsnap_us": null,
@@ -27499,6 +28524,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "jttaitox": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2026-09-04"
+   }
+  },
   "snap": "gigandes.png",
   "tsnap": "gigandes-title.png",
   "tsnap_us": null,
@@ -27745,6 +28777,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "Sega System 16B": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "goldnaxe.png",
   "tsnap": "goldnaxe-title.png",
   "tsnap_us": null,
@@ -27941,6 +28980,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "jtriders": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-07-27"
+   }
+  },
   "snap": "glfgreat.png",
   "tsnap": "glfgreat-title.png",
   "tsnap_us": "glfgreat-title-us.png",
@@ -28057,7 +29103,14 @@
   "tsnap_us": null,
   "tsnap_jp": "nemesis-title-jp.png",
   "added": "2026-11-29",
-  "updated": "2026-11-29"
+  "updated": "2026-11-29",
+  "core_meta": {
+   "gradius": {
+    "v": "0.2.0",
+    "u": "2026-11-29",
+    "r": "2026-11-28"
+   }
+  }
  },
  {
   "title": "Gradius II - GOFER no Yabou",
@@ -28207,6 +29260,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "jttwin16": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2025-01-17"
+   }
+  },
   "snap": "vulcan.png",
   "tsnap": "vulcan-title.png",
   "tsnap_us": null,
@@ -28346,6 +29406,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "jtgrad3": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2026-05-16"
+   }
+  },
   "snap": "gradius3.png",
   "tsnap": "gradius3-title.png",
   "tsnap_us": null,
@@ -28499,6 +29566,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "jtwc": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-11-08"
+   }
+  },
   "snap": "gridiron.png",
   "tsnap": "gridiron-title.png",
   "tsnap_us": null,
@@ -28610,6 +29684,13 @@
    }
   ],
   "updated": "2026-11-04",
+  "core_meta": {
+   "Toaplan V2": {
+    "v": "1.0.2",
+    "u": "2026-11-04",
+    "r": "2026-11-01"
+   }
+  },
   "snap": "grindstm.png",
   "tsnap": "grindstm-title.png",
   "tsnap_us": null,
@@ -28852,6 +29933,13 @@
   ],
   "proto": true,
   "updated": "2026-11-11",
+  "core_meta": {
+   "Capcom CPS-1": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "gulunpa.png",
   "tsnap": "gulunpa-title.png",
   "tsnap_us": null,
@@ -29007,6 +30095,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "jtgunsmk": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "gunsmoke.png",
   "tsnap": "gunsmoke-title.png",
   "tsnap_us": "gunsmoke-title-us.png",
@@ -29534,6 +30629,13 @@
    }
   ],
   "updated": "2026-11-05",
+  "core_meta": {
+   "Cave 68000": {
+    "v": "1.1.2",
+    "u": "2026-11-05",
+    "r": "2026-10-15"
+   }
+  },
   "snap": "guwange.png",
   "tsnap": "guwange-title.png",
   "tsnap_us": null,
@@ -29625,6 +30727,13 @@
    }
   ],
   "updated": "2025-02-28",
+  "core_meta": {
+   "Gyruss": {
+    "v": "0.9.1",
+    "u": "2025-02-28",
+    "r": "2024-02-28"
+   }
+  },
   "snap": "gyruss.png",
   "tsnap": "gyruss-title.png",
   "tsnap_us": null,
@@ -29705,6 +30814,13 @@
   ],
   "proto": true,
   "updated": "2026-11-11",
+  "core_meta": {
+   "Sega System 18": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-24"
+   }
+  },
   "snap": "hamaway.png",
   "tsnap": "hamaway-title.png",
   "tsnap_us": null,
@@ -29912,6 +31028,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "jtharier": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2026-09-07"
+   }
+  },
   "snap": "hangon.png",
   "tsnap": "hangon-title.png",
   "tsnap_us": null,
@@ -30043,6 +31166,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "jtcastle": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "hcastle.png",
   "tsnap": "hcastle-title.png",
   "tsnap_us": null,
@@ -30139,6 +31269,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "jtninja": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "hbarrel.png",
   "tsnap": "hbarrel-title.png",
   "tsnap_us": "hbarrel-title-us.png",
@@ -30517,6 +31654,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "jtcop": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "hippodrm.png",
   "tsnap": "hippodrm-title.png",
   "tsnap_us": null,
@@ -30680,6 +31824,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "jtthundr": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2025-04-25"
+   }
+  },
   "snap": "hopmappy.png",
   "tsnap": "hopmappy-title.png",
   "tsnap_us": null,
@@ -30789,6 +31940,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "jtroadf": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "hyperspt.png",
   "tsnap": "hyperspt-title.png",
   "tsnap_us": null,
@@ -30921,6 +32079,13 @@
    "SF II"
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "Capcom CPS-2": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "hsf2.png",
   "tsnap": "hsf2-title.png",
   "tsnap_us": null,
@@ -31441,6 +32606,13 @@
    }
   ],
   "updated": "2024-11-12",
+  "core_meta": {
+   "System1": {
+    "v": "1.0.2",
+    "u": "2024-11-12",
+    "r": "2024-07-12"
+   }
+  },
   "snap": "indytemp.png",
   "tsnap": "indytemp-title.png",
   "tsnap_us": null,
@@ -31636,6 +32808,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "jtkiwi": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "insectx.png",
   "tsnap": "insectx-title.png",
   "tsnap_us": null,
@@ -31894,6 +33073,13 @@
    }
   ],
   "updated": "2024-02-25",
+  "core_meta": {
+   "Jailbreak": {
+    "v": "1.0",
+    "u": "2024-02-25",
+    "r": "2024-02-25"
+   }
+  },
   "snap": "jailbrek.png",
   "tsnap": "jailbrek-title.png",
   "tsnap_us": null,
@@ -31974,6 +33160,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "Capcom CPS-2": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "choko.png",
   "tsnap": "choko-title.png",
   "tsnap_us": null,
@@ -32139,6 +33332,13 @@
    }
   ],
   "updated": "2024-03-09",
+  "core_meta": {
+   "Defender": {
+    "v": "0.9.2",
+    "u": "2024-03-09",
+    "r": "2024-03-05"
+   }
+  },
   "snap": "jin.png",
   "tsnap": "jin-title.png",
   "tsnap_us": null,
@@ -32312,6 +33512,13 @@
    }
   ],
   "updated": "2026-05-14",
+  "core_meta": {
+   "Robotron": {
+    "v": "0.9.4",
+    "u": "2026-05-14",
+    "r": "2024-03-09"
+   }
+  },
   "snap": "joust.png",
   "tsnap": "joust-title.png",
   "tsnap_us": null,
@@ -32561,6 +33768,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "Capcom CPS-2": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "jyangoku.png",
   "tsnap": "jyangoku-title.png",
   "tsnap_us": null,
@@ -32678,6 +33892,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "jtkiwi": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "kageki.png",
   "tsnap": "kageki-title.png",
   "tsnap_us": "kageki-title-us.png",
@@ -32960,6 +34181,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "jtkchamp": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "kchamp.png",
   "tsnap": "kchamp-title.png",
   "tsnap_us": null,
@@ -33074,6 +34302,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "jtkarnov": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "karnov.png",
   "tsnap": "karnov-title.png",
   "tsnap_us": null,
@@ -33268,6 +34503,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "jtkicker": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "kicker.png",
   "tsnap": "kicker-title.png",
   "tsnap_us": null,
@@ -33354,6 +34596,13 @@
   "title_tip": "Not a US arcade title — 'Kickle Cubicle' is the name of the console version.",
   "added": "2026-11-27",
   "updated": "2026-11-11",
+  "core_meta": {
+   "jtmeikyu": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2026-11-11"
+   }
+  },
   "snap": "kikcubic.png",
   "tsnap": "kikcubic-title.png",
   "tsnap_us": null,
@@ -34056,6 +35305,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "Capcom CPS-1": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "knights.png",
   "tsnap": "knights-title.png",
   "tsnap_us": "knights-title-us.png",
@@ -34145,6 +35401,13 @@
    }
   ],
   "updated": "2026-11-04",
+  "core_meta": {
+   "Toaplan V2": {
+    "v": "1.0.2",
+    "u": "2026-11-04",
+    "r": "2026-11-01"
+   }
+  },
   "snap": "kbash.png",
   "tsnap": "kbash-title.png",
   "tsnap_us": null,
@@ -34231,6 +35494,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "jtpinpon": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "pingpong.png",
   "tsnap": "pingpong-title.png",
   "tsnap_us": null,
@@ -34388,6 +35658,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "jtlabrun": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-08-09"
+   }
+  },
   "snap": "labyrunrf.png",
   "tsnap": "labyrunrf-title.png",
   "tsnap_us": null,
@@ -34575,6 +35852,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "Sega System 18": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-24"
+   }
+  },
   "snap": "lghost.png",
   "tsnap": "lghost-title.png",
   "tsnap_us": "lghost-title-us.png",
@@ -34847,6 +36131,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "jttaitox": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2026-09-04"
+   }
+  },
   "snap": "kyustrkr.png",
   "tsnap": "kyustrkr-title.png",
   "tsnap_us": null,
@@ -35234,6 +36525,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "jtsectnz": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "lwings.png",
   "tsnap": "lwings-title.png",
   "tsnap_us": null,
@@ -35513,6 +36811,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "jtriders": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-07-27"
+   }
+  },
   "snap": "lgtnfght.png",
   "tsnap": "lgtnfght-title.png",
   "tsnap_us": "lgtnfght-title-us.png",
@@ -35682,6 +36987,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "jttmnt": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "mia.png",
   "tsnap": "mia-title.png",
   "tsnap_us": null,
@@ -35799,6 +37111,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "Capcom CPS-1": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "msword.png",
   "tsnap": "msword-title.png",
   "tsnap_us": "msword-title-us.png",
@@ -36169,6 +37488,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "Capcom CPS-1": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "mpumpkin.png",
   "tsnap": "mpumpkin-title.png",
   "tsnap_us": null,
@@ -36438,6 +37764,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "Sega System 16A": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "mjleague.png",
   "tsnap": "mjleague-title.png",
   "tsnap_us": null,
@@ -36795,6 +38128,13 @@
    }
   ],
   "updated": "2024-11-12",
+  "core_meta": {
+   "System1": {
+    "v": "1.0.2",
+    "u": "2024-11-12",
+    "r": "2024-07-12"
+   }
+  },
   "snap": "marble.png",
   "tsnap": "marble-title.png",
   "tsnap_us": null,
@@ -36893,6 +38233,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "jtshouse": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "mmaze.png",
   "tsnap": "mmaze-title.png",
   "tsnap_us": null,
@@ -37101,6 +38448,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "Capcom CPS-2": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "mmatrix.png",
   "tsnap": "mmatrix-title.png",
   "tsnap_us": null,
@@ -37285,6 +38639,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "Capcom CPS-2": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "msh.png",
   "tsnap": "msh-title.png",
   "tsnap_us": "msh-title-us.png",
@@ -37505,6 +38866,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "Capcom CPS-2": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "mshvsf.png",
   "tsnap": "mshvsf-title.png",
   "tsnap_us": "mshvsf-title-us.png",
@@ -37723,6 +39091,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "Capcom CPS-2": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "mvsc.png",
   "tsnap": "mvsc-title.png",
   "tsnap_us": "mvsc-title-us.png",
@@ -38075,6 +39450,13 @@
    }
   ],
   "updated": "2024-03-09",
+  "core_meta": {
+   "Defender": {
+    "v": "0.9.2",
+    "u": "2024-03-09",
+    "r": "2024-03-05"
+   }
+  },
   "snap": "mayday.png",
   "tsnap": "mayday-title.png",
   "tsnap_us": null,
@@ -38291,6 +39673,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "Capcom CPS-2": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "megaman2.png",
   "tsnap": "megaman2-title.png",
   "tsnap_us": null,
@@ -38461,6 +39850,18 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "Capcom CPS-1": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   },
+   "Capcom CPS-2": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "megaman.png",
   "tsnap": "megaman-title.png",
   "tsnap_us": null,
@@ -38567,6 +39968,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "Capcom CPS-1": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "mtwins.png",
   "tsnap": "mtwins-title.png",
   "tsnap_us": null,
@@ -38706,6 +40114,13 @@
   ],
   "added": "2026-11-27",
   "updated": "2026-11-11",
+  "core_meta": {
+   "jtmzone": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2026-11-11"
+   }
+  },
   "snap": "megazone.png",
   "tsnap": "megazone-title.png",
   "tsnap_us": null,
@@ -38840,6 +40255,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "Capcom CPS-1": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "mercs.png",
   "tsnap": "mercs-title.png",
   "tsnap_us": "mercs-title-us.png",
@@ -38917,6 +40339,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "jtarblst": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2026-10-24"
+   }
+  },
   "snap": "metafox.png",
   "tsnap": "metafox-title.png",
   "tsnap_us": null,
@@ -39803,6 +41232,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "jtthundr": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2025-04-25"
+   }
+  },
   "snap": "metrocrs.png",
   "tsnap": "metrocrs-title.png",
   "tsnap_us": null,
@@ -39914,6 +41350,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "Sega System 18": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-24"
+   }
+  },
   "snap": "mwalk.png",
   "tsnap": "mwalk-title.png",
   "tsnap_us": "mwalk-title-us.png",
@@ -40044,6 +41487,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "jtmidres": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-09-20"
+   }
+  },
   "snap": "midres.png",
   "tsnap": "midres-title.png",
   "tsnap_us": "midres-title-us.png",
@@ -40178,6 +41628,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "Capcom CPS-2": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "mpang.png",
   "tsnap": "mpang-title.png",
   "tsnap_us": "mpang-title-us.png",
@@ -40309,6 +41766,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "jtmikie": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "mikie.png",
   "tsnap": "mikie-title.png",
   "tsnap_us": null,
@@ -40402,6 +41866,13 @@
    }
   ],
   "updated": "2026-11-17",
+  "core_meta": {
+   "Great 1000 Miles Rally": {
+    "v": "1.1.1",
+    "u": "2026-11-17",
+    "r": "2026-10-11"
+   }
+  },
   "snap": "gtmr2.png",
   "tsnap": "gtmr2-title.png",
   "tsnap_us": null,
@@ -41556,6 +43027,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "Capcom CPS-1.5": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "mbombrd.png",
   "tsnap": "mbombrd-title.png",
   "tsnap_us": null,
@@ -41896,6 +43374,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "Sega System 16B": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "mvp.png",
   "tsnap": "mvp-title.png",
   "tsnap_us": null,
@@ -42003,6 +43488,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "jtmx5k": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "mx5000.png",
   "tsnap": "mx5000-title.png",
   "tsnap_us": null,
@@ -42416,6 +43908,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "jtflstory": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-12-14"
+   }
+  },
   "snap": "nycaptor.png",
   "tsnap": "nycaptor-title.png",
   "tsnap_us": null,
@@ -42820,6 +44319,13 @@
    }
   ],
   "updated": "2024-09-07",
+  "core_meta": {
+   "narc": {
+    "v": "1.0.2",
+    "u": "2024-09-07",
+    "r": "2024-09-07"
+   }
+  },
   "snap": "narc.png",
   "tsnap": "narc-title.png",
   "tsnap_us": null,
@@ -43129,6 +44635,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "Capcom CPS-1": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "nemo.png",
   "tsnap": "nemo-title.png",
   "tsnap_us": null,
@@ -43980,6 +45493,13 @@
    }
   ],
   "updated": "2026-11-22",
+  "core_meta": {
+   "Rally-X": {
+    "v": "1.5.7",
+    "u": "2026-11-22",
+    "r": "2026-07-25"
+   }
+  },
   "snap": "nrallyx.png",
   "tsnap": "nrallyx-title.png",
   "tsnap_us": null,
@@ -44139,6 +45659,13 @@
    }
   ],
   "updated": "2026-10-22",
+  "core_meta": {
+   "Nibbler": {
+    "v": "1.0.0",
+    "u": "2026-10-22",
+    "r": "2026-10-22"
+   }
+  },
   "snap": "nibbler.png",
   "tsnap": "nibbler-title.png",
   "tsnap_us": null,
@@ -44339,6 +45866,13 @@
   ],
   "series_pos": 1,
   "updated": "2026-11-11",
+  "core_meta": {
+   "Capcom CPS-2": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "nwarr.png",
   "tsnap": "nwarr-title.png",
   "tsnap_us": "nwarr-title-us.png",
@@ -44869,6 +46403,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "jtgaiden": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2025-01-17"
+   }
+  },
   "snap": "shadoww.png",
   "tsnap": "shadoww-title.png",
   "tsnap_us": "shadoww-title-us.png",
@@ -45343,6 +46884,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "jtflstory": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-12-14"
+   }
+  },
   "snap": "onna34ro.png",
   "tsnap": "onna34ro-title.png",
   "tsnap_us": null,
@@ -45587,6 +47135,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "jtrastan": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "opwolf.png",
   "tsnap": "opwolf-title.png",
   "tsnap_us": "opwolf-title-us.png",
@@ -45795,6 +47350,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "jtoutrun": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "outrun.png",
   "tsnap": "outrun-title.png",
   "tsnap_us": null,
@@ -46131,6 +47693,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "jtpaclan": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2025-05-23"
+   }
+  },
   "snap": "pacland.png",
   "tsnap": "pacland-title.png",
   "tsnap_us": null,
@@ -46371,6 +47940,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "jtshouse": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "pacmania.png",
   "tsnap": "pacmania-title.png",
   "tsnap_us": null,
@@ -46500,6 +48076,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "jtpang": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "pang.png",
   "tsnap": "pang-title.png",
   "tsnap_us": "pang-title-us.png",
@@ -46631,6 +48214,13 @@
   ],
   "title_tip": "Not a US arcade title — 'Buster Buddies' is the name of the console version.",
   "updated": "2026-11-11",
+  "core_meta": {
+   "Capcom CPS-1": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "pang3.png",
   "tsnap": "pang3-title.png",
   "tsnap_us": null,
@@ -46944,6 +48534,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "jtparoda": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-08-30"
+   }
+  },
   "snap": "parodius.png",
   "tsnap": "parodius-title.png",
   "tsnap_us": null,
@@ -47098,6 +48695,18 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "Sega System 16A": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   },
+   "Sega System 16B": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "passsht.png",
   "tsnap": "passsht-title.png",
   "tsnap_us": null,
@@ -47178,6 +48787,13 @@
    }
   ],
   "updated": "2023-01-22",
+  "core_meta": {
+   "performan": {
+    "v": "0.1.1",
+    "u": "2023-01-22",
+    "r": "2023-01-22"
+   }
+  },
   "snap": "perfrman.png",
   "tsnap": "perfrman-title.png",
   "tsnap_us": null,
@@ -47262,6 +48878,13 @@
    }
   ],
   "updated": "2024-11-12",
+  "core_meta": {
+   "System1": {
+    "v": "1.0.2",
+    "u": "2024-11-12",
+    "r": "2024-07-12"
+   }
+  },
   "snap": "peterpak.png",
   "tsnap": "peterpak-title.png",
   "tsnap_us": null,
@@ -47347,6 +48970,13 @@
    }
   ],
   "updated": "2026-10-13",
+  "core_meta": {
+   "pleiads": {
+    "v": "0.2.1",
+    "u": "2026-10-13",
+    "r": "2026-09-18"
+   }
+  },
   "snap": "phoenix.png",
   "tsnap": "phoenix-title.png",
   "tsnap_us": null,
@@ -47425,6 +49055,13 @@
    }
   ],
   "updated": "2025-02-28",
+  "core_meta": {
+   "Bagman": {
+    "v": "0.9.0",
+    "u": "2025-02-28",
+    "r": "2025-02-28"
+   }
+  },
   "snap": "pickin.png",
   "tsnap": "pickin-title.png",
   "tsnap_us": null,
@@ -47583,6 +49220,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "jt1942": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "higemaru.png",
   "tsnap": "higemaru-title.png",
   "tsnap_us": null,
@@ -47662,6 +49306,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "jtshouse": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "pistoldm.png",
   "tsnap": "pistoldm-title.png",
   "tsnap_us": null,
@@ -48039,6 +49690,13 @@
   ],
   "proto": true,
   "updated": "2026-05-14",
+  "core_meta": {
+   "Robotron": {
+    "v": "0.9.4",
+    "u": "2026-05-14",
+    "r": "2024-03-09"
+   }
+  },
   "snap": "playball.png",
   "tsnap": "playball-title.png",
   "tsnap_us": null,
@@ -48206,6 +49864,13 @@
    }
   ],
   "updated": "2026-10-13",
+  "core_meta": {
+   "pleiads": {
+    "v": "0.2.1",
+    "u": "2026-10-13",
+    "r": "2026-09-18"
+   }
+  },
   "snap": "pleiads.png",
   "tsnap": "pleiads-title.png",
   "tsnap_us": null,
@@ -48285,6 +49950,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "Capcom CPS-1": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "pnickj.png",
   "tsnap": "pnickj-title.png",
   "tsnap_us": null,
@@ -48511,6 +50183,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "Capcom CPS-2": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "sgemf.png",
   "tsnap": "sgemf-title.png",
   "tsnap_us": null,
@@ -48674,6 +50353,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "jtpktgal": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2026-07-24"
+   }
+  },
   "snap": "pcktgal.png",
   "tsnap": "pcktgal-title.png",
   "tsnap_us": null,
@@ -48931,6 +50617,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "Capcom CPS-1": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "pokonyan.png",
   "tsnap": "pokonyan-title.png",
   "tsnap_us": null,
@@ -49097,6 +50790,13 @@
    }
   ],
   "updated": "2022-09-08",
+  "core_meta": {
+   "Pong": {
+    "v": "1.2.0",
+    "u": "2022-09-08",
+    "r": "2022-08-19"
+   }
+  },
   "snap": "pong.png",
   "tsnap": "pong-title.png",
   "tsnap_us": null,
@@ -49212,6 +50912,13 @@
    }
   ],
   "updated": "2022-10-06",
+  "core_meta": {
+   "pooyan": {
+    "v": "0.1.0",
+    "u": "2022-10-06",
+    "r": "2022-10-06"
+   }
+  },
   "snap": "pooyan.png",
   "tsnap": "pooyan-title.png",
   "tsnap_us": null,
@@ -49287,6 +50994,13 @@
    }
   ],
   "updated": "2022-10-06",
+  "core_meta": {
+   "pooyan": {
+    "v": "0.1.0",
+    "u": "2022-10-06",
+    "r": "2022-10-06"
+   }
+  },
   "snap": null,
   "tsnap": null,
   "tsnap_us": null,
@@ -49587,6 +51301,13 @@
    }
   ],
   "updated": "2026-07-10",
+  "core_meta": {
+   "Popeye": {
+    "v": "1.1.1",
+    "u": "2026-07-10",
+    "r": "2026-07-10"
+   }
+  },
   "snap": "popeye.png",
   "tsnap": "popeye-title.png",
   "tsnap_us": null,
@@ -49926,6 +51647,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "jtprmr": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2026-01-02"
+   }
+  },
   "snap": "prmrsocr.png",
   "tsnap": "prmrsocr-title.png",
   "tsnap_us": null,
@@ -50237,6 +51965,13 @@
    }
   ],
   "updated": "2026-11-05",
+  "core_meta": {
+   "Cave 68000": {
+    "v": "1.1.2",
+    "u": "2026-11-05",
+    "r": "2026-10-15"
+   }
+  },
   "snap": "sailormn.png",
   "tsnap": "sailormn-title.png",
   "tsnap_us": "sailormn-title-us.png",
@@ -50805,6 +52540,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "jtshouse": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "wldcourt.png",
   "tsnap": "wldcourt-title.png",
   "tsnap_us": null,
@@ -50924,6 +52666,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "jtshouse": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "ws.png",
   "tsnap": "ws-title.png",
   "tsnap_us": null,
@@ -51070,6 +52819,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "Capcom CPS-2": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "progear.png",
   "tsnap": "progear-title.png",
   "tsnap_us": null,
@@ -51557,6 +53313,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "jttmnt": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "punkshot.png",
   "tsnap": "punkshot-title.png",
   "tsnap_us": null,
@@ -51627,8 +53390,8 @@
    "GB": 1994
   },
   "ports_aka": {
-   "Genesis": "Dr. Robotnik's Mean Bean Machine",
-   "SNES": "Kirby's Avalanche / Kirby's Ghost Trap"
+   "SNES": "Kirby's Avalanche / Kirby's Ghost Trap",
+   "Genesis": "Dr. Robotnik's Mean Bean Machine"
   },
   "cores": [
    "system_c"
@@ -51888,6 +53651,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "Capcom CPS-2": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "pzloop2.png",
   "tsnap": "pzloop2-title.png",
   "tsnap_us": null,
@@ -52869,6 +54639,13 @@
    }
   ],
   "updated": "2026-11-05",
+  "core_meta": {
+   "Cave 68000": {
+    "v": "1.1.2",
+    "u": "2026-11-05",
+    "r": "2026-10-15"
+   }
+  },
   "snap": "uopoko.png",
   "tsnap": "uopoko-title.png",
   "tsnap_us": null,
@@ -53102,6 +54879,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "jtwardnr": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2026-09-27"
+   }
+  },
   "snap": "wardner.png",
   "tsnap": "wardner-title.png",
   "tsnap_us": "wardner-title-us.png",
@@ -53330,6 +55114,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "Sega System 16A": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "quartet.png",
   "tsnap": "quartet-title.png",
   "tsnap_us": null,
@@ -53530,6 +55321,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "jtshouse": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "quester.png",
   "tsnap": "quester-title.png",
   "tsnap_us": null,
@@ -53622,6 +55420,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "Capcom CPS-1": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "qad.png",
   "tsnap": "qad-title.png",
   "tsnap_us": null,
@@ -53986,6 +55791,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "Capcom CPS-2": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "qndream.png",
   "tsnap": "qndream-title.png",
   "tsnap_us": null,
@@ -54141,6 +55953,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "Capcom CPS-1": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "qtono2j.png",
   "tsnap": "qtono2j-title.png",
   "tsnap_us": null,
@@ -54882,6 +56701,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "jtgaiden": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2025-01-17"
+   }
+  },
   "snap": "stratof.png",
   "tsnap": "stratof-title.png",
   "tsnap_us": null,
@@ -55071,6 +56897,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "jtrastan": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "rbisland.png",
   "tsnap": "rbisland-title.png",
   "tsnap_us": null,
@@ -55148,6 +56981,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "jtrastan": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "rbislande.png",
   "tsnap": "rbislande-title.png",
   "tsnap_us": null,
@@ -55316,6 +57156,13 @@
    }
   ],
   "updated": "2026-11-22",
+  "core_meta": {
+   "Rally-X": {
+    "v": "1.5.7",
+    "u": "2026-11-22",
+    "r": "2026-07-25"
+   }
+  },
   "snap": "rallyx.png",
   "tsnap": "rallyx-title.png",
   "tsnap_us": null,
@@ -55524,6 +57371,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "jtrastan": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "rastan.png",
   "tsnap": "rastan-title.png",
   "tsnap_us": "rastan-title-us.png",
@@ -56254,6 +58108,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "jtkunio": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "renegade.png",
   "tsnap": "renegade-title.png",
   "tsnap_us": null,
@@ -56830,6 +58691,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "Capcom CPS-2": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "ringdest.png",
   "tsnap": "ringdest-title.png",
   "tsnap_us": null,
@@ -56989,6 +58857,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "Sega System 16B": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "riotcity.png",
   "tsnap": "riotcity-title.png",
   "tsnap_us": null,
@@ -57080,6 +58955,13 @@
    }
   ],
   "updated": "2024-11-12",
+  "core_meta": {
+   "System1": {
+    "v": "1.0.2",
+    "u": "2024-11-12",
+    "r": "2024-07-12"
+   }
+  },
   "snap": "roadblst.png",
   "tsnap": "roadblst-title.png",
   "tsnap_us": null,
@@ -57190,6 +59072,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "jtroadf": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "roadf.png",
   "tsnap": "roadf-title.png",
   "tsnap_us": null,
@@ -57279,6 +59168,13 @@
    }
   ],
   "updated": "2024-11-12",
+  "core_meta": {
+   "System1": {
+    "v": "1.0.2",
+    "u": "2024-11-12",
+    "r": "2024-07-12"
+   }
+  },
   "snap": "roadrunn.png",
   "tsnap": "roadrunn-title.png",
   "tsnap_us": null,
@@ -57518,6 +59414,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "jtcop": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "robocop.png",
   "tsnap": "robocop-title.png",
   "tsnap_us": "robocop-title-us.png",
@@ -57733,6 +59636,13 @@
    }
   ],
   "updated": "2026-05-14",
+  "core_meta": {
+   "Robotron": {
+    "v": "0.9.4",
+    "u": "2026-05-14",
+    "r": "2024-03-09"
+   }
+  },
   "snap": "robotron.png",
   "tsnap": "robotron-title.png",
   "tsnap_us": null,
@@ -57830,6 +59740,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "jtroc": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "rocnrope.png",
   "tsnap": "rocnrope-title.png",
   "tsnap_us": null,
@@ -58085,6 +60002,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "jtroller": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2026-10-11"
+   }
+  },
   "snap": "rollerg.png",
   "tsnap": "rollerg-title.png",
   "tsnap_us": null,
@@ -58224,6 +60148,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "jtthundr": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2025-04-25"
+   }
+  },
   "snap": "rthunder.png",
   "tsnap": "rthunder-title.png",
   "tsnap_us": null,
@@ -58315,6 +60246,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "jtshouse": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "rompers.png",
   "tsnap": "rompers-title.png",
   "tsnap_us": null,
@@ -58392,6 +60330,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "jtflstory": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-12-14"
+   }
+  },
   "snap": "rumba.png",
   "tsnap": "rumba-title.png",
   "tsnap_us": null,
@@ -58493,6 +60438,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "jtrungun": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2025-11-07"
+   }
+  },
   "snap": "rungun.png",
   "tsnap": "rungun-title.png",
   "tsnap_us": null,
@@ -58727,6 +60679,13 @@
    }
   ],
   "updated": "2025-02-13",
+  "core_meta": {
+   "tecmo": {
+    "v": "2.1",
+    "u": "2025-02-13",
+    "r": "2025-02-13"
+   }
+  },
   "snap": "rygar.png",
   "tsnap": "rygar-title.png",
   "tsnap_us": null,
@@ -58823,6 +60782,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "Sega System 16B": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "ryukyu.png",
   "tsnap": "ryukyu-title.png",
   "tsnap_us": null,
@@ -60013,6 +61979,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "Capcom CPS-1.5": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "slammast.png",
   "tsnap": "slammast-title.png",
   "tsnap_us": "slammast-title-us.png",
@@ -60236,6 +62209,18 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "Sega System 16A": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   },
+   "Sega System 16B": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "sdi.png",
   "tsnap": "sdi-title.png",
   "tsnap_us": null,
@@ -60331,6 +62316,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "jtsectnz": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "sectionz.png",
   "tsnap": "sectionz-title.png",
   "tsnap_us": null,
@@ -61180,6 +63172,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "Sega System 18": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-24"
+   }
+  },
   "snap": "shdancer.png",
   "tsnap": "shdancer-title.png",
   "tsnap_us": "shdancer-title-us.png",
@@ -61294,6 +63293,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "jtshouse": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "shadowld.png",
   "tsnap": "shadowld-title.png",
   "tsnap_us": null,
@@ -61469,6 +63475,18 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "Sega System 16A": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   },
+   "Sega System 16B": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "shinobi.png",
   "tsnap": "shinobi-title.png",
   "tsnap_us": null,
@@ -61880,6 +63898,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "jtsarms": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "sidearms.png",
   "tsnap": "sidearms-title.png",
   "tsnap_us": "sidearms-title-us.png",
@@ -61964,6 +63989,13 @@
    }
   ],
   "updated": "2025-02-13",
+  "core_meta": {
+   "tecmo": {
+    "v": "2.1",
+    "u": "2025-02-13",
+    "r": "2025-02-13"
+   }
+  },
   "snap": "silkworm.png",
   "tsnap": "silkworm-title.png",
   "tsnap_us": null,
@@ -62045,6 +64077,13 @@
    }
   ],
   "updated": "2026-05-14",
+  "core_meta": {
+   "Robotron": {
+    "v": "0.9.4",
+    "u": "2026-05-14",
+    "r": "2024-03-09"
+   }
+  },
   "snap": "sinistar.png",
   "tsnap": "sinistar-title.png",
   "tsnap_us": null,
@@ -62160,6 +64199,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "jtskykid": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2026-10-02"
+   }
+  },
   "snap": "skykid.png",
   "tsnap": "skykid-title.png",
   "tsnap_us": null,
@@ -62249,6 +64295,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "jtthundr": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2025-04-25"
+   }
+  },
   "snap": "skykiddx.png",
   "tsnap": "skykiddx-title.png",
   "tsnap_us": null,
@@ -62416,6 +64469,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "jtktiger": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2026-10-11"
+   }
+  },
   "snap": "fshark.png",
   "tsnap": "fshark-title.png",
   "tsnap_us": "fshark-title-us.png",
@@ -62497,6 +64557,13 @@
    }
   ],
   "updated": "2026-07-10",
+  "core_meta": {
+   "Popeye": {
+    "v": "1.1.1",
+    "u": "2026-07-10",
+    "r": "2026-07-10"
+   }
+  },
   "snap": "skyskipr.png",
   "tsnap": "skyskipr-title.png",
   "tsnap_us": null,
@@ -62723,6 +64790,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "jtslyspy": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-06-14"
+   }
+  },
   "snap": "secretag.png",
   "tsnap": "secretag-title.png",
   "tsnap_us": "secretag-title-us.png",
@@ -63108,6 +65182,13 @@
    }
   ],
   "updated": "2026-11-10",
+  "core_meta": {
+   "Snow Board Championship": {
+    "v": "1.0.0",
+    "u": "2026-11-10",
+    "r": "2026-11-10"
+   }
+  },
   "snap": "snowboar.png",
   "tsnap": "snowboar-title.png",
   "tsnap_us": null,
@@ -63655,6 +65736,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "Sega System 16B": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "sonicbom.png",
   "tsnap": "sonicbom-title.png",
   "tsnap_us": null,
@@ -64125,6 +66213,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "jtharier": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2026-09-07"
+   }
+  },
   "snap": "sharrier.png",
   "tsnap": "sharrier-title.png",
   "tsnap_us": null,
@@ -64822,6 +66917,13 @@
    }
   ],
   "updated": "2026-05-14",
+  "core_meta": {
+   "Robotron": {
+    "v": "0.9.4",
+    "u": "2026-05-14",
+    "r": "2024-03-09"
+   }
+  },
   "snap": "splat.png",
   "tsnap": "splat-title.png",
   "tsnap_us": null,
@@ -64926,6 +67028,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "jtshouse": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "splatter.png",
   "tsnap": "splatter-title.png",
   "tsnap_us": null,
@@ -65110,6 +67219,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "jtgae1": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2026-07-05"
+   }
+  },
   "snap": "squash.png",
   "tsnap": "squash-title.png",
   "tsnap_us": null,
@@ -65189,6 +67305,13 @@
    }
   ],
   "updated": "2025-02-28",
+  "core_meta": {
+   "Bagman": {
+    "v": "0.9.0",
+    "u": "2025-02-28",
+    "r": "2025-02-28"
+   }
+  },
   "snap": "squaitsa.png",
   "tsnap": "squaitsa-title.png",
   "tsnap_us": null,
@@ -65533,6 +67656,13 @@
    }
   ],
   "updated": "2025-07-25",
+  "core_meta": {
+   "Starforce": {
+    "v": "0.9.1",
+    "u": "2025-07-25",
+    "r": "2025-07-23"
+   }
+  },
   "snap": "starforc.png",
   "tsnap": "starforc-title.png",
   "tsnap_us": null,
@@ -65804,6 +67934,13 @@
    }
   ],
   "updated": "2026-05-14",
+  "core_meta": {
+   "Robotron": {
+    "v": "0.9.4",
+    "u": "2026-05-14",
+    "r": "2024-03-09"
+   }
+  },
   "snap": "stargate.png",
   "tsnap": "stargate-title.png",
   "tsnap_us": null,
@@ -65929,6 +68066,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "jtsf": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "sf.png",
   "tsnap": "sf-title.png",
   "tsnap_us": null,
@@ -66156,6 +68300,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "Capcom CPS-2": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "sfa2.png",
   "tsnap": "sfa2-title.png",
   "tsnap_us": null,
@@ -66407,6 +68558,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "Capcom CPS-2": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "sfa3.png",
   "tsnap": "sfa3-title.png",
   "tsnap_us": "sfa3-title-us.png",
@@ -66719,6 +68877,18 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "Capcom CPS-1.5": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   },
+   "Capcom CPS-2": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "sfa.png",
   "tsnap": "sfa-title.png",
   "tsnap_us": "sfa-title-us.png",
@@ -66794,6 +68964,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "Capcom CPS-1": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": null,
   "tsnap": null,
   "tsnap_us": null,
@@ -66869,6 +69046,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "Capcom CPS-1": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": null,
   "tsnap": null,
   "tsnap_us": null,
@@ -67190,6 +69374,13 @@
    "SF II"
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "Capcom CPS-1": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "sf2ce.png",
   "tsnap": "sf2ce-title.png",
   "tsnap_us": "sf2ce-title-us.png",
@@ -67307,6 +69498,13 @@
    "SF II"
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "Capcom CPS-1": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "sf2hf.png",
   "tsnap": "sf2hf-title.png",
   "tsnap_us": "sf2hf-title-us.png",
@@ -67678,6 +69876,13 @@
    "SF II"
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "Capcom CPS-1": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "sf2.png",
   "tsnap": "sf2-title.png",
   "tsnap_us": "sf2-title-us.png",
@@ -67824,6 +70029,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "Capcom CPS-2": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "sfz2al.png",
   "tsnap": "sfz2al-title.png",
   "tsnap_us": null,
@@ -68070,6 +70282,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "Capcom CPS-1": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "strider.png",
   "tsnap": "strider-title.png",
   "tsnap_us": null,
@@ -68445,6 +70664,18 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "Sega System 16A": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   },
+   "Sega System 16B": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "sjryuko.png",
   "tsnap": "sjryuko-title.png",
   "tsnap_us": null,
@@ -68673,6 +70904,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "jtriders": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-07-27"
+   }
+  },
   "snap": "ssriders.png",
   "tsnap": "ssriders-title.png",
   "tsnap_us": null,
@@ -68750,6 +70988,13 @@
    }
   ],
   "updated": "2025-02-28",
+  "core_meta": {
+   "Bagman": {
+    "v": "0.9.0",
+    "u": "2025-02-28",
+    "r": "2025-02-28"
+   }
+  },
   "snap": "sbagman.png",
   "tsnap": "sbagman-title.png",
   "tsnap_us": null,
@@ -68867,6 +71112,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "jtsbaskt": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "sbasketb.png",
   "tsnap": "sbasketb-title.png",
   "tsnap_us": null,
@@ -69253,6 +71505,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "jtaliens": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "scontra.png",
   "tsnap": "scontra-title.png",
   "tsnap_us": null,
@@ -69570,6 +71829,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "jtshanon": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "shangon.png",
   "tsnap": "shangon-title.png",
   "tsnap_us": null,
@@ -69739,6 +72005,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "Sega System 16B": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "suprleag.png",
   "tsnap": "suprleag-title.png",
   "tsnap_us": null,
@@ -69935,6 +72208,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "jtpang": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "spang.png",
   "tsnap": "spang-title.png",
   "tsnap_us": "spang-title-us.png",
@@ -70182,6 +72462,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "Capcom CPS-2": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "spf2t.png",
   "tsnap": "spf2t-title.png",
   "tsnap_us": "spf2t-title-us.png",
@@ -70623,6 +72910,13 @@
   ],
   "added": "2026-11-24",
   "updated": "2026-10-15",
+  "core_meta": {
+   "Macross II": {
+    "v": "0.14.0-beta.1",
+    "u": "2026-10-15",
+    "r": "2026-10-15"
+   }
+  },
   "snap": "macross2.png",
   "tsnap": "macross2-title.png",
   "tsnap_us": null,
@@ -70910,6 +73204,13 @@
    "SF II"
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "Capcom CPS-2": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "ssf2t.png",
   "tsnap": "ssf2t-title.png",
   "tsnap_us": "ssf2t-title-us.png",
@@ -71218,6 +73519,13 @@
    "SF II"
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "Capcom CPS-2": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "ssf2.png",
   "tsnap": "ssf2-title.png",
   "tsnap_us": "ssf2-title-us.png",
@@ -71302,6 +73610,13 @@
    }
   ],
   "updated": "2022-09-10",
+  "core_meta": {
+   "xevious": {
+    "v": "0.1.0",
+    "u": "2022-09-10",
+    "r": "2022-09-10"
+   }
+  },
   "snap": "sxevious.png",
   "tsnap": "sxevious-title.png",
   "tsnap_us": null,
@@ -71388,6 +73703,13 @@
    }
   ],
   "updated": "2026-06-27",
+  "core_meta": {
+   "Zaxxon": {
+    "v": "1.3.1",
+    "u": "2026-06-27",
+    "r": "2026-06-27"
+   }
+  },
   "snap": "szaxxon.png",
   "tsnap": "szaxxon-title.png",
   "tsnap_us": null,
@@ -71587,6 +73909,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "jttaitox": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2026-09-04"
+   }
+  },
   "snap": "superman.png",
   "tsnap": "superman-title.png",
   "tsnap_us": "superman-title-us.png",
@@ -71708,6 +74037,18 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "jtparoda": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-08-30"
+   },
+   "jtsuratk": {
+    "v": "e00420d",
+    "u": "2025-10-31",
+    "r": "2025-08-29"
+   }
+  },
   "snap": "suratk.png",
   "tsnap": "suratk-title.png",
   "tsnap_us": null,
@@ -72056,6 +74397,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "jtshouse": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "tankfrce.png",
   "tsnap": "tankfrce-title.png",
   "tsnap_us": "tankfrce-title-us.png",
@@ -72205,6 +74553,13 @@
    }
   ],
   "updated": "2026-06-25",
+  "core_meta": {
+   "Tapper": {
+    "v": "1.4.0",
+    "u": "2026-06-25",
+    "r": "2026-06-25"
+   }
+  },
   "snap": "tapper.png",
   "tsnap": "tapper-title.png",
   "tsnap_us": null,
@@ -72634,6 +74989,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "jttmnt": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "tmnt.png",
   "tsnap": "tmnt-title.png",
   "tsnap_us": "tmnt-title-us.png",
@@ -72797,6 +75159,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "jtriders": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-07-27"
+   }
+  },
   "snap": "tmnt2.png",
   "tsnap": "tmnt2-title.png",
   "tsnap_us": null,
@@ -72922,6 +75291,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "jtwc": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-11-08"
+   }
+  },
   "snap": "tehkanwc.png",
   "tsnap": "tehkanwc-title.png",
   "tsnap_us": null,
@@ -73364,6 +75740,13 @@
    }
   ],
   "updated": "2026-10-24",
+  "core_meta": {
+   "Tempest": {
+    "v": "0.1.3",
+    "u": "2026-10-24",
+    "r": "2026-10-13"
+   }
+  },
   "snap": "tempest.png",
   "tsnap": "tempest-title.png",
   "tsnap_us": null,
@@ -73799,6 +76182,18 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "Sega System 16A": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   },
+   "Sega System 16B": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "tetris.png",
   "tsnap": "tetris-title.png",
   "tsnap_us": null,
@@ -74093,6 +76488,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "jtflstory": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-12-14"
+   }
+  },
   "snap": "flstory.png",
   "tsnap": "flstory-title.png",
   "tsnap_us": null,
@@ -74186,6 +76588,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "jtfround": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "fround.png",
   "tsnap": "fround-title.png",
   "tsnap_us": null,
@@ -74272,6 +76681,13 @@
   ],
   "title_tip": "Not a US arcade title — 'The Genji and the Heike Clans' is the name of the console version.",
   "updated": "2026-11-11",
+  "core_meta": {
+   "jtthundr": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2025-04-25"
+   }
+  },
   "snap": "genpeitd.png",
   "tsnap": "genpeitd-title.png",
   "tsnap_us": null,
@@ -74503,6 +76919,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "Capcom CPS-1": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "kod.png",
   "tsnap": "kod-title.png",
   "tsnap_us": "kod-title-us.png",
@@ -76331,6 +78754,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "jtkiwi": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "tnzs.png",
   "tsnap": "tnzs-title.png",
   "tsnap_us": "tnzs-title-us.png",
@@ -76452,6 +78882,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "Capcom CPS-1.5": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "punisher.png",
   "tsnap": "punisher-title.png",
   "tsnap_us": "punisher-title-us.png",
@@ -76537,6 +78974,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "jtthundr": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2025-04-25"
+   }
+  },
   "snap": "roishtar.png",
   "tsnap": "roishtar-title.png",
   "tsnap_us": null,
@@ -76714,6 +79158,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "jtsimson": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "simpsons.png",
   "tsnap": "simpsons-title.png",
   "tsnap_us": null,
@@ -76834,6 +79285,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "jtrumble": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-09-06"
+   }
+  },
   "snap": "srumbler.png",
   "tsnap": "srumbler-title.png",
   "tsnap_us": null,
@@ -77315,6 +79773,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "Capcom CPS-1": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "3wonders.png",
   "tsnap": "3wonders-title.png",
   "tsnap_us": null,
@@ -77430,6 +79895,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "jtaliens": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "thunderx.png",
   "tsnap": "thunderx-title.png",
   "tsnap_us": null,
@@ -77535,6 +80007,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "jttmnt": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "thndrx2.png",
   "tsnap": "thndrx2-title.png",
   "tsnap_us": null,
@@ -77741,6 +80220,13 @@
    }
   ],
   "updated": "2026-11-05",
+  "core_meta": {
+   "Cave 68000": {
+    "v": "1.1.2",
+    "u": "2026-11-05",
+    "r": "2026-10-15"
+   }
+  },
   "snap": "theroes.png",
   "tsnap": "theroes-title.png",
   "tsnap_us": null,
@@ -77819,6 +80305,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "jtgae1": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2026-07-05"
+   }
+  },
   "snap": "thoop.png",
   "tsnap": "thoop-title.png",
   "tsnap_us": null,
@@ -77939,6 +80432,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "jttora": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "tigeroad.png",
   "tsnap": "tigeroad-title.png",
   "tsnap_us": null,
@@ -78097,6 +80597,13 @@
    }
   ],
   "updated": "2026-06-25",
+  "core_meta": {
+   "Tapper": {
+    "v": "1.4.0",
+    "u": "2026-06-25",
+    "r": "2026-06-25"
+   }
+  },
   "snap": "timber.png",
   "tsnap": "timber-title.png",
   "tsnap_us": null,
@@ -78378,6 +80885,18 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "Sega System 16A": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   },
+   "Sega System 16B": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "timescan.png",
   "tsnap": "timescan-title.png",
   "tsnap_us": null,
@@ -78606,6 +81125,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "jttoki": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "toki.png",
   "tsnap": "toki-title.png",
   "tsnap_us": "toki-title-us.png",
@@ -78809,6 +81335,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "jtbubl": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "tokio.png",
   "tsnap": "tokio-title.png",
   "tsnap_us": "tokio-title-us.png",
@@ -79228,6 +81761,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "Sega System 16B": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "toryumon.png",
   "tsnap": "toryumon-title.png",
   "tsnap_us": null,
@@ -79392,6 +81932,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "Sega System 16B": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "tturf.png",
   "tsnap": "tturf-title.png",
   "tsnap_us": "tturf-title-us.png",
@@ -79506,6 +82053,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "jttrack": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "trackfld.png",
   "tsnap": "trackfld-title.png",
   "tsnap_us": null,
@@ -79704,6 +82258,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "jtlabrun": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-08-09"
+   }
+  },
   "snap": "tricktrp.png",
   "tsnap": "tricktrp-title.png",
   "tsnap_us": null,
@@ -79787,6 +82348,13 @@
    }
   ],
   "updated": "2024-11-16",
+  "core_meta": {
+   "trog": {
+    "v": "1.0.7",
+    "u": "2024-11-16",
+    "r": "2024-11-16"
+   }
+  },
   "snap": "trog.png",
   "tsnap": "trog-title.png",
   "tsnap_us": null,
@@ -79936,6 +82504,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "jttrojan": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "trojan.png",
   "tsnap": "trojan-title.png",
   "tsnap_us": null,
@@ -80019,6 +82594,13 @@
    }
   ],
   "updated": "2026-10-14",
+  "core_meta": {
+   "Tron": {
+    "v": "0.2.0",
+    "u": "2026-10-14",
+    "r": "2026-10-14"
+   }
+  },
   "snap": "tron.png",
   "tsnap": "tron-title.png",
   "tsnap_us": null,
@@ -80340,6 +82922,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "jtoutrun": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "toutrun.png",
   "tsnap": "toutrun-title.png",
   "tsnap_us": null,
@@ -80564,6 +83153,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "jtktiger": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2026-10-11"
+   }
+  },
   "snap": "twincobr.png",
   "tsnap": "twincobr-title.png",
   "tsnap_us": "twincobr-title-us.png",
@@ -80758,6 +83354,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "jttaitox": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2026-09-04"
+   }
+  },
   "snap": "twinhawk.png",
   "tsnap": "twinhawk-title.png",
   "tsnap_us": "twinhawk-title-us.png",
@@ -81259,6 +83862,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "jtajax": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2025-07-04"
+   }
+  },
   "snap": "ajax.png",
   "tsnap": "ajax-title.png",
   "tsnap_us": "ajax-title-us.png",
@@ -81379,6 +83989,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "Capcom CPS-1": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "unsquad.png",
   "tsnap": "unsquad-title.png",
   "tsnap_us": null,
@@ -81841,6 +84458,13 @@
   ],
   "series_pos": 3,
   "updated": "2026-11-11",
+  "core_meta": {
+   "Capcom CPS-2": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "vhunt2.png",
   "tsnap": "vhunt2-title.png",
   "tsnap_us": null,
@@ -81940,6 +84564,13 @@
   ],
   "series_pos": 4,
   "updated": "2026-11-11",
+  "core_meta": {
+   "Capcom CPS-2": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "vsav2.png",
   "tsnap": "vsav2-title.png",
   "tsnap_us": null,
@@ -82103,6 +84734,13 @@
   ],
   "series_pos": 2,
   "updated": "2026-11-11",
+  "core_meta": {
+   "Capcom CPS-2": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "vsav.png",
   "tsnap": "vsav-title.png",
   "tsnap_us": "vsav-title-us.png",
@@ -82345,6 +84983,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "Capcom CPS-1": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "varth.png",
   "tsnap": "varth-title.png",
   "tsnap_us": "varth-title-us.png",
@@ -82420,6 +85065,13 @@
    }
   ],
   "updated": "2022-09-03",
+  "core_meta": {
+   "galaga": {
+    "v": "0.1.0",
+    "u": "2022-09-03",
+    "r": "2022-09-03"
+   }
+  },
   "snap": null,
   "tsnap": null,
   "tsnap_us": null,
@@ -82495,6 +85147,13 @@
    }
   ],
   "updated": "2022-09-03",
+  "core_meta": {
+   "galaga": {
+    "v": "0.1.0",
+    "u": "2022-09-03",
+    "r": "2022-09-03"
+   }
+  },
   "snap": null,
   "tsnap": null,
   "tsnap_us": null,
@@ -82570,6 +85229,13 @@
    }
   ],
   "updated": "2022-09-03",
+  "core_meta": {
+   "galaga": {
+    "v": "0.1.0",
+    "u": "2022-09-03",
+    "r": "2022-09-03"
+   }
+  },
   "snap": null,
   "tsnap": null,
   "tsnap_us": null,
@@ -82783,6 +85449,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "jtsimson": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "vendetta.png",
   "tsnap": "vendetta-title.png",
   "tsnap_us": "vendetta-title-us.png",
@@ -82860,6 +85533,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "jtflstory": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-12-14"
+   }
+  },
   "snap": "victnine.png",
   "tsnap": "victnine-title.png",
   "tsnap_us": null,
@@ -83125,6 +85805,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "jtvigil": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "vigilant.png",
   "tsnap": "vigilant-title.png",
   "tsnap_us": "vigilant-title-us.png",
@@ -83203,6 +85890,13 @@
    }
   ],
   "updated": "2024-07-19",
+  "core_meta": {
+   "Gauntlet": {
+    "v": "1.0.2",
+    "u": "2024-07-19",
+    "r": "2024-06-12"
+   }
+  },
   "snap": "vindctr2.png",
   "tsnap": "vindctr2-title.png",
   "tsnap_us": null,
@@ -83431,6 +86125,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "jtvlfied": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2026-08-16"
+   }
+  },
   "snap": "volfied.png",
   "tsnap": "volfied-title.png",
   "tsnap_us": "volfied-title-us.png",
@@ -83644,6 +86345,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "jt1942": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "vulgus.png",
   "tsnap": "vulgus-title.png",
   "tsnap_us": null,
@@ -84316,6 +87024,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "Capcom CPS-1.5": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "wof.png",
   "tsnap": "wof-title.png",
   "tsnap_us": "wof-title-us.png",
@@ -84585,6 +87300,13 @@
   ],
   "title_tip": "Not a US arcade title — 'Where's Wally?' is the US title of the media franchise; the game was not released outside Japan.",
   "updated": "2026-11-11",
+  "core_meta": {
+   "Sega System 18": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-24"
+   }
+  },
   "snap": "wwallyj.png",
   "tsnap": "wwallyj-title.png",
   "tsnap_us": null,
@@ -84692,6 +87414,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "jtgaiden": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2025-01-17"
+   }
+  },
   "snap": "wildfang.png",
   "tsnap": "wildfang-title.png",
   "tsnap_us": null,
@@ -84784,6 +87513,13 @@
    }
   ],
   "updated": "2026-10-14",
+  "core_meta": {
+   "moobucky": {
+    "v": "0.4.1",
+    "u": "2026-10-14",
+    "r": "2026-10-14"
+   }
+  },
   "snap": "moomesa.png",
   "tsnap": "moomesa-title.png",
   "tsnap_us": null,
@@ -84978,6 +87714,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "Capcom CPS-1": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "willow.png",
   "tsnap": "willow-title.png",
   "tsnap_us": "willow-title-us.png",
@@ -85651,6 +88394,18 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "Sega System 16A": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   },
+   "Sega System 16B": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "wb3.png",
   "tsnap": "wb3-title.png",
   "tsnap_us": null,
@@ -85732,6 +88487,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "jtthundr": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2025-04-25"
+   }
+  },
   "snap": "wndrmomo.png",
   "tsnap": "wndrmomo-title.png",
   "tsnap_us": null,
@@ -85811,6 +88573,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "jtkarnov": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "wndrplnt.png",
   "tsnap": "wndrplnt-title.png",
   "tsnap_us": null,
@@ -86399,6 +89168,13 @@
    }
   ],
   "updated": "2026-11-10",
+  "core_meta": {
+   "World Rally": {
+    "v": "1.0.0",
+    "u": "2026-11-10",
+    "r": "2026-11-10"
+   }
+  },
   "snap": "wrally.png",
   "tsnap": "wrally-title.png",
   "tsnap_us": null,
@@ -86536,6 +89312,13 @@
    }
   ],
   "updated": "2026-11-10",
+  "core_meta": {
+   "World Rally 2": {
+    "v": "1.0.0",
+    "u": "2026-11-10",
+    "r": "2026-11-10"
+   }
+  },
   "snap": "wrally2.png",
   "tsnap": "wrally2-title.png",
   "tsnap_us": null,
@@ -86644,6 +89427,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "Sega System 16B": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "wrestwar.png",
   "tsnap": "wrestwar-title.png",
   "tsnap_us": null,
@@ -86790,6 +89580,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "jtwwfss": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-09-06"
+   }
+  },
   "snap": "wwfsstar.png",
   "tsnap": "wwfsstar-title.png",
   "tsnap_us": "wwfsstar-title-us.png",
@@ -87142,6 +89939,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "jtxmen": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-10-11"
+   }
+  },
   "snap": "xmen.png",
   "tsnap": "xmen-title.png",
   "tsnap_us": null,
@@ -87410,6 +90214,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "Capcom CPS-2": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "xmvsf.png",
   "tsnap": "xmvsf-title.png",
   "tsnap_us": "xmvsf-title-us.png",
@@ -87666,6 +90477,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "Capcom CPS-2": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "xmcota.png",
   "tsnap": "xmcota-title.png",
   "tsnap_us": "xmcota-title-us.png",
@@ -87849,6 +90667,13 @@
    }
   ],
   "updated": "2026-10-13",
+  "core_meta": {
+   "xenophobe": {
+    "v": "1.2.1",
+    "u": "2026-10-13",
+    "r": "2026-08-18"
+   }
+  },
   "snap": "xenophob.png",
   "tsnap": "xenophob-title.png",
   "tsnap_us": null,
@@ -87978,6 +90803,13 @@
    }
   ],
   "updated": "2022-09-10",
+  "core_meta": {
+   "xevious": {
+    "v": "0.1.0",
+    "u": "2022-09-10",
+    "r": "2022-09-10"
+   }
+  },
   "snap": "xevious.png",
   "tsnap": "xevious-title.png",
   "tsnap_us": null,
@@ -88053,6 +90885,13 @@
    }
   ],
   "updated": "2022-09-10",
+  "core_meta": {
+   "xevious": {
+    "v": "0.1.0",
+    "u": "2022-09-10",
+    "r": "2022-09-10"
+   }
+  },
   "snap": null,
   "tsnap": null,
   "tsnap_us": null,
@@ -88128,6 +90967,13 @@
    }
   ],
   "updated": "2022-09-10",
+  "core_meta": {
+   "xevious": {
+    "v": "0.1.0",
+    "u": "2022-09-10",
+    "r": "2022-09-10"
+   }
+  },
   "snap": null,
   "tsnap": null,
   "tsnap_us": null,
@@ -88203,6 +91049,13 @@
    }
   ],
   "updated": "2022-09-10",
+  "core_meta": {
+   "xevious": {
+    "v": "0.1.0",
+    "u": "2022-09-10",
+    "r": "2022-09-10"
+   }
+  },
   "snap": null,
   "tsnap": null,
   "tsnap_us": null,
@@ -88278,6 +91131,13 @@
    }
   ],
   "updated": "2022-09-10",
+  "core_meta": {
+   "xevious": {
+    "v": "0.1.0",
+    "u": "2022-09-10",
+    "r": "2022-09-10"
+   }
+  },
   "snap": null,
   "tsnap": null,
   "tsnap_us": null,
@@ -88435,6 +91295,13 @@
    }
   ],
   "updated": "2022-09-10",
+  "core_meta": {
+   "xevious": {
+    "v": "0.1.0",
+    "u": "2022-09-10",
+    "r": "2022-09-10"
+   }
+  },
   "snap": null,
   "tsnap": null,
   "tsnap_us": null,
@@ -88538,6 +91405,13 @@
    }
   ],
   "updated": "2026-11-11",
+  "core_meta": {
+   "jtyiear": {
+    "v": "ea0ef4e",
+    "u": "2026-11-11",
+    "r": "2024-05-11"
+   }
+  },
   "snap": "yiear.png",
   "tsnap": "yiear-title.png",
   "tsnap_us": null,
@@ -88631,6 +91505,13 @@
    }
   ],
   "updated": "2026-06-27",
+  "core_meta": {
+   "Zaxxon": {
+    "v": "1.3.1",
+    "u": "2026-06-27",
+    "r": "2026-06-27"
+   }
+  },
   "snap": "zaxxon.png",
   "tsnap": "zaxxon-title.png",
   "tsnap_us": null,
