@@ -551,10 +551,12 @@ function platStringFor(r, name){
   const ln = name.toLowerCase();
   return (r.platforms || []).find(p => { const lp = p.toLowerCase(); return lp === ln || lp.startsWith(ln + " \u00b7 "); });
 }
-function corePageLink(r, name){
-  const s = platStringFor(r, name);
-  if (!s) return "";
-  return `<a class="corepage-link" href="#c=${encodeURIComponent(pidOfString(s))}" title="Core page">\u203a</a>`;
+function corePageLink(r, x){
+  let pid = null;
+  if (typeof x === "string") { const s = platStringFor(r, x); if (s) pid = pidOfString(s); }
+  else pid = paPid(r, x);
+  if (!pid) return "";
+  return `<a class="corepage-link" href="#c=${encodeURIComponent(pid)}" title="Core page">\u203a</a>`;
 }
 let CORES = null, CVIEW = null, COREVIEW = null, _routed = false, CV_SORT = { k: "platform", d: 1 };
 function coreInfoMap(){
@@ -567,12 +569,31 @@ function coreInfoMap(){
   }
   for (const r of DATA) for (const pa of r.core_authors || []) {
     const s = platStringFor(r, pa.platform);
-    if (!s) continue;
-    const e = m.get(pidOfString(s));
+    const pid = pa.pid || (s ? pidOfString(s) : null);
+    if (!pid) continue;
+    const e = m.get(pid);
     if (e) { e.platform = pa.platform; if (!e.authors.length && pa.authors && pa.authors.length) e.authors = pa.authors; }
   }
+  // Libellés : quand un même nom d'affichage couvre plusieurs cores
+  // d'auteurs différents, on qualifie par l'auteur (Syl, 2026-12-01).
+  const byPlat = new Map();
+  for (const e of m.values()) { e.label = e.platform; if (!byPlat.has(e.platform)) byPlat.set(e.platform, []); byPlat.get(e.platform).push(e); }
+  for (const es of byPlat.values()) if (es.length > 1) for (const e of es) {
+    e.label = e.platform + " (" + (e.authors.length ? e.authors[0].name : e.pid) + ")";
+  }
+  const seenLab = new Set();
+  for (const e of m.values()) { if (seenLab.has(e.label)) e.label = e.platform + " (" + e.pid + ")"; seenLab.add(e.label); }
   return m;
 }
+let _coreLabels = null;
+function coreLabels(){
+  if (_coreLabels) return _coreLabels;
+  _coreLabels = new Map();
+  for (const e of coreInfoMap().values()) _coreLabels.set(e.pid, e.label);
+  return _coreLabels;
+}
+function paPid(r, pa){ return pa.pid || pidOfString(platStringFor(r, pa.platform) || pa.platform); }
+function paLabel(r, pa){ return coreLabels().get(paPid(r, pa)) || pa.platform; }
 function verLabel(v){ return (v && /^v?\d+\.\d+/.test(v)) ? v.replace(/^v/, "") : "\u2014"; }
 function ensureCores(cb){ if (CORES) return cb(); fetch("cores.json", { cache: "no-cache" }).then(r => r.ok ? r.json() : {}).catch(() => ({})).then(c => { CORES = c; cb(); }); }
 function showCoreUI(){ $("mainview").hidden = true; const a = document.querySelector(".shell aside"); if (a) a.style.display = "none"; $("coreview").hidden = false; window.scrollTo(0, 0); }
@@ -592,7 +613,7 @@ function renderCoreIndex(){
   $("coreview").innerHTML = `<button class="cv-back" id="cv-close">\u2190 All games</button>
   <h2>Cores</h2><p class="cv-meta">${infos.length} cores \u00b7 click a core for its page</p>
   <table class="cv-table"><thead><tr><th data-cvs="platform">Core${arrow("platform")}</th><th>Author</th><th data-cvs="games">Games${arrow("games")}</th><th>Version</th><th data-cvs="updated">Updated${arrow("updated")}</th></tr></thead>
-  <tbody>${infos.map(e => { const m = CORES[e.pid] || {}; return `<tr><td><a href="#c=${encodeURIComponent(e.pid)}">${esc(e.platform)}</a>${e.patreon ? " " + LOCK_ICO : ""}</td><td>${e.authors.map(a => esc(a.name)).join(", ") || "\u2014"}</td><td>${e.games}</td><td>${esc(verLabel(m.v))}</td><td>${m.u ? fmtDate(m.u) : "\u2014"}</td></tr>`; }).join("")}</tbody></table>`;
+  <tbody>${infos.map(e => { const m = CORES[e.pid] || {}; return `<tr><td><a href="#c=${encodeURIComponent(e.pid)}">${esc(e.label)}</a>${e.patreon ? " " + LOCK_ICO : ""}</td><td>${e.authors.map(a => esc(a.name)).join(", ") || "\u2014"}</td><td>${e.games}</td><td>${esc(verLabel(m.v))}</td><td>${m.u ? fmtDate(m.u) : "\u2014"}</td></tr>`; }).join("")}</tbody></table>`;
   $("cv-close").addEventListener("click", () => { location.hash = ""; });
   document.querySelectorAll("#coreview th[data-cvs]").forEach(th => th.addEventListener("click", () => {
     const key = th.dataset.cvs;
@@ -607,7 +628,7 @@ function renderCoreHead(){
   const m = (CORES && CORES[COREVIEW.pid]) || {};
   $("listhead").hidden = false;
   const title = $("listtitle");
-  title.innerHTML = esc(e.platform) + ' <span class="corepill">CORE</span>' + (e.patreon ? " " + LOCK_ICO : "");
+  title.innerHTML = esc(e.label) + ' <span class="corepill">CORE</span>' + (e.patreon ? " " + LOCK_ICO : "");
   title.classList.remove("own"); title.title = "";
   $("l-share").hidden = true; $("l-del").hidden = true; $("l-copy").hidden = true;
   const games = DATA.filter(r => (r.platforms || []).some(p => pidOfString(p) === COREVIEW.pid));
@@ -631,17 +652,14 @@ function openCorePage(pid){
   const e = coreInfoMap().get(pid);
   if (!e) return;
   activeListId = "";
-  COREVIEW = { pid, platform: e.platform };
-  COREF = e.platform;
-  $("f-core").value = e.platform;
+  COREVIEW = { pid, platform: e.label };
+  COREF = e.label;
+  $("f-core").value = e.label;
   refreshListHead(); apply(); window.scrollTo(0, 0);
   ensureCores(() => { if (COREVIEW && COREVIEW.pid === pid) refreshListHead(); });
 }
 function openCoreByName(name){
-  for (const r of DATA) {
-    const s = platStringFor(r, name);
-    if (s) { location.hash = "c=" + encodeURIComponent(pidOfString(s)); return; }
-  }
+  for (const e of coreInfoMap().values()) if (e.label === name) { location.hash = "c=" + encodeURIComponent(e.pid); return; }
 }
 function routeHash(){
   _routed = true;
@@ -670,9 +688,9 @@ function lockedPlatforms(r) {
   const out = new Set();
   if (!r.patreon || !r.core_authors) return out;
   for (const pa of r.core_authors) {
-    const p = pa.platform.toLowerCase();
-    const vs = r.versions.filter(v => (v.cores || []).some(c => { const cl = c.toLowerCase(); return cl === p || cl.startsWith(p + " \u00b7 "); }));
-    if (vs.length && vs.every(v => v.patreon)) out.add(pa.platform);
+    const pid = paPid(r, pa);
+    const vs = r.versions.filter(v => (v.cores || []).some(c => pidOfString(c) === pid));
+    if (vs.length && vs.every(v => v.patreon)) out.add(pid);
   }
   return out;
 }
@@ -729,8 +747,8 @@ function cardHtml(r){
     : r.brew ? ' <span class="badge b-brew">HOMEBREW</span>' : "")
     + (r.proto ? ' <span class="badge b-proto">PROTO</span>' : "");
   const coreLine = (r.core_authors && r.core_authors.length)
-    ? r.core_authors.map(pa => `<span class="flink" data-core="${esc(pa.platform)}">${esc(pa.platform)}</span> (${pa.authors.map(a => `<a href="${esc(a.url)}" target="_blank" rel="noopener">${esc(a.name)}</a>`).join(", ")})${lockedPlatforms(r).has(pa.platform) ? LOCK_ICO : ""}${corePageLink(r, pa.platform)}`).join("<br>")
-    : r.platforms.map(p => `<span class="flink" data-core="${esc(p)}">${esc(p)}</span>${corePageLink(r, p)}`).join("<br>");
+    ? r.core_authors.map(pa => `<span class="flink" data-core="${esc(paLabel(r, pa))}">${esc(pa.platform)}</span> (${pa.authors.map(a => `<a href="${esc(a.url)}" target="_blank" rel="noopener">${esc(a.name)}</a>`).join(", ")})${lockedPlatforms(r).has(paPid(r, pa)) ? LOCK_ICO : ""}${corePageLink(r, pa)}`).join("<br>")
+    : r.platforms.map(p => `<span class="flink" data-core="${esc(coreLabels().get(pidOfString(p)) || p)}">${esc(p)}</span>${corePageLink(r, p)}`).join("<br>");
   const vid = VIDEOS[r.set] ? `<span class="vidtag">▶ Video</span>` : "";
   const meta1 = [DISP.cols.year ? (r.year ? `<span class="flink" data-year="${r.year}" title="Show only ${r.year}">${r.year}</span>` : "—") : "", DISP.cols.pub ? (r.manufacturer ? `<span class="flink" data-pub="${esc(r.manufacturer)}" title="Show only this publisher">${esc(r.manufacturer)}</span>` : "—") : ""].filter(Boolean).join(" · ");
   const playersPart = (r.players ? `${r.players} player${r.players > 1 ? "s" : ""}${r.players > 1 && !r.sim ? " (alternating)" : ""}` : "") + (r.coop ? ' <span class="badge b-coop">CO-OP</span>' : "") + (r.comp ? ' <span class="badge b-vs">VERSUS</span>' : "");
@@ -763,13 +781,13 @@ function apply(){
     if (q && !r._q.includes(nq) && !(qtoks.length > 1 && r._qt && qtoks.every(t => r._qt.has(t))) && !(cq.length >= 4 && (r._qc || "").includes(cq))) return false;
     if (genre && !(r.genres || []).includes(genre)) return false;
     if (pub && r.manufacturer !== pub) return false;
-    if (core && !(r.core_authors || []).some(pa => pa.platform === core) && !(r.platforms || []).some(p => p.split(" · ")[0].toLowerCase() === core.toLowerCase())) return false;
+    if (core && !(r.core_authors || []).some(pa => paLabel(r, pa) === core) && !(r.platforms || []).some(p => (coreLabels().get(pidOfString(p)) || p.split(" · ")[0]) === core)) return false;
     if (author && !r.authors.includes(author)) return false;
     if (board && !r.boards.includes(board)) return false;
     if (port && !(r._ports || []).includes(port)) return false;
     if (year && decade(r.year) !== year) return false;
     if (YEARF !== null && r.year !== YEARF) return false;
-    if (COREF && !(r.core_authors || []).some(pa => pa.platform === COREF) && !(r.platforms || []).includes(COREF)) return false;
+    if (COREF && !(r.core_authors || []).some(pa => paLabel(r, pa) === COREF) && !(r.platforms || []).some(p => (coreLabels().get(pidOfString(p)) || p) === COREF)) return false;
     if (players){ if (!r.players) return false; if (players === "4" ? r.players < 4 : r.players !== +players) return false; }
     if (SPECIAL === "proto" && !r.proto) return false;
     if (SPECIAL === "hacks" && !(r.hack || r.brew)) return false; // pastille : QUE des hacks & homebrews (Syl, 2026-11-30)
@@ -849,7 +867,7 @@ function apply(){
     <td class="c-pub">${r.manufacturer ? `<span class="flink" data-pub="${esc(r.manufacturer)}" title="Show only this publisher">${esc(r.manufacturer)}</span>` : "—"}</td>
     <td class="c-genre">${esc((r.genres && r.genres.length ? r.genres.join(", ") : r.genre) || "—")}</td>
     <td class="c-players">${r.players ? `${r.players} player${r.players>1?"s":""}${r.players>1 && !r.sim ? " (alternating)" : ""}` : "—"}${r.coop?' <span class="badge b-coop">CO-OP</span>':""}${r.comp?' <span class="badge b-vs">VERSUS</span>':""}</td>
-    <td class="ports c-core">${(r.core_authors && r.core_authors.length) ? r.core_authors.map(pa => `<div><span class="flink" data-core="${esc(pa.platform)}">${esc(pa.platform)}</span> (${pa.authors.map(a => `<a href="${esc(a.url)}" target="_blank" rel="noopener">${esc(a.name)}</a>`).join(", ")})${lockedPlatforms(r).has(pa.platform) ? LOCK_ICO : ""}${corePageLink(r, pa.platform)}</div>`).join("") : r.platforms.map(p => `<span class="flink" data-core="${esc(p)}">${esc(p)}</span>${corePageLink(r, p)}`).join(", ")}${r.versions.length > 1 ? `<div class="vcount">${r.versions.length} versions</div>` : ""}</td>
+    <td class="ports c-core">${(r.core_authors && r.core_authors.length) ? r.core_authors.map(pa => `<div><span class="flink" data-core="${esc(paLabel(r, pa))}">${esc(pa.platform)}</span> (${pa.authors.map(a => `<a href="${esc(a.url)}" target="_blank" rel="noopener">${esc(a.name)}</a>`).join(", ")})${lockedPlatforms(r).has(paPid(r, pa)) ? LOCK_ICO : ""}${corePageLink(r, pa)}</div>`).join("") : r.platforms.map(p => `<span class="flink" data-core="${esc(coreLabels().get(pidOfString(p)) || p)}">${esc(p)}</span>${corePageLink(r, p)}`).join(", ")}${r.versions.length > 1 ? `<div class="vcount">${r.versions.length} versions</div>` : ""}</td>
     <td class="ports c-ports">${(r.home_ports || []).length ? (r.home_ports || []).map(p => { const a = (r.ports_aka || {})[p]; return esc(p) + (a ? ` <span class="aka">(${esc(a)})</span>` : ""); }).join(", ") : "—"}</td>
   </tr>`;
   }).join("");
@@ -1775,7 +1793,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(d => {
   $("gen").textContent = new Date().toISOString().slice(0,10);
   fillSelect("f-genre", DATA.flatMap(r => r.genres || []));
   fillSelect("f-pub", DATA.map(r => r.manufacturer));
-  fillSelect("f-core", [...coreInfoMap().values()].map(e => e.platform));
+  fillSelect("f-core", [...coreInfoMap().values()].map(e => e.label));
   fillSelect("f-author", DATA.flatMap(r => r.authors));
   fillSelect("f-board", DATA.flatMap(r => r.boards));
   fillSelect("f-port", DATA.flatMap(r => r._ports || []));

@@ -48,6 +48,7 @@
   "core_authors": [
    {
     "platform": "jt88game",
+    "pid": "jt88game",
     "authors": [
      {
       "name": "jotego",
@@ -159,6 +160,7 @@
   "core_authors": [
    {
     "platform": "Great 1000 Miles Rally",
+    "pid": "great 1000 miles rally",
     "authors": [
      {
       "name": "frazilpop",
@@ -264,6 +266,7 @@
   "core_authors": [
    {
     "platform": "Capcom CPS-1",
+    "pid": "jtcps1",
     "authors": [
      {
       "name": "jotego",
@@ -385,6 +388,7 @@
   "core_authors": [
    {
     "platform": "jt1942",
+    "pid": "jt1942",
     "authors": [
      {
       "name": "jotego",
@@ -526,6 +530,7 @@
   "core_authors": [
    {
     "platform": "jt1943",
+    "pid": "jt1943",
     "authors": [
      {
       "name": "jotego",
@@ -620,6 +625,7 @@
   "core_authors": [
    {
     "platform": "jt1943",
+    "pid": "jt1943",
     "authors": [
      {
       "name": "jotego",
@@ -771,6 +777,7 @@
   "core_authors": [
    {
     "platform": "jt1943",
+    "pid": "jt1943",
     "authors": [
      {
       "name": "jotego",
@@ -854,6 +861,7 @@
   "core_authors": [
    {
     "platform": "Capcom CPS-2",
+    "pid": "jtcps2",
     "authors": [
      {
       "name": "jotego",
@@ -972,6 +980,7 @@
   "core_authors": [
    {
     "platform": "Capcom CPS-2",
+    "pid": "jtcps2",
     "authors": [
      {
       "name": "jotego",
@@ -1157,6 +1166,7 @@
   "core_authors": [
    {
     "platform": "NHL Open Ice",
+    "pid": "openice",
     "authors": [
      {
       "name": "auricom79",
@@ -1236,6 +1246,7 @@
   "core_authors": [
    {
     "platform": "Neo Geo",
+    "pid": "neogeo",
     "authors": [
      {
       "name": "Mazamars312",
@@ -1245,6 +1256,7 @@
    },
    {
     "platform": "NeoMillie",
+    "pid": "neomillie",
     "authors": [
      {
       "name": "uniplexed",
@@ -1363,6 +1375,7 @@
   "core_authors": [
    {
     "platform": "Neo Geo",
+    "pid": "neogeo",
     "authors": [
      {
       "name": "Mazamars312",
@@ -1372,6 +1385,7 @@
    },
    {
     "platform": "NeoMillie",
+    "pid": "neomillie",
     "authors": [
      {
       "name": "uniplexed",
@@ -1459,11 +1473,18 @@
   "core_authors": [
    {
     "platform": "Sega System 1/2",
+    "pid": "segasys1",
     "authors": [
      {
       "name": "finn2k1",
       "url": "https://github.com/finner/openFPGA-SEGASYS1"
-     },
+     }
+    ]
+   },
+   {
+    "platform": "Sega System 1/2",
+    "pid": "segasystem1",
+    "authors": [
      {
       "name": "opengateware",
       "url": "https://github.com/opengateware/openFPGA-vault"
@@ -1543,6 +1564,7 @@
   "core_authors": [
    {
     "platform": "Atari System 2",
+    "pid": "atarisy2",
     "authors": [
      {
       "name": "plasticbugs",
@@ -1628,6 +1650,7 @@
   "core_authors": [
    {
     "platform": "Sega System 16A",
+    "pid": "jts16",
     "authors": [
      {
       "name": "jotego",
@@ -1706,6 +1729,7 @@
   "core_authors": [
    {
     "platform": "Sega System 16A",
+    "pid": "jts16",
     "authors": [
      {
       "name": "jotego",
@@ -1715,6 +1739,7 @@
    },
    {
     "platform": "Sega System 16B",
+    "pid": "jts16b",
     "authors": [
      {
       "name": "jotego",
@@ -1903,6 +1928,7 @@
   "core_authors": [
    {
     "platform": "jtpang",
+    "pid": "jtpang",
     "authors": [
      {
       "name": "jotego",
@@ -1982,6 +2008,7 @@
   "core_authors": [
    {
     "platform": "Capcom CPS-1",
+    "pid": "jtcps1",
     "authors": [
      {
       "name": "jotego",
@@ -2086,6 +2113,7 @@
   "core_authors": [
    {
     "platform": "Neo Geo",
+    "pid": "neogeo",
     "authors": [
      {
       "name": "Mazamars312",
@@ -2095,6 +2123,7 @@
    },
    {
     "platform": "NeoMillie",
+    "pid": "neomillie",
     "authors": [
      {
       "name": "uniplexed",
@@ -2184,6 +2213,7 @@
   "core_authors": [
    {
     "platform": "Neo Geo",
+    "pid": "neogeo",
     "authors": [
      {
       "name": "Mazamars312",
@@ -2193,6 +2223,7 @@
    },
    {
     "platform": "NeoMillie",
+    "pid": "neomillie",
     "authors": [
      {
       "name": "uniplexed",
@@ -2282,6 +2313,7 @@
   "core_authors": [
    {
     "platform": "Neo Geo",
+    "pid": "neogeo",
     "authors": [
      {
       "name": "Mazamars312",
@@ -2291,6 +2323,7 @@
    },
    {
     "platform": "NeoMillie",
+    "pid": "neomillie",
     "authors": [
      {
       "name": "uniplexed",
@@ -2379,6 +2412,7 @@
   "core_authors": [
    {
     "platform": "Irem M72",
+    "pid": "irem_m72",
     "authors": [
      {
       "name": "boogermann",
@@ -2468,6 +2502,7 @@
   "core_authors": [
    {
     "platform": "Cave 68000",
+    "pid": "cave 68000",
     "authors": [
      {
       "name": "frazilpop",
@@ -2677,6 +2712,7 @@
   "core_authors": [
    {
     "platform": "Sega System 16A",
+    "pid": "jts16",
     "authors": [
      {
       "name": "jotego",
@@ -2770,6 +2806,7 @@
   "core_authors": [
    {
     "platform": "Robotron",
+    "pid": "robotron",
     "authors": [
      {
       "name": "obsidian",
@@ -2853,6 +2890,7 @@
   "core_authors": [
    {
     "platform": "jtthundr",
+    "pid": "jtthundr",
     "authors": [
      {
       "name": "jotego",
@@ -2948,6 +2986,7 @@
   "core_authors": [
    {
     "platform": "Sega System 18",
+    "pid": "jts18",
     "authors": [
      {
       "name": "jotego",
@@ -3078,6 +3117,7 @@
   "core_authors": [
    {
     "platform": "Sega System 16A",
+    "pid": "jts16",
     "authors": [
      {
       "name": "jotego",
@@ -3087,6 +3127,7 @@
    },
    {
     "platform": "Sega System 16B",
+    "pid": "jts16b",
     "authors": [
      {
       "name": "jotego",
@@ -3260,6 +3301,7 @@
   "core_authors": [
    {
     "platform": "Capcom CPS-2",
+    "pid": "jtcps2",
     "authors": [
      {
       "name": "jotego",
@@ -3408,6 +3450,7 @@
   "core_authors": [
    {
     "platform": "jtaliens",
+    "pid": "jtaliens",
     "authors": [
      {
       "name": "jotego",
@@ -3581,6 +3624,7 @@
   "core_authors": [
    {
     "platform": "ASO - Armored Scrum Object",
+    "pid": "alphamission",
     "authors": [
      {
       "name": "RndMnkIII",
@@ -3689,6 +3733,7 @@
   "core_authors": [
    {
     "platform": "Neo Geo",
+    "pid": "neogeo",
     "authors": [
      {
       "name": "Mazamars312",
@@ -3698,6 +3743,7 @@
    },
    {
     "platform": "NeoMillie",
+    "pid": "neomillie",
     "authors": [
      {
       "name": "uniplexed",
@@ -3797,6 +3843,7 @@
   "core_authors": [
    {
     "platform": "Taito System SJ",
+    "pid": "taitosj",
     "authors": [
      {
       "name": "antongale",
@@ -3884,6 +3931,7 @@
   "core_authors": [
    {
     "platform": "Sega System 16B",
+    "pid": "jts16b",
     "authors": [
      {
       "name": "jotego",
@@ -4067,6 +4115,7 @@
   "core_authors": [
    {
     "platform": "Neo Geo",
+    "pid": "neogeo",
     "authors": [
      {
       "name": "Mazamars312",
@@ -4076,6 +4125,7 @@
    },
    {
     "platform": "NeoMillie",
+    "pid": "neomillie",
     "authors": [
      {
       "name": "uniplexed",
@@ -4160,6 +4210,7 @@
   "core_authors": [
    {
     "platform": "Atari System 2",
+    "pid": "atarisy2",
     "authors": [
      {
       "name": "plasticbugs",
@@ -4237,6 +4288,7 @@
   "core_authors": [
    {
     "platform": "Taito F3 System",
+    "pid": "spacefish",
     "authors": [
      {
       "name": "danimanx",
@@ -4314,6 +4366,7 @@
   "core_authors": [
    {
     "platform": "jtarblst",
+    "pid": "jtarblst",
     "authors": [
      {
       "name": "jotego",
@@ -4395,6 +4448,7 @@
   "core_authors": [
    {
     "platform": "jtkiwi",
+    "pid": "jtkiwi",
     "authors": [
      {
       "name": "jotego",
@@ -4524,6 +4578,7 @@
   "core_authors": [
    {
     "platform": "Taito F3 System",
+    "pid": "spacefish",
     "authors": [
      {
       "name": "danimanx",
@@ -4603,6 +4658,7 @@
   "core_authors": [
    {
     "platform": "Punch-Out!!",
+    "pid": "punchout",
     "authors": [
      {
       "name": "plasticbugs",
@@ -4682,6 +4738,7 @@
   "core_authors": [
    {
     "platform": "Batrider",
+    "pid": "batrider",
     "authors": [
      {
       "name": "pram0d",
@@ -4769,6 +4826,7 @@
   "core_authors": [
    {
     "platform": "Capcom CPS-2",
+    "pid": "jtcps2",
     "authors": [
      {
       "name": "jotego",
@@ -4957,6 +5015,7 @@
   "core_authors": [
    {
     "platform": "Neo Geo",
+    "pid": "neogeo",
     "authors": [
      {
       "name": "Mazamars312",
@@ -4966,6 +5025,7 @@
    },
    {
     "platform": "NeoMillie",
+    "pid": "neomillie",
     "authors": [
      {
       "name": "uniplexed",
@@ -5061,6 +5121,7 @@
   "core_authors": [
    {
     "platform": "Neo Geo",
+    "pid": "neogeo",
     "authors": [
      {
       "name": "Mazamars312",
@@ -5070,6 +5131,7 @@
    },
    {
     "platform": "NeoMillie",
+    "pid": "neomillie",
     "authors": [
      {
       "name": "uniplexed",
@@ -5178,6 +5240,7 @@
   "core_authors": [
    {
     "platform": "Neo Geo",
+    "pid": "neogeo",
     "authors": [
      {
       "name": "Mazamars312",
@@ -5187,6 +5250,7 @@
    },
    {
     "platform": "NeoMillie",
+    "pid": "neomillie",
     "authors": [
      {
       "name": "uniplexed",
@@ -5285,6 +5349,7 @@
   "core_authors": [
    {
     "platform": "Asterix",
+    "pid": "asterix",
     "authors": [
      {
       "name": "mmmax4",
@@ -5362,6 +5427,7 @@
   "core_authors": [
    {
     "platform": "Asteroids",
+    "pid": "asteroids",
     "authors": [
      {
       "name": "ericlewis",
@@ -5452,6 +5518,7 @@
   "core_authors": [
    {
     "platform": "Asteroids Deluxe",
+    "pid": "asteroidsdeluxe",
     "authors": [
      {
       "name": "obsidian",
@@ -5533,6 +5600,7 @@
   "core_authors": [
    {
     "platform": "Athena",
+    "pid": "athena",
     "authors": [
      {
       "name": "rolandking",
@@ -5623,6 +5691,7 @@
   "core_authors": [
    {
     "platform": "Sega System 16B",
+    "pid": "jts16b",
     "authors": [
      {
       "name": "jotego",
@@ -5732,6 +5801,7 @@
   "core_authors": [
    {
     "platform": "jttrojan",
+    "pid": "jttrojan",
     "authors": [
      {
       "name": "jotego",
@@ -5877,6 +5947,7 @@
   "core_authors": [
    {
     "platform": "jtninja",
+    "pid": "jtninja",
     "authors": [
      {
       "name": "jotego",
@@ -5975,6 +6046,7 @@
   "core_authors": [
    {
     "platform": "Bagman",
+    "pid": "bagman",
     "authors": [
      {
       "name": "obsidian",
@@ -6057,6 +6129,7 @@
   "core_authors": [
    {
     "platform": "Neo Geo",
+    "pid": "neogeo",
     "authors": [
      {
       "name": "Mazamars312",
@@ -6066,6 +6139,7 @@
    },
    {
     "platform": "NeoMillie",
+    "pid": "neomillie",
     "authors": [
      {
       "name": "uniplexed",
@@ -6150,6 +6224,7 @@
   "core_authors": [
    {
     "platform": "jtshouse",
+    "pid": "jtshouse",
     "authors": [
      {
       "name": "jotego",
@@ -6227,6 +6302,7 @@
   "core_authors": [
    {
     "platform": "jttaitox",
+    "pid": "jttaitox",
     "authors": [
      {
       "name": "jotego",
@@ -6306,6 +6382,7 @@
   "core_authors": [
    {
     "platform": "Starforce",
+    "pid": "starforce",
     "authors": [
      {
       "name": "obsidian",
@@ -6384,6 +6461,7 @@
   "core_authors": [
    {
     "platform": "Neo Geo",
+    "pid": "neogeo",
     "authors": [
      {
       "name": "Mazamars312",
@@ -6393,6 +6471,7 @@
    },
    {
     "platform": "NeoMillie",
+    "pid": "neomillie",
     "authors": [
      {
       "name": "uniplexed",
@@ -6480,6 +6559,7 @@
   "core_authors": [
    {
     "platform": "Neo Geo",
+    "pid": "neogeo",
     "authors": [
      {
       "name": "Mazamars312",
@@ -6489,6 +6569,7 @@
    },
    {
     "platform": "NeoMillie",
+    "pid": "neomillie",
     "authors": [
      {
       "name": "uniplexed",
@@ -6569,6 +6650,7 @@
   "core_authors": [
    {
     "platform": "Bank Panic",
+    "pid": "bankpanic",
     "authors": [
      {
       "name": "boogermann",
@@ -6655,6 +6737,7 @@
   "core_authors": [
    {
     "platform": "Neo Geo",
+    "pid": "neogeo",
     "authors": [
      {
       "name": "Mazamars312",
@@ -6664,6 +6747,7 @@
    },
    {
     "platform": "NeoMillie",
+    "pid": "neomillie",
     "authors": [
      {
       "name": "uniplexed",
@@ -6751,6 +6835,7 @@
   "core_authors": [
    {
     "platform": "Neo Geo",
+    "pid": "neogeo",
     "authors": [
      {
       "name": "Mazamars312",
@@ -6760,6 +6845,7 @@
    },
    {
     "platform": "NeoMillie",
+    "pid": "neomillie",
     "authors": [
      {
       "name": "uniplexed",
@@ -6863,6 +6949,7 @@
   "core_authors": [
    {
     "platform": "Toaplan V2",
+    "pid": "toaplan v2",
     "authors": [
      {
       "name": "frazilpop",
@@ -6994,6 +7081,7 @@
   "core_authors": [
    {
     "platform": "Battle Bakraid",
+    "pid": "bakraid",
     "authors": [
      {
       "name": "pram0d",
@@ -7073,6 +7161,7 @@
   "core_authors": [
    {
     "platform": "Irem M72",
+    "pid": "irem_m72",
     "authors": [
      {
       "name": "boogermann",
@@ -7157,6 +7246,7 @@
   "core_authors": [
    {
     "platform": "Capcom CPS-2",
+    "pid": "jtcps2",
     "authors": [
      {
       "name": "jotego",
@@ -7271,6 +7361,7 @@
   "core_authors": [
    {
     "platform": "Neo Geo",
+    "pid": "neogeo",
     "authors": [
      {
       "name": "Mazamars312",
@@ -7280,6 +7371,7 @@
    },
    {
     "platform": "NeoMillie",
+    "pid": "neomillie",
     "authors": [
      {
       "name": "uniplexed",
@@ -7362,6 +7454,7 @@
   "core_authors": [
    {
     "platform": "Battle Garegga",
+    "pid": "garegga",
     "authors": [
      {
       "name": "pram0d",
@@ -7445,6 +7538,7 @@
   "core_authors": [
    {
     "platform": "Psikyo 68k",
+    "pid": "tengaipoketto",
     "authors": [
      {
       "name": "danimanx",
@@ -7539,6 +7633,7 @@
   "core_authors": [
    {
     "platform": "Sega System 16B",
+    "pid": "jts16b",
     "authors": [
      {
       "name": "jotego",
@@ -7641,6 +7736,7 @@
   "core_authors": [
    {
     "platform": "Berzerk",
+    "pid": "berzerk",
     "authors": [
      {
       "name": "HarpMudd",
@@ -7784,6 +7880,7 @@
   "core_authors": [
    {
     "platform": "jtgae1",
+    "pid": "jtgae1",
     "authors": [
      {
       "name": "jotego",
@@ -7861,6 +7958,7 @@
   "core_authors": [
    {
     "platform": "Taito System SJ",
+    "pid": "taitosj",
     "authors": [
      {
       "name": "antongale",
@@ -7939,6 +8037,7 @@
   "core_authors": [
    {
     "platform": "jtgae1",
+    "pid": "jtgae1",
     "authors": [
      {
       "name": "jotego",
@@ -8065,6 +8164,7 @@
   "core_authors": [
    {
     "platform": "jtbiocom",
+    "pid": "jtbiocom",
     "authors": [
      {
       "name": "jotego",
@@ -8230,6 +8330,7 @@
   "core_authors": [
    {
     "platform": "jtbtiger",
+    "pid": "jtbtiger",
     "authors": [
      {
       "name": "jotego",
@@ -8343,6 +8444,7 @@
   "core_authors": [
    {
     "platform": "Irem M92",
+    "pid": "irem_m92",
     "authors": [
      {
       "name": "opengateware",
@@ -8422,6 +8524,7 @@
   "core_authors": [
    {
     "platform": "jtshouse",
+    "pid": "jtshouse",
     "authors": [
      {
       "name": "jotego",
@@ -8502,6 +8605,7 @@
   "core_authors": [
    {
     "platform": "jtshouse",
+    "pid": "jtshouse",
     "authors": [
      {
       "name": "jotego",
@@ -8580,6 +8684,7 @@
   "core_authors": [
    {
     "platform": "Neo Geo",
+    "pid": "neogeo",
     "authors": [
      {
       "name": "Mazamars312",
@@ -8589,6 +8694,7 @@
    },
    {
     "platform": "NeoMillie",
+    "pid": "neomillie",
     "authors": [
      {
       "name": "uniplexed",
@@ -8676,6 +8782,7 @@
   "core_authors": [
    {
     "platform": "jtpang",
+    "pid": "jtpang",
     "authors": [
      {
       "name": "jotego",
@@ -8790,11 +8897,18 @@
   "core_authors": [
    {
     "platform": "Sega System 1/2",
+    "pid": "segasys1",
     "authors": [
      {
       "name": "finn2k1",
       "url": "https://github.com/finner/openFPGA-SEGASYS1"
-     },
+     }
+    ]
+   },
+   {
+    "platform": "Sega System 1/2",
+    "pid": "segasystem1",
+    "authors": [
      {
       "name": "opengateware",
       "url": "https://github.com/opengateware/openFPGA-vault"
@@ -8877,6 +8991,7 @@
   "core_authors": [
    {
     "platform": "jtblkout",
+    "pid": "jtblkout",
     "authors": [
      {
       "name": "jotego",
@@ -9002,6 +9117,7 @@
   "core_authors": [
    {
     "platform": "Sega System 18",
+    "pid": "jts18",
     "authors": [
      {
       "name": "jotego",
@@ -9011,11 +9127,18 @@
    },
    {
     "platform": "Sega System C/C2",
+    "pid": "segasysc",
     "authors": [
      {
       "name": "finn2k1",
       "url": "https://github.com/finner/openFPGA-SEGASYSC"
-     },
+     }
+    ]
+   },
+   {
+    "platform": "Sega System C/C2",
+    "pid": "system_c",
+    "authors": [
      {
       "name": "opengateware",
       "url": "https://github.com/opengateware/openFPGA-vault"
@@ -9138,6 +9261,7 @@
   "core_authors": [
    {
     "platform": "Neo Geo",
+    "pid": "neogeo",
     "authors": [
      {
       "name": "Mazamars312",
@@ -9147,6 +9271,7 @@
    },
    {
     "platform": "NeoMillie",
+    "pid": "neomillie",
     "authors": [
      {
       "name": "uniplexed",
@@ -9239,6 +9364,7 @@
   "core_authors": [
    {
     "platform": "Sega System 16A",
+    "pid": "jts16",
     "authors": [
      {
       "name": "jotego",
@@ -9330,6 +9456,7 @@
   "core_authors": [
    {
     "platform": "Bomb Jack",
+    "pid": "bombjack",
     "authors": [
      {
       "name": "HarpMudd",
@@ -9465,6 +9592,7 @@
   "core_authors": [
    {
     "platform": "jtcomsc",
+    "pid": "jtcomsc",
     "authors": [
      {
       "name": "jotego",
@@ -9576,6 +9704,7 @@
   "core_authors": [
    {
     "platform": "Sega System C/C2",
+    "pid": "system_c",
     "authors": [
      {
       "name": "opengateware",
@@ -9677,6 +9806,7 @@
   "core_authors": [
    {
     "platform": "Bosconian",
+    "pid": "bosconian",
     "authors": [
      {
       "name": "nlhomme",
@@ -9755,6 +9885,7 @@
   "core_authors": [
    {
     "platform": "Bagman",
+    "pid": "bagman",
     "authors": [
      {
       "name": "obsidian",
@@ -9835,6 +9966,7 @@
   "core_authors": [
    {
     "platform": "jtslyspy",
+    "pid": "jtslyspy",
     "authors": [
      {
       "name": "jotego",
@@ -9932,6 +10064,7 @@
   "core_authors": [
    {
     "platform": "jtshouse",
+    "pid": "jtshouse",
     "authors": [
      {
       "name": "jotego",
@@ -10034,11 +10167,18 @@
   "core_authors": [
    {
     "platform": "Sega System 1/2",
+    "pid": "segasys1",
     "authors": [
      {
       "name": "finn2k1",
       "url": "https://github.com/finner/openFPGA-SEGASYS1"
-     },
+     }
+    ]
+   },
+   {
+    "platform": "Sega System 1/2",
+    "pid": "segasystem1",
+    "authors": [
      {
       "name": "opengateware",
       "url": "https://github.com/opengateware/openFPGA-vault"
@@ -10120,6 +10260,7 @@
   "core_authors": [
    {
     "platform": "jtshouse",
+    "pid": "jtshouse",
     "authors": [
      {
       "name": "jotego",
@@ -10215,6 +10356,7 @@
   "core_authors": [
    {
     "platform": "Neo Geo",
+    "pid": "neogeo",
     "authors": [
      {
       "name": "Mazamars312",
@@ -10224,6 +10366,7 @@
    },
    {
     "platform": "NeoMillie",
+    "pid": "neomillie",
     "authors": [
      {
       "name": "uniplexed",
@@ -10311,6 +10454,7 @@
   "core_authors": [
    {
     "platform": "Neo Geo",
+    "pid": "neogeo",
     "authors": [
      {
       "name": "Mazamars312",
@@ -10320,6 +10464,7 @@
    },
    {
     "platform": "NeoMillie",
+    "pid": "neomillie",
     "authors": [
      {
       "name": "uniplexed",
@@ -10416,6 +10561,7 @@
   "core_authors": [
    {
     "platform": "Bubble Bobble",
+    "pid": "bublbobl",
     "authors": [
      {
       "name": "coc",
@@ -10425,6 +10571,7 @@
    },
    {
     "platform": "jtbubl",
+    "pid": "jtbubl",
     "authors": [
      {
       "name": "jotego",
@@ -10622,6 +10769,7 @@
   "core_authors": [
    {
     "platform": "Taito F3 System",
+    "pid": "spacefish",
     "authors": [
      {
       "name": "danimanx",
@@ -10707,6 +10855,7 @@
   "core_authors": [
    {
     "platform": "Taito F3 System",
+    "pid": "spacefish",
     "authors": [
      {
       "name": "danimanx",
@@ -10788,6 +10937,7 @@
   "core_authors": [
    {
     "platform": "Robotron",
+    "pid": "robotron",
     "authors": [
      {
       "name": "obsidian",
@@ -10865,6 +11015,7 @@
   "core_authors": [
    {
     "platform": "moobucky",
+    "pid": "moobucky",
     "authors": [
      {
       "name": "mmmax4",
@@ -10942,6 +11093,7 @@
   "core_authors": [
    {
     "platform": "Sega System 16B",
+    "pid": "jts16b",
     "authors": [
      {
       "name": "jotego",
@@ -11020,11 +11172,18 @@
   "core_authors": [
    {
     "platform": "Sega System 1/2",
+    "pid": "segasys1",
     "authors": [
      {
       "name": "finn2k1",
       "url": "https://github.com/finner/openFPGA-SEGASYS1"
-     },
+     }
+    ]
+   },
+   {
+    "platform": "Sega System 1/2",
+    "pid": "segasystem1",
+    "authors": [
      {
       "name": "opengateware",
       "url": "https://github.com/opengateware/openFPGA-vault"
@@ -11105,6 +11264,7 @@
   "core_authors": [
    {
     "platform": "Neo Geo",
+    "pid": "neogeo",
     "authors": [
      {
       "name": "Mazamars312",
@@ -11114,6 +11274,7 @@
    },
    {
     "platform": "NeoMillie",
+    "pid": "neomillie",
     "authors": [
      {
       "name": "uniplexed",
@@ -11205,6 +11366,7 @@
   "core_authors": [
    {
     "platform": "NeoMillie",
+    "pid": "neomillie",
     "authors": [
      {
       "name": "uniplexed",
@@ -11214,6 +11376,7 @@
    },
    {
     "platform": "jttoki",
+    "pid": "jttoki",
     "authors": [
      {
       "name": "jotego",
@@ -11335,6 +11498,7 @@
   "core_authors": [
    {
     "platform": "Cadash",
+    "pid": "cadash",
     "authors": [
      {
       "name": "plasticbugs",
@@ -11428,6 +11592,7 @@
   "core_authors": [
    {
     "platform": "Capcom CPS-1.5",
+    "pid": "jtcps15",
     "authors": [
      {
       "name": "jotego",
@@ -11541,6 +11706,7 @@
   "core_authors": [
    {
     "platform": "jtcal50",
+    "pid": "jtcal50",
     "authors": [
      {
       "name": "jotego",
@@ -11623,6 +11789,7 @@
   "core_authors": [
    {
     "platform": "Capcom CPS-2",
+    "pid": "jtcps2",
     "authors": [
      {
       "name": "jotego",
@@ -11778,6 +11945,7 @@
   "core_authors": [
    {
     "platform": "Captain America & The Avengers",
+    "pid": "captaven",
     "authors": [
      {
       "name": "coc",
@@ -11787,6 +11955,7 @@
    },
    {
     "platform": "Data East 32-bit ARM",
+    "pid": "deco32",
     "authors": [
      {
       "name": "opengateware",
@@ -11954,6 +12123,7 @@
   "core_authors": [
    {
     "platform": "Capcom CPS-1",
+    "pid": "jtcps1",
     "authors": [
      {
       "name": "jotego",
@@ -12086,6 +12256,7 @@
   "core_authors": [
    {
     "platform": "Neo Geo",
+    "pid": "neogeo",
     "authors": [
      {
       "name": "Mazamars312",
@@ -12095,6 +12266,7 @@
    },
    {
     "platform": "NeoMillie",
+    "pid": "neomillie",
     "authors": [
      {
       "name": "uniplexed",
@@ -12184,6 +12356,7 @@
   "core_authors": [
    {
     "platform": "Capcom CPS-1",
+    "pid": "jtcps1",
     "authors": [
      {
       "name": "jotego",
@@ -12319,6 +12492,7 @@
   "core_authors": [
    {
     "platform": "Caveman Ninja",
+    "pid": "cninja",
     "authors": [
      {
       "name": "coc",
@@ -12443,6 +12617,7 @@
   "core_authors": [
    {
     "platform": "Atari System 2",
+    "pid": "atarisy2",
     "authors": [
      {
       "name": "plasticbugs",
@@ -12533,6 +12708,7 @@
   "core_authors": [
    {
     "platform": "jtkarnov",
+    "pid": "jtkarnov",
     "authors": [
      {
       "name": "jotego",
@@ -12640,6 +12816,7 @@
   "core_authors": [
    {
     "platform": "Neo Geo",
+    "pid": "neogeo",
     "authors": [
      {
       "name": "Mazamars312",
@@ -12649,6 +12826,7 @@
    },
    {
     "platform": "NeoMillie",
+    "pid": "neomillie",
     "authors": [
      {
       "name": "uniplexed",
@@ -12734,11 +12912,18 @@
   "core_authors": [
    {
     "platform": "Sega System 1/2",
+    "pid": "segasys1",
     "authors": [
      {
       "name": "finn2k1",
       "url": "https://github.com/finner/openFPGA-SEGASYS1"
-     },
+     }
+    ]
+   },
+   {
+    "platform": "Sega System 1/2",
+    "pid": "segasystem1",
+    "authors": [
      {
       "name": "opengateware",
       "url": "https://github.com/opengateware/openFPGA-vault"
@@ -12847,6 +13032,7 @@
   "core_authors": [
    {
     "platform": "jtcircus",
+    "pid": "jtcircus",
     "authors": [
      {
       "name": "jotego",
@@ -12992,6 +13178,7 @@
   "core_authors": [
    {
     "platform": "Taito F3 System",
+    "pid": "spacefish",
     "authors": [
      {
       "name": "danimanx",
@@ -13074,6 +13261,7 @@
   "core_authors": [
    {
     "platform": "Cloak & Dagger",
+    "pid": "cloak",
     "authors": [
      {
       "name": "plasticbugs",
@@ -13239,6 +13427,7 @@
   "core_authors": [
    {
     "platform": "jtkiwi",
+    "pid": "jtkiwi",
     "authors": [
      {
       "name": "jotego",
@@ -13368,6 +13557,7 @@
   "core_authors": [
    {
     "platform": "Sega System 18",
+    "pid": "jts18",
     "authors": [
      {
       "name": "jotego",
@@ -13461,6 +13651,7 @@
   "core_authors": [
    {
     "platform": "Defender",
+    "pid": "defender",
     "authors": [
      {
       "name": "obsidian",
@@ -13545,6 +13736,7 @@
   "core_authors": [
    {
     "platform": "Neo Geo",
+    "pid": "neogeo",
     "authors": [
      {
       "name": "Mazamars312",
@@ -13554,6 +13746,7 @@
    },
    {
     "platform": "NeoMillie",
+    "pid": "neomillie",
     "authors": [
      {
       "name": "uniplexed",
@@ -13563,11 +13756,18 @@
    },
    {
     "platform": "Sega System C/C2",
+    "pid": "segasysc",
     "authors": [
      {
       "name": "finn2k1",
       "url": "https://github.com/finner/openFPGA-SEGASYSC"
-     },
+     }
+    ]
+   },
+   {
+    "platform": "Sega System C/C2",
+    "pid": "system_c",
+    "authors": [
      {
       "name": "opengateware",
       "url": "https://github.com/opengateware/openFPGA-vault"
@@ -13698,6 +13898,7 @@
   "core_authors": [
    {
     "platform": "Sega System C/C2",
+    "pid": "system_c",
     "authors": [
      {
       "name": "opengateware",
@@ -13787,6 +13988,7 @@
   "core_authors": [
    {
     "platform": "Bank Panic",
+    "pid": "bankpanic",
     "authors": [
      {
       "name": "boogermann",
@@ -13864,6 +14066,7 @@
   "core_authors": [
    {
     "platform": "Taito F3 System",
+    "pid": "spacefish",
     "authors": [
      {
       "name": "danimanx",
@@ -13957,6 +14160,7 @@
   "core_authors": [
    {
     "platform": "jtcommnd",
+    "pid": "jtcommnd",
     "authors": [
      {
       "name": "jotego",
@@ -14133,6 +14337,7 @@
   "core_authors": [
    {
     "platform": "Congo Bongo",
+    "pid": "congo",
     "authors": [
      {
       "name": "boogermann",
@@ -14245,6 +14450,7 @@
   "core_authors": [
    {
     "platform": "jtcontra",
+    "pid": "jtcontra",
     "authors": [
      {
       "name": "jotego",
@@ -14410,6 +14616,7 @@
   "core_authors": [
    {
     "platform": "Irem M72",
+    "pid": "irem_m72",
     "authors": [
      {
       "name": "boogermann",
@@ -14482,6 +14689,7 @@
   "core_authors": [
    {
     "platform": "Sega System 16B",
+    "pid": "jts16b",
     "authors": [
      {
       "name": "jotego",
@@ -14612,6 +14820,7 @@
   "core_authors": [
    {
     "platform": "jtaliens",
+    "pid": "jtaliens",
     "authors": [
      {
       "name": "jotego",
@@ -14714,6 +14923,7 @@
   "core_authors": [
    {
     "platform": "Neo Geo",
+    "pid": "neogeo",
     "authors": [
      {
       "name": "Mazamars312",
@@ -14723,6 +14933,7 @@
    },
    {
     "platform": "NeoMillie",
+    "pid": "neomillie",
     "authors": [
      {
       "name": "uniplexed",
@@ -14810,6 +15021,7 @@
   "core_authors": [
    {
     "platform": "Neo Geo",
+    "pid": "neogeo",
     "authors": [
      {
       "name": "Mazamars312",
@@ -14819,6 +15031,7 @@
    },
    {
     "platform": "NeoMillie",
+    "pid": "neomillie",
     "authors": [
      {
       "name": "uniplexed",
@@ -14905,6 +15118,7 @@
   "core_authors": [
    {
     "platform": "jttwin16",
+    "pid": "jttwin16",
     "authors": [
      {
       "name": "jotego",
@@ -14988,6 +15202,7 @@
   "core_authors": [
    {
     "platform": "Neo Geo",
+    "pid": "neogeo",
     "authors": [
      {
       "name": "Mazamars312",
@@ -14997,6 +15212,7 @@
    },
    {
     "platform": "NeoMillie",
+    "pid": "neomillie",
     "authors": [
      {
       "name": "uniplexed",
@@ -15084,6 +15300,7 @@
   "core_authors": [
    {
     "platform": "Capcom CPS-2",
+    "pid": "jtcps2",
     "authors": [
      {
       "name": "jotego",
@@ -15214,6 +15431,7 @@
   "core_authors": [
    {
     "platform": "jtflstory",
+    "pid": "jtflstory",
     "authors": [
      {
       "name": "jotego",
@@ -15299,6 +15517,7 @@
   "core_authors": [
    {
     "platform": "Sega System 18",
+    "pid": "jts18",
     "authors": [
      {
       "name": "jotego",
@@ -15437,11 +15656,18 @@
   "core_authors": [
    {
     "platform": "Sega System 1/2",
+    "pid": "segasys1",
     "authors": [
      {
       "name": "finn2k1",
       "url": "https://github.com/finner/openFPGA-SEGASYS1"
-     },
+     }
+    ]
+   },
+   {
+    "platform": "Sega System 1/2",
+    "pid": "segasystem1",
+    "authors": [
      {
       "name": "opengateware",
       "url": "https://github.com/opengateware/openFPGA-vault"
@@ -15521,6 +15747,7 @@
   "core_authors": [
    {
     "platform": "Taito F3 System",
+    "pid": "spacefish",
     "authors": [
      {
       "name": "danimanx",
@@ -15601,6 +15828,7 @@
   "core_authors": [
    {
     "platform": "Namco System 11",
+    "pid": "namcosystem11",
     "authors": [
      {
       "name": "McNast13",
@@ -15680,6 +15908,7 @@
   "core_authors": [
    {
     "platform": "jtshouse",
+    "pid": "jtshouse",
     "authors": [
      {
       "name": "jotego",
@@ -15761,6 +15990,7 @@
   "core_authors": [
    {
     "platform": "Taito F3 System",
+    "pid": "spacefish",
     "authors": [
      {
       "name": "danimanx",
@@ -15838,6 +16068,7 @@
   "core_authors": [
    {
     "platform": "Taito F3 System",
+    "pid": "spacefish",
     "authors": [
      {
       "name": "danimanx",
@@ -15927,6 +16158,7 @@
   "core_authors": [
    {
     "platform": "jttwin16",
+    "pid": "jttwin16",
     "authors": [
      {
       "name": "jotego",
@@ -16037,6 +16269,7 @@
   "core_authors": [
    {
     "platform": "Capcom CPS-2",
+    "pid": "jtcps2",
     "authors": [
      {
       "name": "jotego",
@@ -16215,6 +16448,7 @@
   "core_authors": [
    {
     "platform": "Defender",
+    "pid": "defender",
     "authors": [
      {
       "name": "obsidian",
@@ -16309,6 +16543,7 @@
   "core_authors": [
    {
     "platform": "Demon's World",
+    "pid": "demonwld",
     "authors": [
      {
       "name": "coc",
@@ -16459,6 +16694,7 @@
   "core_authors": [
    {
     "platform": "Desert Assault / Thunder Zone",
+    "pid": "thndzone",
     "authors": [
      {
       "name": "coc",
@@ -16579,6 +16815,7 @@
   "core_authors": [
    {
     "platform": "Sega System 18",
+    "pid": "jts18",
     "authors": [
      {
       "name": "jotego",
@@ -16671,6 +16908,7 @@
   "core_authors": [
    {
     "platform": "Diet Go Go",
+    "pid": "dietgo",
     "authors": [
      {
       "name": "coc",
@@ -16796,6 +17034,7 @@
   "core_authors": [
    {
     "platform": "Dig Dug",
+    "pid": "digdug",
     "authors": [
      {
       "name": "boogermann",
@@ -16944,6 +17183,7 @@
   "core_authors": [
    {
     "platform": "Tower of Druaga",
+    "pid": "druaga",
     "authors": [
      {
       "name": "obsidian",
@@ -17029,6 +17269,7 @@
   "core_authors": [
    {
     "platform": "Neo Geo",
+    "pid": "neogeo",
     "authors": [
      {
       "name": "Mazamars312",
@@ -17038,6 +17279,7 @@
    },
    {
     "platform": "NeoMillie",
+    "pid": "neomillie",
     "authors": [
      {
       "name": "uniplexed",
@@ -17127,6 +17369,7 @@
   "core_authors": [
    {
     "platform": "Capcom CPS-2",
+    "pid": "jtcps2",
     "authors": [
      {
       "name": "jotego",
@@ -17243,6 +17486,7 @@
   "core_authors": [
    {
     "platform": "Cave 68000",
+    "pid": "cave 68000",
     "authors": [
      {
       "name": "frazilpop",
@@ -17336,6 +17580,7 @@
   "core_authors": [
    {
     "platform": "Toaplan V2",
+    "pid": "toaplan v2",
     "authors": [
      {
       "name": "frazilpop",
@@ -17451,6 +17696,7 @@
   "core_authors": [
    {
     "platform": "jtpang",
+    "pid": "jtpang",
     "authors": [
      {
       "name": "jotego",
@@ -17530,6 +17776,7 @@
   "core_authors": [
    {
     "platform": "jtpang",
+    "pid": "jtpang",
     "authors": [
      {
       "name": "jotego",
@@ -17607,6 +17854,7 @@
   "core_authors": [
    {
     "platform": "Dominos",
+    "pid": "dominos",
     "authors": [
      {
       "name": "ericlewis",
@@ -17695,6 +17943,7 @@
   "core_authors": [
    {
     "platform": "Donkey Kong",
+    "pid": "donkeykong",
     "authors": [
      {
       "name": "ericlewis",
@@ -17876,6 +18125,7 @@
   "core_authors": [
    {
     "platform": "Donkey Kong",
+    "pid": "donkeykong",
     "authors": [
      {
       "name": "ericlewis",
@@ -17951,6 +18201,7 @@
   "core_authors": [
    {
     "platform": "Donkey Kong",
+    "pid": "donkeykong",
     "authors": [
      {
       "name": "ericlewis",
@@ -18026,6 +18277,7 @@
   "core_authors": [
    {
     "platform": "Donkey Kong",
+    "pid": "donkeykong",
     "authors": [
      {
       "name": "ericlewis",
@@ -18101,6 +18353,7 @@
   "core_authors": [
    {
     "platform": "Donkey Kong",
+    "pid": "donkeykong",
     "authors": [
      {
       "name": "ericlewis",
@@ -18178,6 +18431,7 @@
   "core_authors": [
    {
     "platform": "Donkey Kong",
+    "pid": "donkeykong",
     "authors": [
      {
       "name": "ericlewis",
@@ -18255,6 +18509,7 @@
   "core_authors": [
    {
     "platform": "Donkey Kong 3",
+    "pid": "donkeykong3",
     "authors": [
      {
       "name": "obsidian",
@@ -18334,6 +18589,7 @@
   "core_authors": [
    {
     "platform": "Donkey Kong",
+    "pid": "donkeykong",
     "authors": [
      {
       "name": "ericlewis",
@@ -18418,6 +18674,7 @@
   "core_authors": [
    {
     "platform": "Donkey Kong",
+    "pid": "donkeykong",
     "authors": [
      {
       "name": "ericlewis",
@@ -18427,6 +18684,7 @@
    },
    {
     "platform": "Donkey Kong Jr.",
+    "pid": "donkeykongjr",
     "authors": [
      {
       "name": "obsidian",
@@ -18533,6 +18791,7 @@
   "core_authors": [
    {
     "platform": "Donkey Kong",
+    "pid": "donkeykong",
     "authors": [
      {
       "name": "ericlewis",
@@ -18615,6 +18874,7 @@
   "core_authors": [
    {
     "platform": "Cave 68000",
+    "pid": "cave 68000",
     "authors": [
      {
       "name": "frazilpop",
@@ -18747,6 +19007,7 @@
   "core_authors": [
    {
     "platform": "Neo Geo",
+    "pid": "neogeo",
     "authors": [
      {
       "name": "Mazamars312",
@@ -18756,6 +19017,7 @@
    },
    {
     "platform": "NeoMillie",
+    "pid": "neomillie",
     "authors": [
      {
       "name": "uniplexed",
@@ -18848,6 +19110,7 @@
   "core_authors": [
    {
     "platform": "jtdd",
+    "pid": "jtdd",
     "authors": [
      {
       "name": "jotego",
@@ -19021,6 +19284,7 @@
   "core_authors": [
    {
     "platform": "Double Dragon 3",
+    "pid": "doubledragoniii",
     "authors": [
      {
       "name": "pram0d",
@@ -19109,6 +19373,7 @@
   "core_authors": [
    {
     "platform": "jtdd2",
+    "pid": "jtdd2",
     "authors": [
      {
       "name": "jotego",
@@ -19236,6 +19501,7 @@
   "core_authors": [
    {
     "platform": "jtddrbl",
+    "pid": "jtddrbl",
     "authors": [
      {
       "name": "jotego",
@@ -19319,6 +19585,7 @@
   "core_authors": [
    {
     "platform": "Double Wings",
+    "pid": "dblewing",
     "authors": [
      {
       "name": "coc",
@@ -19429,6 +19696,7 @@
   "core_authors": [
    {
     "platform": "jtkiwi",
+    "pid": "jtkiwi",
     "authors": [
      {
       "name": "jotego",
@@ -19532,6 +19800,7 @@
   "core_authors": [
    {
     "platform": "Irem M72",
+    "pid": "irem_m72",
     "authors": [
      {
       "name": "boogermann",
@@ -19618,6 +19887,7 @@
   "core_authors": [
    {
     "platform": "jtskykid",
+    "pid": "jtskykid",
     "authors": [
      {
       "name": "jotego",
@@ -19703,6 +19973,7 @@
   "core_authors": [
    {
     "platform": "jtshouse",
+    "pid": "jtshouse",
     "authors": [
      {
       "name": "jotego",
@@ -19815,6 +20086,7 @@
   "core_authors": [
    {
     "platform": "Neo Geo",
+    "pid": "neogeo",
     "authors": [
      {
       "name": "Mazamars312",
@@ -19824,6 +20096,7 @@
    },
    {
     "platform": "NeoMillie",
+    "pid": "neomillie",
     "authors": [
      {
       "name": "uniplexed",
@@ -19907,6 +20180,7 @@
   "core_authors": [
    {
     "platform": "Irem M92",
+    "pid": "irem_m92",
     "authors": [
      {
       "name": "opengateware",
@@ -19989,6 +20263,7 @@
   "core_authors": [
    {
     "platform": "Capcom CPS-2",
+    "pid": "jtcps2",
     "authors": [
      {
       "name": "jotego",
@@ -20230,6 +20505,7 @@
   "core_authors": [
    {
     "platform": "Capcom CPS-2",
+    "pid": "jtcps2",
     "authors": [
      {
       "name": "jotego",
@@ -20455,6 +20731,7 @@
   "core_authors": [
    {
     "platform": "Namco System 11",
+    "pid": "namcosystem11",
     "authors": [
      {
       "name": "McNast13",
@@ -20532,6 +20809,7 @@
   "core_authors": [
    {
     "platform": "Sega System 16B",
+    "pid": "jts16b",
     "authors": [
      {
       "name": "jotego",
@@ -20640,6 +20918,7 @@
   "core_authors": [
    {
     "platform": "Sega System 16B",
+    "pid": "jts16b",
     "authors": [
      {
       "name": "jotego",
@@ -20760,6 +21039,7 @@
   "core_authors": [
    {
     "platform": "Capcom CPS-1",
+    "pid": "jtcps1",
     "authors": [
      {
       "name": "jotego",
@@ -20891,6 +21171,7 @@
   "core_authors": [
    {
     "platform": "Sega System 16B",
+    "pid": "jts16b",
     "authors": [
      {
       "name": "jotego",
@@ -21032,6 +21313,7 @@
   "core_authors": [
    {
     "platform": "Capcom CPS-2",
+    "pid": "jtcps2",
     "authors": [
      {
       "name": "jotego",
@@ -21182,6 +21464,7 @@
   "core_authors": [
    {
     "platform": "Neo Geo",
+    "pid": "neogeo",
     "authors": [
      {
       "name": "Mazamars312",
@@ -21191,6 +21474,7 @@
    },
    {
     "platform": "NeoMillie",
+    "pid": "neomillie",
     "authors": [
      {
       "name": "uniplexed",
@@ -21276,6 +21560,7 @@
   "core_authors": [
    {
     "platform": "Taito System SJ",
+    "pid": "taitosj",
     "authors": [
      {
       "name": "antongale",
@@ -21370,6 +21655,7 @@
   "core_authors": [
    {
     "platform": "Taito F3 System",
+    "pid": "spacefish",
     "authors": [
      {
       "name": "danimanx",
@@ -21451,6 +21737,7 @@
   "core_authors": [
    {
     "platform": "jtharier",
+    "pid": "jtharier",
     "authors": [
      {
       "name": "jotego",
@@ -21575,6 +21862,7 @@
   "core_authors": [
    {
     "platform": "Esc Robot Monst",
+    "pid": "eprom",
     "authors": [
      {
       "name": "spoonelli",
@@ -21663,6 +21951,7 @@
   "core_authors": [
    {
     "platform": "jtsimson",
+    "pid": "jtsimson",
     "authors": [
      {
       "name": "jotego",
@@ -21755,6 +22044,7 @@
   "core_authors": [
    {
     "platform": "Cave 68000",
+    "pid": "cave 68000",
     "authors": [
      {
       "name": "frazilpop",
@@ -21856,6 +22146,7 @@
   "core_authors": [
    {
     "platform": "Sega System 16B",
+    "pid": "jts16b",
     "authors": [
      {
       "name": "jotego",
@@ -21937,6 +22228,7 @@
   "core_authors": [
    {
     "platform": "jtexed",
+    "pid": "jtexed",
     "authors": [
      {
       "name": "jotego",
@@ -22030,6 +22322,7 @@
   "core_authors": [
    {
     "platform": "Exerion",
+    "pid": "exerion",
     "authors": [
      {
       "name": "antongale",
@@ -22120,6 +22413,7 @@
   "core_authors": [
    {
     "platform": "jtkiwi",
+    "pid": "jtkiwi",
     "authors": [
      {
       "name": "jotego",
@@ -22233,6 +22527,7 @@
   "core_authors": [
    {
     "platform": "jttora",
+    "pid": "jttora",
     "authors": [
      {
       "name": "jotego",
@@ -22316,6 +22611,7 @@
   "core_authors": [
    {
     "platform": "jtshouse",
+    "pid": "jtshouse",
     "authors": [
      {
       "name": "jotego",
@@ -22397,6 +22693,7 @@
   "core_authors": [
    {
     "platform": "Sega System 16A",
+    "pid": "jts16",
     "authors": [
      {
       "name": "jotego",
@@ -22535,6 +22832,7 @@
   "core_authors": [
    {
     "platform": "Sega System 16B",
+    "pid": "jts16b",
     "authors": [
      {
       "name": "jotego",
@@ -22635,6 +22933,7 @@
   "core_authors": [
    {
     "platform": "Neo Geo",
+    "pid": "neogeo",
     "authors": [
      {
       "name": "Mazamars312",
@@ -22644,6 +22943,7 @@
    },
    {
     "platform": "NeoMillie",
+    "pid": "neomillie",
     "authors": [
      {
       "name": "uniplexed",
@@ -22729,6 +23029,7 @@
   "core_authors": [
    {
     "platform": "jtflane",
+    "pid": "jtflane",
     "authors": [
      {
       "name": "jotego",
@@ -22809,6 +23110,7 @@
   "core_authors": [
    {
     "platform": "Neo Geo",
+    "pid": "neogeo",
     "authors": [
      {
       "name": "Mazamars312",
@@ -22818,6 +23120,7 @@
    },
    {
     "platform": "NeoMillie",
+    "pid": "neomillie",
     "authors": [
      {
       "name": "uniplexed",
@@ -22911,6 +23214,7 @@
   "core_authors": [
    {
     "platform": "Neo Geo",
+    "pid": "neogeo",
     "authors": [
      {
       "name": "Mazamars312",
@@ -22920,6 +23224,7 @@
    },
    {
     "platform": "NeoMillie",
+    "pid": "neomillie",
     "authors": [
      {
       "name": "uniplexed",
@@ -23013,6 +23318,7 @@
   "core_authors": [
    {
     "platform": "Neo Geo",
+    "pid": "neogeo",
     "authors": [
      {
       "name": "Mazamars312",
@@ -23022,6 +23328,7 @@
    },
    {
     "platform": "NeoMillie",
+    "pid": "neomillie",
     "authors": [
      {
       "name": "uniplexed",
@@ -23111,6 +23418,7 @@
   "core_authors": [
    {
     "platform": "Neo Geo",
+    "pid": "neogeo",
     "authors": [
      {
       "name": "Mazamars312",
@@ -23120,6 +23428,7 @@
    },
    {
     "platform": "NeoMillie",
+    "pid": "neomillie",
     "authors": [
      {
       "name": "uniplexed",
@@ -23222,6 +23531,7 @@
   "core_authors": [
    {
     "platform": "Cave 68000",
+    "pid": "cave 68000",
     "authors": [
      {
       "name": "frazilpop",
@@ -23307,6 +23617,7 @@
   "core_authors": [
    {
     "platform": "Neo Geo",
+    "pid": "neogeo",
     "authors": [
      {
       "name": "Mazamars312",
@@ -23316,6 +23627,7 @@
    },
    {
     "platform": "NeoMillie",
+    "pid": "neomillie",
     "authors": [
      {
       "name": "uniplexed",
@@ -23404,6 +23716,7 @@
   "core_authors": [
    {
     "platform": "Athena",
+    "pid": "athena",
     "authors": [
      {
       "name": "rolandking",
@@ -23489,6 +23802,7 @@
   "core_authors": [
    {
     "platform": "Capcom CPS-1",
+    "pid": "jtcps1",
     "authors": [
      {
       "name": "jotego",
@@ -23723,6 +24037,7 @@
   "core_authors": [
    {
     "platform": "Toaplan V2",
+    "pid": "toaplan v2",
     "authors": [
      {
       "name": "frazilpop",
@@ -23958,6 +24273,7 @@
   "core_authors": [
    {
     "platform": "Sega System 16B",
+    "pid": "jts16b",
     "authors": [
      {
       "name": "jotego",
@@ -24050,11 +24366,18 @@
   "core_authors": [
    {
     "platform": "Sega System 1/2",
+    "pid": "segasys1",
     "authors": [
      {
       "name": "finn2k1",
       "url": "https://github.com/finner/openFPGA-SEGASYS1"
-     },
+     }
+    ]
+   },
+   {
+    "platform": "Sega System 1/2",
+    "pid": "segasystem1",
+    "authors": [
      {
       "name": "opengateware",
       "url": "https://github.com/opengateware/openFPGA-vault"
@@ -24143,6 +24466,7 @@
   "core_authors": [
    {
     "platform": "Neo Geo",
+    "pid": "neogeo",
     "authors": [
      {
       "name": "Mazamars312",
@@ -24152,6 +24476,7 @@
    },
    {
     "platform": "NeoMillie",
+    "pid": "neomillie",
     "authors": [
      {
       "name": "uniplexed",
@@ -24252,6 +24577,7 @@
   "core_authors": [
    {
     "platform": "Capcom CPS-1",
+    "pid": "jtcps1",
     "authors": [
      {
       "name": "jotego",
@@ -24456,6 +24782,7 @@
   "core_authors": [
    {
     "platform": "Berzerk",
+    "pid": "berzerk",
     "authors": [
      {
       "name": "HarpMudd",
@@ -24538,6 +24865,7 @@
   "core_authors": [
    {
     "platform": "Neo Geo",
+    "pid": "neogeo",
     "authors": [
      {
       "name": "Mazamars312",
@@ -24547,6 +24875,7 @@
    },
    {
     "platform": "NeoMillie",
+    "pid": "neomillie",
     "authors": [
      {
       "name": "uniplexed",
@@ -24635,6 +24964,7 @@
   "core_authors": [
    {
     "platform": "Zaxxon",
+    "pid": "zaxxon",
     "authors": [
      {
       "name": "HarpMudd",
@@ -24716,6 +25046,7 @@
   "core_authors": [
    {
     "platform": "G.I. Joe: A Real American Hero",
+    "pid": "gijoe",
     "authors": [
      {
       "name": "coc",
@@ -24841,6 +25172,7 @@
   "core_authors": [
    {
     "platform": "Cave 68000",
+    "pid": "cave 68000",
     "authors": [
      {
       "name": "frazilpop",
@@ -24919,6 +25251,7 @@
   "core_authors": [
    {
     "platform": "Gaiapolis",
+    "pid": "gaia",
     "authors": [
      {
       "name": "plasticbugs",
@@ -24928,6 +25261,7 @@
    },
    {
     "platform": "Konami pre-GX",
+    "pid": "pregx",
     "authors": [
      {
       "name": "mmmax4",
@@ -25017,6 +25351,7 @@
   "core_authors": [
    {
     "platform": "Galaga",
+    "pid": "galaga",
     "authors": [
      {
       "name": "boogermann",
@@ -25170,6 +25505,7 @@
   "core_authors": [
    {
     "platform": "jtshouse",
+    "pid": "jtshouse",
     "authors": [
      {
       "name": "jotego",
@@ -25277,6 +25613,7 @@
   "core_authors": [
    {
     "platform": "Galaga",
+    "pid": "galaga",
     "authors": [
      {
       "name": "boogermann",
@@ -25352,6 +25689,7 @@
   "core_authors": [
    {
     "platform": "Galaga",
+    "pid": "galaga",
     "authors": [
      {
       "name": "boogermann",
@@ -25427,6 +25765,7 @@
   "core_authors": [
    {
     "platform": "Galaga",
+    "pid": "galaga",
     "authors": [
      {
       "name": "boogermann",
@@ -25502,6 +25841,7 @@
   "core_authors": [
    {
     "platform": "Galaga",
+    "pid": "galaga",
     "authors": [
      {
       "name": "boogermann",
@@ -25577,6 +25917,7 @@
   "core_authors": [
    {
     "platform": "Galaga",
+    "pid": "galaga",
     "authors": [
      {
       "name": "boogermann",
@@ -25652,6 +25993,7 @@
   "core_authors": [
    {
     "platform": "Galaga",
+    "pid": "galaga",
     "authors": [
      {
       "name": "boogermann",
@@ -25730,6 +26072,7 @@
   "core_authors": [
    {
     "platform": "Neo Geo",
+    "pid": "neogeo",
     "authors": [
      {
       "name": "Mazamars312",
@@ -25739,6 +26082,7 @@
    },
    {
     "platform": "NeoMillie",
+    "pid": "neomillie",
     "authors": [
      {
       "name": "uniplexed",
@@ -25829,6 +26173,7 @@
   "core_authors": [
    {
     "platform": "jtgals",
+    "pid": "jtgals",
     "authors": [
      {
       "name": "jotego",
@@ -25948,6 +26293,7 @@
   "core_authors": [
    {
     "platform": "jtaliens",
+    "pid": "jtaliens",
     "authors": [
      {
       "name": "jotego",
@@ -26052,6 +26398,7 @@
   "core_authors": [
    {
     "platform": "Neo Geo",
+    "pid": "neogeo",
     "authors": [
      {
       "name": "Mazamars312",
@@ -26061,6 +26408,7 @@
    },
    {
     "platform": "NeoMillie",
+    "pid": "neomillie",
     "authors": [
      {
       "name": "uniplexed",
@@ -26139,6 +26487,7 @@
   "core_authors": [
    {
     "platform": "Xevious",
+    "pid": "xevious",
     "authors": [
      {
       "name": "boogermann",
@@ -26220,6 +26569,7 @@
   "core_authors": [
    {
     "platform": "Gaplus",
+    "pid": "gaplus",
     "authors": [
      {
       "name": "obsidian",
@@ -26314,11 +26664,18 @@
   "core_authors": [
    {
     "platform": "Sega System 1/2",
+    "pid": "segasys1",
     "authors": [
      {
       "name": "finn2k1",
       "url": "https://github.com/finner/openFPGA-SEGASYS1"
-     },
+     }
+    ]
+   },
+   {
+    "platform": "Sega System 1/2",
+    "pid": "segasystem1",
+    "authors": [
      {
       "name": "opengateware",
       "url": "https://github.com/opengateware/openFPGA-vault"
@@ -26399,6 +26756,7 @@
   "core_authors": [
    {
     "platform": "Neo Geo",
+    "pid": "neogeo",
     "authors": [
      {
       "name": "Mazamars312",
@@ -26408,6 +26766,7 @@
    },
    {
     "platform": "NeoMillie",
+    "pid": "neomillie",
     "authors": [
      {
       "name": "uniplexed",
@@ -26543,6 +26902,7 @@
   "core_authors": [
    {
     "platform": "Dark Seal",
+    "pid": "darkseal",
     "authors": [
      {
       "name": "coc",
@@ -26672,6 +27032,7 @@
   "core_authors": [
    {
     "platform": "Gauntlet",
+    "pid": "gauntlet",
     "authors": [
      {
       "name": "obsidian",
@@ -26779,6 +27140,7 @@
   "core_authors": [
    {
     "platform": "Gauntlet",
+    "pid": "gauntlet",
     "authors": [
      {
       "name": "obsidian",
@@ -26882,6 +27244,7 @@
   "core_authors": [
    {
     "platform": "Taito F3 System",
+    "pid": "spacefish",
     "authors": [
      {
       "name": "danimanx",
@@ -26966,6 +27329,7 @@
   "core_authors": [
    {
     "platform": "Tecmo",
+    "pid": "tecmo",
     "authors": [
      {
       "name": "nullobject",
@@ -27071,6 +27435,7 @@
   "core_authors": [
    {
     "platform": "Neo Geo",
+    "pid": "neogeo",
     "authors": [
      {
       "name": "Mazamars312",
@@ -27080,6 +27445,7 @@
    },
    {
     "platform": "NeoMillie",
+    "pid": "neomillie",
     "authors": [
      {
       "name": "uniplexed",
@@ -27180,6 +27546,7 @@
   "core_authors": [
    {
     "platform": "Neo Geo",
+    "pid": "neogeo",
     "authors": [
      {
       "name": "Mazamars312",
@@ -27189,6 +27556,7 @@
    },
    {
     "platform": "NeoMillie",
+    "pid": "neomillie",
     "authors": [
      {
       "name": "uniplexed",
@@ -27279,6 +27647,7 @@
   "core_authors": [
    {
     "platform": "jtgng",
+    "pid": "jtgng",
     "authors": [
      {
       "name": "jotego",
@@ -27499,6 +27868,7 @@
   "core_authors": [
    {
     "platform": "Capcom CPS-1",
+    "pid": "jtcps1",
     "authors": [
      {
       "name": "jotego",
@@ -27633,6 +28003,7 @@
   "core_authors": [
    {
     "platform": "Capcom CPS-2",
+    "pid": "jtcps2",
     "authors": [
      {
       "name": "jotego",
@@ -27782,6 +28153,7 @@
   "core_authors": [
    {
     "platform": "jttaitox",
+    "pid": "jttaitox",
     "authors": [
      {
       "name": "jotego",
@@ -27872,6 +28244,7 @@
   "core_authors": [
    {
     "platform": "Neo Geo",
+    "pid": "neogeo",
     "authors": [
      {
       "name": "Mazamars312",
@@ -27881,6 +28254,7 @@
    },
    {
     "platform": "NeoMillie",
+    "pid": "neomillie",
     "authors": [
      {
       "name": "uniplexed",
@@ -27965,6 +28339,7 @@
   "core_authors": [
    {
     "platform": "Sega System 16B",
+    "pid": "jts16b",
     "authors": [
      {
       "name": "jotego",
@@ -28127,6 +28502,7 @@
   "core_authors": [
    {
     "platform": "Sega System 32",
+    "pid": "system32",
     "authors": [
      {
       "name": "mmnbass",
@@ -28231,6 +28607,7 @@
   "core_authors": [
    {
     "platform": "jtriders",
+    "pid": "jtriders",
     "authors": [
      {
       "name": "jotego",
@@ -28439,6 +28816,7 @@
   "core_authors": [
    {
     "platform": "jttwin16",
+    "pid": "jttwin16",
     "authors": [
      {
       "name": "jotego",
@@ -28596,6 +28974,7 @@
   "core_authors": [
    {
     "platform": "jtgrad3",
+    "pid": "jtgrad3",
     "authors": [
      {
       "name": "jotego",
@@ -28725,6 +29104,7 @@
   "core_authors": [
    {
     "platform": "Taito F3 System",
+    "pid": "spacefish",
     "authors": [
      {
       "name": "danimanx",
@@ -28802,6 +29182,7 @@
   "core_authors": [
    {
     "platform": "jtwc",
+    "pid": "jtwc",
     "authors": [
      {
       "name": "jotego",
@@ -28885,6 +29266,7 @@
   "core_authors": [
    {
     "platform": "Toaplan V2",
+    "pid": "toaplan v2",
     "authors": [
      {
       "name": "frazilpop",
@@ -28991,6 +29373,7 @@
   "core_authors": [
    {
     "platform": "Tower of Druaga",
+    "pid": "druaga",
     "authors": [
      {
       "name": "obsidian",
@@ -29068,6 +29451,7 @@
   "core_authors": [
    {
     "platform": "Slap Fight",
+    "pid": "slapfight",
     "authors": [
      {
       "name": "antongale",
@@ -29156,6 +29540,7 @@
   "core_authors": [
    {
     "platform": "Capcom CPS-1",
+    "pid": "jtcps1",
     "authors": [
      {
       "name": "jotego",
@@ -29239,6 +29624,7 @@
   "core_authors": [
    {
     "platform": "jtgunsmk",
+    "pid": "jtgunsmk",
     "authors": [
      {
       "name": "jotego",
@@ -29393,6 +29779,7 @@
   "core_authors": [
    {
     "platform": "Psikyo 68k",
+    "pid": "tengaipoketto",
     "authors": [
      {
       "name": "danimanx",
@@ -29505,6 +29892,7 @@
   "core_authors": [
    {
     "platform": "Irem M92",
+    "pid": "irem_m92",
     "authors": [
      {
       "name": "opengateware",
@@ -29589,6 +29977,7 @@
   "core_authors": [
    {
     "platform": "Irem M92",
+    "pid": "irem_m92",
     "authors": [
      {
       "name": "opengateware",
@@ -29667,6 +30056,7 @@
   "core_authors": [
    {
     "platform": "Neo Geo",
+    "pid": "neogeo",
     "authors": [
      {
       "name": "Mazamars312",
@@ -29676,6 +30066,7 @@
    },
    {
     "platform": "NeoMillie",
+    "pid": "neomillie",
     "authors": [
      {
       "name": "uniplexed",
@@ -29756,6 +30147,7 @@
   "core_authors": [
    {
     "platform": "Guts n' Glory",
+    "pid": "guts",
     "authors": [
      {
       "name": "spoonelli",
@@ -29837,6 +30229,7 @@
   "core_authors": [
    {
     "platform": "Cave 68000",
+    "pid": "cave 68000",
     "authors": [
      {
       "name": "frazilpop",
@@ -29926,6 +30319,7 @@
   "core_authors": [
    {
     "platform": "Gyruss",
+    "pid": "gyruss",
     "authors": [
      {
       "name": "obsidian",
@@ -30019,6 +30413,7 @@
   "core_authors": [
    {
     "platform": "Sega System 18",
+    "pid": "jts18",
     "authors": [
      {
       "name": "jotego",
@@ -30105,6 +30500,7 @@
   "core_authors": [
    {
     "platform": "Irem M72",
+    "pid": "irem_m72",
     "authors": [
      {
       "name": "boogermann",
@@ -30198,6 +30594,7 @@
   "core_authors": [
    {
     "platform": "jtharier",
+    "pid": "jtharier",
     "authors": [
      {
       "name": "jotego",
@@ -30311,6 +30708,7 @@
   "core_authors": [
    {
     "platform": "jtcastle",
+    "pid": "jtcastle",
     "authors": [
      {
       "name": "jotego",
@@ -30439,6 +30837,7 @@
   "core_authors": [
    {
     "platform": "jtninja",
+    "pid": "jtninja",
     "authors": [
      {
       "name": "jotego",
@@ -30534,11 +30933,18 @@
   "core_authors": [
    {
     "platform": "Sega System 1/2",
+    "pid": "segasys1",
     "authors": [
      {
       "name": "finn2k1",
       "url": "https://github.com/finner/openFPGA-SEGASYS1"
-     },
+     }
+    ]
+   },
+   {
+    "platform": "Sega System 1/2",
+    "pid": "segasystem1",
+    "authors": [
      {
       "name": "opengateware",
       "url": "https://github.com/opengateware/openFPGA-vault"
@@ -30626,6 +31032,7 @@
   "core_authors": [
    {
     "platform": "High Impact Football",
+    "pid": "hiimpact",
     "authors": [
      {
       "name": "pram0d",
@@ -30703,6 +31110,7 @@
   "core_authors": [
    {
     "platform": "Taito System SJ",
+    "pid": "taitosj",
     "authors": [
      {
       "name": "antongale",
@@ -30788,6 +31196,7 @@
   "core_authors": [
    {
     "platform": "jtcop",
+    "pid": "jtcop",
     "authors": [
      {
       "name": "jotego",
@@ -30915,6 +31324,7 @@
   "core_authors": [
    {
     "platform": "Irem M92",
+    "pid": "irem_m92",
     "authors": [
      {
       "name": "opengateware",
@@ -31000,6 +31410,7 @@
   "core_authors": [
    {
     "platform": "jtthundr",
+    "pid": "jtthundr",
     "authors": [
      {
       "name": "jotego",
@@ -31083,6 +31494,7 @@
   "core_authors": [
    {
     "platform": "jtroadf",
+    "pid": "jtroadf",
     "authors": [
      {
       "name": "jotego",
@@ -31190,6 +31602,7 @@
   "core_authors": [
    {
     "platform": "Capcom CPS-2",
+    "pid": "jtcps2",
     "authors": [
      {
       "name": "jotego",
@@ -31317,6 +31730,7 @@
   "core_authors": [
    {
     "platform": "Neo Geo",
+    "pid": "neogeo",
     "authors": [
      {
       "name": "Mazamars312",
@@ -31326,6 +31740,7 @@
    },
    {
     "platform": "NeoMillie",
+    "pid": "neomillie",
     "authors": [
      {
       "name": "uniplexed",
@@ -31415,11 +31830,18 @@
   "core_authors": [
    {
     "platform": "Sega System 1/2",
+    "pid": "segasys1",
     "authors": [
      {
       "name": "finn2k1",
       "url": "https://github.com/finner/openFPGA-SEGASYS1"
-     },
+     }
+    ]
+   },
+   {
+    "platform": "Sega System 1/2",
+    "pid": "segasystem1",
+    "authors": [
      {
       "name": "opengateware",
       "url": "https://github.com/opengateware/openFPGA-vault"
@@ -31500,6 +31922,7 @@
   "core_authors": [
    {
     "platform": "Neo Geo",
+    "pid": "neogeo",
     "authors": [
      {
       "name": "Mazamars312",
@@ -31509,6 +31932,7 @@
    },
    {
     "platform": "NeoMillie",
+    "pid": "neomillie",
     "authors": [
      {
       "name": "uniplexed",
@@ -31597,6 +32021,7 @@
   "core_authors": [
    {
     "platform": "Irem M72",
+    "pid": "irem_m72",
     "authors": [
      {
       "name": "boogermann",
@@ -31682,6 +32107,7 @@
   "core_authors": [
    {
     "platform": "Irem M92",
+    "pid": "irem_m92",
     "authors": [
      {
       "name": "opengateware",
@@ -31766,6 +32192,7 @@
   "core_authors": [
    {
     "platform": "System1",
+    "pid": "system1",
     "authors": [
      {
       "name": "obsidian",
@@ -31854,6 +32281,7 @@
   "core_authors": [
    {
     "platform": "Joust 2",
+    "pid": "joust2",
     "authors": [
      {
       "name": "obsidian",
@@ -31942,6 +32370,7 @@
   "core_authors": [
    {
     "platform": "jtkiwi",
+    "pid": "jtkiwi",
     "authors": [
      {
       "name": "jotego",
@@ -32049,6 +32478,7 @@
   "core_authors": [
    {
     "platform": "Taito F3 System",
+    "pid": "spacefish",
     "authors": [
      {
       "name": "danimanx",
@@ -32129,6 +32559,7 @@
   "core_authors": [
    {
     "platform": "Neo Geo",
+    "pid": "neogeo",
     "authors": [
      {
       "name": "Mazamars312",
@@ -32138,6 +32569,7 @@
    },
    {
     "platform": "NeoMillie",
+    "pid": "neomillie",
     "authors": [
      {
       "name": "uniplexed",
@@ -32232,6 +32664,7 @@
   "core_authors": [
    {
     "platform": "Jailbreak",
+    "pid": "jailbreak",
     "authors": [
      {
       "name": "rolandking",
@@ -32317,6 +32750,7 @@
   "core_authors": [
    {
     "platform": "Capcom CPS-2",
+    "pid": "jtcps2",
     "authors": [
      {
       "name": "jotego",
@@ -32395,6 +32829,7 @@
   "core_authors": [
    {
     "platform": "Neo Geo",
+    "pid": "neogeo",
     "authors": [
      {
       "name": "Mazamars312",
@@ -32404,6 +32839,7 @@
    },
    {
     "platform": "NeoMillie",
+    "pid": "neomillie",
     "authors": [
      {
       "name": "uniplexed",
@@ -32488,6 +32924,7 @@
   "core_authors": [
    {
     "platform": "Defender",
+    "pid": "defender",
     "authors": [
      {
       "name": "obsidian",
@@ -32565,6 +33002,7 @@
   "core_authors": [
    {
     "platform": "NeoMillie",
+    "pid": "neomillie",
     "authors": [
      {
       "name": "uniplexed",
@@ -32642,6 +33080,7 @@
   "core_authors": [
    {
     "platform": "Robotron",
+    "pid": "robotron",
     "authors": [
      {
       "name": "obsidian",
@@ -32735,6 +33174,7 @@
   "core_authors": [
    {
     "platform": "Joust 2",
+    "pid": "joust2",
     "authors": [
      {
       "name": "obsidian",
@@ -32818,6 +33258,7 @@
   "core_authors": [
    {
     "platform": "Taito System SJ",
+    "pid": "taitosj",
     "authors": [
      {
       "name": "antongale",
@@ -32909,6 +33350,7 @@
   "core_authors": [
    {
     "platform": "Capcom CPS-2",
+    "pid": "jtcps2",
     "authors": [
      {
       "name": "jotego",
@@ -32990,6 +33432,7 @@
   "core_authors": [
    {
     "platform": "jtkiwi",
+    "pid": "jtkiwi",
     "authors": [
      {
       "name": "jotego",
@@ -33103,6 +33546,7 @@
   "core_authors": [
    {
     "platform": "Taito F3 System",
+    "pid": "spacefish",
     "authors": [
      {
       "name": "danimanx",
@@ -33194,6 +33638,7 @@
   "core_authors": [
    {
     "platform": "jtkchamp",
+    "pid": "jtkchamp",
     "authors": [
      {
       "name": "jotego",
@@ -33390,6 +33835,7 @@
   "core_authors": [
    {
     "platform": "jtkarnov",
+    "pid": "jtkarnov",
     "authors": [
      {
       "name": "jotego",
@@ -33503,6 +33949,7 @@
   "core_authors": [
    {
     "platform": "Neo Geo",
+    "pid": "neogeo",
     "authors": [
      {
       "name": "Mazamars312",
@@ -33512,6 +33959,7 @@
    },
    {
     "platform": "NeoMillie",
+    "pid": "neomillie",
     "authors": [
      {
       "name": "uniplexed",
@@ -33605,6 +34053,7 @@
   "core_authors": [
    {
     "platform": "jtkicker",
+    "pid": "jtkicker",
     "authors": [
      {
       "name": "jotego",
@@ -33703,6 +34152,7 @@
   "core_authors": [
    {
     "platform": "jtmeikyu",
+    "pid": "jtmeikyu",
     "authors": [
      {
       "name": "jotego",
@@ -33786,6 +34236,7 @@
   "core_authors": [
    {
     "platform": "KiKi KaiKai",
+    "pid": "kikikai",
     "authors": [
      {
       "name": "coc",
@@ -33871,6 +34322,7 @@
   "core_authors": [
    {
     "platform": "Neo Geo",
+    "pid": "neogeo",
     "authors": [
      {
       "name": "Mazamars312",
@@ -33880,6 +34332,7 @@
    },
    {
     "platform": "NeoMillie",
+    "pid": "neomillie",
     "authors": [
      {
       "name": "uniplexed",
@@ -33982,6 +34435,7 @@
   "core_authors": [
    {
     "platform": "Neo Geo",
+    "pid": "neogeo",
     "authors": [
      {
       "name": "Mazamars312",
@@ -33991,6 +34445,7 @@
    },
    {
     "platform": "NeoMillie",
+    "pid": "neomillie",
     "authors": [
      {
       "name": "uniplexed",
@@ -34094,6 +34549,7 @@
   "core_authors": [
    {
     "platform": "Kingdom Grandprix",
+    "pid": "kingdmgp",
     "authors": [
      {
       "name": "pram0d",
@@ -34176,6 +34632,7 @@
   "core_authors": [
    {
     "platform": "Neo Geo",
+    "pid": "neogeo",
     "authors": [
      {
       "name": "Mazamars312",
@@ -34185,6 +34642,7 @@
    },
    {
     "platform": "NeoMillie",
+    "pid": "neomillie",
     "authors": [
      {
       "name": "uniplexed",
@@ -34269,6 +34727,7 @@
   "core_authors": [
    {
     "platform": "Klax (proto)",
+    "pid": "klaxp",
     "authors": [
      {
       "name": "spoonelli",
@@ -34392,6 +34851,7 @@
   "core_authors": [
    {
     "platform": "Capcom CPS-1",
+    "pid": "jtcps1",
     "authors": [
      {
       "name": "jotego",
@@ -34509,6 +34969,7 @@
   "core_authors": [
    {
     "platform": "Toaplan V2",
+    "pid": "toaplan v2",
     "authors": [
      {
       "name": "frazilpop",
@@ -34598,6 +35059,7 @@
   "core_authors": [
    {
     "platform": "jtpinpon",
+    "pid": "jtpinpon",
     "authors": [
      {
       "name": "jotego",
@@ -34686,6 +35148,7 @@
   "core_authors": [
    {
     "platform": "Namco System 11",
+    "pid": "namcosystem11",
     "authors": [
      {
       "name": "McNast13",
@@ -34765,6 +35228,7 @@
   "core_authors": [
    {
     "platform": "jtlabrun",
+    "pid": "jtlabrun",
     "authors": [
      {
       "name": "jotego",
@@ -34842,6 +35306,7 @@
   "core_authors": [
    {
     "platform": "Taito F3 System",
+    "pid": "spacefish",
     "authors": [
      {
       "name": "danimanx",
@@ -34925,6 +35390,7 @@
   "core_authors": [
    {
     "platform": "Sega System 18",
+    "pid": "jts18",
     "authors": [
      {
       "name": "jotego",
@@ -35031,6 +35497,7 @@
   "core_authors": [
    {
     "platform": "Neo Geo",
+    "pid": "neogeo",
     "authors": [
      {
       "name": "Mazamars312",
@@ -35040,6 +35507,7 @@
    },
    {
     "platform": "NeoMillie",
+    "pid": "neomillie",
     "authors": [
      {
       "name": "uniplexed",
@@ -35127,6 +35595,7 @@
   "core_authors": [
    {
     "platform": "Neo Geo",
+    "pid": "neogeo",
     "authors": [
      {
       "name": "Mazamars312",
@@ -35136,6 +35605,7 @@
    },
    {
     "platform": "NeoMillie",
+    "pid": "neomillie",
     "authors": [
      {
       "name": "uniplexed",
@@ -35237,6 +35707,7 @@
   "core_authors": [
    {
     "platform": "jttaitox",
+    "pid": "jttaitox",
     "authors": [
      {
       "name": "jotego",
@@ -35315,6 +35786,7 @@
   "core_authors": [
    {
     "platform": "Neo Geo",
+    "pid": "neogeo",
     "authors": [
      {
       "name": "Mazamars312",
@@ -35324,6 +35796,7 @@
    },
    {
     "platform": "NeoMillie",
+    "pid": "neomillie",
     "authors": [
      {
       "name": "uniplexed",
@@ -35412,6 +35885,7 @@
   "core_authors": [
    {
     "platform": "Irem M72",
+    "pid": "irem_m72",
     "authors": [
      {
       "name": "boogermann",
@@ -35496,6 +35970,7 @@
   "core_authors": [
    {
     "platform": "Neo Geo",
+    "pid": "neogeo",
     "authors": [
      {
       "name": "Mazamars312",
@@ -35505,6 +35980,7 @@
    },
    {
     "platform": "NeoMillie",
+    "pid": "neomillie",
     "authors": [
      {
       "name": "uniplexed",
@@ -35597,6 +36073,7 @@
   "core_authors": [
    {
     "platform": "jtsectnz",
+    "pid": "jtsectnz",
     "authors": [
      {
       "name": "jotego",
@@ -35716,6 +36193,7 @@
   "core_authors": [
    {
     "platform": "Irem M92",
+    "pid": "irem_m92",
     "authors": [
      {
       "name": "opengateware",
@@ -35795,6 +36273,7 @@
   "core_authors": [
    {
     "platform": "Taito F3 System",
+    "pid": "spacefish",
     "authors": [
      {
       "name": "danimanx",
@@ -35882,6 +36361,7 @@
   "core_authors": [
    {
     "platform": "jtriders",
+    "pid": "jtriders",
     "authors": [
      {
       "name": "jotego",
@@ -35995,6 +36475,7 @@
   "core_authors": [
    {
     "platform": "Lunar Lander",
+    "pid": "lunarlander",
     "authors": [
      {
       "name": "ericlewis",
@@ -36076,6 +36557,7 @@
   "core_authors": [
    {
     "platform": "jttmnt",
+    "pid": "jttmnt",
     "authors": [
      {
       "name": "jotego",
@@ -36169,6 +36651,7 @@
   "core_authors": [
    {
     "platform": "Capcom CPS-1",
+    "pid": "jtcps1",
     "authors": [
      {
       "name": "jotego",
@@ -36291,6 +36774,7 @@
   "core_authors": [
    {
     "platform": "Magical Cat Adventure",
+    "pid": "mcatadv",
     "authors": [
      {
       "name": "finn2k1",
@@ -36393,6 +36877,7 @@
   "core_authors": [
    {
     "platform": "Neo Geo",
+    "pid": "neogeo",
     "authors": [
      {
       "name": "Mazamars312",
@@ -36402,6 +36887,7 @@
    },
    {
     "platform": "NeoMillie",
+    "pid": "neomillie",
     "authors": [
      {
       "name": "uniplexed",
@@ -36488,6 +36974,7 @@
   "core_authors": [
    {
     "platform": "Neo Geo",
+    "pid": "neogeo",
     "authors": [
      {
       "name": "Mazamars312",
@@ -36497,6 +36984,7 @@
    },
    {
     "platform": "NeoMillie",
+    "pid": "neomillie",
     "authors": [
      {
       "name": "uniplexed",
@@ -36588,6 +37076,7 @@
   "core_authors": [
    {
     "platform": "Capcom CPS-1",
+    "pid": "jtcps1",
     "authors": [
      {
       "name": "jotego",
@@ -36667,6 +37156,7 @@
   "core_authors": [
    {
     "platform": "Neo Geo",
+    "pid": "neogeo",
     "authors": [
      {
       "name": "Mazamars312",
@@ -36676,6 +37166,7 @@
    },
    {
     "platform": "NeoMillie",
+    "pid": "neomillie",
     "authors": [
      {
       "name": "uniplexed",
@@ -36776,6 +37267,7 @@
   "core_authors": [
    {
     "platform": "Neo Geo",
+    "pid": "neogeo",
     "authors": [
      {
       "name": "Mazamars312",
@@ -36785,6 +37277,7 @@
    },
    {
     "platform": "NeoMillie",
+    "pid": "neomillie",
     "authors": [
      {
       "name": "uniplexed",
@@ -36869,6 +37362,7 @@
   "core_authors": [
    {
     "platform": "Sega System 16A",
+    "pid": "jts16",
     "authors": [
      {
       "name": "jotego",
@@ -36948,6 +37442,7 @@
   "core_authors": [
    {
     "platform": "Irem M92",
+    "pid": "irem_m92",
     "authors": [
      {
       "name": "opengateware",
@@ -37025,6 +37520,7 @@
   "core_authors": [
    {
     "platform": "Mania Challenge",
+    "pid": "maniach",
     "authors": [
      {
       "name": "coc",
@@ -37118,6 +37614,7 @@
   "core_authors": [
    {
     "platform": "Tower of Druaga",
+    "pid": "druaga",
     "authors": [
      {
       "name": "obsidian",
@@ -37206,6 +37703,7 @@
   "core_authors": [
    {
     "platform": "System1",
+    "pid": "system1",
     "authors": [
      {
       "name": "obsidian",
@@ -37309,6 +37807,7 @@
   "core_authors": [
    {
     "platform": "jtshouse",
+    "pid": "jtshouse",
     "authors": [
      {
       "name": "jotego",
@@ -37404,6 +37903,7 @@
   "core_authors": [
    {
     "platform": "Mario Bros",
+    "pid": "mariobros",
     "authors": [
      {
       "name": "obsidian",
@@ -37500,6 +38000,7 @@
   "core_authors": [
    {
     "platform": "Capcom CPS-2",
+    "pid": "jtcps2",
     "authors": [
      {
       "name": "jotego",
@@ -37618,6 +38119,7 @@
   "core_authors": [
    {
     "platform": "Capcom CPS-2",
+    "pid": "jtcps2",
     "authors": [
      {
       "name": "jotego",
@@ -37802,6 +38304,7 @@
   "core_authors": [
    {
     "platform": "Capcom CPS-2",
+    "pid": "jtcps2",
     "authors": [
      {
       "name": "jotego",
@@ -38022,6 +38525,7 @@
   "core_authors": [
    {
     "platform": "Capcom CPS-2",
+    "pid": "jtcps2",
     "authors": [
      {
       "name": "jotego",
@@ -38237,6 +38741,7 @@
   "core_authors": [
    {
     "platform": "Master of Weapon",
+    "pid": "masterw",
     "authors": [
      {
       "name": "plasticbugs",
@@ -38324,6 +38829,7 @@
   "core_authors": [
    {
     "platform": "Mat Mania / Exciting Hour",
+    "pid": "matmania",
     "authors": [
      {
       "name": "coc",
@@ -38421,6 +38927,7 @@
   "core_authors": [
    {
     "platform": "Neo Geo",
+    "pid": "neogeo",
     "authors": [
      {
       "name": "Mazamars312",
@@ -38430,6 +38937,7 @@
    },
    {
     "platform": "NeoMillie",
+    "pid": "neomillie",
     "authors": [
      {
       "name": "uniplexed",
@@ -38514,6 +39022,7 @@
   "core_authors": [
    {
     "platform": "Defender",
+    "pid": "defender",
     "authors": [
      {
       "name": "obsidian",
@@ -38597,6 +39106,7 @@
   "core_authors": [
    {
     "platform": "Mazinger Z",
+    "pid": "mazinger",
     "authors": [
      {
       "name": "August",
@@ -38687,6 +39197,7 @@
   "core_authors": [
    {
     "platform": "Capcom CPS-2",
+    "pid": "jtcps2",
     "authors": [
      {
       "name": "jotego",
@@ -38822,6 +39333,7 @@
   "core_authors": [
    {
     "platform": "Capcom CPS-1",
+    "pid": "jtcps1",
     "authors": [
      {
       "name": "jotego",
@@ -38831,6 +39343,7 @@
    },
    {
     "platform": "Capcom CPS-2",
+    "pid": "jtcps2",
     "authors": [
      {
       "name": "jotego",
@@ -38990,6 +39503,7 @@
   "core_authors": [
    {
     "platform": "Capcom CPS-1",
+    "pid": "jtcps1",
     "authors": [
      {
       "name": "jotego",
@@ -39089,6 +39603,7 @@
   "core_authors": [
    {
     "platform": "jtmzone",
+    "pid": "jtmzone",
     "authors": [
      {
       "name": "jotego",
@@ -39236,6 +39751,7 @@
   "core_authors": [
    {
     "platform": "Capcom CPS-1",
+    "pid": "jtcps1",
     "authors": [
      {
       "name": "jotego",
@@ -39361,6 +39877,7 @@
   "core_authors": [
    {
     "platform": "jtarblst",
+    "pid": "jtarblst",
     "authors": [
      {
       "name": "jotego",
@@ -39440,6 +39957,7 @@
   "core_authors": [
    {
     "platform": "Neo Geo",
+    "pid": "neogeo",
     "authors": [
      {
       "name": "Mazamars312",
@@ -39449,6 +39967,7 @@
    },
    {
     "platform": "NeoMillie",
+    "pid": "neomillie",
     "authors": [
      {
       "name": "uniplexed",
@@ -39543,6 +40062,7 @@
   "core_authors": [
    {
     "platform": "Neo Geo",
+    "pid": "neogeo",
     "authors": [
      {
       "name": "Mazamars312",
@@ -39552,6 +40072,7 @@
    },
    {
     "platform": "NeoMillie",
+    "pid": "neomillie",
     "authors": [
      {
       "name": "uniplexed",
@@ -39651,6 +40172,7 @@
   "core_authors": [
    {
     "platform": "Neo Geo",
+    "pid": "neogeo",
     "authors": [
      {
       "name": "Mazamars312",
@@ -39660,6 +40182,7 @@
    },
    {
     "platform": "NeoMillie",
+    "pid": "neomillie",
     "authors": [
      {
       "name": "uniplexed",
@@ -39763,6 +40286,7 @@
   "core_authors": [
    {
     "platform": "Neo Geo",
+    "pid": "neogeo",
     "authors": [
      {
       "name": "Mazamars312",
@@ -39772,6 +40296,7 @@
    },
    {
     "platform": "NeoMillie",
+    "pid": "neomillie",
     "authors": [
      {
       "name": "uniplexed",
@@ -39888,6 +40413,7 @@
   "core_authors": [
    {
     "platform": "Neo Geo",
+    "pid": "neogeo",
     "authors": [
      {
       "name": "Mazamars312",
@@ -39897,6 +40423,7 @@
    },
    {
     "platform": "NeoMillie",
+    "pid": "neomillie",
     "authors": [
      {
       "name": "uniplexed",
@@ -40008,6 +40535,7 @@
   "core_authors": [
    {
     "platform": "Neo Geo",
+    "pid": "neogeo",
     "authors": [
      {
       "name": "Mazamars312",
@@ -40017,6 +40545,7 @@
    },
    {
     "platform": "NeoMillie",
+    "pid": "neomillie",
     "authors": [
      {
       "name": "uniplexed",
@@ -40099,6 +40628,7 @@
   "core_authors": [
    {
     "platform": "Neo Geo",
+    "pid": "neogeo",
     "authors": [
      {
       "name": "Mazamars312",
@@ -40108,6 +40638,7 @@
    },
    {
     "platform": "NeoMillie",
+    "pid": "neomillie",
     "authors": [
      {
       "name": "uniplexed",
@@ -40192,6 +40723,7 @@
   "core_authors": [
    {
     "platform": "Konami pre-GX",
+    "pid": "pregx",
     "authors": [
      {
       "name": "mmmax4",
@@ -40269,6 +40801,7 @@
   "core_authors": [
    {
     "platform": "jtthundr",
+    "pid": "jtthundr",
     "authors": [
      {
       "name": "jotego",
@@ -40371,6 +40904,7 @@
   "core_authors": [
    {
     "platform": "Sega System 18",
+    "pid": "jts18",
     "authors": [
      {
       "name": "jotego",
@@ -40483,6 +41017,7 @@
   "core_authors": [
    {
     "platform": "jtmidres",
+    "pid": "jtmidres",
     "authors": [
      {
       "name": "jotego",
@@ -40612,6 +41147,7 @@
   "core_authors": [
    {
     "platform": "Capcom CPS-2",
+    "pid": "jtcps2",
     "authors": [
      {
       "name": "jotego",
@@ -40751,6 +41287,7 @@
   "core_authors": [
    {
     "platform": "jtmikie",
+    "pid": "jtmikie",
     "authors": [
      {
       "name": "jotego",
@@ -40877,6 +41414,7 @@
   "core_authors": [
    {
     "platform": "Great 1000 Miles Rally",
+    "pid": "great 1000 miles rally",
     "authors": [
      {
       "name": "frazilpop",
@@ -40967,6 +41505,7 @@
   "core_authors": [
    {
     "platform": "Neo Geo",
+    "pid": "neogeo",
     "authors": [
      {
       "name": "Mazamars312",
@@ -40976,6 +41515,7 @@
    },
    {
     "platform": "NeoMillie",
+    "pid": "neomillie",
     "authors": [
      {
       "name": "uniplexed",
@@ -41060,6 +41600,7 @@
   "core_authors": [
    {
     "platform": "Mirax",
+    "pid": "miraxpocket",
     "authors": [
      {
       "name": "RndMnkIII",
@@ -41150,11 +41691,18 @@
   "core_authors": [
    {
     "platform": "Sega System 1/2",
+    "pid": "segasys1",
     "authors": [
      {
       "name": "finn2k1",
       "url": "https://github.com/finner/openFPGA-SEGASYS1"
-     },
+     }
+    ]
+   },
+   {
+    "platform": "Sega System 1/2",
+    "pid": "segasystem1",
+    "authors": [
      {
       "name": "opengateware",
       "url": "https://github.com/opengateware/openFPGA-vault"
@@ -41237,6 +41785,7 @@
   "core_authors": [
    {
     "platform": "Neo Geo",
+    "pid": "neogeo",
     "authors": [
      {
       "name": "Mazamars312",
@@ -41246,6 +41795,7 @@
    },
    {
     "platform": "NeoMillie",
+    "pid": "neomillie",
     "authors": [
      {
       "name": "uniplexed",
@@ -41334,11 +41884,18 @@
   "core_authors": [
    {
     "platform": "Sega System C/C2",
+    "pid": "segasysc",
     "authors": [
      {
       "name": "finn2k1",
       "url": "https://github.com/finner/openFPGA-SEGASYSC"
-     },
+     }
+    ]
+   },
+   {
+    "platform": "Sega System C/C2",
+    "pid": "system_c",
+    "authors": [
      {
       "name": "opengateware",
       "url": "https://github.com/opengateware/openFPGA-vault"
@@ -41418,6 +41975,7 @@
   "core_authors": [
    {
     "platform": "Neo Geo",
+    "pid": "neogeo",
     "authors": [
      {
       "name": "Mazamars312",
@@ -41427,6 +41985,7 @@
    },
    {
     "platform": "NeoMillie",
+    "pid": "neomillie",
     "authors": [
      {
       "name": "uniplexed",
@@ -41508,6 +42067,7 @@
   "core_authors": [
    {
     "platform": "Moon Patrol",
+    "pid": "mpatrol",
     "authors": [
      {
       "name": "HarpMudd",
@@ -41595,6 +42155,7 @@
   "core_authors": [
    {
     "platform": "Taito F3 System",
+    "pid": "spacefish",
     "authors": [
      {
       "name": "danimanx",
@@ -41672,6 +42233,7 @@
   "core_authors": [
    {
     "platform": "Mortal Kombat",
+    "pid": "mortalkombat",
     "authors": [
      {
       "name": "pram0d",
@@ -41766,6 +42328,7 @@
   "core_authors": [
    {
     "platform": "Tower of Druaga",
+    "pid": "druaga",
     "authors": [
      {
       "name": "obsidian",
@@ -41854,6 +42417,7 @@
   "core_authors": [
    {
     "platform": "Green Beret",
+    "pid": "gberet",
     "authors": [
      {
       "name": "boogermann",
@@ -41931,6 +42495,7 @@
   "core_authors": [
    {
     "platform": "Pac-Man",
+    "pid": "pacman",
     "authors": [
      {
       "name": "TheDiscordian",
@@ -42056,6 +42621,7 @@
   "core_authors": [
    {
     "platform": "Capcom CPS-1.5",
+    "pid": "jtcps15",
     "authors": [
      {
       "name": "jotego",
@@ -42161,6 +42727,7 @@
   "core_authors": [
    {
     "platform": "Death Brade: Mutant Fighter",
+    "pid": "mutantf",
     "authors": [
      {
       "name": "coc",
@@ -42307,6 +42874,7 @@
   "core_authors": [
    {
     "platform": "Neo Geo",
+    "pid": "neogeo",
     "authors": [
      {
       "name": "Mazamars312",
@@ -42316,6 +42884,7 @@
    },
    {
     "platform": "NeoMillie",
+    "pid": "neomillie",
     "authors": [
      {
       "name": "uniplexed",
@@ -42405,6 +42974,7 @@
   "core_authors": [
    {
     "platform": "Sega System 16B",
+    "pid": "jts16b",
     "authors": [
      {
       "name": "jotego",
@@ -42500,6 +43070,7 @@
   "core_authors": [
    {
     "platform": "jtmx5k",
+    "pid": "jtmx5k",
     "authors": [
      {
       "name": "jotego",
@@ -42604,11 +43175,18 @@
   "core_authors": [
    {
     "platform": "Sega System 1/2",
+    "pid": "segasys1",
     "authors": [
      {
       "name": "finn2k1",
       "url": "https://github.com/finner/openFPGA-SEGASYS1"
-     },
+     }
+    ]
+   },
+   {
+    "platform": "Sega System 1/2",
+    "pid": "segasystem1",
+    "authors": [
      {
       "name": "opengateware",
       "url": "https://github.com/opengateware/openFPGA-vault"
@@ -42692,6 +43270,7 @@
   "core_authors": [
    {
     "platform": "Joust 2",
+    "pid": "joust2",
     "authors": [
      {
       "name": "obsidian",
@@ -42771,6 +43350,7 @@
   "core_authors": [
    {
     "platform": "Irem M92",
+    "pid": "irem_m92",
     "authors": [
      {
       "name": "opengateware",
@@ -42848,6 +43428,7 @@
   "core_authors": [
    {
     "platform": "Konami pre-GX",
+    "pid": "pregx",
     "authors": [
      {
       "name": "mmmax4",
@@ -42929,6 +43510,7 @@
   "core_authors": [
    {
     "platform": "jtflstory",
+    "pid": "jtflstory",
     "authors": [
      {
       "name": "jotego",
@@ -43016,6 +43598,7 @@
   "core_authors": [
    {
     "platform": "Donkey Kong",
+    "pid": "donkeykong",
     "authors": [
      {
       "name": "ericlewis",
@@ -43094,6 +43677,7 @@
   "core_authors": [
    {
     "platform": "Neo Geo",
+    "pid": "neogeo",
     "authors": [
      {
       "name": "Mazamars312",
@@ -43103,6 +43687,7 @@
    },
    {
     "platform": "NeoMillie",
+    "pid": "neomillie",
     "authors": [
      {
       "name": "uniplexed",
@@ -43189,6 +43774,7 @@
   "core_authors": [
    {
     "platform": "Namco Classic Collection",
+    "pid": "namcocollection",
     "authors": [
      {
       "name": "plasticbugs",
@@ -43266,6 +43852,7 @@
   "core_authors": [
    {
     "platform": "Namco Classic Collection",
+    "pid": "namcocollection",
     "authors": [
      {
       "name": "plasticbugs",
@@ -43344,6 +43931,7 @@
   "core_authors": [
    {
     "platform": "NARC",
+    "pid": "narc",
     "authors": [
      {
       "name": "pram0d",
@@ -43431,6 +44019,7 @@
   "core_authors": [
    {
     "platform": "NBA Jam",
+    "pid": "nbajam",
     "authors": [
      {
       "name": "plasticbugs",
@@ -43534,6 +44123,7 @@
   "core_authors": [
    {
     "platform": "NBA Jam",
+    "pid": "nbajam",
     "authors": [
      {
       "name": "plasticbugs",
@@ -43629,6 +44219,7 @@
   "core_authors": [
    {
     "platform": "Capcom CPS-1",
+    "pid": "jtcps1",
     "authors": [
      {
       "name": "jotego",
@@ -43741,6 +44332,7 @@
   "core_authors": [
    {
     "platform": "Neo Geo",
+    "pid": "neogeo",
     "authors": [
      {
       "name": "Mazamars312",
@@ -43750,6 +44342,7 @@
    },
    {
     "platform": "NeoMillie",
+    "pid": "neomillie",
     "authors": [
      {
       "name": "uniplexed",
@@ -43831,6 +44424,7 @@
   "core_authors": [
    {
     "platform": "Neo Geo",
+    "pid": "neogeo",
     "authors": [
      {
       "name": "Mazamars312",
@@ -43840,6 +44434,7 @@
    },
    {
     "platform": "NeoMillie",
+    "pid": "neomillie",
     "authors": [
      {
       "name": "uniplexed",
@@ -43921,6 +44516,7 @@
   "core_authors": [
    {
     "platform": "Neo Geo",
+    "pid": "neogeo",
     "authors": [
      {
       "name": "Mazamars312",
@@ -43930,6 +44526,7 @@
    },
    {
     "platform": "NeoMillie",
+    "pid": "neomillie",
     "authors": [
      {
       "name": "uniplexed",
@@ -44009,6 +44606,7 @@
   "core_authors": [
    {
     "platform": "Neo Geo",
+    "pid": "neogeo",
     "authors": [
      {
       "name": "Mazamars312",
@@ -44018,6 +44616,7 @@
    },
    {
     "platform": "NeoMillie",
+    "pid": "neomillie",
     "authors": [
      {
       "name": "uniplexed",
@@ -44099,6 +44698,7 @@
   "core_authors": [
    {
     "platform": "Neo Geo",
+    "pid": "neogeo",
     "authors": [
      {
       "name": "Mazamars312",
@@ -44108,6 +44708,7 @@
    },
    {
     "platform": "NeoMillie",
+    "pid": "neomillie",
     "authors": [
      {
       "name": "uniplexed",
@@ -44193,6 +44794,7 @@
   "core_authors": [
    {
     "platform": "Neo Geo",
+    "pid": "neogeo",
     "authors": [
      {
       "name": "Mazamars312",
@@ -44202,6 +44804,7 @@
    },
    {
     "platform": "NeoMillie",
+    "pid": "neomillie",
     "authors": [
      {
       "name": "uniplexed",
@@ -44285,6 +44888,7 @@
   "core_authors": [
    {
     "platform": "Neo Geo",
+    "pid": "neogeo",
     "authors": [
      {
       "name": "Mazamars312",
@@ -44294,6 +44898,7 @@
    },
    {
     "platform": "NeoMillie",
+    "pid": "neomillie",
     "authors": [
      {
       "name": "uniplexed",
@@ -44383,6 +44988,7 @@
   "core_authors": [
    {
     "platform": "Neo Geo",
+    "pid": "neogeo",
     "authors": [
      {
       "name": "Mazamars312",
@@ -44392,6 +44998,7 @@
    },
    {
     "platform": "NeoMillie",
+    "pid": "neomillie",
     "authors": [
      {
       "name": "uniplexed",
@@ -44476,6 +45083,7 @@
   "core_authors": [
    {
     "platform": "Neo Geo",
+    "pid": "neogeo",
     "authors": [
      {
       "name": "Mazamars312",
@@ -44485,6 +45093,7 @@
    },
    {
     "platform": "NeoMillie",
+    "pid": "neomillie",
     "authors": [
      {
       "name": "uniplexed",
@@ -44570,6 +45179,7 @@
   "core_authors": [
    {
     "platform": "Rally-X",
+    "pid": "rally-x",
     "authors": [
      {
       "name": "MorganVieira",
@@ -44645,6 +45255,7 @@
   "core_authors": [
    {
     "platform": "NeoMillie",
+    "pid": "neomillie",
     "authors": [
      {
       "name": "uniplexed",
@@ -44722,6 +45333,7 @@
   "core_authors": [
    {
     "platform": "Nibbler",
+    "pid": "nibbler",
     "authors": [
      {
       "name": "Essemyth",
@@ -44813,6 +45425,7 @@
   "core_authors": [
    {
     "platform": "Capcom CPS-2",
+    "pid": "jtcps2",
     "authors": [
      {
       "name": "jotego",
@@ -45004,6 +45617,7 @@
   "core_authors": [
    {
     "platform": "Neo Geo",
+    "pid": "neogeo",
     "authors": [
      {
       "name": "Mazamars312",
@@ -45013,6 +45627,7 @@
    },
    {
     "platform": "NeoMillie",
+    "pid": "neomillie",
     "authors": [
      {
       "name": "uniplexed",
@@ -45108,6 +45723,7 @@
   "core_authors": [
    {
     "platform": "Irem M92",
+    "pid": "irem_m92",
     "authors": [
      {
       "name": "opengateware",
@@ -45186,6 +45802,7 @@
   "core_authors": [
    {
     "platform": "Neo Geo",
+    "pid": "neogeo",
     "authors": [
      {
       "name": "Mazamars312",
@@ -45195,6 +45812,7 @@
    },
    {
     "platform": "NeoMillie",
+    "pid": "neomillie",
     "authors": [
      {
       "name": "uniplexed",
@@ -45295,6 +45913,7 @@
   "core_authors": [
    {
     "platform": "Neo Geo",
+    "pid": "neogeo",
     "authors": [
      {
       "name": "Mazamars312",
@@ -45304,6 +45923,7 @@
    },
    {
     "platform": "NeoMillie",
+    "pid": "neomillie",
     "authors": [
      {
       "name": "uniplexed",
@@ -45409,6 +46029,7 @@
   "core_authors": [
    {
     "platform": "jtgaiden",
+    "pid": "jtgaiden",
     "authors": [
      {
       "name": "jotego",
@@ -45553,6 +46174,7 @@
   "core_authors": [
    {
     "platform": "Neo Geo",
+    "pid": "neogeo",
     "authors": [
      {
       "name": "Mazamars312",
@@ -45562,6 +46184,7 @@
    },
    {
     "platform": "NeoMillie",
+    "pid": "neomillie",
     "authors": [
      {
       "name": "uniplexed",
@@ -45648,6 +46271,7 @@
   "core_authors": [
    {
     "platform": "Irem M72",
+    "pid": "irem_m72",
     "authors": [
      {
       "name": "boogermann",
@@ -45745,6 +46369,7 @@
   "core_authors": [
    {
     "platform": "Nitro Ball",
+    "pid": "nitrobal",
     "authors": [
      {
       "name": "coc",
@@ -45862,11 +46487,18 @@
   "core_authors": [
    {
     "platform": "Sega System 1/2",
+    "pid": "segasys1",
     "authors": [
      {
       "name": "finn2k1",
       "url": "https://github.com/finner/openFPGA-SEGASYS1"
-     },
+     }
+    ]
+   },
+   {
+    "platform": "Sega System 1/2",
+    "pid": "segasystem1",
+    "authors": [
      {
       "name": "opengateware",
       "url": "https://github.com/opengateware/openFPGA-vault"
@@ -45946,6 +46578,7 @@
   "core_authors": [
    {
     "platform": "jtflstory",
+    "pid": "jtflstory",
     "authors": [
      {
       "name": "jotego",
@@ -46036,11 +46669,18 @@
   "core_authors": [
    {
     "platform": "Sega System C/C2",
+    "pid": "segasysc",
     "authors": [
      {
       "name": "finn2k1",
       "url": "https://github.com/finner/openFPGA-SEGASYSC"
-     },
+     }
+    ]
+   },
+   {
+    "platform": "Sega System C/C2",
+    "pid": "system_c",
+    "authors": [
      {
       "name": "opengateware",
       "url": "https://github.com/opengateware/openFPGA-vault"
@@ -46125,6 +46765,7 @@
   "core_authors": [
    {
     "platform": "jtrastan",
+    "pid": "jtrastan",
     "authors": [
      {
       "name": "jotego",
@@ -46282,6 +46923,7 @@
   "core_authors": [
    {
     "platform": "jtoutrun",
+    "pid": "jtoutrun",
     "authors": [
      {
       "name": "jotego",
@@ -46489,6 +47131,7 @@
   "core_authors": [
    {
     "platform": "Neo Geo",
+    "pid": "neogeo",
     "authors": [
      {
       "name": "Mazamars312",
@@ -46498,6 +47141,7 @@
    },
    {
     "platform": "NeoMillie",
+    "pid": "neomillie",
     "authors": [
      {
       "name": "uniplexed",
@@ -46586,6 +47230,7 @@
   "core_authors": [
    {
     "platform": "Tower of Druaga",
+    "pid": "druaga",
     "authors": [
      {
       "name": "obsidian",
@@ -46678,6 +47323,7 @@
   "core_authors": [
    {
     "platform": "jtpaclan",
+    "pid": "jtpaclan",
     "authors": [
      {
       "name": "jotego",
@@ -46831,6 +47477,7 @@
   "core_authors": [
    {
     "platform": "Pac-Man",
+    "pid": "pacman",
     "authors": [
      {
       "name": "TheDiscordian",
@@ -46955,6 +47602,7 @@
   "core_authors": [
    {
     "platform": "jtshouse",
+    "pid": "jtshouse",
     "authors": [
      {
       "name": "jotego",
@@ -47086,6 +47734,7 @@
   "core_authors": [
    {
     "platform": "jtpang",
+    "pid": "jtpang",
     "authors": [
      {
       "name": "jotego",
@@ -47207,6 +47856,7 @@
   "core_authors": [
    {
     "platform": "Capcom CPS-1",
+    "pid": "jtcps1",
     "authors": [
      {
       "name": "jotego",
@@ -47333,6 +47983,7 @@
   "core_authors": [
    {
     "platform": "Neo Geo",
+    "pid": "neogeo",
     "authors": [
      {
       "name": "Mazamars312",
@@ -47342,6 +47993,7 @@
    },
    {
     "platform": "NeoMillie",
+    "pid": "neomillie",
     "authors": [
      {
       "name": "uniplexed",
@@ -47428,6 +48080,7 @@
   "core_authors": [
    {
     "platform": "Atari System 2",
+    "pid": "atarisy2",
     "authors": [
      {
       "name": "plasticbugs",
@@ -47533,6 +48186,7 @@
   "core_authors": [
    {
     "platform": "jtparoda",
+    "pid": "jtparoda",
     "authors": [
      {
       "name": "jotego",
@@ -47662,6 +48316,7 @@
   "core_authors": [
    {
     "platform": "Sega System 16A",
+    "pid": "jts16",
     "authors": [
      {
       "name": "jotego",
@@ -47671,6 +48326,7 @@
    },
    {
     "platform": "Sega System 16B",
+    "pid": "jts16b",
     "authors": [
      {
       "name": "jotego",
@@ -47809,6 +48465,7 @@
   "core_authors": [
    {
     "platform": "Performan",
+    "pid": "performan",
     "authors": [
      {
       "name": "antongale",
@@ -47886,6 +48543,7 @@
   "core_authors": [
    {
     "platform": "System1",
+    "pid": "system1",
     "authors": [
      {
       "name": "obsidian",
@@ -47970,6 +48628,7 @@
   "core_authors": [
    {
     "platform": "Pleiads",
+    "pid": "pleiads",
     "authors": [
      {
       "name": "plasticbugs",
@@ -48056,6 +48715,7 @@
   "core_authors": [
    {
     "platform": "Bagman",
+    "pid": "bagman",
     "authors": [
      {
       "name": "obsidian",
@@ -48135,6 +48795,7 @@
   "core_authors": [
    {
     "platform": "Whoopee!",
+    "pid": "pipibibs",
     "authors": [
      {
       "name": "atrac17",
@@ -48212,6 +48873,7 @@
   "core_authors": [
    {
     "platform": "jt1942",
+    "pid": "jt1942",
     "authors": [
      {
       "name": "jotego",
@@ -48294,6 +48956,7 @@
   "core_authors": [
    {
     "platform": "jtshouse",
+    "pid": "jtshouse",
     "authors": [
      {
       "name": "jotego",
@@ -48576,11 +49239,18 @@
   "core_authors": [
    {
     "platform": "Sega System 1/2",
+    "pid": "segasys1",
     "authors": [
      {
       "name": "finn2k1",
       "url": "https://github.com/finner/openFPGA-SEGASYS1"
-     },
+     }
+    ]
+   },
+   {
+    "platform": "Sega System 1/2",
+    "pid": "segasystem1",
+    "authors": [
      {
       "name": "opengateware",
       "url": "https://github.com/opengateware/openFPGA-vault"
@@ -48672,6 +49342,7 @@
   "core_authors": [
    {
     "platform": "Robotron",
+    "pid": "robotron",
     "authors": [
      {
       "name": "obsidian",
@@ -48753,6 +49424,7 @@
   "core_authors": [
    {
     "platform": "Neo Geo",
+    "pid": "neogeo",
     "authors": [
      {
       "name": "Mazamars312",
@@ -48762,6 +49434,7 @@
    },
    {
     "platform": "NeoMillie",
+    "pid": "neomillie",
     "authors": [
      {
       "name": "uniplexed",
@@ -48846,6 +49519,7 @@
   "core_authors": [
    {
     "platform": "Pleiads",
+    "pid": "pleiads",
     "authors": [
      {
       "name": "plasticbugs",
@@ -48925,6 +49599,7 @@
   "core_authors": [
    {
     "platform": "Capcom CPS-1",
+    "pid": "jtcps1",
     "authors": [
      {
       "name": "jotego",
@@ -49003,6 +49678,7 @@
   "core_authors": [
    {
     "platform": "Neo Geo",
+    "pid": "neogeo",
     "authors": [
      {
       "name": "Mazamars312",
@@ -49012,6 +49688,7 @@
    },
    {
     "platform": "NeoMillie",
+    "pid": "neomillie",
     "authors": [
      {
       "name": "uniplexed",
@@ -49101,6 +49778,7 @@
   "core_authors": [
    {
     "platform": "Capcom CPS-2",
+    "pid": "jtcps2",
     "authors": [
      {
       "name": "jotego",
@@ -49248,6 +49926,7 @@
   "core_authors": [
    {
     "platform": "jtpktgal",
+    "pid": "jtpktgal",
     "authors": [
      {
       "name": "jotego",
@@ -49399,6 +50078,7 @@
   "core_authors": [
    {
     "platform": "Namco System 11",
+    "pid": "namcosystem11",
     "authors": [
      {
       "name": "McNast13",
@@ -49484,6 +50164,7 @@
   "core_authors": [
    {
     "platform": "Namco System 11",
+    "pid": "namcosystem11",
     "authors": [
      {
       "name": "McNast13",
@@ -49579,6 +50260,7 @@
   "core_authors": [
    {
     "platform": "Capcom CPS-1",
+    "pid": "jtcps1",
     "authors": [
      {
       "name": "jotego",
@@ -49656,6 +50338,7 @@
   "core_authors": [
    {
     "platform": "Pole Position",
+    "pid": "poleposition",
     "authors": [
      {
       "name": "plasticbugs",
@@ -49746,6 +50429,7 @@
   "core_authors": [
    {
     "platform": "Pong",
+    "pid": "pong",
     "authors": [
      {
       "name": "agg23",
@@ -49827,6 +50511,7 @@
   "core_authors": [
    {
     "platform": "Pooyan",
+    "pid": "pooyan",
     "authors": [
      {
       "name": "boogermann",
@@ -49936,6 +50621,7 @@
   "core_authors": [
    {
     "platform": "Pooyan",
+    "pid": "pooyan",
     "authors": [
      {
       "name": "boogermann",
@@ -50016,6 +50702,7 @@
   "core_authors": [
    {
     "platform": "Neo Geo",
+    "pid": "neogeo",
     "authors": [
      {
       "name": "Mazamars312",
@@ -50025,6 +50712,7 @@
    },
    {
     "platform": "NeoMillie",
+    "pid": "neomillie",
     "authors": [
      {
       "name": "uniplexed",
@@ -50105,6 +50793,7 @@
   "core_authors": [
    {
     "platform": "Taito F3 System",
+    "pid": "spacefish",
     "authors": [
      {
       "name": "danimanx",
@@ -50189,6 +50878,7 @@
   "core_authors": [
    {
     "platform": "Popeye",
+    "pid": "popeye",
     "authors": [
      {
       "name": "HarpMudd",
@@ -50322,6 +51012,7 @@
   "core_authors": [
    {
     "platform": "Sega System C/C2",
+    "pid": "system_c",
     "authors": [
      {
       "name": "opengateware",
@@ -50400,6 +51091,7 @@
   "core_authors": [
    {
     "platform": "Neo Geo",
+    "pid": "neogeo",
     "authors": [
      {
       "name": "Mazamars312",
@@ -50409,6 +51101,7 @@
    },
    {
     "platform": "NeoMillie",
+    "pid": "neomillie",
     "authors": [
      {
       "name": "uniplexed",
@@ -50494,6 +51187,7 @@
   "core_authors": [
    {
     "platform": "Neo Geo",
+    "pid": "neogeo",
     "authors": [
      {
       "name": "Mazamars312",
@@ -50503,6 +51197,7 @@
    },
    {
     "platform": "NeoMillie",
+    "pid": "neomillie",
     "authors": [
      {
       "name": "uniplexed",
@@ -50583,6 +51278,7 @@
   "core_authors": [
    {
     "platform": "jtprmr",
+    "pid": "jtprmr",
     "authors": [
      {
       "name": "jotego",
@@ -50696,6 +51392,7 @@
   "core_authors": [
    {
     "platform": "Cave 68000",
+    "pid": "cave 68000",
     "authors": [
      {
       "name": "frazilpop",
@@ -50985,6 +51682,7 @@
   "core_authors": [
    {
     "platform": "Namco System 11",
+    "pid": "namcosystem11",
     "authors": [
      {
       "name": "McNast13",
@@ -51065,6 +51763,7 @@
   "core_authors": [
    {
     "platform": "Sega System C/C2",
+    "pid": "system_c",
     "authors": [
      {
       "name": "opengateware",
@@ -51156,6 +51855,7 @@
   "core_authors": [
    {
     "platform": "Sega System C/C2",
+    "pid": "system_c",
     "authors": [
      {
       "name": "opengateware",
@@ -51235,6 +51935,7 @@
   "core_authors": [
    {
     "platform": "Sega System C/C2",
+    "pid": "system_c",
     "authors": [
      {
       "name": "opengateware",
@@ -51314,6 +52015,7 @@
   "core_authors": [
    {
     "platform": "Sega System C/C2",
+    "pid": "system_c",
     "authors": [
      {
       "name": "opengateware",
@@ -51393,6 +52095,7 @@
   "core_authors": [
    {
     "platform": "Sega System C/C2",
+    "pid": "system_c",
     "authors": [
      {
       "name": "opengateware",
@@ -51472,6 +52175,7 @@
   "core_authors": [
    {
     "platform": "jtshouse",
+    "pid": "jtshouse",
     "authors": [
      {
       "name": "jotego",
@@ -51571,6 +52275,7 @@
   "core_authors": [
    {
     "platform": "jtshouse",
+    "pid": "jtshouse",
     "authors": [
      {
       "name": "jotego",
@@ -51685,6 +52390,7 @@
   "core_authors": [
    {
     "platform": "Capcom CPS-2",
+    "pid": "jtcps2",
     "authors": [
      {
       "name": "jotego",
@@ -51827,6 +52533,7 @@
   "core_authors": [
    {
     "platform": "Psycho-Nics Oscar",
+    "pid": "oscar",
     "authors": [
      {
       "name": "coc",
@@ -51940,6 +52647,7 @@
   "core_authors": [
    {
     "platform": "Taito F3 System",
+    "pid": "spacefish",
     "authors": [
      {
       "name": "danimanx",
@@ -52025,6 +52733,7 @@
   "core_authors": [
    {
     "platform": "Neo Geo",
+    "pid": "neogeo",
     "authors": [
      {
       "name": "Mazamars312",
@@ -52034,6 +52743,7 @@
    },
    {
     "platform": "NeoMillie",
+    "pid": "neomillie",
     "authors": [
      {
       "name": "uniplexed",
@@ -52120,6 +52830,7 @@
   "core_authors": [
    {
     "platform": "Punch-Out!!",
+    "pid": "punchout",
     "authors": [
      {
       "name": "plasticbugs",
@@ -52205,6 +52916,7 @@
   "core_authors": [
    {
     "platform": "jttmnt",
+    "pid": "jttmnt",
     "authors": [
      {
       "name": "jotego",
@@ -52321,6 +53033,7 @@
   "core_authors": [
    {
     "platform": "Sega System C/C2",
+    "pid": "system_c",
     "authors": [
      {
       "name": "opengateware",
@@ -52346,8 +53059,8 @@
    "GB": 1994
   },
   "ports_aka": {
-   "SNES": "Kirby's Avalanche / Kirby's Ghost Trap",
-   "Genesis": "Dr. Robotnik's Mean Bean Machine"
+   "Genesis": "Dr. Robotnik's Mean Bean Machine",
+   "SNES": "Kirby's Avalanche / Kirby's Ghost Trap"
   },
   "cores": [
    "system_c"
@@ -52453,6 +53166,7 @@
   "core_authors": [
    {
     "platform": "Sega System C/C2",
+    "pid": "system_c",
     "authors": [
      {
       "name": "opengateware",
@@ -52538,6 +53252,7 @@
   "core_authors": [
    {
     "platform": "Capcom CPS-2",
+    "pid": "jtcps2",
     "authors": [
      {
       "name": "jotego",
@@ -52657,11 +53372,18 @@
   "core_authors": [
    {
     "platform": "Sega System C/C2",
+    "pid": "segasysc",
     "authors": [
      {
       "name": "finn2k1",
       "url": "https://github.com/finner/openFPGA-SEGASYSC"
-     },
+     }
+    ]
+   },
+   {
+    "platform": "Sega System C/C2",
+    "pid": "system_c",
+    "authors": [
      {
       "name": "opengateware",
       "url": "https://github.com/opengateware/openFPGA-vault"
@@ -52801,11 +53523,18 @@
   "core_authors": [
    {
     "platform": "Sega System C/C2",
+    "pid": "segasysc",
     "authors": [
      {
       "name": "finn2k1",
       "url": "https://github.com/finner/openFPGA-SEGASYSC"
-     },
+     }
+    ]
+   },
+   {
+    "platform": "Sega System C/C2",
+    "pid": "system_c",
+    "authors": [
      {
       "name": "opengateware",
       "url": "https://github.com/opengateware/openFPGA-vault"
@@ -52952,6 +53681,7 @@
   "core_authors": [
    {
     "platform": "Neo Geo",
+    "pid": "neogeo",
     "authors": [
      {
       "name": "Mazamars312",
@@ -52961,6 +53691,7 @@
    },
    {
     "platform": "NeoMillie",
+    "pid": "neomillie",
     "authors": [
      {
       "name": "uniplexed",
@@ -53047,6 +53778,7 @@
   "core_authors": [
    {
     "platform": "Neo Geo",
+    "pid": "neogeo",
     "authors": [
      {
       "name": "Mazamars312",
@@ -53056,6 +53788,7 @@
    },
    {
     "platform": "NeoMillie",
+    "pid": "neomillie",
     "authors": [
      {
       "name": "uniplexed",
@@ -53136,6 +53869,7 @@
   "core_authors": [
    {
     "platform": "Taito F3 System",
+    "pid": "spacefish",
     "authors": [
      {
       "name": "danimanx",
@@ -53218,6 +53952,7 @@
   "core_authors": [
    {
     "platform": "Taito F3 System",
+    "pid": "spacefish",
     "authors": [
      {
       "name": "danimanx",
@@ -53305,6 +54040,7 @@
   "core_authors": [
    {
     "platform": "Taito F3 System",
+    "pid": "spacefish",
     "authors": [
      {
       "name": "danimanx",
@@ -53390,6 +54126,7 @@
   "core_authors": [
    {
     "platform": "Neo Geo",
+    "pid": "neogeo",
     "authors": [
      {
       "name": "Mazamars312",
@@ -53399,6 +54136,7 @@
    },
    {
     "platform": "NeoMillie",
+    "pid": "neomillie",
     "authors": [
      {
       "name": "uniplexed",
@@ -53480,6 +54218,7 @@
   "core_authors": [
    {
     "platform": "Neo Geo",
+    "pid": "neogeo",
     "authors": [
      {
       "name": "Mazamars312",
@@ -53489,6 +54228,7 @@
    },
    {
     "platform": "NeoMillie",
+    "pid": "neomillie",
     "authors": [
      {
       "name": "uniplexed",
@@ -53572,6 +54312,7 @@
   "core_authors": [
    {
     "platform": "Cave 68000",
+    "pid": "cave 68000",
     "authors": [
      {
       "name": "frazilpop",
@@ -53664,6 +54405,7 @@
   "core_authors": [
    {
     "platform": "Neo Geo",
+    "pid": "neogeo",
     "authors": [
      {
       "name": "Mazamars312",
@@ -53673,6 +54415,7 @@
    },
    {
     "platform": "NeoMillie",
+    "pid": "neomillie",
     "authors": [
      {
       "name": "uniplexed",
@@ -53778,6 +54521,7 @@
   "core_authors": [
    {
     "platform": "Wardner",
+    "pid": "wardner",
     "authors": [
      {
       "name": "coc",
@@ -53787,6 +54531,7 @@
    },
    {
     "platform": "jtwardnr",
+    "pid": "jtwardnr",
     "authors": [
      {
       "name": "jotego",
@@ -53900,6 +54645,7 @@
   "core_authors": [
    {
     "platform": "Q*Bert",
+    "pid": "qbert",
     "authors": [
      {
       "name": "ericlewis",
@@ -54003,6 +54749,7 @@
   "core_authors": [
    {
     "platform": "Sega System 16A",
+    "pid": "jts16",
     "authors": [
      {
       "name": "jotego",
@@ -54240,6 +54987,7 @@
   "core_authors": [
    {
     "platform": "jtshouse",
+    "pid": "jtshouse",
     "authors": [
      {
       "name": "jotego",
@@ -54332,6 +55080,7 @@
   "core_authors": [
    {
     "platform": "Capcom CPS-1",
+    "pid": "jtcps1",
     "authors": [
      {
       "name": "jotego",
@@ -54422,6 +55171,7 @@
   "core_authors": [
    {
     "platform": "Neo Geo",
+    "pid": "neogeo",
     "authors": [
      {
       "name": "Mazamars312",
@@ -54431,6 +55181,7 @@
    },
    {
     "platform": "NeoMillie",
+    "pid": "neomillie",
     "authors": [
      {
       "name": "uniplexed",
@@ -54518,6 +55269,7 @@
   "core_authors": [
    {
     "platform": "Neo Geo",
+    "pid": "neogeo",
     "authors": [
      {
       "name": "Mazamars312",
@@ -54527,6 +55279,7 @@
    },
    {
     "platform": "NeoMillie",
+    "pid": "neomillie",
     "authors": [
      {
       "name": "uniplexed",
@@ -54627,6 +55380,7 @@
   "core_authors": [
    {
     "platform": "Neo Geo",
+    "pid": "neogeo",
     "authors": [
      {
       "name": "Mazamars312",
@@ -54636,6 +55390,7 @@
    },
    {
     "platform": "NeoMillie",
+    "pid": "neomillie",
     "authors": [
      {
       "name": "uniplexed",
@@ -54722,6 +55477,7 @@
   "core_authors": [
    {
     "platform": "Capcom CPS-2",
+    "pid": "jtcps2",
     "authors": [
      {
       "name": "jotego",
@@ -54803,6 +55559,7 @@
   "core_authors": [
    {
     "platform": "Taito F3 System",
+    "pid": "spacefish",
     "authors": [
      {
       "name": "danimanx",
@@ -54882,6 +55639,7 @@
   "core_authors": [
    {
     "platform": "Capcom CPS-1",
+    "pid": "jtcps1",
     "authors": [
      {
       "name": "jotego",
@@ -54962,6 +55720,7 @@
   "core_authors": [
    {
     "platform": "Irem M72",
+    "pid": "irem_m72",
     "authors": [
      {
       "name": "boogermann",
@@ -55071,6 +55830,7 @@
   "core_authors": [
    {
     "platform": "Irem M72",
+    "pid": "irem_m72",
     "authors": [
      {
       "name": "boogermann",
@@ -55168,6 +55928,7 @@
   "core_authors": [
    {
     "platform": "Irem M92",
+    "pid": "irem_m92",
     "authors": [
      {
       "name": "opengateware",
@@ -55246,6 +56007,7 @@
   "core_authors": [
    {
     "platform": "Donkey Kong",
+    "pid": "donkeykong",
     "authors": [
      {
       "name": "ericlewis",
@@ -55255,6 +56017,7 @@
    },
    {
     "platform": "Radar Scope",
+    "pid": "radarscope",
     "authors": [
      {
       "name": "ericlewis",
@@ -55336,11 +56099,18 @@
   "core_authors": [
    {
     "platform": "Sega System 1/2",
+    "pid": "segasys1",
     "authors": [
      {
       "name": "finn2k1",
       "url": "https://github.com/finner/openFPGA-SEGASYS1"
-     },
+     }
+    ]
+   },
+   {
+    "platform": "Sega System 1/2",
+    "pid": "segasystem1",
+    "authors": [
      {
       "name": "opengateware",
       "url": "https://github.com/opengateware/openFPGA-vault"
@@ -55421,6 +56191,7 @@
   "core_authors": [
    {
     "platform": "Neo Geo",
+    "pid": "neogeo",
     "authors": [
      {
       "name": "Mazamars312",
@@ -55430,6 +56201,7 @@
    },
    {
     "platform": "NeoMillie",
+    "pid": "neomillie",
     "authors": [
      {
       "name": "uniplexed",
@@ -55530,6 +56302,7 @@
   "core_authors": [
    {
     "platform": "Neo Geo",
+    "pid": "neogeo",
     "authors": [
      {
       "name": "Mazamars312",
@@ -55539,6 +56312,7 @@
    },
    {
     "platform": "NeoMillie",
+    "pid": "neomillie",
     "authors": [
      {
       "name": "uniplexed",
@@ -55628,6 +56402,7 @@
   "core_authors": [
    {
     "platform": "jtgaiden",
+    "pid": "jtgaiden",
     "authors": [
      {
       "name": "jotego",
@@ -55715,6 +56490,7 @@
   "core_authors": [
    {
     "platform": "Donkey Kong",
+    "pid": "donkeykong",
     "authors": [
      {
       "name": "ericlewis",
@@ -55792,6 +56568,7 @@
   "core_authors": [
    {
     "platform": "jtrastan",
+    "pid": "jtrastan",
     "authors": [
      {
       "name": "jotego",
@@ -55907,6 +56684,7 @@
   "core_authors": [
    {
     "platform": "jtrastan",
+    "pid": "jtrastan",
     "authors": [
      {
       "name": "jotego",
@@ -55986,6 +56764,7 @@
   "core_authors": [
    {
     "platform": "Rally Bike",
+    "pid": "rallybike",
     "authors": [
      {
       "name": "finn2k1",
@@ -56070,6 +56849,7 @@
   "core_authors": [
    {
     "platform": "Rally-X",
+    "pid": "rally-x",
     "authors": [
      {
       "name": "MorganVieira",
@@ -56162,6 +56942,7 @@
   "core_authors": [
    {
     "platform": "jtrastan",
+    "pid": "jtrastan",
     "authors": [
      {
       "name": "jotego",
@@ -56367,6 +57148,7 @@
   "core_authors": [
    {
     "platform": "Taito F3 System",
+    "pid": "spacefish",
     "authors": [
      {
       "name": "danimanx",
@@ -56477,6 +57259,7 @@
   "core_authors": [
    {
     "platform": "Neo Geo",
+    "pid": "neogeo",
     "authors": [
      {
       "name": "Mazamars312",
@@ -56486,6 +57269,7 @@
    },
    {
     "platform": "NeoMillie",
+    "pid": "neomillie",
     "authors": [
      {
       "name": "uniplexed",
@@ -56594,6 +57378,7 @@
   "core_authors": [
    {
     "platform": "Neo Geo",
+    "pid": "neogeo",
     "authors": [
      {
       "name": "Mazamars312",
@@ -56603,6 +57388,7 @@
    },
    {
     "platform": "NeoMillie",
+    "pid": "neomillie",
     "authors": [
      {
       "name": "uniplexed",
@@ -56718,6 +57504,7 @@
   "core_authors": [
    {
     "platform": "Neo Geo",
+    "pid": "neogeo",
     "authors": [
      {
       "name": "Mazamars312",
@@ -56727,6 +57514,7 @@
    },
    {
     "platform": "NeoMillie",
+    "pid": "neomillie",
     "authors": [
      {
       "name": "uniplexed",
@@ -56813,6 +57601,7 @@
   "core_authors": [
    {
     "platform": "Taito F3 System",
+    "pid": "spacefish",
     "authors": [
      {
       "name": "danimanx",
@@ -56893,11 +57682,18 @@
   "core_authors": [
    {
     "platform": "Sega System 1/2",
+    "pid": "segasys1",
     "authors": [
      {
       "name": "finn2k1",
       "url": "https://github.com/finner/openFPGA-SEGASYS1"
-     },
+     }
+    ]
+   },
+   {
+    "platform": "Sega System 1/2",
+    "pid": "segasystem1",
+    "authors": [
      {
       "name": "opengateware",
       "url": "https://github.com/opengateware/openFPGA-vault"
@@ -56985,6 +57781,7 @@
   "core_authors": [
    {
     "platform": "jtkunio",
+    "pid": "jtkunio",
     "authors": [
      {
       "name": "jotego",
@@ -57114,6 +57911,7 @@
   "core_authors": [
    {
     "platform": "Sega System C/C2",
+    "pid": "system_c",
     "authors": [
      {
       "name": "opengateware",
@@ -57203,6 +58001,7 @@
   "core_authors": [
    {
     "platform": "Taito F3 System",
+    "pid": "spacefish",
     "authors": [
      {
       "name": "danimanx",
@@ -57281,6 +58080,7 @@
   "core_authors": [
    {
     "platform": "Neo Geo",
+    "pid": "neogeo",
     "authors": [
      {
       "name": "Mazamars312",
@@ -57290,6 +58090,7 @@
    },
    {
     "platform": "NeoMillie",
+    "pid": "neomillie",
     "authors": [
      {
       "name": "uniplexed",
@@ -57398,6 +58199,7 @@
   "core_authors": [
    {
     "platform": "Ring King",
+    "pid": "ringking",
     "authors": [
      {
       "name": "HarpMudd",
@@ -57548,6 +58350,7 @@
   "core_authors": [
    {
     "platform": "Capcom CPS-2",
+    "pid": "jtcps2",
     "authors": [
      {
       "name": "jotego",
@@ -57697,6 +58500,7 @@
   "core_authors": [
    {
     "platform": "Taito F3 System",
+    "pid": "spacefish",
     "authors": [
      {
       "name": "danimanx",
@@ -57780,6 +58584,7 @@
   "core_authors": [
    {
     "platform": "Sega System 16B",
+    "pid": "jts16b",
     "authors": [
      {
       "name": "jotego",
@@ -57858,6 +58663,7 @@
   "core_authors": [
    {
     "platform": "System1",
+    "pid": "system1",
     "authors": [
      {
       "name": "obsidian",
@@ -57948,6 +58754,7 @@
   "core_authors": [
    {
     "platform": "jtroadf",
+    "pid": "jtroadf",
     "authors": [
      {
       "name": "jotego",
@@ -58058,6 +58865,7 @@
   "core_authors": [
    {
     "platform": "System1",
+    "pid": "system1",
     "authors": [
      {
       "name": "obsidian",
@@ -58148,6 +58956,7 @@
   "core_authors": [
    {
     "platform": "Neo Geo",
+    "pid": "neogeo",
     "authors": [
      {
       "name": "Mazamars312",
@@ -58157,6 +58966,7 @@
    },
    {
     "platform": "NeoMillie",
+    "pid": "neomillie",
     "authors": [
      {
       "name": "uniplexed",
@@ -58248,6 +59058,7 @@
   "core_authors": [
    {
     "platform": "jtcop",
+    "pid": "jtcop",
     "authors": [
      {
       "name": "jotego",
@@ -58396,6 +59207,7 @@
   "core_authors": [
    {
     "platform": "Robocop 2",
+    "pid": "robocop2",
     "authors": [
      {
       "name": "coc",
@@ -58521,6 +59333,7 @@
   "core_authors": [
    {
     "platform": "Robotron",
+    "pid": "robotron",
     "authors": [
      {
       "name": "obsidian",
@@ -58608,6 +59421,7 @@
   "core_authors": [
    {
     "platform": "jtroc",
+    "pid": "jtroc",
     "authors": [
      {
       "name": "jotego",
@@ -58716,6 +59530,7 @@
   "core_authors": [
    {
     "platform": "Rohga - Armor Force",
+    "pid": "rohga",
     "authors": [
      {
       "name": "coc",
@@ -58860,6 +59675,7 @@
   "core_authors": [
    {
     "platform": "jtroller",
+    "pid": "jtroller",
     "authors": [
      {
       "name": "jotego",
@@ -58962,6 +59778,7 @@
   "core_authors": [
    {
     "platform": "jtthundr",
+    "pid": "jtthundr",
     "authors": [
      {
       "name": "jotego",
@@ -59102,6 +59919,7 @@
   "core_authors": [
    {
     "platform": "jtshouse",
+    "pid": "jtshouse",
     "authors": [
      {
       "name": "jotego",
@@ -59191,6 +60009,7 @@
   "core_authors": [
    {
     "platform": "jtflstory",
+    "pid": "jtflstory",
     "authors": [
      {
       "name": "jotego",
@@ -59268,6 +60087,7 @@
   "core_authors": [
    {
     "platform": "jtrungun",
+    "pid": "jtrungun",
     "authors": [
      {
       "name": "jotego",
@@ -59378,6 +60198,7 @@
   "core_authors": [
    {
     "platform": "Green Beret",
+    "pid": "gberet",
     "authors": [
      {
       "name": "boogermann",
@@ -59491,6 +60312,7 @@
   "core_authors": [
    {
     "platform": "Tecmo",
+    "pid": "tecmo",
     "authors": [
      {
       "name": "nullobject",
@@ -59606,6 +60428,7 @@
   "core_authors": [
    {
     "platform": "Sega System 16B",
+    "pid": "jts16b",
     "authors": [
      {
       "name": "jotego",
@@ -59701,6 +60524,7 @@
   "core_authors": [
    {
     "platform": "S.T.U.N. Runner",
+    "pid": "stunrun",
     "authors": [
      {
       "name": "plasticbugs",
@@ -59796,6 +60620,7 @@
   "core_authors": [
    {
     "platform": "Psikyo 68k",
+    "pid": "tengaipoketto",
     "authors": [
      {
       "name": "danimanx",
@@ -59876,6 +60701,7 @@
   "core_authors": [
    {
     "platform": "Neo Geo",
+    "pid": "neogeo",
     "authors": [
      {
       "name": "Mazamars312",
@@ -59885,6 +60711,7 @@
    },
    {
     "platform": "NeoMillie",
+    "pid": "neomillie",
     "authors": [
      {
       "name": "uniplexed",
@@ -59999,6 +60826,7 @@
   "core_authors": [
    {
     "platform": "Neo Geo",
+    "pid": "neogeo",
     "authors": [
      {
       "name": "Mazamars312",
@@ -60008,6 +60836,7 @@
    },
    {
     "platform": "NeoMillie",
+    "pid": "neomillie",
     "authors": [
      {
       "name": "uniplexed",
@@ -60101,6 +60930,7 @@
   "core_authors": [
    {
     "platform": "Neo Geo",
+    "pid": "neogeo",
     "authors": [
      {
       "name": "Mazamars312",
@@ -60110,6 +60940,7 @@
    },
    {
     "platform": "NeoMillie",
+    "pid": "neomillie",
     "authors": [
      {
       "name": "uniplexed",
@@ -60231,6 +61062,7 @@
   "core_authors": [
    {
     "platform": "Neo Geo",
+    "pid": "neogeo",
     "authors": [
      {
       "name": "Mazamars312",
@@ -60240,6 +61072,7 @@
    },
    {
     "platform": "NeoMillie",
+    "pid": "neomillie",
     "authors": [
      {
       "name": "uniplexed",
@@ -60344,6 +61177,7 @@
   "core_authors": [
    {
     "platform": "Neo Geo",
+    "pid": "neogeo",
     "authors": [
      {
       "name": "Mazamars312",
@@ -60353,6 +61187,7 @@
    },
    {
     "platform": "NeoMillie",
+    "pid": "neomillie",
     "authors": [
      {
       "name": "uniplexed",
@@ -60462,6 +61297,7 @@
   "core_authors": [
    {
     "platform": "Neo Geo",
+    "pid": "neogeo",
     "authors": [
      {
       "name": "Mazamars312",
@@ -60471,6 +61307,7 @@
    },
    {
     "platform": "NeoMillie",
+    "pid": "neomillie",
     "authors": [
      {
       "name": "uniplexed",
@@ -60554,6 +61391,7 @@
   "core_authors": [
    {
     "platform": "Neo Geo",
+    "pid": "neogeo",
     "authors": [
      {
       "name": "Mazamars312",
@@ -60563,6 +61401,7 @@
    },
    {
     "platform": "NeoMillie",
+    "pid": "neomillie",
     "authors": [
      {
       "name": "uniplexed",
@@ -60644,6 +61483,7 @@
   "core_authors": [
    {
     "platform": "Neo Geo",
+    "pid": "neogeo",
     "authors": [
      {
       "name": "Mazamars312",
@@ -60653,6 +61493,7 @@
    },
    {
     "platform": "NeoMillie",
+    "pid": "neomillie",
     "authors": [
      {
       "name": "uniplexed",
@@ -60733,6 +61574,7 @@
   "core_authors": [
    {
     "platform": "Satan's Hollow",
+    "pid": "shollow",
     "authors": [
      {
       "name": "HarpMudd",
@@ -60835,6 +61677,7 @@
   "core_authors": [
    {
     "platform": "Capcom CPS-1.5",
+    "pid": "jtcps15",
     "authors": [
      {
       "name": "jotego",
@@ -60944,6 +61787,7 @@
   "core_authors": [
    {
     "platform": "Neo Geo",
+    "pid": "neogeo",
     "authors": [
      {
       "name": "Mazamars312",
@@ -60953,6 +61797,7 @@
    },
    {
     "platform": "NeoMillie",
+    "pid": "neomillie",
     "authors": [
      {
       "name": "uniplexed",
@@ -61046,6 +61891,7 @@
   "core_authors": [
    {
     "platform": "Sega System 16A",
+    "pid": "jts16",
     "authors": [
      {
       "name": "jotego",
@@ -61055,6 +61901,7 @@
    },
    {
     "platform": "Sega System 16B",
+    "pid": "jts16b",
     "authors": [
      {
       "name": "jotego",
@@ -61170,6 +62017,7 @@
   "core_authors": [
    {
     "platform": "jtsectnz",
+    "pid": "jtsectnz",
     "authors": [
      {
       "name": "jotego",
@@ -61272,11 +62120,18 @@
   "core_authors": [
    {
     "platform": "Sega System 1/2",
+    "pid": "segasys1",
     "authors": [
      {
       "name": "finn2k1",
       "url": "https://github.com/finner/openFPGA-SEGASYS1"
-     },
+     }
+    ]
+   },
+   {
+    "platform": "Sega System 1/2",
+    "pid": "segasystem1",
+    "authors": [
      {
       "name": "opengateware",
       "url": "https://github.com/opengateware/openFPGA-vault"
@@ -61364,11 +62219,18 @@
   "core_authors": [
    {
     "platform": "Sega System C/C2",
+    "pid": "segasysc",
     "authors": [
      {
       "name": "finn2k1",
       "url": "https://github.com/finner/openFPGA-SEGASYSC"
-     },
+     }
+    ]
+   },
+   {
+    "platform": "Sega System C/C2",
+    "pid": "system_c",
+    "authors": [
      {
       "name": "opengateware",
       "url": "https://github.com/opengateware/openFPGA-vault"
@@ -61453,11 +62315,18 @@
   "core_authors": [
    {
     "platform": "Sega System C/C2",
+    "pid": "segasysc",
     "authors": [
      {
       "name": "finn2k1",
       "url": "https://github.com/finner/openFPGA-SEGASYSC"
-     },
+     }
+    ]
+   },
+   {
+    "platform": "Sega System C/C2",
+    "pid": "system_c",
+    "authors": [
      {
       "name": "opengateware",
       "url": "https://github.com/opengateware/openFPGA-vault"
@@ -61549,6 +62418,7 @@
   "core_authors": [
    {
     "platform": "Sega System C/C2",
+    "pid": "system_c",
     "authors": [
      {
       "name": "opengateware",
@@ -61628,6 +62498,7 @@
   "core_authors": [
    {
     "platform": "Sega System 32",
+    "pid": "system32",
     "authors": [
      {
       "name": "mmnbass",
@@ -61721,6 +62592,7 @@
   "core_authors": [
    {
     "platform": "Neo Geo",
+    "pid": "neogeo",
     "authors": [
      {
       "name": "Mazamars312",
@@ -61730,6 +62602,7 @@
    },
    {
     "platform": "NeoMillie",
+    "pid": "neomillie",
     "authors": [
      {
       "name": "uniplexed",
@@ -61834,6 +62707,7 @@
   "core_authors": [
    {
     "platform": "Neo Geo",
+    "pid": "neogeo",
     "authors": [
      {
       "name": "Mazamars312",
@@ -61843,6 +62717,7 @@
    },
    {
     "platform": "NeoMillie",
+    "pid": "neomillie",
     "authors": [
      {
       "name": "uniplexed",
@@ -61932,6 +62807,7 @@
   "core_authors": [
    {
     "platform": "Neo Geo",
+    "pid": "neogeo",
     "authors": [
      {
       "name": "Mazamars312",
@@ -61941,6 +62817,7 @@
    },
    {
     "platform": "NeoMillie",
+    "pid": "neomillie",
     "authors": [
      {
       "name": "uniplexed",
@@ -62025,6 +62902,7 @@
   "core_authors": [
    {
     "platform": "Sega System 18",
+    "pid": "jts18",
     "authors": [
      {
       "name": "jotego",
@@ -62144,6 +63022,7 @@
   "core_authors": [
    {
     "platform": "jtshouse",
+    "pid": "jtshouse",
     "authors": [
      {
       "name": "jotego",
@@ -62252,6 +63131,7 @@
   "core_authors": [
    {
     "platform": "Sega System 16A",
+    "pid": "jts16",
     "authors": [
      {
       "name": "jotego",
@@ -62261,6 +63141,7 @@
    },
    {
     "platform": "Sega System 16B",
+    "pid": "jts16b",
     "authors": [
      {
       "name": "jotego",
@@ -62427,6 +63308,7 @@
   "core_authors": [
    {
     "platform": "Neo Geo",
+    "pid": "neogeo",
     "authors": [
      {
       "name": "Mazamars312",
@@ -62436,6 +63318,7 @@
    },
    {
     "platform": "NeoMillie",
+    "pid": "neomillie",
     "authors": [
      {
       "name": "uniplexed",
@@ -62534,6 +63417,7 @@
   "core_authors": [
    {
     "platform": "Neo Geo",
+    "pid": "neogeo",
     "authors": [
      {
       "name": "Mazamars312",
@@ -62543,6 +63427,7 @@
    },
    {
     "platform": "NeoMillie",
+    "pid": "neomillie",
     "authors": [
      {
       "name": "uniplexed",
@@ -62641,6 +63526,7 @@
   "core_authors": [
    {
     "platform": "Neo Geo",
+    "pid": "neogeo",
     "authors": [
      {
       "name": "Mazamars312",
@@ -62650,6 +63536,7 @@
    },
    {
     "platform": "NeoMillie",
+    "pid": "neomillie",
     "authors": [
      {
       "name": "uniplexed",
@@ -62738,6 +63625,7 @@
   "core_authors": [
    {
     "platform": "jtsarms",
+    "pid": "jtsarms",
     "authors": [
      {
       "name": "jotego",
@@ -62857,6 +63745,7 @@
   "core_authors": [
    {
     "platform": "Tecmo",
+    "pid": "tecmo",
     "authors": [
      {
       "name": "nullobject",
@@ -62939,6 +63828,7 @@
   "core_authors": [
    {
     "platform": "Robotron",
+    "pid": "robotron",
     "authors": [
      {
       "name": "obsidian",
@@ -63020,6 +63910,7 @@
   "core_authors": [
    {
     "platform": "jtskykid",
+    "pid": "jtskykid",
     "authors": [
      {
       "name": "jotego",
@@ -63135,6 +64026,7 @@
   "core_authors": [
    {
     "platform": "jtthundr",
+    "pid": "jtthundr",
     "authors": [
      {
       "name": "jotego",
@@ -63239,6 +64131,7 @@
   "core_authors": [
    {
     "platform": "Flying Shark",
+    "pid": "fshark",
     "authors": [
      {
       "name": "coc",
@@ -63248,6 +64141,7 @@
    },
    {
     "platform": "jtktiger",
+    "pid": "jtktiger",
     "authors": [
      {
       "name": "jotego",
@@ -63391,6 +64285,7 @@
   "core_authors": [
    {
     "platform": "Popeye",
+    "pid": "popeye",
     "authors": [
      {
       "name": "HarpMudd",
@@ -63472,6 +64367,7 @@
   "core_authors": [
    {
     "platform": "Slap Fight",
+    "pid": "slapfight",
     "authors": [
      {
       "name": "antongale",
@@ -63568,6 +64464,7 @@
   "core_authors": [
    {
     "platform": "jtslyspy",
+    "pid": "jtslyspy",
     "authors": [
      {
       "name": "jotego",
@@ -63699,6 +64596,7 @@
   "core_authors": [
    {
     "platform": "Smash TV",
+    "pid": "smashtv",
     "authors": [
      {
       "name": "plasticbugs",
@@ -63805,6 +64703,7 @@
   "core_authors": [
    {
     "platform": "Neo Geo",
+    "pid": "neogeo",
     "authors": [
      {
       "name": "Mazamars312",
@@ -63814,6 +64713,7 @@
    },
    {
     "platform": "NeoMillie",
+    "pid": "neomillie",
     "authors": [
      {
       "name": "uniplexed",
@@ -63922,6 +64822,7 @@
   "core_authors": [
    {
     "platform": "NeoMillie",
+    "pid": "neomillie",
     "authors": [
      {
       "name": "uniplexed",
@@ -63999,6 +64900,7 @@
   "core_authors": [
    {
     "platform": "Snow Board Championship",
+    "pid": "snow board championship",
     "authors": [
      {
       "name": "frazilpop",
@@ -64090,6 +64992,7 @@
   "core_authors": [
    {
     "platform": "Snow Bros. - Nick & Tom",
+    "pid": "snowbros",
     "authors": [
      {
       "name": "coc",
@@ -64233,6 +65136,7 @@
   "core_authors": [
    {
     "platform": "Snow Bros. 2",
+    "pid": "snowbros2",
     "authors": [
      {
       "name": "pram0d",
@@ -64311,6 +65215,7 @@
   "core_authors": [
    {
     "platform": "Neo Geo",
+    "pid": "neogeo",
     "authors": [
      {
       "name": "Mazamars312",
@@ -64320,6 +65225,7 @@
    },
    {
     "platform": "NeoMillie",
+    "pid": "neomillie",
     "authors": [
      {
       "name": "uniplexed",
@@ -64414,6 +65320,7 @@
   "core_authors": [
    {
     "platform": "Xain'd Sleena",
+    "pid": "xaindsleena",
     "authors": [
      {
       "name": "RndMnkIII",
@@ -64559,6 +65466,7 @@
   "core_authors": [
    {
     "platform": "Sega System 16B",
+    "pid": "jts16b",
     "authors": [
      {
       "name": "jotego",
@@ -64644,6 +65552,7 @@
   "core_authors": [
    {
     "platform": "Sorcer Striker",
+    "pid": "sstriker",
     "authors": [
      {
       "name": "pram0d",
@@ -64723,6 +65632,7 @@
   "core_authors": [
    {
     "platform": "Sega System C/C2",
+    "pid": "system_c",
     "authors": [
      {
       "name": "opengateware",
@@ -64810,6 +65720,7 @@
   "core_authors": [
    {
     "platform": "Namco System 11",
+    "pid": "namcosystem11",
     "authors": [
      {
       "name": "McNast13",
@@ -64929,6 +65840,7 @@
   "core_authors": [
    {
     "platform": "Taito System SJ",
+    "pid": "taitosj",
     "authors": [
      {
       "name": "antongale",
@@ -65006,6 +65918,7 @@
   "core_authors": [
    {
     "platform": "jtharier",
+    "pid": "jtharier",
     "authors": [
      {
       "name": "jotego",
@@ -65118,6 +66031,7 @@
   "core_authors": [
    {
     "platform": "Space Invaders",
+    "pid": "spaceinvaders",
     "authors": [
      {
       "name": "AwesomeDolphin",
@@ -65228,6 +66142,7 @@
   "core_authors": [
    {
     "platform": "Taito F3 System",
+    "pid": "spacefish",
     "authors": [
      {
       "name": "danimanx",
@@ -65303,6 +66218,7 @@
   "core_authors": [
    {
     "platform": "Space Race",
+    "pid": "spacerace",
     "authors": [
      {
       "name": "ericlewis",
@@ -65380,6 +66296,7 @@
   "core_authors": [
    {
     "platform": "Taito System SJ",
+    "pid": "taitosj",
     "authors": [
      {
       "name": "antongale",
@@ -65459,11 +66376,18 @@
   "core_authors": [
    {
     "platform": "Sega System 1/2",
+    "pid": "segasys1",
     "authors": [
      {
       "name": "finn2k1",
       "url": "https://github.com/finner/openFPGA-SEGASYS1"
-     },
+     }
+    ]
+   },
+   {
+    "platform": "Sega System 1/2",
+    "pid": "segasystem1",
+    "authors": [
      {
       "name": "opengateware",
       "url": "https://github.com/opengateware/openFPGA-vault"
@@ -65547,6 +66471,7 @@
   "core_authors": [
    {
     "platform": "Sega System 32",
+    "pid": "system32",
     "authors": [
      {
       "name": "mmnbass",
@@ -65651,6 +66576,7 @@
   "core_authors": [
    {
     "platform": "Neo Geo",
+    "pid": "neogeo",
     "authors": [
      {
       "name": "Mazamars312",
@@ -65660,6 +66586,7 @@
    },
    {
     "platform": "NeoMillie",
+    "pid": "neomillie",
     "authors": [
      {
       "name": "uniplexed",
@@ -65744,6 +66671,7 @@
   "core_authors": [
    {
     "platform": "Robotron",
+    "pid": "robotron",
     "authors": [
      {
       "name": "obsidian",
@@ -65830,6 +66758,7 @@
   "core_authors": [
    {
     "platform": "jtshouse",
+    "pid": "jtshouse",
     "authors": [
      {
       "name": "jotego",
@@ -65932,6 +66861,7 @@
   "core_authors": [
    {
     "platform": "Spy Hunter",
+    "pid": "spyhunter",
     "authors": [
      {
       "name": "HarpMudd",
@@ -66037,6 +66967,7 @@
   "core_authors": [
    {
     "platform": "jtgae1",
+    "pid": "jtgae1",
     "authors": [
      {
       "name": "jotego",
@@ -66116,6 +67047,7 @@
   "core_authors": [
    {
     "platform": "Bagman",
+    "pid": "bagman",
     "authors": [
      {
       "name": "obsidian",
@@ -66197,6 +67129,7 @@
   "core_authors": [
    {
     "platform": "Sega System C/C2",
+    "pid": "system_c",
     "authors": [
      {
       "name": "opengateware",
@@ -66277,6 +67210,7 @@
   "core_authors": [
    {
     "platform": "Neo Geo",
+    "pid": "neogeo",
     "authors": [
      {
       "name": "Mazamars312",
@@ -66286,6 +67220,7 @@
    },
    {
     "platform": "NeoMillie",
+    "pid": "neomillie",
     "authors": [
      {
       "name": "uniplexed",
@@ -66371,6 +67306,7 @@
   "core_authors": [
    {
     "platform": "Neo Geo",
+    "pid": "neogeo",
     "authors": [
      {
       "name": "Mazamars312",
@@ -66380,6 +67316,7 @@
    },
    {
     "platform": "NeoMillie",
+    "pid": "neomillie",
     "authors": [
      {
       "name": "uniplexed",
@@ -66467,6 +67404,7 @@
   "core_authors": [
    {
     "platform": "Starforce",
+    "pid": "starforce",
     "authors": [
      {
       "name": "obsidian",
@@ -66553,11 +67491,18 @@
   "core_authors": [
    {
     "platform": "Sega System 1/2",
+    "pid": "segasys1",
     "authors": [
      {
       "name": "finn2k1",
       "url": "https://github.com/finner/openFPGA-SEGASYS1"
-     },
+     }
+    ]
+   },
+   {
+    "platform": "Sega System 1/2",
+    "pid": "segasystem1",
+    "authors": [
      {
       "name": "opengateware",
       "url": "https://github.com/opengateware/openFPGA-vault"
@@ -66655,6 +67600,7 @@
   "core_authors": [
    {
     "platform": "Namco System 11",
+    "pid": "namcosystem11",
     "authors": [
      {
       "name": "McNast13",
@@ -66736,6 +67682,7 @@
   "core_authors": [
    {
     "platform": "Robotron",
+    "pid": "robotron",
     "authors": [
      {
       "name": "obsidian",
@@ -66829,6 +67776,7 @@
   "core_authors": [
    {
     "platform": "jtsf",
+    "pid": "jtsf",
     "authors": [
      {
       "name": "jotego",
@@ -66960,6 +67908,7 @@
   "core_authors": [
    {
     "platform": "Capcom CPS-2",
+    "pid": "jtcps2",
     "authors": [
      {
       "name": "jotego",
@@ -67187,6 +68136,7 @@
   "core_authors": [
    {
     "platform": "Capcom CPS-2",
+    "pid": "jtcps2",
     "authors": [
      {
       "name": "jotego",
@@ -67439,6 +68389,7 @@
   "core_authors": [
    {
     "platform": "Capcom CPS-1.5",
+    "pid": "jtcps1",
     "authors": [
      {
       "name": "jotego",
@@ -67448,6 +68399,7 @@
    },
    {
     "platform": "Capcom CPS-2",
+    "pid": "jtcps2",
     "authors": [
      {
       "name": "jotego",
@@ -67738,6 +68690,7 @@
   "core_authors": [
    {
     "platform": "Capcom CPS-1",
+    "pid": "jtcps1",
     "authors": [
      {
       "name": "jotego",
@@ -67813,6 +68766,7 @@
   "core_authors": [
    {
     "platform": "Capcom CPS-1",
+    "pid": "jtcps1",
     "authors": [
      {
       "name": "jotego",
@@ -67895,6 +68849,7 @@
   "core_authors": [
    {
     "platform": "Capcom CPS-1",
+    "pid": "jtcps1",
     "authors": [
      {
       "name": "jotego",
@@ -68220,6 +69175,7 @@
   "core_authors": [
    {
     "platform": "Capcom CPS-1",
+    "pid": "jtcps1",
     "authors": [
      {
       "name": "jotego",
@@ -68332,6 +69288,7 @@
   "core_authors": [
    {
     "platform": "Capcom CPS-1",
+    "pid": "jtcps1",
     "authors": [
      {
       "name": "jotego",
@@ -68703,6 +69660,7 @@
   "core_authors": [
    {
     "platform": "Capcom CPS-2",
+    "pid": "jtcps2",
     "authors": [
      {
       "name": "jotego",
@@ -68854,6 +69812,7 @@
   "core_authors": [
    {
     "platform": "Neo Geo",
+    "pid": "neogeo",
     "authors": [
      {
       "name": "Mazamars312",
@@ -68863,6 +69822,7 @@
    },
    {
     "platform": "NeoMillie",
+    "pid": "neomillie",
     "authors": [
      {
       "name": "uniplexed",
@@ -68957,6 +69917,7 @@
   "core_authors": [
    {
     "platform": "Capcom CPS-1",
+    "pid": "jtcps1",
     "authors": [
      {
       "name": "jotego",
@@ -69097,6 +70058,7 @@
   "core_authors": [
    {
     "platform": "Strike Force",
+    "pid": "strikeforce",
     "authors": [
      {
       "name": "pram0d",
@@ -69178,6 +70140,7 @@
   "core_authors": [
    {
     "platform": "Psikyo 68k",
+    "pid": "tengaipoketto",
     "authors": [
      {
       "name": "danimanx",
@@ -69286,6 +70249,7 @@
   "core_authors": [
    {
     "platform": "Neo Geo",
+    "pid": "neogeo",
     "authors": [
      {
       "name": "Mazamars312",
@@ -69295,6 +70259,7 @@
    },
    {
     "platform": "NeoMillie",
+    "pid": "neomillie",
     "authors": [
      {
       "name": "uniplexed",
@@ -69380,6 +70345,7 @@
   "core_authors": [
    {
     "platform": "Sega System 16A",
+    "pid": "jts16",
     "authors": [
      {
       "name": "jotego",
@@ -69389,6 +70355,7 @@
    },
    {
     "platform": "Sega System 16B",
+    "pid": "jts16b",
     "authors": [
      {
       "name": "jotego",
@@ -69481,6 +70448,7 @@
   "core_authors": [
    {
     "platform": "jtriders",
+    "pid": "jtriders",
     "authors": [
      {
       "name": "jotego",
@@ -69708,6 +70676,7 @@
   "core_authors": [
    {
     "platform": "Bagman",
+    "pid": "bagman",
     "authors": [
      {
       "name": "obsidian",
@@ -69785,6 +70754,7 @@
   "core_authors": [
    {
     "platform": "jtsbaskt",
+    "pid": "jtsbaskt",
     "authors": [
      {
       "name": "jotego",
@@ -69902,6 +70872,7 @@
   "core_authors": [
    {
     "platform": "Super Breakout",
+    "pid": "superbreakout",
     "authors": [
      {
       "name": "ericlewis",
@@ -69988,6 +70959,7 @@
   "core_authors": [
    {
     "platform": "Neo Geo",
+    "pid": "neogeo",
     "authors": [
      {
       "name": "Mazamars312",
@@ -69997,6 +70969,7 @@
    },
    {
     "platform": "NeoMillie",
+    "pid": "neomillie",
     "authors": [
      {
       "name": "uniplexed",
@@ -70086,6 +71059,7 @@
   "core_authors": [
    {
     "platform": "Super Burger Time",
+    "pid": "supbtime",
     "authors": [
      {
       "name": "coc",
@@ -70188,6 +71162,7 @@
   "core_authors": [
    {
     "platform": "jtaliens",
+    "pid": "jtaliens",
     "authors": [
      {
       "name": "jotego",
@@ -70296,6 +71271,7 @@
   "core_authors": [
    {
     "platform": "Taito F3 System",
+    "pid": "spacefish",
     "authors": [
      {
       "name": "danimanx",
@@ -70376,6 +71352,7 @@
   "core_authors": [
    {
     "platform": "Neo Geo",
+    "pid": "neogeo",
     "authors": [
      {
       "name": "Mazamars312",
@@ -70385,6 +71362,7 @@
    },
    {
     "platform": "NeoMillie",
+    "pid": "neomillie",
     "authors": [
      {
       "name": "uniplexed",
@@ -70469,6 +71447,7 @@
   "core_authors": [
    {
     "platform": "jtshanon",
+    "pid": "jtshanon",
     "authors": [
      {
       "name": "jotego",
@@ -70620,6 +71599,7 @@
   "core_authors": [
    {
     "platform": "Super High Impact",
+    "pid": "superhiimpact",
     "authors": [
      {
       "name": "pram0d",
@@ -70704,6 +71684,7 @@
   "core_authors": [
    {
     "platform": "Sega System 16B",
+    "pid": "jts16b",
     "authors": [
      {
       "name": "jotego",
@@ -70790,6 +71771,7 @@
   "core_authors": [
    {
     "platform": "Tower of Druaga",
+    "pid": "druaga",
     "authors": [
      {
       "name": "obsidian",
@@ -70882,6 +71864,7 @@
   "core_authors": [
    {
     "platform": "jtpang",
+    "pid": "jtpang",
     "authors": [
      {
       "name": "jotego",
@@ -70987,6 +71970,7 @@
   "core_authors": [
    {
     "platform": "Punch-Out!!",
+    "pid": "punchout",
     "authors": [
      {
       "name": "plasticbugs",
@@ -71077,6 +72061,7 @@
   "core_authors": [
    {
     "platform": "Capcom CPS-2",
+    "pid": "jtcps2",
     "authors": [
      {
       "name": "jotego",
@@ -71238,6 +72223,7 @@
   "core_authors": [
    {
     "platform": "Neo Geo",
+    "pid": "neogeo",
     "authors": [
      {
       "name": "Mazamars312",
@@ -71247,6 +72233,7 @@
    },
    {
     "platform": "NeoMillie",
+    "pid": "neomillie",
     "authors": [
      {
       "name": "uniplexed",
@@ -71336,6 +72323,7 @@
   "core_authors": [
    {
     "platform": "Neo Geo",
+    "pid": "neogeo",
     "authors": [
      {
       "name": "Mazamars312",
@@ -71345,6 +72333,7 @@
    },
    {
     "platform": "NeoMillie",
+    "pid": "neomillie",
     "authors": [
      {
       "name": "uniplexed",
@@ -71432,6 +72421,7 @@
   "core_authors": [
    {
     "platform": "Neo Geo",
+    "pid": "neogeo",
     "authors": [
      {
       "name": "Mazamars312",
@@ -71441,6 +72431,7 @@
    },
    {
     "platform": "NeoMillie",
+    "pid": "neomillie",
     "authors": [
      {
       "name": "uniplexed",
@@ -71533,6 +72524,7 @@
   "core_authors": [
    {
     "platform": "Macross Ver.26",
+    "pid": "macross",
     "authors": [
      {
       "name": "August",
@@ -71617,6 +72609,7 @@
   "core_authors": [
    {
     "platform": "Macross II",
+    "pid": "macross ii",
     "authors": [
      {
       "name": "August",
@@ -71695,6 +72688,7 @@
   "core_authors": [
    {
     "platform": "Atari System 2",
+    "pid": "atarisy2",
     "authors": [
      {
       "name": "plasticbugs",
@@ -71792,6 +72786,7 @@
   "core_authors": [
    {
     "platform": "Capcom CPS-2",
+    "pid": "jtcps2",
     "authors": [
      {
       "name": "jotego",
@@ -71997,6 +72992,7 @@
   "core_authors": [
    {
     "platform": "Capcom CPS-2",
+    "pid": "jtcps2",
     "authors": [
      {
       "name": "jotego",
@@ -72291,6 +73287,7 @@
   "core_authors": [
    {
     "platform": "Xevious",
+    "pid": "xevious",
     "authors": [
      {
       "name": "boogermann",
@@ -72375,6 +73372,7 @@
   "core_authors": [
    {
     "platform": "Zaxxon",
+    "pid": "zaxxon",
     "authors": [
      {
       "name": "HarpMudd",
@@ -72469,6 +73467,7 @@
   "core_authors": [
    {
     "platform": "Irem M92",
+    "pid": "irem_m92",
     "authors": [
      {
       "name": "opengateware",
@@ -72550,6 +73549,7 @@
   "core_authors": [
    {
     "platform": "jttaitox",
+    "pid": "jttaitox",
     "authors": [
      {
       "name": "jotego",
@@ -72667,6 +73667,7 @@
   "core_authors": [
    {
     "platform": "jtparoda",
+    "pid": "jtparoda",
     "authors": [
      {
       "name": "jotego",
@@ -72676,6 +73677,7 @@
    },
    {
     "platform": "jtsuratk",
+    "pid": "jtsuratk",
     "authors": [
      {
       "name": "jotego",
@@ -72783,11 +73785,18 @@
   "core_authors": [
    {
     "platform": "Sega System 1/2",
+    "pid": "segasys1",
     "authors": [
      {
       "name": "finn2k1",
       "url": "https://github.com/finner/openFPGA-SEGASYS1"
-     },
+     }
+    ]
+   },
+   {
+    "platform": "Sega System 1/2",
+    "pid": "segasystem1",
+    "authors": [
      {
       "name": "opengateware",
       "url": "https://github.com/opengateware/openFPGA-vault"
@@ -72871,6 +73880,7 @@
   "core_authors": [
    {
     "platform": "Taito F3 System",
+    "pid": "spacefish",
     "authors": [
      {
       "name": "danimanx",
@@ -72948,6 +73958,7 @@
   "core_authors": [
    {
     "platform": "Taito F3 System",
+    "pid": "spacefish",
     "authors": [
      {
       "name": "danimanx",
@@ -73032,6 +74043,7 @@
   "core_authors": [
    {
     "platform": "jtshouse",
+    "pid": "jtshouse",
     "authors": [
      {
       "name": "jotego",
@@ -73133,6 +74145,7 @@
   "core_authors": [
    {
     "platform": "Tapper",
+    "pid": "tapper",
     "authors": [
      {
       "name": "HarpMudd",
@@ -73283,6 +74296,7 @@
   "core_authors": [
    {
     "platform": "Neo Geo",
+    "pid": "neogeo",
     "authors": [
      {
       "name": "Mazamars312",
@@ -73292,6 +74306,7 @@
    },
    {
     "platform": "NeoMillie",
+    "pid": "neomillie",
     "authors": [
      {
       "name": "uniplexed",
@@ -73374,11 +74389,18 @@
   "core_authors": [
    {
     "platform": "Sega System 1/2",
+    "pid": "segasys1",
     "authors": [
      {
       "name": "finn2k1",
       "url": "https://github.com/finner/openFPGA-SEGASYS1"
-     },
+     }
+    ]
+   },
+   {
+    "platform": "Sega System 1/2",
+    "pid": "segasystem1",
+    "authors": [
      {
       "name": "opengateware",
       "url": "https://github.com/opengateware/openFPGA-vault"
@@ -73469,6 +74491,7 @@
   "core_authors": [
    {
     "platform": "jttmnt",
+    "pid": "jttmnt",
     "authors": [
      {
       "name": "jotego",
@@ -73725,6 +74748,7 @@
   "core_authors": [
    {
     "platform": "TMNT: Turtles In Time",
+    "pid": "tmnt2",
     "authors": [
      {
       "name": "pram0d",
@@ -73734,6 +74758,7 @@
    },
    {
     "platform": "jtriders",
+    "pid": "jtriders",
     "authors": [
      {
       "name": "jotego",
@@ -73881,6 +74906,7 @@
   "core_authors": [
    {
     "platform": "jtwc",
+    "pid": "jtwc",
     "authors": [
      {
       "name": "jotego",
@@ -74006,6 +75032,7 @@
   "core_authors": [
    {
     "platform": "Teki Paki",
+    "pid": "tekipaki",
     "authors": [
      {
       "name": "atrac17",
@@ -74089,6 +75116,7 @@
   "core_authors": [
    {
     "platform": "Namco System 11",
+    "pid": "namcosystem11",
     "authors": [
      {
       "name": "McNast13",
@@ -74179,6 +75207,7 @@
   "core_authors": [
    {
     "platform": "Namco System 11",
+    "pid": "namcosystem11",
     "authors": [
      {
       "name": "McNast13",
@@ -74286,6 +75315,7 @@
   "core_authors": [
    {
     "platform": "Tekken 3",
+    "pid": "tekken3",
     "authors": [
      {
       "name": "McNast13",
@@ -74367,6 +75397,7 @@
   "core_authors": [
    {
     "platform": "Tempest",
+    "pid": "tempest",
     "authors": [
      {
       "name": "mcbeefy34",
@@ -74460,6 +75491,7 @@
   "core_authors": [
    {
     "platform": "Psikyo 68k",
+    "pid": "tengaipoketto",
     "authors": [
      {
       "name": "danimanx",
@@ -74554,6 +75586,7 @@
   "core_authors": [
    {
     "platform": "Terminator 2",
+    "pid": "terminator2",
     "authors": [
      {
       "name": "pram0d",
@@ -74641,6 +75674,7 @@
   "core_authors": [
    {
     "platform": "Neo Geo",
+    "pid": "neogeo",
     "authors": [
      {
       "name": "Mazamars312",
@@ -74650,6 +75684,7 @@
    },
    {
     "platform": "NeoMillie",
+    "pid": "neomillie",
     "authors": [
      {
       "name": "uniplexed",
@@ -74751,6 +75786,7 @@
   "core_authors": [
    {
     "platform": "Sega System 16A",
+    "pid": "jts16",
     "authors": [
      {
       "name": "jotego",
@@ -74760,6 +75796,7 @@
    },
    {
     "platform": "Sega System 16B",
+    "pid": "jts16b",
     "authors": [
      {
       "name": "jotego",
@@ -74898,6 +75935,7 @@
   "core_authors": [
    {
     "platform": "The Cliffhanger - Edward Randy",
+    "pid": "edrandy",
     "authors": [
      {
       "name": "coc",
@@ -75013,6 +76051,7 @@
   "core_authors": [
    {
     "platform": "The Combatribes",
+    "pid": "combatribes",
     "authors": [
      {
       "name": "atrac17",
@@ -75094,6 +76133,7 @@
   "core_authors": [
    {
     "platform": "jtflstory",
+    "pid": "jtflstory",
     "authors": [
      {
       "name": "jotego",
@@ -75191,6 +76231,7 @@
   "core_authors": [
    {
     "platform": "jtfround",
+    "pid": "jtfround",
     "authors": [
      {
       "name": "jotego",
@@ -75286,6 +76327,7 @@
   "core_authors": [
    {
     "platform": "jtthundr",
+    "pid": "jtthundr",
     "authors": [
      {
       "name": "jotego",
@@ -75373,6 +76415,7 @@
   "core_authors": [
    {
     "platform": "Neo Geo",
+    "pid": "neogeo",
     "authors": [
      {
       "name": "Mazamars312",
@@ -75382,6 +76425,7 @@
    },
    {
     "platform": "NeoMillie",
+    "pid": "neomillie",
     "authors": [
      {
       "name": "uniplexed",
@@ -75466,6 +76510,7 @@
   "core_authors": [
    {
     "platform": "Capcom CPS-1",
+    "pid": "jtcps1",
     "authors": [
      {
       "name": "jotego",
@@ -75608,6 +76653,7 @@
   "core_authors": [
    {
     "platform": "Neo Geo",
+    "pid": "neogeo",
     "authors": [
      {
       "name": "Mazamars312",
@@ -75617,6 +76663,7 @@
    },
    {
     "platform": "NeoMillie",
+    "pid": "neomillie",
     "authors": [
      {
       "name": "uniplexed",
@@ -75704,6 +76751,7 @@
   "core_authors": [
    {
     "platform": "Neo Geo",
+    "pid": "neogeo",
     "authors": [
      {
       "name": "Mazamars312",
@@ -75713,6 +76761,7 @@
    },
    {
     "platform": "NeoMillie",
+    "pid": "neomillie",
     "authors": [
      {
       "name": "uniplexed",
@@ -75832,6 +76881,7 @@
   "core_authors": [
    {
     "platform": "Neo Geo",
+    "pid": "neogeo",
     "authors": [
      {
       "name": "Mazamars312",
@@ -75841,6 +76891,7 @@
    },
    {
     "platform": "NeoMillie",
+    "pid": "neomillie",
     "authors": [
      {
       "name": "uniplexed",
@@ -75958,6 +77009,7 @@
   "core_authors": [
    {
     "platform": "Neo Geo",
+    "pid": "neogeo",
     "authors": [
      {
       "name": "Mazamars312",
@@ -75967,6 +77019,7 @@
    },
    {
     "platform": "NeoMillie",
+    "pid": "neomillie",
     "authors": [
      {
       "name": "uniplexed",
@@ -76124,6 +77177,7 @@
   "core_authors": [
    {
     "platform": "Neo Geo",
+    "pid": "neogeo",
     "authors": [
      {
       "name": "Mazamars312",
@@ -76133,6 +77187,7 @@
    },
    {
     "platform": "NeoMillie",
+    "pid": "neomillie",
     "authors": [
      {
       "name": "uniplexed",
@@ -76269,6 +77324,7 @@
   "core_authors": [
    {
     "platform": "Neo Geo",
+    "pid": "neogeo",
     "authors": [
      {
       "name": "Mazamars312",
@@ -76278,6 +77334,7 @@
    },
    {
     "platform": "NeoMillie",
+    "pid": "neomillie",
     "authors": [
      {
       "name": "uniplexed",
@@ -76415,6 +77472,7 @@
   "core_authors": [
    {
     "platform": "Neo Geo",
+    "pid": "neogeo",
     "authors": [
      {
       "name": "Mazamars312",
@@ -76424,6 +77482,7 @@
    },
    {
     "platform": "NeoMillie",
+    "pid": "neomillie",
     "authors": [
      {
       "name": "uniplexed",
@@ -76513,6 +77572,7 @@
   "core_authors": [
    {
     "platform": "Neo Geo",
+    "pid": "neogeo",
     "authors": [
      {
       "name": "Mazamars312",
@@ -76522,6 +77582,7 @@
    },
    {
     "platform": "NeoMillie",
+    "pid": "neomillie",
     "authors": [
      {
       "name": "uniplexed",
@@ -76657,6 +77718,7 @@
   "core_authors": [
    {
     "platform": "Neo Geo",
+    "pid": "neogeo",
     "authors": [
      {
       "name": "Mazamars312",
@@ -76666,6 +77728,7 @@
    },
    {
     "platform": "NeoMillie",
+    "pid": "neomillie",
     "authors": [
      {
       "name": "uniplexed",
@@ -76851,6 +77914,7 @@
   "core_authors": [
    {
     "platform": "Neo Geo",
+    "pid": "neogeo",
     "authors": [
      {
       "name": "Mazamars312",
@@ -76860,6 +77924,7 @@
    },
    {
     "platform": "NeoMillie",
+    "pid": "neomillie",
     "authors": [
      {
       "name": "uniplexed",
@@ -76963,6 +78028,7 @@
   "core_authors": [
    {
     "platform": "Neo Geo",
+    "pid": "neogeo",
     "authors": [
      {
       "name": "Mazamars312",
@@ -76972,6 +78038,7 @@
    },
    {
     "platform": "NeoMillie",
+    "pid": "neomillie",
     "authors": [
      {
       "name": "uniplexed",
@@ -77074,6 +78141,7 @@
   "core_authors": [
    {
     "platform": "Neo Geo",
+    "pid": "neogeo",
     "authors": [
      {
       "name": "Mazamars312",
@@ -77083,6 +78151,7 @@
    },
    {
     "platform": "NeoMillie",
+    "pid": "neomillie",
     "authors": [
      {
       "name": "uniplexed",
@@ -77167,6 +78236,7 @@
   "core_authors": [
    {
     "platform": "The Legend of Kage",
+    "pid": "lkage",
     "authors": [
      {
       "name": "coc",
@@ -77265,6 +78335,7 @@
   "core_authors": [
    {
     "platform": "The Lost Castle In Darkmist",
+    "pid": "darkmist",
     "authors": [
      {
       "name": "coc",
@@ -77346,6 +78417,7 @@
   "core_authors": [
    {
     "platform": "jtkiwi",
+    "pid": "jtkiwi",
     "authors": [
      {
       "name": "jotego",
@@ -77513,6 +78585,7 @@
   "core_authors": [
    {
     "platform": "Capcom CPS-1.5",
+    "pid": "jtcps15",
     "authors": [
      {
       "name": "jotego",
@@ -77632,6 +78705,7 @@
   "core_authors": [
    {
     "platform": "jtthundr",
+    "pid": "jtthundr",
     "authors": [
      {
       "name": "jotego",
@@ -77719,6 +78793,7 @@
   "core_authors": [
    {
     "platform": "jtsimson",
+    "pid": "jtsimson",
     "authors": [
      {
       "name": "jotego",
@@ -77899,6 +78974,7 @@
   "core_authors": [
    {
     "platform": "jtrumble",
+    "pid": "jtrumble",
     "authors": [
      {
       "name": "jotego",
@@ -78013,6 +79089,7 @@
   "core_authors": [
    {
     "platform": "Neo Geo",
+    "pid": "neogeo",
     "authors": [
      {
       "name": "Mazamars312",
@@ -78022,6 +79099,7 @@
    },
    {
     "platform": "NeoMillie",
+    "pid": "neomillie",
     "authors": [
      {
       "name": "uniplexed",
@@ -78109,6 +79187,7 @@
   "core_authors": [
    {
     "platform": "Tower of Druaga",
+    "pid": "druaga",
     "authors": [
      {
       "name": "obsidian",
@@ -78198,6 +79277,7 @@
   "core_authors": [
    {
     "platform": "Neo Geo",
+    "pid": "neogeo",
     "authors": [
      {
       "name": "Mazamars312",
@@ -78207,6 +79287,7 @@
    },
    {
     "platform": "NeoMillie",
+    "pid": "neomillie",
     "authors": [
      {
       "name": "uniplexed",
@@ -78292,6 +79373,7 @@
   "core_authors": [
    {
     "platform": "Neo Geo",
+    "pid": "neogeo",
     "authors": [
      {
       "name": "Mazamars312",
@@ -78301,6 +79383,7 @@
    },
    {
     "platform": "NeoMillie",
+    "pid": "neomillie",
     "authors": [
      {
       "name": "uniplexed",
@@ -78396,6 +79479,7 @@
   "core_authors": [
    {
     "platform": "Capcom CPS-1",
+    "pid": "jtcps1",
     "authors": [
      {
       "name": "jotego",
@@ -78514,6 +79598,7 @@
   "core_authors": [
    {
     "platform": "jtaliens",
+    "pid": "jtaliens",
     "authors": [
      {
       "name": "jotego",
@@ -78631,6 +79716,7 @@
   "core_authors": [
    {
     "platform": "jttmnt",
+    "pid": "jttmnt",
     "authors": [
      {
       "name": "jotego",
@@ -78735,11 +79821,18 @@
   "core_authors": [
    {
     "platform": "Sega System C/C2",
+    "pid": "segasysc",
     "authors": [
      {
       "name": "finn2k1",
       "url": "https://github.com/finner/openFPGA-SEGASYSC"
-     },
+     }
+    ]
+   },
+   {
+    "platform": "Sega System C/C2",
+    "pid": "system_c",
+    "authors": [
      {
       "name": "opengateware",
       "url": "https://github.com/opengateware/openFPGA-vault"
@@ -78850,6 +79943,7 @@
   "core_authors": [
    {
     "platform": "Cave 68000",
+    "pid": "cave 68000",
     "authors": [
      {
       "name": "frazilpop",
@@ -78940,6 +80034,7 @@
   "core_authors": [
    {
     "platform": "jtgae1",
+    "pid": "jtgae1",
     "authors": [
      {
       "name": "jotego",
@@ -79025,6 +80120,7 @@
   "core_authors": [
    {
     "platform": "jttora",
+    "pid": "jttora",
     "authors": [
      {
       "name": "jotego",
@@ -79137,6 +80233,7 @@
   "core_authors": [
    {
     "platform": "Slap Fight",
+    "pid": "slapfight",
     "authors": [
      {
       "name": "antongale",
@@ -79219,6 +80316,7 @@
   "core_authors": [
    {
     "platform": "Tapper",
+    "pid": "tapper",
     "authors": [
      {
       "name": "HarpMudd",
@@ -79296,6 +80394,7 @@
   "core_authors": [
    {
     "platform": "Time Pilot",
+    "pid": "timepilot",
     "authors": [
      {
       "name": "plasticbugs",
@@ -79381,6 +80480,7 @@
   "core_authors": [
    {
     "platform": "Time Pilot '84",
+    "pid": "timepilot84",
     "authors": [
      {
       "name": "plasticbugs",
@@ -79461,6 +80561,7 @@
   "core_authors": [
    {
     "platform": "Sega System 16A",
+    "pid": "jts16",
     "authors": [
      {
       "name": "jotego",
@@ -79470,6 +80571,7 @@
    },
    {
     "platform": "Sega System 16B",
+    "pid": "jts16b",
     "authors": [
      {
       "name": "jotego",
@@ -79580,6 +80682,7 @@
   "core_authors": [
    {
     "platform": "Taito System SJ",
+    "pid": "taitosj",
     "authors": [
      {
       "name": "antongale",
@@ -79671,6 +80774,7 @@
   "core_authors": [
    {
     "platform": "jttoki",
+    "pid": "jttoki",
     "authors": [
      {
       "name": "jotego",
@@ -79809,11 +80913,18 @@
   "core_authors": [
    {
     "platform": "Sega System 1/2",
+    "pid": "segasys1",
     "authors": [
      {
       "name": "finn2k1",
       "url": "https://github.com/finner/openFPGA-SEGASYS1"
-     },
+     }
+    ]
+   },
+   {
+    "platform": "Sega System 1/2",
+    "pid": "segasystem1",
+    "authors": [
      {
       "name": "opengateware",
       "url": "https://github.com/opengateware/openFPGA-vault"
@@ -79895,6 +81006,7 @@
   "core_authors": [
    {
     "platform": "jtbubl",
+    "pid": "jtbubl",
     "authors": [
      {
       "name": "jotego",
@@ -80012,6 +81124,7 @@
   "core_authors": [
    {
     "platform": "Toobin'",
+    "pid": "toobin",
     "authors": [
      {
       "name": "plasticbugs",
@@ -80102,6 +81215,7 @@
   "core_authors": [
    {
     "platform": "Neo Geo",
+    "pid": "neogeo",
     "authors": [
      {
       "name": "Mazamars312",
@@ -80111,6 +81225,7 @@
    },
    {
     "platform": "NeoMillie",
+    "pid": "neomillie",
     "authors": [
      {
       "name": "uniplexed",
@@ -80196,6 +81311,7 @@
   "core_authors": [
    {
     "platform": "Neo Geo",
+    "pid": "neogeo",
     "authors": [
      {
       "name": "Mazamars312",
@@ -80205,6 +81321,7 @@
    },
    {
     "platform": "NeoMillie",
+    "pid": "neomillie",
     "authors": [
      {
       "name": "uniplexed",
@@ -80291,6 +81408,7 @@
   "core_authors": [
    {
     "platform": "Taito F3 System",
+    "pid": "spacefish",
     "authors": [
      {
       "name": "danimanx",
@@ -80368,6 +81486,7 @@
   "core_authors": [
    {
     "platform": "Sega System 16B",
+    "pid": "jts16b",
     "authors": [
      {
       "name": "jotego",
@@ -80445,6 +81564,7 @@
   "core_authors": [
    {
     "platform": "Total Carnage",
+    "pid": "totalcarnage",
     "authors": [
      {
       "name": "pram0d",
@@ -80533,6 +81653,7 @@
   "core_authors": [
    {
     "platform": "Sega System 16B",
+    "pid": "jts16b",
     "authors": [
      {
       "name": "jotego",
@@ -80617,6 +81738,7 @@
   "core_authors": [
    {
     "platform": "jttrack",
+    "pid": "jttrack",
     "authors": [
      {
       "name": "jotego",
@@ -80723,6 +81845,7 @@
   "core_authors": [
    {
     "platform": "Neo Geo",
+    "pid": "neogeo",
     "authors": [
      {
       "name": "Mazamars312",
@@ -80732,6 +81855,7 @@
    },
    {
     "platform": "NeoMillie",
+    "pid": "neomillie",
     "authors": [
      {
       "name": "uniplexed",
@@ -80827,6 +81951,7 @@
   "core_authors": [
    {
     "platform": "jtlabrun",
+    "pid": "jtlabrun",
     "authors": [
      {
       "name": "jotego",
@@ -80928,6 +82053,7 @@
   "core_authors": [
    {
     "platform": "Trog",
+    "pid": "trog",
     "authors": [
      {
       "name": "pram0d",
@@ -81019,6 +82145,7 @@
   "core_authors": [
    {
     "platform": "jttrojan",
+    "pid": "jttrojan",
     "authors": [
      {
       "name": "jotego",
@@ -81160,6 +82287,7 @@
   "core_authors": [
    {
     "platform": "Tron",
+    "pid": "tron",
     "authors": [
      {
       "name": "August",
@@ -81245,6 +82373,7 @@
   "core_authors": [
    {
     "platform": "Truxton 2",
+    "pid": "truxton2",
     "authors": [
      {
       "name": "atrac17",
@@ -81325,6 +82454,7 @@
   "core_authors": [
    {
     "platform": "Tumble Pop",
+    "pid": "tumblep",
     "authors": [
      {
       "name": "coc",
@@ -81420,6 +82550,7 @@
   "core_authors": [
    {
     "platform": "jtoutrun",
+    "pid": "jtoutrun",
     "authors": [
      {
       "name": "jotego",
@@ -81566,6 +82697,7 @@
   "core_authors": [
    {
     "platform": "Joust 2",
+    "pid": "joust2",
     "authors": [
      {
       "name": "obsidian",
@@ -81653,6 +82785,7 @@
   "core_authors": [
    {
     "platform": "Twin Cobra",
+    "pid": "twincobr",
     "authors": [
      {
       "name": "coc",
@@ -81662,6 +82795,7 @@
    },
    {
     "platform": "jtktiger",
+    "pid": "jtktiger",
     "authors": [
      {
       "name": "jotego",
@@ -81791,6 +82925,7 @@
   "core_authors": [
    {
     "platform": "Taito F3 System",
+    "pid": "spacefish",
     "authors": [
      {
       "name": "danimanx",
@@ -81879,6 +83014,7 @@
   "core_authors": [
    {
     "platform": "jttaitox",
+    "pid": "jttaitox",
     "authors": [
      {
       "name": "jotego",
@@ -81986,6 +83122,7 @@
   "core_authors": [
    {
     "platform": "Taito F3 System",
+    "pid": "spacefish",
     "authors": [
      {
       "name": "danimanx",
@@ -82064,6 +83201,7 @@
   "core_authors": [
    {
     "platform": "Sega System C/C2",
+    "pid": "system_c",
     "authors": [
      {
       "name": "opengateware",
@@ -82142,6 +83280,7 @@
   "core_authors": [
    {
     "platform": "Neo Geo",
+    "pid": "neogeo",
     "authors": [
      {
       "name": "Mazamars312",
@@ -82151,6 +83290,7 @@
    },
    {
     "platform": "NeoMillie",
+    "pid": "neomillie",
     "authors": [
      {
       "name": "uniplexed",
@@ -82248,6 +83388,7 @@
   "core_authors": [
    {
     "platform": "Crude Buster",
+    "pid": "cbuster",
     "authors": [
      {
       "name": "coc",
@@ -82385,6 +83526,7 @@
   "core_authors": [
    {
     "platform": "jtajax",
+    "pid": "jtajax",
     "authors": [
      {
       "name": "jotego",
@@ -82504,6 +83646,7 @@
   "core_authors": [
    {
     "platform": "Capcom CPS-1",
+    "pid": "jtcps1",
     "authors": [
      {
       "name": "jotego",
@@ -82618,11 +83761,18 @@
   "core_authors": [
    {
     "platform": "Sega System 1/2",
+    "pid": "segasys1",
     "authors": [
      {
       "name": "finn2k1",
       "url": "https://github.com/finner/openFPGA-SEGASYS1"
-     },
+     }
+    ]
+   },
+   {
+    "platform": "Sega System 1/2",
+    "pid": "segasystem1",
+    "authors": [
      {
       "name": "opengateware",
       "url": "https://github.com/opengateware/openFPGA-vault"
@@ -82710,6 +83860,7 @@
   "core_authors": [
    {
     "platform": "Irem M92",
+    "pid": "irem_m92",
     "authors": [
      {
       "name": "opengateware",
@@ -82805,11 +83956,18 @@
   "core_authors": [
    {
     "platform": "Sega System 1/2",
+    "pid": "segasys1",
     "authors": [
      {
       "name": "finn2k1",
       "url": "https://github.com/finner/openFPGA-SEGASYS1"
-     },
+     }
+    ]
+   },
+   {
+    "platform": "Sega System 1/2",
+    "pid": "segasystem1",
+    "authors": [
      {
       "name": "opengateware",
       "url": "https://github.com/opengateware/openFPGA-vault"
@@ -82897,6 +84055,7 @@
   "core_authors": [
    {
     "platform": "NeoMillie",
+    "pid": "neomillie",
     "authors": [
      {
       "name": "uniplexed",
@@ -82976,6 +84135,7 @@
   "core_authors": [
    {
     "platform": "Capcom CPS-2",
+    "pid": "jtcps2",
     "authors": [
      {
       "name": "jotego",
@@ -83080,6 +84240,7 @@
   "core_authors": [
    {
     "platform": "Capcom CPS-2",
+    "pid": "jtcps2",
     "authors": [
      {
       "name": "jotego",
@@ -83182,6 +84343,7 @@
   "core_authors": [
    {
     "platform": "Capcom CPS-2",
+    "pid": "jtcps2",
     "authors": [
      {
       "name": "jotego",
@@ -83349,6 +84511,7 @@
   "core_authors": [
    {
     "platform": "Vapor Trail",
+    "pid": "vaportra",
     "authors": [
      {
       "name": "coc",
@@ -83458,6 +84621,7 @@
   "core_authors": [
    {
     "platform": "Capcom CPS-1",
+    "pid": "jtcps1",
     "authors": [
      {
       "name": "jotego",
@@ -83581,6 +84745,7 @@
   "core_authors": [
    {
     "platform": "Galaga",
+    "pid": "galaga",
     "authors": [
      {
       "name": "boogermann",
@@ -83656,6 +84821,7 @@
   "core_authors": [
    {
     "platform": "Galaga",
+    "pid": "galaga",
     "authors": [
      {
       "name": "boogermann",
@@ -83731,6 +84897,7 @@
   "core_authors": [
    {
     "platform": "Galaga",
+    "pid": "galaga",
     "authors": [
      {
       "name": "boogermann",
@@ -83818,6 +84985,7 @@
   "core_authors": [
    {
     "platform": "jtsimson",
+    "pid": "jtsimson",
     "authors": [
      {
       "name": "jotego",
@@ -84021,6 +85189,7 @@
   "core_authors": [
    {
     "platform": "jtflstory",
+    "pid": "jtflstory",
     "authors": [
      {
       "name": "jotego",
@@ -84099,6 +85268,7 @@
   "core_authors": [
    {
     "platform": "Neo Geo",
+    "pid": "neogeo",
     "authors": [
      {
       "name": "Mazamars312",
@@ -84108,6 +85278,7 @@
    },
    {
     "platform": "NeoMillie",
+    "pid": "neomillie",
     "authors": [
      {
       "name": "uniplexed",
@@ -84204,6 +85375,7 @@
   "core_authors": [
    {
     "platform": "jtvigil",
+    "pid": "jtvigil",
     "authors": [
      {
       "name": "jotego",
@@ -84370,6 +85542,7 @@
   "core_authors": [
    {
     "platform": "Gauntlet",
+    "pid": "gauntlet",
     "authors": [
      {
       "name": "obsidian",
@@ -84447,6 +85620,7 @@
   "core_authors": [
    {
     "platform": "Konami pre-GX",
+    "pid": "pregx",
     "authors": [
      {
       "name": "mmmax4",
@@ -84528,6 +85702,7 @@
   "core_authors": [
    {
     "platform": "jtvlfied",
+    "pid": "jtvlfied",
     "authors": [
      {
       "name": "jotego",
@@ -84679,6 +85854,7 @@
   "core_authors": [
    {
     "platform": "Neo Geo",
+    "pid": "neogeo",
     "authors": [
      {
       "name": "Mazamars312",
@@ -84688,6 +85864,7 @@
    },
    {
     "platform": "NeoMillie",
+    "pid": "neomillie",
     "authors": [
      {
       "name": "uniplexed",
@@ -84782,6 +85959,7 @@
   "core_authors": [
    {
     "platform": "jt1942",
+    "pid": "jt1942",
     "authors": [
      {
       "name": "jotego",
@@ -84896,6 +86074,7 @@
   "core_authors": [
    {
     "platform": "Neo Geo",
+    "pid": "neogeo",
     "authors": [
      {
       "name": "Mazamars312",
@@ -84905,6 +86084,7 @@
    },
    {
     "platform": "NeoMillie",
+    "pid": "neomillie",
     "authors": [
      {
       "name": "uniplexed",
@@ -84992,11 +86172,18 @@
   "core_authors": [
    {
     "platform": "Sega System C/C2",
+    "pid": "segasysc",
     "authors": [
      {
       "name": "finn2k1",
       "url": "https://github.com/finner/openFPGA-SEGASYSC"
-     },
+     }
+    ]
+   },
+   {
+    "platform": "Sega System C/C2",
+    "pid": "system_c",
+    "authors": [
      {
       "name": "opengateware",
       "url": "https://github.com/opengateware/openFPGA-vault"
@@ -85077,11 +86264,18 @@
   "core_authors": [
    {
     "platform": "Sega System C/C2",
+    "pid": "segasysc",
     "authors": [
      {
       "name": "finn2k1",
       "url": "https://github.com/finner/openFPGA-SEGASYSC"
-     },
+     }
+    ]
+   },
+   {
+    "platform": "Sega System C/C2",
+    "pid": "system_c",
+    "authors": [
      {
       "name": "opengateware",
       "url": "https://github.com/opengateware/openFPGA-vault"
@@ -85162,11 +86356,18 @@
   "core_authors": [
    {
     "platform": "Sega System C/C2",
+    "pid": "segasysc",
     "authors": [
      {
       "name": "finn2k1",
       "url": "https://github.com/finner/openFPGA-SEGASYSC"
-     },
+     }
+    ]
+   },
+   {
+    "platform": "Sega System C/C2",
+    "pid": "system_c",
+    "authors": [
      {
       "name": "opengateware",
       "url": "https://github.com/opengateware/openFPGA-vault"
@@ -85247,11 +86448,18 @@
   "core_authors": [
    {
     "platform": "Sega System C/C2",
+    "pid": "segasysc",
     "authors": [
      {
       "name": "finn2k1",
       "url": "https://github.com/finner/openFPGA-SEGASYSC"
-     },
+     }
+    ]
+   },
+   {
+    "platform": "Sega System C/C2",
+    "pid": "system_c",
+    "authors": [
      {
       "name": "opengateware",
       "url": "https://github.com/opengateware/openFPGA-vault"
@@ -85332,11 +86540,18 @@
   "core_authors": [
    {
     "platform": "Sega System C/C2",
+    "pid": "segasysc",
     "authors": [
      {
       "name": "finn2k1",
       "url": "https://github.com/finner/openFPGA-SEGASYSC"
-     },
+     }
+    ]
+   },
+   {
+    "platform": "Sega System C/C2",
+    "pid": "system_c",
+    "authors": [
      {
       "name": "opengateware",
       "url": "https://github.com/opengateware/openFPGA-vault"
@@ -85431,6 +86646,7 @@
   "core_authors": [
    {
     "platform": "Capcom CPS-1.5",
+    "pid": "jtcps15",
     "authors": [
      {
       "name": "jotego",
@@ -85579,11 +86795,18 @@
   "core_authors": [
    {
     "platform": "Sega System 1/2",
+    "pid": "segasys1",
     "authors": [
      {
       "name": "finn2k1",
       "url": "https://github.com/finner/openFPGA-SEGASYS1"
-     },
+     }
+    ]
+   },
+   {
+    "platform": "Sega System 1/2",
+    "pid": "segasystem1",
+    "authors": [
      {
       "name": "opengateware",
       "url": "https://github.com/opengateware/openFPGA-vault"
@@ -85663,6 +86886,7 @@
   "core_authors": [
    {
     "platform": "Taito System SJ",
+    "pid": "taitosj",
     "authors": [
      {
       "name": "antongale",
@@ -85747,6 +86971,7 @@
   "core_authors": [
    {
     "platform": "Sega System 18",
+    "pid": "jts18",
     "authors": [
      {
       "name": "jotego",
@@ -85855,6 +87080,7 @@
   "core_authors": [
    {
     "platform": "jtgaiden",
+    "pid": "jtgaiden",
     "authors": [
      {
       "name": "jotego",
@@ -85958,6 +87184,7 @@
   "core_authors": [
    {
     "platform": "Wild West C.O.W.-Boys of Moo Mesa",
+    "pid": "moomesa",
     "authors": [
      {
       "name": "plasticbugs",
@@ -85967,6 +87194,7 @@
    },
    {
     "platform": "moobucky",
+    "pid": "moobucky",
     "authors": [
      {
       "name": "mmmax4",
@@ -86048,6 +87276,7 @@
   "core_authors": [
    {
     "platform": "Taito System SJ",
+    "pid": "taitosj",
     "authors": [
      {
       "name": "antongale",
@@ -86130,6 +87359,7 @@
   "core_authors": [
    {
     "platform": "Capcom CPS-1",
+    "pid": "jtcps1",
     "authors": [
      {
       "name": "jotego",
@@ -86246,6 +87476,7 @@
   "core_authors": [
    {
     "platform": "Neo Geo",
+    "pid": "neogeo",
     "authors": [
      {
       "name": "Mazamars312",
@@ -86255,6 +87486,7 @@
    },
    {
     "platform": "NeoMillie",
+    "pid": "neomillie",
     "authors": [
      {
       "name": "uniplexed",
@@ -86340,6 +87572,7 @@
   "core_authors": [
    {
     "platform": "Neo Geo",
+    "pid": "neogeo",
     "authors": [
      {
       "name": "Mazamars312",
@@ -86349,6 +87582,7 @@
    },
    {
     "platform": "NeoMillie",
+    "pid": "neomillie",
     "authors": [
      {
       "name": "uniplexed",
@@ -86438,6 +87672,7 @@
   "core_authors": [
    {
     "platform": "Wizard Fire",
+    "pid": "wizdfire",
     "authors": [
      {
       "name": "coc",
@@ -86541,11 +87776,18 @@
   "core_authors": [
    {
     "platform": "Sega System 1/2",
+    "pid": "segasys1",
     "authors": [
      {
       "name": "finn2k1",
       "url": "https://github.com/finner/openFPGA-SEGASYS1"
-     },
+     }
+    ]
+   },
+   {
+    "platform": "Sega System 1/2",
+    "pid": "segasystem1",
+    "authors": [
      {
       "name": "opengateware",
       "url": "https://github.com/opengateware/openFPGA-vault"
@@ -86663,11 +87905,18 @@
   "core_authors": [
    {
     "platform": "Sega System 1/2",
+    "pid": "segasys1",
     "authors": [
      {
       "name": "finn2k1",
       "url": "https://github.com/finner/openFPGA-SEGASYS1"
-     },
+     }
+    ]
+   },
+   {
+    "platform": "Sega System 1/2",
+    "pid": "segasystem1",
+    "authors": [
      {
       "name": "opengateware",
       "url": "https://github.com/opengateware/openFPGA-vault"
@@ -86777,6 +88026,7 @@
   "core_authors": [
    {
     "platform": "Sega System 16A",
+    "pid": "jts16",
     "authors": [
      {
       "name": "jotego",
@@ -86786,6 +88036,7 @@
    },
    {
     "platform": "Sega System 16B",
+    "pid": "jts16b",
     "authors": [
      {
       "name": "jotego",
@@ -86931,6 +88182,7 @@
   "core_authors": [
    {
     "platform": "jtthundr",
+    "pid": "jtthundr",
     "authors": [
      {
       "name": "jotego",
@@ -87014,6 +88266,7 @@
   "core_authors": [
    {
     "platform": "jtkarnov",
+    "pid": "jtkarnov",
     "authors": [
      {
       "name": "jotego",
@@ -87092,6 +88345,7 @@
   "core_authors": [
    {
     "platform": "Neo Geo",
+    "pid": "neogeo",
     "authors": [
      {
       "name": "Mazamars312",
@@ -87101,6 +88355,7 @@
    },
    {
     "platform": "NeoMillie",
+    "pid": "neomillie",
     "authors": [
      {
       "name": "uniplexed",
@@ -87218,6 +88473,7 @@
   "core_authors": [
    {
     "platform": "Neo Geo",
+    "pid": "neogeo",
     "authors": [
      {
       "name": "Mazamars312",
@@ -87227,6 +88483,7 @@
    },
    {
     "platform": "NeoMillie",
+    "pid": "neomillie",
     "authors": [
      {
       "name": "uniplexed",
@@ -87317,6 +88574,7 @@
   "core_authors": [
    {
     "platform": "Neo Geo",
+    "pid": "neogeo",
     "authors": [
      {
       "name": "Mazamars312",
@@ -87326,6 +88584,7 @@
    },
    {
     "platform": "NeoMillie",
+    "pid": "neomillie",
     "authors": [
      {
       "name": "uniplexed",
@@ -87415,6 +88674,7 @@
   "core_authors": [
    {
     "platform": "Neo Geo",
+    "pid": "neogeo",
     "authors": [
      {
       "name": "Mazamars312",
@@ -87424,6 +88684,7 @@
    },
    {
     "platform": "NeoMillie",
+    "pid": "neomillie",
     "authors": [
      {
       "name": "uniplexed",
@@ -87530,6 +88791,7 @@
   "core_authors": [
    {
     "platform": "World Rally",
+    "pid": "world rally",
     "authors": [
      {
       "name": "frazilpop",
@@ -87715,6 +88977,7 @@
   "core_authors": [
    {
     "platform": "World Rally 2",
+    "pid": "world rally 2",
     "authors": [
      {
       "name": "frazilpop",
@@ -87843,6 +89106,7 @@
   "core_authors": [
    {
     "platform": "Sega System 16B",
+    "pid": "jts16b",
     "authors": [
      {
       "name": "jotego",
@@ -87953,6 +89217,7 @@
   "core_authors": [
    {
     "platform": "jtwwfss",
+    "pid": "jtwwfss",
     "authors": [
      {
       "name": "jotego",
@@ -88094,6 +89359,7 @@
   "core_authors": [
    {
     "platform": "WWF WrestleFest",
+    "pid": "wrestlefest",
     "authors": [
      {
       "name": "pram0d",
@@ -88174,6 +89440,7 @@
   "core_authors": [
    {
     "platform": "Irem M72",
+    "pid": "irem_m72",
     "authors": [
      {
       "name": "boogermann",
@@ -88251,6 +89518,7 @@
   "core_authors": [
    {
     "platform": "jtxmen",
+    "pid": "jtxmen",
     "authors": [
      {
       "name": "jotego",
@@ -88453,6 +89721,7 @@
   "core_authors": [
    {
     "platform": "Capcom CPS-2",
+    "pid": "jtcps2",
     "authors": [
      {
       "name": "jotego",
@@ -88721,6 +89990,7 @@
   "core_authors": [
    {
     "platform": "Capcom CPS-2",
+    "pid": "jtcps2",
     "authors": [
      {
       "name": "jotego",
@@ -88971,6 +90241,7 @@
   "core_authors": [
    {
     "platform": "Neo Geo",
+    "pid": "neogeo",
     "authors": [
      {
       "name": "Mazamars312",
@@ -88980,6 +90251,7 @@
    },
    {
     "platform": "NeoMillie",
+    "pid": "neomillie",
     "authors": [
      {
       "name": "uniplexed",
@@ -89068,6 +90340,7 @@
   "core_authors": [
    {
     "platform": "Xenophobe",
+    "pid": "xenophobe",
     "authors": [
      {
       "name": "plasticbugs",
@@ -89169,6 +90442,7 @@
   "core_authors": [
    {
     "platform": "Xevious",
+    "pid": "xevious",
     "authors": [
      {
       "name": "boogermann",
@@ -89288,6 +90562,7 @@
   "core_authors": [
    {
     "platform": "Xevious",
+    "pid": "xevious",
     "authors": [
      {
       "name": "boogermann",
@@ -89363,6 +90638,7 @@
   "core_authors": [
    {
     "platform": "Xevious",
+    "pid": "xevious",
     "authors": [
      {
       "name": "boogermann",
@@ -89438,6 +90714,7 @@
   "core_authors": [
    {
     "platform": "Xevious",
+    "pid": "xevious",
     "authors": [
      {
       "name": "boogermann",
@@ -89513,6 +90790,7 @@
   "core_authors": [
    {
     "platform": "Xevious",
+    "pid": "xevious",
     "authors": [
      {
       "name": "boogermann",
@@ -89592,6 +90870,7 @@
   "core_authors": [
    {
     "platform": "Namco System 11",
+    "pid": "namcosystem11",
     "authors": [
      {
       "name": "McNast13",
@@ -89671,6 +90950,7 @@
   "core_authors": [
    {
     "platform": "Xevious",
+    "pid": "xevious",
     "authors": [
      {
       "name": "boogermann",
@@ -89748,6 +91028,7 @@
   "core_authors": [
    {
     "platform": "jtyiear",
+    "pid": "jtyiear",
     "authors": [
      {
       "name": "jotego",
@@ -89851,6 +91132,7 @@
   "core_authors": [
    {
     "platform": "Zaxxon",
+    "pid": "zaxxon",
     "authors": [
      {
       "name": "HarpMudd",
@@ -89947,6 +91229,7 @@
   "core_authors": [
    {
     "platform": "Neo Geo",
+    "pid": "neogeo",
     "authors": [
      {
       "name": "Mazamars312",
@@ -89956,6 +91239,7 @@
    },
    {
     "platform": "NeoMillie",
+    "pid": "neomillie",
     "authors": [
      {
       "name": "uniplexed",
@@ -90036,6 +91320,7 @@
   "core_authors": [
    {
     "platform": "Zero Wing",
+    "pid": "zerowing",
     "authors": [
      {
       "name": "coc",
@@ -90151,6 +91436,7 @@
   "core_authors": [
    {
     "platform": "Neo Geo",
+    "pid": "neogeo",
     "authors": [
      {
       "name": "Mazamars312",
@@ -90160,6 +91446,7 @@
    },
    {
     "platform": "NeoMillie",
+    "pid": "neomillie",
     "authors": [
      {
       "name": "uniplexed",
@@ -90254,6 +91541,7 @@
   "core_authors": [
    {
     "platform": "Sega System C/C2",
+    "pid": "system_c",
     "authors": [
      {
       "name": "opengateware",
@@ -90332,6 +91620,7 @@
   "core_authors": [
    {
     "platform": "Neo Geo",
+    "pid": "neogeo",
     "authors": [
      {
       "name": "Mazamars312",
@@ -90341,6 +91630,7 @@
    },
    {
     "platform": "NeoMillie",
+    "pid": "neomillie",
     "authors": [
      {
       "name": "uniplexed",
