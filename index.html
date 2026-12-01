@@ -943,7 +943,7 @@ function syncFilterUI(){
       const lab = document.querySelector(`label[for="${d.id}"]`) || el.closest("label");
       if (lab) lab.classList.toggle("on", on);
     }
-    if (on) { n++; if (!d.nochip && !(COREVIEW && d.id === "f-core")) { const t = d.plain ? d.text() : `${d.label}: ${d.text()}`; chips.push(`<span class="chip">${esc(t)}<button type="button" data-clear="${d.id}" title="Remove this filter">×</button></span>`); } }
+    if (on) { n++; if (!d.nochip && !(COREVIEW && (d.id === "f-core" || d.id === "f-coreq"))) { const t = d.plain ? d.text() : `${d.label}: ${d.text()}`; chips.push(`<span class="chip">${esc(t)}<button type="button" data-clear="${d.id}" title="Remove this filter">×</button></span>`); } }
   }
   if (activeList() || COREVIEW) chips.unshift(`<button type="button" id="backbtn" title="Back to all games">&#8592; Back</button>`);
   $("chips").innerHTML = chips.join("");
@@ -1919,7 +1919,15 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(d => {
   refreshListHead();
   initAuth();
   $("reset").addEventListener("click", () => location.reload());
-  document.querySelector("h1").addEventListener("click", () => location.reload());
+  document.querySelector("h1").addEventListener("click", () => {
+    for (const d of FILTER_DEFS) if (d.active()) d.clear();
+    $("q").value = "";
+    if (sharedList) { sharedList = null; $("sharebanner").style.display = "none"; }
+    activeListId = "";
+    COREVIEW = null; COREF = ""; $("f-core").value = "";
+    history.replaceState(null, "", location.pathname + location.search);
+    refreshListHead(); apply(); window.scrollTo(0, 0);
+  });
   const _shell = document.querySelector(".shell");
   function applySB() {
     const closed = localStorage.getItem("padb_sidebar") === "closed";
