@@ -63194,121 +63194,6 @@
   "tsnap_jp": "shdancer-title-jp.png"
  },
  {
-  "title": "Shadowland",
-  "set": "shadowld",
-  "year": "1987",
-  "manufacturer": "Namco",
-  "players": 2,
-  "sim": false,
-  "coop": false,
-  "comp": false,
-  "scroll": "h",
-  "buttons": null,
-  "vertical": false,
-  "genre": "Run 'n' Gun, Platformer",
-  "genres": [
-   "Run 'n' Gun",
-   "Platformer"
-  ],
-  "genre_top": "Run 'n' Gun",
-  "regional": [
-   {
-    "t": "Shadowland",
-    "r": []
-   },
-   {
-    "t": "Youkai Douchuuki",
-    "r": [
-     "Japan"
-    ]
-   }
-  ],
-  "west": null,
-  "west_console": false,
-  "title_console": false,
-  "wiki": "https://en.wikipedia.org/wiki/Yōkai_Dochuki",
-  "patreon": false,
-  "hack": false,
-  "brew": false,
-  "has_main": true,
-  "platforms": [
-   "jtshouse"
-  ],
-  "core_authors": [
-   {
-    "platform": "jtshouse",
-    "pid": "jtshouse",
-    "authors": [
-     {
-      "name": "jotego",
-      "url": "https://github.com/jotego/jtbin"
-     }
-    ]
-   }
-  ],
-  "home_ports": [
-   "Famicom",
-   "PCE"
-  ],
-  "port_years": {
-   "Famicom": 1988,
-   "PCE": 1988
-  },
-  "ports_aka": {},
-  "cores": [
-   "jtshouse"
-  ],
-  "authors": [
-   "jotego"
-  ],
-  "boards": [
-   "jtshouse"
-  ],
-  "versions": [
-   {
-    "set": "shadowld",
-    "label": "YD3",
-    "title": "Shadowland (YD3)",
-    "cores": [
-     "jtshouse"
-    ],
-    "alt": false,
-    "patreon": false,
-    "mtitle": "Shadowland",
-    "region": null
-   },
-   {
-    "set": "youkaidk1",
-    "label": "Youkai Douchuuki (Japan, old version (YD1))",
-    "title": "Youkai Douchuuki (Japan, old version (YD1))",
-    "cores": [
-     "jtshouse"
-    ],
-    "alt": true,
-    "patreon": false,
-    "mtitle": "Youkai Douchuuki",
-    "region": "Japan"
-   },
-   {
-    "set": "youkaidk2",
-    "label": "Youkai Douchuuki (Japan, new version (YD2, Rev B))",
-    "title": "Youkai Douchuuki (Japan, new version (YD2, Rev B))",
-    "cores": [
-     "jtshouse"
-    ],
-    "alt": true,
-    "patreon": false,
-    "mtitle": "Youkai Douchuuki",
-    "region": "Japan"
-   }
-  ],
-  "updated": "2026-11-11",
-  "snap": "shadowld.png",
-  "tsnap": "shadowld-title.png",
-  "tsnap_us": null,
-  "tsnap_jp": "shadowld-title-jp.png"
- },
- {
   "title": "Shinobi",
   "set": "shinobi",
   "year": "1987",
@@ -91306,6 +91191,118 @@
   "tsnap": "yiear-title.png",
   "tsnap_us": null,
   "tsnap_jp": null
+ },
+ {
+  "title": "Youkai Douchuuki",
+  "set": "shadowld",
+  "year": "1987",
+  "manufacturer": "Namco",
+  "players": 2,
+  "sim": false,
+  "coop": false,
+  "comp": false,
+  "scroll": "h",
+  "buttons": null,
+  "vertical": false,
+  "genre": "Run 'n' Gun, Platformer",
+  "genres": [
+   "Run 'n' Gun",
+   "Platformer"
+  ],
+  "genre_top": "Run 'n' Gun",
+  "regional": [
+   {
+    "t": "Youkai Douchuuki",
+    "r": [
+     "Japan"
+    ]
+   }
+  ],
+  "west": "Shadow Land",
+  "west_console": true,
+  "title_console": false,
+  "wiki": "https://en.wikipedia.org/wiki/Yōkai_Dochuki",
+  "patreon": false,
+  "hack": false,
+  "brew": false,
+  "has_main": true,
+  "platforms": [
+   "jtshouse"
+  ],
+  "core_authors": [
+   {
+    "platform": "jtshouse",
+    "pid": "jtshouse",
+    "authors": [
+     {
+      "name": "jotego",
+      "url": "https://github.com/jotego/jtbin"
+     }
+    ]
+   }
+  ],
+  "home_ports": [
+   "Famicom",
+   "PCE"
+  ],
+  "port_years": {
+   "Famicom": 1988,
+   "PCE": 1988
+  },
+  "ports_aka": {},
+  "cores": [
+   "jtshouse"
+  ],
+  "authors": [
+   "jotego"
+  ],
+  "boards": [
+   "jtshouse"
+  ],
+  "versions": [
+   {
+    "set": "shadowld",
+    "label": "YD3",
+    "title": "Shadowland (YD3)",
+    "cores": [
+     "jtshouse"
+    ],
+    "alt": false,
+    "patreon": false,
+    "mtitle": "Shadowland",
+    "region": null
+   },
+   {
+    "set": "youkaidk1",
+    "label": "Youkai Douchuuki (Japan, old version (YD1))",
+    "title": "Youkai Douchuuki (Japan, old version (YD1))",
+    "cores": [
+     "jtshouse"
+    ],
+    "alt": true,
+    "patreon": false,
+    "mtitle": "Youkai Douchuuki",
+    "region": "Japan"
+   },
+   {
+    "set": "youkaidk2",
+    "label": "Youkai Douchuuki (Japan, new version (YD2, Rev B))",
+    "title": "Youkai Douchuuki (Japan, new version (YD2, Rev B))",
+    "cores": [
+     "jtshouse"
+    ],
+    "alt": true,
+    "patreon": false,
+    "mtitle": "Youkai Douchuuki",
+    "region": "Japan"
+   }
+  ],
+  "title_tip": "Not an official arcade title — 'Shadow Land' is the name of an unofficial English version.",
+  "updated": "2026-11-11",
+  "snap": "shadowld.png",
+  "tsnap": "shadowld-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": "shadowld-title-jp.png"
  },
  {
   "title": "Zaxxon",
