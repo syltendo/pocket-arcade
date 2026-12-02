@@ -1,119 +1,5 @@
 [
  {
-  "title": "'88 Games",
-  "set": "88games",
-  "year": "1988",
-  "manufacturer": "Konami",
-  "players": 4,
-  "sim": true,
-  "coop": false,
-  "comp": true,
-  "scroll": null,
-  "buttons": null,
-  "vertical": false,
-  "genre": "Sports",
-  "genres": [
-   "Sports"
-  ],
-  "genre_top": "Sports",
-  "regional": [
-   {
-    "t": "'88 Games",
-    "r": []
-   },
-   {
-    "t": "Hyper Sports Special",
-    "r": [
-     "Japan"
-    ]
-   },
-   {
-    "t": "Konami '88",
-    "r": [
-     "Europe"
-    ]
-   }
-  ],
-  "west": null,
-  "west_console": false,
-  "title_console": false,
-  "wiki": "https://en.wikipedia.org/wiki/Konami_'88",
-  "patreon": true,
-  "hack": false,
-  "brew": false,
-  "has_main": true,
-  "platforms": [
-   "jt88game"
-  ],
-  "core_authors": [
-   {
-    "platform": "jt88game",
-    "pid": "jt88game",
-    "authors": [
-     {
-      "name": "jotego",
-      "url": "https://github.com/jotego/jtbin"
-     }
-    ]
-   }
-  ],
-  "home_ports": [],
-  "port_years": {},
-  "ports_aka": {},
-  "cores": [
-   "jt88game"
-  ],
-  "authors": [
-   "jotego"
-  ],
-  "boards": [
-   "jt88game"
-  ],
-  "versions": [
-   {
-    "set": "88games",
-    "label": "",
-    "title": "'88 Games",
-    "cores": [
-     "jt88game"
-    ],
-    "alt": false,
-    "patreon": true,
-    "mtitle": "'88 Games",
-    "region": null
-   },
-   {
-    "set": "hypsptsp",
-    "label": "Japan",
-    "title": "Hyper Sports Special (Japan)",
-    "cores": [
-     "jt88game"
-    ],
-    "alt": true,
-    "patreon": true,
-    "mtitle": "Hyper Sports Special",
-    "region": "Japan"
-   },
-   {
-    "set": "konami88",
-    "label": "Konami '88",
-    "title": "Konami '88",
-    "cores": [
-     "jt88game"
-    ],
-    "alt": true,
-    "patreon": true,
-    "mtitle": "Konami '88",
-    "region": null
-   }
-  ],
-  "updated": "2026-11-11",
-  "snap": "88games.png",
-  "tsnap": "88games-title.png",
-  "tsnap_us": null,
-  "tsnap_jp": "88games-title-jp.png"
- },
- {
   "title": "1000 Miglia: Great 1000 Miles Rally",
   "set": "gtmr",
   "year": "1994",
@@ -2674,6 +2560,126 @@
   "tsnap": "agallet-title.png",
   "tsnap_us": null,
   "tsnap_jp": "agallet-title-jp.png"
+ },
+ {
+  "title": "Ajax",
+  "set": "ajax",
+  "year": "1987",
+  "manufacturer": "Konami",
+  "players": 2,
+  "sim": false,
+  "coop": false,
+  "comp": false,
+  "scroll": "v",
+  "buttons": null,
+  "vertical": true,
+  "genre": "Shoot 'em Up",
+  "genres": [
+   "Shoot 'em Up"
+  ],
+  "genre_top": "Shoot 'em Up",
+  "regional": [
+   {
+    "t": "Ajax",
+    "r": [
+     "Japan"
+    ]
+   },
+   {
+    "t": "Typhoon",
+    "r": [
+     "USA"
+    ]
+   }
+  ],
+  "west": "Typhoon",
+  "west_console": false,
+  "title_console": false,
+  "wiki": "https://en.wikipedia.org/wiki/A-Jax_(video_game)",
+  "patreon": false,
+  "hack": false,
+  "brew": false,
+  "has_main": true,
+  "platforms": [
+   "jtajax"
+  ],
+  "core_authors": [
+   {
+    "platform": "jtajax",
+    "pid": "jtajax",
+    "authors": [
+     {
+      "name": "jotego",
+      "url": "https://github.com/jotego/jtbin"
+     }
+    ]
+   }
+  ],
+  "home_ports": [
+   "Amiga",
+   "Amstrad CPC",
+   "C64",
+   "ZX Spectrum"
+  ],
+  "port_years": {
+   "Amiga": 1987,
+   "Amstrad CPC": 1988,
+   "C64": 1988,
+   "ZX Spectrum": 1988
+  },
+  "ports_aka": {},
+  "cores": [
+   "jtajax"
+  ],
+  "authors": [
+   "jotego"
+  ],
+  "boards": [
+   "jtajax"
+  ],
+  "versions": [
+   {
+    "set": "ajax",
+    "label": "",
+    "title": "Ajax",
+    "cores": [
+     "jtajax"
+    ],
+    "alt": false,
+    "patreon": false,
+    "mtitle": "Ajax",
+    "region": null
+   },
+   {
+    "set": "ajaxj",
+    "label": "Japan",
+    "title": "Ajax (Japan)",
+    "cores": [
+     "jtajax"
+    ],
+    "alt": true,
+    "patreon": false,
+    "mtitle": "Ajax",
+    "region": "Japan"
+   },
+   {
+    "set": "typhoon",
+    "label": "Typhoon",
+    "title": "Typhoon",
+    "cores": [
+     "jtajax"
+    ],
+    "alt": true,
+    "patreon": false,
+    "mtitle": "Typhoon",
+    "region": null
+   }
+  ],
+  "updated": "2026-11-11",
+  "snap": "ajax.png",
+  "tsnap": "ajax-title.png",
+  "tsnap_us": "ajax-title-us.png",
+  "tsnap_jp": "ajax-title-jp.png"
  },
  {
   "title": "Alex Kidd: The Lost Stars",
@@ -31429,6 +31435,120 @@
   "tsnap_jp": "hyperspt-title-jp.png"
  },
  {
+  "title": "Hyper Sports Special",
+  "set": "88games",
+  "year": "1988",
+  "manufacturer": "Konami",
+  "players": 4,
+  "sim": true,
+  "coop": false,
+  "comp": true,
+  "scroll": null,
+  "buttons": null,
+  "vertical": false,
+  "genre": "Sports",
+  "genres": [
+   "Sports"
+  ],
+  "genre_top": "Sports",
+  "regional": [
+   {
+    "t": "Hyper Sports Special",
+    "r": [
+     "Japan"
+    ]
+   },
+   {
+    "t": "'88 Games",
+    "r": []
+   },
+   {
+    "t": "Konami '88",
+    "r": [
+     "Europe"
+    ]
+   }
+  ],
+  "west": "'88 Games",
+  "west_console": false,
+  "title_console": false,
+  "wiki": "https://en.wikipedia.org/wiki/Konami_'88",
+  "patreon": true,
+  "hack": false,
+  "brew": false,
+  "has_main": true,
+  "platforms": [
+   "jt88game"
+  ],
+  "core_authors": [
+   {
+    "platform": "jt88game",
+    "pid": "jt88game",
+    "authors": [
+     {
+      "name": "jotego",
+      "url": "https://github.com/jotego/jtbin"
+     }
+    ]
+   }
+  ],
+  "home_ports": [],
+  "port_years": {},
+  "ports_aka": {},
+  "cores": [
+   "jt88game"
+  ],
+  "authors": [
+   "jotego"
+  ],
+  "boards": [
+   "jt88game"
+  ],
+  "versions": [
+   {
+    "set": "88games",
+    "label": "'88 Games",
+    "title": "'88 Games",
+    "cores": [
+     "jt88game"
+    ],
+    "alt": false,
+    "patreon": true,
+    "mtitle": "'88 Games",
+    "region": null
+   },
+   {
+    "set": "hypsptsp",
+    "label": "Japan",
+    "title": "Hyper Sports Special (Japan)",
+    "cores": [
+     "jt88game"
+    ],
+    "alt": true,
+    "patreon": true,
+    "mtitle": "Hyper Sports Special",
+    "region": "Japan"
+   },
+   {
+    "set": "konami88",
+    "label": "Konami '88",
+    "title": "Konami '88",
+    "cores": [
+     "jt88game"
+    ],
+    "alt": true,
+    "patreon": true,
+    "mtitle": "Konami '88",
+    "region": null
+   }
+  ],
+  "updated": "2026-11-11",
+  "snap": "88games.png",
+  "tsnap": "88games-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": "88games-title-jp.png"
+ },
+ {
   "title": "Hyper Street Fighter II: The Anniversary Edition",
   "set": "hsf2",
   "year": "2004",
@@ -52887,8 +53007,8 @@
    "GB": 1994
   },
   "ports_aka": {
-   "SNES": "Kirby's Avalanche / Kirby's Ghost Trap",
-   "Genesis": "Dr. Robotnik's Mean Bean Machine"
+   "Genesis": "Dr. Robotnik's Mean Bean Machine",
+   "SNES": "Kirby's Avalanche / Kirby's Ghost Trap"
   },
   "cores": [
    "system_c"
@@ -83323,126 +83443,6 @@
   "tsnap_jp": "cbuster-title-jp.png"
  },
  {
-  "title": "Typhoon",
-  "set": "ajax",
-  "year": "1987",
-  "manufacturer": "Konami",
-  "players": 2,
-  "sim": false,
-  "coop": false,
-  "comp": false,
-  "scroll": "v",
-  "buttons": null,
-  "vertical": true,
-  "genre": "Shoot 'em Up",
-  "genres": [
-   "Shoot 'em Up"
-  ],
-  "genre_top": "Shoot 'em Up",
-  "regional": [
-   {
-    "t": "Typhoon",
-    "r": [
-     "USA"
-    ]
-   },
-   {
-    "t": "Ajax",
-    "r": [
-     "Japan"
-    ]
-   }
-  ],
-  "west": null,
-  "west_console": false,
-  "title_console": false,
-  "wiki": "https://en.wikipedia.org/wiki/A-Jax_(video_game)",
-  "patreon": false,
-  "hack": false,
-  "brew": false,
-  "has_main": true,
-  "platforms": [
-   "jtajax"
-  ],
-  "core_authors": [
-   {
-    "platform": "jtajax",
-    "pid": "jtajax",
-    "authors": [
-     {
-      "name": "jotego",
-      "url": "https://github.com/jotego/jtbin"
-     }
-    ]
-   }
-  ],
-  "home_ports": [
-   "Amiga",
-   "Amstrad CPC",
-   "C64",
-   "ZX Spectrum"
-  ],
-  "port_years": {
-   "Amiga": 1987,
-   "Amstrad CPC": 1988,
-   "C64": 1988,
-   "ZX Spectrum": 1988
-  },
-  "ports_aka": {},
-  "cores": [
-   "jtajax"
-  ],
-  "authors": [
-   "jotego"
-  ],
-  "boards": [
-   "jtajax"
-  ],
-  "versions": [
-   {
-    "set": "ajax",
-    "label": "",
-    "title": "Ajax",
-    "cores": [
-     "jtajax"
-    ],
-    "alt": false,
-    "patreon": false,
-    "mtitle": "Ajax",
-    "region": null
-   },
-   {
-    "set": "ajaxj",
-    "label": "Japan",
-    "title": "Ajax (Japan)",
-    "cores": [
-     "jtajax"
-    ],
-    "alt": true,
-    "patreon": false,
-    "mtitle": "Ajax",
-    "region": "Japan"
-   },
-   {
-    "set": "typhoon",
-    "label": "Typhoon",
-    "title": "Typhoon",
-    "cores": [
-     "jtajax"
-    ],
-    "alt": true,
-    "patreon": false,
-    "mtitle": "Typhoon",
-    "region": null
-   }
-  ],
-  "updated": "2026-11-11",
-  "snap": "ajax.png",
-  "tsnap": "ajax-title.png",
-  "tsnap_us": "ajax-title-us.png",
-  "tsnap_jp": "ajax-title-jp.png"
- },
- {
   "title": "Typhoon Gal",
   "set": "onna34ro",
   "year": "1985",
@@ -87867,8 +87867,8 @@
    "ZX Spectrum": 1989
   },
   "ports_aka": {
-   "Amstrad CPC": "Super Wonder Boy in Monster Land",
    "PCE": "Bikkuriman World",
+   "Amstrad CPC": "Super Wonder Boy in Monster Land",
    "ZX Spectrum": "Super Wonder Boy in Monster Land"
   },
   "cores": [
