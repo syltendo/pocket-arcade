@@ -21873,9 +21873,10 @@
   "scroll": null,
   "buttons": null,
   "vertical": false,
-  "genre": "Sports",
+  "genre": "Sports, Racing",
   "genres": [
-   "Sports"
+   "Sports",
+   "Racing"
   ],
   "genre_top": "Sports",
   "regional": [
@@ -28655,11 +28656,11 @@
   "brew": false,
   "has_main": true,
   "platforms": [
-   "gradius"
+   "Gradius"
   ],
   "core_authors": [
    {
-    "platform": "gradius",
+    "platform": "Gradius",
     "authors": [
      {
       "name": "syltendo",
@@ -28692,7 +28693,7 @@
    "syltendo"
   ],
   "boards": [
-   "gradius"
+   "Gradius"
   ],
   "versions": [
    {
@@ -54986,11 +54987,11 @@
   "brew": false,
   "has_main": true,
   "platforms": [
-   "quarth"
+   "Quarth"
   ],
   "core_authors": [
    {
-    "platform": "quarth",
+    "platform": "Quarth",
     "authors": [
      {
       "name": "syltendo",
@@ -55015,7 +55016,7 @@
    "syltendo"
   ],
   "boards": [
-   "quarth"
+   "Quarth"
   ],
   "versions": [
    {
@@ -66568,7 +66569,7 @@
   "west": null,
   "west_console": false,
   "title_console": false,
-  "wiki": null,
+  "wiki": "https://en.wikipedia.org/wiki/Spider-Man:_The_Video_Game",
   "patreon": false,
   "hack": false,
   "brew": false,
@@ -73646,7 +73647,7 @@
   "west": null,
   "west_console": false,
   "title_console": false,
-  "wiki": "https://en.wikipedia.org/wiki/Superman",
+  "wiki": "https://en.wikipedia.org/wiki/Superman_(1988_video_game)",
   "patreon": true,
   "hack": false,
   "brew": false,
