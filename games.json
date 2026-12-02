@@ -2156,7 +2156,7 @@
   "updated": "2026-11-15",
   "snap": "sonicwi3.png",
   "tsnap": "sonicwi3-title.png",
-  "tsnap_us": null,
+  "tsnap_us": "sonicwi3-title-us.png",
   "tsnap_jp": null
  },
  {
@@ -5085,7 +5085,7 @@
   "snap": "aof.png",
   "tsnap": "aof-title.png",
   "tsnap_us": null,
-  "tsnap_jp": null
+  "tsnap_jp": "aof-title-jp.png"
  },
  {
   "title": "Art of Fighting 2",
@@ -53856,7 +53856,7 @@
   "updated": "2026-11-15",
   "snap": "pbobblen.png",
   "tsnap": "pbobblen-title.png",
-  "tsnap_us": null,
+  "tsnap_us": "pbobblen-title-us.png",
   "tsnap_jp": null
  },
  {
@@ -53983,7 +53983,7 @@
   "updated": "2026-11-17",
   "snap": "pbobble2.png",
   "tsnap": "pbobble2-title.png",
-  "tsnap_us": null,
+  "tsnap_us": "pbobble2-title-us.png",
   "tsnap_jp": null
  },
  {
@@ -69945,7 +69945,7 @@
   "updated": "2026-11-15",
   "snap": "strhoop.png",
   "tsnap": "strhoop-title.png",
-  "tsnap_us": null,
+  "tsnap_us": "strhoop-title-us.png",
   "tsnap_jp": "strhoop-title-jp.png"
  },
  {
@@ -78171,7 +78171,7 @@
   "snap": "lastblad.png",
   "tsnap": "lastblad-title.png",
   "tsnap_us": null,
-  "tsnap_jp": null
+  "tsnap_jp": "lastblad-title-jp.png"
  },
  {
   "title": "The Last Blade 2",
