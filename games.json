@@ -53173,8 +53173,8 @@
    "GB": 1994
   },
   "ports_aka": {
-   "SNES": "Kirby's Avalanche / Kirby's Ghost Trap",
-   "Genesis": "Dr. Robotnik's Mean Bean Machine"
+   "Genesis": "Dr. Robotnik's Mean Bean Machine",
+   "SNES": "Kirby's Avalanche / Kirby's Ghost Trap"
   },
   "cores": [
    "system_c"
@@ -88625,9 +88625,15 @@
     ]
    }
   ],
-  "home_ports": [],
-  "port_years": {},
-  "ports_aka": {},
+  "home_ports": [
+   "Famicom"
+  ],
+  "port_years": {
+   "Famicom": 1986
+  },
+  "ports_aka": {
+   "Famicom": "Super Xevious: Gump no Nazo"
+  },
   "cores": [
    "NES"
   ],
@@ -91229,8 +91235,8 @@
    "ZX Spectrum": 1989
   },
   "ports_aka": {
-   "Amstrad CPC": "Super Wonder Boy in Monster Land",
    "PCE": "Bikkuriman World",
+   "Amstrad CPC": "Super Wonder Boy in Monster Land",
    "ZX Spectrum": "Super Wonder Boy in Monster Land"
   },
   "cores": [
