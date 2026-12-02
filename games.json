@@ -12447,141 +12447,6 @@
   "tsnap_jp": "cawing-title-jp.png"
  },
  {
-  "title": "Caveman Ninja",
-  "set": "cninja",
-  "year": "1991",
-  "manufacturer": "Data East",
-  "players": 2,
-  "sim": true,
-  "coop": true,
-  "comp": false,
-  "scroll": "h",
-  "buttons": null,
-  "vertical": false,
-  "genre": "Run 'n' Gun, Platformer",
-  "genres": [
-   "Run 'n' Gun",
-   "Platformer"
-  ],
-  "genre_top": "Run 'n' Gun",
-  "regional": [
-   {
-    "t": "Caveman Ninja",
-    "r": [
-     "USA",
-     "World"
-    ]
-   },
-   {
-    "t": "Tatakae Genshizin Joe & Mac",
-    "r": [
-     "Japan"
-    ]
-   }
-  ],
-  "west": null,
-  "west_console": false,
-  "title_console": false,
-  "wiki": "https://en.wikipedia.org/wiki/Joe_&_Mac",
-  "patreon": false,
-  "hack": false,
-  "brew": false,
-  "has_main": true,
-  "platforms": [
-   "Caveman Ninja · cninja"
-  ],
-  "core_authors": [
-   {
-    "platform": "Caveman Ninja",
-    "pid": "cninja",
-    "authors": [
-     {
-      "name": "coc",
-      "url": "https://github.com/Coin-OpCollection/Distribution-OpenFPGA"
-     }
-    ]
-   }
-  ],
-  "home_ports": [
-   "Genesis",
-   "SNES",
-   "Amiga",
-   "GB"
-  ],
-  "port_years": {
-   "Genesis": 1991,
-   "SNES": 1992
-  },
-  "ports_aka": {
-   "Genesis": "Joe & Mac",
-   "SNES": "Joe & Mac"
-  },
-  "cores": [
-   "cninja"
-  ],
-  "authors": [
-   "coc"
-  ],
-  "boards": [
-   "Caveman Ninja"
-  ],
-  "versions": [
-   {
-    "set": "cninja",
-    "label": "World ver 4",
-    "title": "Caveman Ninja (World, Ver. 4)",
-    "cores": [
-     "Caveman Ninja · cninja"
-    ],
-    "alt": false,
-    "patreon": false,
-    "mtitle": "Caveman Ninja",
-    "region": "World"
-   },
-   {
-    "set": "cninja1",
-    "label": "World ver 1",
-    "title": "Caveman Ninja (World, Ver. 1)",
-    "cores": [
-     "Caveman Ninja · cninja"
-    ],
-    "alt": true,
-    "patreon": false,
-    "mtitle": "Caveman Ninja",
-    "region": "World"
-   },
-   {
-    "set": "cninjau",
-    "label": "US ver 4",
-    "title": "Caveman Ninja (US, Ver. 4)",
-    "cores": [
-     "Caveman Ninja · cninja"
-    ],
-    "alt": true,
-    "patreon": false,
-    "mtitle": "Caveman Ninja",
-    "region": "USA"
-   },
-   {
-    "set": "joemac",
-    "label": "Japan ver 1",
-    "title": "Tatakae Genshijin Joe & Mac (Japan, Ver. 1)",
-    "cores": [
-     "Caveman Ninja · cninja"
-    ],
-    "alt": true,
-    "patreon": false,
-    "mtitle": "Tatakae Genshizin Joe & Mac",
-    "region": "Japan"
-   }
-  ],
-  "updated": "2026-07-29",
-  "snap": "cninja.png",
-  "tsnap": "cninja-title.png",
-  "tsnap_us": null,
-  "tsnap_jp": "cninja-title-jp.png"
- },
- {
   "title": "Championship Sprint",
   "set": "csprint",
   "year": "1986",
@@ -16805,7 +16670,7 @@
   "west": null,
   "west_console": false,
   "title_console": false,
-  "wiki": null,
+  "wiki": "https://segaretro.org/Desert_Breaker",
   "patreon": false,
   "hack": false,
   "brew": false,
@@ -26287,7 +26152,7 @@
   "west": null,
   "west_console": false,
   "title_console": false,
-  "wiki": null,
+  "wiki": "https://en.wikipedia.org/wiki/Gangbusters_(1988_video_game)",
   "patreon": false,
   "hack": false,
   "brew": false,
@@ -33049,6 +32914,144 @@
   "tsnap_jp": null
  },
  {
+  "title": "Joe & Mac: Tatakae Genshijin",
+  "set": "cninja",
+  "year": "1991",
+  "manufacturer": "Data East",
+  "players": 2,
+  "sim": true,
+  "coop": true,
+  "comp": false,
+  "scroll": "h",
+  "buttons": null,
+  "vertical": false,
+  "genre": "Run 'n' Gun, Platformer",
+  "genres": [
+   "Run 'n' Gun",
+   "Platformer"
+  ],
+  "genre_top": "Run 'n' Gun",
+  "regional": [
+   {
+    "t": "Joe & Mac: Tatakae Genshijin",
+    "r": [
+     "Japan"
+    ]
+   },
+   {
+    "t": "Caveman Ninja",
+    "r": [
+     "USA",
+     "World"
+    ]
+   }
+  ],
+  "west": "Caveman Ninja",
+  "west_console": false,
+  "title_console": false,
+  "wiki": "https://en.wikipedia.org/wiki/Joe_&_Mac",
+  "patreon": false,
+  "hack": false,
+  "brew": false,
+  "has_main": true,
+  "platforms": [
+   "Caveman Ninja · cninja"
+  ],
+  "core_authors": [
+   {
+    "platform": "Caveman Ninja",
+    "pid": "cninja",
+    "authors": [
+     {
+      "name": "coc",
+      "url": "https://github.com/Coin-OpCollection/Distribution-OpenFPGA"
+     }
+    ]
+   }
+  ],
+  "home_ports": [
+   "Genesis",
+   "SNES",
+   "NES",
+   "GB",
+   "Amiga"
+  ],
+  "port_years": {
+   "Genesis": 1991,
+   "SNES": 1991,
+   "NES": 1992,
+   "GB": 1993
+  },
+  "ports_aka": {
+   "SNES": "Joe & Mac",
+   "Genesis": "Joe & Mac"
+  },
+  "cores": [
+   "cninja"
+  ],
+  "authors": [
+   "coc"
+  ],
+  "boards": [
+   "Caveman Ninja"
+  ],
+  "versions": [
+   {
+    "set": "cninja",
+    "label": "World ver 4",
+    "title": "Caveman Ninja (World, Ver. 4)",
+    "cores": [
+     "Caveman Ninja · cninja"
+    ],
+    "alt": false,
+    "patreon": false,
+    "mtitle": "Caveman Ninja",
+    "region": "World"
+   },
+   {
+    "set": "cninja1",
+    "label": "World ver 1",
+    "title": "Caveman Ninja (World, Ver. 1)",
+    "cores": [
+     "Caveman Ninja · cninja"
+    ],
+    "alt": true,
+    "patreon": false,
+    "mtitle": "Caveman Ninja",
+    "region": "World"
+   },
+   {
+    "set": "cninjau",
+    "label": "US ver 4",
+    "title": "Caveman Ninja (US, Ver. 4)",
+    "cores": [
+     "Caveman Ninja · cninja"
+    ],
+    "alt": true,
+    "patreon": false,
+    "mtitle": "Caveman Ninja",
+    "region": "USA"
+   },
+   {
+    "set": "joemac",
+    "label": "Japan ver 1",
+    "title": "Tatakae Genshijin Joe & Mac (Japan, Ver. 1)",
+    "cores": [
+     "Caveman Ninja · cninja"
+    ],
+    "alt": true,
+    "patreon": false,
+    "mtitle": "Tatakae Genshizin Joe & Mac",
+    "region": "Japan"
+   }
+  ],
+  "updated": "2026-07-29",
+  "snap": "cninja.png",
+  "tsnap": "cninja-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": "cninja-title-jp.png"
+ },
+ {
   "title": "Joust",
   "set": "joust",
   "year": "1982",
@@ -33534,10 +33537,12 @@
   "regional": [
    {
     "t": "Kaiser Knuckle",
-    "r": []
+    "r": [
+     "Japan"
+    ]
    }
   ],
-  "west": null,
+  "west": "Global Champion",
   "west_console": false,
   "title_console": false,
   "wiki": "https://en.wikipedia.org/wiki/Kaiser_Knuckle",
@@ -47994,10 +47999,10 @@
     ]
    }
   ],
-  "west": null,
+  "west": "Parodius",
   "west_console": false,
   "title_console": false,
-  "wiki": null,
+  "wiki": "https://en.wikipedia.org/wiki/Parodius_(1990_video_game)",
   "patreon": false,
   "hack": false,
   "brew": false,
@@ -48018,12 +48023,18 @@
    }
   ],
   "home_ports": [
+   "GB",
+   "NES",
    "PCE",
-   "SFC"
+   "SFC",
+   "Saturn"
   ],
   "port_years": {
+   "GB": 1992,
+   "NES": 1992,
    "PCE": 1992,
-   "SFC": 1992
+   "SFC": 1992,
+   "Saturn": 1995
   },
   "ports_aka": {},
   "cores": [
@@ -49410,7 +49421,7 @@
   "west": null,
   "west_console": false,
   "title_console": false,
-  "wiki": null,
+  "wiki": "https://segaretro.org/Pnickies",
   "patreon": false,
   "hack": false,
   "brew": false,
@@ -66948,7 +66959,7 @@
   "west": null,
   "west_console": false,
   "title_console": false,
-  "wiki": null,
+  "wiki": "https://segaretro.org/Stack_Columns",
   "patreon": false,
   "hack": false,
   "brew": false,
@@ -69601,7 +69612,7 @@
   "tsnap_jp": "sfz2al-title-jp.png"
  },
  {
-  "title": "Street Hoop",
+  "title": "Street Slam",
   "set": "strhoop",
   "year": "1994",
   "manufacturer": "Data East",
@@ -69625,7 +69636,7 @@
     ]
    },
    {
-    "t": "Street Slam",
+    "t": "Street Hoop",
     "r": [
      "Europe"
     ]
@@ -69634,7 +69645,7 @@
   "west": null,
   "west_console": false,
   "title_console": false,
-  "wiki": null,
+  "wiki": "https://en.wikipedia.org/wiki/Street_Slam",
   "patreon": false,
   "hack": false,
   "brew": false,
@@ -79639,7 +79650,7 @@
   "west": null,
   "west_console": false,
   "title_console": false,
-  "wiki": null,
+  "wiki": "https://en.wikipedia.org/wiki/Thunder_Force_III",
   "patreon": false,
   "hack": false,
   "brew": false,
@@ -82739,6 +82750,12 @@
    {
     "t": "Twin Cobra II",
     "r": []
+   },
+   {
+    "t": "Ultimate Tiger II",
+    "r": [
+     "Japan"
+    ]
    }
   ],
   "west": null,
