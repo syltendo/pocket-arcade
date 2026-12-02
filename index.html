@@ -695,7 +695,7 @@ function titleSet(r){
   const altHtml = r.regional.filter(e => e.t !== r.title)
     .filter(e => e.r.includes("Japan") || e.r.includes("Europe") || e.r.includes("UK"))
     .sort((a, b) => (a.r.includes("Japan") ? 0 : 1) - (b.r.includes("Japan") ? 0 : 1))
-    .map(e => `<div class="ports"${e.r.includes("Japan") ? ' data-tsv="jp"' : ""}>${esc((e.r.includes("Japan") ? "🇯🇵" : "") + (e.r.includes("Europe") || e.r.includes("UK") ? "🇪🇺" : ""))} ${esc(e.t)}</div>`).join("");
+    .map(e => `<div class="ports"${e.r.includes("Japan") ? ' data-tsv="jp"' : (e.r.includes("Europe") || e.r.includes("UK")) ? ' data-tsv="eu"' : ""}>${esc((e.r.includes("Japan") ? "🇯🇵" : "") + (e.r.includes("Europe") || e.r.includes("UK") ? "🇪🇺" : ""))} ${esc(e.t)}</div>`).join("");
   if (TMODE === "mix") return { head: r.title, headHtml: r.title_console ? `<span class="westcon" data-tip="${esc(westTip(r))}">${esc(r.title)}${INFO_SVG}</span>` : esc(r.title), subsHtml: westHtml + altHtml };
   const jpE = r.regional.find(e => e.t !== r.title && e.r.includes("Japan"));
   const euE = r.regional.find(e => e.t !== r.title && (e.r.includes("Europe") || e.r.includes("UK")));
@@ -713,7 +713,7 @@ function titleSet(r){
   for (const [t, flag] of order) {
     if (t && !seenT.has(t)) {
       seenT.add(t);
-      const tsv = flag === "🇯🇵" ? ' data-tsv="jp"' : flag === "🇺🇸" ? ' data-tsv="us"' : "";
+      const tsv = flag === "🇯🇵" ? ' data-tsv="jp"' : flag === "🇺🇸" ? ' data-tsv="us"' : flag === "🇪🇺" ? ' data-tsv="eu"' : "";
       if ((t === r.west && r.west_console) || (t === r.title && r.title_console)) lines.push(`<div class="ports"${tsv}><span class="westcon" data-tip="${esc(westTip(r))}">${esc(t)}${INFO_SVG}</span></div>`);
       else lines.push(`<div class="ports"${tsv}>${flag} ${esc(t)}</div>`);
     }
@@ -1824,7 +1824,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(d => {
       const img0 = tr.querySelector("img.snap");
       if (img0) {
         const r0 = LB_LIST[+img0.dataset.lbi];
-        if (r0) for (const f of [r0.tsnap_jp, r0.tsnap_us]) {
+        if (r0) for (const f of [r0.tsnap_jp, r0.tsnap_us, r0.tsnap_eu]) {
           if (f && !_tsPre.has(f)) { _tsPre.add(f); const p = new Image(); p.src = "snaps/" + f; }
         }
       }
@@ -1836,7 +1836,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(d => {
     const img = holder && holder.querySelector("img.snap");
     if (!img) return;
     const r = LB_LIST[+img.dataset.lbi];
-    const f = r && (line.dataset.tsv === "jp" ? (r.tsnap_jp || r.tsnap) : (r.tsnap_us || r.tsnap));
+    const f = r && (line.dataset.tsv === "jp" ? (r.tsnap_jp || r.tsnap) : line.dataset.tsv === "eu" ? (r.tsnap_eu || r.tsnap) : (r.tsnap_us || r.tsnap));
     if (!f) return;
     const target = "snaps/" + f;
     if (img.getAttribute("src") === target) return;
