@@ -5661,10 +5661,9 @@
   "scroll": "v",
   "buttons": null,
   "vertical": false,
-  "genre": "Shoot 'em Up, Racing",
+  "genre": "Shoot 'em Up",
   "genres": [
-   "Shoot 'em Up",
-   "Racing"
+   "Shoot 'em Up"
   ],
   "genre_top": "Shoot 'em Up",
   "regional": [
@@ -8578,10 +8577,9 @@
   "scroll": "vh",
   "buttons": null,
   "vertical": true,
-  "genre": "Shoot 'em Up, Racing",
+  "genre": "Shoot 'em Up",
   "genres": [
-   "Shoot 'em Up",
-   "Racing"
+   "Shoot 'em Up"
   ],
   "genre_top": "Shoot 'em Up",
   "regional": [
@@ -30776,10 +30774,9 @@
   "scroll": "v",
   "buttons": null,
   "vertical": false,
-  "genre": "Shoot 'em Up, Racing",
+  "genre": "Shoot 'em Up",
   "genres": [
-   "Shoot 'em Up",
-   "Racing"
+   "Shoot 'em Up"
   ],
   "genre_top": "Shoot 'em Up",
   "regional": [
@@ -36462,11 +36459,11 @@
   "scroll": "h",
   "buttons": null,
   "vertical": false,
-  "genre": "Racing",
+  "genre": "Other",
   "genres": [
-   "Racing"
+   "Other"
   ],
-  "genre_top": "Racing",
+  "genre_top": "Other",
   "regional": [
    {
     "t": "Lunar Lander",
@@ -39589,10 +39586,9 @@
   "scroll": "v",
   "buttons": null,
   "vertical": true,
-  "genre": "Shoot 'em Up, Racing",
+  "genre": "Shoot 'em Up",
   "genres": [
-   "Shoot 'em Up",
-   "Racing"
+   "Shoot 'em Up"
   ],
   "genre_top": "Shoot 'em Up",
   "regional": [
@@ -42053,10 +42049,9 @@
   "scroll": "h",
   "buttons": null,
   "vertical": false,
-  "genre": "Shoot 'em Up, Racing",
+  "genre": "Shoot 'em Up",
   "genres": [
-   "Shoot 'em Up",
-   "Racing"
+   "Shoot 'em Up"
   ],
   "genre_top": "Shoot 'em Up",
   "regional": [
@@ -57488,10 +57483,9 @@
   "scroll": "v",
   "buttons": null,
   "vertical": true,
-  "genre": "Shoot 'em Up, Racing",
+  "genre": "Shoot 'em Up",
   "genres": [
-   "Shoot 'em Up",
-   "Racing"
+   "Shoot 'em Up"
   ],
   "genre_top": "Shoot 'em Up",
   "regional": [
@@ -85453,10 +85447,9 @@
   "scroll": "v",
   "buttons": null,
   "vertical": false,
-  "genre": "Shoot 'em Up, Racing",
+  "genre": "Shoot 'em Up",
   "genres": [
-   "Shoot 'em Up",
-   "Racing"
+   "Shoot 'em Up"
   ],
   "genre_top": "Shoot 'em Up",
   "regional": [
