@@ -53173,8 +53173,8 @@
    "GB": 1994
   },
   "ports_aka": {
-   "SNES": "Kirby's Avalanche / Kirby's Ghost Trap",
-   "Genesis": "Dr. Robotnik's Mean Bean Machine"
+   "Genesis": "Dr. Robotnik's Mean Bean Machine",
+   "SNES": "Kirby's Avalanche / Kirby's Ghost Trap"
   },
   "cores": [
    "system_c"
@@ -85964,6 +85964,3098 @@
   "tsnap_jp": null
  },
  {
+  "title": "Vs. Atari R.B.I. Baseball",
+  "set": "rbibb",
+  "year": "1986",
+  "manufacturer": "Namco",
+  "players": 2,
+  "sim": true,
+  "coop": false,
+  "comp": true,
+  "scroll": null,
+  "buttons": null,
+  "vertical": false,
+  "genre": "Sports",
+  "genres": [
+   "Sports"
+  ],
+  "genre_top": "Sports",
+  "regional": [
+   {
+    "t": "Vs. Atari R.B.I. Baseball",
+    "r": []
+   }
+  ],
+  "west": null,
+  "west_console": false,
+  "title_console": false,
+  "wiki": null,
+  "patreon": false,
+  "hack": false,
+  "brew": false,
+  "has_main": true,
+  "platforms": [
+   "Nintendo Vs. System · NES"
+  ],
+  "core_authors": [
+   {
+    "platform": "Nintendo Vs. System",
+    "pid": "nes",
+    "authors": [
+     {
+      "name": "Spiritualized",
+      "url": "https://github.com/spiritualized1997/openFPGA-NES"
+     },
+     {
+      "name": "agg23",
+      "url": "https://github.com/agg23/openfpga-NES"
+     }
+    ]
+   }
+  ],
+  "home_ports": [],
+  "port_years": {},
+  "ports_aka": {},
+  "cores": [
+   "NES"
+  ],
+  "authors": [
+   "Spiritualized",
+   "agg23"
+  ],
+  "boards": [
+   "Nintendo Vs. System"
+  ],
+  "versions": [
+   {
+    "set": "rbibb",
+    "label": "set 1",
+    "title": "Vs. Atari R.B.I. Baseball (set 1)",
+    "cores": [
+     "Nintendo Vs. System · NES"
+    ],
+    "alt": false,
+    "patreon": false,
+    "mtitle": "Vs. Atari R.B.I. Baseball",
+    "region": null
+   },
+   {
+    "set": "rbibba",
+    "label": "set 2",
+    "title": "Vs. Atari R.B.I. Baseball (set 2)",
+    "cores": [
+     "Nintendo Vs. System · NES"
+    ],
+    "alt": true,
+    "patreon": false,
+    "mtitle": "Vs. Atari R.B.I. Baseball",
+    "region": null
+   }
+  ],
+  "added": "2026-12-01",
+  "snap": "rbibb.png",
+  "tsnap": "rbibb-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
+ },
+ {
+  "title": "Vs. Balloon Fight",
+  "set": "balonfgt",
+  "year": "1984",
+  "manufacturer": "Nintendo",
+  "players": 2,
+  "sim": true,
+  "coop": true,
+  "comp": false,
+  "scroll": "n",
+  "buttons": null,
+  "vertical": false,
+  "genre": "Platformer",
+  "genres": [
+   "Platformer"
+  ],
+  "genre_top": "Platformer",
+  "regional": [
+   {
+    "t": "Vs. Balloon Fight",
+    "r": []
+   }
+  ],
+  "west": null,
+  "west_console": false,
+  "title_console": false,
+  "wiki": "https://en.wikipedia.org/wiki/Balloon_Fight",
+  "patreon": false,
+  "hack": false,
+  "brew": false,
+  "has_main": true,
+  "platforms": [
+   "Nintendo Vs. System · NES"
+  ],
+  "core_authors": [
+   {
+    "platform": "Nintendo Vs. System",
+    "pid": "nes",
+    "authors": [
+     {
+      "name": "Spiritualized",
+      "url": "https://github.com/spiritualized1997/openFPGA-NES"
+     },
+     {
+      "name": "agg23",
+      "url": "https://github.com/agg23/openfpga-NES"
+     }
+    ]
+   }
+  ],
+  "home_ports": [],
+  "port_years": {},
+  "ports_aka": {},
+  "cores": [
+   "NES"
+  ],
+  "authors": [
+   "Spiritualized",
+   "agg23"
+  ],
+  "boards": [
+   "Nintendo Vs. System"
+  ],
+  "versions": [
+   {
+    "set": "balonfgt",
+    "label": "set BF4 A-3",
+    "title": "Vs. Balloon Fight (set BF4 A-3)",
+    "cores": [
+     "Nintendo Vs. System · NES"
+    ],
+    "alt": false,
+    "patreon": false,
+    "mtitle": "Vs. Balloon Fight",
+    "region": null
+   }
+  ],
+  "added": "2026-12-01",
+  "snap": "balonfgt.png",
+  "tsnap": "balonfgt-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
+ },
+ {
+  "title": "Vs. Baseball",
+  "set": "vsbball",
+  "year": "1984",
+  "manufacturer": "Nintendo of America",
+  "players": 4,
+  "sim": true,
+  "coop": false,
+  "comp": true,
+  "scroll": null,
+  "buttons": null,
+  "vertical": false,
+  "genre": "Sports",
+  "genres": [
+   "Sports"
+  ],
+  "genre_top": "Sports",
+  "regional": [
+   {
+    "t": "Vs. Baseball",
+    "r": [
+     "Japan",
+     "USA"
+    ]
+   }
+  ],
+  "west": null,
+  "west_console": false,
+  "title_console": false,
+  "wiki": "https://en.wikipedia.org/wiki/Baseball_(1983_video_game)",
+  "patreon": false,
+  "hack": false,
+  "brew": false,
+  "has_main": true,
+  "platforms": [
+   "Nintendo Vs. System · NES"
+  ],
+  "core_authors": [
+   {
+    "platform": "Nintendo Vs. System",
+    "pid": "nes",
+    "authors": [
+     {
+      "name": "Spiritualized",
+      "url": "https://github.com/spiritualized1997/openFPGA-NES"
+     },
+     {
+      "name": "agg23",
+      "url": "https://github.com/agg23/openfpga-NES"
+     }
+    ]
+   }
+  ],
+  "home_ports": [],
+  "port_years": {},
+  "ports_aka": {},
+  "cores": [
+   "NES"
+  ],
+  "authors": [
+   "Spiritualized",
+   "agg23"
+  ],
+  "boards": [
+   "Nintendo Vs. System"
+  ],
+  "versions": [
+   {
+    "set": "vsbball",
+    "label": "US, set BA E-1",
+    "title": "Vs. Baseball (US, set BA E-1)",
+    "cores": [
+     "Nintendo Vs. System · NES"
+    ],
+    "alt": false,
+    "patreon": false,
+    "mtitle": "Vs. Baseball",
+    "region": "USA"
+   },
+   {
+    "set": "vsbballj",
+    "label": "Japan, set BA A-3",
+    "title": "Vs. Baseball (Japan, set BA A-3)",
+    "cores": [
+     "Nintendo Vs. System · NES"
+    ],
+    "alt": true,
+    "patreon": false,
+    "mtitle": "Vs. Baseball",
+    "region": "Japan"
+   },
+   {
+    "set": "vsbballja",
+    "label": "Japan, set BA A-2",
+    "title": "Vs. Baseball (Japan, set BA A-2)",
+    "cores": [
+     "Nintendo Vs. System · NES"
+    ],
+    "alt": true,
+    "patreon": false,
+    "mtitle": "Vs. Baseball",
+    "region": "Japan"
+   },
+   {
+    "set": "vsbballjb",
+    "label": "Japan, set BA A-1",
+    "title": "Vs. Baseball (Japan, set BA A-1)",
+    "cores": [
+     "Nintendo Vs. System · NES"
+    ],
+    "alt": true,
+    "patreon": false,
+    "mtitle": "Vs. Baseball",
+    "region": "Japan"
+   }
+  ],
+  "added": "2026-12-01",
+  "snap": "vsbball.png",
+  "tsnap": "vsbball-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": "vsbball-title-jp.png"
+ },
+ {
+  "title": "Vs. Battle City",
+  "set": "btlecity",
+  "year": "1985",
+  "manufacturer": "Namco",
+  "players": 2,
+  "sim": true,
+  "coop": true,
+  "comp": false,
+  "scroll": "n",
+  "buttons": null,
+  "vertical": false,
+  "genre": "Maze, Shoot 'em Up",
+  "genres": [
+   "Maze",
+   "Shoot 'em Up"
+  ],
+  "genre_top": "Maze",
+  "regional": [
+   {
+    "t": "Vs. Battle City",
+    "r": []
+   }
+  ],
+  "west": null,
+  "west_console": false,
+  "title_console": false,
+  "wiki": null,
+  "patreon": false,
+  "hack": false,
+  "brew": false,
+  "has_main": true,
+  "platforms": [
+   "Nintendo Vs. System · NES"
+  ],
+  "core_authors": [
+   {
+    "platform": "Nintendo Vs. System",
+    "pid": "nes",
+    "authors": [
+     {
+      "name": "Spiritualized",
+      "url": "https://github.com/spiritualized1997/openFPGA-NES"
+     },
+     {
+      "name": "agg23",
+      "url": "https://github.com/agg23/openfpga-NES"
+     }
+    ]
+   }
+  ],
+  "home_ports": [],
+  "port_years": {},
+  "ports_aka": {},
+  "cores": [
+   "NES"
+  ],
+  "authors": [
+   "Spiritualized",
+   "agg23"
+  ],
+  "boards": [
+   "Nintendo Vs. System"
+  ],
+  "versions": [
+   {
+    "set": "btlecity",
+    "label": "",
+    "title": "Vs. Battle City",
+    "cores": [
+     "Nintendo Vs. System · NES"
+    ],
+    "alt": false,
+    "patreon": false,
+    "mtitle": "Vs. Battle City",
+    "region": null
+   }
+  ],
+  "added": "2026-12-01",
+  "snap": "btlecity.png",
+  "tsnap": "btlecity-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
+ },
+ {
+  "title": "Vs. Castlevania",
+  "set": "cstlevna",
+  "year": "1987",
+  "manufacturer": "Konami",
+  "players": 1,
+  "sim": false,
+  "coop": false,
+  "comp": false,
+  "scroll": "h",
+  "buttons": null,
+  "vertical": false,
+  "genre": "Platformer",
+  "genres": [
+   "Platformer"
+  ],
+  "genre_top": "Platformer",
+  "regional": [
+   {
+    "t": "Vs. Castlevania",
+    "r": []
+   }
+  ],
+  "west": null,
+  "west_console": false,
+  "title_console": false,
+  "wiki": null,
+  "patreon": false,
+  "hack": false,
+  "brew": false,
+  "has_main": true,
+  "platforms": [
+   "Nintendo Vs. System · NES"
+  ],
+  "core_authors": [
+   {
+    "platform": "Nintendo Vs. System",
+    "pid": "nes",
+    "authors": [
+     {
+      "name": "Spiritualized",
+      "url": "https://github.com/spiritualized1997/openFPGA-NES"
+     },
+     {
+      "name": "agg23",
+      "url": "https://github.com/agg23/openfpga-NES"
+     }
+    ]
+   }
+  ],
+  "home_ports": [],
+  "port_years": {},
+  "ports_aka": {},
+  "cores": [
+   "NES"
+  ],
+  "authors": [
+   "Spiritualized",
+   "agg23"
+  ],
+  "boards": [
+   "Nintendo Vs. System"
+  ],
+  "versions": [
+   {
+    "set": "cstlevna",
+    "label": "",
+    "title": "Vs. Castlevania",
+    "cores": [
+     "Nintendo Vs. System · NES"
+    ],
+    "alt": false,
+    "patreon": false,
+    "mtitle": "Vs. Castlevania",
+    "region": null
+   }
+  ],
+  "added": "2026-12-01",
+  "snap": "cstlevna.png",
+  "tsnap": "cstlevna-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
+ },
+ {
+  "title": "Vs. Clu Clu Land",
+  "set": "cluclu",
+  "year": "1984",
+  "manufacturer": "Nintendo",
+  "players": 2,
+  "sim": true,
+  "coop": false,
+  "comp": true,
+  "scroll": "n",
+  "buttons": null,
+  "vertical": false,
+  "genre": "Puzzle, Maze",
+  "genres": [
+   "Puzzle",
+   "Maze"
+  ],
+  "genre_top": "Puzzle",
+  "regional": [
+   {
+    "t": "Vs. Clu Clu Land",
+    "r": []
+   }
+  ],
+  "west": null,
+  "west_console": false,
+  "title_console": false,
+  "wiki": "https://en.wikipedia.org/wiki/Clu_Clu_Land",
+  "patreon": false,
+  "hack": false,
+  "brew": false,
+  "has_main": true,
+  "platforms": [
+   "Nintendo Vs. System · NES"
+  ],
+  "core_authors": [
+   {
+    "platform": "Nintendo Vs. System",
+    "pid": "nes",
+    "authors": [
+     {
+      "name": "Spiritualized",
+      "url": "https://github.com/spiritualized1997/openFPGA-NES"
+     },
+     {
+      "name": "agg23",
+      "url": "https://github.com/agg23/openfpga-NES"
+     }
+    ]
+   }
+  ],
+  "home_ports": [],
+  "port_years": {},
+  "ports_aka": {},
+  "cores": [
+   "NES"
+  ],
+  "authors": [
+   "Spiritualized",
+   "agg23"
+  ],
+  "boards": [
+   "Nintendo Vs. System"
+  ],
+  "versions": [
+   {
+    "set": "cluclu",
+    "label": "",
+    "title": "Vs. Clu Clu Land",
+    "cores": [
+     "Nintendo Vs. System · NES"
+    ],
+    "alt": false,
+    "patreon": false,
+    "mtitle": "Vs. Clu Clu Land",
+    "region": null
+   }
+  ],
+  "added": "2026-12-01",
+  "snap": "cluclu.png",
+  "tsnap": "cluclu-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
+ },
+ {
+  "title": "Vs. Dr. Mario",
+  "set": "drmario",
+  "year": "1990",
+  "manufacturer": "Nintendo",
+  "players": 2,
+  "sim": true,
+  "coop": false,
+  "comp": true,
+  "scroll": "n",
+  "buttons": null,
+  "vertical": false,
+  "genre": "Puzzle",
+  "genres": [
+   "Puzzle"
+  ],
+  "genre_top": "Puzzle",
+  "regional": [
+   {
+    "t": "Vs. Dr. Mario",
+    "r": []
+   }
+  ],
+  "west": null,
+  "west_console": false,
+  "title_console": false,
+  "wiki": "https://en.wikipedia.org/wiki/Dr._Mario",
+  "patreon": false,
+  "hack": false,
+  "brew": false,
+  "has_main": true,
+  "platforms": [
+   "Nintendo Vs. System · NES"
+  ],
+  "core_authors": [
+   {
+    "platform": "Nintendo Vs. System",
+    "pid": "nes",
+    "authors": [
+     {
+      "name": "Spiritualized",
+      "url": "https://github.com/spiritualized1997/openFPGA-NES"
+     },
+     {
+      "name": "agg23",
+      "url": "https://github.com/agg23/openfpga-NES"
+     }
+    ]
+   }
+  ],
+  "home_ports": [],
+  "port_years": {},
+  "ports_aka": {},
+  "cores": [
+   "NES"
+  ],
+  "authors": [
+   "Spiritualized",
+   "agg23"
+  ],
+  "boards": [
+   "Nintendo Vs. System"
+  ],
+  "versions": [
+   {
+    "set": "drmario",
+    "label": "",
+    "title": "Vs. Dr. Mario",
+    "cores": [
+     "Nintendo Vs. System · NES"
+    ],
+    "alt": false,
+    "patreon": false,
+    "mtitle": "Vs. Dr. Mario",
+    "region": null
+   }
+  ],
+  "added": "2026-12-01",
+  "snap": "drmario.png",
+  "tsnap": "drmario-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
+ },
+ {
+  "title": "Vs. Duck Hunt",
+  "set": "duckhunt",
+  "year": "1985",
+  "manufacturer": "Nintendo",
+  "players": 2,
+  "sim": false,
+  "coop": false,
+  "comp": false,
+  "scroll": null,
+  "buttons": null,
+  "vertical": false,
+  "genre": "Light Gun",
+  "genres": [
+   "Light Gun"
+  ],
+  "genre_top": "Light Gun",
+  "regional": [
+   {
+    "t": "Vs. Duck Hunt",
+    "r": []
+   }
+  ],
+  "west": null,
+  "west_console": false,
+  "title_console": false,
+  "wiki": "https://en.wikipedia.org/wiki/Duck_Hunt",
+  "patreon": false,
+  "hack": false,
+  "brew": false,
+  "has_main": true,
+  "platforms": [
+   "Nintendo Vs. System · NES"
+  ],
+  "core_authors": [
+   {
+    "platform": "Nintendo Vs. System",
+    "pid": "nes",
+    "authors": [
+     {
+      "name": "Spiritualized",
+      "url": "https://github.com/spiritualized1997/openFPGA-NES"
+     },
+     {
+      "name": "agg23",
+      "url": "https://github.com/agg23/openfpga-NES"
+     }
+    ]
+   }
+  ],
+  "home_ports": [],
+  "port_years": {},
+  "ports_aka": {},
+  "cores": [
+   "NES"
+  ],
+  "authors": [
+   "Spiritualized",
+   "agg23"
+  ],
+  "boards": [
+   "Nintendo Vs. System"
+  ],
+  "versions": [
+   {
+    "set": "duckhunt",
+    "label": "set DH3 E",
+    "title": "Vs. Duck Hunt (set DH3 E)",
+    "cores": [
+     "Nintendo Vs. System · NES"
+    ],
+    "alt": false,
+    "patreon": false,
+    "mtitle": "Vs. Duck Hunt",
+    "region": null
+   }
+  ],
+  "added": "2026-12-01",
+  "snap": "duckhunt.png",
+  "tsnap": "duckhunt-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
+ },
+ {
+  "title": "Vs. Excitebike",
+  "set": "excitebk",
+  "year": "1984",
+  "manufacturer": "Nintendo",
+  "players": 1,
+  "sim": false,
+  "coop": false,
+  "comp": false,
+  "scroll": null,
+  "buttons": null,
+  "vertical": false,
+  "genre": "Racing",
+  "genres": [
+   "Racing"
+  ],
+  "genre_top": "Racing",
+  "regional": [
+   {
+    "t": "Vs. Excitebike",
+    "r": []
+   }
+  ],
+  "west": null,
+  "west_console": false,
+  "title_console": false,
+  "wiki": "https://en.wikipedia.org/wiki/Excitebike",
+  "patreon": false,
+  "hack": false,
+  "brew": false,
+  "has_main": true,
+  "platforms": [
+   "Nintendo Vs. System · NES"
+  ],
+  "core_authors": [
+   {
+    "platform": "Nintendo Vs. System",
+    "pid": "nes",
+    "authors": [
+     {
+      "name": "Spiritualized",
+      "url": "https://github.com/spiritualized1997/openFPGA-NES"
+     },
+     {
+      "name": "agg23",
+      "url": "https://github.com/agg23/openfpga-NES"
+     }
+    ]
+   }
+  ],
+  "home_ports": [
+   "FDS"
+  ],
+  "port_years": {
+   "FDS": 1988
+  },
+  "ports_aka": {},
+  "cores": [
+   "NES"
+  ],
+  "authors": [
+   "Spiritualized",
+   "agg23"
+  ],
+  "boards": [
+   "Nintendo Vs. System"
+  ],
+  "versions": [
+   {
+    "set": "excitebk",
+    "label": "set EB4-3 E",
+    "title": "Vs. Excitebike (set EB4-3 E)",
+    "cores": [
+     "Nintendo Vs. System · NES"
+    ],
+    "alt": false,
+    "patreon": false,
+    "mtitle": "Vs. Excitebike",
+    "region": null
+   },
+   {
+    "set": "excitebkj",
+    "label": "set EB4-4 A",
+    "title": "Vs. Excitebike (set EB4-4 A)",
+    "cores": [
+     "Nintendo Vs. System · NES"
+    ],
+    "alt": true,
+    "patreon": false,
+    "mtitle": "Vs. Excitebike",
+    "region": null
+   },
+   {
+    "set": "excitebko",
+    "label": "set EB4-3 ?",
+    "title": "Vs. Excitebike (set EB4-3 ?)",
+    "cores": [
+     "Nintendo Vs. System · NES"
+    ],
+    "alt": true,
+    "patreon": false,
+    "mtitle": "Vs. Excitebike",
+    "region": null
+   }
+  ],
+  "added": "2026-12-01",
+  "snap": "excitebk.png",
+  "tsnap": "excitebk-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
+ },
+ {
+  "title": "Vs. Freedom Force",
+  "set": "vsfdf",
+  "year": "1988",
+  "manufacturer": "Sunsoft",
+  "players": 2,
+  "sim": false,
+  "coop": false,
+  "comp": false,
+  "scroll": null,
+  "buttons": null,
+  "vertical": false,
+  "genre": "Light Gun",
+  "genres": [
+   "Light Gun"
+  ],
+  "genre_top": "Light Gun",
+  "regional": [
+   {
+    "t": "Vs. Freedom Force",
+    "r": []
+   }
+  ],
+  "west": null,
+  "west_console": false,
+  "title_console": false,
+  "wiki": null,
+  "patreon": false,
+  "hack": false,
+  "brew": false,
+  "has_main": true,
+  "platforms": [
+   "Nintendo Vs. System · NES"
+  ],
+  "core_authors": [
+   {
+    "platform": "Nintendo Vs. System",
+    "pid": "nes",
+    "authors": [
+     {
+      "name": "Spiritualized",
+      "url": "https://github.com/spiritualized1997/openFPGA-NES"
+     },
+     {
+      "name": "agg23",
+      "url": "https://github.com/agg23/openfpga-NES"
+     }
+    ]
+   }
+  ],
+  "home_ports": [],
+  "port_years": {},
+  "ports_aka": {},
+  "cores": [
+   "NES"
+  ],
+  "authors": [
+   "Spiritualized",
+   "agg23"
+  ],
+  "boards": [
+   "Nintendo Vs. System"
+  ],
+  "versions": [
+   {
+    "set": "vsfdf",
+    "label": "",
+    "title": "Vs. Freedom Force",
+    "cores": [
+     "Nintendo Vs. System · NES"
+    ],
+    "alt": false,
+    "patreon": false,
+    "mtitle": "Vs. Freedom Force",
+    "region": null
+   }
+  ],
+  "added": "2026-12-01",
+  "snap": "vsfdf.png",
+  "tsnap": "vsfdf-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
+ },
+ {
+  "title": "Vs. Gradius",
+  "set": "vsgradus",
+  "year": "1986",
+  "manufacturer": "Konami",
+  "players": 2,
+  "sim": false,
+  "coop": false,
+  "comp": false,
+  "scroll": "h",
+  "buttons": null,
+  "vertical": false,
+  "genre": "Shoot 'em Up",
+  "genres": [
+   "Shoot 'em Up"
+  ],
+  "genre_top": "Shoot 'em Up",
+  "regional": [
+   {
+    "t": "Vs. Gradius",
+    "r": [
+     "USA"
+    ]
+   }
+  ],
+  "west": null,
+  "west_console": false,
+  "title_console": false,
+  "wiki": null,
+  "patreon": false,
+  "hack": false,
+  "brew": false,
+  "has_main": true,
+  "platforms": [
+   "Nintendo Vs. System · NES"
+  ],
+  "core_authors": [
+   {
+    "platform": "Nintendo Vs. System",
+    "pid": "nes",
+    "authors": [
+     {
+      "name": "Spiritualized",
+      "url": "https://github.com/spiritualized1997/openFPGA-NES"
+     },
+     {
+      "name": "agg23",
+      "url": "https://github.com/agg23/openfpga-NES"
+     }
+    ]
+   }
+  ],
+  "home_ports": [],
+  "port_years": {},
+  "ports_aka": {},
+  "cores": [
+   "NES"
+  ],
+  "authors": [
+   "Spiritualized",
+   "agg23"
+  ],
+  "boards": [
+   "Nintendo Vs. System"
+  ],
+  "versions": [
+   {
+    "set": "vsgradus",
+    "label": "US, set GR E",
+    "title": "Vs. Gradius (US, set GR E)",
+    "cores": [
+     "Nintendo Vs. System · NES"
+    ],
+    "alt": false,
+    "patreon": false,
+    "mtitle": "Vs. Gradius",
+    "region": "USA"
+   }
+  ],
+  "added": "2026-12-01",
+  "snap": "vsgradus.png",
+  "tsnap": "vsgradus-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
+ },
+ {
+  "title": "Vs. Gumshoe",
+  "set": "vsgshoe",
+  "year": "1986",
+  "manufacturer": "Nintendo",
+  "players": 1,
+  "sim": false,
+  "coop": false,
+  "comp": false,
+  "scroll": "n",
+  "buttons": null,
+  "vertical": false,
+  "genre": "Platformer",
+  "genres": [
+   "Platformer"
+  ],
+  "genre_top": "Platformer",
+  "regional": [
+   {
+    "t": "Vs. Gumshoe",
+    "r": []
+   }
+  ],
+  "west": null,
+  "west_console": false,
+  "title_console": false,
+  "wiki": null,
+  "patreon": false,
+  "hack": false,
+  "brew": false,
+  "has_main": true,
+  "platforms": [
+   "Nintendo Vs. System · NES"
+  ],
+  "core_authors": [
+   {
+    "platform": "Nintendo Vs. System",
+    "pid": "nes",
+    "authors": [
+     {
+      "name": "Spiritualized",
+      "url": "https://github.com/spiritualized1997/openFPGA-NES"
+     },
+     {
+      "name": "agg23",
+      "url": "https://github.com/agg23/openfpga-NES"
+     }
+    ]
+   }
+  ],
+  "home_ports": [],
+  "port_years": {},
+  "ports_aka": {},
+  "cores": [
+   "NES"
+  ],
+  "authors": [
+   "Spiritualized",
+   "agg23"
+  ],
+  "boards": [
+   "Nintendo Vs. System"
+  ],
+  "versions": [
+   {
+    "set": "vsgshoe",
+    "label": "set GM5",
+    "title": "Vs. Gumshoe (set GM5)",
+    "cores": [
+     "Nintendo Vs. System · NES"
+    ],
+    "alt": false,
+    "patreon": false,
+    "mtitle": "Vs. Gumshoe",
+    "region": null
+   }
+  ],
+  "added": "2026-12-01",
+  "snap": "vsgshoe.png",
+  "tsnap": "vsgshoe-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
+ },
+ {
+  "title": "Vs. Hogan's Alley",
+  "set": "hogalley",
+  "year": "1985",
+  "manufacturer": "Nintendo",
+  "players": 2,
+  "sim": false,
+  "coop": false,
+  "comp": false,
+  "scroll": null,
+  "buttons": null,
+  "vertical": false,
+  "genre": "Light Gun",
+  "genres": [
+   "Light Gun"
+  ],
+  "genre_top": "Light Gun",
+  "regional": [
+   {
+    "t": "Vs. Hogan's Alley",
+    "r": []
+   }
+  ],
+  "west": null,
+  "west_console": false,
+  "title_console": false,
+  "wiki": null,
+  "patreon": false,
+  "hack": false,
+  "brew": false,
+  "has_main": true,
+  "platforms": [
+   "Nintendo Vs. System · NES"
+  ],
+  "core_authors": [
+   {
+    "platform": "Nintendo Vs. System",
+    "pid": "nes",
+    "authors": [
+     {
+      "name": "Spiritualized",
+      "url": "https://github.com/spiritualized1997/openFPGA-NES"
+     },
+     {
+      "name": "agg23",
+      "url": "https://github.com/agg23/openfpga-NES"
+     }
+    ]
+   }
+  ],
+  "home_ports": [],
+  "port_years": {},
+  "ports_aka": {},
+  "cores": [
+   "NES"
+  ],
+  "authors": [
+   "Spiritualized",
+   "agg23"
+  ],
+  "boards": [
+   "Nintendo Vs. System"
+  ],
+  "versions": [
+   {
+    "set": "hogalley",
+    "label": "set HA4-1 E-1",
+    "title": "Vs. Hogan's Alley (set HA4-1 E-1)",
+    "cores": [
+     "Nintendo Vs. System · NES"
+    ],
+    "alt": false,
+    "patreon": false,
+    "mtitle": "Vs. Hogan's Alley",
+    "region": null
+   }
+  ],
+  "added": "2026-12-01",
+  "snap": "hogalley.png",
+  "tsnap": "hogalley-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
+ },
+ {
+  "title": "Vs. Ice Climber",
+  "set": "iceclimb",
+  "year": "1984",
+  "manufacturer": "Nintendo",
+  "players": 2,
+  "sim": true,
+  "coop": true,
+  "comp": false,
+  "scroll": "n",
+  "buttons": null,
+  "vertical": false,
+  "genre": "Platformer",
+  "genres": [
+   "Platformer"
+  ],
+  "genre_top": "Platformer",
+  "regional": [
+   {
+    "t": "Vs. Ice Climber",
+    "r": []
+   }
+  ],
+  "west": null,
+  "west_console": false,
+  "title_console": false,
+  "wiki": "https://en.wikipedia.org/wiki/Ice_Climber",
+  "patreon": false,
+  "hack": false,
+  "brew": false,
+  "has_main": true,
+  "platforms": [
+   "Nintendo Vs. System · NES"
+  ],
+  "core_authors": [
+   {
+    "platform": "Nintendo Vs. System",
+    "pid": "nes",
+    "authors": [
+     {
+      "name": "Spiritualized",
+      "url": "https://github.com/spiritualized1997/openFPGA-NES"
+     },
+     {
+      "name": "agg23",
+      "url": "https://github.com/agg23/openfpga-NES"
+     }
+    ]
+   }
+  ],
+  "home_ports": [],
+  "port_years": {},
+  "ports_aka": {},
+  "cores": [
+   "NES"
+  ],
+  "authors": [
+   "Spiritualized",
+   "agg23"
+  ],
+  "boards": [
+   "Nintendo Vs. System"
+  ],
+  "versions": [
+   {
+    "set": "iceclimb",
+    "label": "set IC4-4 B-1",
+    "title": "Vs. Ice Climber (set IC4-4 B-1)",
+    "cores": [
+     "Nintendo Vs. System · NES"
+    ],
+    "alt": false,
+    "patreon": false,
+    "mtitle": "Vs. Ice Climber",
+    "region": null
+   },
+   {
+    "set": "iceclimba",
+    "label": "set IC4-4 ?",
+    "title": "Vs. Ice Climber (set IC4-4 ?)",
+    "cores": [
+     "Nintendo Vs. System · NES"
+    ],
+    "alt": true,
+    "patreon": false,
+    "mtitle": "Vs. Ice Climber",
+    "region": null
+   }
+  ],
+  "added": "2026-12-01",
+  "snap": "iceclimb.png",
+  "tsnap": "iceclimb-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
+ },
+ {
+  "title": "Vs. Mach Rider",
+  "set": "nvs_machrider",
+  "year": "1985",
+  "manufacturer": "Nintendo",
+  "players": 1,
+  "sim": false,
+  "coop": false,
+  "comp": false,
+  "scroll": null,
+  "buttons": null,
+  "vertical": false,
+  "genre": "Shoot 'em Up",
+  "genres": [
+   "Shoot 'em Up"
+  ],
+  "genre_top": "Shoot 'em Up",
+  "regional": [
+   {
+    "t": "Vs. Mach Rider",
+    "r": []
+   }
+  ],
+  "west": null,
+  "west_console": false,
+  "title_console": false,
+  "wiki": null,
+  "patreon": false,
+  "hack": false,
+  "brew": false,
+  "has_main": true,
+  "platforms": [
+   "Nintendo Vs. System · NES"
+  ],
+  "core_authors": [
+   {
+    "platform": "Nintendo Vs. System",
+    "pid": "nes",
+    "authors": [
+     {
+      "name": "Spiritualized",
+      "url": "https://github.com/spiritualized1997/openFPGA-NES"
+     },
+     {
+      "name": "agg23",
+      "url": "https://github.com/agg23/openfpga-NES"
+     }
+    ]
+   }
+  ],
+  "home_ports": [],
+  "port_years": {},
+  "ports_aka": {},
+  "cores": [
+   "NES"
+  ],
+  "authors": [
+   "Spiritualized",
+   "agg23"
+  ],
+  "boards": [
+   "Nintendo Vs. System"
+  ],
+  "versions": [
+   {
+    "set": "nvs_machrider",
+    "label": "Endurance Course Version",
+    "title": "Vs. Mach Rider (Endurance Course Version)",
+    "cores": [
+     "Nintendo Vs. System · NES"
+    ],
+    "alt": false,
+    "patreon": false,
+    "mtitle": "Vs. Mach Rider",
+    "region": null
+   },
+   {
+    "set": "nvs_machridera",
+    "label": "Fighting Course Version, set MR4-1 A",
+    "title": "Vs. Mach Rider (Fighting Course Version, set MR4-1 A)",
+    "cores": [
+     "Nintendo Vs. System · NES"
+    ],
+    "alt": true,
+    "patreon": false,
+    "mtitle": "Vs. Mach Rider",
+    "region": null
+   }
+  ],
+  "added": "2026-12-01",
+  "snap": "nvs_machrider.png",
+  "tsnap": "nvs_machrider-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
+ },
+ {
+  "title": "Vs. Mahjong",
+  "set": "vsmahjng",
+  "year": "1984",
+  "manufacturer": "Nintendo Co., Ltd.",
+  "players": 2,
+  "sim": true,
+  "coop": false,
+  "comp": false,
+  "scroll": "n",
+  "buttons": null,
+  "vertical": false,
+  "genre": "Tabletop",
+  "genres": [
+   "Tabletop"
+  ],
+  "genre_top": "Tabletop",
+  "regional": [
+   {
+    "t": "Vs. Mahjong",
+    "r": [
+     "Japan"
+    ]
+   }
+  ],
+  "west": null,
+  "west_console": false,
+  "title_console": false,
+  "wiki": null,
+  "patreon": false,
+  "hack": false,
+  "brew": false,
+  "has_main": true,
+  "platforms": [
+   "Nintendo Vs. System · NES"
+  ],
+  "core_authors": [
+   {
+    "platform": "Nintendo Vs. System",
+    "pid": "nes",
+    "authors": [
+     {
+      "name": "Spiritualized",
+      "url": "https://github.com/spiritualized1997/openFPGA-NES"
+     },
+     {
+      "name": "agg23",
+      "url": "https://github.com/agg23/openfpga-NES"
+     }
+    ]
+   }
+  ],
+  "home_ports": [],
+  "port_years": {},
+  "ports_aka": {},
+  "cores": [
+   "NES"
+  ],
+  "authors": [
+   "Spiritualized",
+   "agg23"
+  ],
+  "boards": [
+   "Nintendo Vs. System"
+  ],
+  "versions": [
+   {
+    "set": "vsmahjng",
+    "label": "Japan",
+    "title": "Vs. Mahjong (Japan)",
+    "cores": [
+     "Nintendo Vs. System · NES"
+    ],
+    "alt": false,
+    "patreon": false,
+    "mtitle": "Vs. Mahjong",
+    "region": "Japan"
+   }
+  ],
+  "added": "2026-12-01",
+  "snap": "vsmahjng.png",
+  "tsnap": "vsmahjng-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
+ },
+ {
+  "title": "Vs. Mighty Bomb Jack",
+  "set": "nvs_mightybj",
+  "year": "1986",
+  "manufacturer": "Tecmo",
+  "players": 2,
+  "sim": false,
+  "coop": false,
+  "comp": false,
+  "scroll": "h",
+  "buttons": null,
+  "vertical": false,
+  "genre": "Platformer",
+  "genres": [
+   "Platformer"
+  ],
+  "genre_top": "Platformer",
+  "regional": [
+   {
+    "t": "Vs. Mighty Bomb Jack",
+    "r": [
+     "Japan"
+    ]
+   }
+  ],
+  "west": null,
+  "west_console": false,
+  "title_console": false,
+  "wiki": null,
+  "patreon": false,
+  "hack": false,
+  "brew": false,
+  "has_main": true,
+  "platforms": [
+   "Nintendo Vs. System · NES"
+  ],
+  "core_authors": [
+   {
+    "platform": "Nintendo Vs. System",
+    "pid": "nes",
+    "authors": [
+     {
+      "name": "Spiritualized",
+      "url": "https://github.com/spiritualized1997/openFPGA-NES"
+     },
+     {
+      "name": "agg23",
+      "url": "https://github.com/agg23/openfpga-NES"
+     }
+    ]
+   }
+  ],
+  "home_ports": [],
+  "port_years": {},
+  "ports_aka": {},
+  "cores": [
+   "NES"
+  ],
+  "authors": [
+   "Spiritualized",
+   "agg23"
+  ],
+  "boards": [
+   "Nintendo Vs. System"
+  ],
+  "versions": [
+   {
+    "set": "nvs_mightybj",
+    "label": "Japan",
+    "title": "Vs. Mighty Bomb Jack (Japan)",
+    "cores": [
+     "Nintendo Vs. System · NES"
+    ],
+    "alt": false,
+    "patreon": false,
+    "mtitle": "Vs. Mighty Bomb Jack",
+    "region": "Japan"
+   }
+  ],
+  "added": "2026-12-01",
+  "snap": "nvs_mightybj.png",
+  "tsnap": "nvs_mightybj-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
+ },
+ {
+  "title": "Vs. Ninja Jajamaru Kun",
+  "set": "jajamaru",
+  "year": "1985",
+  "manufacturer": "Jaleco",
+  "players": 2,
+  "sim": false,
+  "coop": false,
+  "comp": false,
+  "scroll": null,
+  "buttons": null,
+  "vertical": false,
+  "genre": "Run 'n' Gun, Platformer",
+  "genres": [
+   "Run 'n' Gun",
+   "Platformer"
+  ],
+  "genre_top": "Run 'n' Gun",
+  "regional": [
+   {
+    "t": "Vs. Ninja Jajamaru Kun",
+    "r": [
+     "Japan"
+    ]
+   }
+  ],
+  "west": null,
+  "west_console": false,
+  "title_console": false,
+  "wiki": null,
+  "patreon": false,
+  "hack": false,
+  "brew": false,
+  "has_main": true,
+  "platforms": [
+   "Nintendo Vs. System · NES"
+  ],
+  "core_authors": [
+   {
+    "platform": "Nintendo Vs. System",
+    "pid": "nes",
+    "authors": [
+     {
+      "name": "Spiritualized",
+      "url": "https://github.com/spiritualized1997/openFPGA-NES"
+     },
+     {
+      "name": "agg23",
+      "url": "https://github.com/agg23/openfpga-NES"
+     }
+    ]
+   }
+  ],
+  "home_ports": [],
+  "port_years": {},
+  "ports_aka": {},
+  "cores": [
+   "NES"
+  ],
+  "authors": [
+   "Spiritualized",
+   "agg23"
+  ],
+  "boards": [
+   "Nintendo Vs. System"
+  ],
+  "versions": [
+   {
+    "set": "jajamaru",
+    "label": "Japan",
+    "title": "Vs. Ninja Jajamaru Kun (Japan)",
+    "cores": [
+     "Nintendo Vs. System · NES"
+    ],
+    "alt": false,
+    "patreon": false,
+    "mtitle": "Vs. Ninja Jajamaru Kun",
+    "region": "Japan"
+   }
+  ],
+  "added": "2026-12-01",
+  "snap": "jajamaru.png",
+  "tsnap": "jajamaru-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
+ },
+ {
+  "title": "Vs. Pinball",
+  "set": "vspinbal",
+  "year": "1984",
+  "manufacturer": "Nintendo",
+  "players": 2,
+  "sim": false,
+  "coop": false,
+  "comp": false,
+  "scroll": "v",
+  "buttons": null,
+  "vertical": false,
+  "genre": "Other",
+  "genres": [
+   "Other"
+  ],
+  "genre_top": "Other",
+  "regional": [
+   {
+    "t": "Vs. Pinball",
+    "r": [
+     "Japan",
+     "USA"
+    ]
+   }
+  ],
+  "west": null,
+  "west_console": false,
+  "title_console": false,
+  "wiki": "https://en.wikipedia.org/wiki/Pinball_(1984_video_game)",
+  "patreon": false,
+  "hack": false,
+  "brew": false,
+  "has_main": true,
+  "platforms": [
+   "Nintendo Vs. System · NES"
+  ],
+  "core_authors": [
+   {
+    "platform": "Nintendo Vs. System",
+    "pid": "nes",
+    "authors": [
+     {
+      "name": "Spiritualized",
+      "url": "https://github.com/spiritualized1997/openFPGA-NES"
+     },
+     {
+      "name": "agg23",
+      "url": "https://github.com/agg23/openfpga-NES"
+     }
+    ]
+   }
+  ],
+  "home_ports": [],
+  "port_years": {},
+  "ports_aka": {},
+  "cores": [
+   "NES"
+  ],
+  "authors": [
+   "Spiritualized",
+   "agg23"
+  ],
+  "boards": [
+   "Nintendo Vs. System"
+  ],
+  "versions": [
+   {
+    "set": "vspinbal",
+    "label": "US, set PN4 E-1",
+    "title": "Vs. Pinball (US, set PN4 E-1)",
+    "cores": [
+     "Nintendo Vs. System · NES"
+    ],
+    "alt": false,
+    "patreon": false,
+    "mtitle": "Vs. Pinball",
+    "region": "USA"
+   },
+   {
+    "set": "vspinbalj",
+    "label": "Japan, set PN3 B",
+    "title": "Vs. Pinball (Japan, set PN3 B)",
+    "cores": [
+     "Nintendo Vs. System · NES"
+    ],
+    "alt": true,
+    "patreon": false,
+    "mtitle": "Vs. Pinball",
+    "region": "Japan"
+   }
+  ],
+  "added": "2026-12-01",
+  "snap": "vspinbal.png",
+  "tsnap": "vspinbal-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": "vspinbal-title-jp.png"
+ },
+ {
+  "title": "Vs. Platoon",
+  "set": "nvs_platoon",
+  "year": "1987",
+  "manufacturer": "Ocean Software Limited",
+  "players": 1,
+  "sim": false,
+  "coop": false,
+  "comp": false,
+  "scroll": "h",
+  "buttons": null,
+  "vertical": false,
+  "genre": "Run 'n' Gun, Platformer",
+  "genres": [
+   "Run 'n' Gun",
+   "Platformer"
+  ],
+  "genre_top": "Run 'n' Gun",
+  "regional": [
+   {
+    "t": "Vs. Platoon",
+    "r": []
+   }
+  ],
+  "west": null,
+  "west_console": false,
+  "title_console": false,
+  "wiki": null,
+  "patreon": false,
+  "hack": false,
+  "brew": false,
+  "has_main": true,
+  "platforms": [
+   "Nintendo Vs. System · NES"
+  ],
+  "core_authors": [
+   {
+    "platform": "Nintendo Vs. System",
+    "pid": "nes",
+    "authors": [
+     {
+      "name": "Spiritualized",
+      "url": "https://github.com/spiritualized1997/openFPGA-NES"
+     },
+     {
+      "name": "agg23",
+      "url": "https://github.com/agg23/openfpga-NES"
+     }
+    ]
+   }
+  ],
+  "home_ports": [],
+  "port_years": {},
+  "ports_aka": {},
+  "cores": [
+   "NES"
+  ],
+  "authors": [
+   "Spiritualized",
+   "agg23"
+  ],
+  "boards": [
+   "Nintendo Vs. System"
+  ],
+  "versions": [
+   {
+    "set": "nvs_platoon",
+    "label": "",
+    "title": "Vs. Platoon",
+    "cores": [
+     "Nintendo Vs. System · NES"
+    ],
+    "alt": false,
+    "patreon": false,
+    "mtitle": "Vs. Platoon",
+    "region": null
+   }
+  ],
+  "added": "2026-12-01",
+  "snap": "nvs_platoon.png",
+  "tsnap": "nvs_platoon-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
+ },
+ {
+  "title": "Vs. Raid on Bungeling Bay",
+  "set": "bnglngby",
+  "year": "1985",
+  "manufacturer": "Nintendo / Broderbund Software Inc.",
+  "players": 2,
+  "sim": false,
+  "coop": false,
+  "comp": false,
+  "scroll": null,
+  "buttons": null,
+  "vertical": false,
+  "genre": "Shoot 'em Up",
+  "genres": [
+   "Shoot 'em Up"
+  ],
+  "genre_top": "Shoot 'em Up",
+  "regional": [
+   {
+    "t": "Vs. Raid on Bungeling Bay",
+    "r": []
+   }
+  ],
+  "west": null,
+  "west_console": false,
+  "title_console": false,
+  "wiki": null,
+  "patreon": false,
+  "hack": false,
+  "brew": false,
+  "has_main": true,
+  "platforms": [
+   "Nintendo Vs. System · NES"
+  ],
+  "core_authors": [
+   {
+    "platform": "Nintendo Vs. System",
+    "pid": "nes",
+    "authors": [
+     {
+      "name": "Spiritualized",
+      "url": "https://github.com/spiritualized1997/openFPGA-NES"
+     },
+     {
+      "name": "agg23",
+      "url": "https://github.com/agg23/openfpga-NES"
+     }
+    ]
+   }
+  ],
+  "home_ports": [],
+  "port_years": {},
+  "ports_aka": {},
+  "cores": [
+   "NES"
+  ],
+  "authors": [
+   "Spiritualized",
+   "agg23"
+  ],
+  "boards": [
+   "Nintendo Vs. System"
+  ],
+  "versions": [
+   {
+    "set": "bnglngby",
+    "label": "RD4-2 B",
+    "title": "Vs. Raid on Bungeling Bay (RD4-2 B)",
+    "cores": [
+     "Nintendo Vs. System · NES"
+    ],
+    "alt": false,
+    "patreon": false,
+    "mtitle": "Vs. Raid on Bungeling Bay",
+    "region": null
+   }
+  ],
+  "added": "2026-12-01",
+  "snap": "bnglngby.png",
+  "tsnap": "bnglngby-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
+ },
+ {
+  "title": "Vs. Slalom",
+  "set": "vsslalom",
+  "year": "1986",
+  "manufacturer": "Rare Coin-It Inc.",
+  "players": 2,
+  "sim": false,
+  "coop": false,
+  "comp": false,
+  "scroll": "v",
+  "buttons": null,
+  "vertical": false,
+  "genre": "Sports",
+  "genres": [
+   "Sports"
+  ],
+  "genre_top": "Sports",
+  "regional": [
+   {
+    "t": "Vs. Slalom",
+    "r": []
+   }
+  ],
+  "west": null,
+  "west_console": false,
+  "title_console": false,
+  "wiki": "https://en.wikipedia.org/wiki/Slalom_(video_game)",
+  "patreon": false,
+  "hack": false,
+  "brew": false,
+  "has_main": true,
+  "platforms": [
+   "Nintendo Vs. System · NES"
+  ],
+  "core_authors": [
+   {
+    "platform": "Nintendo Vs. System",
+    "pid": "nes",
+    "authors": [
+     {
+      "name": "Spiritualized",
+      "url": "https://github.com/spiritualized1997/openFPGA-NES"
+     },
+     {
+      "name": "agg23",
+      "url": "https://github.com/agg23/openfpga-NES"
+     }
+    ]
+   }
+  ],
+  "home_ports": [],
+  "port_years": {},
+  "ports_aka": {},
+  "cores": [
+   "NES"
+  ],
+  "authors": [
+   "Spiritualized",
+   "agg23"
+  ],
+  "boards": [
+   "Nintendo Vs. System"
+  ],
+  "versions": [
+   {
+    "set": "vsslalom",
+    "label": "",
+    "title": "Vs. Slalom",
+    "cores": [
+     "Nintendo Vs. System · NES"
+    ],
+    "alt": false,
+    "patreon": false,
+    "mtitle": "Vs. Slalom",
+    "region": null
+   }
+  ],
+  "added": "2026-12-01",
+  "snap": "vsslalom.png",
+  "tsnap": "vsslalom-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
+ },
+ {
+  "title": "Vs. Soccer",
+  "set": "vssoccer",
+  "year": "1985",
+  "manufacturer": "Nintendo",
+  "players": 2,
+  "sim": true,
+  "coop": false,
+  "comp": true,
+  "scroll": null,
+  "buttons": null,
+  "vertical": false,
+  "genre": "Sports",
+  "genres": [
+   "Sports"
+  ],
+  "genre_top": "Sports",
+  "regional": [
+   {
+    "t": "Vs. Soccer",
+    "r": []
+   }
+  ],
+  "west": null,
+  "west_console": false,
+  "title_console": false,
+  "wiki": null,
+  "patreon": false,
+  "hack": false,
+  "brew": false,
+  "has_main": true,
+  "platforms": [
+   "Nintendo Vs. System · NES"
+  ],
+  "core_authors": [
+   {
+    "platform": "Nintendo Vs. System",
+    "pid": "nes",
+    "authors": [
+     {
+      "name": "Spiritualized",
+      "url": "https://github.com/spiritualized1997/openFPGA-NES"
+     },
+     {
+      "name": "agg23",
+      "url": "https://github.com/agg23/openfpga-NES"
+     }
+    ]
+   }
+  ],
+  "home_ports": [],
+  "port_years": {},
+  "ports_aka": {},
+  "cores": [
+   "NES"
+  ],
+  "authors": [
+   "Spiritualized",
+   "agg23"
+  ],
+  "boards": [
+   "Nintendo Vs. System"
+  ],
+  "versions": [
+   {
+    "set": "vssoccer",
+    "label": "set SC4-2 A",
+    "title": "Vs. Soccer (set SC4-2 A)",
+    "cores": [
+     "Nintendo Vs. System · NES"
+    ],
+    "alt": false,
+    "patreon": false,
+    "mtitle": "Vs. Soccer",
+    "region": null
+   },
+   {
+    "set": "vssoccera",
+    "label": "set SC4-3 ?",
+    "title": "Vs. Soccer (set SC4-3 ?)",
+    "cores": [
+     "Nintendo Vs. System · NES"
+    ],
+    "alt": true,
+    "patreon": false,
+    "mtitle": "Vs. Soccer",
+    "region": null
+   }
+  ],
+  "added": "2026-12-01",
+  "snap": "vssoccer.png",
+  "tsnap": "vssoccer-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
+ },
+ {
+  "title": "Vs. Star Luster",
+  "set": "starlstr",
+  "year": "1985",
+  "manufacturer": "Namco",
+  "players": 1,
+  "sim": false,
+  "coop": false,
+  "comp": false,
+  "scroll": null,
+  "buttons": null,
+  "vertical": false,
+  "genre": "Shoot 'em Up",
+  "genres": [
+   "Shoot 'em Up"
+  ],
+  "genre_top": "Shoot 'em Up",
+  "regional": [
+   {
+    "t": "Vs. Star Luster",
+    "r": []
+   }
+  ],
+  "west": null,
+  "west_console": false,
+  "title_console": false,
+  "wiki": null,
+  "patreon": false,
+  "hack": false,
+  "brew": false,
+  "has_main": true,
+  "platforms": [
+   "Nintendo Vs. System · NES"
+  ],
+  "core_authors": [
+   {
+    "platform": "Nintendo Vs. System",
+    "pid": "nes",
+    "authors": [
+     {
+      "name": "Spiritualized",
+      "url": "https://github.com/spiritualized1997/openFPGA-NES"
+     },
+     {
+      "name": "agg23",
+      "url": "https://github.com/agg23/openfpga-NES"
+     }
+    ]
+   }
+  ],
+  "home_ports": [],
+  "port_years": {},
+  "ports_aka": {},
+  "cores": [
+   "NES"
+  ],
+  "authors": [
+   "Spiritualized",
+   "agg23"
+  ],
+  "boards": [
+   "Nintendo Vs. System"
+  ],
+  "versions": [
+   {
+    "set": "starlstr",
+    "label": "",
+    "title": "Vs. Star Luster",
+    "cores": [
+     "Nintendo Vs. System · NES"
+    ],
+    "alt": false,
+    "patreon": false,
+    "mtitle": "Vs. Star Luster",
+    "region": null
+   }
+  ],
+  "added": "2026-12-01",
+  "snap": "starlstr.png",
+  "tsnap": "starlstr-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
+ },
+ {
+  "title": "Vs. Stroke & Match Golf",
+  "set": "smgolf",
+  "year": "1984",
+  "manufacturer": "Nintendo",
+  "players": 2,
+  "sim": false,
+  "coop": false,
+  "comp": false,
+  "scroll": null,
+  "buttons": null,
+  "vertical": false,
+  "genre": "Sports",
+  "genres": [
+   "Sports"
+  ],
+  "genre_top": "Sports",
+  "regional": [
+   {
+    "t": "Vs. Stroke & Match Golf",
+    "r": [
+     "Japan"
+    ]
+   }
+  ],
+  "west": null,
+  "west_console": false,
+  "title_console": false,
+  "wiki": null,
+  "patreon": false,
+  "hack": false,
+  "brew": false,
+  "has_main": true,
+  "platforms": [
+   "Nintendo Vs. System · NES"
+  ],
+  "core_authors": [
+   {
+    "platform": "Nintendo Vs. System",
+    "pid": "nes",
+    "authors": [
+     {
+      "name": "Spiritualized",
+      "url": "https://github.com/spiritualized1997/openFPGA-NES"
+     },
+     {
+      "name": "agg23",
+      "url": "https://github.com/agg23/openfpga-NES"
+     }
+    ]
+   }
+  ],
+  "home_ports": [],
+  "port_years": {},
+  "ports_aka": {},
+  "cores": [
+   "NES"
+  ],
+  "authors": [
+   "Spiritualized",
+   "agg23"
+  ],
+  "boards": [
+   "Nintendo Vs. System"
+  ],
+  "versions": [
+   {
+    "set": "smgolf",
+    "label": "Men Version, set GF4-2 F",
+    "title": "Vs. Stroke & Match Golf (Men Version, set GF4-2 F)",
+    "cores": [
+     "Nintendo Vs. System · NES"
+    ],
+    "alt": false,
+    "patreon": false,
+    "mtitle": "Vs. Stroke & Match Golf",
+    "region": null
+   },
+   {
+    "set": "ladygolf",
+    "label": "Ladies Version, set LG4 ?",
+    "title": "Vs. Stroke & Match Golf (Ladies Version, set LG4 ?)",
+    "cores": [
+     "Nintendo Vs. System · NES"
+    ],
+    "alt": true,
+    "patreon": false,
+    "mtitle": "Vs. Stroke & Match Golf",
+    "region": null
+   },
+   {
+    "set": "ladygolfe",
+    "label": "Ladies Version, set LG4 E",
+    "title": "Vs. Stroke & Match Golf (Ladies Version, set LG4 E)",
+    "cores": [
+     "Nintendo Vs. System · NES"
+    ],
+    "alt": true,
+    "patreon": false,
+    "mtitle": "Vs. Stroke & Match Golf",
+    "region": null
+   },
+   {
+    "set": "smgolfb",
+    "label": "Men Version, set GF4-2 ?",
+    "title": "Vs. Stroke & Match Golf (Men Version, set GF4-2 ?)",
+    "cores": [
+     "Nintendo Vs. System · NES"
+    ],
+    "alt": true,
+    "patreon": false,
+    "mtitle": "Vs. Stroke & Match Golf",
+    "region": null
+   },
+   {
+    "set": "smgolfj",
+    "label": "Japan, set GF3 B",
+    "title": "Vs. Stroke & Match Golf (Men Version) (Japan, set GF3 B)",
+    "cores": [
+     "Nintendo Vs. System · NES"
+    ],
+    "alt": true,
+    "patreon": false,
+    "mtitle": "Vs. Stroke & Match Golf",
+    "region": "Japan"
+   }
+  ],
+  "added": "2026-12-01",
+  "snap": "smgolf.png",
+  "tsnap": "smgolf-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
+ },
+ {
+  "title": "Vs. Super Mario Bros.",
+  "set": "suprmrio",
+  "year": "1986",
+  "manufacturer": "Nintendo",
+  "players": 2,
+  "sim": false,
+  "coop": false,
+  "comp": false,
+  "scroll": "h",
+  "buttons": null,
+  "vertical": false,
+  "genre": "Platformer",
+  "genres": [
+   "Platformer"
+  ],
+  "genre_top": "Platformer",
+  "regional": [
+   {
+    "t": "Vs. Super Mario Bros.",
+    "r": []
+   },
+   {
+    "t": "Vs. Skate Kids.",
+    "r": []
+   }
+  ],
+  "west": null,
+  "west_console": false,
+  "title_console": false,
+  "wiki": "https://en.wikipedia.org/wiki/Super_Mario_Bros.",
+  "patreon": false,
+  "hack": false,
+  "brew": false,
+  "has_main": true,
+  "platforms": [
+   "Nintendo Vs. System · NES"
+  ],
+  "core_authors": [
+   {
+    "platform": "Nintendo Vs. System",
+    "pid": "nes",
+    "authors": [
+     {
+      "name": "Spiritualized",
+      "url": "https://github.com/spiritualized1997/openFPGA-NES"
+     },
+     {
+      "name": "agg23",
+      "url": "https://github.com/agg23/openfpga-NES"
+     }
+    ]
+   }
+  ],
+  "home_ports": [],
+  "port_years": {},
+  "ports_aka": {},
+  "cores": [
+   "NES"
+  ],
+  "authors": [
+   "Spiritualized",
+   "agg23"
+  ],
+  "boards": [
+   "Nintendo Vs. System"
+  ],
+  "versions": [
+   {
+    "set": "suprmrio",
+    "label": "set SM4-4 E",
+    "title": "Vs. Super Mario Bros. (set SM4-4 E)",
+    "cores": [
+     "Nintendo Vs. System · NES"
+    ],
+    "alt": false,
+    "patreon": false,
+    "mtitle": "Vs. Super Mario Bros.",
+    "region": null
+   },
+   {
+    "set": "skatekds",
+    "label": "Graphic hack of Super Mario Bros.",
+    "title": "Vs. Skate Kids. (Graphic hack of Super Mario Bros.)",
+    "cores": [
+     "Nintendo Vs. System · NES"
+    ],
+    "alt": true,
+    "patreon": false,
+    "mtitle": "Vs. Skate Kids.",
+    "region": null
+   },
+   {
+    "set": "suprmrioa",
+    "label": "set ?, harder",
+    "title": "Vs. Super Mario Bros. (set ?, harder)",
+    "cores": [
+     "Nintendo Vs. System · NES"
+    ],
+    "alt": true,
+    "patreon": false,
+    "mtitle": "Vs. Super Mario Bros.",
+    "region": null
+   },
+   {
+    "set": "suprmriobl",
+    "label": "bootleg with Z80, set 1",
+    "title": "Vs. Super Mario Bros. (bootleg with Z80, set 1)",
+    "cores": [
+     "Nintendo Vs. System · NES"
+    ],
+    "alt": true,
+    "patreon": false,
+    "mtitle": "Vs. Super Mario Bros.",
+    "region": null
+   },
+   {
+    "set": "suprmriobl2",
+    "label": "bootleg with Z80, set 2",
+    "title": "Vs. Super Mario Bros. (bootleg with Z80, set 2)",
+    "cores": [
+     "Nintendo Vs. System · NES"
+    ],
+    "alt": true,
+    "patreon": false,
+    "mtitle": "Vs. Super Mario Bros.",
+    "region": null
+   }
+  ],
+  "added": "2026-12-01",
+  "snap": "suprmrio.png",
+  "tsnap": "suprmrio-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
+ },
+ {
+  "title": "Vs. Super SkyKid",
+  "set": "vsskykid",
+  "year": "1985",
+  "manufacturer": "Namco",
+  "players": 2,
+  "sim": true,
+  "coop": true,
+  "comp": false,
+  "scroll": "h",
+  "buttons": null,
+  "vertical": false,
+  "genre": "Shoot 'em Up",
+  "genres": [
+   "Shoot 'em Up"
+  ],
+  "genre_top": "Shoot 'em Up",
+  "regional": [
+   {
+    "t": "Vs. Super SkyKid",
+    "r": []
+   }
+  ],
+  "west": null,
+  "west_console": false,
+  "title_console": false,
+  "wiki": null,
+  "patreon": false,
+  "hack": false,
+  "brew": false,
+  "has_main": true,
+  "platforms": [
+   "Nintendo Vs. System · NES"
+  ],
+  "core_authors": [
+   {
+    "platform": "Nintendo Vs. System",
+    "pid": "nes",
+    "authors": [
+     {
+      "name": "Spiritualized",
+      "url": "https://github.com/spiritualized1997/openFPGA-NES"
+     },
+     {
+      "name": "agg23",
+      "url": "https://github.com/agg23/openfpga-NES"
+     }
+    ]
+   }
+  ],
+  "home_ports": [],
+  "port_years": {},
+  "ports_aka": {},
+  "cores": [
+   "NES"
+  ],
+  "authors": [
+   "Spiritualized",
+   "agg23"
+  ],
+  "boards": [
+   "Nintendo Vs. System"
+  ],
+  "versions": [
+   {
+    "set": "vsskykid",
+    "label": "",
+    "title": "Vs. Super SkyKid",
+    "cores": [
+     "Nintendo Vs. System · NES"
+    ],
+    "alt": false,
+    "patreon": false,
+    "mtitle": "Vs. Super SkyKid",
+    "region": null
+   }
+  ],
+  "added": "2026-12-01",
+  "snap": "vsskykid.png",
+  "tsnap": "vsskykid-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
+ },
+ {
+  "title": "Vs. Super Xevious",
+  "set": "supxevs",
+  "year": "1986",
+  "manufacturer": "Namco",
+  "players": 1,
+  "sim": false,
+  "coop": false,
+  "comp": false,
+  "scroll": "v",
+  "buttons": null,
+  "vertical": false,
+  "genre": "Shoot 'em Up",
+  "genres": [
+   "Shoot 'em Up"
+  ],
+  "genre_top": "Shoot 'em Up",
+  "regional": [
+   {
+    "t": "Vs. Super Xevious",
+    "r": []
+   }
+  ],
+  "west": null,
+  "west_console": false,
+  "title_console": false,
+  "wiki": null,
+  "patreon": false,
+  "hack": false,
+  "brew": false,
+  "has_main": true,
+  "platforms": [
+   "Nintendo Vs. System · NES"
+  ],
+  "core_authors": [
+   {
+    "platform": "Nintendo Vs. System",
+    "pid": "nes",
+    "authors": [
+     {
+      "name": "Spiritualized",
+      "url": "https://github.com/spiritualized1997/openFPGA-NES"
+     },
+     {
+      "name": "agg23",
+      "url": "https://github.com/agg23/openfpga-NES"
+     }
+    ]
+   }
+  ],
+  "home_ports": [],
+  "port_years": {},
+  "ports_aka": {},
+  "cores": [
+   "NES"
+  ],
+  "authors": [
+   "Spiritualized",
+   "agg23"
+  ],
+  "boards": [
+   "Nintendo Vs. System"
+  ],
+  "versions": [
+   {
+    "set": "supxevs",
+    "label": "",
+    "title": "Vs. Super Xevious",
+    "cores": [
+     "Nintendo Vs. System · NES"
+    ],
+    "alt": false,
+    "patreon": false,
+    "mtitle": "Vs. Super Xevious",
+    "region": null
+   }
+  ],
+  "added": "2026-12-01",
+  "snap": "supxevs.png",
+  "tsnap": "supxevs-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
+ },
+ {
+  "title": "Vs. T.K.O. Boxing",
+  "set": "tkoboxng",
+  "year": "1987",
+  "manufacturer": "Namco / Data East USA",
+  "players": 2,
+  "sim": true,
+  "coop": false,
+  "comp": true,
+  "scroll": null,
+  "buttons": null,
+  "vertical": false,
+  "genre": "Sports",
+  "genres": [
+   "Sports"
+  ],
+  "genre_top": "Sports",
+  "regional": [
+   {
+    "t": "Vs. T.K.O. Boxing",
+    "r": []
+   }
+  ],
+  "west": null,
+  "west_console": false,
+  "title_console": false,
+  "wiki": null,
+  "patreon": false,
+  "hack": false,
+  "brew": false,
+  "has_main": true,
+  "platforms": [
+   "Nintendo Vs. System · NES"
+  ],
+  "core_authors": [
+   {
+    "platform": "Nintendo Vs. System",
+    "pid": "nes",
+    "authors": [
+     {
+      "name": "Spiritualized",
+      "url": "https://github.com/spiritualized1997/openFPGA-NES"
+     },
+     {
+      "name": "agg23",
+      "url": "https://github.com/agg23/openfpga-NES"
+     }
+    ]
+   }
+  ],
+  "home_ports": [],
+  "port_years": {},
+  "ports_aka": {},
+  "cores": [
+   "NES"
+  ],
+  "authors": [
+   "Spiritualized",
+   "agg23"
+  ],
+  "boards": [
+   "Nintendo Vs. System"
+  ],
+  "versions": [
+   {
+    "set": "tkoboxng",
+    "label": "",
+    "title": "Vs. T.K.O. Boxing",
+    "cores": [
+     "Nintendo Vs. System · NES"
+    ],
+    "alt": false,
+    "patreon": false,
+    "mtitle": "Vs. T.K.O. Boxing",
+    "region": null
+   }
+  ],
+  "added": "2026-12-01",
+  "snap": "tkoboxng.png",
+  "tsnap": "tkoboxng-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
+ },
+ {
+  "title": "Vs. Tennis",
+  "set": "vstennis",
+  "year": "1984",
+  "manufacturer": "Nintendo Co., Ltd.",
+  "players": 4,
+  "sim": true,
+  "coop": false,
+  "comp": true,
+  "scroll": null,
+  "buttons": null,
+  "vertical": false,
+  "genre": "Sports",
+  "genres": [
+   "Sports"
+  ],
+  "genre_top": "Sports",
+  "regional": [
+   {
+    "t": "Vs. Tennis",
+    "r": [
+     "Japan"
+    ]
+   }
+  ],
+  "west": null,
+  "west_console": false,
+  "title_console": false,
+  "wiki": "https://en.wikipedia.org/wiki/Tennis_(1984_video_game)",
+  "patreon": false,
+  "hack": false,
+  "brew": false,
+  "has_main": true,
+  "platforms": [
+   "Nintendo Vs. System · NES"
+  ],
+  "core_authors": [
+   {
+    "platform": "Nintendo Vs. System",
+    "pid": "nes",
+    "authors": [
+     {
+      "name": "Spiritualized",
+      "url": "https://github.com/spiritualized1997/openFPGA-NES"
+     },
+     {
+      "name": "agg23",
+      "url": "https://github.com/agg23/openfpga-NES"
+     }
+    ]
+   }
+  ],
+  "home_ports": [],
+  "port_years": {},
+  "ports_aka": {},
+  "cores": [
+   "NES"
+  ],
+  "authors": [
+   "Spiritualized",
+   "agg23"
+  ],
+  "boards": [
+   "Nintendo Vs. System"
+  ],
+  "versions": [
+   {
+    "set": "vstennis",
+    "label": "Japan/USA, set TE A-3",
+    "title": "Vs. Tennis (Japan/USA, set TE A-3)",
+    "cores": [
+     "Nintendo Vs. System · NES"
+    ],
+    "alt": false,
+    "patreon": false,
+    "mtitle": "Vs. Tennis",
+    "region": "Japan"
+   },
+   {
+    "set": "vstennisa",
+    "label": "Japan/USA, set 2",
+    "title": "Vs. Tennis (Japan/USA, set 2)",
+    "cores": [
+     "Nintendo Vs. System · NES"
+    ],
+    "alt": true,
+    "patreon": false,
+    "mtitle": "Vs. Tennis",
+    "region": "Japan"
+   },
+   {
+    "set": "vstennisb",
+    "label": "Japan/USA, set 3",
+    "title": "Vs. Tennis (Japan/USA, set 3)",
+    "cores": [
+     "Nintendo Vs. System · NES"
+    ],
+    "alt": true,
+    "patreon": false,
+    "mtitle": "Vs. Tennis",
+    "region": "Japan"
+   }
+  ],
+  "added": "2026-12-01",
+  "snap": "vstennis.png",
+  "tsnap": "vstennis-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
+ },
+ {
+  "title": "Vs. Tetris",
+  "set": "vstetris",
+  "year": "1987",
+  "manufacturer": "Academysoft-Elorg",
+  "players": 2,
+  "sim": true,
+  "coop": false,
+  "comp": true,
+  "scroll": "n",
+  "buttons": null,
+  "vertical": false,
+  "genre": "Puzzle",
+  "genres": [
+   "Puzzle"
+  ],
+  "genre_top": "Puzzle",
+  "regional": [
+   {
+    "t": "Vs. Tetris",
+    "r": []
+   }
+  ],
+  "west": null,
+  "west_console": false,
+  "title_console": false,
+  "wiki": null,
+  "patreon": false,
+  "hack": false,
+  "brew": false,
+  "has_main": true,
+  "platforms": [
+   "Nintendo Vs. System · NES"
+  ],
+  "core_authors": [
+   {
+    "platform": "Nintendo Vs. System",
+    "pid": "nes",
+    "authors": [
+     {
+      "name": "Spiritualized",
+      "url": "https://github.com/spiritualized1997/openFPGA-NES"
+     },
+     {
+      "name": "agg23",
+      "url": "https://github.com/agg23/openfpga-NES"
+     }
+    ]
+   }
+  ],
+  "home_ports": [],
+  "port_years": {},
+  "ports_aka": {},
+  "cores": [
+   "NES"
+  ],
+  "authors": [
+   "Spiritualized",
+   "agg23"
+  ],
+  "boards": [
+   "Nintendo Vs. System"
+  ],
+  "versions": [
+   {
+    "set": "vstetris",
+    "label": "",
+    "title": "Vs. Tetris",
+    "cores": [
+     "Nintendo Vs. System · NES"
+    ],
+    "alt": false,
+    "patreon": false,
+    "mtitle": "Vs. Tetris",
+    "region": null
+   }
+  ],
+  "added": "2026-12-01",
+  "snap": "vstetris.png",
+  "tsnap": "vstetris-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
+ },
+ {
+  "title": "Vs. The Goonies",
+  "set": "goonies",
+  "year": "1986",
+  "manufacturer": "Konami",
+  "players": 1,
+  "sim": false,
+  "coop": false,
+  "comp": false,
+  "scroll": "h",
+  "buttons": null,
+  "vertical": false,
+  "genre": "Platformer",
+  "genres": [
+   "Platformer"
+  ],
+  "genre_top": "Platformer",
+  "regional": [
+   {
+    "t": "Vs. The Goonies",
+    "r": []
+   }
+  ],
+  "west": null,
+  "west_console": false,
+  "title_console": false,
+  "wiki": null,
+  "patreon": false,
+  "hack": false,
+  "brew": false,
+  "has_main": true,
+  "platforms": [
+   "Nintendo Vs. System · NES"
+  ],
+  "core_authors": [
+   {
+    "platform": "Nintendo Vs. System",
+    "pid": "nes",
+    "authors": [
+     {
+      "name": "Spiritualized",
+      "url": "https://github.com/spiritualized1997/openFPGA-NES"
+     },
+     {
+      "name": "agg23",
+      "url": "https://github.com/agg23/openfpga-NES"
+     }
+    ]
+   }
+  ],
+  "home_ports": [],
+  "port_years": {},
+  "ports_aka": {},
+  "cores": [
+   "NES"
+  ],
+  "authors": [
+   "Spiritualized",
+   "agg23"
+  ],
+  "boards": [
+   "Nintendo Vs. System"
+  ],
+  "versions": [
+   {
+    "set": "goonies",
+    "label": "set E",
+    "title": "Vs. The Goonies (set E)",
+    "cores": [
+     "Nintendo Vs. System · NES"
+    ],
+    "alt": false,
+    "patreon": false,
+    "mtitle": "Vs. The Goonies",
+    "region": null
+   }
+  ],
+  "added": "2026-12-01",
+  "snap": "goonies.png",
+  "tsnap": "goonies-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
+ },
+ {
+  "title": "Vs. Top Gun",
+  "set": "topgun",
+  "year": "1987",
+  "manufacturer": "Konami",
+  "players": 1,
+  "sim": false,
+  "coop": false,
+  "comp": false,
+  "scroll": null,
+  "buttons": null,
+  "vertical": false,
+  "genre": "Shoot 'em Up",
+  "genres": [
+   "Shoot 'em Up"
+  ],
+  "genre_top": "Shoot 'em Up",
+  "regional": [
+   {
+    "t": "Vs. Top Gun",
+    "r": []
+   }
+  ],
+  "west": null,
+  "west_console": false,
+  "title_console": false,
+  "wiki": null,
+  "patreon": false,
+  "hack": false,
+  "brew": false,
+  "has_main": true,
+  "platforms": [
+   "Nintendo Vs. System · NES"
+  ],
+  "core_authors": [
+   {
+    "platform": "Nintendo Vs. System",
+    "pid": "nes",
+    "authors": [
+     {
+      "name": "Spiritualized",
+      "url": "https://github.com/spiritualized1997/openFPGA-NES"
+     },
+     {
+      "name": "agg23",
+      "url": "https://github.com/agg23/openfpga-NES"
+     }
+    ]
+   }
+  ],
+  "home_ports": [],
+  "port_years": {},
+  "ports_aka": {},
+  "cores": [
+   "NES"
+  ],
+  "authors": [
+   "Spiritualized",
+   "agg23"
+  ],
+  "boards": [
+   "Nintendo Vs. System"
+  ],
+  "versions": [
+   {
+    "set": "topgun",
+    "label": "",
+    "title": "Vs. Top Gun",
+    "cores": [
+     "Nintendo Vs. System · NES"
+    ],
+    "alt": false,
+    "patreon": false,
+    "mtitle": "Vs. Top Gun",
+    "region": null
+   }
+  ],
+  "added": "2026-12-01",
+  "snap": "topgun.png",
+  "tsnap": "topgun-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
+ },
+ {
+  "title": "Vs. Wrecking Crew",
+  "set": "wrecking",
+  "year": "1984",
+  "manufacturer": "Nintendo",
+  "players": 2,
+  "sim": true,
+  "coop": true,
+  "comp": false,
+  "scroll": "n",
+  "buttons": null,
+  "vertical": false,
+  "genre": "Platformer",
+  "genres": [
+   "Platformer"
+  ],
+  "genre_top": "Platformer",
+  "regional": [
+   {
+    "t": "Vs. Wrecking Crew",
+    "r": []
+   }
+  ],
+  "west": null,
+  "west_console": false,
+  "title_console": false,
+  "wiki": null,
+  "patreon": false,
+  "hack": false,
+  "brew": false,
+  "has_main": true,
+  "platforms": [
+   "Nintendo Vs. System · NES"
+  ],
+  "core_authors": [
+   {
+    "platform": "Nintendo Vs. System",
+    "pid": "nes",
+    "authors": [
+     {
+      "name": "Spiritualized",
+      "url": "https://github.com/spiritualized1997/openFPGA-NES"
+     },
+     {
+      "name": "agg23",
+      "url": "https://github.com/agg23/openfpga-NES"
+     }
+    ]
+   }
+  ],
+  "home_ports": [],
+  "port_years": {},
+  "ports_aka": {},
+  "cores": [
+   "NES"
+  ],
+  "authors": [
+   "Spiritualized",
+   "agg23"
+  ],
+  "boards": [
+   "Nintendo Vs. System"
+  ],
+  "versions": [
+   {
+    "set": "wrecking",
+    "label": "",
+    "title": "Vs. Wrecking Crew",
+    "cores": [
+     "Nintendo Vs. System · NES"
+    ],
+    "alt": false,
+    "patreon": false,
+    "mtitle": "Vs. Wrecking Crew",
+    "region": null
+   }
+  ],
+  "added": "2026-12-01",
+  "snap": "wrecking.png",
+  "tsnap": "wrecking-title.png",
+  "tsnap_us": null,
+  "tsnap_jp": null
+ },
+ {
   "title": "Vulgus",
   "set": "vulgus",
   "year": "1984",
@@ -87984,8 +91076,8 @@
    "ZX Spectrum": 1989
   },
   "ports_aka": {
-   "PCE": "Bikkuriman World",
    "Amstrad CPC": "Super Wonder Boy in Monster Land",
+   "PCE": "Bikkuriman World",
    "ZX Spectrum": "Super Wonder Boy in Monster Land"
   },
   "cores": [
