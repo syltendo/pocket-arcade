@@ -53861,9 +53861,9 @@
  },
  {
   "title": "Puzzle Bobble 2",
-  "set": "pbobbl2n",
-  "year": "1999",
-  "manufacturer": "Taito (SNK license)",
+  "set": "pbobble2",
+  "year": "1995",
+  "manufacturer": "Taito",
   "players": 2,
   "sim": true,
   "coop": false,
@@ -53876,7 +53876,16 @@
    "Puzzle"
   ],
   "genre_top": "Puzzle",
-  "regional": [],
+  "regional": [
+   {
+    "t": "Puzzle Bobble 2",
+    "r": []
+   },
+   {
+    "t": "Puzzle Bobble 2 / Bust-A-Move Again",
+    "r": []
+   }
+  ],
   "west": "Bust-A-Move Again",
   "west_console": false,
   "title_console": false,
@@ -53887,7 +53896,8 @@
   "has_main": true,
   "platforms": [
    "Neo Geo · NeoGeo",
-   "NeoMillie"
+   "NeoMillie",
+   "Taito F3 System · SpaceFish"
   ],
   "core_authors": [
    {
@@ -53909,78 +53919,7 @@
       "url": "https://github.com/uniplexed/neomillie"
      }
     ]
-   }
-  ],
-  "home_ports": [],
-  "port_years": {},
-  "ports_aka": {},
-  "cores": [
-   "NeoGeo",
-   "NeoMillie"
-  ],
-  "authors": [
-   "Mazamars312",
-   "uniplexed"
-  ],
-  "boards": [
-   "Neo Geo"
-  ],
-  "versions": [
-   {
-    "set": "pbobbl2n",
-    "label": "Neo-Geo",
-    "title": "Puzzle Bobble 2",
-    "cores": [
-     "Neo Geo · NeoGeo",
-     "NeoMillie"
-    ],
-    "alt": false,
-    "patreon": false,
-    "mtitle": "Puzzle Bobble 2 / Bust-A-Move Again",
-    "region": null
-   }
-  ],
-  "updated": "2026-11-15",
-  "snap": "pbobbl2n.png",
-  "tsnap": "pbobbl2n-title.png",
-  "tsnap_us": null,
-  "tsnap_jp": null
- },
- {
-  "title": "Puzzle Bobble 2",
-  "set": "pbobble2",
-  "year": "1995",
-  "manufacturer": "Taito",
-  "players": 2,
-  "sim": true,
-  "coop": false,
-  "comp": true,
-  "scroll": "n",
-  "buttons": null,
-  "vertical": false,
-  "genre": "Puzzle",
-  "genres": [
-   "Puzzle"
-  ],
-  "genre_top": "Puzzle",
-  "regional": [
-   {
-    "t": "Puzzle Bobble 2",
-    "r": []
-   }
-  ],
-  "west": "Bust-A-Move Again",
-  "west_console": false,
-  "title_console": false,
-  "wiki": "https://en.wikipedia.org/wiki/Puzzle_Bobble_2",
-  "patreon": false,
-  "hack": false,
-  "brew": false,
-  "has_main": true,
-  "platforms": [
-   "Taito F3 System · SpaceFish"
-  ],
-  "core_authors": [
+   },
    {
     "platform": "Taito F3 System",
     "pid": "spacefish",
@@ -54001,15 +53940,33 @@
   "port_years": {},
   "ports_aka": {},
   "cores": [
+   "NeoGeo",
+   "NeoMillie",
    "SpaceFish"
   ],
   "authors": [
-   "danimanx"
+   "Mazamars312",
+   "danimanx",
+   "uniplexed"
   ],
   "boards": [
+   "Neo Geo",
    "Taito F3 System"
   ],
   "versions": [
+   {
+    "set": "pbobbl2n",
+    "label": "Neo-Geo",
+    "title": "Puzzle Bobble 2",
+    "cores": [
+     "Neo Geo · NeoGeo",
+     "NeoMillie"
+    ],
+    "alt": false,
+    "patreon": false,
+    "mtitle": "Puzzle Bobble 2 / Bust-A-Move Again",
+    "region": null
+   },
    {
     "set": "pbobble2",
     "label": "Ver 2.3O 1995/07/31",
