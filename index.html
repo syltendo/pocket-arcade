@@ -1353,6 +1353,11 @@ function mixTitleVariant(r){
   }
   if (jp && !west) return "jp";
   if (west && !jp) return "us";
+  // Aucune entrée régionale ne porte le titre affiché : c'est donc le
+  // titre occidental (les régionales ne listent que les noms JP/EU) —
+  // l'écran US s'applique quand il existe (Syl, 2026-12-02 : Aero
+  // Fighters 3 affichait Sonic Wings 3 en Auto).
+  if (!jp && !west && !r.west) return "us";
   return null;
 }
 function thumbOf(r){ return DISP.thumb === "title" ? (titleSnapOf(r) || r.snap) : (r.snap || titleSnapOf(r)); }
