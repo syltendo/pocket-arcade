@@ -53173,8 +53173,8 @@
    "GB": 1994
   },
   "ports_aka": {
-   "Genesis": "Dr. Robotnik's Mean Bean Machine",
-   "SNES": "Kirby's Avalanche / Kirby's Ghost Trap"
+   "SNES": "Kirby's Avalanche / Kirby's Ghost Trap",
+   "Genesis": "Dr. Robotnik's Mean Bean Machine"
   },
   "cores": [
    "system_c"
@@ -86014,8 +86014,12 @@
     ]
    }
   ],
-  "home_ports": [],
-  "port_years": {},
+  "home_ports": [
+   "NES"
+  ],
+  "port_years": {
+   "NES": 1988
+  },
   "ports_aka": {},
   "cores": [
    "NES"
@@ -86109,8 +86113,12 @@
     ]
    }
   ],
-  "home_ports": [],
-  "port_years": {},
+  "home_ports": [
+   "NES"
+  ],
+  "port_years": {
+   "NES": 1985
+  },
   "ports_aka": {},
   "cores": [
    "NES"
@@ -86195,8 +86203,14 @@
     ]
    }
   ],
-  "home_ports": [],
-  "port_years": {},
+  "home_ports": [
+   "NES",
+   "FDS"
+  ],
+  "port_years": {
+   "NES": 1983,
+   "FDS": 1986
+  },
   "ports_aka": {},
   "cores": [
    "NES"
@@ -86315,8 +86329,12 @@
     ]
    }
   ],
-  "home_ports": [],
-  "port_years": {},
+  "home_ports": [
+   "Famicom"
+  ],
+  "port_years": {
+   "Famicom": 1985
+  },
   "ports_aka": {},
   "cores": [
    "NES"
@@ -86398,8 +86416,12 @@
     ]
    }
   ],
-  "home_ports": [],
-  "port_years": {},
+  "home_ports": [
+   "NES"
+  ],
+  "port_years": {
+   "NES": 1987
+  },
   "ports_aka": {},
   "cores": [
    "NES"
@@ -86482,8 +86504,14 @@
     ]
    }
   ],
-  "home_ports": [],
-  "port_years": {},
+  "home_ports": [
+   "NES",
+   "FDS"
+  ],
+  "port_years": {
+   "NES": 1984,
+   "FDS": 1992
+  },
   "ports_aka": {},
   "cores": [
    "NES"
@@ -86565,8 +86593,12 @@
     ]
    }
   ],
-  "home_ports": [],
-  "port_years": {},
+  "home_ports": [
+   "NES"
+  ],
+  "port_years": {
+   "NES": 1990
+  },
   "ports_aka": {},
   "cores": [
    "NES"
@@ -86648,8 +86680,12 @@
     ]
    }
   ],
-  "home_ports": [],
-  "port_years": {},
+  "home_ports": [
+   "NES"
+  ],
+  "port_years": {
+   "NES": 1984
+  },
   "ports_aka": {},
   "cores": [
    "NES"
@@ -86732,9 +86768,11 @@
    }
   ],
   "home_ports": [
+   "NES",
    "FDS"
   ],
   "port_years": {
+   "NES": 1984,
    "FDS": 1988
   },
   "ports_aka": {},
@@ -86842,8 +86880,12 @@
     ]
    }
   ],
-  "home_ports": [],
-  "port_years": {},
+  "home_ports": [
+   "NES"
+  ],
+  "port_years": {
+   "NES": 1987
+  },
   "ports_aka": {},
   "cores": [
    "NES"
@@ -86927,8 +86969,12 @@
     ]
    }
   ],
-  "home_ports": [],
-  "port_years": {},
+  "home_ports": [
+   "NES"
+  ],
+  "port_years": {
+   "NES": 1986
+  },
   "ports_aka": {},
   "cores": [
    "NES"
@@ -87010,8 +87056,12 @@
     ]
    }
   ],
-  "home_ports": [],
-  "port_years": {},
+  "home_ports": [
+   "NES"
+  ],
+  "port_years": {
+   "NES": 1986
+  },
   "ports_aka": {},
   "cores": [
    "NES"
@@ -87093,8 +87143,12 @@
     ]
    }
   ],
-  "home_ports": [],
-  "port_years": {},
+  "home_ports": [
+   "NES"
+  ],
+  "port_years": {
+   "NES": 1984
+  },
   "ports_aka": {},
   "cores": [
    "NES"
@@ -87176,8 +87230,14 @@
     ]
    }
   ],
-  "home_ports": [],
-  "port_years": {},
+  "home_ports": [
+   "NES",
+   "FDS"
+  ],
+  "port_years": {
+   "NES": 1985,
+   "FDS": 1988
+  },
   "ports_aka": {},
   "cores": [
    "NES"
@@ -87271,8 +87331,12 @@
     ]
    }
   ],
-  "home_ports": [],
-  "port_years": {},
+  "home_ports": [
+   "NES"
+  ],
+  "port_years": {
+   "NES": 1985
+  },
   "ports_aka": {},
   "cores": [
    "NES"
@@ -87368,8 +87432,14 @@
     ]
    }
   ],
-  "home_ports": [],
-  "port_years": {},
+  "home_ports": [
+   "Famicom",
+   "FDS"
+  ],
+  "port_years": {
+   "Famicom": 1983,
+   "FDS": 1986
+  },
   "ports_aka": {},
   "cores": [
    "NES"
@@ -87453,8 +87523,12 @@
     ]
    }
   ],
-  "home_ports": [],
-  "port_years": {},
+  "home_ports": [
+   "NES"
+  ],
+  "port_years": {
+   "NES": 1986
+  },
   "ports_aka": {},
   "cores": [
    "NES"
@@ -87539,8 +87613,12 @@
     ]
    }
   ],
-  "home_ports": [],
-  "port_years": {},
+  "home_ports": [
+   "Famicom"
+  ],
+  "port_years": {
+   "Famicom": 1985
+  },
   "ports_aka": {},
   "cores": [
    "NES"
@@ -87625,8 +87703,14 @@
     ]
    }
   ],
-  "home_ports": [],
-  "port_years": {},
+  "home_ports": [
+   "NES",
+   "FDS"
+  ],
+  "port_years": {
+   "NES": 1984,
+   "FDS": 1989
+  },
   "ports_aka": {},
   "cores": [
    "NES"
@@ -87721,8 +87805,12 @@
     ]
    }
   ],
-  "home_ports": [],
-  "port_years": {},
+  "home_ports": [
+   "NES"
+  ],
+  "port_years": {
+   "NES": 1988
+  },
   "ports_aka": {},
   "cores": [
    "NES"
@@ -87804,8 +87892,12 @@
     ]
    }
   ],
-  "home_ports": [],
-  "port_years": {},
+  "home_ports": [
+   "NES"
+  ],
+  "port_years": {
+   "NES": 1985
+  },
   "ports_aka": {},
   "cores": [
    "NES"
@@ -87887,8 +87979,12 @@
     ]
    }
   ],
-  "home_ports": [],
-  "port_years": {},
+  "home_ports": [
+   "NES"
+  ],
+  "port_years": {
+   "NES": 1987
+  },
   "ports_aka": {},
   "cores": [
    "NES"
@@ -87970,8 +88066,14 @@
     ]
    }
   ],
-  "home_ports": [],
-  "port_years": {},
+  "home_ports": [
+   "NES",
+   "FDS"
+  ],
+  "port_years": {
+   "NES": 1985,
+   "FDS": 1986
+  },
   "ports_aka": {},
   "cores": [
    "NES"
@@ -88065,8 +88167,12 @@
     ]
    }
   ],
-  "home_ports": [],
-  "port_years": {},
+  "home_ports": [
+   "Famicom"
+  ],
+  "port_years": {
+   "Famicom": 1985
+  },
   "ports_aka": {},
   "cores": [
    "NES"
@@ -88150,9 +88256,17 @@
     ]
    }
   ],
-  "home_ports": [],
-  "port_years": {},
-  "ports_aka": {},
+  "home_ports": [
+   "NES",
+   "FDS"
+  ],
+  "port_years": {
+   "NES": 1984,
+   "FDS": 1986
+  },
+  "ports_aka": {
+   "NES": "Golf"
+  },
   "cores": [
    "NES"
   ],
@@ -88285,8 +88399,14 @@
     ]
    }
   ],
-  "home_ports": [],
-  "port_years": {},
+  "home_ports": [
+   "NES",
+   "FDS"
+  ],
+  "port_years": {
+   "NES": 1985,
+   "FDS": 1986
+  },
   "ports_aka": {},
   "cores": [
    "NES"
@@ -88416,9 +88536,15 @@
     ]
    }
   ],
-  "home_ports": [],
-  "port_years": {},
-  "ports_aka": {},
+  "home_ports": [
+   "NES"
+  ],
+  "port_years": {
+   "NES": 1986
+  },
+  "ports_aka": {
+   "NES": "Sky Kid"
+  },
   "cores": [
    "NES"
   ],
@@ -88667,8 +88793,14 @@
     ]
    }
   ],
-  "home_ports": [],
-  "port_years": {},
+  "home_ports": [
+   "NES",
+   "FDS"
+  ],
+  "port_years": {
+   "NES": 1984,
+   "FDS": 1986
+  },
   "ports_aka": {},
   "cores": [
    "NES"
@@ -88774,8 +88906,12 @@
     ]
    }
   ],
-  "home_ports": [],
-  "port_years": {},
+  "home_ports": [
+   "NES"
+  ],
+  "port_years": {
+   "NES": 1989
+  },
   "ports_aka": {},
   "cores": [
    "NES"
@@ -88857,8 +88993,14 @@
     ]
    }
   ],
-  "home_ports": [],
-  "port_years": {},
+  "home_ports": [
+   "Famicom",
+   "FDS"
+  ],
+  "port_years": {
+   "Famicom": 1986,
+   "FDS": 1988
+  },
   "ports_aka": {},
   "cores": [
    "NES"
@@ -88940,8 +89082,12 @@
     ]
    }
   ],
-  "home_ports": [],
-  "port_years": {},
+  "home_ports": [
+   "NES"
+  ],
+  "port_years": {
+   "NES": 1987
+  },
   "ports_aka": {},
   "cores": [
    "NES"
@@ -89023,8 +89169,14 @@
     ]
    }
   ],
-  "home_ports": [],
-  "port_years": {},
+  "home_ports": [
+   "NES",
+   "FDS"
+  ],
+  "port_years": {
+   "NES": 1985,
+   "FDS": 1989
+  },
   "ports_aka": {},
   "cores": [
    "NES"
