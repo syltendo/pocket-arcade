@@ -704,7 +704,8 @@ function titleSet(r){
   const jpE = r.regional.find(e => e.t !== r.title && e.r.includes("Japan"));
   const euE = r.regional.find(e => e.t !== r.title && (e.r.includes("Europe") || e.r.includes("UK")));
   const jpT = jpE ? jpE.t : (r.west ? r.title : null);
-  const euT = euE ? euE.t : null;
+  const headE = r.regional.find(e => e.t === r.title);
+  const euT = euE ? euE.t : (headE && (headE.r.includes("Europe") || headE.r.includes("UK")) ? r.title : null);
   const usT = r.west || r.title;
   const want = TMODE === "jp" ? jpT : TMODE === "eu" ? euT : usT;
   if (!want) return { head: r.title, headHtml: esc(r.title), subsHtml: westHtml + altHtml };
@@ -1348,15 +1349,17 @@ function titleSnapOf(r){
 function mixTitleVariant(r){
   if (!r.regional || !r.regional.length) return null;
   const h = normTitle(r.title);
-  let jp = false, west = false;
+  let jp = false, west = false, wUSA = false, wEU = false;
   for (const g of r.regional) {
     if (normTitle(g.t) !== h) continue;
     const regs = g.r || [];
     if (regs.includes("Japan")) jp = true;
+    if (regs.includes("USA")) wUSA = true;
+    if (regs.includes("Europe") || regs.includes("UK")) wEU = true;
     if (regs.some(x => x !== "Japan")) west = true;
   }
   if (jp && !west) return "jp";
-  if (west && !jp) return "us";
+  if (west && !jp) return wUSA ? "us" : (wEU ? "eu" : "us");
   // Aucune entrée régionale ne porte le titre affiché : c'est donc le
   // titre occidental (les régionales ne listent que les noms JP/EU) —
   // l'écran US s'applique quand il existe (Syl, 2026-12-02 : Aero

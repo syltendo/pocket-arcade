@@ -47815,7 +47815,9 @@
   "regional": [
    {
     "t": "Pang",
-    "r": []
+    "r": [
+     "Europe"
+    ]
    },
    {
     "t": "Buster Bros.",
@@ -57292,7 +57294,7 @@
   "updated": "2026-11-17",
   "snap": "gunlock.png",
   "tsnap": "gunlock-title.png",
-  "tsnap_us": null,
+  "tsnap_us": "gunlock-title-us.png",
   "tsnap_jp": "gunlock-title-jp.png"
  },
  {
