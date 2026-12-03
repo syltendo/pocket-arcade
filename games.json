@@ -10902,8 +10902,8 @@
   "updated": "2026-11-17",
   "snap": "bublbob2.png",
   "tsnap": "bublbob2-title.png",
-  "tsnap_us": null,
-  "tsnap_jp": null
+  "tsnap_us": "bublbob2-title-us.png",
+  "tsnap_jp": "bublbob2-title-us.png"
  },
  {
   "title": "Bubbles",
@@ -47815,9 +47815,7 @@
   "regional": [
    {
     "t": "Pang",
-    "r": [
-     "World"
-    ]
+    "r": []
    },
    {
     "t": "Buster Bros.",
@@ -57200,15 +57198,15 @@
   "genre_top": "Shoot 'em Up",
   "regional": [
    {
-    "t": "Gunlock",
+    "t": "RayForce",
     "r": [
-     "Europe"
+     "Japan"
     ]
    },
    {
-    "t": "Ray Force",
+    "t": "Gunlock",
     "r": [
-     "Japan"
+     "Europe"
     ]
    }
   ],
