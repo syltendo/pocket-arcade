@@ -1711,7 +1711,7 @@ function versionsTip(r){
   const mains = [], alts = [];
   for (const v of r.versions) {
     const name = (v.title && strip(v.title) === parentBase && v.label) ? v.label : (v.title || v.label || v.set);
-    (v.alt ? alts : mains).push(v.set ? `${name} (${v.set})` : name);
+    (v.alt ? alts : mains).push("• " + (v.set ? `${name} (${v.set})` : name));
   }
   return mains.length && alts.length ? mains.join("\n") + "\n\n" + alts.join("\n") : mains.concat(alts).join("\n");
 }
