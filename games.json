@@ -85996,11 +85996,11 @@
   "brew": false,
   "has_main": true,
   "platforms": [
-   "Nintendo Vs. System · NES"
+   "Nintendo VS. System · NES"
   ],
   "core_authors": [
    {
-    "platform": "Nintendo Vs. System",
+    "platform": "Nintendo VS. System",
     "pid": "nes",
     "authors": [
      {
@@ -86024,7 +86024,7 @@
    "Spiritualized"
   ],
   "boards": [
-   "Nintendo Vs. System"
+   "Nintendo VS. System"
   ],
   "versions": [
    {
@@ -86032,7 +86032,7 @@
     "label": "set 1",
     "title": "Vs. Atari R.B.I. Baseball (set 1)",
     "cores": [
-     "Nintendo Vs. System · NES"
+     "Nintendo VS. System · NES"
     ],
     "alt": false,
     "patreon": false,
@@ -86044,7 +86044,7 @@
     "label": "set 2",
     "title": "Vs. Atari R.B.I. Baseball (set 2)",
     "cores": [
-     "Nintendo Vs. System · NES"
+     "Nintendo VS. System · NES"
     ],
     "alt": true,
     "patreon": false,
@@ -86090,11 +86090,11 @@
   "brew": false,
   "has_main": true,
   "platforms": [
-   "Nintendo Vs. System · NES"
+   "Nintendo VS. System · NES"
   ],
   "core_authors": [
    {
-    "platform": "Nintendo Vs. System",
+    "platform": "Nintendo VS. System",
     "pid": "nes",
     "authors": [
      {
@@ -86118,7 +86118,7 @@
    "Spiritualized"
   ],
   "boards": [
-   "Nintendo Vs. System"
+   "Nintendo VS. System"
   ],
   "versions": [
    {
@@ -86126,7 +86126,7 @@
     "label": "set BF4 A-3",
     "title": "Vs. Balloon Fight (set BF4 A-3)",
     "cores": [
-     "Nintendo Vs. System · NES"
+     "Nintendo VS. System · NES"
     ],
     "alt": false,
     "patreon": false,
@@ -86175,11 +86175,11 @@
   "brew": false,
   "has_main": true,
   "platforms": [
-   "Nintendo Vs. System · NES"
+   "Nintendo VS. System · NES"
   ],
   "core_authors": [
    {
-    "platform": "Nintendo Vs. System",
+    "platform": "Nintendo VS. System",
     "pid": "nes",
     "authors": [
      {
@@ -86205,7 +86205,7 @@
    "Spiritualized"
   ],
   "boards": [
-   "Nintendo Vs. System"
+   "Nintendo VS. System"
   ],
   "versions": [
    {
@@ -86213,7 +86213,7 @@
     "label": "US, set BA E-1",
     "title": "Vs. Baseball (US, set BA E-1)",
     "cores": [
-     "Nintendo Vs. System · NES"
+     "Nintendo VS. System · NES"
     ],
     "alt": false,
     "patreon": false,
@@ -86225,7 +86225,7 @@
     "label": "Japan, set BA A-3",
     "title": "Vs. Baseball (Japan, set BA A-3)",
     "cores": [
-     "Nintendo Vs. System · NES"
+     "Nintendo VS. System · NES"
     ],
     "alt": true,
     "patreon": false,
@@ -86237,7 +86237,7 @@
     "label": "Japan, set BA A-2",
     "title": "Vs. Baseball (Japan, set BA A-2)",
     "cores": [
-     "Nintendo Vs. System · NES"
+     "Nintendo VS. System · NES"
     ],
     "alt": true,
     "patreon": false,
@@ -86249,7 +86249,7 @@
     "label": "Japan, set BA A-1",
     "title": "Vs. Baseball (Japan, set BA A-1)",
     "cores": [
-     "Nintendo Vs. System · NES"
+     "Nintendo VS. System · NES"
     ],
     "alt": true,
     "patreon": false,
@@ -86296,11 +86296,11 @@
   "brew": false,
   "has_main": true,
   "platforms": [
-   "Nintendo Vs. System · NES"
+   "Nintendo VS. System · NES"
   ],
   "core_authors": [
    {
-    "platform": "Nintendo Vs. System",
+    "platform": "Nintendo VS. System",
     "pid": "nes",
     "authors": [
      {
@@ -86324,7 +86324,7 @@
    "Spiritualized"
   ],
   "boards": [
-   "Nintendo Vs. System"
+   "Nintendo VS. System"
   ],
   "versions": [
    {
@@ -86332,7 +86332,7 @@
     "label": "",
     "title": "Vs. Battle City",
     "cores": [
-     "Nintendo Vs. System · NES"
+     "Nintendo VS. System · NES"
     ],
     "alt": false,
     "patreon": false,
@@ -86378,11 +86378,11 @@
   "brew": false,
   "has_main": true,
   "platforms": [
-   "Nintendo Vs. System · NES"
+   "Nintendo VS. System · NES"
   ],
   "core_authors": [
    {
-    "platform": "Nintendo Vs. System",
+    "platform": "Nintendo VS. System",
     "pid": "nes",
     "authors": [
      {
@@ -86406,7 +86406,7 @@
    "Spiritualized"
   ],
   "boards": [
-   "Nintendo Vs. System"
+   "Nintendo VS. System"
   ],
   "versions": [
    {
@@ -86414,7 +86414,7 @@
     "label": "",
     "title": "Vs. Castlevania",
     "cores": [
-     "Nintendo Vs. System · NES"
+     "Nintendo VS. System · NES"
     ],
     "alt": false,
     "patreon": false,
@@ -86461,11 +86461,11 @@
   "brew": false,
   "has_main": true,
   "platforms": [
-   "Nintendo Vs. System · NES"
+   "Nintendo VS. System · NES"
   ],
   "core_authors": [
    {
-    "platform": "Nintendo Vs. System",
+    "platform": "Nintendo VS. System",
     "pid": "nes",
     "authors": [
      {
@@ -86491,7 +86491,7 @@
    "Spiritualized"
   ],
   "boards": [
-   "Nintendo Vs. System"
+   "Nintendo VS. System"
   ],
   "versions": [
    {
@@ -86499,7 +86499,7 @@
     "label": "",
     "title": "Vs. Clu Clu Land",
     "cores": [
-     "Nintendo Vs. System · NES"
+     "Nintendo VS. System · NES"
     ],
     "alt": false,
     "patreon": false,
@@ -86545,11 +86545,11 @@
   "brew": false,
   "has_main": true,
   "platforms": [
-   "Nintendo Vs. System · NES"
+   "Nintendo VS. System · NES"
   ],
   "core_authors": [
    {
-    "platform": "Nintendo Vs. System",
+    "platform": "Nintendo VS. System",
     "pid": "nes",
     "authors": [
      {
@@ -86573,7 +86573,7 @@
    "Spiritualized"
   ],
   "boards": [
-   "Nintendo Vs. System"
+   "Nintendo VS. System"
   ],
   "versions": [
    {
@@ -86581,7 +86581,7 @@
     "label": "",
     "title": "Vs. Dr. Mario",
     "cores": [
-     "Nintendo Vs. System · NES"
+     "Nintendo VS. System · NES"
     ],
     "alt": false,
     "patreon": false,
@@ -86627,11 +86627,11 @@
   "brew": false,
   "has_main": true,
   "platforms": [
-   "Nintendo Vs. System · NES"
+   "Nintendo VS. System · NES"
   ],
   "core_authors": [
    {
-    "platform": "Nintendo Vs. System",
+    "platform": "Nintendo VS. System",
     "pid": "nes",
     "authors": [
      {
@@ -86655,7 +86655,7 @@
    "Spiritualized"
   ],
   "boards": [
-   "Nintendo Vs. System"
+   "Nintendo VS. System"
   ],
   "versions": [
    {
@@ -86663,7 +86663,7 @@
     "label": "set DH3 E",
     "title": "Vs. Duck Hunt (set DH3 E)",
     "cores": [
-     "Nintendo Vs. System · NES"
+     "Nintendo VS. System · NES"
     ],
     "alt": false,
     "patreon": false,
@@ -86709,11 +86709,11 @@
   "brew": false,
   "has_main": true,
   "platforms": [
-   "Nintendo Vs. System · NES"
+   "Nintendo VS. System · NES"
   ],
   "core_authors": [
    {
-    "platform": "Nintendo Vs. System",
+    "platform": "Nintendo VS. System",
     "pid": "nes",
     "authors": [
      {
@@ -86739,7 +86739,7 @@
    "Spiritualized"
   ],
   "boards": [
-   "Nintendo Vs. System"
+   "Nintendo VS. System"
   ],
   "versions": [
    {
@@ -86747,7 +86747,7 @@
     "label": "set EB4-3 E",
     "title": "Vs. Excitebike (set EB4-3 E)",
     "cores": [
-     "Nintendo Vs. System · NES"
+     "Nintendo VS. System · NES"
     ],
     "alt": false,
     "patreon": false,
@@ -86759,7 +86759,7 @@
     "label": "set EB4-4 A",
     "title": "Vs. Excitebike (set EB4-4 A)",
     "cores": [
-     "Nintendo Vs. System · NES"
+     "Nintendo VS. System · NES"
     ],
     "alt": true,
     "patreon": false,
@@ -86771,7 +86771,7 @@
     "label": "set EB4-3 ?",
     "title": "Vs. Excitebike (set EB4-3 ?)",
     "cores": [
-     "Nintendo Vs. System · NES"
+     "Nintendo VS. System · NES"
     ],
     "alt": true,
     "patreon": false,
@@ -86817,11 +86817,11 @@
   "brew": false,
   "has_main": true,
   "platforms": [
-   "Nintendo Vs. System · NES"
+   "Nintendo VS. System · NES"
   ],
   "core_authors": [
    {
-    "platform": "Nintendo Vs. System",
+    "platform": "Nintendo VS. System",
     "pid": "nes",
     "authors": [
      {
@@ -86845,7 +86845,7 @@
    "Spiritualized"
   ],
   "boards": [
-   "Nintendo Vs. System"
+   "Nintendo VS. System"
   ],
   "versions": [
    {
@@ -86853,7 +86853,7 @@
     "label": "",
     "title": "Vs. Freedom Force",
     "cores": [
-     "Nintendo Vs. System · NES"
+     "Nintendo VS. System · NES"
     ],
     "alt": false,
     "patreon": false,
@@ -86901,11 +86901,11 @@
   "brew": false,
   "has_main": true,
   "platforms": [
-   "Nintendo Vs. System · NES"
+   "Nintendo VS. System · NES"
   ],
   "core_authors": [
    {
-    "platform": "Nintendo Vs. System",
+    "platform": "Nintendo VS. System",
     "pid": "nes",
     "authors": [
      {
@@ -86929,7 +86929,7 @@
    "Spiritualized"
   ],
   "boards": [
-   "Nintendo Vs. System"
+   "Nintendo VS. System"
   ],
   "versions": [
    {
@@ -86937,7 +86937,7 @@
     "label": "US, set GR E",
     "title": "Vs. Gradius (US, set GR E)",
     "cores": [
-     "Nintendo Vs. System · NES"
+     "Nintendo VS. System · NES"
     ],
     "alt": false,
     "patreon": false,
@@ -86983,11 +86983,11 @@
   "brew": false,
   "has_main": true,
   "platforms": [
-   "Nintendo Vs. System · NES"
+   "Nintendo VS. System · NES"
   ],
   "core_authors": [
    {
-    "platform": "Nintendo Vs. System",
+    "platform": "Nintendo VS. System",
     "pid": "nes",
     "authors": [
      {
@@ -87011,7 +87011,7 @@
    "Spiritualized"
   ],
   "boards": [
-   "Nintendo Vs. System"
+   "Nintendo VS. System"
   ],
   "versions": [
    {
@@ -87019,7 +87019,7 @@
     "label": "set GM5",
     "title": "Vs. Gumshoe (set GM5)",
     "cores": [
-     "Nintendo Vs. System · NES"
+     "Nintendo VS. System · NES"
     ],
     "alt": false,
     "patreon": false,
@@ -87065,11 +87065,11 @@
   "brew": false,
   "has_main": true,
   "platforms": [
-   "Nintendo Vs. System · NES"
+   "Nintendo VS. System · NES"
   ],
   "core_authors": [
    {
-    "platform": "Nintendo Vs. System",
+    "platform": "Nintendo VS. System",
     "pid": "nes",
     "authors": [
      {
@@ -87093,7 +87093,7 @@
    "Spiritualized"
   ],
   "boards": [
-   "Nintendo Vs. System"
+   "Nintendo VS. System"
   ],
   "versions": [
    {
@@ -87101,7 +87101,7 @@
     "label": "set HA4-1 E-1",
     "title": "Vs. Hogan's Alley (set HA4-1 E-1)",
     "cores": [
-     "Nintendo Vs. System · NES"
+     "Nintendo VS. System · NES"
     ],
     "alt": false,
     "patreon": false,
@@ -87147,11 +87147,11 @@
   "brew": false,
   "has_main": true,
   "platforms": [
-   "Nintendo Vs. System · NES"
+   "Nintendo VS. System · NES"
   ],
   "core_authors": [
    {
-    "platform": "Nintendo Vs. System",
+    "platform": "Nintendo VS. System",
     "pid": "nes",
     "authors": [
      {
@@ -87177,7 +87177,7 @@
    "Spiritualized"
   ],
   "boards": [
-   "Nintendo Vs. System"
+   "Nintendo VS. System"
   ],
   "versions": [
    {
@@ -87185,7 +87185,7 @@
     "label": "set IC4-4 B-1",
     "title": "Vs. Ice Climber (set IC4-4 B-1)",
     "cores": [
-     "Nintendo Vs. System · NES"
+     "Nintendo VS. System · NES"
     ],
     "alt": false,
     "patreon": false,
@@ -87197,7 +87197,7 @@
     "label": "set IC4-4 ?",
     "title": "Vs. Ice Climber (set IC4-4 ?)",
     "cores": [
-     "Nintendo Vs. System · NES"
+     "Nintendo VS. System · NES"
     ],
     "alt": true,
     "patreon": false,
@@ -87243,11 +87243,11 @@
   "brew": false,
   "has_main": true,
   "platforms": [
-   "Nintendo Vs. System · NES"
+   "Nintendo VS. System · NES"
   ],
   "core_authors": [
    {
-    "platform": "Nintendo Vs. System",
+    "platform": "Nintendo VS. System",
     "pid": "nes",
     "authors": [
      {
@@ -87271,7 +87271,7 @@
    "Spiritualized"
   ],
   "boards": [
-   "Nintendo Vs. System"
+   "Nintendo VS. System"
   ],
   "versions": [
    {
@@ -87279,7 +87279,7 @@
     "label": "Endurance Course Version",
     "title": "Vs. Mach Rider (Endurance Course Version)",
     "cores": [
-     "Nintendo Vs. System · NES"
+     "Nintendo VS. System · NES"
     ],
     "alt": false,
     "patreon": false,
@@ -87291,7 +87291,7 @@
     "label": "Fighting Course Version, set MR4-1 A",
     "title": "Vs. Mach Rider (Fighting Course Version, set MR4-1 A)",
     "cores": [
-     "Nintendo Vs. System · NES"
+     "Nintendo VS. System · NES"
     ],
     "alt": true,
     "patreon": false,
@@ -87339,11 +87339,11 @@
   "brew": false,
   "has_main": true,
   "platforms": [
-   "Nintendo Vs. System · NES"
+   "Nintendo VS. System · NES"
   ],
   "core_authors": [
    {
-    "platform": "Nintendo Vs. System",
+    "platform": "Nintendo VS. System",
     "pid": "nes",
     "authors": [
      {
@@ -87369,7 +87369,7 @@
    "Spiritualized"
   ],
   "boards": [
-   "Nintendo Vs. System"
+   "Nintendo VS. System"
   ],
   "versions": [
    {
@@ -87377,7 +87377,7 @@
     "label": "Japan",
     "title": "Vs. Mahjong (Japan)",
     "cores": [
-     "Nintendo Vs. System · NES"
+     "Nintendo VS. System · NES"
     ],
     "alt": false,
     "patreon": false,
@@ -87425,11 +87425,11 @@
   "brew": false,
   "has_main": true,
   "platforms": [
-   "Nintendo Vs. System · NES"
+   "Nintendo VS. System · NES"
   ],
   "core_authors": [
    {
-    "platform": "Nintendo Vs. System",
+    "platform": "Nintendo VS. System",
     "pid": "nes",
     "authors": [
      {
@@ -87453,7 +87453,7 @@
    "Spiritualized"
   ],
   "boards": [
-   "Nintendo Vs. System"
+   "Nintendo VS. System"
   ],
   "versions": [
    {
@@ -87461,7 +87461,7 @@
     "label": "Japan",
     "title": "Vs. Mighty Bomb Jack (Japan)",
     "cores": [
-     "Nintendo Vs. System · NES"
+     "Nintendo VS. System · NES"
     ],
     "alt": false,
     "patreon": false,
@@ -87510,11 +87510,11 @@
   "brew": false,
   "has_main": true,
   "platforms": [
-   "Nintendo Vs. System · NES"
+   "Nintendo VS. System · NES"
   ],
   "core_authors": [
    {
-    "platform": "Nintendo Vs. System",
+    "platform": "Nintendo VS. System",
     "pid": "nes",
     "authors": [
      {
@@ -87538,7 +87538,7 @@
    "Spiritualized"
   ],
   "boards": [
-   "Nintendo Vs. System"
+   "Nintendo VS. System"
   ],
   "versions": [
    {
@@ -87546,7 +87546,7 @@
     "label": "Japan",
     "title": "Vs. Ninja Jajamaru Kun (Japan)",
     "cores": [
-     "Nintendo Vs. System · NES"
+     "Nintendo VS. System · NES"
     ],
     "alt": false,
     "patreon": false,
@@ -87595,11 +87595,11 @@
   "brew": false,
   "has_main": true,
   "platforms": [
-   "Nintendo Vs. System · NES"
+   "Nintendo VS. System · NES"
   ],
   "core_authors": [
    {
-    "platform": "Nintendo Vs. System",
+    "platform": "Nintendo VS. System",
     "pid": "nes",
     "authors": [
      {
@@ -87625,7 +87625,7 @@
    "Spiritualized"
   ],
   "boards": [
-   "Nintendo Vs. System"
+   "Nintendo VS. System"
   ],
   "versions": [
    {
@@ -87633,7 +87633,7 @@
     "label": "US, set PN4 E-1",
     "title": "Vs. Pinball (US, set PN4 E-1)",
     "cores": [
-     "Nintendo Vs. System · NES"
+     "Nintendo VS. System · NES"
     ],
     "alt": false,
     "patreon": false,
@@ -87645,7 +87645,7 @@
     "label": "Japan, set PN3 B",
     "title": "Vs. Pinball (Japan, set PN3 B)",
     "cores": [
-     "Nintendo Vs. System · NES"
+     "Nintendo VS. System · NES"
     ],
     "alt": true,
     "patreon": false,
@@ -87692,11 +87692,11 @@
   "brew": false,
   "has_main": true,
   "platforms": [
-   "Nintendo Vs. System · NES"
+   "Nintendo VS. System · NES"
   ],
   "core_authors": [
    {
-    "platform": "Nintendo Vs. System",
+    "platform": "Nintendo VS. System",
     "pid": "nes",
     "authors": [
      {
@@ -87720,7 +87720,7 @@
    "Spiritualized"
   ],
   "boards": [
-   "Nintendo Vs. System"
+   "Nintendo VS. System"
   ],
   "versions": [
    {
@@ -87728,7 +87728,7 @@
     "label": "",
     "title": "Vs. Platoon",
     "cores": [
-     "Nintendo Vs. System · NES"
+     "Nintendo VS. System · NES"
     ],
     "alt": false,
     "patreon": false,
@@ -87774,11 +87774,11 @@
   "brew": false,
   "has_main": true,
   "platforms": [
-   "Nintendo Vs. System · NES"
+   "Nintendo VS. System · NES"
   ],
   "core_authors": [
    {
-    "platform": "Nintendo Vs. System",
+    "platform": "Nintendo VS. System",
     "pid": "nes",
     "authors": [
      {
@@ -87802,7 +87802,7 @@
    "Spiritualized"
   ],
   "boards": [
-   "Nintendo Vs. System"
+   "Nintendo VS. System"
   ],
   "versions": [
    {
@@ -87810,7 +87810,7 @@
     "label": "RD4-2 B",
     "title": "Vs. Raid on Bungeling Bay (RD4-2 B)",
     "cores": [
-     "Nintendo Vs. System · NES"
+     "Nintendo VS. System · NES"
     ],
     "alt": false,
     "patreon": false,
@@ -87856,11 +87856,11 @@
   "brew": false,
   "has_main": true,
   "platforms": [
-   "Nintendo Vs. System · NES"
+   "Nintendo VS. System · NES"
   ],
   "core_authors": [
    {
-    "platform": "Nintendo Vs. System",
+    "platform": "Nintendo VS. System",
     "pid": "nes",
     "authors": [
      {
@@ -87884,7 +87884,7 @@
    "Spiritualized"
   ],
   "boards": [
-   "Nintendo Vs. System"
+   "Nintendo VS. System"
   ],
   "versions": [
    {
@@ -87892,7 +87892,7 @@
     "label": "",
     "title": "Vs. Slalom",
     "cores": [
-     "Nintendo Vs. System · NES"
+     "Nintendo VS. System · NES"
     ],
     "alt": false,
     "patreon": false,
@@ -87938,11 +87938,11 @@
   "brew": false,
   "has_main": true,
   "platforms": [
-   "Nintendo Vs. System · NES"
+   "Nintendo VS. System · NES"
   ],
   "core_authors": [
    {
-    "platform": "Nintendo Vs. System",
+    "platform": "Nintendo VS. System",
     "pid": "nes",
     "authors": [
      {
@@ -87968,7 +87968,7 @@
    "Spiritualized"
   ],
   "boards": [
-   "Nintendo Vs. System"
+   "Nintendo VS. System"
   ],
   "versions": [
    {
@@ -87976,7 +87976,7 @@
     "label": "set SC4-2 A",
     "title": "Vs. Soccer (set SC4-2 A)",
     "cores": [
-     "Nintendo Vs. System · NES"
+     "Nintendo VS. System · NES"
     ],
     "alt": false,
     "patreon": false,
@@ -87988,7 +87988,7 @@
     "label": "set SC4-3 ?",
     "title": "Vs. Soccer (set SC4-3 ?)",
     "cores": [
-     "Nintendo Vs. System · NES"
+     "Nintendo VS. System · NES"
     ],
     "alt": true,
     "patreon": false,
@@ -88034,11 +88034,11 @@
   "brew": false,
   "has_main": true,
   "platforms": [
-   "Nintendo Vs. System · NES"
+   "Nintendo VS. System · NES"
   ],
   "core_authors": [
    {
-    "platform": "Nintendo Vs. System",
+    "platform": "Nintendo VS. System",
     "pid": "nes",
     "authors": [
      {
@@ -88062,7 +88062,7 @@
    "Spiritualized"
   ],
   "boards": [
-   "Nintendo Vs. System"
+   "Nintendo VS. System"
   ],
   "versions": [
    {
@@ -88070,7 +88070,7 @@
     "label": "",
     "title": "Vs. Star Luster",
     "cores": [
-     "Nintendo Vs. System · NES"
+     "Nintendo VS. System · NES"
     ],
     "alt": false,
     "patreon": false,
@@ -88118,11 +88118,11 @@
   "brew": false,
   "has_main": true,
   "platforms": [
-   "Nintendo Vs. System · NES"
+   "Nintendo VS. System · NES"
   ],
   "core_authors": [
    {
-    "platform": "Nintendo Vs. System",
+    "platform": "Nintendo VS. System",
     "pid": "nes",
     "authors": [
      {
@@ -88150,7 +88150,7 @@
    "Spiritualized"
   ],
   "boards": [
-   "Nintendo Vs. System"
+   "Nintendo VS. System"
   ],
   "versions": [
    {
@@ -88158,7 +88158,7 @@
     "label": "Men Version, set GF4-2 F",
     "title": "Vs. Stroke & Match Golf (Men Version, set GF4-2 F)",
     "cores": [
-     "Nintendo Vs. System · NES"
+     "Nintendo VS. System · NES"
     ],
     "alt": false,
     "patreon": false,
@@ -88170,7 +88170,7 @@
     "label": "Ladies Version, set LG4 ?",
     "title": "Vs. Stroke & Match Golf (Ladies Version, set LG4 ?)",
     "cores": [
-     "Nintendo Vs. System · NES"
+     "Nintendo VS. System · NES"
     ],
     "alt": true,
     "patreon": false,
@@ -88182,7 +88182,7 @@
     "label": "Ladies Version, set LG4 E",
     "title": "Vs. Stroke & Match Golf (Ladies Version, set LG4 E)",
     "cores": [
-     "Nintendo Vs. System · NES"
+     "Nintendo VS. System · NES"
     ],
     "alt": true,
     "patreon": false,
@@ -88194,7 +88194,7 @@
     "label": "Men Version, set GF4-2 ?",
     "title": "Vs. Stroke & Match Golf (Men Version, set GF4-2 ?)",
     "cores": [
-     "Nintendo Vs. System · NES"
+     "Nintendo VS. System · NES"
     ],
     "alt": true,
     "patreon": false,
@@ -88206,7 +88206,7 @@
     "label": "Japan, set GF3 B",
     "title": "Vs. Stroke & Match Golf (Men Version) (Japan, set GF3 B)",
     "cores": [
-     "Nintendo Vs. System · NES"
+     "Nintendo VS. System · NES"
     ],
     "alt": true,
     "patreon": false,
@@ -88256,11 +88256,11 @@
   "brew": false,
   "has_main": true,
   "platforms": [
-   "Nintendo Vs. System · NES"
+   "Nintendo VS. System · NES"
   ],
   "core_authors": [
    {
-    "platform": "Nintendo Vs. System",
+    "platform": "Nintendo VS. System",
     "pid": "nes",
     "authors": [
      {
@@ -88286,7 +88286,7 @@
    "Spiritualized"
   ],
   "boards": [
-   "Nintendo Vs. System"
+   "Nintendo VS. System"
   ],
   "versions": [
    {
@@ -88294,7 +88294,7 @@
     "label": "set SM4-4 E",
     "title": "Vs. Super Mario Bros. (set SM4-4 E)",
     "cores": [
-     "Nintendo Vs. System · NES"
+     "Nintendo VS. System · NES"
     ],
     "alt": false,
     "patreon": false,
@@ -88306,7 +88306,7 @@
     "label": "Graphic hack of Super Mario Bros.",
     "title": "Vs. Skate Kids. (Graphic hack of Super Mario Bros.)",
     "cores": [
-     "Nintendo Vs. System · NES"
+     "Nintendo VS. System · NES"
     ],
     "alt": true,
     "patreon": false,
@@ -88318,7 +88318,7 @@
     "label": "set ?, harder",
     "title": "Vs. Super Mario Bros. (set ?, harder)",
     "cores": [
-     "Nintendo Vs. System · NES"
+     "Nintendo VS. System · NES"
     ],
     "alt": true,
     "patreon": false,
@@ -88330,7 +88330,7 @@
     "label": "bootleg with Z80, set 1",
     "title": "Vs. Super Mario Bros. (bootleg with Z80, set 1)",
     "cores": [
-     "Nintendo Vs. System · NES"
+     "Nintendo VS. System · NES"
     ],
     "alt": true,
     "patreon": false,
@@ -88342,7 +88342,7 @@
     "label": "bootleg with Z80, set 2",
     "title": "Vs. Super Mario Bros. (bootleg with Z80, set 2)",
     "cores": [
-     "Nintendo Vs. System · NES"
+     "Nintendo VS. System · NES"
     ],
     "alt": true,
     "patreon": false,
@@ -88388,11 +88388,11 @@
   "brew": false,
   "has_main": true,
   "platforms": [
-   "Nintendo Vs. System · NES"
+   "Nintendo VS. System · NES"
   ],
   "core_authors": [
    {
-    "platform": "Nintendo Vs. System",
+    "platform": "Nintendo VS. System",
     "pid": "nes",
     "authors": [
      {
@@ -88418,7 +88418,7 @@
    "Spiritualized"
   ],
   "boards": [
-   "Nintendo Vs. System"
+   "Nintendo VS. System"
   ],
   "versions": [
    {
@@ -88426,7 +88426,7 @@
     "label": "",
     "title": "Vs. Super SkyKid",
     "cores": [
-     "Nintendo Vs. System · NES"
+     "Nintendo VS. System · NES"
     ],
     "alt": false,
     "patreon": false,
@@ -88472,11 +88472,11 @@
   "brew": false,
   "has_main": true,
   "platforms": [
-   "Nintendo Vs. System · NES"
+   "Nintendo VS. System · NES"
   ],
   "core_authors": [
    {
-    "platform": "Nintendo Vs. System",
+    "platform": "Nintendo VS. System",
     "pid": "nes",
     "authors": [
      {
@@ -88502,7 +88502,7 @@
    "Spiritualized"
   ],
   "boards": [
-   "Nintendo Vs. System"
+   "Nintendo VS. System"
   ],
   "versions": [
    {
@@ -88510,7 +88510,7 @@
     "label": "",
     "title": "Vs. Super Xevious",
     "cores": [
-     "Nintendo Vs. System · NES"
+     "Nintendo VS. System · NES"
     ],
     "alt": false,
     "patreon": false,
@@ -88556,11 +88556,11 @@
   "brew": false,
   "has_main": true,
   "platforms": [
-   "Nintendo Vs. System · NES"
+   "Nintendo VS. System · NES"
   ],
   "core_authors": [
    {
-    "platform": "Nintendo Vs. System",
+    "platform": "Nintendo VS. System",
     "pid": "nes",
     "authors": [
      {
@@ -88580,7 +88580,7 @@
    "Spiritualized"
   ],
   "boards": [
-   "Nintendo Vs. System"
+   "Nintendo VS. System"
   ],
   "versions": [
    {
@@ -88588,7 +88588,7 @@
     "label": "",
     "title": "Vs. T.K.O. Boxing",
     "cores": [
-     "Nintendo Vs. System · NES"
+     "Nintendo VS. System · NES"
     ],
     "alt": false,
     "patreon": false,
@@ -88636,11 +88636,11 @@
   "brew": false,
   "has_main": true,
   "platforms": [
-   "Nintendo Vs. System · NES"
+   "Nintendo VS. System · NES"
   ],
   "core_authors": [
    {
-    "platform": "Nintendo Vs. System",
+    "platform": "Nintendo VS. System",
     "pid": "nes",
     "authors": [
      {
@@ -88666,7 +88666,7 @@
    "Spiritualized"
   ],
   "boards": [
-   "Nintendo Vs. System"
+   "Nintendo VS. System"
   ],
   "versions": [
    {
@@ -88674,7 +88674,7 @@
     "label": "Japan/USA, set TE A-3",
     "title": "Vs. Tennis (Japan/USA, set TE A-3)",
     "cores": [
-     "Nintendo Vs. System · NES"
+     "Nintendo VS. System · NES"
     ],
     "alt": false,
     "patreon": false,
@@ -88686,7 +88686,7 @@
     "label": "Japan/USA, set 2",
     "title": "Vs. Tennis (Japan/USA, set 2)",
     "cores": [
-     "Nintendo Vs. System · NES"
+     "Nintendo VS. System · NES"
     ],
     "alt": true,
     "patreon": false,
@@ -88698,7 +88698,7 @@
     "label": "Japan/USA, set 3",
     "title": "Vs. Tennis (Japan/USA, set 3)",
     "cores": [
-     "Nintendo Vs. System · NES"
+     "Nintendo VS. System · NES"
     ],
     "alt": true,
     "patreon": false,
@@ -88744,11 +88744,11 @@
   "brew": false,
   "has_main": true,
   "platforms": [
-   "Nintendo Vs. System · NES"
+   "Nintendo VS. System · NES"
   ],
   "core_authors": [
    {
-    "platform": "Nintendo Vs. System",
+    "platform": "Nintendo VS. System",
     "pid": "nes",
     "authors": [
      {
@@ -88772,7 +88772,7 @@
    "Spiritualized"
   ],
   "boards": [
-   "Nintendo Vs. System"
+   "Nintendo VS. System"
   ],
   "versions": [
    {
@@ -88780,7 +88780,7 @@
     "label": "",
     "title": "Vs. Tetris",
     "cores": [
-     "Nintendo Vs. System · NES"
+     "Nintendo VS. System · NES"
     ],
     "alt": false,
     "patreon": false,
@@ -88826,11 +88826,11 @@
   "brew": false,
   "has_main": true,
   "platforms": [
-   "Nintendo Vs. System · NES"
+   "Nintendo VS. System · NES"
   ],
   "core_authors": [
    {
-    "platform": "Nintendo Vs. System",
+    "platform": "Nintendo VS. System",
     "pid": "nes",
     "authors": [
      {
@@ -88856,7 +88856,7 @@
    "Spiritualized"
   ],
   "boards": [
-   "Nintendo Vs. System"
+   "Nintendo VS. System"
   ],
   "versions": [
    {
@@ -88864,7 +88864,7 @@
     "label": "set E",
     "title": "Vs. The Goonies (set E)",
     "cores": [
-     "Nintendo Vs. System · NES"
+     "Nintendo VS. System · NES"
     ],
     "alt": false,
     "patreon": false,
@@ -88910,11 +88910,11 @@
   "brew": false,
   "has_main": true,
   "platforms": [
-   "Nintendo Vs. System · NES"
+   "Nintendo VS. System · NES"
   ],
   "core_authors": [
    {
-    "platform": "Nintendo Vs. System",
+    "platform": "Nintendo VS. System",
     "pid": "nes",
     "authors": [
      {
@@ -88938,7 +88938,7 @@
    "Spiritualized"
   ],
   "boards": [
-   "Nintendo Vs. System"
+   "Nintendo VS. System"
   ],
   "versions": [
    {
@@ -88946,7 +88946,7 @@
     "label": "",
     "title": "Vs. Top Gun",
     "cores": [
-     "Nintendo Vs. System · NES"
+     "Nintendo VS. System · NES"
     ],
     "alt": false,
     "patreon": false,
@@ -88992,11 +88992,11 @@
   "brew": false,
   "has_main": true,
   "platforms": [
-   "Nintendo Vs. System · NES"
+   "Nintendo VS. System · NES"
   ],
   "core_authors": [
    {
-    "platform": "Nintendo Vs. System",
+    "platform": "Nintendo VS. System",
     "pid": "nes",
     "authors": [
      {
@@ -89022,7 +89022,7 @@
    "Spiritualized"
   ],
   "boards": [
-   "Nintendo Vs. System"
+   "Nintendo VS. System"
   ],
   "versions": [
    {
@@ -89030,7 +89030,7 @@
     "label": "",
     "title": "Vs. Wrecking Crew",
     "cores": [
-     "Nintendo Vs. System · NES"
+     "Nintendo VS. System · NES"
     ],
     "alt": false,
     "patreon": false,
@@ -91065,8 +91065,8 @@
    "ZX Spectrum": 1989
   },
   "ports_aka": {
-   "PCE": "Bikkuriman World",
    "Amstrad CPC": "Super Wonder Boy in Monster Land",
+   "PCE": "Bikkuriman World",
    "ZX Spectrum": "Super Wonder Boy in Monster Land"
   },
   "cores": [
