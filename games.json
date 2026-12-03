@@ -15904,7 +15904,7 @@
   "tsnap_jp": null
  },
  {
-  "title": "Darius Gaiden - Silver Hawk",
+  "title": "Darius Gaiden",
   "set": "dariusg",
   "year": "1994",
   "manufacturer": "Taito",
@@ -15949,8 +15949,12 @@
     ]
    }
   ],
-  "home_ports": [],
-  "port_years": {},
+  "home_ports": [
+   "Saturn"
+  ],
+  "port_years": {
+   "Saturn": 1995
+  },
   "ports_aka": {},
   "cores": [
    "SpaceFish"
@@ -15982,7 +15986,7 @@
   "tsnap_jp": null
  },
  {
-  "title": "Darius Gaiden - Silver Hawk Extra Version",
+  "title": "Darius Gaiden Extra Version",
   "set": "dariusgx",
   "year": "1994",
   "manufacturer": "Taito",
@@ -60868,7 +60872,7 @@
   "west": null,
   "west_console": false,
   "title_console": false,
-  "wiki": null,
+  "wiki": "https://en.wikipedia.org/wiki/Samurai_Shodown_(1993_video_game)",
   "patreon": false,
   "hack": false,
   "brew": false,
@@ -60993,7 +60997,7 @@
   "west": null,
   "west_console": false,
   "title_console": false,
-  "wiki": null,
+  "wiki": "https://en.wikipedia.org/wiki/Samurai_Shodown_II",
   "patreon": false,
   "hack": false,
   "brew": false,
@@ -61097,7 +61101,7 @@
   "west": null,
   "west_console": false,
   "title_console": false,
-  "wiki": null,
+  "wiki": "https://en.wikipedia.org/wiki/Samurai_Shodown_III",
   "patreon": false,
   "hack": false,
   "brew": false,
@@ -61229,7 +61233,7 @@
   "west": null,
   "west_console": false,
   "title_console": false,
-  "wiki": null,
+  "wiki": "https://en.wikipedia.org/wiki/Samurai_Shodown_IV",
   "patreon": false,
   "hack": false,
   "brew": false,
@@ -61344,7 +61348,7 @@
   "west": null,
   "west_console": false,
   "title_console": false,
-  "wiki": null,
+  "wiki": "https://en.wikipedia.org/wiki/Samurai_Shodown_V",
   "patreon": false,
   "hack": false,
   "brew": false,
@@ -61459,12 +61463,18 @@
    {
     "t": "Samurai Shodown V Perfect",
     "r": []
+   },
+   {
+    "t": "Samurai Spirits Zero Special Full Version",
+    "r": [
+     "Japan"
+    ]
    }
   ],
   "west": null,
   "west_console": false,
   "title_console": false,
-  "wiki": null,
+  "wiki": "https://snk.fandom.com/wiki/Samurai_Shodown_V_Perfect",
   "patreon": false,
   "hack": false,
   "brew": false,
@@ -61558,7 +61568,7 @@
   "west": null,
   "west_console": false,
   "title_console": false,
-  "wiki": null,
+  "wiki": "https://en.wikipedia.org/wiki/Samurai_Shodown_V_Special",
   "patreon": false,
   "hack": false,
   "brew": false,
@@ -62759,7 +62769,7 @@
   "west": null,
   "west_console": false,
   "title_console": false,
-  "wiki": null,
+  "wiki": "https://en.wikipedia.org/wiki/Sengoku_(1991_video_game)",
   "patreon": false,
   "hack": false,
   "brew": false,
@@ -62874,7 +62884,7 @@
   "west": null,
   "west_console": false,
   "title_console": false,
-  "wiki": null,
+  "wiki": "https://en.wikipedia.org/wiki/Sengoku_2",
   "patreon": false,
   "hack": false,
   "brew": false,
@@ -62974,7 +62984,7 @@
   "west": null,
   "west_console": false,
   "title_console": false,
-  "wiki": null,
+  "wiki": "https://en.wikipedia.org/wiki/Sengoku_3",
   "patreon": false,
   "hack": false,
   "brew": false,
