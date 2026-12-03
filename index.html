@@ -185,7 +185,9 @@
   .gnote{color:var(--muted);font-size:11.5px;font-weight:400;font-style:italic;margin-top:2px}
   .westcon{border-bottom:1px dotted var(--muted);cursor:help}
   .infoic{vertical-align:-2px;margin-left:3px;color:var(--muted)}
-  #tip{display:none;position:fixed;z-index:70;max-width:min(280px,86vw);white-space:pre-line;max-height:70vh;overflow:hidden;background:#1c2733;color:#e8eef4;border:1px solid var(--line);border-radius:8px;padding:8px 11px;font-size:12.5px;line-height:1.45;box-shadow:0 8px 24px rgba(0,0,0,.45);pointer-events:none}
+  #tip{display:none;position:fixed;z-index:70;max-width:min(280px,86vw);white-space:pre-line;max-height:70vh;overflow:hidden;
+  #tip .tip-off{opacity:.45}
+  #tip .tip-sep{height:8px}background:#1c2733;color:#e8eef4;border:1px solid var(--line);border-radius:8px;padding:8px 11px;font-size:12.5px;line-height:1.45;box-shadow:0 8px 24px rgba(0,0,0,.45);pointer-events:none}
   #coreview{max-width:1100px;margin:0 auto;padding:20px 16px 34px}
   #coreview h2{margin:0 0 2px;font-size:25px}
   .cv-back{background:none;border:none;color:var(--accent);cursor:pointer;font-size:14px;padding:0 0 12px}
@@ -863,7 +865,7 @@ function apply(){
     <td class="c-pub">${r.manufacturer ? `<span class="flink" data-pub="${esc(r.manufacturer)}" title="Show only this publisher">${esc(r.manufacturer)}</span>` : "—"}</td>
     <td class="c-genre">${esc((r.genres && r.genres.length ? r.genres.join(", ") : r.genre) || "—")}</td>
     <td class="c-players">${r.players ? `${r.players} player${r.players>1?"s":""}${r.players>1 && !r.sim ? " (alternating)" : ""}` : "—"}${r.coop?' <span class="badge b-coop">CO-OP</span>':""}${r.comp?' <span class="badge b-vs">VERSUS</span>':""}</td>
-    <td class="ports c-core">${(r.core_authors && r.core_authors.length) ? r.core_authors.map(pa => `<div><span class="flink" data-core="${esc(paLabel(r, pa))}">${esc(pa.platform)}</span> (${pa.authors.map(a => esc(a.name)).join(", ")})${lockedPlatforms(r).has(paPid(r, pa)) ? LOCK_ICO : ""}</div>`).join("") : r.platforms.map(p => `<span class="flink" data-core="${esc(coreLabels().get(pidOfString(p)) || p)}">${esc(p)}</span>`).join(", ")}${r.versions.length ? `<div class="vcount" data-tip="${esc(versionsTip(r))}">${r.versions.length} version${r.versions.length > 1 ? "s" : ""}</div>` : ""}</td>
+    <td class="ports c-core">${(r.core_authors && r.core_authors.length) ? r.core_authors.map(pa => `<div><span class="flink" data-core="${esc(paLabel(r, pa))}">${esc(pa.platform)}</span> (${pa.authors.map(a => esc(a.name)).join(", ")})${lockedPlatforms(r).has(paPid(r, pa)) ? LOCK_ICO : ""}</div>`).join("") : r.platforms.map(p => `<span class="flink" data-core="${esc(coreLabels().get(pidOfString(p)) || p)}">${esc(p)}</span>`).join(", ")}${r.versions.length ? `<div class="vcount" data-tiphtml="${esc(versionsTipHTML(r))}">${vcountText(r)}</div>` : ""}</td>
     <td class="ports c-ports">${(r.home_ports || []).length ? (r.home_ports || []).map(p => { const a = (r.ports_aka || {})[p]; return esc(p) + (a ? ` <span class="aka">(${esc(a)})</span>` : ""); }).join(", ") : "—"}</td>
   </tr>`;
   }).join("");
@@ -1705,15 +1707,33 @@ function cardPill(r, statik){ return cardHas(r) ? `<span class="cardpill${statik
 // blank line. Each line is the version's distinguishing label (region,
 // revision, hack…) plus its set name; a version whose title differs from
 // the game's (a renamed hack) keeps its full title.
-function versionsTip(r){
+// Version-level card data (Syl, 2026-12-03): null when no card is
+// loaded or the stored scan predates version tracking; otherwise the
+// set of this game's version set names found on the card (maybe empty).
+function cardVersOf(r){
+  if (!CARD || !CARD.v2) return null;
+  return new Set((CARD.vers && CARD.vers[keyOf(r)]) || []);
+}
+function vOnCard(r, v, cv){ return cv.has(v.set) || (!v.set && cardHas(r)); }
+function versionsTipHTML(r){
   const strip = t => String(t || "").replace(/\s*\([^()]*\)\s*$/, "");
   const parentBase = strip((r.versions.find(v => !v.alt) || r.versions[0] || {}).title);
-  const mains = [], alts = [];
-  for (const v of r.versions) {
+  const cv = cardVersOf(r);
+  const line = v => {
     const name = (v.title && strip(v.title) === parentBase && v.label) ? v.label : (v.title || v.label || v.set);
-    (v.alt ? alts : mains).push("• " + (v.set ? `${name} (${v.set})` : name));
-  }
-  return mains.length && alts.length ? mains.join("\n") + "\n\n" + alts.join("\n") : mains.concat(alts).join("\n");
+    const off = cv && !vOnCard(r, v, cv);
+    return `<div${off ? ' class="tip-off"' : ""}>• ${esc(v.set ? `${name} (${v.set})` : name)}</div>`;
+  };
+  const mains = r.versions.filter(v => !v.alt).map(line);
+  const alts = r.versions.filter(v => v.alt).map(line);
+  return mains.length && alts.length ? mains.join("") + '<div class="tip-sep"></div>' + alts.join("") : mains.concat(alts).join("");
+}
+function vcountText(r){
+  const n = r.versions.length;
+  if (n === 1) return "1 version";
+  const cv = cardVersOf(r);
+  if (!cv) return `${n} versions`;
+  return `${r.versions.filter(v => vOnCard(r, v, cv)).length}/${n} versions`;
 }
 function refreshCardUI(){
   const has = !!(CARD && CARD.games);
@@ -1773,20 +1793,22 @@ async function scanCard(){
     (r.versions || []).forEach(v => { if (v.set) set2key[v.set] = k; });
   });
   const found = new Set();
+  const foundVers = {};
+  const note = s => { const k = set2key[s]; if (!k) return; found.add(k); (foundVers[k] || (foundVers[k] = new Set())).add(s); };
   async function walk(dir, inCommon){
     for await (const h of dir.values()) {
       if (h.kind === "file") {
         const m = h.name.match(/^(.+)\.(json|zip|rom)$/i);
-        if (m && set2key[m[1]]) found.add(set2key[m[1]]);
+        if (m && set2key[m[1]]) note(m[1]);
       } else if (h.kind === "directory") {
-        if (inCommon && set2key[h.name]) found.add(set2key[h.name]);
+        if (inCommon && set2key[h.name]) note(h.name);
         await walk(h, inCommon || h.name === "common");
       }
     }
   }
   try { await walk(assets, false); } catch (e) { st.textContent = "The scan stopped early — try again."; return; }
   if (!found.size) { st.textContent = `No arcade games found in "${root.name || "that folder"}" — pick the SD card itself.`; return; }
-  CARD = { ts: Date.now(), games: [...found] };
+  CARD = { ts: Date.now(), games: [...found], v2: true, vers: Object.fromEntries(Object.entries(foundVers).map(([k, s]) => [k, [...s]])) };
   CARDSET = new Set(CARD.games);
   try { localStorage.setItem("padb_card", JSON.stringify(CARD)); } catch (e) {}
   refreshCardUI(); apply();
@@ -2093,7 +2115,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(d => {
   function showTip(el){
     tipFor = el;
     const tipEl = $("tip");
-    tipEl.textContent = el.dataset.tip;
+    if (el.dataset.tiphtml) tipEl.innerHTML = el.dataset.tiphtml; else tipEl.textContent = el.dataset.tip || "";
     tipEl.style.display = "block";
     const r = el.getBoundingClientRect();
     const tw = tipEl.offsetWidth, th = tipEl.offsetHeight;
@@ -2103,7 +2125,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(d => {
   }
   function hideTip(){ tipFor = null; $("tip").style.display = "none"; }
   document.addEventListener("click", e => {
-    const w = e.target.closest ? e.target.closest("[data-tip]") : null;
+    const w = e.target.closest ? e.target.closest("[data-tip],[data-tiphtml]") : null;
     if (w) { tipFor === w ? hideTip() : showTip(w); }
     else hideTip();
   });
@@ -2113,13 +2135,13 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(d => {
   const HOVERABLE = matchMedia("(hover: hover)").matches;
   document.addEventListener("mouseover", e => {
     if (!HOVERABLE) return;
-    const w = e.target.closest ? e.target.closest("[data-tip]") : null;
+    const w = e.target.closest ? e.target.closest("[data-tip],[data-tiphtml]") : null;
     if (w && tipFor !== w) showTip(w);
   });
   document.addEventListener("mouseout", e => {
     if (!HOVERABLE) return;
-    const w = e.target.closest ? e.target.closest("[data-tip]") : null;
-    if (w && !(e.relatedTarget && e.relatedTarget.closest && e.relatedTarget.closest("[data-tip]") === w)) hideTip();
+    const w = e.target.closest ? e.target.closest("[data-tip],[data-tiphtml]") : null;
+    if (w && !(e.relatedTarget && e.relatedTarget.closest && e.relatedTarget.closest("[data-tip],[data-tiphtml]") === w)) hideTip();
   });
   addEventListener("scroll", hideTip, { passive: true, capture: true });
   document.addEventListener("keydown", e => { if (e.key === "Escape") hideTip(); });
