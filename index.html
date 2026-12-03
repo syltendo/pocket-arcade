@@ -101,7 +101,7 @@
      per-game notes. */
   .listhead{margin:0 0 10px}
   .listtitlerow{display:flex;align-items:center;gap:6px}
-  #listtitle{font-size:22px;line-height:1.25;margin:0;font-weight:650;min-width:0;overflow-wrap:anywhere}
+  #listtitle{font-size:32px;line-height:1.25;margin:0;font-weight:650;min-width:0;overflow-wrap:anywhere}
   #listtitle.own{cursor:pointer;border-radius:6px}
   #listtitle.own:hover{background:var(--panel2)}
   #listtitle-input{font:inherit;color:var(--text);background:var(--panel);border:1px solid var(--accent);border-radius:6px;padding:2px 8px;width:min(480px,80vw)}
@@ -120,6 +120,7 @@
   #listdesc.own{cursor:pointer;border-radius:6px}
   #listdesc.own:hover{background:var(--panel2)}
   #listdesc.ph{opacity:.7;font-style:italic}
+  #listdesc.descwhite, span.descwhite{color:var(--text)}
   .desc-edit{width:min(680px,100%);box-sizing:border-box;font:inherit;font-size:14px;color:var(--text);background:var(--panel);border:1px solid var(--accent);border-radius:6px;padding:6px 8px;resize:vertical}
   p#count{display:none}
   table{width:100%;border-collapse:collapse;background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden}
@@ -636,9 +637,9 @@ function renderCoreHead(){
   if (meta.length) parts.push(meta.join(" · "));
   parts.push(`${games.length} game${games.length === 1 ? "" : "s"} · ${e.versions} version${e.versions === 1 ? "" : "s"}${years.length ? (Math.min(...years) === Math.max(...years) ? ` · ${years[0]}` : ` · ${Math.min(...years)}–${Math.max(...years)}`) : ""}`);
   if (m.hist && m.hist.length) parts.push(`<a href="#" id="cv-histlink">Release history (${m.hist.length})</a><span id="cv-hist" hidden>${m.hist.map(h => `<br>${fmtDate(h.d)} — ${esc(h.v)}`).join("")}</span>`);
-  if (m.desc) parts.push(esc(m.desc) + (m.link ? ` <a href="${esc(m.link.href)}" target="_blank" rel="noopener">${esc(m.link.label)}</a>` : ""));
+  if (m.desc) parts.push(`<span class="descwhite">${esc(m.desc)}${m.link ? ` <a href="${esc(m.link.href)}" target="_blank" rel="noopener">${esc(m.link.label)}</a>` : ""}</span>`);
   const desc = $("listdesc");
-  desc.hidden = false; desc.classList.remove("own", "ph"); desc.title = "";
+  desc.hidden = false; desc.classList.remove("own", "ph", "descwhite"); desc.title = "";
   desc.innerHTML = parts.join("<br>");
   const hl = $("cv-histlink");
   if (hl) hl.addEventListener("click", ev => { ev.preventDefault(); const s = $("cv-hist"); s.hidden = !s.hidden; });
@@ -1404,9 +1405,10 @@ function refreshListHead(){
     desc.hidden = false;
     desc.classList.toggle("own", own);
     desc.classList.toggle("ph", own && !l.desc);
+    desc.classList.toggle("descwhite", !!l.desc);
     desc.textContent = l.desc || "Add a description…";
     desc.title = own ? "Click to edit the description" : "";
-  } else desc.hidden = true;
+  } else { desc.hidden = true; desc.classList.remove("descwhite"); }
   $("l-share").hidden = !own;
   $("l-del").hidden = !own;
   $("l-copy").hidden = !(l && l === sharedList);
