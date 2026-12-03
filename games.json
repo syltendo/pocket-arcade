@@ -53177,8 +53177,8 @@
    "GB": 1994
   },
   "ports_aka": {
-   "Genesis": "Dr. Robotnik's Mean Bean Machine",
-   "SNES": "Kirby's Avalanche / Kirby's Ghost Trap"
+   "SNES": "Kirby's Avalanche / Kirby's Ghost Trap",
+   "Genesis": "Dr. Robotnik's Mean Bean Machine"
   },
   "cores": [
    "system_c"
@@ -57207,7 +57207,9 @@
    },
    {
     "t": "Ray Force",
-    "r": []
+    "r": [
+     "Japan"
+    ]
    }
   ],
   "west": null,
@@ -57293,7 +57295,7 @@
   "snap": "gunlock.png",
   "tsnap": "gunlock-title.png",
   "tsnap_us": null,
-  "tsnap_jp": "rayforce-title-jp.png"
+  "tsnap_jp": "gunlock-title-jp.png"
  },
  {
   "title": "Real Bout Fatal Fury",
