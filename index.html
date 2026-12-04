@@ -751,8 +751,9 @@ function titleSet(r){
   // US mode = World, Europe, Japan; JP mode = US, World, Europe. A line's
   // bucket follows the priority of the flag it displays (Japan > USA >
   // Europe > World); lines keep the data order inside a bucket.
-  const bucketOf = e => e === usE ? "us"
-    : e.r.includes("Japan") ? "jp"
+  const bucketOf = e => e.r.includes("Japan") ? "jp"
+    : (e.r.includes("USA") && e.r.includes("World")) ? "world"
+    : e === usE ? "us"
     : e.r.includes("USA") ? "us"
     : (e.r.includes("Europe") || e.r.includes("UK")) ? "eu"
     : e.r.includes("World") ? "world" : null;
@@ -801,6 +802,10 @@ function titleSet(r){
       if (t === r.title && t !== r.west && headE) {
         const hb = bucketOf(headE);
         if (hb) flag = hb === "jp" ? "🇯🇵" : hb === "us" ? "🇺🇸" : hb === "eu" ? "🇪🇺" : "🌍";
+      } else if (usE && t === usE.t && bucketOf(usE) === "world") {
+        // Same title in the US and the World: the World subtitle wins
+        // over the US one (Syl, 2026-12-04).
+        flag = "🌍";
       }
       const tsv = flag === "🇯🇵" ? ' data-tsv="jp"' : flag === "🇺🇸" ? ' data-tsv="us"' : flag === "🇪🇺" ? ' data-tsv="eu"' : "";
       if ((t === r.west && r.west_console) || (t === r.title && r.title_console)) lines.push(`<div class="ports"${tsv}><span class="westcon" data-tip="${esc(westTip(r))}">${esc(t)}${INFO_SVG}</span></div>`);
