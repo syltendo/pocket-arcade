@@ -747,16 +747,27 @@ function usEntryOf(r){
 }
 function titleSet(r){
   const usE = usEntryOf(r);
-  // Subtitle order (Syl, 2026-12-04): Auto = US, World, Europe, Japan;
-  // US mode = World, Europe, Japan; JP mode = US, World, Europe. A line's
-  // bucket follows the priority of the flag it displays (Japan > USA >
-  // Europe > World); lines keep the data order inside a bucket.
-  const bucketOf = e => e.r.includes("Japan") ? "jp"
-    : (e.r.includes("USA") && e.r.includes("World")) ? "world"
-    : e === usE ? "us"
-    : e.r.includes("USA") ? "us"
-    : (e.r.includes("Europe") || e.r.includes("UK")) ? "eu"
-    : e.r.includes("World") ? "world" : null;
+  // Flags for one name (Syl, 2026-12-04): if the name exists as a World
+  // version plus any of US/EU/JP, show only the World flag; if it exists
+  // as US/EU/JP versions without World, show all those flags in US-EU-JP
+  // order. A line's sort bucket is its first flag (World if shown).
+  const entryFlags = e => {
+    if (!e) return "";
+    const regs = e.r || [];
+    if (regs.includes("World")) return "🌍";
+    return (regs.includes("USA") ? "🇺🇸" : "")
+         + ((regs.includes("Europe") || regs.includes("UK")) ? "🇪🇺" : "")
+         + (regs.includes("Japan") ? "🇯🇵" : "");
+  };
+  const bucketOf = e => {
+    if (!e) return null;
+    const regs = e.r || [];
+    if (regs.includes("World")) return "world";
+    if (regs.includes("USA")) return "us";
+    if (regs.includes("Europe") || regs.includes("UK")) return "eu";
+    if (regs.includes("Japan")) return "jp";
+    return null;
+  };
   const westHtml = r.west ? (r.west_console
     ? `<div class="ports" data-tsv="us">${westSpan(r)}</div>`
     : `<div class="ports" data-tsv="us">🇺🇸 ${esc(r.west)}</div>`) : "";
@@ -766,11 +777,9 @@ function titleSet(r){
     if (e.t === r.title) continue;
     const b = bucketOf(e);
     if (!b) continue;
-    if (!(e.r.includes("Japan") || e.r.includes("Europe") || e.r.includes("UK") || e === usE || b === "world")) continue;
-    const flag = e.r.includes("Japan") && (e.r.includes("Europe") || e.r.includes("UK")) ? "🇯🇵🇪🇺"
-      : b === "jp" ? "🇯🇵" : b === "us" ? "🇺🇸" : b === "eu" ? "🇪🇺" : "🌍";
+    if (!(e.r.includes("Japan") || e.r.includes("Europe") || e.r.includes("UK") || e.r.includes("World") || e === usE)) continue;
     const tsv = b === "jp" ? ' data-tsv="jp"' : b === "us" ? ' data-tsv="us"' : b === "eu" ? ' data-tsv="eu"' : "";
-    altLines.push({ b, html: `<div class="ports"${tsv}>${flag} ${esc(e.t)}</div>` });
+    altLines.push({ b, html: `<div class="ports"${tsv}>${entryFlags(e)} ${esc(e.t)}</div>` });
   }
   const MIXRANK = { us: 0, world: 1, eu: 2, jp: 3 };
   const mixSubs = altLines.slice().sort((x, y) => MIXRANK[x.b] - MIXRANK[y.b]).map(l => l.html).join("");
@@ -789,32 +798,33 @@ function titleSet(r){
   const order = TMODE === "jp" ? [[usT, "🇺🇸"], [woT, "🌍"], [euT, "🇪🇺"]]
               : TMODE === "eu" ? [[usT, "🇺🇸"], [woT, "🌍"], [jpT, "🇯🇵"]]
               : [[woT, "🌍"], [euT, "🇪🇺"], [jpT, "🇯🇵"]];
+  const RANK = TMODE === "jp" ? { us: 0, world: 1, eu: 2, jp: 3 }
+             : TMODE === "eu" ? { us: 0, world: 1, jp: 2, eu: 3 }
+             : { world: 0, eu: 1, jp: 2, us: 3 };
+  const srcOf = t => (usE && t === usE.t) ? usE
+    : (jpE && t === jpE.t) ? jpE
+    : (euE && t === euE.t) ? euE
+    : (woE && t === woE.t) ? woE
+    : (t === r.title && headE) ? headE : null;
   const seenT = new Set([want]);
   const lines = [];
-  for (const [t, flag0] of order) {
+  for (const [t, slotFlag] of order) {
     if (t && !seenT.has(t)) {
       seenT.add(t);
-      let flag = flag0;
-      // A fallback line that shows the base title takes the headline's
-      // own region flag, not the slot's: retagging the headline entry
-      // (e.g. U.N. Squadron USA -> World) must change the flag (Syl,
-      // 2026-12-04).
-      if (t === r.title && t !== r.west && headE) {
-        const hb = bucketOf(headE);
-        if (hb) flag = hb === "jp" ? "🇯🇵" : hb === "us" ? "🇺🇸" : hb === "eu" ? "🇪🇺" : "🌍";
-      } else if (usE && t === usE.t && bucketOf(usE) === "world") {
-        // Same title in the US and the World: the World subtitle wins
-        // over the US one (Syl, 2026-12-04).
-        flag = "🌍";
-      }
-      const tsv = flag === "🇯🇵" ? ' data-tsv="jp"' : flag === "🇺🇸" ? ' data-tsv="us"' : flag === "🇪🇺" ? ' data-tsv="eu"' : "";
-      if ((t === r.west && r.west_console) || (t === r.title && r.title_console)) lines.push(`<div class="ports"${tsv}><span class="westcon" data-tip="${esc(westTip(r))}">${esc(t)}${INFO_SVG}</span></div>`);
-      else lines.push(`<div class="ports"${tsv}>${flag} ${esc(t)}</div>`);
+      let flag = slotFlag, b = slotFlag === "🇺🇸" ? "us" : slotFlag === "🇪🇺" ? "eu" : slotFlag === "🇯🇵" ? "jp" : "world";
+      const srcE = t === r.west ? null : srcOf(t);
+      if (srcE) { flag = entryFlags(srcE) || slotFlag; b = bucketOf(srcE) || b; }
+      const tsv = b === "jp" ? ' data-tsv="jp"' : b === "us" ? ' data-tsv="us"' : b === "eu" ? ' data-tsv="eu"' : "";
+      const html = ((t === r.west && r.west_console) || (t === r.title && r.title_console))
+        ? `<div class="ports"${tsv}><span class="westcon" data-tip="${esc(westTip(r))}">${esc(t)}${INFO_SVG}</span></div>`
+        : `<div class="ports"${tsv}>${flag} ${esc(t)}</div>`;
+      lines.push({ b, html });
     }
   }
+  lines.sort((x, y) => (RANK[x.b] ?? 9) - (RANK[y.b] ?? 9));
   const headHtml = ((want === r.west && r.west_console) || (want === r.title && r.title_console))
     ? `<span class="westcon" data-tip="${esc(westTip(r))}">${esc(want)}${INFO_SVG}</span>` : esc(want);
-  return { head: want, headHtml, subsHtml: lines.join("") };
+  return { head: want, headHtml, subsHtml: lines.map(l => l.html).join("") };
 }
 
 function cardHtml(r){
