@@ -672,6 +672,10 @@ function renderCoreHead(){
   title.classList.remove("own"); title.title = "";
   $("l-share").hidden = true; $("l-del").hidden = true; $("l-copy").hidden = true;
   const parts = [];
+  const cdesc = coreDescOf(COREVIEW.pid, m);
+  const clink = coreLinkOf(COREVIEW.pid, m);
+  if (cdesc) parts.push(`<span class="descwhite">${descHtml(cdesc)}${clink ? ` <a href="${esc(clink.href)}" target="_blank" rel="noopener">${esc(clink.label)}</a>` : ""}</span>${ADMIN_MODE ? ` <button type="button" class="adminbtn" id="cv-descedit" title="Edit the core description">✎</button>` : ""}`);
+  else if (ADMIN_MODE) parts.push(`<button type="button" class="adminbtn" id="cv-descedit">✎ Add a description…</button>`);
   if (e.authors.length) parts.push(`by ${e.authors.map(a => `<a href="${esc(a.url)}" target="_blank" rel="noopener">${esc(a.name)}</a>`).join(", ")}`);
   const meta = [];
   if (m.v && /^v?\d+\.\d+/.test(m.v)) meta.push("Version " + m.v.replace(/^v/, ""));
@@ -679,10 +683,6 @@ function renderCoreHead(){
   if (m.r && m.r !== m.u) meta.push("First released " + fmtDate(m.r));
   if (meta.length) parts.push(meta.join(" · "));
   if (m.hist && m.hist.length) parts.push(`<a href="#" id="cv-histlink">Release history (${m.hist.length})</a><span id="cv-hist" hidden>${m.hist.map(h => `<br>${fmtDate(h.d)} — ${esc(h.v)}`).join("")}</span>`);
-  const cdesc = coreDescOf(COREVIEW.pid, m);
-  const clink = coreLinkOf(COREVIEW.pid, m);
-  if (cdesc) parts.push(`<span class="descwhite">${descHtml(cdesc)}${clink ? ` <a href="${esc(clink.href)}" target="_blank" rel="noopener">${esc(clink.label)}</a>` : ""}</span>${ADMIN_MODE ? ` <button type="button" class="adminbtn" id="cv-descedit" title="Edit the core description">✎</button>` : ""}`);
-  else if (ADMIN_MODE) parts.push(`<button type="button" class="adminbtn" id="cv-descedit">✎ Add a description…</button>`);
   const desc = $("listdesc");
   desc.hidden = false; desc.classList.remove("own", "ph", "descwhite"); desc.title = "";
   desc.innerHTML = parts.join("<br>");
