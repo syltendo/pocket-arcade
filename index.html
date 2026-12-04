@@ -747,26 +747,47 @@ function usEntryOf(r){
 }
 function titleSet(r){
   const usE = usEntryOf(r);
+  // Subtitle order (Syl, 2026-12-04): Auto = US, World, Europe, Japan;
+  // US mode = World, Europe, Japan; JP mode = US, World, Europe. A line's
+  // bucket follows the priority of the flag it displays (Japan > USA >
+  // Europe > World); lines keep the data order inside a bucket.
+  const bucketOf = e => e === usE ? "us"
+    : e.r.includes("Japan") ? "jp"
+    : e.r.includes("USA") ? "us"
+    : (e.r.includes("Europe") || e.r.includes("UK")) ? "eu"
+    : e.r.includes("World") ? "world" : null;
   const westHtml = r.west ? (r.west_console
     ? `<div class="ports" data-tsv="us">${westSpan(r)}</div>`
     : `<div class="ports" data-tsv="us">🇺🇸 ${esc(r.west)}</div>`) : "";
-  const altHtml = r.regional.filter(e => e.t !== r.title)
-    .filter(e => e.r.includes("Japan") || e.r.includes("Europe") || e.r.includes("UK") || e === usE)
-    .sort((a, b) => (a.r.includes("Japan") ? 0 : 1) - (b.r.includes("Japan") ? 0 : 1))
-    .map(e => `<div class="ports"${e.r.includes("Japan") ? ' data-tsv="jp"' : e.r.includes("USA") ? ' data-tsv="us"' : (e.r.includes("Europe") || e.r.includes("UK")) ? ' data-tsv="eu"' : ""}>${esc(e.r.includes("Japan") ? "🇯🇵" + ((e.r.includes("Europe") || e.r.includes("UK")) ? "🇪🇺" : "") : e.r.includes("USA") ? "🇺🇸" : (e.r.includes("Europe") || e.r.includes("UK")) ? "🇪🇺" : "")} ${esc(e.t)}</div>`).join("");
-  if (TMODE === "mix") return { head: r.title, headHtml: r.title_console ? `<span class="westcon" data-tip="${esc(westTip(r))}">${esc(r.title)}${INFO_SVG}</span>` : esc(r.title), subsHtml: westHtml + altHtml };
+  const altLines = [];
+  if (r.west) altLines.push({ b: "us", html: westHtml });
+  for (const e of r.regional) {
+    if (e.t === r.title) continue;
+    const b = bucketOf(e);
+    if (!b) continue;
+    if (!(e.r.includes("Japan") || e.r.includes("Europe") || e.r.includes("UK") || e === usE || b === "world")) continue;
+    const flag = e.r.includes("Japan") && (e.r.includes("Europe") || e.r.includes("UK")) ? "🇯🇵🇪🇺"
+      : b === "jp" ? "🇯🇵" : b === "us" ? "🇺🇸" : b === "eu" ? "🇪🇺" : "🌍";
+    const tsv = b === "jp" ? ' data-tsv="jp"' : b === "us" ? ' data-tsv="us"' : b === "eu" ? ' data-tsv="eu"' : "";
+    altLines.push({ b, html: `<div class="ports"${tsv}>${flag} ${esc(e.t)}</div>` });
+  }
+  const MIXRANK = { us: 0, world: 1, eu: 2, jp: 3 };
+  const mixSubs = altLines.slice().sort((x, y) => MIXRANK[x.b] - MIXRANK[y.b]).map(l => l.html).join("");
+  if (TMODE === "mix") return { head: r.title, headHtml: r.title_console ? `<span class="westcon" data-tip="${esc(westTip(r))}">${esc(r.title)}${INFO_SVG}</span>` : esc(r.title), subsHtml: mixSubs };
   const jpE = r.regional.find(e => e.t !== r.title && e.r.includes("Japan"));
   const euE = r.regional.find(e => e.t !== r.title && (e.r.includes("Europe") || e.r.includes("UK")));
+  const woE = r.regional.find(e => e.t !== r.title && bucketOf(e) === "world");
   const headE = r.regional.find(e => e.t === r.title);
   const jpT = jpE ? jpE.t : ((r.west || (headE && headE.r.includes("Japan"))) ? r.title : null);
   const euT = euE ? euE.t : (headE && (headE.r.includes("Europe") || headE.r.includes("UK")) ? r.title : null);
+  const woT = woE ? woE.t : (headE && bucketOf(headE) === "world" ? r.title : null);
   const usT = r.west || (usE ? usE.t : r.title);
   const want = TMODE === "jp" ? jpT : TMODE === "eu" ? euT : usT;
-  if (!want) return { head: r.title, headHtml: esc(r.title), subsHtml: westHtml + altHtml };
-  if (TMODE === "us" && want === r.title) return { head: r.title, headHtml: r.title_console ? `<span class="westcon" data-tip="${esc(westTip(r))}">${esc(r.title)}${INFO_SVG}</span>` : esc(r.title), subsHtml: westHtml + altHtml };
-  const order = TMODE === "jp" ? [[usT, "🇺🇸"], [euT, "🇪🇺"]]
-              : TMODE === "eu" ? [[usT, "🇺🇸"], [jpT, "🇯🇵"]]
-              : [[jpT, "🇯🇵"], [euT, "🇪🇺"]];
+  if (!want) return { head: r.title, headHtml: esc(r.title), subsHtml: mixSubs };
+  if (TMODE === "us" && want === r.title) return { head: r.title, headHtml: r.title_console ? `<span class="westcon" data-tip="${esc(westTip(r))}">${esc(r.title)}${INFO_SVG}</span>` : esc(r.title), subsHtml: mixSubs };
+  const order = TMODE === "jp" ? [[usT, "🇺🇸"], [woT, "🌍"], [euT, "🇪🇺"]]
+              : TMODE === "eu" ? [[usT, "🇺🇸"], [woT, "🌍"], [jpT, "🇯🇵"]]
+              : [[woT, "🌍"], [euT, "🇪🇺"], [jpT, "🇯🇵"]];
   const seenT = new Set([want]);
   const lines = [];
   for (const [t, flag] of order) {
