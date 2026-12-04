@@ -188,6 +188,42 @@
   #tip{display:none;position:fixed;z-index:70;max-width:min(280px,86vw);white-space:pre-line;max-height:70vh;overflow:hidden;background:#1c2733;color:#e8eef4;border:1px solid var(--line);border-radius:8px;padding:8px 11px;font-size:12.5px;line-height:1.45;box-shadow:0 8px 24px rgba(0,0,0,.45);pointer-events:none}
   #tip .tip-off{opacity:.45}
   #tip .tip-sep{border-top:1px solid #54687f;margin:8px 0}
+  /* Admin mode (Syl, 2026-12-03): overrides editor */
+  .adminbtn{margin-left:6px;padding:0 5px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--muted);font-size:11px;line-height:1.5;cursor:pointer;vertical-align:1px}
+  .adminbtn:hover{color:var(--accent);border-color:var(--accent)}
+  .adminbtn.hasov{color:var(--accent);border-color:var(--accent)}
+  #admin-modal{position:fixed;inset:0;background:rgba(4,8,14,.66);z-index:120;display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:22px 10px}
+  #admin-modal[hidden]{display:none}
+  .af-card{background:var(--panel);border:1px solid var(--line);border-radius:12px;max-width:700px;width:100%;padding:16px 18px;color:var(--text)}
+  .af-head{display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:15px;margin-bottom:10px}
+  .af-x{border:1px solid var(--line);background:none;color:var(--muted);border-radius:6px;cursor:pointer;padding:2px 8px}
+  .af-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px}
+  .af-lab{display:block;font-size:12px;color:var(--muted);margin:7px 0}
+  .af-lab input[type="text"],.af-lab textarea{width:100%;box-sizing:border-box;margin-top:3px;background:var(--bg);border:1px solid var(--line);border-radius:7px;color:var(--text);padding:6px 8px;font-size:13px}
+  .af-sec{font-weight:700;font-size:13px;margin:14px 0 6px}
+  .af-add{margin-left:8px;border:1px solid var(--line);background:none;color:var(--accent);border-radius:6px;cursor:pointer;font-size:12px;padding:1px 8px}
+  .af-row{display:flex;gap:8px;align-items:center;margin:5px 0;flex-wrap:wrap}
+  .af-row input[type="text"]{background:var(--bg);border:1px solid var(--line);border-radius:7px;color:var(--text);padding:5px 7px;font-size:12.5px}
+  .af-row .af-reg-t{flex:1;min-width:150px}
+  .af-row .af-port-l{width:170px}.af-row .af-port-y{width:70px}.af-row .af-port-a{flex:1;min-width:120px}
+  .af-chk{font-size:12px;color:var(--muted)}
+  .af-del{border:1px solid var(--line);background:none;color:var(--muted);border-radius:6px;cursor:pointer;padding:2px 7px}
+  .af-flags{display:flex;gap:16px;margin:12px 0 2px}
+  .af-chkwrap{font-size:12.5px;color:var(--text)}
+  #af-preview{border:1px dashed var(--line);border-radius:8px;padding:9px 11px}
+  .af-pv-title{font-size:15px;font-weight:600}
+  .af-pv-meta{font-size:12px;color:var(--muted);margin-top:4px}
+  .af-msg{font-size:12.5px;color:var(--accent);min-height:17px;margin:8px 0}
+  .af-actions{display:flex;gap:8px;align-items:center;margin-top:10px}
+  .af-actions button{border:1px solid var(--line);background:var(--bg);color:var(--text);border-radius:7px;cursor:pointer;padding:6px 12px;font-size:13px}
+  .af-actions .af-primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+  .af-actions .af-danger{color:#e5534b}
+  .af-spacer{flex:1}
+  .af-lrow{display:flex;gap:8px;align-items:center;border-top:1px solid var(--line);padding:8px 0}
+  .af-lmain{flex:1;font-size:13px}
+  .af-lkey,.af-lfields{color:var(--muted);font-size:12px}
+  .af-lrow button{border:1px solid var(--line);background:var(--bg);color:var(--text);border-radius:7px;cursor:pointer;padding:4px 10px;font-size:12.5px}
+  .af-lrow .af-danger{color:#e5534b}
   #coreview{max-width:1100px;margin:0 auto;padding:20px 16px 34px}
   #coreview h2{margin:0 0 2px;font-size:25px}
   .cv-back{background:none;border:none;color:var(--accent);cursor:pointer;font-size:14px;padding:0 0 12px}
@@ -472,7 +508,7 @@
       <p id="listdesc" hidden></p>
     </div>
     <div id="toolbar"><button id="sbtoggle" type="button" title="Hide filters" aria-label="Hide filters" aria-expanded="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="9.5" y1="4" x2="9.5" y2="20"/></svg></button><span class="listmenuwrap"><button id="listmenu-btn" type="button" title="Lists" aria-label="Lists">Lists ▾</button><div id="listmenu" hidden></div></span><button id="coresbtn" type="button" title="Browse all cores" hidden>Cores</button><span id="countbar" class="count"></span><span id="qwrap"><button id="qbtn" type="button" title="Search" aria-label="Search" aria-expanded="false"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="21" y2="21"/></svg></button><span id="qpop"><input type="search" id="q" placeholder="Title or MAME set (e.g. sf2ce)…" aria-label="Search"></span></span><div class="titleswitch" id="tmodeswitch" role="group" aria-label="Title names"><button type="button" data-tmode="mix" class="on" title="Best-known title for each game, regional variants below">Auto</button><button type="button" data-tmode="us" title="US title first, strictly">🇺🇸 <span class="tmlab">US</span></button><button type="button" data-tmode="jp" title="Japanese title first">🇯🇵 <span class="tmlab">JP</span></button></div><div class="viewswitch" role="group" aria-label="View mode"><button type="button" data-view="table" class="on" title="Table view" aria-label="Table view"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="3" y1="9.5" x2="21" y2="9.5"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="9" y1="9.5" x2="9" y2="20"/></svg></button><button type="button" data-view="grid" title="Grid view" aria-label="Grid view"><svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg></button><button type="button" data-view="compact" title="Compact view" aria-label="Compact view"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="8" y1="5" x2="21" y2="5"/><line x1="8" y1="9.7" x2="21" y2="9.7"/><line x1="8" y1="14.3" x2="21" y2="14.3"/><line x1="8" y1="19" x2="21" y2="19"/><circle cx="4" cy="5" r="1.3" fill="currentColor" stroke="none"/><circle cx="4" cy="9.7" r="1.3" fill="currentColor" stroke="none"/><circle cx="4" cy="14.3" r="1.3" fill="currentColor" stroke="none"/><circle cx="4" cy="19" r="1.3" fill="currentColor" stroke="none"/></svg></button></div>
-      <button id="apbtn" type="button" title="Play every video in the current list, one after another">▶ <span class="aplab">Autoplay</span></button><span class="setwrap"><button id="setbtn" type="button" title="Display settings" aria-label="Display settings"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button><div id="setpanel" hidden><h4>Columns</h4><label><input type="checkbox" data-col="snap" checked> Screenshot</label><div class="titleswitch" id="thumbswitch" role="group" aria-label="Table screenshots" style="margin:2px 0 8px"><button type="button" data-thumb="title" class="on">Title screen</button><button type="button" data-thumb="snap">Gameplay</button></div><label><input type="checkbox" data-col="year" checked> Year</label><label><input type="checkbox" data-col="pub" checked> Publisher</label><label><input type="checkbox" data-col="genre" checked> Genre</label><label><input type="checkbox" data-col="players" checked> Players</label><label><input type="checkbox" data-col="core" checked> Core</label><label><input type="checkbox" data-col="ports" checked> Ports</label><h4>Notes</h4><label><input type="checkbox" id="dc-notes" checked> Game notes</label><h4>My SD card</h4><button id="scanbtn" type="button">Scan my SD card…</button><div id="scanstatus" class="scanstatus"></div><div class="titleswitch cardswitch" id="cardswitch" role="group" aria-label="SD card filter" hidden><button type="button" data-card="all" class="on">All</button><button type="button" data-card="on">On card</button><button type="button" data-card="not">Not on card</button></div><button id="setreset" type="button">Reset to defaults</button></div></span></div>
+      <button id="apbtn" type="button" title="Play every video in the current list, one after another">▶ <span class="aplab">Autoplay</span></button><span class="setwrap"><button id="setbtn" type="button" title="Display settings" aria-label="Display settings"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button><div id="setpanel" hidden><h4>Columns</h4><label><input type="checkbox" data-col="snap" checked> Screenshot</label><div class="titleswitch" id="thumbswitch" role="group" aria-label="Table screenshots" style="margin:2px 0 8px"><button type="button" data-thumb="title" class="on">Title screen</button><button type="button" data-thumb="snap">Gameplay</button></div><label><input type="checkbox" data-col="year" checked> Year</label><label><input type="checkbox" data-col="pub" checked> Publisher</label><label><input type="checkbox" data-col="genre" checked> Genre</label><label><input type="checkbox" data-col="players" checked> Players</label><label><input type="checkbox" data-col="core" checked> Core</label><label><input type="checkbox" data-col="ports" checked> Ports</label><h4>Notes</h4><label><input type="checkbox" id="dc-notes" checked> Game notes</label><h4>My SD card</h4><button id="scanbtn" type="button">Scan my SD card…</button><div id="scanstatus" class="scanstatus"></div><div class="titleswitch cardswitch" id="cardswitch" role="group" aria-label="SD card filter" hidden><button type="button" data-card="all" class="on">All</button><button type="button" data-card="on">On card</button><button type="button" data-card="not">Not on card</button></div><button id="setreset" type="button">Reset to defaults</button><div id="admin-sec" hidden><h4>Admin</h4><label><input type="checkbox" id="admin-mode"> Admin mode — edit game data</label><button id="admin-list" type="button" style="margin-top:6px">My corrections…</button></div></div></span></div>
     <div class="tablewrap" id="tablewrap"><table>
       <thead><tr>
         <th class="c-snap"></th><th class="sortable" data-sort="title">Game</th><th class="sortable c-year" data-sort="year">Year</th><th class="sortable c-pub" data-sort="pub">Publisher</th><th class="sortable c-genre" data-sort="genre">Genre</th>
@@ -757,7 +793,7 @@ function cardHtml(r){
   return `<div class="card">
     ${DISP.cols.snap ? `<div class="card-snap">${thumbOf(r) ? `<img class="snap" loading="lazy" src="snaps/${esc(thumbOf(r))}" data-lbi="${r._lbi}" alt="" title="Click to enlarge">${vid}` : `<span class="card-nosnap">No screenshot</span>`}${cardPill(r)}${thumbOf(r) ? favBtn : favBtnStatic}</div>` : ""}
     <div class="card-body">
-      <div class="card-title">${ts.headHtml}${wikiHtml}${kindHtml}</div>
+      <div class="card-title">${ts.headHtml}${wikiHtml}${kindHtml}${adminBtnHtml(r)}</div>
       ${ts.subsHtml}
       ${meta1 ? `<div class="card-meta">${meta1}</div>` : ""}
       ${meta2 ? `<div class="card-meta">${meta2}</div>` : ""}
@@ -861,7 +897,7 @@ function apply(){
       + (r.proto ? ' <span class="badge b-proto">PROTO</span>' : "");
     return `<tr>
     <td class="snapcell c-snap">${thumbOf(r)?`<span class="snapwrap"><img class="snap ${r.vertical?"snap-v":"snap-h"}" loading="lazy" src="snaps/${esc(thumbOf(r))}" data-title="${esc(r.title)}" data-lbi="${r._lbi}" alt="" title="Click to enlarge">${cardPill(r)}${favBtn}</span>`:`${cardPill(r, true)}${favBtnStatic}`}</td>
-    <td class="title">${ts.headHtml}${wikiHtml}${kindHtml}${ts.subsHtml}${noteHtml}${blurbHtml}</td>
+    <td class="title">${ts.headHtml}${wikiHtml}${kindHtml}${ts.subsHtml}${noteHtml}${blurbHtml}${adminBtnHtml(r)}</td>
     <td class="c-year">${r.year ? `<span class="flink" data-year="${r.year}" title="Show only ${r.year}">${r.year}</span>` : "—"}</td>
     <td class="c-pub">${r.manufacturer ? `<span class="flink" data-pub="${esc(r.manufacturer)}" title="Show only this publisher">${esc(r.manufacturer)}</span>` : "—"}</td>
     <td class="c-genre">${esc((r.genres && r.genres.length ? r.genres.join(", ") : r.genre) || "—")}</td>
@@ -1631,6 +1667,7 @@ async function onSignedIn(user){
     await syncAll();   // first sign-in: import this device's lists
   }
   refreshListHead(); apply();
+  checkAdmin();
   setSyncMsg("Lists synced ✓");
 }
 function onSignedOut(){
@@ -1641,6 +1678,7 @@ function onSignedOut(){
   $("auth-btn").classList.remove("signed");
   $("auth-btn").title = "Sign in";
   $("auth-btn-label").hidden = false;
+  IS_ADMIN = false; ADMIN_MODE = false; refreshAdminUI();
   refreshListHead(); apply();
 }
 function initAuth(){
@@ -1819,7 +1857,338 @@ async function scanCard(){
 $("scanbtn").addEventListener("click", scanCard);
 refreshCardUI();
 
-fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(d => {
+// ---- Admin overrides (Syl, 2026-12-03): corrections stored in Supabase
+// (table "overrides"), applied over games.json at load — before the
+// search index is built, so a corrected title is searchable at once.
+// Fail-open: if Supabase is unreachable, the site runs on the base data.
+// Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
+let IS_ADMIN = false, ADMIN_MODE = false;
+let OVERRIDES = {};        // key -> {fields, updated_at}
+let OVERRIDE_NOTES = {};   // key -> note text carried by an override
+let BASE_BY_KEY = {};      // key -> pristine games.json record (overridden keys only)
+let BASE_NOTES = {};       // key -> pristine notes.json value (overridden keys only)
+const OV_GENRES = ["Action", "Platformer", "Adventure", "Run 'n' Gun", "Shoot 'em Up", "Light Gun", "Vs. Fighting", "Racing", "Puzzle", "Beat 'em Up", "Sports", "Maze", "Quiz", "Tabletop", "Other"];
+const OV_REGIONS = ["Japan", "USA", "Europe", "UK", "World"];
+async function ovFetch(path, opts = {}){
+  const headers = { apikey: SUPABASE_ANON_KEY, ...(opts.headers || {}) };
+  let token = SUPABASE_ANON_KEY;
+  try { if (sb) { const s = await sb.auth.getSession(); if (s && s.data && s.data.session) token = s.data.session.access_token; } } catch (e) {}
+  headers.Authorization = "Bearer " + token;
+  if (opts.body) headers["Content-Type"] = "application/json";
+  return fetch(SUPABASE_URL + "/rest/v1/" + path, { ...opts, headers });
+}
+async function loadOverrides(timeoutMs){
+  const p = (async () => {
+    try {
+      const res = await ovFetch("overrides?select=key,fields,updated_at");
+      if (!res.ok) return {};
+      const rows = await res.json();
+      const map = {};
+      for (const row of rows) if (row && row.key && row.fields && typeof row.fields === "object")
+        map[row.key] = { fields: row.fields, updated_at: row.updated_at || null };
+      return map;
+    } catch (e) { return {}; }
+  })();
+  return Promise.race([p, new Promise(res => setTimeout(() => res({}), timeoutMs))]);
+}
+const OV_PROMISE = loadOverrides(1500);
+function ovFields(key){ const o = OVERRIDES[key]; return o ? o.fields : null; }
+function applyOverrideFields(r, f){
+  if (!f) return;
+  if (f.title !== undefined) r.title = f.title;
+  if (f.west !== undefined) r.west = f.west || null;
+  if (f.west_console !== undefined) { if (f.west_console) r.west_console = true; else delete r.west_console; }
+  if (f.title_tip !== undefined) { if (f.title_tip) r.title_tip = f.title_tip; else delete r.title_tip; }
+  if (f.regional !== undefined) r.regional = Array.isArray(f.regional) ? f.regional : [];
+  if (f.genres !== undefined) { r.genres = Array.isArray(f.genres) ? f.genres : []; r.genre = r.genres[0] || ""; r.genre_top = r.genre; }
+  if (f.wiki !== undefined) r.wiki = f.wiki || null;
+  if (f.manufacturer !== undefined) r.manufacturer = f.manufacturer || "";
+  if (f.home_ports !== undefined) { r.home_ports = Array.isArray(f.home_ports) ? f.home_ports : []; r._ports = [...new Set(r.home_ports.map(canonPort))]; }
+  if (f.ports_aka !== undefined) r.ports_aka = f.ports_aka || {};
+  if (f.port_years !== undefined) r.port_years = f.port_years || {};
+  if (f.proto !== undefined) { if (f.proto) r.proto = true; else delete r.proto; }
+  if (f.hack !== undefined) { if (f.hack) r.hack = true; else delete r.hack; }
+  if (f.brew !== undefined) { if (f.brew) r.brew = true; else delete r.brew; }
+}
+function captureBaseNotes(){
+  for (const k in OVERRIDE_NOTES)
+    if (NOTES[k] !== undefined && NOTES[k] !== OVERRIDE_NOTES[k] && !(k in BASE_NOTES)) BASE_NOTES[k] = NOTES[k];
+}
+function applyOverrideNotes(){
+  captureBaseNotes();
+  for (const k in OVERRIDE_NOTES) {
+    if (OVERRIDE_NOTES[k]) NOTES[k] = OVERRIDE_NOTES[k]; else delete NOTES[k];
+  }
+}
+function rebuildSearch(r){
+  r._q = normSearch([r.title, r.set || "", ...r.regional.map(e => e.t), ...(r.west ? [r.west] : []),
+    ...Object.values(r.ports_aka || {}), ...(r.series || []),
+    ...r.versions.flatMap(v => [v.set || "", v.title])].join(" "));
+  r._qt = new Set(r._q.split(/[^a-z0-9]+/).filter(Boolean));
+  r._qc = [r.title, r.set || "", ...r.regional.map(e => e.t), ...(r.west ? [r.west] : []),
+    ...Object.values(r.ports_aka || {}), ...(r.series || []),
+    ...r.versions.flatMap(v => [v.set || "", v.title])].join(" ").toLowerCase().replace(/[^a-z0-9]+/g, "");
+  r._nq = false;
+}
+function adminBtnHtml(r){
+  if (!ADMIN_MODE) return "";
+  const has = !!ovFields(keyOf(r));
+  return `<button class="adminbtn${has ? " hasov" : ""}" data-admin="${esc(keyOf(r))}" type="button" title="${has ? "Edit — this game has a correction" : "Edit this game (admin)"}">✎</button>`;
+}
+async function checkAdmin(){
+  IS_ADMIN = false;
+  try {
+    if (sbUser) {
+      const res = await ovFetch("admins?select=user_id&user_id=eq." + encodeURIComponent(sbUser.id));
+      if (res.ok) { const rows = await res.json(); IS_ADMIN = Array.isArray(rows) && rows.length > 0; }
+    }
+  } catch (e) {}
+  refreshAdminUI();
+}
+function refreshAdminUI(){
+  const sec = $("admin-sec"); if (sec) sec.hidden = !IS_ADMIN;
+  if (!IS_ADMIN && ADMIN_MODE) { ADMIN_MODE = false; const c = $("admin-mode"); if (c) c.checked = false; }
+  if (typeof DATA !== "undefined" && DATA.length) apply();
+}
+// ---- Editor modal ----
+let EDIT = null;   // {key, rec, base, baseNote, baseNoteIsObj}
+function ensureAdminModal(){
+  if ($("admin-modal")) return;
+  document.body.insertAdjacentHTML("beforeend", `
+  <div id="admin-modal" hidden>
+    <div class="af-card">
+      <div id="af-edit-view">
+        <div class="af-head"><span id="af-title-head">Edit game</span><button type="button" class="af-x" data-afclose>✕</button></div>
+        <div class="af-grid">
+          <label class="af-lab">Title <input type="text" id="af-title"></label>
+          <label class="af-lab">Publisher <input type="text" id="af-pub"></label>
+          <label class="af-lab">Western name (west) <input type="text" id="af-west"></label>
+          <label class="af-lab af-chkwrap"><input type="checkbox" id="af-westcon"> Console-only western name</label>
+          <label class="af-lab">Western-name info text <input type="text" id="af-tip"></label>
+          <label class="af-lab">Wikipedia / wiki URL <input type="text" id="af-wiki" placeholder="https://…"></label>
+        </div>
+        <div class="af-sec">Regional titles <button type="button" class="af-add" id="af-reg-add">+ Add</button></div>
+        <div id="af-regional"></div>
+        <label class="af-lab">Genres (comma-separated, first = main) <input type="text" id="af-genres" list="af-genre-list"><datalist id="af-genre-list">${OV_GENRES.map(g => `<option value="${g}">`).join("")}</datalist></label>
+        <label class="af-lab">Note / blurb <span id="af-note-hint"></span><textarea id="af-note" rows="2"></textarea></label>
+        <div class="af-sec">Ports <button type="button" class="af-add" id="af-port-add">+ Add</button></div>
+        <div id="af-ports"></div>
+        <div class="af-flags">
+          <label class="af-chkwrap"><input type="checkbox" id="af-proto"> PROTO</label>
+          <label class="af-chkwrap"><input type="checkbox" id="af-hack"> HACK</label>
+          <label class="af-chkwrap"><input type="checkbox" id="af-brew"> HOMEBREW</label>
+        </div>
+        <div class="af-sec">Preview (Auto mode)</div>
+        <div id="af-preview"></div>
+        <div id="af-msg" class="af-msg"></div>
+        <div class="af-actions">
+          <button type="button" id="af-remove" class="af-danger">Remove correction</button>
+          <span class="af-spacer"></span>
+          <button type="button" data-afclose>Cancel</button>
+          <button type="button" id="af-save" class="af-primary">Save correction</button>
+        </div>
+      </div>
+      <div id="af-list-view" hidden>
+        <div class="af-head"><span>My corrections</span><button type="button" class="af-x" data-afclose>✕</button></div>
+        <div id="af-list-rows"></div>
+        <div class="af-actions"><button type="button" data-afclose>Close</button></div>
+      </div>
+    </div>
+  </div>`);
+  $("admin-modal").addEventListener("click", e => { if (e.target === $("admin-modal")) closeAdminModal(); });
+  document.querySelectorAll("[data-afclose]").forEach(b => b.addEventListener("click", closeAdminModal));
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && $("admin-modal") && !$("admin-modal").hidden) closeAdminModal(); });
+  $("af-reg-add").addEventListener("click", () => { $("af-regional").appendChild(afRegionalRow(null)); });
+  $("af-port-add").addEventListener("click", () => { $("af-ports").appendChild(afPortRow(null)); });
+  $("af-save").addEventListener("click", afSave);
+  $("af-remove").addEventListener("click", async () => { if (EDIT && ovFields(EDIT.key)) { await ovDelete(EDIT.key); afApplyToRecord(EDIT.key, EDIT.rec, EDIT.base, null); closeAdminModal(); apply(); } });
+  $("af-edit-view").addEventListener("input", afPreview);
+}
+function closeAdminModal(){ const m = $("admin-modal"); if (m) m.hidden = true; EDIT = null; }
+function afMsg(t){ const el = $("af-msg"); if (el) el.textContent = t || ""; }
+function afRegionalRow(e){
+  const div = document.createElement("div"); div.className = "af-row";
+  div.innerHTML = `<input type="text" class="af-reg-t" value="${esc(e ? e.t : "")}" placeholder="Title">` +
+    OV_REGIONS.map(rg => `<label class="af-chk"><input type="checkbox" class="af-reg-r" value="${rg}"${e && e.r.includes(rg) ? " checked" : ""}> ${rg}</label>`).join("") +
+    `<button type="button" class="af-del" title="Remove">✕</button>`;
+  div.querySelector(".af-del").addEventListener("click", () => { div.remove(); afPreview(); });
+  return div;
+}
+function afPortRow(p){
+  const div = document.createElement("div"); div.className = "af-row";
+  div.innerHTML = `<input type="text" class="af-port-l" value="${esc(p ? p.label : "")}" placeholder="System (e.g. SNES)" list="af-port-list">
+    <input type="text" class="af-port-y" value="${esc(p && p.year != null ? String(p.year) : "")}" placeholder="Year">
+    <input type="text" class="af-port-a" value="${esc(p ? p.aka || "" : "")}" placeholder="Also known as">
+    <button type="button" class="af-del" title="Remove">✕</button>`;
+  div.querySelector(".af-del").addEventListener("click", () => { div.remove(); afPreview(); });
+  return div;
+}
+function afReadForm(){
+  const regional = [...document.querySelectorAll("#af-regional .af-row")].map(row => {
+    const t = row.querySelector(".af-reg-t").value.trim();
+    const regs = [...row.querySelectorAll(".af-reg-r")].filter(c => c.checked).map(c => c.value);
+    return t ? { t, r: regs } : null;
+  }).filter(Boolean);
+  const ports = [...document.querySelectorAll("#af-ports .af-row")].map(row => ({
+    label: row.querySelector(".af-port-l").value.trim(),
+    year: row.querySelector(".af-port-y").value.trim(),
+    aka: row.querySelector(".af-port-a").value.trim()
+  })).filter(p => p.label);
+  const ports_aka = {}, port_years = {};
+  for (const p of ports) { if (p.aka) ports_aka[p.label] = p.aka; if (p.year) port_years[p.label] = /^\d+$/.test(p.year) ? +p.year : p.year; }
+  return {
+    title: $("af-title").value.trim(),
+    west: $("af-west").value.trim() || null,
+    west_console: $("af-westcon").checked,
+    title_tip: $("af-tip").value.trim() || null,
+    regional,
+    genres: $("af-genres").value.split(",").map(s => s.trim()).filter(Boolean),
+    note: $("af-note").value,
+    wiki: $("af-wiki").value.trim() || null,
+    home_ports: ports.map(p => p.label), ports_aka, port_years,
+    manufacturer: $("af-pub").value.trim(),
+    proto: $("af-proto").checked, hack: $("af-hack").checked, brew: $("af-brew").checked
+  };
+}
+function afBaseValues(base, baseNote){
+  return {
+    title: base.title, west: base.west || null, west_console: !!base.west_console,
+    title_tip: base.title_tip || null, regional: base.regional || [],
+    genres: base.genres || [], note: baseNote || "", wiki: base.wiki || null,
+    home_ports: base.home_ports || [], ports_aka: base.ports_aka || {}, port_years: base.port_years || {},
+    manufacturer: base.manufacturer || "", proto: !!base.proto, hack: !!base.hack, brew: !!base.brew
+  };
+}
+function afDiff(form, baseVals){
+  const out = {};
+  for (const k in form) if (JSON.stringify(form[k]) !== JSON.stringify(baseVals[k])) out[k] = form[k];
+  return out;
+}
+function afPreview(){
+  if (!EDIT) return;
+  const form = afReadForm();
+  const clone = JSON.parse(JSON.stringify(EDIT.base));
+  applyOverrideFields(clone, form);
+  const savedMode = TMODE; TMODE = "mix";
+  const ts = titleSet(clone);
+  const scr = titleSnapOf(clone) || clone.snap;
+  TMODE = savedMode;
+  $("af-preview").innerHTML = `<div class="af-pv-title">${ts.headHtml}${ts.subsHtml}</div>` +
+    `<div class="af-pv-meta">Auto screen: ${esc(scr || "—")} · Genres: ${esc((clone.genres || []).join(", ") || "—")} · Publisher: ${esc(clone.manufacturer || "—")}</div>` +
+    (form.note ? `<div class="gnote">${linkifyGames(form.note, EDIT.key)}</div>` : "");
+}
+async function openAdminEditor(key){
+  const rec = DATA.find(r => keyOf(r) === key); if (!rec) return;
+  ensureAdminModal();
+  const base = BASE_BY_KEY[key] ? JSON.parse(JSON.stringify(BASE_BY_KEY[key])) : JSON.parse(JSON.stringify(rec));
+  if (ovFields(key) && ovFields(key).note !== undefined && !(key in BASE_NOTES)) {
+    try { const n = await (await fetch("notes.json", { cache: "no-cache" })).json();
+      const v = n[key] !== undefined ? n[key] : n[base.title]; if (v !== undefined) BASE_NOTES[key] = v; } catch (e) {}
+  }
+  let bn = (key in BASE_NOTES) ? BASE_NOTES[key] : NOTES[key];
+  if (bn === undefined) bn = NOTES[base.title];
+  const baseNoteIsObj = !!bn && typeof bn === "object";
+  const baseNote = typeof bn === "string" ? bn : (baseNoteIsObj ? (bn.mix || "") : "");
+  EDIT = { key, rec, base, baseNote, baseNoteIsObj };
+  $("af-edit-view").hidden = false; $("af-list-view").hidden = true;
+  $("af-title-head").textContent = "Edit — " + base.title + " (" + key + ")";
+  $("af-title").value = rec.title || "";
+  $("af-pub").value = rec.manufacturer || "";
+  $("af-west").value = rec.west || "";
+  $("af-westcon").checked = !!rec.west_console;
+  $("af-tip").value = rec.title_tip || "";
+  $("af-wiki").value = rec.wiki || "";
+  $("af-genres").value = (rec.genres || []).join(", ");
+  const curNote = OVERRIDE_NOTES[key] !== undefined ? OVERRIDE_NOTES[key] : noteOf(rec);
+  $("af-note").value = curNote || "";
+  $("af-note-hint").textContent = baseNoteIsObj ? "(the base note has per-mode variants — saving replaces it with a single text)" : "";
+  $("af-regional").innerHTML = "";
+  (rec.regional || []).forEach(e => $("af-regional").appendChild(afRegionalRow(e)));
+  $("af-ports").innerHTML = "";
+  if (!document.querySelector("#af-port-list")) {
+    const dl = document.createElement("datalist"); dl.id = "af-port-list";
+    dl.innerHTML = [...new Set(DATA.flatMap(r => r.home_ports || []))].sort().map(l => `<option value="${esc(l)}">`).join("");
+    document.body.appendChild(dl);
+  }
+  (rec.home_ports || []).forEach(lab => $("af-ports").appendChild(afPortRow({ label: lab, year: (rec.port_years || {})[lab], aka: (rec.ports_aka || {})[lab] })));
+  $("af-proto").checked = !!rec.proto; $("af-hack").checked = !!rec.hack; $("af-brew").checked = !!rec.brew;
+  $("af-remove").hidden = !ovFields(key);
+  afMsg("");
+  $("admin-modal").hidden = false;
+  afPreview();
+}
+function afApplyToRecord(key, rec, base, fields){
+  const EDITABLE = ["title", "west", "west_console", "title_tip", "regional", "genres", "wiki", "manufacturer", "home_ports", "ports_aka", "port_years", "proto", "hack", "brew"];
+  for (const k of EDITABLE) { if (base[k] === undefined) delete rec[k]; else rec[k] = JSON.parse(JSON.stringify(base[k])); }
+  rec.genre = (rec.genres && rec.genres[0]) || ""; rec.genre_top = rec.genre;
+  rec._ports = [...new Set((rec.home_ports || []).map(canonPort))];
+  if (fields) applyOverrideFields(rec, fields);
+  if (fields && fields.note !== undefined) OVERRIDE_NOTES[key] = fields.note; else delete OVERRIDE_NOTES[key];
+  applyOverrideNotes();
+  rebuildSearch(rec); indexNotes();
+}
+async function ovDelete(key){
+  const res = await ovFetch("overrides?key=eq." + encodeURIComponent(key), { method: "DELETE" });
+  if (!res.ok) throw new Error("HTTP " + res.status);
+  delete OVERRIDES[key];
+}
+async function afSave(){
+  if (!EDIT) return;
+  const form = afReadForm();
+  const bad = form.genres.filter(g => !OV_GENRES.includes(g));
+  if (bad.length) { afMsg("Unknown genre: " + bad.join(", ") + "."); return; }
+  if (!form.title) { afMsg("The title cannot be empty."); return; }
+  const fields = afDiff(form, afBaseValues(EDIT.base, EDIT.baseNote));
+  afMsg("Saving…");
+  try {
+    if (!Object.keys(fields).length) {
+      if (ovFields(EDIT.key)) await ovDelete(EDIT.key);
+      afApplyToRecord(EDIT.key, EDIT.rec, EDIT.base, null);
+      closeAdminModal(); apply();
+      return;
+    }
+    const res = await ovFetch("overrides", { method: "POST", headers: { Prefer: "resolution=merge-duplicates" },
+      body: JSON.stringify({ key: EDIT.key, fields, updated_at: new Date().toISOString(), updated_by: sbUser ? sbUser.id : null }) });
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    OVERRIDES[EDIT.key] = { fields, updated_at: new Date().toISOString() };
+    if (!BASE_BY_KEY[EDIT.key]) BASE_BY_KEY[EDIT.key] = JSON.parse(JSON.stringify(EDIT.base));
+    afApplyToRecord(EDIT.key, EDIT.rec, EDIT.base, fields);
+    closeAdminModal(); apply();
+  } catch (e) { afMsg("Save failed (" + e.message + "). Check that you are registered as admin."); }
+}
+async function openAdminList(){
+  ensureAdminModal();
+  EDIT = null;
+  $("af-edit-view").hidden = true; $("af-list-view").hidden = false;
+  $("admin-modal").hidden = false;
+  $("af-list-rows").innerHTML = "<div class='af-msg'>Loading…</div>";
+  OVERRIDES = await loadOverrides(8000);
+  const keys = Object.keys(OVERRIDES).sort();
+  if (!keys.length) { $("af-list-rows").innerHTML = "<div class='af-msg'>No corrections yet.</div>"; return; }
+  $("af-list-rows").innerHTML = keys.map(k => {
+    const rec = DATA.find(r => keyOf(r) === k);
+    const f = OVERRIDES[k].fields;
+    return `<div class="af-lrow"><div class="af-lmain"><b>${esc(rec ? rec.title : k)}</b> <span class="af-lkey">${esc(k)}</span><br><span class="af-lfields">${esc(Object.keys(f).join(", "))}</span>${OVERRIDES[k].updated_at ? `<br><span class="af-lfields">${esc(OVERRIDES[k].updated_at.slice(0, 10))}</span>` : ""}</div><button type="button" data-afedit="${esc(k)}">Edit</button><button type="button" class="af-danger" data-afdel="${esc(k)}">Remove</button></div>`;
+  }).join("");
+  $("af-list-rows").querySelectorAll("[data-afedit]").forEach(b => b.addEventListener("click", () => openAdminEditor(b.dataset.afedit)));
+  $("af-list-rows").querySelectorAll("[data-afdel]").forEach(b => b.addEventListener("click", async () => {
+    const k = b.dataset.afdel;
+    try { await ovDelete(k); const rec = DATA.find(r => keyOf(r) === k); if (rec && BASE_BY_KEY[k]) afApplyToRecord(k, rec, BASE_BY_KEY[k], null); apply(); openAdminList(); }
+    catch (e) { b.textContent = "Failed"; }
+  }));
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-admin]");
+  if (b) { e.preventDefault(); openAdminEditor(b.dataset.admin); }
+});
+{ const am = $("admin-mode"); if (am) am.addEventListener("change", () => { ADMIN_MODE = am.checked; if (DATA.length) apply(); });
+  const al = $("admin-list"); if (al) al.addEventListener("click", () => { const sp = $("setpanel"); if (sp) sp.hidden = true; openAdminList(); }); }
+
+fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
+  OVERRIDES = await OV_PROMISE;
+  for (const k in OVERRIDES) { const f = OVERRIDES[k].fields; if (f && f.note !== undefined) OVERRIDE_NOTES[k] = f.note; }
+  { const byKey = new Map(d.map(r => [r.set || ("title:" + normTitle(r.title)), r]));
+    for (const k in OVERRIDES) { const r = byKey.get(k); if (r) { BASE_BY_KEY[k] = JSON.parse(JSON.stringify(r)); applyOverrideFields(r, OVERRIDES[k].fields); } } }
   DATA = d.map(r => ({...r, year: r.year ? parseInt(r.year, 10) || null : null,
     _ports: [...new Set((r.home_ports || []).map(canonPort))],
     _q: normSearch([r.title, r.set||"", ...r.regional.map(e => e.t), ...(r.west ? [r.west] : []),
@@ -1831,6 +2200,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(d => {
                     ...Object.values(r.ports_aka || {}),
                     ...(r.series || []),
                     ...r.versions.flatMap(v => [v.set||"", v.title])].join(" ").toLowerCase().replace(/[^a-z0-9]+/g, ""); });
+  applyOverrideNotes();
   indexNotes();
   $("gen").textContent = new Date().toISOString().slice(0,10);
   fillSelect("f-genre", DATA.flatMap(r => r.genres || []));
@@ -1932,6 +2302,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(d => {
   // not behind an (i) icon. Re-render once the file arrives.
   fetch("notes.json", {cache: "no-cache"}).then(r => r.ok ? r.json() : {}).catch(() => ({})).then(n => {
     NOTES = n || {};
+    applyOverrideNotes();
     indexNotes();
     if (DATA.length) apply();
   });
