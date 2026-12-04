@@ -790,9 +790,18 @@ function titleSet(r){
               : [[woT, "🌍"], [euT, "🇪🇺"], [jpT, "🇯🇵"]];
   const seenT = new Set([want]);
   const lines = [];
-  for (const [t, flag] of order) {
+  for (const [t, flag0] of order) {
     if (t && !seenT.has(t)) {
       seenT.add(t);
+      let flag = flag0;
+      // A fallback line that shows the base title takes the headline's
+      // own region flag, not the slot's: retagging the headline entry
+      // (e.g. U.N. Squadron USA -> World) must change the flag (Syl,
+      // 2026-12-04).
+      if (t === r.title && t !== r.west && headE) {
+        const hb = bucketOf(headE);
+        if (hb) flag = hb === "jp" ? "🇯🇵" : hb === "us" ? "🇺🇸" : hb === "eu" ? "🇪🇺" : "🌍";
+      }
       const tsv = flag === "🇯🇵" ? ' data-tsv="jp"' : flag === "🇺🇸" ? ' data-tsv="us"' : flag === "🇪🇺" ? ' data-tsv="eu"' : "";
       if ((t === r.west && r.west_console) || (t === r.title && r.title_console)) lines.push(`<div class="ports"${tsv}><span class="westcon" data-tip="${esc(westTip(r))}">${esc(t)}${INFO_SVG}</span></div>`);
       else lines.push(`<div class="ports"${tsv}>${flag} ${esc(t)}</div>`);
