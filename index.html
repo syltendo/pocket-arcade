@@ -682,8 +682,9 @@ function renderCoreHead(){
   if (m.v && /^v?\d+\.\d+/.test(m.v)) meta.push("Version " + m.v.replace(/^v/, ""));
   if (m.u) meta.push("Updated " + fmtDate(m.u));
   if (m.r && m.r !== m.u) meta.push("First released " + fmtDate(m.r));
-  if (meta.length) parts.push(`<span class="coremeta">${meta.join(" · ")}</span>`);
-  if (m.hist && m.hist.length) parts.push(`<a href="#" id="cv-histlink">Release history (${m.hist.length})</a><span id="cv-hist" hidden>${m.hist.map(h => `<br>${fmtDate(h.d)} — ${esc(h.v)}`).join("")}</span>`);
+  const histHtml = (m.hist && m.hist.length) ? `<a href="#" id="cv-histlink">Release history (${m.hist.length})</a><span id="cv-hist" hidden>${m.hist.map(h => `<br>${fmtDate(h.d)} — ${esc(h.v)}`).join("")}</span>` : "";
+  if (meta.length) parts.push(`<span class="coremeta">${meta.join(" · ")}${histHtml ? " · " + histHtml : ""}</span>`);
+  else if (histHtml) parts.push(histHtml);
   const desc = $("listdesc");
   desc.hidden = false; desc.classList.remove("own", "ph", "descwhite"); desc.title = "";
   desc.innerHTML = parts.join("<br>");
