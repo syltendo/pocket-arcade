@@ -729,21 +729,34 @@ function lockedPlatforms(r) {
   }
   return out;
 }
+// A US release name that lives only in the regional titles (no west):
+// the admin editor can create those (Syl, 2026-12-03 — Mega Force for
+// Star Force). Guards keep version-variant names out (Battle Bakraid -
+// Unlimited Version, Gun Force II): Japan-tagged entries, the headline
+// itself, spacing variants and headline-prefixed names do not qualify.
+function usEntryOf(r){
+  if (r.west) return null;
+  const sq = s => s.toLowerCase().replace(/[^a-z0-9]+/g, "");
+  const base = sq(r.title);
+  return r.regional.find(e => e.t !== r.title && e.r.includes("USA") && !e.r.includes("Japan")
+    && sq(e.t) !== base && !sq(e.t).startsWith(base)) || null;
+}
 function titleSet(r){
+  const usE = usEntryOf(r);
   const westHtml = r.west ? (r.west_console
     ? `<div class="ports" data-tsv="us">${westSpan(r)}</div>`
     : `<div class="ports" data-tsv="us">🇺🇸 ${esc(r.west)}</div>`) : "";
   const altHtml = r.regional.filter(e => e.t !== r.title)
-    .filter(e => e.r.includes("Japan") || e.r.includes("Europe") || e.r.includes("UK"))
+    .filter(e => e.r.includes("Japan") || e.r.includes("Europe") || e.r.includes("UK") || e === usE)
     .sort((a, b) => (a.r.includes("Japan") ? 0 : 1) - (b.r.includes("Japan") ? 0 : 1))
-    .map(e => `<div class="ports"${e.r.includes("Japan") ? ' data-tsv="jp"' : (e.r.includes("Europe") || e.r.includes("UK")) ? ' data-tsv="eu"' : ""}>${esc((e.r.includes("Japan") ? "🇯🇵" : "") + (e.r.includes("Europe") || e.r.includes("UK") ? "🇪🇺" : ""))} ${esc(e.t)}</div>`).join("");
+    .map(e => `<div class="ports"${e.r.includes("Japan") ? ' data-tsv="jp"' : (e.r.includes("Europe") || e.r.includes("UK")) ? ' data-tsv="eu"' : ' data-tsv="us"'}>${esc((e.r.includes("Japan") ? "🇯🇵" : "") + (e.r.includes("USA") ? "🇺🇸" : "") + (e.r.includes("Europe") || e.r.includes("UK") ? "🇪🇺" : ""))} ${esc(e.t)}</div>`).join("");
   if (TMODE === "mix") return { head: r.title, headHtml: r.title_console ? `<span class="westcon" data-tip="${esc(westTip(r))}">${esc(r.title)}${INFO_SVG}</span>` : esc(r.title), subsHtml: westHtml + altHtml };
   const jpE = r.regional.find(e => e.t !== r.title && e.r.includes("Japan"));
   const euE = r.regional.find(e => e.t !== r.title && (e.r.includes("Europe") || e.r.includes("UK")));
   const jpT = jpE ? jpE.t : (r.west ? r.title : null);
   const headE = r.regional.find(e => e.t === r.title);
   const euT = euE ? euE.t : (headE && (headE.r.includes("Europe") || headE.r.includes("UK")) ? r.title : null);
-  const usT = r.west || r.title;
+  const usT = r.west || (usE ? usE.t : r.title);
   const want = TMODE === "jp" ? jpT : TMODE === "eu" ? euT : usT;
   if (!want) return { head: r.title, headHtml: esc(r.title), subsHtml: westHtml + altHtml };
   if (TMODE === "us" && want === r.title) return { head: r.title, headHtml: r.title_console ? `<span class="westcon" data-tip="${esc(westTip(r))}">${esc(r.title)}${INFO_SVG}</span>` : esc(r.title), subsHtml: westHtml + altHtml };
@@ -768,9 +781,9 @@ function titleSet(r){
 function cardHtml(r){
   const ts = titleSet(r);
   const alts = r.regional.filter(e => e.t !== r.title);
-  const altHtml = alts.filter(e => e.r.includes("Japan") || e.r.includes("Europe") || e.r.includes("UK"))
+  const altHtml = alts.filter(e => e.r.includes("Japan") || e.r.includes("Europe") || e.r.includes("UK") || e === usEntryOf(r))
     .sort((a, b) => (a.r.includes("Japan") ? 0 : 1) - (b.r.includes("Japan") ? 0 : 1))
-    .map(e => `<div class="ports">${esc((e.r.includes("Japan") ? "🇯🇵" : "") + (e.r.includes("Europe") || e.r.includes("UK") ? "🇪🇺" : ""))} ${esc(e.t)}</div>`).join("");
+    .map(e => `<div class="ports">${esc((e.r.includes("Japan") ? "🇯🇵" : "") + (e.r.includes("USA") ? "🇺🇸" : "") + (e.r.includes("Europe") || e.r.includes("UK") ? "🇪🇺" : ""))} ${esc(e.t)}</div>`).join("");
   const westHtml = r.west ? `<div class="ports">🇺🇸 ${esc(r.west)}</div>` : "";
   const noteTxt = noteOf(r);
   const noteHtml = (noteTxt && DISP.notes) ? `<div class="gnote">${linkifyGames(noteTxt, keyOf(r))}</div>` : "";
