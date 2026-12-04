@@ -203,6 +203,10 @@
   .af-sec{font-weight:700;font-size:13px;margin:14px 0 6px}
   .af-add{margin-left:8px;border:1px solid var(--line);background:none;color:var(--accent);border-radius:6px;cursor:pointer;font-size:12px;padding:1px 8px}
   .af-row{display:flex;gap:8px;align-items:center;margin:5px 0;flex-wrap:wrap}
+  .af-imgrow{display:flex;gap:10px;align-items:center;margin:6px 0;flex-wrap:wrap}
+  .af-imgrow img{width:96px;height:auto;image-rendering:pixelated;background:#000;border:1px solid var(--line);border-radius:6px}
+  .af-imglab{font-size:12.5px;min-width:128px}
+  .af-imgmsg{font-size:11.5px;color:var(--muted)}
   .af-row input[type="text"]{background:var(--bg);border:1px solid var(--line);border-radius:7px;color:var(--text);padding:5px 7px;font-size:12.5px}
   .af-row .af-reg-t{flex:1;min-width:150px}
   .af-row .af-port-l{width:170px}.af-row .af-port-y{width:70px}.af-row .af-port-a{flex:1;min-width:120px}
@@ -805,7 +809,7 @@ function cardHtml(r){
   const meta2 = [DISP.cols.genre ? esc((r.genres && r.genres.length ? r.genres.join(", ") : r.genre) || "—") : "", DISP.cols.players ? playersPart.trim() : ""].filter(Boolean).join(" · ");
   const coreLineHtml = DISP.cols.core ? `<div class="card-meta">${coreLine}</div>` : "";
   return `<div class="card">
-    ${DISP.cols.snap ? `<div class="card-snap">${thumbOf(r) ? `<img class="snap" loading="lazy" src="snaps/${esc(thumbOf(r))}" data-lbi="${r._lbi}" alt="" title="Click to enlarge">${vid}` : `<span class="card-nosnap">No screenshot</span>`}${cardPill(r)}${thumbOf(r) ? favBtn : favBtnStatic}</div>` : ""}
+    ${DISP.cols.snap ? `<div class="card-snap">${thumbOf(r) ? `<img class="snap" loading="lazy" src="${esc(snapUrl(thumbOf(r)))}" data-lbi="${r._lbi}" alt="" title="Click to enlarge">${vid}` : `<span class="card-nosnap">No screenshot</span>`}${cardPill(r)}${thumbOf(r) ? favBtn : favBtnStatic}</div>` : ""}
     <div class="card-body">
       <div class="card-title">${ts.headHtml}${wikiHtml}${kindHtml}${adminBtnHtml(r)}</div>
       ${ts.subsHtml}
@@ -910,7 +914,7 @@ function apply(){
       : r.brew ? ' <span class="badge b-brew">HOMEBREW</span>' : "")
       + (r.proto ? ' <span class="badge b-proto">PROTO</span>' : "");
     return `<tr>
-    <td class="snapcell c-snap">${thumbOf(r)?`<span class="snapwrap"><img class="snap ${r.vertical?"snap-v":"snap-h"}" loading="lazy" src="snaps/${esc(thumbOf(r))}" data-title="${esc(r.title)}" data-lbi="${r._lbi}" alt="" title="Click to enlarge">${cardPill(r)}${favBtn}</span>`:`${cardPill(r, true)}${favBtnStatic}`}</td>
+    <td class="snapcell c-snap">${thumbOf(r)?`<span class="snapwrap"><img class="snap ${r.vertical?"snap-v":"snap-h"}" loading="lazy" src="${esc(snapUrl(thumbOf(r)))}" data-title="${esc(r.title)}" data-lbi="${r._lbi}" alt="" title="Click to enlarge">${cardPill(r)}${favBtn}</span>`:`${cardPill(r, true)}${favBtnStatic}`}</td>
     <td class="title">${ts.headHtml}${wikiHtml}${kindHtml}${ts.subsHtml}${noteHtml}${blurbHtml}${adminBtnHtml(r)}</td>
     <td class="c-year">${r.year ? `<span class="flink" data-year="${r.year}" title="Show only ${r.year}">${r.year}</span>` : "—"}</td>
     <td class="c-pub">${r.manufacturer ? `<span class="flink" data-pub="${esc(r.manufacturer)}" title="Show only this publisher">${esc(r.manufacturer)}</span>` : "—"}</td>
@@ -1249,8 +1253,8 @@ const VIDEO_BASE = "https://pub-a28e802c68e24d6eaf386c7aee7f49e6.r2.dev/";
 function mediaOf(r){
   const m = [];
   const tsf = titleSnapOf(r);
-  if (tsf) m.push({ t: "img", src: "snaps/" + tsf, label: "title screen", tab: "Title Screen" });
-  if (r.snap) m.push({ t: "img", src: "snaps/" + r.snap, label: "gameplay", tab: "Gameplay" });
+  if (tsf) m.push({ t: "img", src: snapUrl(tsf), label: "title screen", tab: "Title Screen" });
+  if (r.snap) m.push({ t: "img", src: snapUrl(r.snap), label: "gameplay", tab: "Gameplay" });
   const vf = VIDEOS[r.set];
   if (vf) m.push({ t: "vid", src: VIDEO_BASE + vf, label: "gameplay video", tab: "Video" });
   return m;
@@ -1265,7 +1269,7 @@ function showLBMedia(){
     vid.style.aspectRatio = ""; vid.style.removeProperty("--lbrn");
     vid.onloadedmetadata = () => fitLB(vid, vid.videoWidth, vid.videoHeight);
     vid.className = r.vertical ? "lb-v" : "";
-    vid.poster = r.snap ? "snaps/" + r.snap : (titleSnapOf(r) ? "snaps/" + titleSnapOf(r) : "");
+    vid.poster = r.snap ? snapUrl(r.snap) : (titleSnapOf(r) ? snapUrl(titleSnapOf(r)) : "");
     if (vid.dataset.cur !== it.src) { vid.src = it.src; vid.dataset.cur = it.src; }
     vid.currentTime = 0;
     vid.loop = !AUTOPLAY;
@@ -1297,7 +1301,7 @@ function openLB(i, fresh){
   LB_MEDIA = mediaOf(r);
   let mi = -1;
   if (!fresh && LB_TYPE) mi = LB_MEDIA.findIndex(m => lbTypeOf(m) === LB_TYPE);
-  if (mi < 0) mi = LB_MEDIA.findIndex(m => m.t === "img" && m.src === "snaps/" + thumbOf(r));
+  if (mi < 0) mi = LB_MEDIA.findIndex(m => m.t === "img" && m.src === snapUrl(thumbOf(r)));
   LB_MI = Math.max(0, mi);
   if (fresh || !LB_TYPE) LB_TYPE = lbTypeOf(LB_MEDIA[LB_MI]);
   showLBMedia();
@@ -1417,6 +1421,7 @@ function mixTitleVariant(r){
   if (!jp && !west && !r.west) return "us";
   return null;
 }
+function snapUrl(v){ return !v ? v : (String(v).startsWith("http") ? v : "snaps/" + v); }
 function thumbOf(r){ return DISP.thumb === "title" ? (titleSnapOf(r) || r.snap) : (r.snap || titleSnapOf(r)); }
 function setThumb(m){ DISP.thumb = m; saveDisp(); applyDisp(); apply(); }
 
@@ -1923,6 +1928,7 @@ function applyOverrideFields(r, f){
   if (f.proto !== undefined) { if (f.proto) r.proto = true; else delete r.proto; }
   if (f.hack !== undefined) { if (f.hack) r.hack = true; else delete r.hack; }
   if (f.brew !== undefined) { if (f.brew) r.brew = true; else delete r.brew; }
+  for (const ik of ["snap", "tsnap", "tsnap_us", "tsnap_jp", "tsnap_eu"]) if (f[ik] !== undefined) r[ik] = f[ik] || null;
 }
 function captureBaseNotes(){
   for (const k in OVERRIDE_NOTES)
@@ -1992,6 +1998,8 @@ function ensureAdminModal(){
           <label class="af-chkwrap"><input type="checkbox" id="af-hack"> HACK</label>
           <label class="af-chkwrap"><input type="checkbox" id="af-brew"> HOMEBREW</label>
         </div>
+        <div class="af-sec">Images</div>
+        <div id="af-images"></div>
         <div class="af-sec">Preview (Auto mode)</div>
         <div id="af-preview"></div>
         <div id="af-msg" class="af-msg"></div>
@@ -2015,7 +2023,7 @@ function ensureAdminModal(){
   $("af-reg-add").addEventListener("click", () => { $("af-regional").appendChild(afRegionalRow(null)); });
   $("af-port-add").addEventListener("click", () => { $("af-ports").appendChild(afPortRow(null)); });
   $("af-save").addEventListener("click", afSave);
-  $("af-remove").addEventListener("click", async () => { if (EDIT && ovFields(EDIT.key)) { await ovDelete(EDIT.key); afApplyToRecord(EDIT.key, EDIT.rec, EDIT.base, null); closeAdminModal(); apply(); } });
+  $("af-remove").addEventListener("click", async () => { if (EDIT && ovFields(EDIT.key)) { await afCleanupStoredImages(EDIT.key); await ovDelete(EDIT.key); afApplyToRecord(EDIT.key, EDIT.rec, EDIT.base, null); closeAdminModal(); apply(); } });
   $("af-edit-view").addEventListener("input", afPreview);
 }
 function closeAdminModal(){ const m = $("admin-modal"); if (m) m.hidden = true; EDIT = null; }
@@ -2036,6 +2044,74 @@ function afPortRow(p){
     <button type="button" class="af-del" title="Remove">✕</button>`;
   div.querySelector(".af-del").addEventListener("click", () => { div.remove(); afPreview(); });
   return div;
+}
+const IMG_FIELDS = [["snap", "Gameplay screenshot"], ["tsnap", "Title screen (default)"], ["tsnap_us", "Title screen — US"], ["tsnap_jp", "Title screen — JP"], ["tsnap_eu", "Title screen — EU"]];
+let AF_IMGS = {};
+function afImgPath(key, field){ return key.replace(/[^a-zA-Z0-9._-]+/g, "_") + "/" + field + ".png"; }
+async function afProcessImage(file, field){
+  const bmp = await createImageBitmap(file);
+  let tw = 0, th = 0;
+  const ref = field === "snap" ? (EDIT.base.snap || EDIT.base.tsnap) : (EDIT.base.tsnap || EDIT.base.snap);
+  if (ref) {
+    const im = new Image();
+    await new Promise((res, rej) => { im.onload = res; im.onerror = rej; im.src = snapUrl(ref); });
+    tw = im.naturalWidth; th = im.naturalHeight;
+  }
+  const canvas = document.createElement("canvas");
+  const ctx = canvas.getContext("2d");
+  if (!tw) { canvas.width = bmp.width; canvas.height = bmp.height; ctx.drawImage(bmp, 0, 0); }
+  else {
+    canvas.width = tw; canvas.height = th;
+    ctx.fillStyle = "#000"; ctx.fillRect(0, 0, tw, th);
+    let dw = bmp.width, dh = bmp.height;
+    if (dw > tw || dh > th) { const s = Math.min(tw / dw, th / dh); dw = Math.max(1, Math.round(dw * s)); dh = Math.max(1, Math.round(dh * s)); }
+    ctx.imageSmoothingEnabled = dw !== bmp.width;
+    ctx.drawImage(bmp, Math.round((tw - dw) / 2), Math.round((th - dh) / 2), dw, dh);
+  }
+  return new Promise(res => canvas.toBlob(res, "image/png"));
+}
+function afImageRow(field, label){
+  const cur = EDIT.rec[field] || null;
+  const ov = (ovFields(EDIT.key) || {})[field];
+  const div = document.createElement("div"); div.className = "af-imgrow";
+  div.innerHTML = `<span class="af-imglab">${label}</span><span class="af-imgprev">${cur ? `<img alt="" src="${esc(snapUrl(cur))}">` : `<span class="af-imgmsg">No image</span>`}</span>` +
+    `<input type="file" accept="image/*"><span class="af-imgmsg">${ov ? "Custom image active" : ""}</span>` +
+    `<button type="button" class="af-del" title="Remove the custom image" ${ov ? "" : "hidden"}>✕</button>`;
+  const fileIn = div.querySelector("input[type=file]");
+  const prev = div.querySelector(".af-imgprev");
+  const msg = div.querySelectorAll(".af-imgmsg")[div.querySelectorAll(".af-imgmsg").length - 1];
+  const del = div.querySelector(".af-del");
+  fileIn.addEventListener("change", async () => {
+    const f = fileIn.files && fileIn.files[0]; if (!f) return;
+    msg.textContent = "Processing…";
+    try {
+      const blob = await afProcessImage(f, field);
+      if (!blob) throw new Error("could not read the image");
+      AF_IMGS[field] = { blob, url: URL.createObjectURL(blob) };
+      prev.innerHTML = `<img alt="" src="${AF_IMGS[field].url}">`;
+      msg.textContent = "Will upload on Save";
+      del.hidden = false;
+    } catch (e) { msg.textContent = "Image error: " + e.message; }
+  });
+  del.addEventListener("click", () => {
+    if (AF_IMGS[field] && AF_IMGS[field].blob) {
+      delete AF_IMGS[field];
+      prev.innerHTML = cur ? `<img alt="" src="${esc(snapUrl(cur))}">` : `<span class="af-imgmsg">No image</span>`;
+      msg.textContent = ov ? "Custom image active" : "";
+      del.hidden = !ov;
+    } else if (ov) {
+      AF_IMGS[field] = { remove: true };
+      const b = EDIT.base[field];
+      prev.innerHTML = b ? `<img alt="" src="${esc(snapUrl(b))}">` : `<span class="af-imgmsg">No image</span>`;
+      msg.textContent = "Custom image will be removed on Save";
+    }
+  });
+  return div;
+}
+async function afCleanupStoredImages(key){
+  const f = ovFields(key); if (!f || !sb) return;
+  const paths = IMG_FIELDS.map(([fl]) => f[fl] ? afImgPath(key, fl) : null).filter(Boolean);
+  if (paths.length) { try { await sb.storage.from("snaps").remove(paths); } catch (e) {} }
 }
 function afReadForm(){
   const regional = [...document.querySelectorAll("#af-regional .af-row")].map(row => {
@@ -2127,12 +2203,15 @@ async function openAdminEditor(key){
   (rec.home_ports || []).forEach(lab => $("af-ports").appendChild(afPortRow({ label: lab, year: (rec.port_years || {})[lab], aka: (rec.ports_aka || {})[lab] })));
   $("af-proto").checked = !!rec.proto; $("af-hack").checked = !!rec.hack; $("af-brew").checked = !!rec.brew;
   $("af-remove").hidden = !ovFields(key);
+  AF_IMGS = {};
+  $("af-images").innerHTML = "";
+  for (const [field, label] of IMG_FIELDS) $("af-images").appendChild(afImageRow(field, label));
   afMsg("");
   $("admin-modal").hidden = false;
   afPreview();
 }
 function afApplyToRecord(key, rec, base, fields){
-  const EDITABLE = ["title", "west", "west_console", "title_tip", "regional", "genres", "wiki", "manufacturer", "home_ports", "ports_aka", "port_years", "proto", "hack", "brew"];
+  const EDITABLE = ["title", "west", "west_console", "title_tip", "regional", "genres", "wiki", "manufacturer", "home_ports", "ports_aka", "port_years", "proto", "hack", "brew", "snap", "tsnap", "tsnap_us", "tsnap_jp", "tsnap_eu"];
   for (const k of EDITABLE) { if (base[k] === undefined) delete rec[k]; else rec[k] = JSON.parse(JSON.stringify(base[k])); }
   rec.genre = (rec.genres && rec.genres[0]) || ""; rec.genre_top = rec.genre;
   rec._ports = [...new Set((rec.home_ports || []).map(canonPort))];
@@ -2153,11 +2232,29 @@ async function afSave(){
   if (bad.length) { afMsg("Unknown genre: " + bad.join(", ") + "."); return; }
   if (!form.title) { afMsg("The title cannot be empty."); return; }
   const fields = afDiff(form, afBaseValues(EDIT.base, EDIT.baseNote));
+  const imgDel = [];
+  if (Object.keys(AF_IMGS).length) {
+    afMsg("Uploading images…");
+    try {
+      for (const [field] of IMG_FIELDS) {
+        const st = AF_IMGS[field]; if (!st) continue;
+        if (st.remove) { delete fields[field]; imgDel.push(afImgPath(EDIT.key, field)); continue; }
+        if (st.blob) {
+          if (!sb) throw new Error("not signed in");
+          const path = afImgPath(EDIT.key, field);
+          const up = await sb.storage.from("snaps").upload(path, st.blob, { upsert: true, contentType: "image/png" });
+          if (up.error) throw new Error("image: " + up.error.message);
+          fields[field] = sb.storage.from("snaps").getPublicUrl(path).data.publicUrl + "?v=" + Date.now();
+        }
+      }
+    } catch (e) { afMsg("Image upload failed (" + e.message + "). The 'snaps' storage bucket may not exist yet."); return; }
+  }
   afMsg("Saving…");
   try {
     if (!Object.keys(fields).length) {
       if (ovFields(EDIT.key)) await ovDelete(EDIT.key);
       afApplyToRecord(EDIT.key, EDIT.rec, EDIT.base, null);
+      if (imgDel.length && sb) { try { await sb.storage.from("snaps").remove(imgDel); } catch (e) {} }
       closeAdminModal(); apply();
       return;
     }
@@ -2167,6 +2264,7 @@ async function afSave(){
     OVERRIDES[EDIT.key] = { fields, updated_at: new Date().toISOString() };
     if (!BASE_BY_KEY[EDIT.key]) BASE_BY_KEY[EDIT.key] = JSON.parse(JSON.stringify(EDIT.base));
     afApplyToRecord(EDIT.key, EDIT.rec, EDIT.base, fields);
+    if (imgDel.length && sb) { try { await sb.storage.from("snaps").remove(imgDel); } catch (e) {} }
     closeAdminModal(); apply();
   } catch (e) { afMsg("Save failed (" + e.message + "). Check that you are registered as admin."); }
 }
@@ -2187,7 +2285,7 @@ async function openAdminList(){
   $("af-list-rows").querySelectorAll("[data-afedit]").forEach(b => b.addEventListener("click", () => openAdminEditor(b.dataset.afedit)));
   $("af-list-rows").querySelectorAll("[data-afdel]").forEach(b => b.addEventListener("click", async () => {
     const k = b.dataset.afdel;
-    try { await ovDelete(k); const rec = DATA.find(r => keyOf(r) === k); if (rec && BASE_BY_KEY[k]) afApplyToRecord(k, rec, BASE_BY_KEY[k], null); apply(); openAdminList(); }
+    try { await afCleanupStoredImages(k); await ovDelete(k); const rec = DATA.find(r => keyOf(r) === k); if (rec && BASE_BY_KEY[k]) afApplyToRecord(k, rec, BASE_BY_KEY[k], null); apply(); openAdminList(); }
     catch (e) { b.textContent = "Failed"; }
   }));
 }
@@ -2252,7 +2350,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       if (img0) {
         const r0 = LB_LIST[+img0.dataset.lbi];
         if (r0) for (const f of [r0.tsnap_jp, r0.tsnap_us, r0.tsnap_eu]) {
-          if (f && !_tsPre.has(f)) { _tsPre.add(f); const p = new Image(); p.src = "snaps/" + f; }
+          if (f && !_tsPre.has(f)) { _tsPre.add(f); const p = new Image(); p.src = snapUrl(f); }
         }
       }
     }
@@ -2265,7 +2363,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     const r = LB_LIST[+img.dataset.lbi];
     const f = r && (line.dataset.tsv === "jp" ? (r.tsnap_jp || r.tsnap) : line.dataset.tsv === "eu" ? (r.tsnap_eu || r.tsnap) : (r.tsnap_us || r.tsnap));
     if (!f) return;
-    const target = "snaps/" + f;
+    const target = snapUrl(f);
     if (img.getAttribute("src") === target) return;
     img.dataset.prev = img.getAttribute("src");
     img.src = target;
@@ -2292,7 +2390,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     if (!r) return;
     const f = DISP.thumb === "title" ? r.snap : titleSnapOf(r);
     if (!f) return;
-    const target = "snaps/" + f;
+    const target = snapUrl(f);
     if (img.getAttribute("src") === target) return;
     img.dataset.prev = img.getAttribute("src");
     const pre = new Image();
