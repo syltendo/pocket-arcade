@@ -122,8 +122,6 @@
   #listdesc.ph{opacity:.7;font-style:italic}
   #listdesc.descwhite, span.descwhite{color:var(--text)}
   .desc-edit{width:min(680px,100%);box-sizing:border-box;font:inherit;font-size:14px;color:var(--text);background:var(--panel);border:1px solid var(--accent);border-radius:6px;padding:6px 8px;resize:vertical}
-  .desc-linkrow{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap;max-width:680px}
-  .desc-linkin{flex:1;min-width:160px;box-sizing:border-box;font:inherit;font-size:13px;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:5px 7px}
   .desc-btnrow{display:flex;gap:6px;margin-top:6px}
   .desc-btn{font:inherit;font-size:13px;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:4px 12px;cursor:pointer}
   p#count{display:none}
@@ -686,7 +684,7 @@ function renderCoreHead(){
   if (m.hist && m.hist.length) parts.push(`<a href="#" id="cv-histlink">Release history (${m.hist.length})</a><span id="cv-hist" hidden>${m.hist.map(h => `<br>${fmtDate(h.d)} — ${esc(h.v)}`).join("")}</span>`);
   const cdesc = coreDescOf(COREVIEW.pid, m);
   const clink = coreLinkOf(COREVIEW.pid, m);
-  if (cdesc) parts.push(`<span class="descwhite">${esc(cdesc)}${clink ? ` <a href="${esc(clink.href)}" target="_blank" rel="noopener">${esc(clink.label)}</a>` : ""}</span>${ADMIN_MODE ? ` <button type="button" class="adminbtn" id="cv-descedit" title="Edit the core description">✎</button>` : ""}`);
+  if (cdesc) parts.push(`<span class="descwhite">${descHtml(cdesc)}${clink ? ` <a href="${esc(clink.href)}" target="_blank" rel="noopener">${esc(clink.label)}</a>` : ""}</span>${ADMIN_MODE ? ` <button type="button" class="adminbtn" id="cv-descedit" title="Edit the core description">✎</button>` : ""}`);
   else if (ADMIN_MODE) parts.push(`<button type="button" class="adminbtn" id="cv-descedit">✎ Add a description…</button>`);
   const desc = $("listdesc");
   desc.hidden = false; desc.classList.remove("own", "ph", "descwhite"); desc.title = "";
@@ -695,6 +693,9 @@ function renderCoreHead(){
   if (hl) hl.addEventListener("click", ev => { ev.preventDefault(); const s = $("cv-hist"); s.hidden = !s.hidden; });
   const de = $("cv-descedit");
   if (de) de.addEventListener("click", ev => { ev.preventDefault(); startCoreDescEdit(); });
+}
+function descHtml(t){
+  return esc(t).replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, (mm, lab, url) => `<a href="${url.replace(/"/g, "&quot;")}" target="_blank" rel="noopener">${lab}</a>`);
 }
 function coreDescOf(pid, m){
   const f = ovFields("core:" + pid);
@@ -714,13 +715,17 @@ function startCoreDescEdit(){
   const wrap = document.createElement("div");
   const inp = document.createElement("textarea");
   inp.className = "desc-edit"; inp.rows = 3; inp.maxLength = 1000;
-  inp.value = coreDescOf(pid, m); inp.placeholder = "Describe this core\u2026";
-  wrap.appendChild(inp);
+  // The trailing link is presented merged into the text in markdown
+  // form, so it can be edited or moved inline like any other word.
+  const baseDesc = coreDescOf(pid, m);
   const curLink = coreLinkOf(pid, m);
-  const lrow = document.createElement("div"); lrow.className = "desc-linkrow";
-  const hu = document.createElement("input"); hu.className = "desc-linkin"; hu.placeholder = "Link URL (optional)"; hu.value = curLink ? curLink.href : "";
-  const hl = document.createElement("input"); hl.className = "desc-linkin"; hl.placeholder = "Link label"; hl.value = curLink ? curLink.label : "";
-  lrow.appendChild(hu); lrow.appendChild(hl); wrap.appendChild(lrow);
+  inp.value = (curLink && !/\]\(https?:\/\//.test(baseDesc)) ? (baseDesc + " [" + curLink.label + "](" + curLink.href + ")") : baseDesc;
+  inp.placeholder = "Describe this core\u2026";
+  wrap.appendChild(inp);
+  const hint = document.createElement("div");
+  hint.className = "af-imgmsg"; hint.style.marginTop = "4px";
+  hint.textContent = "Links: write [label](https://\u2026) inline in the text.";
+  wrap.appendChild(hint);
   const brow = document.createElement("div"); brow.className = "desc-btnrow";
   const bs = document.createElement("button"); bs.type = "button"; bs.className = "desc-btn"; bs.textContent = "Save";
   const bc = document.createElement("button"); bc.type = "button"; bc.className = "desc-btn"; bc.textContent = "Cancel";
@@ -735,10 +740,9 @@ function startCoreDescEdit(){
       const fields = { ...(ovFields(key) || {}) };
       const text = inp.value.trim();
       if (text) fields.desc = text; else delete fields.desc;
-      const href = hu.value.trim(), label = hl.value.trim();
-      if (href) fields.link = { href, label: label || href };
-      else if (m.link) fields.link = null;
-      else delete fields.link;
+      // A link written inline replaces the trailing link; without one,
+      // any previous link setting is left as it was.
+      if (/\]\(https?:\/\//.test(text)) { if (m.link) fields.link = null; else delete fields.link; }
       try {
         if (!Object.keys(fields).length) { if (ovFields(key)) await ovDelete(key); }
         else {
@@ -756,7 +760,6 @@ function startCoreDescEdit(){
   wrap.addEventListener("focusout", ev => { if (!wrap.contains(ev.relatedTarget)) finish(true); });
   wrap.addEventListener("keydown", ev => {
     if (ev.key === "Escape") { ev.stopPropagation(); finish(false); }
-    else if (ev.key === "Enter" && ev.target.tagName === "INPUT") { ev.preventDefault(); finish(true); }
   });
   wrap.addEventListener("click", ev => ev.stopPropagation());
 }
