@@ -2280,6 +2280,12 @@ async function afSave(){
   if (bad.length) { afMsg("Unknown genre: " + bad.join(", ") + "."); return; }
   if (!form.title) { afMsg("The title cannot be empty."); return; }
   const fields = afDiff(form, afBaseValues(EDIT.base, EDIT.baseNote));
+  // Image fields are not part of the form diff, and the upsert below
+  // replaces the whole fields object: carry over any custom image from
+  // an earlier session that this session did not touch, or saving
+  // would silently wipe it (Syl's Iron Clad report, 2026-12-04).
+  const prevF = ovFields(EDIT.key) || {};
+  for (const [fl] of IMG_FIELDS) if (prevF[fl] && !(fl in AF_IMGS)) fields[fl] = prevF[fl];
   const imgDel = [];
   if (Object.keys(AF_IMGS).length) {
     afMsg("Uploading images…");
