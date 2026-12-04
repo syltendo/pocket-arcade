@@ -671,8 +671,6 @@ function renderCoreHead(){
   title.innerHTML = esc(e.label) + ' <span class="corepill">CORE</span>' + (e.patreon ? " " + LOCK_ICO : "");
   title.classList.remove("own"); title.title = "";
   $("l-share").hidden = true; $("l-del").hidden = true; $("l-copy").hidden = true;
-  const games = DATA.filter(r => (r.platforms || []).some(p => pidOfString(p) === COREVIEW.pid));
-  const years = games.map(r => r.year).filter(Boolean);
   const parts = [];
   if (e.authors.length) parts.push(`by ${e.authors.map(a => `<a href="${esc(a.url)}" target="_blank" rel="noopener">${esc(a.name)}</a>`).join(", ")}`);
   const meta = [];
@@ -680,7 +678,6 @@ function renderCoreHead(){
   if (m.u) meta.push("Updated " + fmtDate(m.u));
   if (m.r && m.r !== m.u) meta.push("First released " + fmtDate(m.r));
   if (meta.length) parts.push(meta.join(" · "));
-  parts.push(`${games.length} game${games.length === 1 ? "" : "s"} · ${e.versions} version${e.versions === 1 ? "" : "s"}${years.length ? (Math.min(...years) === Math.max(...years) ? ` · ${years[0]}` : ` · ${Math.min(...years)}–${Math.max(...years)}`) : ""}`);
   if (m.hist && m.hist.length) parts.push(`<a href="#" id="cv-histlink">Release history (${m.hist.length})</a><span id="cv-hist" hidden>${m.hist.map(h => `<br>${fmtDate(h.d)} — ${esc(h.v)}`).join("")}</span>`);
   const cdesc = coreDescOf(COREVIEW.pid, m);
   const clink = coreLinkOf(COREVIEW.pid, m);
