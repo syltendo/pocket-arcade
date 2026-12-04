@@ -749,12 +749,12 @@ function titleSet(r){
   const altHtml = r.regional.filter(e => e.t !== r.title)
     .filter(e => e.r.includes("Japan") || e.r.includes("Europe") || e.r.includes("UK") || e === usE)
     .sort((a, b) => (a.r.includes("Japan") ? 0 : 1) - (b.r.includes("Japan") ? 0 : 1))
-    .map(e => `<div class="ports"${e.r.includes("Japan") ? ' data-tsv="jp"' : (e.r.includes("Europe") || e.r.includes("UK")) ? ' data-tsv="eu"' : ' data-tsv="us"'}>${esc((e.r.includes("Japan") ? "🇯🇵" : "") + (e.r.includes("USA") ? "🇺🇸" : "") + (e.r.includes("Europe") || e.r.includes("UK") ? "🇪🇺" : ""))} ${esc(e.t)}</div>`).join("");
+    .map(e => `<div class="ports"${e.r.includes("Japan") ? ' data-tsv="jp"' : e.r.includes("USA") ? ' data-tsv="us"' : (e.r.includes("Europe") || e.r.includes("UK")) ? ' data-tsv="eu"' : ""}>${esc(e.r.includes("Japan") ? "🇯🇵" + ((e.r.includes("Europe") || e.r.includes("UK")) ? "🇪🇺" : "") : e.r.includes("USA") ? "🇺🇸" : (e.r.includes("Europe") || e.r.includes("UK")) ? "🇪🇺" : "")} ${esc(e.t)}</div>`).join("");
   if (TMODE === "mix") return { head: r.title, headHtml: r.title_console ? `<span class="westcon" data-tip="${esc(westTip(r))}">${esc(r.title)}${INFO_SVG}</span>` : esc(r.title), subsHtml: westHtml + altHtml };
   const jpE = r.regional.find(e => e.t !== r.title && e.r.includes("Japan"));
   const euE = r.regional.find(e => e.t !== r.title && (e.r.includes("Europe") || e.r.includes("UK")));
-  const jpT = jpE ? jpE.t : (r.west ? r.title : null);
   const headE = r.regional.find(e => e.t === r.title);
+  const jpT = jpE ? jpE.t : ((r.west || (headE && headE.r.includes("Japan"))) ? r.title : null);
   const euT = euE ? euE.t : (headE && (headE.r.includes("Europe") || headE.r.includes("UK")) ? r.title : null);
   const usT = r.west || (usE ? usE.t : r.title);
   const want = TMODE === "jp" ? jpT : TMODE === "eu" ? euT : usT;
@@ -783,7 +783,7 @@ function cardHtml(r){
   const alts = r.regional.filter(e => e.t !== r.title);
   const altHtml = alts.filter(e => e.r.includes("Japan") || e.r.includes("Europe") || e.r.includes("UK") || e === usEntryOf(r))
     .sort((a, b) => (a.r.includes("Japan") ? 0 : 1) - (b.r.includes("Japan") ? 0 : 1))
-    .map(e => `<div class="ports">${esc((e.r.includes("Japan") ? "🇯🇵" : "") + (e.r.includes("USA") ? "🇺🇸" : "") + (e.r.includes("Europe") || e.r.includes("UK") ? "🇪🇺" : ""))} ${esc(e.t)}</div>`).join("");
+    .map(e => `<div class="ports">${esc(e.r.includes("Japan") ? "🇯🇵" + ((e.r.includes("Europe") || e.r.includes("UK")) ? "🇪🇺" : "") : e.r.includes("USA") ? "🇺🇸" : (e.r.includes("Europe") || e.r.includes("UK")) ? "🇪🇺" : "")} ${esc(e.t)}</div>`).join("");
   const westHtml = r.west ? `<div class="ports">🇺🇸 ${esc(r.west)}</div>` : "";
   const noteTxt = noteOf(r);
   const noteHtml = (noteTxt && DISP.notes) ? `<div class="gnote">${linkifyGames(noteTxt, keyOf(r))}</div>` : "";
