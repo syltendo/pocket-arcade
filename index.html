@@ -121,6 +121,7 @@
   #listdesc.own:hover{background:var(--panel2)}
   #listdesc.ph{opacity:.7;font-style:italic}
   #listdesc.descwhite, span.descwhite{color:var(--text)}
+  .coremeta{display:block;margin-top:10px}
   .desc-edit{width:min(680px,100%);box-sizing:border-box;font:inherit;font-size:14px;color:var(--text);background:var(--panel);border:1px solid var(--accent);border-radius:6px;padding:6px 8px;resize:vertical}
   .desc-btnrow{display:flex;gap:6px;margin-top:6px}
   .desc-btn{font:inherit;font-size:13px;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:4px 12px;cursor:pointer}
@@ -676,12 +677,12 @@ function renderCoreHead(){
   const clink = coreLinkOf(COREVIEW.pid, m);
   if (cdesc) parts.push(`<span class="descwhite">${descHtml(cdesc)}${clink ? ` <a href="${esc(clink.href)}" target="_blank" rel="noopener">${esc(clink.label)}</a>` : ""}</span>${ADMIN_MODE ? ` <button type="button" class="adminbtn" id="cv-descedit" title="Edit the core description">✎</button>` : ""}`);
   else if (ADMIN_MODE) parts.push(`<button type="button" class="adminbtn" id="cv-descedit">✎ Add a description…</button>`);
-  if (e.authors.length) parts.push(`by ${e.authors.map(a => `<a href="${esc(a.url)}" target="_blank" rel="noopener">${esc(a.name)}</a>`).join(", ")}`);
   const meta = [];
+  if (e.authors.length) meta.push(`by ${e.authors.map(a => `<a href="${esc(a.url)}" target="_blank" rel="noopener">${esc(a.name)}</a>`).join(", ")}`);
   if (m.v && /^v?\d+\.\d+/.test(m.v)) meta.push("Version " + m.v.replace(/^v/, ""));
   if (m.u) meta.push("Updated " + fmtDate(m.u));
   if (m.r && m.r !== m.u) meta.push("First released " + fmtDate(m.r));
-  if (meta.length) parts.push(meta.join(" · "));
+  if (meta.length) parts.push(`<span class="coremeta">${meta.join(" · ")}</span>`);
   if (m.hist && m.hist.length) parts.push(`<a href="#" id="cv-histlink">Release history (${m.hist.length})</a><span id="cv-hist" hidden>${m.hist.map(h => `<br>${fmtDate(h.d)} — ${esc(h.v)}`).join("")}</span>`);
   const desc = $("listdesc");
   desc.hidden = false; desc.classList.remove("own", "ph", "descwhite"); desc.title = "";
