@@ -184,6 +184,7 @@
   .b-brew{background:#45c8dc;color:#05303a}
   .b-proto{background:#ffd23e;color:#4a3500}
   .snapwrap{position:relative;display:inline-block;line-height:0}
+  .snapvid{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000;pointer-events:none}
   .cardpill{position:absolute;top:5px;left:5px;background:var(--accent);color:#fff;font-size:10.5px;font-weight:600;line-height:1.35;padding:1px 7px;border-radius:999px;box-shadow:0 1px 4px rgba(0,0,0,.45);z-index:2;white-space:nowrap}
   .cardpill.static{position:static;display:inline-block;margin:2px}
   #scanbtn{margin-top:12px;width:100%;padding:8px;border-radius:7px;border:1px solid var(--accent);background:transparent;color:var(--accent);cursor:pointer}
@@ -2693,12 +2694,34 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   // Survol de l'IMAGE elle-même (Syl, 2026-12-01) : bascule vers l'autre
   // capture — le gameplay si l'écran-titre est affiché, l'écran-titre du
   // mode actif (Auto/US/JP) si c'est le gameplay. Tableau et grille.
+  // Depuis 2026-12-05 : si le jeu a une vidéo, c'est elle qui joue en
+  // boucle au survol (desktop), à la place du changement de capture.
+  let HVID = null, HVID_IMG = null;
+  const stopHoverVideo = () => {
+    if (!HVID) return;
+    try { HVID.pause(); HVID.removeAttribute("src"); HVID.load(); } catch (e) {}
+    HVID.remove(); HVID = null;
+    if (HVID_IMG) delete HVID_IMG._hvid;
+    HVID_IMG = null;
+  };
   const imgHoverOver = e => {
     const img = e.target.closest("img.snap");
     if (!img || img.contains(e.relatedTarget)) return;
     if (img.dataset.prev) return;
     const r = LB_LIST[+img.dataset.lbi];
     if (!r) return;
+    if (r.set && VIDEOS[r.set] && window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+      if (img._hvid) return;
+      img._hvid = true;
+      const v = document.createElement("video");
+      v.className = "snapvid"; v.muted = true; v.loop = true; v.playsInline = true; v.autoplay = true;
+      v.poster = img.getAttribute("src") || "";
+      v.src = VIDEO_BASE + VIDEOS[r.set];
+      img.parentElement.appendChild(v);
+      HVID = v; HVID_IMG = img;
+      const p = v.play(); if (p && p.catch) p.catch(() => {});
+      return;
+    }
     const f = DISP.thumb === "title" ? r.snap : titleSnapOf(r);
     if (!f) return;
     const target = snapUrl(f);
@@ -2711,6 +2734,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   const imgHoverOut = e => {
     const img = e.target.closest("img.snap");
     if (!img || img.contains(e.relatedTarget)) return;
+    if (img._hvid) { stopHoverVideo(); return; }
     if (img.dataset.prev) { img.src = img.dataset.prev; delete img.dataset.prev; }
   };
   $("rows").addEventListener("mouseover", imgHoverOver);
@@ -2876,7 +2900,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     if (mb) { LB_MI = parseInt(mb.dataset.mi || "0", 10); LB_TYPE = lbTypeOf(LB_MEDIA[LB_MI]); if (LB_TYPE !== "video") stopAutoplay(); showLBMedia(); return; }
     if (e.target.closest("#lb-img") || e.target.closest("#lb-vid")) { lbAdvance(); return; }
     const im = e.target.closest("img.snap");
-    if (im) { openLB(parseInt(im.dataset.lbi || "0", 10), true); return; }
+    if (im) { stopHoverVideo(); openLB(parseInt(im.dataset.lbi || "0", 10), true); return; }
     if (e.target.closest("#lightbox")) closeLB();
   });
   document.addEventListener("keydown", e => {
