@@ -2137,13 +2137,34 @@ async function scanCard(){
   const found = new Set();
   const foundVers = {};
   const note = s => { const k = set2key[s]; if (!k) return; found.add(k); (foundVers[k] || (foundVers[k] = new Set())).add(s); };
+  // Certains cores nomment leurs ROMs par le titre du jeu plutôt que par
+  // le set MAME (pram0d : mortalkombat.rom). Index secondaire par titre
+  // écrasé (minuscules, alphanumérique seul) ; un titre partagé par
+  // plusieurs jeux est ignoré pour éviter les faux positifs (Syl, 2026-12-05).
+  const squish = s => (s || "").toLowerCase().replace(/[^a-z0-9]+/g, "");
+  const title2ver = {};
+  const addTitle = (t, k, set) => { const q = squish(t); if (q.length < 4) return; const e = title2ver[q] || (title2ver[q] = { keys: new Set(), sets: {} }); e.keys.add(k); if (set) (e.sets[k] || (e.sets[k] = new Set())).add(set); };
+  DATA.forEach(r => {
+    const k = keyOf(r);
+    addTitle(r.title, k, r.set);
+    (r.regional || []).forEach(e => addTitle(e.t, k, r.set));
+    (r.versions || []).forEach(v => addTitle(v.mtitle || v.title, k, v.set));
+  });
+  const noteTitle = name => {
+    const e = title2ver[squish(name)];
+    if (!e || e.keys.size !== 1) return;
+    const k = [...e.keys][0];
+    found.add(k);
+    const ss = e.sets[k];
+    if (ss && ss.size === 1) (foundVers[k] || (foundVers[k] = new Set())).add([...ss][0]);
+  };
   async function walk(dir, inCommon){
     for await (const h of dir.values()) {
       if (h.kind === "file") {
         const m = h.name.match(/^(.+)\.(json|zip|rom)$/i);
-        if (m && set2key[m[1]]) note(m[1]);
+        if (m) { if (set2key[m[1]]) note(m[1]); else noteTitle(m[1]); }
       } else if (h.kind === "directory") {
-        if (inCommon && set2key[h.name]) note(h.name);
+        if (inCommon) { if (set2key[h.name]) note(h.name); else noteTitle(h.name); }
         await walk(h, inCommon || h.name === "common");
       }
     }
