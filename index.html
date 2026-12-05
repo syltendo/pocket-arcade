@@ -234,13 +234,13 @@
   .af-lkey,.af-lfields{color:var(--muted);font-size:12px}
   .af-lrow button{border:1px solid var(--line);background:var(--bg);color:var(--text);border-radius:7px;cursor:pointer;padding:4px 10px;font-size:12.5px}
   .af-lrow .af-danger{color:#e5534b}
-  #coreview{max-width:1600px;margin:0 auto;padding:12px 20px 34px;display:grid;grid-template-columns:250px minmax(0,1fr);column-gap:18px;align-items:start}
+  #coreview{grid-column:1/-1;grid-row:2/3;padding:0 0 34px;display:grid;grid-template-columns:250px minmax(0,1fr);column-gap:18px;align-items:start}
   #coreview[hidden]{display:none}
   #coreview.sb-closed{grid-template-columns:minmax(0,1fr)}
   #coreview.sb-closed #cv-aside{display:none}
   #cv-aside{grid-area:auto}
   @media (max-width:860px){#coreview aside#cv-aside.filters.collapsed>button#cv-filtertoggle{display:flex}#coreview aside#cv-aside.filters.collapsed>button#cv-reset{display:block}}
-  @media (max-width:860px){#coreview{grid-template-columns:minmax(0,1fr);padding:10px 10px 24px}#cv-aside.collapsed>*:not(#cv-filtertoggle):not(#cv-reset){display:none}#cv-sbtoggle{display:none}}
+  @media (max-width:860px){#coreview{grid-template-columns:minmax(0,1fr);grid-row:3/4;padding:0 0 24px}#cv-aside.collapsed>*:not(#cv-filtertoggle):not(#cv-reset){display:none}#cv-sbtoggle{display:none}}
   #coreview h2{margin:0 0 2px;font-size:25px}
   .cv-back{background:none;border:none;color:var(--accent);cursor:pointer;font-size:14px;padding:0 0 12px}
   .cv-authors{color:var(--muted);font-size:14px;margin-bottom:2px}
@@ -407,7 +407,6 @@
 </style>
 </head>
 <body>
-  <section id="coreview" hidden></section>
 <div class="shell">
   <aside class="filters collapsed">
     <button id="filtertoggle" type="button" aria-expanded="false"><span>Filters</span><span id="ft-count"></span></button>
@@ -553,6 +552,7 @@
     </table></div>
     <div id="grid" hidden></div>
   </section>
+  <section id="coreview" hidden></section>
   <footer>
   <p>Data: <a href="https://openfpga-library.github.io/analogue-pocket/">openFPGA Library</a> (core list &amp; releases; game lists come from each core's own instance files),
   MAME 0.264 metadata (year, publisher, players, orientation, parent/clone grouping), genres from
