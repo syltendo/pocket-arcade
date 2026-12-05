@@ -300,9 +300,9 @@
   .viewswitch button svg{display:block}
   .viewswitch button.on,.titleswitch button.on{background:var(--accent);color:#fff;font-weight:600}
   .setwrap{position:relative;margin-left:8px}
-  #setbtn{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:8px;background:transparent;color:var(--muted);padding:7px 9px;cursor:pointer}
-  #setbtn:hover{color:var(--text)}
-  #setbtn.open{color:var(--accent);border-color:var(--accent)}
+  #setbtn,#cv-setbtn{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:8px;background:transparent;color:var(--muted);padding:7px 9px;cursor:pointer}
+  #setbtn:hover,#cv-setbtn:hover{color:var(--text)}
+  #setbtn.open,#cv-setbtn.open{color:var(--accent);border-color:var(--accent)}
   #apbtn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:8px;background:transparent;color:var(--muted);padding:7px 10px;cursor:pointer;font-size:13px;margin-left:8px}
   #apbtn:hover{color:var(--text)}
   #apbtn.on{color:var(--accent);border-color:var(--accent)}
@@ -403,7 +403,7 @@
 #listmenu-btn,#coresbtn{height:29px;box-sizing:border-box}
 #tmodeswitch button{height:29px;box-sizing:border-box}
 #toolbar .viewswitch button{height:29px;box-sizing:border-box;padding-top:0;padding-bottom:0}
-#setbtn,#apbtn{height:29px;box-sizing:border-box;padding-top:0;padding-bottom:0}
+#setbtn,#cv-setbtn,#apbtn{height:29px;box-sizing:border-box;padding-top:0;padding-bottom:0}
 </style>
 </head>
 <body>
@@ -720,8 +720,9 @@ function ensureCoreShell(){
   if (CV_SB) $("coreview").classList.add("sb-closed");
   $("cv-sbtoggle").addEventListener("click", () => { CV_SB = $("coreview").classList.toggle("sb-closed"); $("cv-sbtoggle").classList.toggle("off", CV_SB); $("cv-sbtoggle").setAttribute("aria-expanded", String(!CV_SB)); cvSavePrefs(); });
   document.querySelectorAll("#cv-toolbar [data-cvview]").forEach(b => b.addEventListener("click", () => { CV_VIEW = b.dataset.cvview; cvSavePrefs(); renderCoreIndex(); }));
-  $("cv-setbtn").addEventListener("click", ev => { ev.stopPropagation(); $("cv-setpanel").hidden = !$("cv-setpanel").hidden; });
-  document.addEventListener("click", ev => { const p = $("cv-setpanel"); if (p && !p.hidden && !ev.target.closest(".setwrap")) p.hidden = true; });
+  $("cv-setbtn").addEventListener("click", ev => { ev.stopPropagation(); const p = $("cv-setpanel"); p.hidden = !p.hidden; $("cv-setbtn").classList.toggle("open", !p.hidden); });
+  document.addEventListener("click", ev => { const p = $("cv-setpanel"); if (p && !p.hidden && !ev.target.closest(".setwrap")) { p.hidden = true; $("cv-setbtn").classList.remove("open"); } });
+  document.addEventListener("keydown", ev => { if (ev.key === "Escape") { const p = $("cv-setpanel"); if (p && !p.hidden) { p.hidden = true; $("cv-setbtn").classList.remove("open"); } } });
   document.querySelectorAll("#cv-setpanel [data-ccol]").forEach(c => c.addEventListener("change", () => { CV_COLS[c.dataset.ccol] = c.checked; cvSavePrefs(); renderCoreIndex(); }));
 }
 function renderCoreIndex(){
