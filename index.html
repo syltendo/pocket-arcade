@@ -676,7 +676,7 @@ function paPid(r, pa){ return pa.pid || pidOfString(platStringFor(r, pa.platform
 function paLabel(r, pa){ return coreLabels().get(paPid(r, pa)) || pa.platform; }
 function verLabel(v){ return (v && /^v?\d+\.\d+/.test(v)) ? v.replace(/^v/, "") : "\u2014"; }
 function ensureCores(cb){ if (CORES) return cb(); fetch("cores.json", { cache: "no-cache" }).then(r => r.ok ? r.json() : {}).catch(() => ({})).then(c => { CORES = c; cb(); }); }
-function showCoreUI(){ $("mainview").hidden = true; $("coreview").hidden = false; window.scrollTo(0, 0); }
+function showCoreUI(){ const wasHidden = $("coreview").hidden; $("mainview").hidden = true; $("coreview").hidden = false; if (wasHidden) window.scrollTo(0, 0); }
 function closeCoreUI(){ $("coreview").hidden = true; $("mainview").hidden = false; }
 let CV_QUERY = "", CV_VIEW = "grid", CV_INSTONLY = false;
 let CV_COLS = { img: true, author: true, games: true, version: true, updated: true, created: true };
