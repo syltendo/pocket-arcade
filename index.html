@@ -23,6 +23,7 @@
   #secswitch{margin:12px 0 4px;border:1px solid var(--accent);border-radius:9px}
   #secswitch button{padding:5px 22px;background:transparent;color:var(--accent);font-size:13.5px;font-weight:600;text-transform:uppercase;letter-spacing:.09em}
   #secswitch button.on{background:#fff;color:#000}
+  #secswitch[hidden]{display:none}
   h1 .db{color:var(--accent)}
   .sub{color:var(--muted);margin:0 0 6px}
   h1 .logo{height:30px;width:30px;vertical-align:-5px;margin-right:9px}
@@ -879,11 +880,12 @@ function routeHash(){
   _routed = true;
   const h = location.hash;
   if (h.startsWith("#c=")) { const pid = decodeURIComponent(h.slice(3)).toLowerCase(); openCorePage(pid); }
-  else if (h === "#cores") ensureCores(renderCoreIndex);
+  else if (h === "#cores") { if (COREVIEW) { COREVIEW = null; COREF = ""; $("f-core").value = ""; refreshListHead(); } ensureCores(renderCoreIndex); }
   else if (CVIEW) { closeCoreUI(); CVIEW = null; }
 }
 window.addEventListener("hashchange", routeHash);
 function syncSecSwitch(){
+  $("secswitch").hidden = !!COREVIEW;
   const cores = location.hash.startsWith("#cores") || location.hash.startsWith("#c=");
   document.querySelectorAll("#secswitch [data-sec]").forEach(b => b.classList.toggle("on", (b.dataset.sec === "cores") === cores));
 }
@@ -1054,6 +1056,7 @@ function cardHtml(r){
 }
 
 function apply(){
+  syncSecSwitch();
   if (COREVIEW && (!COREF || $("f-core").value === "")) { COREVIEW = null; COREF = ""; $("f-core").value = ""; refreshListHead(); }
   const q = $("q").value.trim().toLowerCase();
   const genre = $("f-genre").value, players = $("f-players").value, mode = $("f-mode").value, pub = $("f-pub").value,
