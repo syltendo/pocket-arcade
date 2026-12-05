@@ -576,6 +576,8 @@ const SORTVAL = {
   screen:  r => r.vertical === null ? null : (r.vertical ? 1 : 0),
   core:    r => ((r.core_authors && r.core_authors[0] && r.core_authors[0].platform) || "").toLowerCase() || null,
   ports:   r => (r.home_ports || []).length,
+  added:   r => r.added || null,
+  updated: r => r.updated || null,
 };
 function markHeaders(){
   document.querySelectorAll("th.sortable").forEach(th => {
@@ -2451,8 +2453,14 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   fillSelect("f-board", DATA.flatMap(r => r.boards));
   fillSelect("f-port", DATA.flatMap(r => r._ports || []));
   fillSelect("f-year", DATA.map(r => decade(r.year)));
-  ["q","f-genre","f-players","f-mode","f-pub","f-year","f-core","f-author","f-board","f-port","f-screen","f-scroll","f-recency"]
+  ["q","f-genre","f-players","f-mode","f-pub","f-year","f-core","f-author","f-board","f-port","f-screen","f-scroll"]
     .forEach(id => $(id).addEventListener("input", apply));
+  $("f-recency").addEventListener("input", () => {
+    const v = $("f-recency").value;
+    if (v === "added" || v === "updated") { sortKey = v; sortDir = -1; }
+    else if (sortKey === "added" || sortKey === "updated") { sortKey = "title"; sortDir = 1; }
+    markHeaders(); apply();
+  });
   $("f-special").addEventListener("click", e => {
     const p = e.target.closest(".pill"); if (!p) return;
     setSpecial(SPECIAL === p.dataset.sp ? "" : p.dataset.sp);
@@ -2613,6 +2621,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   $("reset").addEventListener("click", () => goHome());
   const goHome = () => {
     for (const d of FILTER_DEFS) if (d.active()) d.clear();
+    if (sortKey === "added" || sortKey === "updated") { sortKey = "title"; sortDir = 1; markHeaders(); }
     $("q").value = "";
     if (sharedList) { sharedList = null; $("sharebanner").style.display = "none"; }
     activeListId = "";
