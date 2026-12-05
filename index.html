@@ -249,6 +249,25 @@
   #coreview td.title a{color:var(--text);text-decoration:none}
   #coreview td.title a:hover{color:var(--accent)}
   .pimg{width:124px;height:auto;display:block;border-radius:4px}
+  #cv-toolbar{position:sticky;top:0;z-index:35;display:flex;align-items:center;gap:8px;background:var(--bg);height:54px;box-sizing:border-box;border-bottom:1px solid var(--line);margin:0 0 10px}
+  #cv-toolbar .count{margin:0;white-space:nowrap}
+  #cv-qwrap{display:flex;align-items:center;flex:1 1 auto;min-width:0;max-width:360px}
+  #cv-q{width:100%;height:29px;box-sizing:border-box;padding:0 9px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--text);font:inherit;font-size:13.5px}
+  #cv-setpanel{position:absolute;right:0;top:calc(100% + 6px);z-index:60;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:12px 14px;min-width:220px;box-shadow:0 10px 30px rgba(0,0,0,.5);text-align:left}
+  #cv-setpanel h4{margin:0 0 6px;font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted)}
+  #cv-setpanel label{display:flex;gap:7px;align-items:center;margin:6px 0;font-size:13.5px;cursor:pointer}
+  #coreview table.cv-h-img th:nth-child(1),#coreview table.cv-h-img td:nth-child(1),
+  #coreview table.cv-h-author th:nth-child(3),#coreview table.cv-h-author td:nth-child(3),
+  #coreview table.cv-h-games th:nth-child(4),#coreview table.cv-h-games td:nth-child(4),
+  #coreview table.cv-h-version th:nth-child(5),#coreview table.cv-h-version td:nth-child(5),
+  #coreview table.cv-h-updated th:nth-child(6),#coreview table.cv-h-updated td:nth-child(6){display:none}
+  #cv-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(235px,1fr));gap:12px}
+  .cv-card{display:block;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px;color:var(--text);text-decoration:none}
+  .cv-card:hover{border-color:var(--accent)}
+  .cv-card img{width:100%;height:auto;display:block;border-radius:4px;margin-bottom:8px}
+  .cv-card .cv-noimg{height:74px;border-radius:4px;background:var(--panel2);margin-bottom:8px}
+  .cv-card .cv-name{font-weight:600}
+  .cv-card .cv-sub{color:var(--muted);font-size:12.5px;margin-top:2px}
   .corepill{display:inline-block;font-size:10px;font-weight:600;letter-spacing:.06em;padding:1px 5px;border-radius:4px;margin-left:6px;vertical-align:2px;white-space:nowrap;background:transparent;border:1px solid var(--accent);color:var(--accent)}
   tbody td:nth-child(2){max-width:480px}
   .gblurb{color:var(--muted);font-size:13px;font-weight:400;margin-top:3px;max-width:440px;overflow-wrap:break-word;white-space:pre-wrap}
@@ -606,6 +625,7 @@ function coreInfoMap(){
     const pid = pidOfString(p);
     if (!m.has(pid)) m.set(pid, { pid, platform: p.split(" \u00b7 ")[0], authors: [], games: 0, versions: 0, patreon: false });
     const e = m.get(pid); e.games++; e.versions += (r.versions || []).length;
+    (e.keys || (e.keys = new Set())).add(keyOf(r));
     if (r.patreon) e.patreon = true;
   }
   for (const r of DATA) for (const pa of r.core_authors || []) {
@@ -639,9 +659,43 @@ function verLabel(v){ return (v && /^v?\d+\.\d+/.test(v)) ? v.replace(/^v/, "") 
 function ensureCores(cb){ if (CORES) return cb(); fetch("cores.json", { cache: "no-cache" }).then(r => r.ok ? r.json() : {}).catch(() => ({})).then(c => { CORES = c; cb(); }); }
 function showCoreUI(){ $("mainview").hidden = true; const a = document.querySelector(".shell aside"); if (a) a.style.display = "none"; $("coreview").hidden = false; window.scrollTo(0, 0); }
 function closeCoreUI(){ $("coreview").hidden = true; $("mainview").hidden = false; const a = document.querySelector(".shell aside"); if (a) a.style.display = ""; }
+let CV_QUERY = "", CV_VIEW = "table";
+let CV_COLS = { img: true, author: true, games: true, version: true, updated: true };
+try { const s = JSON.parse(localStorage.getItem("padb_cv") || "null"); if (s) { if (s.view === "grid" || s.view === "table") CV_VIEW = s.view; if (s.cols) CV_COLS = { ...CV_COLS, ...s.cols }; } } catch (e) {}
+function cvSavePrefs(){ try { localStorage.setItem("padb_cv", JSON.stringify({ view: CV_VIEW, cols: CV_COLS })); } catch (e) {} }
+function cvCounts(infos){
+  const keys = new Set();
+  for (const e of infos) if (e.keys) for (const k of e.keys) keys.add(k);
+  let vers = 0;
+  for (const r of DATA) if (keys.has(keyOf(r))) vers += (r.versions || []).length;
+  return `${infos.length} cores \u00b7 ${keys.size} games \u00b7 ${vers} versions`;
+}
+function cvFiltered(infos){
+  const q = CV_QUERY.trim().toLowerCase();
+  if (!q) return infos;
+  const toks = q.split(/\s+/);
+  return infos.filter(e => {
+    const hay = (e.label + " " + e.platform + " " + e.pid + " " + e.authors.map(a => a.name).join(" ")).toLowerCase();
+    return toks.every(t => hay.includes(t));
+  });
+}
+function ensureCoreShell(){
+  if ($("cv-toolbar")) return;
+  $("coreview").innerHTML = `<button class="cv-back" id="cv-close">\u2190 All games</button>
+  <h2>Cores</h2>
+  <div id="cv-toolbar"><span id="cv-count" class="count"></span><span id="cv-qwrap"><input type="search" id="cv-q" placeholder="Search cores or authors\u2026" aria-label="Search cores"></span><div class="viewswitch" role="group" aria-label="View mode"><button type="button" data-cvview="table" title="Table view" aria-label="Table view"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="3" y1="9.5" x2="21" y2="9.5"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="9" y1="9.5" x2="9" y2="20"/></svg></button><button type="button" data-cvview="grid" title="Grid view" aria-label="Grid view"><svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg></button></div><span class="setwrap"><button id="cv-setbtn" type="button" title="Display settings" aria-label="Display settings"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button><div id="cv-setpanel" hidden><h4>Columns</h4><label><input type="checkbox" data-ccol="img"> Platform image</label><label><input type="checkbox" data-ccol="author"> Author</label><label><input type="checkbox" data-ccol="games"> Games</label><label><input type="checkbox" data-ccol="version"> Version</label><label><input type="checkbox" data-ccol="updated"> Updated</label></div></span></div>
+  <div id="cv-body"></div>`;
+  $("cv-close").addEventListener("click", () => { location.hash = ""; });
+  $("cv-q").addEventListener("input", ev => { CV_QUERY = ev.target.value; renderCoreIndex(); });
+  document.querySelectorAll("#cv-toolbar [data-cvview]").forEach(b => b.addEventListener("click", () => { CV_VIEW = b.dataset.cvview; cvSavePrefs(); renderCoreIndex(); }));
+  $("cv-setbtn").addEventListener("click", ev => { ev.stopPropagation(); $("cv-setpanel").hidden = !$("cv-setpanel").hidden; });
+  document.addEventListener("click", ev => { const p = $("cv-setpanel"); if (p && !p.hidden && !ev.target.closest(".setwrap")) p.hidden = true; });
+  document.querySelectorAll("#cv-setpanel [data-ccol]").forEach(c => c.addEventListener("change", () => { CV_COLS[c.dataset.ccol] = c.checked; cvSavePrefs(); renderCoreIndex(); }));
+}
 function renderCoreIndex(){
   CVIEW = "index";
-  const infos = [...coreInfoMap().values()];
+  ensureCoreShell();
+  const infos = cvFiltered([...coreInfoMap().values()]);
   const k = CV_SORT.k, d = CV_SORT.d;
   infos.sort((a, b) => {
     let va, vb;
@@ -650,17 +704,22 @@ function renderCoreIndex(){
     else { va = a.platform.toLowerCase(); vb = b.platform.toLowerCase(); }
     return (va < vb ? -1 : va > vb ? 1 : 0) * d;
   });
+  $("cv-count").textContent = cvCounts(infos);
+  document.querySelectorAll("#cv-toolbar [data-cvview]").forEach(b => b.classList.toggle("on", b.dataset.cvview === CV_VIEW));
+  document.querySelectorAll("#cv-setpanel [data-ccol]").forEach(c => { c.checked = !!CV_COLS[c.dataset.ccol]; });
   const arrow = key => CV_SORT.k === key ? ` <span class="arr">${CV_SORT.d === 1 ? "\u25b2" : "\u25bc"}</span>` : "";
-  $("coreview").innerHTML = `<button class="cv-back" id="cv-close">\u2190 All games</button>
-  <h2>Cores</h2><p class="cv-meta">${infos.length} cores \u00b7 click a core for its page</p>
-  <div class="tablewrap"><table><thead><tr><th class="c-snap"></th><th class="sortable" data-cvs="platform">Core${arrow("platform")}</th><th>Author</th><th class="sortable" data-cvs="games">Games${arrow("games")}</th><th>Version</th><th class="sortable" data-cvs="updated">Updated${arrow("updated")}</th></tr></thead>
-  <tbody>${infos.map(e => { const m = CORES[e.pid] || {}; return `<tr><td class="snapcell">${m.img ? `<img class="pimg" src="pimgs/${encodeURIComponent(m.img)}" alt="" loading="lazy">` : ""}</td><td class="title"><a href="#c=${encodeURIComponent(e.pid)}">${esc(e.label)}</a>${e.patreon ? " " + LOCK_ICO : ""}</td><td>${e.authors.map(a => esc(a.name)).join(", ") || "\u2014"}</td><td>${e.games}</td><td>${esc(verLabel(m.v))}</td><td>${m.u ? fmtDate(m.u) : "\u2014"}</td></tr>`; }).join("")}</tbody></table></div>`;
-  $("cv-close").addEventListener("click", () => { location.hash = ""; });
-  document.querySelectorAll("#coreview th[data-cvs]").forEach(th => th.addEventListener("click", () => {
-    const key = th.dataset.cvs;
-    if (CV_SORT.k === key) CV_SORT.d = -CV_SORT.d; else CV_SORT = { k: key, d: key === "platform" ? 1 : -1 };
-    renderCoreIndex();
-  }));
+  if (CV_VIEW === "grid") {
+    $("cv-body").innerHTML = `<div id="cv-grid">${infos.map(e => { const m = CORES[e.pid] || {}; return `<a class="cv-card" href="#c=${encodeURIComponent(e.pid)}">${m.img ? `<img src="pimgs/${encodeURIComponent(m.img)}" alt="" loading="lazy">` : `<div class="cv-noimg"></div>`}<div class="cv-name">${esc(e.label)}${e.patreon ? " " + LOCK_ICO : ""}</div><div class="cv-sub">${e.authors.map(a => esc(a.name)).join(", ") || "\u2014"}</div><div class="cv-sub">${e.games} game${e.games === 1 ? "" : "s"}${m.v && /^v?\d+\.\d+/.test(m.v) ? " \u00b7 v" + esc(m.v.replace(/^v/, "")) : ""}${m.u ? " \u00b7 " + fmtDate(m.u) : ""}</div></a>`; }).join("")}</div>`;
+  } else {
+    const hide = Object.keys(CV_COLS).filter(c => !CV_COLS[c]).map(c => "cv-h-" + c).join(" ");
+    $("cv-body").innerHTML = `<div class="tablewrap"><table class="${hide}"><thead><tr><th class="c-snap"></th><th class="sortable" data-cvs="platform">Core${arrow("platform")}</th><th>Author</th><th class="sortable" data-cvs="games">Games${arrow("games")}</th><th>Version</th><th class="sortable" data-cvs="updated">Updated${arrow("updated")}</th></tr></thead>
+    <tbody>${infos.map(e => { const m = CORES[e.pid] || {}; return `<tr><td class="snapcell">${m.img ? `<img class="pimg" src="pimgs/${encodeURIComponent(m.img)}" alt="" loading="lazy">` : ""}</td><td class="title"><a href="#c=${encodeURIComponent(e.pid)}">${esc(e.label)}</a>${e.patreon ? " " + LOCK_ICO : ""}</td><td>${e.authors.map(a => esc(a.name)).join(", ") || "\u2014"}</td><td>${e.games}</td><td>${esc(verLabel(m.v))}</td><td>${m.u ? fmtDate(m.u) : "\u2014"}</td></tr>`; }).join("")}</tbody></table></div>`;
+    document.querySelectorAll("#cv-body th[data-cvs]").forEach(th => th.addEventListener("click", () => {
+      const key = th.dataset.cvs;
+      if (CV_SORT.k === key) CV_SORT.d = -CV_SORT.d; else CV_SORT = { k: key, d: key === "platform" ? 1 : -1 };
+      renderCoreIndex();
+    }));
+  }
   showCoreUI();
 }
 function renderCoreHead(){
