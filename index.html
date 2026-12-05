@@ -82,8 +82,8 @@
   .filters label.on{color:var(--accent)}
   .filters label.check.on{font-weight:700}
   #reset.on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
-  #chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
-  #chips:empty{display:none}
+  #chips,#cv-chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+  #chips:empty,#cv-chips:empty{display:none}
   .chip{display:inline-flex;align-items:center;gap:4px;padding:3px 4px 3px 10px;border:1px solid var(--accent);border-radius:20px;background:rgba(46,140,255,.10);font-size:12.5px}
   .chip button{border:none;background:none;color:inherit;cursor:pointer;font-size:15px;line-height:1;padding:2px 5px;border-radius:50%}
   .chip button:hover{background:rgba(46,140,255,.25)}
@@ -723,9 +723,11 @@ function ensureCoreShell(){
   $("coreview").innerHTML = `
   <div id="cv-main">
   <div id="cv-toolbar"><button id="cv-sbtoggle" type="button" title="Hide filters" aria-label="Hide filters" aria-expanded="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="9.5" y1="4" x2="9.5" y2="20"/></svg></button><span id="cv-count" class="count"></span><span id="cv-qwrap"><input type="search" id="cv-q" placeholder="Search cores or authors\u2026" aria-label="Search cores"></span><div class="viewswitch" role="group" aria-label="View mode"><button type="button" data-cvview="table" title="Table view" aria-label="Table view"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="3" y1="9.5" x2="21" y2="9.5"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="9" y1="9.5" x2="9" y2="20"/></svg></button><button type="button" data-cvview="grid" title="Grid view" aria-label="Grid view"><svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg></button></div><span class="setwrap"><button id="cv-setbtn" type="button" title="Display settings" aria-label="Display settings"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button><div id="cv-setpanel" hidden><h4>Columns</h4><label><input type="checkbox" data-ccol="img"> Platform image</label><label><input type="checkbox" data-ccol="author"> Author</label><label><input type="checkbox" data-ccol="games"> Games</label><label><input type="checkbox" data-ccol="version"> Version</label><label><input type="checkbox" data-ccol="updated"> Updated</label></div></span></div>
+  <div id="cv-chips"></div>
   <div id="cv-body"></div>
   </div>`;
   $("cv-q").addEventListener("input", ev => { CV_QUERY = ev.target.value; renderCoreIndex(); });
+  $("cv-chips").addEventListener("click", chipsClick);
   $("cv-sbtoggle").addEventListener("click", () => { const closed = localStorage.getItem("padb_sidebar") !== "closed"; localStorage.setItem("padb_sidebar", closed ? "closed" : "open"); document.querySelector(".shell").classList.toggle("sb-closed", closed); syncSbToggle(); });
   document.querySelectorAll("#cv-toolbar [data-cvview]").forEach(b => b.addEventListener("click", () => { CV_VIEW = b.dataset.cvview; cvSavePrefs(); renderCoreIndex(); }));
   $("cv-setbtn").addEventListener("click", ev => { ev.stopPropagation(); const p = $("cv-setpanel"); p.hidden = !p.hidden; $("cv-setbtn").classList.toggle("open", !p.hidden); });
@@ -736,6 +738,7 @@ function ensureCoreShell(){
 function renderCoreIndex(){
   CVIEW = "index";
   ensureCoreShell();
+  syncFilterUI();
   const infos = cvSideFiltered(cvFiltered([...coreInfoMap().values()]));
   const k = CV_SORT.k, d = CV_SORT.d;
   infos.sort((a, b) => {
@@ -1255,19 +1258,21 @@ function syncFilterUI(){
   }
   if (activeList() || COREVIEW) chips.unshift(`<button type="button" id="backbtn" title="Back to all games">&#8592; Back</button>`);
   $("chips").innerHTML = chips.join("");
+  const cvc = $("cv-chips"); if (cvc) cvc.innerHTML = chips.join("");
   const rb = $("reset");
   rb.classList.toggle("on", n > 0);
   rb.textContent = n > 0 ? `Reset all filters (${n})` : "Reset all filters";
   const ftc = $("ft-count");
   if (ftc) { const nf = n - ($("q").value.trim() !== "" ? 1 : 0); ftc.textContent = nf > 0 ? `${nf} active` : ""; }
 }
-$("chips").addEventListener("click", e => {
+function chipsClick(e) {
   if (e.target.closest("#backbtn")) { activeListId = ""; if (COREVIEW) { COREVIEW = null; COREF = ""; $("f-core").value = ""; if (location.hash.startsWith("#c=")) history.replaceState(null, "", location.pathname + location.search); } refreshListHead(); apply(); return; }
   const b = e.target.closest("button[data-clear]");
   if (!b) return;
   const d = FILTER_DEFS.find(x => x.id === b.dataset.clear);
-  if (d) { d.clear(); apply(); }
-});
+  if (d) { d.clear(); apply(); if (CVIEW === "index") renderCoreIndex(); }
+}
+$("chips").addEventListener("click", chipsClick);
 
 // Note text joins the search index (Syl, 2026-11-24): a game mentioned
 // in another game's note makes that note's game searchable by its name
