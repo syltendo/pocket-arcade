@@ -630,7 +630,7 @@ function platStringFor(r, name){
   const ln = name.toLowerCase();
   return (r.platforms || []).find(p => { const lp = p.toLowerCase(); return lp === ln || lp.startsWith(ln + " \u00b7 "); });
 }
-let CORES = null, CVIEW = null, COREVIEW = null, _routed = false, CV_SORT = { k: "platform", d: 1 };
+let CORES = null, CVIEW = null, COREVIEW = null, CORE_ORIGIN = null, _routed = false, CV_SORT = { k: "platform", d: 1 };
 function coreInfoMap(){
   const m = new Map();
   for (const r of DATA) for (const p of r.platforms || []) {
@@ -889,6 +889,7 @@ function startCoreDescEdit(){
 function openCorePage(pid){
   const e = coreInfoMap().get(pid);
   if (!e) return;
+  if (!COREVIEW) CORE_ORIGIN = (CVIEW === "index") ? "cores" : "games";
   closeCoreUI(); CVIEW = null;
   activeListId = "";
   COREVIEW = { pid, platform: e.label };
@@ -1286,7 +1287,7 @@ function syncFilterUI(){
   if (ftc) { const nf = n - ($("q").value.trim() !== "" ? 1 : 0); ftc.textContent = nf > 0 ? `${nf} active` : ""; }
 }
 function chipsClick(e) {
-  if (e.target.closest("#backbtn")) { activeListId = ""; if (COREVIEW) { COREVIEW = null; COREF = ""; $("f-core").value = ""; if (location.hash.startsWith("#c=")) history.replaceState(null, "", location.pathname + location.search); } refreshListHead(); apply(); return; }
+  if (e.target.closest("#backbtn")) { activeListId = ""; if (COREVIEW) { const dest = CORE_ORIGIN; COREVIEW = null; CORE_ORIGIN = null; COREF = ""; $("f-core").value = ""; if (dest === "cores") { if (location.hash === "#cores") routeHash(); else location.hash = "#cores"; return; } if (location.hash.startsWith("#c=")) history.replaceState(null, "", location.pathname + location.search); } refreshListHead(); apply(); return; }
   const b = e.target.closest("button[data-clear]");
   if (!b) return;
   const d = FILTER_DEFS.find(x => x.id === b.dataset.clear);
