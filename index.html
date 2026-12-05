@@ -671,7 +671,7 @@ function verLabel(v){ return (v && /^v?\d+\.\d+/.test(v)) ? v.replace(/^v/, "") 
 function ensureCores(cb){ if (CORES) return cb(); fetch("cores.json", { cache: "no-cache" }).then(r => r.ok ? r.json() : {}).catch(() => ({})).then(c => { CORES = c; cb(); }); }
 function showCoreUI(){ $("mainview").hidden = true; $("coreview").hidden = false; window.scrollTo(0, 0); }
 function closeCoreUI(){ $("coreview").hidden = true; $("mainview").hidden = false; }
-let CV_QUERY = "", CV_VIEW = "table";
+let CV_QUERY = "", CV_VIEW = "grid";
 let CV_COLS = { img: true, author: true, games: true, version: true, updated: true };
 try { const s = JSON.parse(localStorage.getItem("padb_cv") || "null"); if (s) { if (s.view === "grid" || s.view === "table") CV_VIEW = s.view; if (s.cols) CV_COLS = { ...CV_COLS, ...s.cols }; } } catch (e) {}
 function cvSavePrefs(){ try { localStorage.setItem("padb_cv", JSON.stringify({ view: CV_VIEW, cols: CV_COLS })); } catch (e) {} }
