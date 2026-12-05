@@ -975,7 +975,6 @@ function apply(){
     if (scroll === "h" && r.scroll !== "h") return false;
     if (scroll === "m" && r.scroll !== "vh") return false;
     if (scroll === "n" && r.scroll !== "n") return false;
-    if (recency){ const t = recency === "added" ? r.added : r.updated; if (!t) return false; const days = (Date.now() - Date.parse(t)) / 864e5; if (days > 30 || days < -2) return false; }
     if (SPECIAL === "pat" && !r.patreon) return false;
     if (CARDF === "on" && !cardHas(r)) return false;
     if (CARDF === "not" && cardHas(r)) return false;
