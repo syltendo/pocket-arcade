@@ -448,23 +448,6 @@
         </select>
       </div>
     </div>
-    <div class="side-h">Players</div>
-    <div class="frow">
-      <div>
-        <label for="f-players">Players</label>
-        <select id="f-players">
-          <option value="">Any</option><option value="1">1 player</option><option value="2">2 players</option>
-          <option value="3">3 players</option><option value="4">4+ players</option>
-        </select>
-      </div>
-      <div>
-        <label for="f-mode">Multiplayer</label>
-        <select id="f-mode">
-          <option value="">Any mode</option><option value="coop">Co-op</option>
-          <option value="comp">Versus</option>
-        </select>
-      </div>
-    </div>
     <div class="side-h">Cores &amp; Platforms</div>
     <div class="frow">
       <div>
@@ -1078,7 +1061,7 @@ function gamePass(r){
   // Filtres "jeu" de la barre latérale partagée (sans recherche texte, sans
   // Core/Author/COREF/Patreon ni liste) — utilisés par la vue Games (apply)
   // ET par la vue Cores (un core passe s'il porte un jeu qui passe).
-  const genre = $("f-genre").value, players = $("f-players").value, mode = $("f-mode").value, pub = $("f-pub").value,
+  const genre = $("f-genre").value, pub = $("f-pub").value,
         year = $("f-year").value, board = $("f-board").value, screen = $("f-screen").value, scroll = $("f-scroll").value,
         port = $("f-port").value;
   if (genre && !(r.genres || []).includes(genre)) return false;
@@ -1087,11 +1070,8 @@ function gamePass(r){
   if (port && !(r._ports || []).includes(port)) return false;
   if (year && decade(r.year) !== year) return false;
   if (YEARF !== null && r.year !== YEARF) return false;
-  if (players){ if (!r.players) return false; if (players === "4" ? r.players < 4 : r.players !== +players) return false; }
   if (SPECIAL === "proto" && !r.proto) return false;
   if (SPECIAL === "hacks" && !(r.hack || r.brew)) return false;
-  if (mode === "coop" && !r.coop) return false;
-  if (mode === "comp" && !r.comp) return false;
   if (screen === "v" && r.vertical !== true) return false;
   if (screen === "h" && r.vertical !== false) return false;
   if (scroll === "v" && r.scroll !== "v") return false;
@@ -1103,14 +1083,14 @@ function gamePass(r){
   return true;
 }
 function sideFiltersActive(){
-  return !!($("f-genre").value || $("f-players").value || $("f-mode").value || $("f-pub").value || $("f-year").value || $("f-board").value || $("f-screen").value || $("f-scroll").value || $("f-port").value || $("f-core").value || $("f-author").value || YEARF !== null || COREF || SPECIAL || CARDF);
+  return !!($("f-genre").value || $("f-pub").value || $("f-year").value || $("f-board").value || $("f-screen").value || $("f-scroll").value || $("f-port").value || $("f-core").value || $("f-author").value || YEARF !== null || COREF || SPECIAL || CARDF);
 }
 function apply(){
 
   syncSecSwitch();
   if (COREVIEW && (!COREF || $("f-core").value === "")) { COREVIEW = null; COREF = ""; $("f-core").value = ""; refreshListHead(); }
   const q = $("q").value.trim().toLowerCase();
-  const genre = $("f-genre").value, players = $("f-players").value, mode = $("f-mode").value, pub = $("f-pub").value,
+  const genre = $("f-genre").value, pub = $("f-pub").value,
         year = $("f-year").value, core = $("f-core").value, author = $("f-author").value,
         board = $("f-board").value, screen = $("f-screen").value, scroll = $("f-scroll").value, recency = $("f-recency").value,
         port = $("f-port").value;
@@ -1223,8 +1203,6 @@ const FILTER_DEFS = [
     text: () => '"' + $("q").value.trim() + '"',
     clear: () => { $("q").value = ""; } },
   selDef("f-genre", "Genre"),
-  selDef("f-players", "Players"),
-  selDef("f-mode", "Multiplayer"),
   selDef("f-pub", "Publisher"),
   selDef("f-year", "Year"),
   selDef("f-screen", "Screen"),
@@ -2649,7 +2627,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   fillSelect("f-board", DATA.flatMap(r => r.boards));
   fillSelect("f-port", DATA.flatMap(r => r._ports || []));
   fillSelect("f-year", DATA.map(r => decade(r.year)));
-  ["q","f-genre","f-players","f-mode","f-pub","f-year","f-core","f-author","f-board","f-port","f-screen","f-scroll"]
+  ["q","f-genre","f-pub","f-year","f-core","f-author","f-board","f-port","f-screen","f-scroll"]
     .forEach(id => $(id).addEventListener("input", () => { apply(); if (CVIEW === "index") renderCoreIndex(); }));
   $("f-recency").addEventListener("input", () => {
     const v = $("f-recency").value;
