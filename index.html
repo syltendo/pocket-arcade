@@ -274,6 +274,10 @@
   #coreview table.cv-h-updated th:nth-child(6),#coreview table.cv-h-updated td:nth-child(6){display:none}
   #coreview table.cv-h-created th:nth-child(7),#coreview table.cv-h-created td:nth-child(7){display:none}
   #coreview td.cv-date{font-size:13px;color:var(--muted)}
+  .cv-inst{display:inline-block;font-size:11px;line-height:1.5;padding:0 7px;border:1px solid var(--accent2);color:var(--accent2);border-radius:10px;white-space:nowrap;vertical-align:2px}
+  .cv-inst.upd{border-color:var(--accent);color:var(--accent)}
+  #cv-scanbtn{margin-top:2px;width:100%;padding:8px;border-radius:7px;border:1px solid var(--accent);background:transparent;color:var(--accent);cursor:pointer}
+  #cv-scanbtn:disabled{border-color:var(--line);color:var(--muted);cursor:default}
   #cv-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(235px,1fr));gap:12px}
   .cv-card{display:block;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px;color:var(--text);text-decoration:none}
   .cv-card:hover{border-color:var(--accent)}
@@ -673,10 +677,10 @@ function verLabel(v){ return (v && /^v?\d+\.\d+/.test(v)) ? v.replace(/^v/, "") 
 function ensureCores(cb){ if (CORES) return cb(); fetch("cores.json", { cache: "no-cache" }).then(r => r.ok ? r.json() : {}).catch(() => ({})).then(c => { CORES = c; cb(); }); }
 function showCoreUI(){ $("mainview").hidden = true; $("coreview").hidden = false; window.scrollTo(0, 0); }
 function closeCoreUI(){ $("coreview").hidden = true; $("mainview").hidden = false; }
-let CV_QUERY = "", CV_VIEW = "grid";
+let CV_QUERY = "", CV_VIEW = "grid", CV_INSTONLY = false;
 let CV_COLS = { img: true, author: true, games: true, version: true, updated: true, created: true };
-try { const s = JSON.parse(localStorage.getItem("padb_cv") || "null"); if (s) { if (s.view === "grid" || s.view === "table") CV_VIEW = s.view; if (s.cols) CV_COLS = { ...CV_COLS, ...s.cols }; } } catch (e) {}
-function cvSavePrefs(){ try { localStorage.setItem("padb_cv", JSON.stringify({ view: CV_VIEW, cols: CV_COLS })); } catch (e) {} }
+try { const s = JSON.parse(localStorage.getItem("padb_cv") || "null"); if (s) { if (s.view === "grid" || s.view === "table") CV_VIEW = s.view; if (s.cols) CV_COLS = { ...CV_COLS, ...s.cols }; if (s.instonly) CV_INSTONLY = true; } } catch (e) {}
+function cvSavePrefs(){ try { localStorage.setItem("padb_cv", JSON.stringify({ view: CV_VIEW, cols: CV_COLS, instonly: CV_INSTONLY })); } catch (e) {} }
 function cvCounts(infos){
   const keys = new Set();
   for (const e of infos) { const ks = e._fk || e.keys; if (ks) for (const k of ks) keys.add(k); }
@@ -699,6 +703,7 @@ function cvSideFiltered(infos){
   // au moins un jeu qui passe les filtres "jeu" (gamePass) ; les filtres "core"
   // (Core, Author, pastille Patreon) s'appliquent au niveau du core.
   const core = $("f-core").value, author = $("f-author").value;
+  if (CV_INSTONLY && cardCores()) infos = infos.filter(e => { const s = coreInstall(e.pid); return s && s.installed; });
   let pass = null;
   if (sideFiltersActive()) { pass = new Set(); for (const r of DATA) if (gamePass(r)) pass.add(keyOf(r)); }
   return infos.filter(e => {
@@ -724,12 +729,14 @@ function ensureCoreShell(){
   if ($("cv-toolbar")) return;
   $("coreview").innerHTML = `
   <div id="cv-main">
-  <div id="cv-toolbar"><button id="cv-sbtoggle" type="button" title="Hide filters" aria-label="Hide filters" aria-expanded="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="9.5" y1="4" x2="9.5" y2="20"/></svg></button><span id="cv-count" class="count"></span><span id="cv-qwrap"><input type="search" id="cv-q" placeholder="Search cores or authors\u2026" aria-label="Search cores"></span><div class="viewswitch" role="group" aria-label="View mode"><button type="button" data-cvview="table" title="Table view" aria-label="Table view"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="3" y1="9.5" x2="21" y2="9.5"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="9" y1="9.5" x2="9" y2="20"/></svg></button><button type="button" data-cvview="grid" title="Grid view" aria-label="Grid view"><svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg></button></div><span class="setwrap"><button id="cv-setbtn" type="button" title="Display settings" aria-label="Display settings"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button><div id="cv-setpanel" hidden><h4>Columns</h4><label><input type="checkbox" data-ccol="img"> Platform image</label><label><input type="checkbox" data-ccol="author"> Author</label><label><input type="checkbox" data-ccol="games"> Games</label><label><input type="checkbox" data-ccol="version"> Version</label><label><input type="checkbox" data-ccol="updated"> Updated</label><label><input type="checkbox" data-ccol="created"> Created</label></div></span></div>
+  <div id="cv-toolbar"><button id="cv-sbtoggle" type="button" title="Hide filters" aria-label="Hide filters" aria-expanded="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="9.5" y1="4" x2="9.5" y2="20"/></svg></button><span id="cv-count" class="count"></span><span id="cv-qwrap"><input type="search" id="cv-q" placeholder="Search cores or authors\u2026" aria-label="Search cores"></span><div class="viewswitch" role="group" aria-label="View mode"><button type="button" data-cvview="table" title="Table view" aria-label="Table view"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="3" y1="9.5" x2="21" y2="9.5"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="9" y1="9.5" x2="9" y2="20"/></svg></button><button type="button" data-cvview="grid" title="Grid view" aria-label="Grid view"><svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg></button></div><span class="setwrap"><button id="cv-setbtn" type="button" title="Display settings" aria-label="Display settings"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button><div id="cv-setpanel" hidden><h4>Columns</h4><label><input type="checkbox" data-ccol="img"> Platform image</label><label><input type="checkbox" data-ccol="author"> Author</label><label><input type="checkbox" data-ccol="games"> Games</label><label><input type="checkbox" data-ccol="version"> Version</label><label><input type="checkbox" data-ccol="updated"> Updated</label><label><input type="checkbox" data-ccol="created"> Created</label><h4>My SD card</h4><button id="cv-scanbtn" type="button">Scan my SD card\u2026</button><div id="cv-scanstatus" class="scanstatus"></div><label><input type="checkbox" id="cv-instonly"> Installed cores only</label></div></span></div>
   <div id="cv-chips"></div>
   <div id="cv-body"></div>
   </div>`;
   $("cv-q").addEventListener("input", ev => { CV_QUERY = ev.target.value; renderCoreIndex(); });
   $("cv-chips").addEventListener("click", chipsClick);
+  $("cv-scanbtn").addEventListener("click", scanCard);
+  $("cv-instonly").addEventListener("change", ev => { CV_INSTONLY = ev.target.checked; cvSavePrefs(); renderCoreIndex(); });
   $("cv-sbtoggle").addEventListener("click", () => { const closed = localStorage.getItem("padb_sidebar") !== "closed"; localStorage.setItem("padb_sidebar", closed ? "closed" : "open"); document.querySelector(".shell").classList.toggle("sb-closed", closed); syncSbToggle(); });
   document.querySelectorAll("#cv-toolbar [data-cvview]").forEach(b => b.addEventListener("click", () => { CV_VIEW = b.dataset.cvview; cvSavePrefs(); renderCoreIndex(); }));
   $("cv-setbtn").addEventListener("click", ev => { ev.stopPropagation(); const p = $("cv-setpanel"); p.hidden = !p.hidden; $("cv-setbtn").classList.toggle("open", !p.hidden); });
@@ -755,13 +762,22 @@ function renderCoreIndex(){
   syncSbToggle();
   document.querySelectorAll("#cv-toolbar [data-cvview]").forEach(b => b.classList.toggle("on", b.dataset.cvview === CV_VIEW));
   document.querySelectorAll("#cv-setpanel [data-ccol]").forEach(c => { c.checked = !!CV_COLS[c.dataset.ccol]; });
+  const ccN = cardCores();
+  $("cv-instonly").checked = CV_INSTONLY;
+  $("cv-instonly").disabled = !ccN;
+  $("cv-scanbtn").textContent = CARD ? "Rescan my SD card\u2026" : "Scan my SD card\u2026";
+  $("cv-scanbtn").disabled = !window.showDirectoryPicker;
+  $("cv-scanstatus").innerHTML = !window.showDirectoryPicker ? "SD card scan needs Chrome or Edge on a computer."
+    : ccN ? `<b>${Object.keys(ccN).length}</b> core${Object.keys(ccN).length === 1 ? "" : "s"} detected on your card \u00b7 scanned ${new Date(CARD.cts || CARD.ts).toLocaleDateString()}`
+    : CARD ? "No Cores folder found in the last scan \u2014 pick the SD card itself to detect installed cores."
+    : "See which cores are installed on your Pocket SD card, and whether an update is available. Read-only.";
   const arrow = key => CV_SORT.k === key ? ` <span class="arr">${CV_SORT.d === 1 ? "\u25b2" : "\u25bc"}</span>` : "";
   if (CV_VIEW === "grid") {
-    $("cv-body").innerHTML = `<div id="cv-grid">${infos.map(e => { const m = CORES[e.pid] || {}; return `<a class="cv-card" href="#c=${encodeURIComponent(e.pid)}">${m.img ? `<img src="pimgs/${encodeURIComponent(m.img)}" alt="" loading="lazy">` : `<div class="cv-noimg"></div>`}<div class="cv-name">${esc(e.label)}${e.patreon ? " " + LOCK_ICO : ""}</div><div class="cv-sub">${e.authors.map(a => esc(a.name)).join(", ") || "\u2014"}</div><div class="cv-sub">${e._fg ?? e.games} game${(e._fg ?? e.games) === 1 ? "" : "s"}${m.v && /^v?\d+\.\d+/.test(m.v) ? " \u00b7 v" + esc(m.v.replace(/^v/, "")) : ""}${m.u ? " \u00b7 " + fmtDate(m.u) : ""}</div></a>`; }).join("")}</div>`;
+    $("cv-body").innerHTML = `<div id="cv-grid">${infos.map(e => { const m = CORES[e.pid] || {}; return `<a class="cv-card" href="#c=${encodeURIComponent(e.pid)}">${m.img ? `<img src="pimgs/${encodeURIComponent(m.img)}" alt="" loading="lazy">` : `<div class="cv-noimg"></div>`}<div class="cv-name">${esc(e.label)}${e.patreon ? " " + LOCK_ICO : ""}${instBadges(e.pid)}</div><div class="cv-sub">${e.authors.map(a => esc(a.name)).join(", ") || "\u2014"}</div><div class="cv-sub">${e._fg ?? e.games} game${(e._fg ?? e.games) === 1 ? "" : "s"}${m.v && /^v?\d+\.\d+/.test(m.v) ? " \u00b7 v" + esc(m.v.replace(/^v/, "")) : ""}${m.u ? " \u00b7 " + fmtDate(m.u) : ""}</div></a>`; }).join("")}</div>`;
   } else {
     const hide = Object.keys(CV_COLS).filter(c => !CV_COLS[c]).map(c => "cv-h-" + c).join(" ");
     $("cv-body").innerHTML = `<div class="tablewrap"><table class="${hide}"><thead><tr><th class="c-snap"></th><th class="sortable" data-cvs="platform">Core${arrow("platform")}</th><th>Author</th><th class="sortable" data-cvs="games">Games${arrow("games")}</th><th>Version</th><th class="sortable" data-cvs="updated">Updated${arrow("updated")}</th><th class="sortable" data-cvs="created">Created${arrow("created")}</th></tr></thead>
-    <tbody>${infos.map(e => { const m = CORES[e.pid] || {}; return `<tr><td class="snapcell">${m.img ? `<img class="pimg" src="pimgs/${encodeURIComponent(m.img)}" alt="" loading="lazy">` : ""}</td><td class="title"><a href="#c=${encodeURIComponent(e.pid)}">${esc(e.label)}</a>${e.patreon ? " " + LOCK_ICO : ""}</td><td>${e.authors.map(a => esc(a.name)).join(", ") || "\u2014"}</td><td>${e._fg ?? e.games}</td><td>${esc(verLabel(m.v))}</td><td class="cv-date">${m.u ? fmtDate(m.u) : "\u2014"}</td><td class="cv-date">${m.r ? fmtDate(m.r) : "\u2014"}</td></tr>`; }).join("")}</tbody></table></div>`;
+    <tbody>${infos.map(e => { const m = CORES[e.pid] || {}; return `<tr><td class="snapcell">${m.img ? `<img class="pimg" src="pimgs/${encodeURIComponent(m.img)}" alt="" loading="lazy">` : ""}</td><td class="title"><a href="#c=${encodeURIComponent(e.pid)}">${esc(e.label)}</a>${e.patreon ? " " + LOCK_ICO : ""}${instBadges(e.pid)}</td><td>${e.authors.map(a => esc(a.name)).join(", ") || "\u2014"}</td><td>${e._fg ?? e.games}</td><td>${esc(verLabel(m.v))}</td><td class="cv-date">${m.u ? fmtDate(m.u) : "\u2014"}</td><td class="cv-date">${m.r ? fmtDate(m.r) : "\u2014"}</td></tr>`; }).join("")}</tbody></table></div>`;
     document.querySelectorAll("#cv-body th[data-cvs]").forEach(th => th.addEventListener("click", () => {
       const key = th.dataset.cvs;
       if (CV_SORT.k === key) CV_SORT.d = -CV_SORT.d; else CV_SORT = { k: key, d: key === "platform" ? 1 : -1 };
@@ -790,6 +806,8 @@ function renderCoreHead(){
   if (m.u) meta.push("Updated " + fmtDate(m.u));
   if (m.r && m.r !== m.u) meta.push("First released " + fmtDate(m.r));
   const histHtml = (m.hist && m.hist.length) ? `<a href="#" id="cv-histlink">Release history (${m.hist.length})</a><span id="cv-hist" hidden>${m.hist.map(h => `<br>${fmtDate(h.d)} — ${esc(h.v)}`).join("")}</span>` : "";
+  const cinst = coreInstall(COREVIEW.pid);
+  if (cinst && cinst.installed) { meta.push("Installed on your card"); if (cinst.upd) meta.push("Update available"); }
   if (meta.length) parts.push(`<span class="coremeta">${meta.join(" · ")}${histHtml ? " · " + histHtml : ""}</span>`);
   else if (histHtml) parts.push(histHtml);
   const desc = $("listdesc");
@@ -2056,6 +2074,20 @@ function vcountText(r){
   if (!cv) return `${n} versions`;
   return `${r.versions.filter(v => vOnCard(r, v, cv)).length}/${n} versions`;
 }
+function cardCores(){ return (CARD && CARD.cores && Object.keys(CARD.cores).length) ? CARD.cores : null; }
+function coreInstall(pid){
+  const cc = cardCores(); if (!cc) return null;
+  const m = CORES && CORES[pid]; if (!m || !m.cs) return null;
+  const inst = m.cs.filter(c => Object.prototype.hasOwnProperty.call(cc, c.i.toLowerCase()));
+  if (!inst.length) return { installed: false };
+  const upd = inst.some(c => { const iv = cc[c.i.toLowerCase()]; return !!iv && !!c.v && iv !== c.v; });
+  return { installed: true, upd };
+}
+function instBadges(pid){
+  const s = coreInstall(pid);
+  if (!s || !s.installed) return "";
+  return ` <span class="cv-inst">Installed</span>` + (s.upd ? ` <span class="cv-inst upd">Update available</span>` : "");
+}
 function refreshCardUI(){
   const has = !!(CARD && CARD.games);
   $("cardswitch").hidden = !has;
@@ -2067,7 +2099,7 @@ function refreshCardUI(){
   }
   btn.textContent = has ? "Rescan my SD card…" : "Scan my SD card…";
   st.innerHTML = has
-    ? `<b>${CARD.games.length}</b> game${CARD.games.length === 1 ? "" : "s"} on your card · scanned ${new Date(CARD.ts).toLocaleDateString()} · <button type="button" id="cardforget">forget</button>`
+    ? `<b>${CARD.games.length}</b> game${CARD.games.length === 1 ? "" : "s"} on your card${cardCores() ? ` · <b>${Object.keys(cardCores()).length}</b> cores detected` : ""} · scanned ${new Date(CARD.ts).toLocaleDateString()} · <button type="button" id="cardforget">forget</button>`
     : "See which of these games are already on your Pocket SD card. Read-only: only file names are read — nothing is copied, uploaded or changed.";
   const f = $("cardforget");
   if (f) f.addEventListener("click", () => {
@@ -2075,6 +2107,7 @@ function refreshCardUI(){
     localStorage.removeItem("padb_card");
     setCardF("all");
     refreshCardUI(); apply();
+    if (CVIEW === "index") renderCoreIndex();
   });
 }
 // Locate the Assets folder from wherever the visitor pointed the
@@ -2107,6 +2140,22 @@ async function scanCard(){
   try { root = await window.showDirectoryPicker({ mode: "read" }); } catch (e) { return; }
   const assets = await findAssets(root) || root;
   st.textContent = "Scanning…";
+  let coresFound = null;
+  try {
+    let cdir = null;
+    if ((root.name || "").toLowerCase() === "cores") cdir = root;
+    else { for (const nm of ["Cores", "cores"]) { try { cdir = await root.getDirectoryHandle(nm); break; } catch (e) {} } }
+    if (cdir) {
+      const cf = {};
+      for await (const h of cdir.values()) {
+        if (h.kind !== "directory") continue;
+        let ver = "";
+        try { const fh = await h.getFileHandle("core.json"); const j = JSON.parse(await (await fh.getFile()).text()); ver = ((j.core || {}).metadata || {}).version || (j.core || {}).version || ""; } catch (e) {}
+        cf[h.name.toLowerCase()] = ver;
+      }
+      if (Object.keys(cf).length) coresFound = cf;
+    }
+  } catch (e) {}
   const set2key = {};
   DATA.forEach(r => {
     const k = keyOf(r);
@@ -2129,10 +2178,14 @@ async function scanCard(){
   }
   try { await walk(assets, false); } catch (e) { st.textContent = "The scan stopped early — try again."; return; }
   if (!found.size) { st.textContent = `No arcade games found in "${root.name || "that folder"}" — pick the SD card itself.`; return; }
+  const oldCores = CARD && CARD.cores, oldCts = CARD && CARD.cts;
   CARD = { ts: Date.now(), games: [...found], v2: true, vers: Object.fromEntries(Object.entries(foundVers).map(([k, s]) => [k, [...s]])) };
+  if (coresFound) { CARD.cores = coresFound; CARD.cts = Date.now(); }
+  else if (oldCores) { CARD.cores = oldCores; CARD.cts = oldCts; }
   CARDSET = new Set(CARD.games);
   try { localStorage.setItem("padb_card", JSON.stringify(CARD)); } catch (e) {}
   refreshCardUI(); apply();
+  if (CVIEW === "index") renderCoreIndex(); else if (COREVIEW) renderCoreHead();
 }
 $("scanbtn").addEventListener("click", scanCard);
 refreshCardUI();
