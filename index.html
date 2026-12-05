@@ -678,7 +678,7 @@ function cvCounts(infos){
   for (const e of infos) if (e.keys) for (const k of e.keys) keys.add(k);
   let vers = 0;
   for (const r of DATA) if (keys.has(keyOf(r))) vers += (r.versions || []).length;
-  return `<b>${infos.length}</b> cores \u00b7 ${keys.size} games \u00b7 ${vers} versions`;
+  return `<b>${infos.length}</b> cores \u00b7 ${vers} versions`;
 }
 function cvFiltered(infos){
   const q = CV_QUERY.trim().toLowerCase();
@@ -1113,7 +1113,7 @@ function apply(){
   LB_LIST = out.filter(r => r.snap || r.tsnap || VIDEOS[r.set]);
   LB_LIST.forEach((r, i) => { r._lbi = i; });
   updApBtn();
-  const countHtml = `<b>${out.length}</b> game${out.length===1?"":"s"} · ${nv} version${nv===1?"":"s"} · ${nc} core${nc===1?"":"s"}`;
+  const countHtml = `<b>${out.length}</b> game${out.length===1?"":"s"} · ${nv} version${nv===1?"":"s"}`;
   $("count").innerHTML = countHtml;
   $("countbar").innerHTML = countHtml;
   const isGrid = VIEW === "grid";
