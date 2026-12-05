@@ -77,7 +77,7 @@
   .flink:hover{color:var(--accent)}
   #rows .c-core .flink, #grid .flink[data-core]{text-decoration:underline;text-underline-offset:2px}
   .check input{accent-color:var(--accent)}
-  #reset,#cv-reset{margin-top:12px;width:100%;padding:8px;border-radius:7px;border:1px solid var(--line);background:transparent;color:var(--muted);cursor:pointer}
+  #reset{margin-top:12px;width:100%;padding:8px;border-radius:7px;border:1px solid var(--line);background:transparent;color:var(--muted);cursor:pointer}
   select.on,#q.on{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent);background:rgba(46,140,255,.08)}
   .filters label.on{color:var(--accent)}
   .filters label.check.on{font-weight:700}
@@ -240,13 +240,9 @@
   .af-lkey,.af-lfields{color:var(--muted);font-size:12px}
   .af-lrow button{border:1px solid var(--line);background:var(--bg);color:var(--text);border-radius:7px;cursor:pointer;padding:4px 10px;font-size:12.5px}
   .af-lrow .af-danger{color:#e5534b}
-  #coreview{grid-column:1/-1;grid-row:2/3;padding:0 0 34px;display:grid;grid-template-columns:250px minmax(0,1fr);column-gap:18px;align-items:start}
+  #coreview{grid-area:main;padding:0 0 34px}
   #coreview[hidden]{display:none}
-  #coreview.sb-closed{grid-template-columns:minmax(0,1fr)}
-  #coreview.sb-closed #cv-aside{display:none}
-  #cv-aside{grid-area:auto}
-  @media (max-width:860px){#coreview aside#cv-aside.filters.collapsed>button#cv-filtertoggle{display:flex}#coreview aside#cv-aside.filters.collapsed>button#cv-reset{display:block}}
-  @media (max-width:860px){#coreview{grid-template-columns:minmax(0,1fr);grid-row:3/4;padding:0 0 24px}#cv-aside.collapsed>*:not(#cv-filtertoggle):not(#cv-reset){display:none}#cv-sbtoggle{display:none}}
+  @media (max-width:860px){#coreview{padding:0 0 24px}}
   #coreview h2{margin:0 0 2px;font-size:25px}
   .cv-back{background:none;border:none;color:var(--accent);cursor:pointer;font-size:14px;padding:0 0 12px}
   .cv-authors{color:var(--muted);font-size:14px;margin-bottom:2px}
@@ -362,12 +358,12 @@
   a{color:var(--accent)}
   /* Mobile pass (2026-11-25): collapsible filters, table scrolls inside
      its own box instead of stretching the page, larger lightbox. */
-  #filtertoggle,#cv-filtertoggle{display:none}
+  #filtertoggle{display:none}
   @media (max-width:860px){
     .shell{padding:10px 10px 0}
     h1{font-size:24px}
-    #filtertoggle,#cv-filtertoggle{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;padding:9px 12px;margin:0;border-radius:8px;border:1px solid var(--line);background:var(--panel2);color:var(--text);font-size:14.5px;font-weight:600;cursor:pointer}
-    #ft-count,#cv-ft-count{color:var(--accent);font-weight:600;font-size:13px}
+    #filtertoggle{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;padding:9px 12px;margin:0;border-radius:8px;border:1px solid var(--line);background:var(--panel2);color:var(--text);font-size:14.5px;font-weight:600;cursor:pointer}
+    #ft-count{color:var(--accent);font-weight:600;font-size:13px}
     .filters{max-height:none;overflow:visible}
     .filters{display:flex;flex-direction:column}
     .filters.collapsed>*:not(#filtertoggle):not(#reset){display:none}
@@ -673,15 +669,15 @@ function paPid(r, pa){ return pa.pid || pidOfString(platStringFor(r, pa.platform
 function paLabel(r, pa){ return coreLabels().get(paPid(r, pa)) || pa.platform; }
 function verLabel(v){ return (v && /^v?\d+\.\d+/.test(v)) ? v.replace(/^v/, "") : "\u2014"; }
 function ensureCores(cb){ if (CORES) return cb(); fetch("cores.json", { cache: "no-cache" }).then(r => r.ok ? r.json() : {}).catch(() => ({})).then(c => { CORES = c; cb(); }); }
-function showCoreUI(){ $("mainview").hidden = true; const a = document.querySelector(".shell aside"); if (a) a.style.display = "none"; $("coreview").hidden = false; window.scrollTo(0, 0); }
-function closeCoreUI(){ $("coreview").hidden = true; $("mainview").hidden = false; const a = document.querySelector(".shell aside"); if (a) a.style.display = ""; }
-let CV_QUERY = "", CV_VIEW = "table", CV_AUTHOR = "", CV_PATREON = false, CV_SB = false;
+function showCoreUI(){ $("mainview").hidden = true; $("coreview").hidden = false; window.scrollTo(0, 0); }
+function closeCoreUI(){ $("coreview").hidden = true; $("mainview").hidden = false; }
+let CV_QUERY = "", CV_VIEW = "table";
 let CV_COLS = { img: true, author: true, games: true, version: true, updated: true };
-try { const s = JSON.parse(localStorage.getItem("padb_cv") || "null"); if (s) { if (s.view === "grid" || s.view === "table") CV_VIEW = s.view; if (s.cols) CV_COLS = { ...CV_COLS, ...s.cols }; if (typeof s.sb === "boolean") CV_SB = s.sb; } } catch (e) {}
-function cvSavePrefs(){ try { localStorage.setItem("padb_cv", JSON.stringify({ view: CV_VIEW, cols: CV_COLS, sb: CV_SB })); } catch (e) {} }
+try { const s = JSON.parse(localStorage.getItem("padb_cv") || "null"); if (s) { if (s.view === "grid" || s.view === "table") CV_VIEW = s.view; if (s.cols) CV_COLS = { ...CV_COLS, ...s.cols }; } } catch (e) {}
+function cvSavePrefs(){ try { localStorage.setItem("padb_cv", JSON.stringify({ view: CV_VIEW, cols: CV_COLS })); } catch (e) {} }
 function cvCounts(infos){
   const keys = new Set();
-  for (const e of infos) if (e.keys) for (const k of e.keys) keys.add(k);
+  for (const e of infos) { const ks = e._fk || e.keys; if (ks) for (const k of ks) keys.add(k); }
   let vers = 0;
   for (const r of DATA) if (keys.has(keyOf(r))) vers += (r.versions || []).length;
   return `<b>${infos.length}</b> cores \u00b7 ${vers} versions`;
@@ -696,36 +692,41 @@ function cvFiltered(infos){
   });
 }
 function cvSideFiltered(infos){
-  return infos.filter(e => (!CV_AUTHOR || e.authors.some(a => a.name === CV_AUTHOR)) && (!CV_PATREON || e.patreon));
+  // Barre latérale UNIQUE et persistante (Syl, 2026-12-04) : les filtres de la
+  // section Games s'appliquent aussi aux cores — un core est listé s'il porte
+  // au moins un jeu qui passe les filtres "jeu" (gamePass) ; les filtres "core"
+  // (Core, Author, pastille Patreon) s'appliquent au niveau du core.
+  const core = $("f-core").value, author = $("f-author").value;
+  let pass = null;
+  if (sideFiltersActive()) { pass = new Set(); for (const r of DATA) if (gamePass(r)) pass.add(keyOf(r)); }
+  return infos.filter(e => {
+    if (core && e.label !== core) return false;
+    if (COREF && e.label !== COREF) return false;
+    if (author && !e.authors.some(a => a.name === author)) return false;
+    if (SPECIAL === "pat" && !e.patreon) return false;
+    if (pass) {
+      const fk = [];
+      for (const k of e.keys) if (pass.has(k)) fk.push(k);
+      if (!fk.length) return false;
+      e._fk = fk; e._fg = fk.length;
+    } else { delete e._fk; delete e._fg; }
+    return true;
+  });
 }
-function cvCloseMobileFilters(){
-  if (!window.matchMedia("(max-width: 860px)").matches) return;
-  const a = $("cv-aside"); if (a) { a.classList.add("collapsed"); $("cv-filtertoggle").setAttribute("aria-expanded", "false"); }
+function syncSbToggle(){
+  const closed = document.querySelector(".shell").classList.contains("sb-closed");
+  for (const id of ["sbtoggle", "cv-sbtoggle"]) { const b = $(id); if (b) { b.classList.toggle("off", closed); b.setAttribute("aria-expanded", String(!closed)); b.title = closed ? "Show filters" : "Hide filters"; b.setAttribute("aria-label", b.title); } }
 }
+
 function ensureCoreShell(){
   if ($("cv-toolbar")) return;
   $("coreview").innerHTML = `
-  <aside class="filters collapsed" id="cv-aside">
-    <button id="cv-filtertoggle" type="button" aria-expanded="false"><span>Filters</span><span id="cv-ft-count"></span></button>
-    <div class="side-h">Core</div>
-    <div class="frow"><div class="wide"><label for="cv-f-author">Author</label><select id="cv-f-author"><option value="">All authors</option></select></div></div>
-    <div class="side-h">Options</div>
-    <div class="pills" id="cv-special"><button type="button" class="pill on" data-cvsp="">All</button><button type="button" class="pill" data-cvsp="patreon">Patreon cores</button></div>
-    <button id="cv-reset" type="button">Reset all filters</button>
-  </aside>
   <div id="cv-main">
   <div id="cv-toolbar"><button id="cv-sbtoggle" type="button" title="Hide filters" aria-label="Hide filters" aria-expanded="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="9.5" y1="4" x2="9.5" y2="20"/></svg></button><span id="cv-count" class="count"></span><span id="cv-qwrap"><input type="search" id="cv-q" placeholder="Search cores or authors\u2026" aria-label="Search cores"></span><div class="viewswitch" role="group" aria-label="View mode"><button type="button" data-cvview="table" title="Table view" aria-label="Table view"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="3" y1="9.5" x2="21" y2="9.5"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="9" y1="9.5" x2="9" y2="20"/></svg></button><button type="button" data-cvview="grid" title="Grid view" aria-label="Grid view"><svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg></button></div><span class="setwrap"><button id="cv-setbtn" type="button" title="Display settings" aria-label="Display settings"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button><div id="cv-setpanel" hidden><h4>Columns</h4><label><input type="checkbox" data-ccol="img"> Platform image</label><label><input type="checkbox" data-ccol="author"> Author</label><label><input type="checkbox" data-ccol="games"> Games</label><label><input type="checkbox" data-ccol="version"> Version</label><label><input type="checkbox" data-ccol="updated"> Updated</label></div></span></div>
   <div id="cv-body"></div>
   </div>`;
   $("cv-q").addEventListener("input", ev => { CV_QUERY = ev.target.value; renderCoreIndex(); });
-  const _names = new Set(); for (const e of coreInfoMap().values()) for (const a of e.authors) _names.add(a.name);
-  $("cv-f-author").innerHTML = `<option value="">All authors</option>` + [..._names].sort((a, b) => a.localeCompare(b)).map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join("");
-  $("cv-f-author").addEventListener("change", ev => { CV_AUTHOR = ev.target.value; renderCoreIndex(); cvCloseMobileFilters(); });
-  document.querySelectorAll("#cv-special .pill").forEach(p => p.addEventListener("click", () => { CV_PATREON = p.dataset.cvsp === "patreon"; renderCoreIndex(); cvCloseMobileFilters(); }));
-  $("cv-reset").addEventListener("click", () => { CV_QUERY = ""; $("cv-q").value = ""; CV_AUTHOR = ""; $("cv-f-author").value = ""; CV_PATREON = false; renderCoreIndex(); });
-  $("cv-filtertoggle").addEventListener("click", () => { const a = $("cv-aside"); a.classList.toggle("collapsed"); $("cv-filtertoggle").setAttribute("aria-expanded", String(!a.classList.contains("collapsed"))); });
-  if (CV_SB) $("coreview").classList.add("sb-closed");
-  $("cv-sbtoggle").addEventListener("click", () => { CV_SB = $("coreview").classList.toggle("sb-closed"); $("cv-sbtoggle").classList.toggle("off", CV_SB); $("cv-sbtoggle").setAttribute("aria-expanded", String(!CV_SB)); cvSavePrefs(); });
+  $("cv-sbtoggle").addEventListener("click", () => { const closed = localStorage.getItem("padb_sidebar") !== "closed"; localStorage.setItem("padb_sidebar", closed ? "closed" : "open"); document.querySelector(".shell").classList.toggle("sb-closed", closed); syncSbToggle(); });
   document.querySelectorAll("#cv-toolbar [data-cvview]").forEach(b => b.addEventListener("click", () => { CV_VIEW = b.dataset.cvview; cvSavePrefs(); renderCoreIndex(); }));
   $("cv-setbtn").addEventListener("click", ev => { ev.stopPropagation(); const p = $("cv-setpanel"); p.hidden = !p.hidden; $("cv-setbtn").classList.toggle("open", !p.hidden); });
   document.addEventListener("click", ev => { const p = $("cv-setpanel"); if (p && !p.hidden && !ev.target.closest(".setwrap")) { p.hidden = true; $("cv-setbtn").classList.remove("open"); } });
@@ -739,27 +740,22 @@ function renderCoreIndex(){
   const k = CV_SORT.k, d = CV_SORT.d;
   infos.sort((a, b) => {
     let va, vb;
-    if (k === "games") { va = a.games; vb = b.games; }
+    if (k === "games") { va = a._fg ?? a.games; vb = b._fg ?? b.games; }
     else if (k === "updated") { va = (CORES[a.pid] || {}).u || ""; vb = (CORES[b.pid] || {}).u || ""; }
     else { va = a.platform.toLowerCase(); vb = b.platform.toLowerCase(); }
     return (va < vb ? -1 : va > vb ? 1 : 0) * d;
   });
   $("cv-count").innerHTML = cvCounts(infos);
-  { const nf = (CV_AUTHOR ? 1 : 0) + (CV_PATREON ? 1 : 0);
-    const rb = $("cv-reset"); if (rb) rb.textContent = (nf + (CV_QUERY ? 1 : 0)) > 0 ? `Reset all filters (${nf + (CV_QUERY ? 1 : 0)})` : "Reset all filters";
-    const ftc = $("cv-ft-count"); if (ftc) ftc.textContent = nf > 0 ? `${nf} active` : "";
-    const lab = document.querySelector('label[for="cv-f-author"]'); if (lab) lab.classList.toggle("on", !!CV_AUTHOR);
-    document.querySelectorAll("#cv-special .pill").forEach(p => p.classList.toggle("on", (p.dataset.cvsp === "patreon") === CV_PATREON));
-    const sbt = $("cv-sbtoggle"); if (sbt) sbt.classList.toggle("off", CV_SB); }
+  syncSbToggle();
   document.querySelectorAll("#cv-toolbar [data-cvview]").forEach(b => b.classList.toggle("on", b.dataset.cvview === CV_VIEW));
   document.querySelectorAll("#cv-setpanel [data-ccol]").forEach(c => { c.checked = !!CV_COLS[c.dataset.ccol]; });
   const arrow = key => CV_SORT.k === key ? ` <span class="arr">${CV_SORT.d === 1 ? "\u25b2" : "\u25bc"}</span>` : "";
   if (CV_VIEW === "grid") {
-    $("cv-body").innerHTML = `<div id="cv-grid">${infos.map(e => { const m = CORES[e.pid] || {}; return `<a class="cv-card" href="#c=${encodeURIComponent(e.pid)}">${m.img ? `<img src="pimgs/${encodeURIComponent(m.img)}" alt="" loading="lazy">` : `<div class="cv-noimg"></div>`}<div class="cv-name">${esc(e.label)}${e.patreon ? " " + LOCK_ICO : ""}</div><div class="cv-sub">${e.authors.map(a => esc(a.name)).join(", ") || "\u2014"}</div><div class="cv-sub">${e.games} game${e.games === 1 ? "" : "s"}${m.v && /^v?\d+\.\d+/.test(m.v) ? " \u00b7 v" + esc(m.v.replace(/^v/, "")) : ""}${m.u ? " \u00b7 " + fmtDate(m.u) : ""}</div></a>`; }).join("")}</div>`;
+    $("cv-body").innerHTML = `<div id="cv-grid">${infos.map(e => { const m = CORES[e.pid] || {}; return `<a class="cv-card" href="#c=${encodeURIComponent(e.pid)}">${m.img ? `<img src="pimgs/${encodeURIComponent(m.img)}" alt="" loading="lazy">` : `<div class="cv-noimg"></div>`}<div class="cv-name">${esc(e.label)}${e.patreon ? " " + LOCK_ICO : ""}</div><div class="cv-sub">${e.authors.map(a => esc(a.name)).join(", ") || "\u2014"}</div><div class="cv-sub">${e._fg ?? e.games} game${(e._fg ?? e.games) === 1 ? "" : "s"}${m.v && /^v?\d+\.\d+/.test(m.v) ? " \u00b7 v" + esc(m.v.replace(/^v/, "")) : ""}${m.u ? " \u00b7 " + fmtDate(m.u) : ""}</div></a>`; }).join("")}</div>`;
   } else {
     const hide = Object.keys(CV_COLS).filter(c => !CV_COLS[c]).map(c => "cv-h-" + c).join(" ");
     $("cv-body").innerHTML = `<div class="tablewrap"><table class="${hide}"><thead><tr><th class="c-snap"></th><th class="sortable" data-cvs="platform">Core${arrow("platform")}</th><th>Author</th><th class="sortable" data-cvs="games">Games${arrow("games")}</th><th>Version</th><th class="sortable" data-cvs="updated">Updated${arrow("updated")}</th></tr></thead>
-    <tbody>${infos.map(e => { const m = CORES[e.pid] || {}; return `<tr><td class="snapcell">${m.img ? `<img class="pimg" src="pimgs/${encodeURIComponent(m.img)}" alt="" loading="lazy">` : ""}</td><td class="title"><a href="#c=${encodeURIComponent(e.pid)}">${esc(e.label)}</a>${e.patreon ? " " + LOCK_ICO : ""}</td><td>${e.authors.map(a => esc(a.name)).join(", ") || "\u2014"}</td><td>${e.games}</td><td>${esc(verLabel(m.v))}</td><td>${m.u ? fmtDate(m.u) : "\u2014"}</td></tr>`; }).join("")}</tbody></table></div>`;
+    <tbody>${infos.map(e => { const m = CORES[e.pid] || {}; return `<tr><td class="snapcell">${m.img ? `<img class="pimg" src="pimgs/${encodeURIComponent(m.img)}" alt="" loading="lazy">` : ""}</td><td class="title"><a href="#c=${encodeURIComponent(e.pid)}">${esc(e.label)}</a>${e.patreon ? " " + LOCK_ICO : ""}</td><td>${e.authors.map(a => esc(a.name)).join(", ") || "\u2014"}</td><td>${e._fg ?? e.games}</td><td>${esc(verLabel(m.v))}</td><td>${m.u ? fmtDate(m.u) : "\u2014"}</td></tr>`; }).join("")}</tbody></table></div>`;
     document.querySelectorAll("#cv-body th[data-cvs]").forEach(th => th.addEventListener("click", () => {
       const key = th.dataset.cvs;
       if (CV_SORT.k === key) CV_SORT.d = -CV_SORT.d; else CV_SORT = { k: key, d: key === "platform" ? 1 : -1 };
@@ -1060,7 +1056,39 @@ function cardHtml(r){
   </div>`;
 }
 
+function gamePass(r){
+  // Filtres "jeu" de la barre latérale partagée (sans recherche texte, sans
+  // Core/Author/COREF/Patreon ni liste) — utilisés par la vue Games (apply)
+  // ET par la vue Cores (un core passe s'il porte un jeu qui passe).
+  const genre = $("f-genre").value, players = $("f-players").value, mode = $("f-mode").value, pub = $("f-pub").value,
+        year = $("f-year").value, board = $("f-board").value, screen = $("f-screen").value, scroll = $("f-scroll").value,
+        port = $("f-port").value;
+  if (genre && !(r.genres || []).includes(genre)) return false;
+  if (pub && r.manufacturer !== pub) return false;
+  if (board && !r.boards.includes(board)) return false;
+  if (port && !(r._ports || []).includes(port)) return false;
+  if (year && decade(r.year) !== year) return false;
+  if (YEARF !== null && r.year !== YEARF) return false;
+  if (players){ if (!r.players) return false; if (players === "4" ? r.players < 4 : r.players !== +players) return false; }
+  if (SPECIAL === "proto" && !r.proto) return false;
+  if (SPECIAL === "hacks" && !(r.hack || r.brew)) return false;
+  if (mode === "coop" && !r.coop) return false;
+  if (mode === "comp" && !r.comp) return false;
+  if (screen === "v" && r.vertical !== true) return false;
+  if (screen === "h" && r.vertical !== false) return false;
+  if (scroll === "v" && r.scroll !== "v") return false;
+  if (scroll === "h" && r.scroll !== "h") return false;
+  if (scroll === "m" && r.scroll !== "vh") return false;
+  if (scroll === "n" && r.scroll !== "n") return false;
+  if (CARDF === "on" && !cardHas(r)) return false;
+  if (CARDF === "not" && cardHas(r)) return false;
+  return true;
+}
+function sideFiltersActive(){
+  return !!($("f-genre").value || $("f-players").value || $("f-mode").value || $("f-pub").value || $("f-year").value || $("f-board").value || $("f-screen").value || $("f-scroll").value || $("f-port").value || $("f-core").value || $("f-author").value || YEARF !== null || COREF || SPECIAL || CARDF);
+}
 function apply(){
+
   syncSecSwitch();
   if (COREVIEW && (!COREF || $("f-core").value === "")) { COREVIEW = null; COREF = ""; $("f-core").value = ""; refreshListHead(); }
   const q = $("q").value.trim().toLowerCase();
@@ -1073,29 +1101,11 @@ function apply(){
   const cq = q.replace(/[^a-z0-9]+/g, "");
   let out = DATA.filter(r => {
     if (q && !r._q.includes(nq) && !(qtoks.length > 1 && r._qt && qtoks.every(t => r._qt.has(t))) && !(cq.length >= 4 && (r._qc || "").includes(cq))) return false;
-    if (genre && !(r.genres || []).includes(genre)) return false;
-    if (pub && r.manufacturer !== pub) return false;
-    if (core && !(r.core_authors || []).some(pa => paLabel(r, pa) === core) && !(r.platforms || []).some(p => (coreLabels().get(pidOfString(p)) || p.split(" · ")[0]) === core)) return false;
+    if (!gamePass(r)) return false;
+    if (core && !(r.core_authors || []).some(pa => paLabel(r, pa) === core) && !(r.platforms || []).some(p => (coreLabels().get(pidOfString(p)) || p.split(" \u00b7 ")[0]) === core)) return false;
     if (author && !r.authors.includes(author)) return false;
-    if (board && !r.boards.includes(board)) return false;
-    if (port && !(r._ports || []).includes(port)) return false;
-    if (year && decade(r.year) !== year) return false;
-    if (YEARF !== null && r.year !== YEARF) return false;
     if (COREF && !(r.core_authors || []).some(pa => paLabel(r, pa) === COREF) && !(r.platforms || []).some(p => (coreLabels().get(pidOfString(p)) || p) === COREF)) return false;
-    if (players){ if (!r.players) return false; if (players === "4" ? r.players < 4 : r.players !== +players) return false; }
-    if (SPECIAL === "proto" && !r.proto) return false;
-    if (SPECIAL === "hacks" && !(r.hack || r.brew)) return false; // pastille : QUE des hacks & homebrews (Syl, 2026-11-30)
-    if (mode === "coop" && !r.coop) return false;
-    if (mode === "comp" && !r.comp) return false;
-    if (screen === "v" && r.vertical !== true) return false;
-    if (screen === "h" && r.vertical !== false) return false;
-    if (scroll === "v" && r.scroll !== "v") return false;
-    if (scroll === "h" && r.scroll !== "h") return false;
-    if (scroll === "m" && r.scroll !== "vh") return false;
-    if (scroll === "n" && r.scroll !== "n") return false;
     if (SPECIAL === "pat" && !r.patreon) return false;
-    if (CARDF === "on" && !cardHas(r)) return false;
-    if (CARDF === "not" && cardHas(r)) return false;
     const al = activeList();
     if (al && !al.games.includes(keyOf(r))) return false;
     return true;
@@ -1176,10 +1186,11 @@ function setSpecial(v){
   SPECIAL = v;
   document.querySelectorAll("#f-special .pill").forEach(p => p.classList.toggle("on", p.dataset.sp === v));
   apply();
+  if (CVIEW === "index") renderCoreIndex();
 }
 let YEARF = null, COREF = "";
-function setYearF(y){ YEARF = (YEARF === y ? null : y); apply(); }
-function setCoreF(c){ COREF = (COREF === c ? "" : c); if (COREVIEW && COREF !== COREVIEW.platform) { COREVIEW = null; $("f-core").value = ""; if (location.hash.startsWith("#c=")) history.replaceState(null, "", location.pathname + location.search); refreshListHead(); } apply(); }
+function setYearF(y){ YEARF = (YEARF === y ? null : y); apply(); if (CVIEW === "index") renderCoreIndex(); }
+function setCoreF(c){ COREF = (COREF === c ? "" : c); if (COREVIEW && COREF !== COREVIEW.platform) { COREVIEW = null; $("f-core").value = ""; if (location.hash.startsWith("#c=")) history.replaceState(null, "", location.pathname + location.search); refreshListHead(); } apply(); if (CVIEW === "index") renderCoreIndex(); }
 const selDef = (id, label) => ({ id, label,
   active: () => $(id).value !== "",
   text: () => $(id).selectedOptions[0].textContent,
@@ -2571,7 +2582,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   fillSelect("f-port", DATA.flatMap(r => r._ports || []));
   fillSelect("f-year", DATA.map(r => decade(r.year)));
   ["q","f-genre","f-players","f-mode","f-pub","f-year","f-core","f-author","f-board","f-port","f-screen","f-scroll"]
-    .forEach(id => $(id).addEventListener("input", apply));
+    .forEach(id => $(id).addEventListener("input", () => { apply(); if (CVIEW === "index") renderCoreIndex(); }));
   $("f-recency").addEventListener("input", () => {
     const v = $("f-recency").value;
     if (v === "added" || v === "updated") { sortKey = v; sortDir = -1; }
@@ -2735,7 +2746,13 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   markHeaders();
   refreshListHead();
   initAuth();
-  $("reset").addEventListener("click", () => goHome());
+  $("reset").addEventListener("click", () => {
+    if (CVIEW === "index") {
+      for (const d of FILTER_DEFS) if (d.active()) d.clear();
+      COREF = ""; CV_QUERY = ""; const cq = $("cv-q"); if (cq) cq.value = "";
+      apply(); renderCoreIndex(); window.scrollTo(0, 0);
+    } else goHome();
+  });
   const goHome = () => {
     for (const d of FILTER_DEFS) if (d.active()) d.clear();
     if (sortKey === "added" || sortKey === "updated") { sortKey = "title"; sortDir = 1; markHeaders(); }
