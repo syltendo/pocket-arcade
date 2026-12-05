@@ -2284,6 +2284,20 @@ async function checkAdmin(){
     }
   } catch (e) {}
   refreshAdminUI();
+  if (IS_ADMIN) migrateCoreDescs();
+}
+// Migration unique (2026-12-05, à la demande de Syl) : les descriptions des
+// pages cores viennent maintenant des core.json via le pipeline ; ses
+// anciennes corrections manuelles de descriptions sont supprimées pour
+// laisser apparaître les textes intégrés — sauf VS. System (core:nes).
+async function migrateCoreDescs(){
+  try {
+    if (localStorage.getItem("padb_descmig_v1")) return;
+    const PIDS = ["cave 68000", "great 1000 miles rally", "irem_m72", "irem_m92", "moobucky", "namcocollection", "neogeo", "neomillie", "system32", "tengaipoketto"];
+    for (const pid of PIDS) { try { await ovDelete("core:" + pid); } catch (e) {} }
+    localStorage.setItem("padb_descmig_v1", "1");
+    if (COREVIEW) renderCoreHead();
+  } catch (e) {}
 }
 function refreshAdminUI(){
   const sec = $("admin-sec"); if (sec) sec.hidden = !IS_ADMIN;
