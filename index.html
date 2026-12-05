@@ -246,11 +246,9 @@
   .cv-hist{margin-top:16px;font-size:13px;color:var(--muted)}
   .cv-hist summary{cursor:pointer;color:var(--text);font-size:14px}
   .cv-hist div{padding:1.5px 0}
-  .cv-table{width:100%;border-collapse:collapse;font-size:14px}
-  .cv-table th{text-align:left;color:var(--muted);font-weight:600;padding:6px 8px;border-bottom:1px solid var(--line);cursor:pointer;white-space:nowrap}
-  .cv-table td{padding:5px 8px;border-bottom:1px solid var(--line)}
-  .cv-table td a{color:var(--text);text-decoration:none;font-weight:600}
-  .cv-table td a:hover{color:var(--accent)}
+  #coreview td.title a{color:var(--text);text-decoration:none}
+  #coreview td.title a:hover{color:var(--accent)}
+  .pimg{width:124px;height:auto;display:block;border-radius:4px}
   .corepill{display:inline-block;font-size:10px;font-weight:600;letter-spacing:.06em;padding:1px 5px;border-radius:4px;margin-left:6px;vertical-align:2px;white-space:nowrap;background:transparent;border:1px solid var(--accent);color:var(--accent)}
   tbody td:nth-child(2){max-width:480px}
   .gblurb{color:var(--muted);font-size:13px;font-weight:400;margin-top:3px;max-width:440px;overflow-wrap:break-word;white-space:pre-wrap}
@@ -652,11 +650,11 @@ function renderCoreIndex(){
     else { va = a.platform.toLowerCase(); vb = b.platform.toLowerCase(); }
     return (va < vb ? -1 : va > vb ? 1 : 0) * d;
   });
-  const arrow = key => CV_SORT.k === key ? (CV_SORT.d === 1 ? " \u2191" : " \u2193") : "";
+  const arrow = key => CV_SORT.k === key ? ` <span class="arr">${CV_SORT.d === 1 ? "\u25b2" : "\u25bc"}</span>` : "";
   $("coreview").innerHTML = `<button class="cv-back" id="cv-close">\u2190 All games</button>
   <h2>Cores</h2><p class="cv-meta">${infos.length} cores \u00b7 click a core for its page</p>
-  <table class="cv-table"><thead><tr><th data-cvs="platform">Core${arrow("platform")}</th><th>Author</th><th data-cvs="games">Games${arrow("games")}</th><th>Version</th><th data-cvs="updated">Updated${arrow("updated")}</th></tr></thead>
-  <tbody>${infos.map(e => { const m = CORES[e.pid] || {}; return `<tr><td><a href="#c=${encodeURIComponent(e.pid)}">${esc(e.label)}</a>${e.patreon ? " " + LOCK_ICO : ""}</td><td>${e.authors.map(a => esc(a.name)).join(", ") || "\u2014"}</td><td>${e.games}</td><td>${esc(verLabel(m.v))}</td><td>${m.u ? fmtDate(m.u) : "\u2014"}</td></tr>`; }).join("")}</tbody></table>`;
+  <div class="tablewrap"><table><thead><tr><th class="c-snap"></th><th class="sortable" data-cvs="platform">Core${arrow("platform")}</th><th>Author</th><th class="sortable" data-cvs="games">Games${arrow("games")}</th><th>Version</th><th class="sortable" data-cvs="updated">Updated${arrow("updated")}</th></tr></thead>
+  <tbody>${infos.map(e => { const m = CORES[e.pid] || {}; return `<tr><td class="snapcell">${m.img ? `<img class="pimg" src="pimgs/${encodeURIComponent(m.img)}" alt="" loading="lazy">` : ""}</td><td class="title"><a href="#c=${encodeURIComponent(e.pid)}">${esc(e.label)}</a>${e.patreon ? " " + LOCK_ICO : ""}</td><td>${e.authors.map(a => esc(a.name)).join(", ") || "\u2014"}</td><td>${e.games}</td><td>${esc(verLabel(m.v))}</td><td>${m.u ? fmtDate(m.u) : "\u2014"}</td></tr>`; }).join("")}</tbody></table></div>`;
   $("cv-close").addEventListener("click", () => { location.hash = ""; });
   document.querySelectorAll("#coreview th[data-cvs]").forEach(th => th.addEventListener("click", () => {
     const key = th.dataset.cvs;
