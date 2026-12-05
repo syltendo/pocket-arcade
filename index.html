@@ -668,7 +668,7 @@ function cvCounts(infos){
   for (const e of infos) if (e.keys) for (const k of e.keys) keys.add(k);
   let vers = 0;
   for (const r of DATA) if (keys.has(keyOf(r))) vers += (r.versions || []).length;
-  return `${infos.length} cores \u00b7 ${keys.size} games \u00b7 ${vers} versions`;
+  return `<b>${infos.length}</b> cores \u00b7 ${keys.size} games \u00b7 ${vers} versions`;
 }
 function cvFiltered(infos){
   const q = CV_QUERY.trim().toLowerCase();
@@ -704,7 +704,7 @@ function renderCoreIndex(){
     else { va = a.platform.toLowerCase(); vb = b.platform.toLowerCase(); }
     return (va < vb ? -1 : va > vb ? 1 : 0) * d;
   });
-  $("cv-count").textContent = cvCounts(infos);
+  $("cv-count").innerHTML = cvCounts(infos);
   document.querySelectorAll("#cv-toolbar [data-cvview]").forEach(b => b.classList.toggle("on", b.dataset.cvview === CV_VIEW));
   document.querySelectorAll("#cv-setpanel [data-ccol]").forEach(c => { c.checked = !!CV_COLS[c.dataset.ccol]; });
   const arrow = key => CV_SORT.k === key ? ` <span class="arr">${CV_SORT.d === 1 ? "\u25b2" : "\u25bc"}</span>` : "";
