@@ -20,6 +20,9 @@
   header{padding:16px 0 8px;display:flex;gap:10px 22px;align-items:flex-start;flex-wrap:wrap}
   .headmain{flex:1 1 430px;min-width:260px}
   h1{margin:0 0 4px;font-size:28px;letter-spacing:.2px}
+  .titlerow{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+  .titlerow h1{margin-bottom:0}
+  #secswitch{margin-left:0}
   h1 .db{color:var(--accent)}
   .sub{color:var(--muted);margin:0 0 6px}
   h1 .logo{height:30px;width:30px;vertical-align:-5px;margin-right:9px}
@@ -490,7 +493,7 @@
   <div class="head">
 <header>
   <div class="headmain">
-    <h1><img class="logo" src="favicon.svg" alt="">Pocket Arcade <span class="db">Database</span></h1>
+    <div class="titlerow"><h1><img class="logo" src="favicon.svg" alt="">Pocket Arcade <span class="db">Database</span></h1><div class="titleswitch" id="secswitch" role="group" aria-label="Site section"><button type="button" data-sec="games" class="on">Games</button><button type="button" data-sec="cores">Cores</button></div></div>
     <p class="sub">Every arcade game playable on the Analogue Pocket through openFPGA cores — one entry per game, with all of its versions and every platform &amp; core that run it.</p>
   </div>
   <div id="authbox" hidden>
@@ -824,6 +827,7 @@ function startCoreDescEdit(){
 function openCorePage(pid){
   const e = coreInfoMap().get(pid);
   if (!e) return;
+  closeCoreUI(); CVIEW = null;
   activeListId = "";
   COREVIEW = { pid, platform: e.label };
   COREF = e.label;
@@ -842,6 +846,18 @@ function routeHash(){
   else if (CVIEW) { closeCoreUI(); CVIEW = null; }
 }
 window.addEventListener("hashchange", routeHash);
+function syncSecSwitch(){
+  const cores = location.hash.startsWith("#cores") || location.hash.startsWith("#c=");
+  document.querySelectorAll("#secswitch [data-sec]").forEach(b => b.classList.toggle("on", (b.dataset.sec === "cores") === cores));
+}
+document.querySelectorAll("#secswitch [data-sec]").forEach(b => b.addEventListener("click", () => {
+  if (b.dataset.sec === "cores") { if (location.hash !== "#cores") location.hash = "#cores"; }
+  else if (COREVIEW) document.querySelector("h1").click();
+  else if (location.hash) location.hash = "";
+  syncSecSwitch();
+}));
+window.addEventListener("hashchange", syncSecSwitch);
+syncSecSwitch();
 const _rhi = setInterval(() => { if (DATA.length) { clearInterval(_rhi); $("coresbtn").addEventListener("click", () => { location.hash = "cores"; });
   $("f-core").addEventListener("input", () => {
     const v = $("f-core").value;
