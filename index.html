@@ -384,11 +384,15 @@
     .lb-nav{width:40px;height:56px}
   }
   @media (max-width:860px){
-    p#count{display:inline-block;vertical-align:middle}
+    p#count{display:none}
     .vctxt{display:none}
     #tm-h{display:block}
     .listmenuwrap{display:inline-block;vertical-align:middle;margin:2px 8px 10px 0}
-    #countbar{display:none}
+    #toolbar #qwrap{order:-3}
+    #toolbar .listmenuwrap{order:-2}
+    #toolbar #countbar{order:-1}
+    #cv-toolbar #cv-qwrap{order:-2}
+    #cv-toolbar #cv-count{order:-1}
     #tmodeswitch .tmlab{display:none}
     #apbtn .aplab{display:none}
     #apbtn{margin-left:2px;padding:7px 6px}
@@ -2893,7 +2897,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   const mqMobile = window.matchMedia("(max-width: 860px)");
   const listWrap = document.querySelector(".listmenuwrap");
   function placeLists(){
-    if (mqMobile.matches) $("count").before(listWrap);
+    if (mqMobile.matches) $("countbar").before(listWrap);
     else $("sbtoggle").after(listWrap);
   }
   if (mqMobile.addEventListener) mqMobile.addEventListener("change", placeLists);
