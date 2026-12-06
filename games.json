@@ -43240,7 +43240,7 @@
  {
   "title": "Mortal Kombat 3",
   "set": "mk3",
-  "year": "1994",
+  "year": "1995",
   "manufacturer": "Midway",
   "players": 2,
   "sim": true,
@@ -85618,7 +85618,7 @@
  {
   "title": "Ultimate Mortal Kombat 3",
   "set": "umk3",
-  "year": "1994",
+  "year": "1995",
   "manufacturer": "Midway",
   "players": 8,
   "sim": true,
@@ -92941,8 +92941,8 @@
    "ZX Spectrum": 1989
   },
   "ports_aka": {
-   "Amstrad CPC": "Super Wonder Boy in Monster Land",
    "PCE": "Bikkuriman World",
+   "Amstrad CPC": "Super Wonder Boy in Monster Land",
    "ZX Spectrum": "Super Wonder Boy in Monster Land"
   },
   "cores": [
