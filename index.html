@@ -1067,12 +1067,12 @@ function cardHtml(r){
   return `<div class="card">
     ${DISP.cols.snap ? `<div class="card-snap">${thumbOf(r) ? `<img class="snap" loading="lazy" src="${esc(snapUrl(thumbOf(r)))}" data-lbi="${r._lbi}" alt="" title="Click to enlarge">${vid}` : `<span class="card-nosnap">No screenshot</span>`}${thumbOf(r) ? favBtn : favBtnStatic}</div>` : ""}
     <div class="card-body">
-      <div class="card-title">${ts.headHtml}${wikiHtml}${kindHtml}${cardPill(r)}${myNoteBtn(r)}${adminBtnHtml(r)}</div>
+      <div class="card-title">${ts.headHtml}${wikiHtml}${kindHtml}${cardPill(r)}${adminBtnHtml(r)}</div>
       ${ts.subsHtml}
       ${meta1 ? `<div class="card-meta">${meta1}</div>` : ""}
       ${meta2 ? `<div class="card-meta">${meta2}</div>` : ""}
       ${coreLineHtml}
-      ${noteHtml}${blurbHtml}${myNoteHtml(r)}
+      ${noteHtml}${blurbHtml}${myNoteHtml(r)}${myNoteBtn(r)}
     </div>
   </div>`;
 }
@@ -1182,7 +1182,7 @@ function apply(){
       + (r.proto ? ' <span class="badge b-proto">PROTO</span>' : "");
     return `<tr>
     <td class="snapcell c-snap">${thumbOf(r)?`<span class="snapwrap"><img class="snap ${r.vertical?"snap-v":"snap-h"}" loading="lazy" src="${esc(snapUrl(thumbOf(r)))}" data-title="${esc(r.title)}" data-lbi="${r._lbi}" alt="" title="Click to enlarge">${favBtn}</span>`:`${favBtnStatic}`}</td>
-    <td class="title">${ts.headHtml}${wikiHtml}${kindHtml}${cardPill(r)}${myNoteBtn(r)}${ts.subsHtml}${noteHtml}${blurbHtml}${myNoteHtml(r)}${adminBtnHtml(r)}</td>
+    <td class="title">${ts.headHtml}${wikiHtml}${kindHtml}${cardPill(r)}${ts.subsHtml}${noteHtml}${blurbHtml}${myNoteHtml(r)}${myNoteBtn(r)}${adminBtnHtml(r)}</td>
     <td class="c-year">${r.year ? `<span class="flink" data-year="${r.year}" title="Show only ${r.year}">${r.year}</span>` : "—"}</td>
     <td class="c-pub">${r.manufacturer ? `<span class="flink" data-pub="${esc(r.manufacturer)}" title="Show only this publisher">${esc(r.manufacturer)}</span>` : "—"}</td>
     <td class="c-genre">${esc((r.genres && r.genres.length ? r.genres.join(", ") : r.genre) || "—")}</td>
