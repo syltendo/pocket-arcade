@@ -1983,7 +1983,7 @@ function startMyNoteEdit(key, host){
   const box = document.createElement("div");
   box.className = "mynote";
   const inp = document.createElement("textarea");
-  inp.className = "blurb-edit"; inp.rows = 2; inp.maxLength = 500;
+  inp.className = "blurb-edit"; inp.rows = 3; inp.maxLength = 500;
   inp.value = cur; inp.placeholder = "Your note…";
   box.appendChild(inp);
   host.replaceWith(box);
