@@ -186,6 +186,7 @@
   .snapwrap{position:relative;display:inline-block;line-height:0}
   .snapvid{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000;pointer-events:none}
   .cardpill{display:inline-block;font-size:11px;line-height:1.5;padding:0 7px;border:1px solid var(--accent2);color:var(--accent2);border-radius:10px;white-space:nowrap;vertical-align:2px}
+  .filters #tmodeswitch{margin-top:8px}
   #scanbtn{margin-top:12px;width:100%;padding:8px;border-radius:7px;border:1px solid var(--accent);background:transparent;color:var(--accent);cursor:pointer}
   #scanbtn:disabled{border-color:var(--line);color:var(--muted);cursor:default}
   .scanstatus{font-size:12px;color:var(--muted);margin-top:7px;line-height:1.5}
@@ -2894,6 +2895,16 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     else $("sbtoggle").after(listWrap);
   }
   if (mqMobile.addEventListener) mqMobile.addEventListener("change", placeLists);
+  // Sur mobile, le sélecteur de titres régionaux quitte la barre d'outils
+  // pour la section Options de la barre latérale (Syl, 2026-12-05).
+  const tmSwitch = $("tmodeswitch");
+  const tmHome = tmSwitch.parentElement, tmNext = tmSwitch.nextElementSibling, pillsEl = $("f-special");
+  function placeTmode(){
+    if (mqMobile.matches) { if (tmSwitch.previousElementSibling !== pillsEl) pillsEl.after(tmSwitch); }
+    else if (tmSwitch.parentElement !== tmHome) tmHome.insertBefore(tmSwitch, tmNext);
+  }
+  placeTmode();
+  if (mqMobile.addEventListener) mqMobile.addEventListener("change", placeTmode);
   placeLists();
   $("filtertoggle").addEventListener("click", () => {
     const f = document.querySelector(".filters");
