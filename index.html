@@ -24,7 +24,7 @@
   .headmain{flex:1 1 430px;min-width:260px}
   h1{margin:0 0 4px;font-size:28px;letter-spacing:.2px}
   #secswitch{margin:12px 0 4px;border:none;border-radius:9px;overflow:visible}
-  #secswitch button{padding:7px 15px 6px;background:transparent;border:1px solid var(--accent);color:var(--accent);font-family:'Press Start 2P',ui-monospace,monospace;font-size:11px;text-transform:uppercase;letter-spacing:.04em}
+  #secswitch button{padding:7px 15px 6px;background:transparent;border:1px solid #fff;color:#fff;font-family:'Press Start 2P',ui-monospace,monospace;font-size:11px;text-transform:uppercase;letter-spacing:.04em}
   #secswitch button:first-child{border-radius:9px 0 0 9px}
   #secswitch button:last-child{border-radius:0 9px 9px 0;margin-left:-1px}
   #secswitch button.on{background:#fff;color:#000;border-color:#fff;position:relative;z-index:1}
@@ -73,6 +73,7 @@
   .pill{font:inherit;font-size:12px;line-height:1;padding:5px 10px;border-radius:999px;border:1px solid var(--line);background:var(--panel2);color:var(--muted);cursor:pointer}
   .pill:hover{color:var(--text);border-color:var(--muted)}
   .pill.on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+  #f-special .pill.on[data-sp="pat"],#f-special .pill.on[data-sp="proto"],#f-special .pill.on[data-sp="hacks"]{background:#ffcf4d;border-color:#ffcf4d;color:#4a3500}
   .flink{cursor:pointer}
   .flink:hover{color:var(--accent)}
   #sortsel,#cv-sortsel{width:auto;background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:6px;font-size:13px;height:30px;padding:0 6px;cursor:pointer}
@@ -321,6 +322,7 @@
   .viewswitch button,.titleswitch button{padding:7px 11px;background:transparent;border:none;color:var(--muted);cursor:pointer;font-size:13px}
   .viewswitch button svg{display:block}
   .viewswitch button.on,.titleswitch button.on{background:var(--accent);color:#fff;font-weight:600}
+  #cardswitch button.on[data-card="on"],#cardswitch button.on[data-card="not"]{background:#ffcf4d;color:#4a3500}
   .setwrap{position:relative;margin-left:8px}
   #setbtn,#cv-setbtn{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:8px;background:var(--panel2);color:var(--muted);padding:7px 9px;cursor:pointer}
   #setbtn:hover,#cv-setbtn:hover{color:var(--text)}
