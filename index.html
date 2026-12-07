@@ -79,15 +79,15 @@
   #rows .c-core .flink, #grid .flink[data-core]{text-decoration:underline;text-underline-offset:2px}
   .check input{accent-color:var(--accent)}
   #reset{margin-top:12px;width:100%;padding:8px;border-radius:7px;border:1px solid var(--line);background:transparent;color:var(--muted);cursor:pointer}
-  select.on,#q.on{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent);background:rgba(46,140,255,.08)}
-  .filters label.on{color:var(--accent)}
+  select.on,#q.on{border-color:#ffcf4d;box-shadow:0 0 0 1px #ffcf4d;background:rgba(255,207,77,.08)}
+  .filters label.on{color:#ffcf4d}
   .filters label.check.on{font-weight:700}
-  #reset.on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+  #reset.on{background:#ffcf4d;border-color:#ffcf4d;color:#4a3500;font-weight:600}
   #chips,#cv-chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
   #chips:empty,#cv-chips:empty{display:none}
-  .chip{display:inline-flex;align-items:center;gap:4px;padding:3px 4px 3px 10px;border:1px solid var(--accent);border-radius:20px;background:rgba(46,140,255,.10);font-size:12.5px}
+  .chip{display:inline-flex;align-items:center;gap:4px;padding:3px 4px 3px 10px;border:1px solid #ffcf4d;border-radius:20px;background:rgba(255,207,77,.10);font-size:12.5px}
   .chip button{border:none;background:none;color:inherit;cursor:pointer;font-size:15px;line-height:1;padding:2px 5px;border-radius:50%}
-  .chip button:hover{background:rgba(46,140,255,.25)}
+  .chip button:hover{background:rgba(255,207,77,.25)}
   #backbtn{display:inline-flex;align-items:center;padding:4px 12px;border:1px solid var(--line);border-radius:20px;background:var(--panel2);color:var(--text);font-size:12.5px;font-weight:600;cursor:pointer}
   #backbtn:hover{border-color:var(--accent);color:var(--accent)}
   #reset:hover{color:var(--text);border-color:var(--muted)}
@@ -422,7 +422,7 @@
     #sbtoggle,#cv-sbtoggle{display:none}
     #qwrap,#cv-qwrap{flex:none;max-width:none}
     #qbtn,#cv-qbtn{display:flex;height:29px;width:31px;align-items:center;justify-content:center;padding:0;border:1px solid var(--line);border-radius:8px;background:var(--panel2);color:var(--text);cursor:pointer}
-    #qbtn.on,#cv-qbtn.on{border-color:var(--accent);color:var(--accent)}
+    #qbtn.on,#cv-qbtn.on{border-color:#ffcf4d;color:#ffcf4d}
     #qpop,#cv-qpop{display:none;position:absolute;left:8px;right:8px;top:52px;z-index:60;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:8px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
     #qpop.open,#cv-qpop.open{display:block}
     #qpop #q,#cv-qpop #cv-q{height:38px;font-size:16px}
@@ -607,7 +607,7 @@ const PORT_MACHINES = [["Amiga","Amiga"],["Amstrad CPC","CPC"],["Atari 2600","26
 const PORT_ABBREV = {};
 PORT_MACHINES.forEach(([f, a]) => { if (a !== f) PORT_ABBREV[f] = a; });
 let DATA = [];
-let sortKey = "added", sortDir = -1;   // tri par defaut : date de disponibilite sur le Pocket, plus recent d'abord (Syl, 2026-12-06)
+let sortKey = "title", sortDir = 1;   // tri par defaut : par nom, A vers Z (Syl, 2026-12-07)
 const SORTVAL = {
   title:   r => titleSet(r).head.toLowerCase(),
   year:    r => r.year,
@@ -644,7 +644,7 @@ function platStringFor(r, name){
   const ln = name.toLowerCase();
   return (r.platforms || []).find(p => { const lp = p.toLowerCase(); return lp === ln || lp.startsWith(ln + " \u00b7 "); });
 }
-let CORES = null, CVIEW = null, COREVIEW = null, CORE_ORIGIN = null, _routed = false, CV_SORT = { k: "created", d: -1 };   // tri par defaut : disponibilite sur le Pocket, plus recent d'abord (Syl, 2026-12-06)
+let CORES = null, CVIEW = null, COREVIEW = null, CORE_ORIGIN = null, _routed = false, CV_SORT = { k: "updated", d: -1 };   // tri par defaut : date de mise a jour, plus recente d'abord (Syl, 2026-12-07)
 function coreInfoMap(){
   const m = new Map();
   for (const r of DATA) for (const p of r.platforms || []) {
@@ -2960,7 +2960,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   });
   const goHome = () => {
     for (const d of FILTER_DEFS) if (d.active()) d.clear();
-    if (sortKey === "added" || sortKey === "updated") { sortKey = "added"; sortDir = -1; markHeaders(); }
+    if (sortKey === "added" || sortKey === "updated") { sortKey = "title"; sortDir = 1; markHeaders(); }
     $("q").value = "";
     if (sharedList) { sharedList = null; $("sharebanner").style.display = "none"; }
     activeListId = "";
