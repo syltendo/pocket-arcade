@@ -1,0 +1,28 @@
+name: Suggest an improvement
+description: Suggest a missing game, a data fix, or a new feature for the Pocket Arcade Database.
+title: "[Suggestion] "
+labels: ["enhancement"]
+body:
+  - type: dropdown
+    id: type
+    attributes:
+      label: Type of suggestion
+      options:
+        - Missing game or wrong data
+        - Feature idea
+        - Bug
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: game
+    attributes:
+      label: Game concerned (if any)
+      placeholder: e.g. Cadillacs and Dinosaurs
+  - type: textarea
+    id: details
+    attributes:
+      label: Your suggestion
+      description: What should be added, fixed, or changed?
+    validations:
+      required: true

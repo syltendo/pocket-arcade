@@ -40,6 +40,7 @@
   #aboutmodal h3{font-size:20px;margin:20px 0 8px}
   #aboutmodal a{color:var(--accent)}
   #aboutmodal b,#aboutmodal strong{color:var(--accent)}
+  #aboutmodal .about-suggest{border-top:1px solid var(--line);padding-top:12px;margin-top:16px}
   h1 .db{color:var(--accent)}
   .sub{color:var(--muted);margin:0 0 6px}
   h1 .logo{height:30px;width:30px;vertical-align:-5px;margin-right:9px}
@@ -960,6 +961,7 @@ function ensureAbout(){
       <h3>What the SD card scan can and can't do</h3>
       <p>Scanning your SD card shows which of these games and cores are already on <em>your</em> card \u2013 nothing more. The site is read-only: it cannot install, update or remove anything on your card. To manage your card, use an updater such as <a href="https://github.com/mattpannella/pupdate" target="_blank" rel="noopener">pupdate</a> or <a href="https://github.com/neil-morrison44/pocket-sync" target="_blank" rel="noopener">Pocket Sync</a>.</p>
       <p>Game data comes from the openFPGA Library and MAME; the database is refreshed as new cores are released.</p>
+      <p class="about-suggest"><a href="https://github.com/syltendo/pocket-arcade/issues/new?template=suggestion.yml" target="_blank" rel="noopener">Suggest an improvement</a> \u2013 a missing game, wrong data, or an idea for the site.</p>
     </div>
   </div>`);
   $("aboutclose").addEventListener("click", closeAbout);
