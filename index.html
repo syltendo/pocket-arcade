@@ -215,7 +215,7 @@
   .mynote:hover{background:rgba(46,140,255,.14)}
   .mynote .mn-ico{color:var(--accent);margin-left:5px;font-size:11px;opacity:0;transition:opacity .15s}
   .mynote:hover .mn-ico{opacity:1}
-  .mynotebtn{background:none;border:none;color:var(--muted);cursor:pointer;font-size:13px;padding:1px 5px;margin-left:-5px;border-radius:4px;opacity:.5}
+  .mynotebtn{display:block;margin-top:7px;background:none;border:none;color:var(--muted);cursor:pointer;font-size:13px;padding:1px 5px;margin-left:-5px;border-radius:4px;opacity:.5}
   .mynotebtn:hover{opacity:1;background:rgba(46,140,255,.14)}
   .westcon{border-bottom:1px dotted var(--muted);cursor:help}
   .infoic{vertical-align:-2px;margin-left:3px;color:var(--muted)}
@@ -1907,7 +1907,7 @@ function myNoteHtml(r){
 }
 function myNoteBtn(r){
   if (!DISP.mynotes || MYNOTES[keyOf(r)]) return "";
-  return ` <button class="mynotebtn" data-madd="${esc(keyOf(r))}" type="button" title="Add your note (private)">✎ Add a note…</button>`;
+  return `<button class="mynotebtn" data-madd="${esc(keyOf(r))}" type="button" title="Add your note (private)">✎ Add a note…</button>`;
 }
 function indexMyNotesAll(){
   if (typeof DATA === "undefined" || !DATA.length) return;
