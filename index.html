@@ -207,7 +207,8 @@
   .aka{color:var(--muted);font-size:12px;font-style:italic;opacity:.85}
   .gnote{color:var(--muted);font-size:11.5px;font-weight:400;font-style:italic;margin-top:2px}
   .mynote{margin-top:4px;color:var(--accent);font-size:12.5px;font-weight:400;max-width:440px;white-space:pre-wrap;overflow-wrap:break-word;cursor:text}
-  .mynote .mn-ico{color:var(--accent);margin-right:5px;font-size:11px}
+  .mynote .mn-ico{color:var(--accent);margin-left:5px;font-size:11px;opacity:0;transition:opacity .15s}
+  .mynote:hover .mn-ico{opacity:1}
   .mynotebtn{background:none;border:none;color:var(--muted);cursor:pointer;font-size:12px;padding:0 2px;opacity:.55}
   .mynotebtn:hover{opacity:1;color:var(--accent)}
   .westcon{border-bottom:1px dotted var(--muted);cursor:help}
@@ -1928,7 +1929,7 @@ function saveMyNotesLocal(){ try { localStorage.setItem("padb_mynotes", JSON.str
 function myNoteHtml(r){
   if (!DISP.mynotes) return "";
   const t = MYNOTES[keyOf(r)];
-  return t ? `<div class="mynote" data-medit="${esc(keyOf(r))}" title="Click to edit your note"><span class="mn-ico">✎</span>${esc(t)}</div>` : "";
+  return t ? `<div class="mynote" data-medit="${esc(keyOf(r))}" title="Click to edit your note">${esc(t)}<span class="mn-ico">✎</span></div>` : "";
 }
 function myNoteBtn(r){
   if (!DISP.mynotes || MYNOTES[keyOf(r)]) return "";
