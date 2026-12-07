@@ -38,7 +38,7 @@
      filters panel entirely so the table takes the full width. */
   .shell.sb-closed{grid-template-columns:minmax(0,1fr);grid-template-areas:"head" "main" "foot"}
   .shell.sb-closed .filters{display:none}
-  #sbtoggle,#cv-sbtoggle{height:29px;width:31px;flex:none;display:flex;align-items:center;justify-content:center;padding:0;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--text);cursor:pointer}
+  #sbtoggle,#cv-sbtoggle{height:29px;width:31px;flex:none;display:flex;align-items:center;justify-content:center;padding:0;border:1px solid var(--line);border-radius:8px;background:var(--panel2);color:var(--text);cursor:pointer}
   #sbtoggle.off,#cv-sbtoggle.off{opacity:.55}
   .head{grid-area:head}
   section{grid-area:main;padding-bottom:40px}
@@ -116,7 +116,7 @@
   #listtitle.own:hover{background:var(--panel2)}
   #listtitle-input{font:inherit;color:var(--text);background:var(--panel);border:1px solid var(--accent);border-radius:6px;padding:2px 8px;width:min(480px,80vw)}
   .listmenuwrap{position:relative;flex:none}
-  #listmenu-btn,#coresbtn{padding:6px 9px;border-radius:7px;border:1px solid var(--line);background:transparent;color:var(--muted);cursor:pointer;font-size:13px}
+  #listmenu-btn,#coresbtn{padding:6px 9px;border-radius:7px;border:1px solid var(--line);background:var(--panel2);color:var(--muted);cursor:pointer;font-size:13px}
   #listmenu-btn:hover{color:var(--text);border-color:var(--muted)}
   #listmenu{position:absolute;left:0;top:calc(100% + 6px);z-index:60;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:6px;min-width:230px;max-height:320px;overflow-y:auto;box-shadow:0 10px 30px rgba(0,0,0,.5)}
   .lm-item{display:block;width:100%;text-align:left;padding:7px 9px;border:0;border-radius:7px;background:transparent;color:var(--text);cursor:pointer;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -316,15 +316,15 @@
   .snap{cursor:zoom-in}
   /* View modes (Syl, 2026-11-25): Table / Grid switcher. */
   .titleswitch{border:1px solid var(--line);border-radius:8px;overflow:hidden;flex:0 0 auto}
-  .viewswitch,.titleswitch{display:inline-flex;margin-left:auto;border:1px solid var(--line);border-radius:8px;overflow:hidden;flex:0 0 auto}
+  .viewswitch,.titleswitch{display:inline-flex;margin-left:auto;border:1px solid var(--line);border-radius:8px;overflow:hidden;flex:0 0 auto;background:var(--panel2)}
   .viewswitch button,.titleswitch button{padding:7px 11px;background:transparent;border:none;color:var(--muted);cursor:pointer;font-size:13px}
   .viewswitch button svg{display:block}
   .viewswitch button.on,.titleswitch button.on{background:var(--accent);color:#fff;font-weight:600}
   .setwrap{position:relative;margin-left:8px}
-  #setbtn,#cv-setbtn{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:8px;background:transparent;color:var(--muted);padding:7px 9px;cursor:pointer}
+  #setbtn,#cv-setbtn{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:8px;background:var(--panel2);color:var(--muted);padding:7px 9px;cursor:pointer}
   #setbtn:hover,#cv-setbtn:hover{color:var(--text)}
   #setbtn.open,#cv-setbtn.open{color:var(--accent);border-color:var(--accent)}
-  #apbtn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:8px;background:transparent;color:var(--muted);padding:7px 10px;cursor:pointer;font-size:13px;margin-left:8px}
+  #apbtn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:8px;background:var(--panel2);color:var(--muted);padding:7px 10px;cursor:pointer;font-size:13px;margin-left:8px}
   #apbtn:hover{color:var(--text)}
   #apbtn.on{color:var(--accent);border-color:var(--accent)}
   #apbtn:disabled{opacity:.45;cursor:default}
@@ -420,7 +420,7 @@
     #toolbar .viewswitch button{padding:5px 7px}
     #sbtoggle,#cv-sbtoggle{display:none}
     #qwrap,#cv-qwrap{flex:none;max-width:none}
-    #qbtn,#cv-qbtn{display:flex;height:29px;width:31px;align-items:center;justify-content:center;padding:0;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--text);cursor:pointer}
+    #qbtn,#cv-qbtn{display:flex;height:29px;width:31px;align-items:center;justify-content:center;padding:0;border:1px solid var(--line);border-radius:8px;background:var(--panel2);color:var(--text);cursor:pointer}
     #qbtn.on,#cv-qbtn.on{border-color:var(--accent);color:var(--accent)}
     #qpop,#cv-qpop{display:none;position:absolute;left:8px;right:8px;top:52px;z-index:60;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:8px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
     #qpop.open,#cv-qpop.open{display:block}
