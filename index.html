@@ -2321,6 +2321,9 @@ function ovFields(key){ const o = OVERRIDES[key]; return o ? o.fields : null; }
 // Libelles de portages NON jouables sur Pocket (rendus en gris) — a
 // garder en phase avec POCKET_PORT_SYSTEMS dans join.py.
 const NP_PORT_LABELS = new Set(["Dreamcast", "Atari ST"]);
+// The admin port dropdown shows "Full (ABBR)"; the stored label is
+// always the full name alone.
+const afNormPort = v => { const m = /^(.*) \(([^()]*)\)$/.exec(v); return (m && PORT_ABBREV[m[1]] === m[2]) ? m[1] : v; };
 // Port labels as stored by overrides written before the 2026-12-07
 // machine split/renames -> current full names (arrays = split labels).
 const OLD_PORT_LABELS = {"PCE / TG16": ["PC Engine", "TurboGrafx-16"], "PCECD / TGCD": ["PC Engine CD", "TurboGrafx-CD"], "PCE": ["PC Engine"], "TG16": ["TurboGrafx-16"], "PCECD": ["PC Engine CD"], "TGCD": ["TurboGrafx-CD"], "AES": ["Neo Geo AES"], "GB": ["Game Boy"], "GBC": ["Game Boy Color"], "GBA": ["Game Boy Advance"], "FDS": ["Famicom Disk System"], "C64": ["Commodore 64"], "X68000": ["Sharp X68000"], "SFC": ["Super Famicom"], "Mega CD": ["Mega-CD"], "Neo Geo Pocket / Color": ["Neo Geo Pocket", "Neo Geo Pocket Color"], "WonderSwan / Color": ["WonderSwan", "WonderSwan Color"]};
@@ -2546,7 +2549,7 @@ function afReadForm(){
     return t ? { t, r: regs } : null;
   }).filter(Boolean);
   const ports = [...document.querySelectorAll("#af-ports .af-row")].map(row => ({
-    label: row.querySelector(".af-port-l").value.trim(),
+    label: afNormPort(row.querySelector(".af-port-l").value.trim()),
     year: row.querySelector(".af-port-y").value.trim(),
     aka: row.querySelector(".af-port-a").value.trim()
   })).filter(p => p.label);
@@ -2625,7 +2628,7 @@ async function openAdminEditor(key){
     const dl = document.createElement("datalist"); dl.id = "af-port-list";
     const known = new Set(PORT_MACHINES.map(([f]) => f));
     const extras = [...new Set(DATA.flatMap(r => r.home_ports || []))].filter(l => !known.has(l)).sort();
-    dl.innerHTML = PORT_MACHINES.map(([f, a]) => `<option value="${esc(f)}" label="${esc(a !== f ? `${f} (${a})` : f)}">`).join("") + extras.map(l => `<option value="${esc(l)}">`).join("");
+    dl.innerHTML = PORT_MACHINES.map(([f, a]) => `<option value="${esc(a !== f ? `${f} (${a})` : f)}">`).join("") + extras.map(l => `<option value="${esc(l)}">`).join("");
     document.body.appendChild(dl);
   }
   (rec.home_ports || []).forEach(lab => $("af-ports").appendChild(afPortRow({ label: lab, year: (rec.port_years || {})[lab], aka: (rec.ports_aka || {})[lab] })));
