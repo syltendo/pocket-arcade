@@ -607,7 +607,7 @@ const PORT_CANON = {"Famicom":"Famicom / NES","NES":"Famicom / NES",
   "PCECD":"PCECD / TGCD","TGCD":"PCECD / TGCD"};
 const canonPort = p => PORT_CANON[p] || p;
 let DATA = [];
-let sortKey = "year", sortDir = 1;   // tri par defaut : date de sortie (Syl, 2026-12-06)
+let sortKey = "added", sortDir = -1;   // tri par defaut : date de disponibilite sur le Pocket, plus recent d'abord (Syl, 2026-12-06)
 const SORTVAL = {
   title:   r => titleSet(r).head.toLowerCase(),
   year:    r => r.year,
@@ -642,7 +642,7 @@ function platStringFor(r, name){
   const ln = name.toLowerCase();
   return (r.platforms || []).find(p => { const lp = p.toLowerCase(); return lp === ln || lp.startsWith(ln + " \u00b7 "); });
 }
-let CORES = null, CVIEW = null, COREVIEW = null, CORE_ORIGIN = null, _routed = false, CV_SORT = { k: "created", d: 1 };   // tri par defaut : date de sortie du core (Syl, 2026-12-06)
+let CORES = null, CVIEW = null, COREVIEW = null, CORE_ORIGIN = null, _routed = false, CV_SORT = { k: "created", d: -1 };   // tri par defaut : disponibilite sur le Pocket, plus recent d'abord (Syl, 2026-12-06)
 function coreInfoMap(){
   const m = new Map();
   for (const r of DATA) for (const p of r.platforms || []) {
@@ -2796,7 +2796,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   $("f-recency").addEventListener("input", () => {
     const v = $("f-recency").value;
     if (v === "added" || v === "updated") { sortKey = v; sortDir = -1; }
-    else if (sortKey === "added" || sortKey === "updated") { sortKey = "year"; sortDir = 1; }
+    else if (sortKey === "added" || sortKey === "updated") { sortKey = "added"; sortDir = -1; }
     markHeaders(); apply();
   });
   $("f-special").addEventListener("click", e => {
@@ -2988,7 +2988,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   });
   const goHome = () => {
     for (const d of FILTER_DEFS) if (d.active()) d.clear();
-    if (sortKey === "added" || sortKey === "updated") { sortKey = "year"; sortDir = 1; markHeaders(); }
+    if (sortKey === "added" || sortKey === "updated") { sortKey = "added"; sortDir = -1; markHeaders(); }
     $("q").value = "";
     if (sharedList) { sharedList = null; $("sharebanner").style.display = "none"; }
     activeListId = "";
