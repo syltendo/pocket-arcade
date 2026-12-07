@@ -2170,10 +2170,10 @@ function initAuth(){
 let CARD = null;
 try { CARD = JSON.parse(localStorage.getItem("padb_card") || "null"); } catch (e) { CARD = null; }
 // ---- Platform images from the scanned SD card (Syl, 2026-12-07):
-// Platforms/_images/<platform_id>.bin — an 8-bit luminance map (light
-// artwork on black, as the Pocket OS shows it), stored column-major,
-// each byte followed by a zero byte. Decoded locally into a
-// white-artwork / alpha PNG shown instead of the site's pimgs.
+// Platforms/_images/<platform_id>.bin — an 8-bit alpha map for BLACK
+// artwork (the Pocket OS shows it dark on its light menu), stored
+// column-major RIGHT-TO-LEFT, each byte followed by a zero byte.
+// Decoded locally into a PNG shown instead of the site's pimgs.
 // Decoded blobs persist in IndexedDB, tied to the scan timestamp.
 let CARD_BIN_IMGS = {};
 function idbOpen(){
@@ -2189,7 +2189,7 @@ async function idbCardImgsPut(ts, blobs){
     const db = await idbOpen();
     const store = db.transaction("cardimgs", "readwrite").objectStore("cardimgs");
     store.clear();
-    for (const k in blobs) store.put({ ts, blob: blobs[k] }, k);
+    for (const k in blobs) store.put({ ts, v: 2, blob: blobs[k] }, k);
   } catch (e) {}
 }
 async function idbCardImgsGetAll(){
@@ -2211,11 +2211,34 @@ function setCardBinImgs(blobs){
   CARD_BIN_IMGS = {};
   for (const k in blobs) CARD_BIN_IMGS[k] = URL.createObjectURL(blobs[k]);
 }
+async function idbCardImgsPutOne(k, val){
+  try { const db = await idbOpen(); db.transaction("cardimgs", "readwrite").objectStore("cardimgs").put(val, k); } catch (e) {}
+}
+// Decode v1 (pre-2026-12-07 fix) had the artwork white and mirrored;
+// flip + blacken an old cached blob to recover the correct image.
+function fixCardImgBlob(blob){
+  return new Promise(async res => {
+    try {
+      const bmp = await createImageBitmap(blob);
+      const cv = document.createElement("canvas"); cv.width = bmp.width; cv.height = bmp.height;
+      const ctx = cv.getContext("2d");
+      ctx.translate(bmp.width, 0); ctx.scale(-1, 1);
+      ctx.drawImage(bmp, 0, 0);
+      const img = ctx.getImageData(0, 0, cv.width, cv.height);
+      for (let i = 0; i < img.data.length; i += 4) { img.data[i] = 0; img.data[i + 1] = 0; img.data[i + 2] = 0; }
+      ctx.putImageData(img, 0, 0);
+      cv.toBlob(b => res(b || blob), "image/png");
+    } catch (e) { res(blob); }
+  });
+}
 async function loadCardImgs(){
   if (!CARD || !CARD.imgs) return;
   const all = await idbCardImgsGetAll();
   const blobs = {};
-  for (const k in all) if (all[k] && all[k].ts === CARD.ts && all[k].blob) blobs[k] = all[k].blob;
+  for (const k in all) if (all[k] && all[k].ts === CARD.ts && all[k].blob) {
+    if (all[k].v === 2) blobs[k] = all[k].blob;
+    else { const fixed = await fixCardImgBlob(all[k].blob); blobs[k] = fixed; idbCardImgsPutOne(k, { ts: CARD.ts, v: 2, blob: fixed }); }
+  }
   if (Object.keys(blobs).length) { setCardBinImgs(blobs); if (CVIEW === "index") renderCoreIndex(); }
 }
 function decodePlatformBin(buf){
@@ -2229,8 +2252,8 @@ function decodePlatformBin(buf){
     const img = ctx.createImageData(W, H);
     for (let x = 0; x < W; x++) for (let y = 0; y < H; y++) {
       const o = (y * W + x) * 4;
-      img.data[o] = 255; img.data[o + 1] = 255; img.data[o + 2] = 255;
-      img.data[o + 3] = bytes[(x * H + y) * 2];
+      img.data[o] = 0; img.data[o + 1] = 0; img.data[o + 2] = 0;
+      img.data[o + 3] = bytes[((W - 1 - x) * H + y) * 2];
     }
     ctx.putImageData(img, 0, 0);
     cv.toBlob(b => res(b), "image/png");
