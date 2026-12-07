@@ -29,15 +29,14 @@
   #secswitch button:last-child{border-radius:0 9px 9px 0;margin-left:-1px}
   #secswitch button.on{background:#fff;color:#000;border-color:#fff;position:relative;z-index:1}
   #secswitch[hidden]{display:none}
-  .headrow{display:flex;align-items:center;gap:16px}
-  #aboutlink{margin-top:12px;font-size:13.5px;color:#fff;opacity:.75;text-decoration:none;white-space:nowrap}
-  #aboutlink:hover{opacity:1;text-decoration:underline}
-  #aboutview{max-width:760px}
-  #aboutview h2{font-size:22px;margin:14px 0 12px}
-  #aboutview h3{font-size:16px;margin:24px 0 8px}
-  #aboutview p{line-height:1.65;margin:0 0 12px;font-size:15px}
-  #aboutview a{color:var(--accent)}
-  #aboutback{display:inline-flex;align-items:center;padding:4px 12px;border:1px solid var(--line);border-radius:20px;background:var(--panel2);color:var(--text);font-size:12.5px;font-weight:600;cursor:pointer}
+  .titlerow{display:flex;align-items:center;gap:8px}
+  #aboutbtn{background:none;border:none;color:#fff;opacity:.6;cursor:pointer;padding:5px;display:inline-flex;border-radius:50%}
+  #aboutbtn:hover{opacity:1}
+  #aboutmodal{position:fixed;inset:0;background:rgba(4,8,14,.66);z-index:120;display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:22px 10px}
+  #aboutmodal[hidden]{display:none}
+  #aboutmodal p{line-height:1.65;margin:0 0 12px;font-size:14.5px}
+  #aboutmodal h3{font-size:15px;margin:20px 0 8px}
+  #aboutmodal a{color:var(--accent)}
   h1 .db{color:var(--accent)}
   .sub{color:var(--muted);margin:0 0 6px}
   h1 .logo{height:30px;width:30px;vertical-align:-5px;margin-right:9px}
@@ -517,9 +516,9 @@
   <div class="head">
 <header>
   <div class="headmain">
-    <h1><img class="logo" src="favicon.svg" alt="">Pocket Arcade <span class="db">Database</span></h1>
+    <div class="titlerow"><h1><img class="logo" src="favicon.svg" alt="">Pocket Arcade <span class="db">Database</span></h1><button id="aboutbtn" type="button" title="About this database" aria-label="About this database"><svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg></button></div>
     <p class="sub">Every arcade game your Analogue Pocket can play through openFPGA – one entry per game, with all of its versions and every core that run it.</p>
-    <div class="headrow"><div class="titleswitch" id="secswitch" role="group" aria-label="Site section"><button type="button" data-sec="games" class="on">Games</button><button type="button" data-sec="cores">Cores</button></div><a id="aboutlink" href="#about">About</a></div>
+    <div class="titleswitch" id="secswitch" role="group" aria-label="Site section"><button type="button" data-sec="games" class="on">Games</button><button type="button" data-sec="cores">Cores</button></div>
   </div>
   <div id="authbox" hidden>
     <button id="auth-btn" type="button" title="Sign in">
@@ -571,15 +570,6 @@
     <div id="grid" hidden></div>
   </section>
   <section id="coreview" hidden></section>
-  <section id="aboutview" hidden>
-    <button type="button" id="aboutback">← Back</button>
-    <h2>About this database</h2>
-    <p>Pocket Arcade Database lists every arcade game playable on the Analogue Pocket through openFPGA – one entry per game, with all of its versions and every core that can run it. It currently covers <b id="ab-games"></b> games across <b id="ab-cores"></b> cores.</p>
-    <p>It is built for two things. <strong>Discovery</strong>: hundreds of arcade games are available on the Pocket, many of them tucked inside multi-game cores, and new cores are released all the time – browsing by genre, publisher, year or core surfaces games you didn't know you could play. <strong>Finding</strong>: when a game you want is one of dozens carried by a single core, the database tells you exactly which core runs it, and in which versions.</p>
-    <h3>What the SD card scan can and can't do</h3>
-    <p>Scanning your SD card shows which of these games and cores are already on <em>your</em> card – nothing more. The site is read-only: it cannot install, update or remove anything on your card. To manage your card, use an updater such as <a href="https://github.com/mattpannella/pupdate" target="_blank" rel="noopener">pupdate</a> or <a href="https://github.com/neil-morrison44/pocket-sync" target="_blank" rel="noopener">Pocket Sync</a>.</p>
-    <p>Game data comes from the openFPGA Library and MAME; the database is refreshed as new cores are released.</p>
-  </section>
   <footer>
   <p>Data: <a href="https://openfpga-library.github.io/analogue-pocket/">openFPGA Library</a> (core list &amp; releases; game lists come from each core's own instance files),
   MAME 0.264 metadata (year, publisher, players, orientation, parent/clone grouping), genres from
@@ -949,43 +939,42 @@ function openCorePage(pid){
 function openCoreByName(name){
   for (const e of coreInfoMap().values()) if (e.label === name) { location.hash = "c=" + encodeURIComponent(e.pid); return; }
 }
-let ABOUTVIEW = false, ABOUT_ORIGIN = "games";
+function ensureAbout(){
+  if ($("aboutmodal")) return;
+  document.body.insertAdjacentHTML("beforeend", `
+  <div id="aboutmodal" hidden>
+    <div class="af-card">
+      <div class="af-head"><span>About this database</span><button type="button" class="af-x" id="aboutclose" aria-label="Close">\u2715</button></div>
+      <p>Pocket Arcade Database lists every arcade game playable on the Analogue Pocket through openFPGA \u2013 one entry per game, with all of its versions and every core that can run it. It currently covers <b id="ab-games"></b> games across <b id="ab-cores"></b> cores.</p>
+      <p>It is built for two things. <strong>Discovery</strong>: hundreds of arcade games are available on the Pocket, many of them tucked inside multi-game cores, and new cores are released all the time \u2013 browsing by genre, publisher, year or core surfaces games you didn't know you could play. <strong>Finding</strong>: when a game you want is one of dozens carried by a single core, the database tells you exactly which core runs it, and in which versions.</p>
+      <h3>What the SD card scan can and can't do</h3>
+      <p>Scanning your SD card shows which of these games and cores are already on <em>your</em> card \u2013 nothing more. The site is read-only: it cannot install, update or remove anything on your card. To manage your card, use an updater such as <a href="https://github.com/mattpannella/pupdate" target="_blank" rel="noopener">pupdate</a> or <a href="https://github.com/neil-morrison44/pocket-sync" target="_blank" rel="noopener">Pocket Sync</a>.</p>
+      <p>Game data comes from the openFPGA Library and MAME; the database is refreshed as new cores are released.</p>
+    </div>
+  </div>`);
+  $("aboutclose").addEventListener("click", closeAbout);
+  $("aboutmodal").addEventListener("click", e => { if (e.target === $("aboutmodal")) closeAbout(); });
+}
 function openAbout(){
-  ABOUT_ORIGIN = (CVIEW === "index") ? "cores" : "games";
-  ABOUTVIEW = true;
-  if (COREVIEW) { COREVIEW = null; COREF = ""; $("f-core").value = ""; }
-  CVIEW = null; closeCoreUI();
-  $("mainview").hidden = true;
-  $("aboutview").hidden = false;
-  window.scrollTo(0, 0);
+  ensureAbout();
   $("ab-games").textContent = DATA.length;
-  ensureCores(() => { if (ABOUTVIEW) $("ab-cores").textContent = Object.keys(CORES).length; });
-  syncSecSwitch();
+  if (CORES) $("ab-cores").textContent = Object.keys(CORES).length;
+  else ensureCores(() => { if (!$("aboutmodal").hidden) $("ab-cores").textContent = Object.keys(CORES).length; });
+  $("aboutmodal").hidden = false;
 }
-function closeAbout(){
-  if (!ABOUTVIEW) return;
-  ABOUTVIEW = false;
-  $("aboutview").hidden = true;
-  $("mainview").hidden = false;
-  syncSecSwitch();
-}
-$("aboutback").addEventListener("click", () => {
-  const target = ABOUT_ORIGIN === "cores" ? "#cores" : "";
-  if (location.hash === target) routeHash();
-  else location.hash = target;
-});
+function closeAbout(){ const m = $("aboutmodal"); if (m) m.hidden = true; }
+$("aboutbtn").addEventListener("click", openAbout);
+document.addEventListener("keydown", e => { if (e.key === "Escape" && $("aboutmodal") && !$("aboutmodal").hidden) closeAbout(); });
 function routeHash(){
   _routed = true;
   const h = location.hash;
-  if (h.startsWith("#c=")) { closeAbout(); const pid = decodeURIComponent(h.slice(3)).toLowerCase(); openCorePage(pid); }
-  else if (h === "#cores") { closeAbout(); if (COREVIEW) { COREVIEW = null; COREF = ""; $("f-core").value = ""; refreshListHead(); } ensureCores(renderCoreIndex); }
-  else if (h === "#about") { openAbout(); }
-  else if (ABOUTVIEW) { closeAbout(); refreshListHead(); apply(); }
+  if (h.startsWith("#c=")) { const pid = decodeURIComponent(h.slice(3)).toLowerCase(); openCorePage(pid); }
+  else if (h === "#cores") { if (COREVIEW) { COREVIEW = null; COREF = ""; $("f-core").value = ""; refreshListHead(); } ensureCores(renderCoreIndex); }
   else if (CVIEW) { closeCoreUI(); CVIEW = null; refreshListHead(); apply(); }
 }
 window.addEventListener("hashchange", routeHash);
 function syncSecSwitch(){
-  $("secswitch").hidden = !!COREVIEW || ABOUTVIEW;
+  $("secswitch").hidden = !!COREVIEW;
   const cores = location.hash.startsWith("#cores") || location.hash.startsWith("#c=");
   document.querySelectorAll("#secswitch [data-sec]").forEach(b => b.classList.toggle("on", (b.dataset.sec === "cores") === cores));
 }
@@ -3142,7 +3131,6 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     if (sharedList) { sharedList = null; $("sharebanner").style.display = "none"; }
     activeListId = "";
     COREVIEW = null; COREF = ""; $("f-core").value = "";
-    closeAbout();
     history.replaceState(null, "", location.pathname + location.search);
     refreshListHead(); apply(); window.scrollTo(0, 0);
   };
