@@ -802,11 +802,11 @@ function renderCoreIndex(){
   $("cv-instonly").disabled = !ccN;
   const arrow = key => CV_SORT.k === key ? ` <span class="arr">${CV_SORT.d === 1 ? "\u25b2" : "\u25bc"}</span>` : "";
   if (CV_VIEW === "grid") {
-    $("cv-body").innerHTML = `<div id="cv-grid">${infos.map(e => { const m = CORES[e.pid] || {}; return `<a class="cv-card" href="#c=${encodeURIComponent(e.pid)}"><img src="pimgs/${encodeURIComponent(m.img || "blank.png")}" alt="" loading="lazy"><div class="cv-name">${esc(e.label)}${e.patreon ? " " + LOCK_ICO : ""}${instBadges(e.pid)}</div><div class="cv-sub">${authorLinks(e.authors)}</div><div class="cv-sub">${e._fg ?? e.games} game${(e._fg ?? e.games) === 1 ? "" : "s"}${m.v && /^v?\d+\.\d+/.test(m.v) ? " \u00b7 v" + esc(m.v.replace(/^v/, "")) : ""}${m.u ? " \u00b7 " + fmtDate(m.u) : ""}</div></a>`; }).join("")}</div>`;
+    $("cv-body").innerHTML = `<div id="cv-grid">${infos.map(e => { const m = CORES[e.pid] || {}; return `<a class="cv-card" href="#c=${encodeURIComponent(e.pid)}"><img src="${cardImgSrc(e.pid, m)}" alt="" loading="lazy"><div class="cv-name">${esc(e.label)}${e.patreon ? " " + LOCK_ICO : ""}${instBadges(e.pid)}</div><div class="cv-sub">${authorLinks(e.authors)}</div><div class="cv-sub">${e._fg ?? e.games} game${(e._fg ?? e.games) === 1 ? "" : "s"}${m.v && /^v?\d+\.\d+/.test(m.v) ? " \u00b7 v" + esc(m.v.replace(/^v/, "")) : ""}${m.u ? " \u00b7 " + fmtDate(m.u) : ""}</div></a>`; }).join("")}</div>`;
   } else {
     const hide = Object.keys(CV_COLS).filter(c => !CV_COLS[c]).map(c => "cv-h-" + c).join(" ");
     $("cv-body").innerHTML = `<div class="tablewrap"><table class="${hide}"><thead><tr><th class="c-snap"></th><th class="sortable" data-cvs="platform">Core${arrow("platform")}</th><th>Author</th><th class="sortable" data-cvs="games">Games${arrow("games")}</th><th>Version</th><th class="sortable" data-cvs="updated">Updated${arrow("updated")}</th><th class="sortable" data-cvs="created">Created${arrow("created")}</th></tr></thead>
-    <tbody>${infos.map(e => { const m = CORES[e.pid] || {}; return `<tr><td class="snapcell"><a href="#c=${encodeURIComponent(e.pid)}"><img class="pimg" src="pimgs/${encodeURIComponent(m.img || "blank.png")}" alt="" loading="lazy"></a></td><td class="title"><a href="#c=${encodeURIComponent(e.pid)}">${esc(e.label)}</a>${e.patreon ? " " + LOCK_ICO : ""}${instBadges(e.pid)}</td><td>${authorLinks(e.authors)}</td><td>${e._fg ?? e.games}</td><td>${esc(verLabel(m.v))}</td><td class="cv-date">${m.u ? fmtDate(m.u) : "\u2014"}</td><td class="cv-date">${m.r ? fmtDate(m.r) : "\u2014"}</td></tr>`; }).join("")}</tbody></table></div>`;
+    <tbody>${infos.map(e => { const m = CORES[e.pid] || {}; return `<tr><td class="snapcell"><a href="#c=${encodeURIComponent(e.pid)}"><img class="pimg" src="${cardImgSrc(e.pid, m)}" alt="" loading="lazy"></a></td><td class="title"><a href="#c=${encodeURIComponent(e.pid)}">${esc(e.label)}</a>${e.patreon ? " " + LOCK_ICO : ""}${instBadges(e.pid)}</td><td>${authorLinks(e.authors)}</td><td>${e._fg ?? e.games}</td><td>${esc(verLabel(m.v))}</td><td class="cv-date">${m.u ? fmtDate(m.u) : "\u2014"}</td><td class="cv-date">${m.r ? fmtDate(m.r) : "\u2014"}</td></tr>`; }).join("")}</tbody></table></div>`;
     document.querySelectorAll("#cv-body th[data-cvs]").forEach(th => th.addEventListener("click", () => {
       const key = th.dataset.cvs;
       if (CV_SORT.k === key) CV_SORT.d = -CV_SORT.d; else CV_SORT = { k: key, d: key === "platform" ? 1 : -1 };
@@ -2124,6 +2124,78 @@ function initAuth(){
 // result (game keys + date) is kept in localStorage.
 let CARD = null;
 try { CARD = JSON.parse(localStorage.getItem("padb_card") || "null"); } catch (e) { CARD = null; }
+// ---- Platform images from the scanned SD card (Syl, 2026-12-07):
+// Platforms/_images/<platform_id>.bin — an 8-bit luminance map (light
+// artwork on black, as the Pocket OS shows it), stored column-major,
+// each byte followed by a zero byte. Decoded locally into a
+// white-artwork / alpha PNG shown instead of the site's pimgs.
+// Decoded blobs persist in IndexedDB, tied to the scan timestamp.
+let CARD_BIN_IMGS = {};
+function idbOpen(){
+  return new Promise((res, rej) => {
+    const rq = indexedDB.open("padb", 1);
+    rq.onupgradeneeded = () => { rq.result.createObjectStore("cardimgs"); };
+    rq.onsuccess = () => res(rq.result);
+    rq.onerror = () => rej(rq.error);
+  });
+}
+async function idbCardImgsPut(ts, blobs){
+  try {
+    const db = await idbOpen();
+    const store = db.transaction("cardimgs", "readwrite").objectStore("cardimgs");
+    store.clear();
+    for (const k in blobs) store.put({ ts, blob: blobs[k] }, k);
+  } catch (e) {}
+}
+async function idbCardImgsGetAll(){
+  try {
+    const db = await idbOpen();
+    return await new Promise(res => {
+      const out = {};
+      const rq = db.transaction("cardimgs").objectStore("cardimgs").openCursor();
+      rq.onsuccess = () => { const c = rq.result; if (c) { out[c.key] = c.value; c.continue(); } else res(out); };
+      rq.onerror = () => res({});
+    });
+  } catch (e) { return {}; }
+}
+async function idbCardImgsClear(){
+  try { const db = await idbOpen(); db.transaction("cardimgs", "readwrite").objectStore("cardimgs").clear(); } catch (e) {}
+}
+function setCardBinImgs(blobs){
+  for (const u of Object.values(CARD_BIN_IMGS)) URL.revokeObjectURL(u);
+  CARD_BIN_IMGS = {};
+  for (const k in blobs) CARD_BIN_IMGS[k] = URL.createObjectURL(blobs[k]);
+}
+async function loadCardImgs(){
+  if (!CARD || !CARD.imgs) return;
+  const all = await idbCardImgsGetAll();
+  const blobs = {};
+  for (const k in all) if (all[k] && all[k].ts === CARD.ts && all[k].blob) blobs[k] = all[k].blob;
+  if (Object.keys(blobs).length) { setCardBinImgs(blobs); if (CVIEW === "index") renderCoreIndex(); }
+}
+function decodePlatformBin(buf){
+  return new Promise(res => {
+    const bytes = new Uint8Array(buf);
+    const npix = bytes.length >> 1;
+    const W = 521, H = npix / W;
+    if (!npix || npix % W || H < 40 || H > 400) { res(null); return; }
+    const cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+    const ctx = cv.getContext("2d");
+    const img = ctx.createImageData(W, H);
+    for (let x = 0; x < W; x++) for (let y = 0; y < H; y++) {
+      const o = (y * W + x) * 4;
+      img.data[o] = 255; img.data[o + 1] = 255; img.data[o + 2] = 255;
+      img.data[o + 3] = bytes[(x * H + y) * 2];
+    }
+    ctx.putImageData(img, 0, 0);
+    cv.toBlob(b => res(b), "image/png");
+  });
+}
+function cardImgSrc(pid, m){
+  const key = ((m && m.img) || (pid + ".png")).replace(/\.png$/i, "").toLowerCase();
+  return CARD_BIN_IMGS[key] || CARD_BIN_IMGS[pid] || ("pimgs/" + encodeURIComponent((m && m.img) || "blank.png"));
+}
+loadCardImgs();
 let CARDSET = new Set(CARD && CARD.games ? CARD.games : []);
 function cardHas(r){ return CARDSET.has(keyOf(r)); }
 function cardPill(r){ return cardHas(r) ? ` <span class="cardpill">On card</span>` : ""; }
@@ -2185,12 +2257,13 @@ function refreshCardUI(){
   }
   btn.textContent = has ? "Rescan my SD card…" : "Scan my SD card…";
   st.innerHTML = has
-    ? `<b>${CARD.games.length}</b> game${CARD.games.length === 1 ? "" : "s"} on your card${cardCores() ? ` · <b>${Object.keys(cardCores()).length}</b> cores detected` : ""} · scanned ${new Date(CARD.ts).toLocaleDateString()} · <button type="button" id="cardforget">forget</button>`
-    : "See which of these games are already on your Pocket SD card. Read-only: only file names are read — nothing is copied, uploaded or changed.";
+    ? `<b>${CARD.games.length}</b> game${CARD.games.length === 1 ? "" : "s"} on your card${cardCores() ? ` · <b>${Object.keys(cardCores()).length}</b> cores detected` : ""}${CARD.imgs ? ` · <b>${CARD.imgs}</b> platform image${CARD.imgs === 1 ? "" : "s"} from your card` : ""} · scanned ${new Date(CARD.ts).toLocaleDateString()} · <button type="button" id="cardforget">forget</button>`
+    : "See which of these games are already on your Pocket SD card. Read-only: file names and platform images are read locally — nothing is uploaded or changed.";
   const f = $("cardforget");
   if (f) f.addEventListener("click", () => {
     CARD = null; CARDSET = new Set();
     localStorage.removeItem("padb_card");
+    setCardBinImgs({}); idbCardImgsClear();
     setCardF("all");
     refreshCardUI(); apply();
     if (CVIEW === "index") renderCoreIndex();
@@ -2291,6 +2364,24 @@ async function scanCard(){
   else if (oldCores) { CARD.cores = oldCores; CARD.cts = oldCts; }
   CARDSET = new Set(CARD.games);
   try { localStorage.setItem("padb_card", JSON.stringify(CARD)); } catch (e) {}
+  // Platform images from the card (Platforms/_images/*.bin), decoded
+  // locally like the rest of the scan is read-only.
+  try {
+    const pdir = await root.getDirectoryHandle("Platforms");
+    const idir = await pdir.getDirectoryHandle("_images");
+    const blobs = {};
+    for await (const h of idir.values()) {
+      if (h.kind !== "file" || !/\.bin$/i.test(h.name)) continue;
+      const blob = await decodePlatformBin(await (await h.getFile()).arrayBuffer());
+      if (blob) blobs[h.name.replace(/\.bin$/i, "").toLowerCase()] = blob;
+    }
+    if (Object.keys(blobs).length) {
+      CARD.imgs = Object.keys(blobs).length;
+      try { localStorage.setItem("padb_card", JSON.stringify(CARD)); } catch (e) {}
+      await idbCardImgsPut(CARD.ts, blobs);
+      setCardBinImgs(blobs);
+    }
+  } catch (e) {}
   refreshCardUI(); apply();
   if (CVIEW === "index") renderCoreIndex(); else if (COREVIEW) renderCoreHead();
 }
