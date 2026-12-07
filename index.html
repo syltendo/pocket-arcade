@@ -128,7 +128,7 @@
   #listdesc{color:var(--muted);margin:5px 0 0;font-size:14px;white-space:pre-wrap;max-width:680px}
   #listdesc.own{cursor:pointer;border-radius:6px}
   #listdesc.own:hover{background:var(--panel2)}
-  #listdesc.ph{opacity:.7;font-style:italic}
+  #listdesc.ph{opacity:.5}
   #listdesc.descwhite, span.descwhite{color:var(--text)}
   .coremeta{display:block;margin-top:10px}
   .desc-edit{width:min(680px,100%);box-sizing:border-box;font:inherit;font-size:14px;color:var(--text);background:var(--panel);border:1px solid var(--accent);border-radius:6px;padding:6px 8px;resize:vertical}
@@ -209,8 +209,8 @@
   .mynote{margin-top:4px;color:var(--accent);font-size:12.5px;font-weight:400;max-width:440px;white-space:pre-wrap;overflow-wrap:break-word;cursor:text}
   .mynote .mn-ico{color:var(--accent);margin-left:5px;font-size:11px;opacity:0;transition:opacity .15s}
   .mynote:hover .mn-ico{opacity:1}
-  .mynotebtn{background:none;border:none;color:var(--muted);cursor:pointer;font-size:12px;padding:0 2px;opacity:.55}
-  .mynotebtn:hover{opacity:1;color:var(--accent)}
+  .mynotebtn{background:none;border:none;color:var(--muted);cursor:pointer;font-size:13px;padding:0 2px;opacity:.5}
+  .mynotebtn:hover{opacity:1}
   .westcon{border-bottom:1px dotted var(--muted);cursor:help}
   .infoic{vertical-align:-2px;margin-left:3px;color:var(--muted)}
   #tip{display:none;position:fixed;z-index:70;max-width:min(280px,86vw);white-space:pre-line;max-height:70vh;overflow:hidden;background:#1c2733;color:#e8eef4;border:1px solid var(--line);border-radius:8px;padding:8px 11px;font-size:12.5px;line-height:1.45;box-shadow:0 8px 24px rgba(0,0,0,.45);pointer-events:none}
@@ -1753,7 +1753,7 @@ function refreshListHead(){
     desc.classList.toggle("own", own);
     desc.classList.toggle("ph", own && !l.desc);
     desc.classList.toggle("descwhite", !!l.desc);
-    desc.textContent = l.desc || "Add a description…";
+    desc.textContent = l.desc || "✎ Add a description…";
     desc.title = own ? "Click to edit the description" : "";
   } else { desc.hidden = true; desc.classList.remove("descwhite"); }
   $("l-share").hidden = !own;
@@ -1934,7 +1934,7 @@ function myNoteHtml(r){
 }
 function myNoteBtn(r){
   if (!DISP.mynotes || MYNOTES[keyOf(r)]) return "";
-  return ` <button class="mynotebtn" data-madd="${esc(keyOf(r))}" type="button" title="Add your note (private)">✎</button>`;
+  return ` <button class="mynotebtn" data-madd="${esc(keyOf(r))}" type="button" title="Add your note (private)">✎ Add a note…</button>`;
 }
 function indexMyNotesAll(){
   if (typeof DATA === "undefined" || !DATA.length) return;
