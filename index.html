@@ -208,7 +208,7 @@
   .ver .set{margin-left:4px}
   .ports{color:var(--muted);font-size:13px}
   .aka{color:var(--muted);font-size:12px;font-style:italic;opacity:.85}
-  .portnp{color:var(--muted)}
+  .portnp{color:var(--muted);opacity:.45}
   .gnote{color:var(--muted);font-size:11.5px;font-weight:400;font-style:italic;margin-top:2px}
   .mynote{margin-top:4px;color:var(--accent);font-size:12.5px;font-weight:400;max-width:440px;white-space:pre-wrap;overflow-wrap:break-word;cursor:text;padding:1px 5px;margin-left:-5px;border-radius:4px}
   .mynote:hover{background:rgba(46,140,255,.14)}
@@ -553,7 +553,7 @@
     <div class="tablewrap" id="tablewrap"><table>
       <thead><tr>
         <th class="c-snap"></th><th class="sortable" data-sort="title">Game</th><th class="sortable c-year" data-sort="year">Year</th><th class="sortable c-pub" data-sort="pub">Publisher</th><th class="sortable c-genre" data-sort="genre">Genre</th>
-        <th class="sortable c-players" data-sort="players">Players</th><th class="sortable c-core" data-sort="core">Core</th><th class="sortable has-tip c-ports" data-sort="ports" title="Ports playable on the Analogue Pocket listed in white">Ports</th>
+        <th class="sortable c-players" data-sort="players">Players</th><th class="sortable c-core" data-sort="core">Core</th><th class="sortable has-tip c-ports" data-sort="ports" title="Ports unplayable on the Analogue Pocket are grayed out">Ports</th>
       </tr></thead>
       <tbody id="rows"></tbody>
     </table></div>
@@ -595,7 +595,7 @@ const normSearch = s => s.toLowerCase().replace(/[a-z]+/g, t => ROMAN[t] || t);
 // SFC/SNES, PCE/TG16 and PCECD/TGCD are one filter entry each (the combined
 // label), however the port is labelled on a given game.
 const PORT_CANON = {"Famicom":"Famicom / NES","NES":"Famicom / NES",
-  "Super Famicom":"SFC / SNES","Super Nintendo":"SFC / SNES","PC Engine":"PCE / TG16","TurboGrafx-16":"PCE / TG16",
+  "Super Famicom":"SFC / SNES","Super Nintendo":"SFC / SNES","SNES":"SFC / SNES","PC Engine":"PCE / TG16","TurboGrafx-16":"PCE / TG16",
   "PC Engine CD":"PCECD / TGCD","TurboGrafx-CD":"PCECD / TGCD",
   "Genesis":"Genesis / Mega Drive","Mega Drive":"Genesis / Mega Drive",
   "Sega CD":"Sega CD / Mega-CD","Mega-CD":"Sega CD / Mega-CD"};
@@ -603,7 +603,7 @@ const canonPort = p => PORT_CANON[p] || p;
 // Syl's canonical machine list (2026-12-07): [full name, abbreviation].
 // Ports render in full when a game has 3 or fewer, abbreviated (with
 // the full name as a hover tooltip) when it has more than 3.
-const PORT_MACHINES = [["Amiga","Amiga"],["Amstrad CPC","CPC"],["Atari 2600","2600"],["Atari 5200","5200"],["Atari 7800","7800"],["Atari Lynx","Lynx"],["Atari ST","Atari ST"],["Commodore 64","C64"],["ColecoVision","ColecoVision"],["Dreamcast","DC"],["Famicom","FC"],["Famicom Disk System","FDS"],["Game Boy","GB"],["Game Boy Color","GBC"],["Game Boy Advance","GBA"],["Game Gear","GG"],["Genesis","GEN"],["Intellivision","Intellivision"],["Master System","SMS"],["Mega Drive","MD"],["Mega-CD","Mega-CD"],["MSX","MSX"],["MSX2","MSX2"],["Neo Geo AES","AES"],["Neo Geo CD","NGCD"],["Neo Geo Pocket","NGP"],["Neo Geo Pocket Color","NGPC"],["NES","NES"],["Nintendo 64","N64"],["Nintendo DS","NDS"],["PC Engine","PCE"],["TurboGrafx-16","TG16"],["PC Engine CD","PCECD"],["TurboGrafx-CD","TGCD"],["PlayStation","PS1"],["Saturn","Saturn"],["Sega CD","Sega CD"],["SG-1000","SG-1000"],["Super Famicom","SFC"],["Super Nintendo","SNES"],["Vectrex","Vectrex"],["WonderSwan","WonderSwan"],["WonderSwan Color","WonderSwan Color"],["Sharp X68000","X68000"],["ZX Spectrum","ZX Spectrum"],["32X","32X"]];
+const PORT_MACHINES = [["Amiga","Amiga"],["Amstrad CPC","CPC"],["Atari 2600","2600"],["Atari 5200","5200"],["Atari 7800","7800"],["Atari Lynx","Lynx"],["Atari ST","Atari ST"],["Commodore 64","C64"],["ColecoVision","ColecoVision"],["Dreamcast","DC"],["Famicom","FC"],["Famicom Disk System","FDS"],["Game Boy","GB"],["Game Boy Color","GBC"],["Game Boy Advance","GBA"],["Game Gear","GG"],["Genesis","GEN"],["Intellivision","Intellivision"],["Master System","SMS"],["Mega Drive","MD"],["Mega-CD","Mega-CD"],["MSX","MSX"],["MSX2","MSX2"],["Neo Geo AES","AES"],["Neo Geo CD","NGCD"],["Neo Geo Pocket","NGP"],["Neo Geo Pocket Color","NGPC"],["NES","NES"],["Nintendo 64","N64"],["Nintendo DS","NDS"],["PC Engine","PCE"],["TurboGrafx-16","TG16"],["PC Engine CD","PCECD"],["TurboGrafx-CD","TGCD"],["PlayStation","PS1"],["Saturn","Saturn"],["Sega CD","Sega CD"],["SG-1000","SG-1000"],["Super Famicom","SFC"],["SNES","SNES"],["Vectrex","Vectrex"],["WonderSwan","WonderSwan"],["WonderSwan Color","WonderSwan Color"],["Sharp X68000","X68000"],["ZX Spectrum","ZX Spectrum"],["32X","32X"]];
 const PORT_ABBREV = {};
 PORT_MACHINES.forEach(([f, a]) => { if (a !== f) PORT_ABBREV[f] = a; });
 let DATA = [];
@@ -2326,7 +2326,7 @@ const NP_PORT_LABELS = new Set(["Dreamcast", "Atari ST"]);
 const afNormPort = v => { const m = /^(.*) \(([^()]*)\)$/.exec(v); return (m && PORT_ABBREV[m[1]] === m[2]) ? m[1] : v; };
 // Port labels as stored by overrides written before the 2026-12-07
 // machine split/renames -> current full names (arrays = split labels).
-const OLD_PORT_LABELS = {"PCE / TG16": ["PC Engine", "TurboGrafx-16"], "PCECD / TGCD": ["PC Engine CD", "TurboGrafx-CD"], "PCE": ["PC Engine"], "TG16": ["TurboGrafx-16"], "PCECD": ["PC Engine CD"], "TGCD": ["TurboGrafx-CD"], "AES": ["Neo Geo AES"], "GB": ["Game Boy"], "GBC": ["Game Boy Color"], "GBA": ["Game Boy Advance"], "FDS": ["Famicom Disk System"], "C64": ["Commodore 64"], "X68000": ["Sharp X68000"], "SFC": ["Super Famicom"], "Mega CD": ["Mega-CD"], "Neo Geo Pocket / Color": ["Neo Geo Pocket", "Neo Geo Pocket Color"], "WonderSwan / Color": ["WonderSwan", "WonderSwan Color"]};
+const OLD_PORT_LABELS = {"PCE / TG16": ["PC Engine", "TurboGrafx-16"], "PCECD / TGCD": ["PC Engine CD", "TurboGrafx-CD"], "PCE": ["PC Engine"], "TG16": ["TurboGrafx-16"], "PCECD": ["PC Engine CD"], "TGCD": ["TurboGrafx-CD"], "AES": ["Neo Geo AES"], "GB": ["Game Boy"], "GBC": ["Game Boy Color"], "GBA": ["Game Boy Advance"], "FDS": ["Famicom Disk System"], "C64": ["Commodore 64"], "X68000": ["Sharp X68000"], "SFC": ["Super Famicom"], "Mega CD": ["Mega-CD"], "Neo Geo Pocket / Color": ["Neo Geo Pocket", "Neo Geo Pocket Color"], "Super Nintendo": ["SNES"], "WonderSwan / Color": ["WonderSwan", "WonderSwan Color"]};
 function applyOverrideFields(r, f){
   if (!f) return;
   if (f.title !== undefined) r.title = f.title;
