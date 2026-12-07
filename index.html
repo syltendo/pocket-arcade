@@ -744,6 +744,14 @@ function ensureCoreShell(){
   <div id="cv-body"></div>
   </div>`;
   $("cv-q").addEventListener("input", ev => { CV_QUERY = ev.target.value; renderCoreIndex(); refreshCvQBtn(); });
+  $("coreview").addEventListener("click", e => {
+    const el = e.target.closest("[data-author]");
+    if (!el) return;
+    e.preventDefault();
+    const sel = $("f-author");
+    sel.value = el.dataset.author;
+    if (sel.value === el.dataset.author) sel.dispatchEvent(new Event("input", { bubbles: true }));
+  });
   $("cv-sortsel").addEventListener("change", ev => {
     const v = ev.target.value;
     if (v === "created") CV_SORT = { k: "created", d: -1 };
@@ -764,6 +772,11 @@ function ensureCoreShell(){
   document.addEventListener("click", ev => { const p = $("cv-setpanel"); if (p && !p.hidden && !ev.target.closest(".setwrap")) { p.hidden = true; $("cv-setbtn").classList.remove("open"); } });
   document.addEventListener("keydown", ev => { if (ev.key === "Escape") { const p = $("cv-setpanel"); if (p && !p.hidden) { p.hidden = true; $("cv-setbtn").classList.remove("open"); } } });
   document.querySelectorAll("#cv-setpanel [data-ccol]").forEach(c => c.addEventListener("change", () => { CV_COLS[c.dataset.ccol] = c.checked; cvSavePrefs(); renderCoreIndex(); }));
+}
+function authorLinks(authors){
+  const as = [...new Set((authors || []).map(a => a.name).filter(Boolean))];
+  if (!as.length) return "\u2014";
+  return as.map(n => `<span class="flink" data-author="${esc(n)}">${esc(n)}</span>`).join(", ");
 }
 function renderCoreIndex(){
   CVIEW = "index";
@@ -789,11 +802,11 @@ function renderCoreIndex(){
   $("cv-instonly").disabled = !ccN;
   const arrow = key => CV_SORT.k === key ? ` <span class="arr">${CV_SORT.d === 1 ? "\u25b2" : "\u25bc"}</span>` : "";
   if (CV_VIEW === "grid") {
-    $("cv-body").innerHTML = `<div id="cv-grid">${infos.map(e => { const m = CORES[e.pid] || {}; return `<a class="cv-card" href="#c=${encodeURIComponent(e.pid)}"><img src="pimgs/${encodeURIComponent(m.img || "blank.png")}" alt="" loading="lazy"><div class="cv-name">${esc(e.label)}${e.patreon ? " " + LOCK_ICO : ""}${instBadges(e.pid)}</div><div class="cv-sub">${e.authors.map(a => esc(a.name)).join(", ") || "\u2014"}</div><div class="cv-sub">${e._fg ?? e.games} game${(e._fg ?? e.games) === 1 ? "" : "s"}${m.v && /^v?\d+\.\d+/.test(m.v) ? " \u00b7 v" + esc(m.v.replace(/^v/, "")) : ""}${m.u ? " \u00b7 " + fmtDate(m.u) : ""}</div></a>`; }).join("")}</div>`;
+    $("cv-body").innerHTML = `<div id="cv-grid">${infos.map(e => { const m = CORES[e.pid] || {}; return `<a class="cv-card" href="#c=${encodeURIComponent(e.pid)}"><img src="pimgs/${encodeURIComponent(m.img || "blank.png")}" alt="" loading="lazy"><div class="cv-name">${esc(e.label)}${e.patreon ? " " + LOCK_ICO : ""}${instBadges(e.pid)}</div><div class="cv-sub">${authorLinks(e.authors)}</div><div class="cv-sub">${e._fg ?? e.games} game${(e._fg ?? e.games) === 1 ? "" : "s"}${m.v && /^v?\d+\.\d+/.test(m.v) ? " \u00b7 v" + esc(m.v.replace(/^v/, "")) : ""}${m.u ? " \u00b7 " + fmtDate(m.u) : ""}</div></a>`; }).join("")}</div>`;
   } else {
     const hide = Object.keys(CV_COLS).filter(c => !CV_COLS[c]).map(c => "cv-h-" + c).join(" ");
     $("cv-body").innerHTML = `<div class="tablewrap"><table class="${hide}"><thead><tr><th class="c-snap"></th><th class="sortable" data-cvs="platform">Core${arrow("platform")}</th><th>Author</th><th class="sortable" data-cvs="games">Games${arrow("games")}</th><th>Version</th><th class="sortable" data-cvs="updated">Updated${arrow("updated")}</th><th class="sortable" data-cvs="created">Created${arrow("created")}</th></tr></thead>
-    <tbody>${infos.map(e => { const m = CORES[e.pid] || {}; return `<tr><td class="snapcell"><a href="#c=${encodeURIComponent(e.pid)}"><img class="pimg" src="pimgs/${encodeURIComponent(m.img || "blank.png")}" alt="" loading="lazy"></a></td><td class="title"><a href="#c=${encodeURIComponent(e.pid)}">${esc(e.label)}</a>${e.patreon ? " " + LOCK_ICO : ""}${instBadges(e.pid)}</td><td>${e.authors.map(a => esc(a.name)).join(", ") || "\u2014"}</td><td>${e._fg ?? e.games}</td><td>${esc(verLabel(m.v))}</td><td class="cv-date">${m.u ? fmtDate(m.u) : "\u2014"}</td><td class="cv-date">${m.r ? fmtDate(m.r) : "\u2014"}</td></tr>`; }).join("")}</tbody></table></div>`;
+    <tbody>${infos.map(e => { const m = CORES[e.pid] || {}; return `<tr><td class="snapcell"><a href="#c=${encodeURIComponent(e.pid)}"><img class="pimg" src="pimgs/${encodeURIComponent(m.img || "blank.png")}" alt="" loading="lazy"></a></td><td class="title"><a href="#c=${encodeURIComponent(e.pid)}">${esc(e.label)}</a>${e.patreon ? " " + LOCK_ICO : ""}${instBadges(e.pid)}</td><td>${authorLinks(e.authors)}</td><td>${e._fg ?? e.games}</td><td>${esc(verLabel(m.v))}</td><td class="cv-date">${m.u ? fmtDate(m.u) : "\u2014"}</td><td class="cv-date">${m.r ? fmtDate(m.r) : "\u2014"}</td></tr>`; }).join("")}</tbody></table></div>`;
     document.querySelectorAll("#cv-body th[data-cvs]").forEach(th => th.addEventListener("click", () => {
       const key = th.dataset.cvs;
       if (CV_SORT.k === key) CV_SORT.d = -CV_SORT.d; else CV_SORT = { k: key, d: key === "platform" ? 1 : -1 };
