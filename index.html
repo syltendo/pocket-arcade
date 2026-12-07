@@ -595,9 +595,17 @@ const normSearch = s => s.toLowerCase().replace(/[a-z]+/g, t => ROMAN[t] || t);
 // SFC/SNES, PCE/TG16 and PCECD/TGCD are one filter entry each (the combined
 // label), however the port is labelled on a given game.
 const PORT_CANON = {"Famicom":"Famicom / NES","NES":"Famicom / NES",
-  "SFC":"SFC / SNES","SNES":"SFC / SNES","PCE":"PCE / TG16","TG16":"PCE / TG16",
-  "PCECD":"PCECD / TGCD","TGCD":"PCECD / TGCD"};
+  "Super Famicom":"SFC / SNES","Super Nintendo":"SFC / SNES","PC Engine":"PCE / TG16","TurboGrafx-16":"PCE / TG16",
+  "PC Engine CD":"PCECD / TGCD","TurboGrafx-CD":"PCECD / TGCD",
+  "Genesis":"Genesis / Mega Drive","Mega Drive":"Genesis / Mega Drive",
+  "Sega CD":"Sega CD / Mega-CD","Mega-CD":"Sega CD / Mega-CD"};
 const canonPort = p => PORT_CANON[p] || p;
+// Syl's canonical machine list (2026-12-07): [full name, abbreviation].
+// Ports render in full when a game has 3 or fewer, abbreviated (with
+// the full name as a hover tooltip) when it has more than 3.
+const PORT_MACHINES = [["Amiga","Amiga"],["Amstrad CPC","CPC"],["Atari 2600","2600"],["Atari 5200","5200"],["Atari 7800","7800"],["Atari Lynx","Lynx"],["Atari ST","Atari ST"],["Commodore 64","C64"],["ColecoVision","ColecoVision"],["Dreamcast","DC"],["Famicom","FC"],["Famicom Disk System","FDS"],["Game Boy","GB"],["Game Boy Color","GBC"],["Game Boy Advance","GBA"],["Game Gear","GG"],["Genesis","GEN"],["Intellivision","Intellivision"],["Master System","SMS"],["Mega Drive","MD"],["Mega-CD","Mega-CD"],["MSX","MSX"],["MSX2","MSX2"],["Neo Geo AES","AES"],["Neo Geo CD","NGCD"],["Neo Geo Pocket","NGP"],["Neo Geo Pocket Color","NGPC"],["NES","NES"],["Nintendo 64","N64"],["Nintendo DS","NDS"],["PC Engine","PCE"],["TurboGrafx-16","TG16"],["PC Engine CD","PCECD"],["TurboGrafx-CD","TGCD"],["PlayStation","PS1"],["Saturn","Saturn"],["Sega CD","Sega CD"],["SG-1000","SG-1000"],["Super Famicom","SFC"],["Super Nintendo","SNES"],["Vectrex","Vectrex"],["WonderSwan","WonderSwan"],["WonderSwan Color","WonderSwan Color"],["Sharp X68000","X68000"],["ZX Spectrum","ZX Spectrum"],["32X","32X"]];
+const PORT_ABBREV = {};
+PORT_MACHINES.forEach(([f, a]) => { if (a !== f) PORT_ABBREV[f] = a; });
 let DATA = [];
 let sortKey = "added", sortDir = -1;   // tri par defaut : date de disponibilite sur le Pocket, plus recent d'abord (Syl, 2026-12-06)
 const SORTVAL = {
@@ -1187,7 +1195,7 @@ function apply(){
     <td class="c-genre">${(r.genres && r.genres.length ? r.genres : (r.genre ? [r.genre] : [])).map(g => `<span class="flink" data-genre="${esc(g)}" title="Show only this genre">${esc(g)}</span>`).join(", ") || "—"}</td>
     <td class="c-players">${r.players ? `${r.players} player${r.players>1?"s":""}${r.players>1 && !r.sim ? " (alternating)" : ""}` : "—"}${r.coop?' <span class="badge b-coop">CO-OP</span>':""}${r.comp?' <span class="badge b-vs">VERSUS</span>':""}</td>
     <td class="ports c-core">${(r.core_authors && r.core_authors.length) ? r.core_authors.map(pa => `<div><span class="flink" data-core="${esc(paLabel(r, pa))}">${esc(pa.platform)}</span> (${pa.authors.map(a => esc(a.name)).join(", ")})${lockedPlatforms(r).has(paPid(r, pa)) ? LOCK_ICO : ""}</div>`).join("") : r.platforms.map(p => `<span class="flink" data-core="${esc(coreLabels().get(pidOfString(p)) || p)}">${esc(p)}</span>`).join(", ")}${r.versions.length ? `<div class="vcount" data-tiphtml="${esc(versionsTipHTML(r))}">${vcountText(r)}</div>` : ""}</td>
-    <td class="ports c-ports">${(r.home_ports || []).length ? (r.home_ports || []).map(p => { const a = (r.ports_aka || {})[p]; const lab = (r.ports_np || []).includes(p) ? `<span class="portnp">${esc(p)}</span>` : esc(p); return lab + (a ? ` <span class="aka">(${esc(a)})</span>` : ""); }).join(", ") : "—"}</td>
+    <td class="ports c-ports">${(r.home_ports || []).length ? (r.home_ports || []).map(p => { const a = (r.ports_aka || {})[p]; const ab = (r.home_ports || []).length > 3 ? PORT_ABBREV[p] : null; const disp = ab ? `<span title="${esc(p)}">${esc(ab)}</span>` : esc(p); const lab = (r.ports_np || []).includes(p) ? `<span class="portnp">${disp}</span>` : disp; return lab + (a ? ` <span class="aka">(${esc(a)})</span>` : ""); }).join(", ") : "—"}</td>
   </tr>`;
   }).join("");
   syncFilterUI();
@@ -2313,6 +2321,9 @@ function ovFields(key){ const o = OVERRIDES[key]; return o ? o.fields : null; }
 // Libelles de portages NON jouables sur Pocket (rendus en gris) — a
 // garder en phase avec POCKET_PORT_SYSTEMS dans join.py.
 const NP_PORT_LABELS = new Set(["Dreamcast", "Atari ST"]);
+// Port labels as stored by overrides written before the 2026-12-07
+// machine split/renames -> current full names (arrays = split labels).
+const OLD_PORT_LABELS = {"PCE / TG16": ["PC Engine", "TurboGrafx-16"], "PCECD / TGCD": ["PC Engine CD", "TurboGrafx-CD"], "PCE": ["PC Engine"], "TG16": ["TurboGrafx-16"], "PCECD": ["PC Engine CD"], "TGCD": ["TurboGrafx-CD"], "AES": ["Neo Geo AES"], "GB": ["Game Boy"], "GBC": ["Game Boy Color"], "GBA": ["Game Boy Advance"], "FDS": ["Famicom Disk System"], "C64": ["Commodore 64"], "X68000": ["Sharp X68000"], "SFC": ["Super Famicom"], "Mega CD": ["Mega-CD"], "Neo Geo Pocket / Color": ["Neo Geo Pocket", "Neo Geo Pocket Color"], "WonderSwan / Color": ["WonderSwan", "WonderSwan Color"]};
 function applyOverrideFields(r, f){
   if (!f) return;
   if (f.title !== undefined) r.title = f.title;
@@ -2323,7 +2334,7 @@ function applyOverrideFields(r, f){
   if (f.genres !== undefined) { r.genres = Array.isArray(f.genres) ? f.genres : []; r.genre = r.genres[0] || ""; r.genre_top = r.genre; }
   if (f.wiki !== undefined) r.wiki = f.wiki || null;
   if (f.manufacturer !== undefined) r.manufacturer = f.manufacturer || "";
-  if (f.home_ports !== undefined) { r.home_ports = Array.isArray(f.home_ports) ? f.home_ports : []; r._ports = [...new Set(r.home_ports.map(canonPort))]; r.ports_np = r.home_ports.filter(l => NP_PORT_LABELS.has(l)); }
+  if (f.home_ports !== undefined) { const rawHp = Array.isArray(f.home_ports) ? f.home_ports : []; r.home_ports = rawHp.flatMap(l => OLD_PORT_LABELS[l] || [l]); r._ports = [...new Set(r.home_ports.map(canonPort))]; r.ports_np = r.home_ports.filter(l => NP_PORT_LABELS.has(l)); }
   if (f.ports_aka !== undefined) r.ports_aka = f.ports_aka || {};
   if (f.port_years !== undefined) r.port_years = f.port_years || {};
   if (f.proto !== undefined) { if (f.proto) r.proto = true; else delete r.proto; }
@@ -2612,7 +2623,9 @@ async function openAdminEditor(key){
   $("af-ports").innerHTML = "";
   if (!document.querySelector("#af-port-list")) {
     const dl = document.createElement("datalist"); dl.id = "af-port-list";
-    dl.innerHTML = [...new Set(DATA.flatMap(r => r.home_ports || []))].sort().map(l => `<option value="${esc(l)}">`).join("");
+    const known = new Set(PORT_MACHINES.map(([f]) => f));
+    const extras = [...new Set(DATA.flatMap(r => r.home_ports || []))].filter(l => !known.has(l)).sort();
+    dl.innerHTML = PORT_MACHINES.map(([f, a]) => `<option value="${esc(f)}" label="${esc(a !== f ? `${f} (${a})` : f)}">`).join("") + extras.map(l => `<option value="${esc(l)}">`).join("");
     document.body.appendChild(dl);
   }
   (rec.home_ports || []).forEach(lab => $("af-ports").appendChild(afPortRow({ label: lab, year: (rec.port_years || {})[lab], aka: (rec.ports_aka || {})[lab] })));
