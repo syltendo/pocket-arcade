@@ -32,11 +32,14 @@
   .titlerow{display:flex;align-items:center;gap:8px}
   #aboutbtn{background:none;border:none;color:#fff;opacity:.6;cursor:pointer;padding:5px;display:inline-flex;border-radius:50%}
   #aboutbtn:hover{opacity:1}
-  #aboutmodal{position:fixed;inset:0;background:rgba(4,8,14,.66);z-index:120;display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:22px 10px}
+  #aboutmodal{position:fixed;inset:0;background:rgba(4,8,14,.66);z-index:120;display:flex;align-items:center;justify-content:center;overflow:auto;padding:22px 10px}
   #aboutmodal[hidden]{display:none}
+  #aboutmodal .af-card{max-height:calc(100dvh - 44px);overflow-y:auto}
+  #aboutmodal .af-head{font-size:19px}
   #aboutmodal p{line-height:1.65;margin:0 0 12px;font-size:14.5px}
-  #aboutmodal h3{font-size:15px;margin:20px 0 8px}
+  #aboutmodal h3{font-size:17.5px;margin:20px 0 8px}
   #aboutmodal a{color:var(--accent)}
+  #aboutmodal b,#aboutmodal strong{color:var(--accent)}
   h1 .db{color:var(--accent)}
   .sub{color:var(--muted);margin:0 0 6px}
   h1 .logo{height:30px;width:30px;vertical-align:-5px;margin-right:9px}
