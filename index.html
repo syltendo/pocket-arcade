@@ -208,6 +208,7 @@
   .ver .set{margin-left:4px}
   .ports{color:var(--muted);font-size:13px}
   .aka{color:var(--muted);font-size:12px;font-style:italic;opacity:.85}
+  .portnp{color:var(--muted)}
   .gnote{color:var(--muted);font-size:11.5px;font-weight:400;font-style:italic;margin-top:2px}
   .mynote{margin-top:4px;color:var(--accent);font-size:12.5px;font-weight:400;max-width:440px;white-space:pre-wrap;overflow-wrap:break-word;cursor:text;padding:1px 5px;margin-left:-5px;border-radius:4px}
   .mynote:hover{background:rgba(46,140,255,.14)}
@@ -1186,7 +1187,7 @@ function apply(){
     <td class="c-genre">${(r.genres && r.genres.length ? r.genres : (r.genre ? [r.genre] : [])).map(g => `<span class="flink" data-genre="${esc(g)}" title="Show only this genre">${esc(g)}</span>`).join(", ") || "—"}</td>
     <td class="c-players">${r.players ? `${r.players} player${r.players>1?"s":""}${r.players>1 && !r.sim ? " (alternating)" : ""}` : "—"}${r.coop?' <span class="badge b-coop">CO-OP</span>':""}${r.comp?' <span class="badge b-vs">VERSUS</span>':""}</td>
     <td class="ports c-core">${(r.core_authors && r.core_authors.length) ? r.core_authors.map(pa => `<div><span class="flink" data-core="${esc(paLabel(r, pa))}">${esc(pa.platform)}</span> (${pa.authors.map(a => esc(a.name)).join(", ")})${lockedPlatforms(r).has(paPid(r, pa)) ? LOCK_ICO : ""}</div>`).join("") : r.platforms.map(p => `<span class="flink" data-core="${esc(coreLabels().get(pidOfString(p)) || p)}">${esc(p)}</span>`).join(", ")}${r.versions.length ? `<div class="vcount" data-tiphtml="${esc(versionsTipHTML(r))}">${vcountText(r)}</div>` : ""}</td>
-    <td class="ports c-ports">${(r.home_ports || []).length ? (r.home_ports || []).map(p => { const a = (r.ports_aka || {})[p]; return esc(p) + (a ? ` <span class="aka">(${esc(a)})</span>` : ""); }).join(", ") : "—"}</td>
+    <td class="ports c-ports">${(r.home_ports || []).length ? (r.home_ports || []).map(p => { const a = (r.ports_aka || {})[p]; const lab = (r.ports_np || []).includes(p) ? `<span class="portnp">${esc(p)}</span>` : esc(p); return lab + (a ? ` <span class="aka">(${esc(a)})</span>` : ""); }).join(", ") : "—"}</td>
   </tr>`;
   }).join("");
   syncFilterUI();
@@ -2309,6 +2310,9 @@ async function loadOverrides(timeoutMs){
 }
 const OV_PROMISE = loadOverrides(1500);
 function ovFields(key){ const o = OVERRIDES[key]; return o ? o.fields : null; }
+// Libelles de portages NON jouables sur Pocket (rendus en gris) — a
+// garder en phase avec POCKET_PORT_SYSTEMS dans join.py.
+const NP_PORT_LABELS = new Set(["Dreamcast", "Atari ST"]);
 function applyOverrideFields(r, f){
   if (!f) return;
   if (f.title !== undefined) r.title = f.title;
@@ -2319,7 +2323,7 @@ function applyOverrideFields(r, f){
   if (f.genres !== undefined) { r.genres = Array.isArray(f.genres) ? f.genres : []; r.genre = r.genres[0] || ""; r.genre_top = r.genre; }
   if (f.wiki !== undefined) r.wiki = f.wiki || null;
   if (f.manufacturer !== undefined) r.manufacturer = f.manufacturer || "";
-  if (f.home_ports !== undefined) { r.home_ports = Array.isArray(f.home_ports) ? f.home_ports : []; r._ports = [...new Set(r.home_ports.map(canonPort))]; }
+  if (f.home_ports !== undefined) { r.home_ports = Array.isArray(f.home_ports) ? f.home_ports : []; r._ports = [...new Set(r.home_ports.map(canonPort))]; r.ports_np = r.home_ports.filter(l => NP_PORT_LABELS.has(l)); }
   if (f.ports_aka !== undefined) r.ports_aka = f.ports_aka || {};
   if (f.port_years !== undefined) r.port_years = f.port_years || {};
   if (f.proto !== undefined) { if (f.proto) r.proto = true; else delete r.proto; }
