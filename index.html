@@ -923,7 +923,7 @@ function routeHash(){
   const h = location.hash;
   if (h.startsWith("#c=")) { const pid = decodeURIComponent(h.slice(3)).toLowerCase(); openCorePage(pid); }
   else if (h === "#cores") { if (COREVIEW) { COREVIEW = null; COREF = ""; $("f-core").value = ""; refreshListHead(); } ensureCores(renderCoreIndex); }
-  else if (CVIEW) { closeCoreUI(); CVIEW = null; }
+  else if (CVIEW) { closeCoreUI(); CVIEW = null; refreshListHead(); apply(); }
 }
 window.addEventListener("hashchange", routeHash);
 function syncSecSwitch(){
