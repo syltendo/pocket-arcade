@@ -3143,6 +3143,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     if (TVID_IO) TVID_IO.observe(TVID);
   };
   const imgHoverOver = e => {
+    if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
     const img = e.target.closest("img.snap");
     if (!img || img.contains(e.relatedTarget)) return;
     if (img.dataset.prev) return;
@@ -3164,6 +3165,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     pre.src = target;
   };
   const imgHoverOut = e => {
+    if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
     const img = e.target.closest("img.snap");
     if (!img || img.contains(e.relatedTarget)) return;
     if (img._hvid) { stopHoverVideo(); return; }
