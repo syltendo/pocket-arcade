@@ -256,6 +256,9 @@
   .b-proto{background:var(--hl);color:var(--hl-text)}
   .snapwrap{position:relative;display:inline-block;line-height:0}
   .snapvid{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000;pointer-events:none}
+  .snapnoise{position:absolute;inset:0;pointer-events:none;background-size:170px 170px;image-rendering:pixelated;opacity:.9;animation:nzflick .3s steps(3) infinite;transition:opacity .13s linear}
+  .snapnoise.off{opacity:0}
+  @keyframes nzflick{0%{background-position:0 0}33%{background-position:-70px 40px}66%{background-position:50px -55px}100%{background-position:0 0}}
   .cardpill{display:inline-block;font-size:11px;line-height:1.5;padding:0 7px;border:1px solid var(--accent2);color:var(--accent2);border-radius:10px;white-space:nowrap;vertical-align:2px}
   #setpanel #tmodeswitch{margin:2px 0 6px}
   #tm-h{display:none}
@@ -3162,16 +3165,67 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   const stopHoverVideo = () => {
     if (!HVID) return;
     try { HVID.pause(); HVID.removeAttribute("src"); HVID.load(); } catch (e) {}
+    if (HVID._nz) { HVID._nz.remove(); HVID._nz = null; }
     HVID.remove(); HVID = null;
     if (HVID_IMG) delete HVID_IMG._hvid;
     HVID_IMG = null;
+  };
+  // Petit souffle de bruit blanc facon TV sans signal (Syl, 2026-12-08),
+  // genere en WebAudio, seulement si le son des videos de survol est actif.
+  let AC = null;
+  const staticBurst = () => {
+    if (!DISP.hsound) return;
+    try {
+      AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+      if (AC.state === "suspended") AC.resume();
+      if (AC.state !== "running") return;
+      const dur = 0.35, sr = AC.sampleRate, buf = AC.createBuffer(1, Math.floor(sr * dur), sr), d = buf.getChannelData(0);
+      for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+      const src = AC.createBufferSource(); src.buffer = buf;
+      const f = AC.createBiquadFilter(); f.type = "bandpass"; f.frequency.value = 1800; f.Q.value = 0.5;
+      const g = AC.createGain(), t = AC.currentTime;
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(0.1, t + 0.03);
+      g.gain.setValueAtTime(0.1, t + dur - 0.12);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      src.connect(f); f.connect(g); g.connect(AC.destination);
+      src.start(t); src.stop(t + dur);
+    } catch (e) {}
+  };
+  let NZURL = null;
+  const noiseTile = () => {
+    if (NZURL !== null) return NZURL;
+    try {
+      const c = document.createElement("canvas"); c.width = c.height = 128;
+      const x = c.getContext("2d"), id = x.createImageData(128, 128), d = id.data;
+      for (let i = 0; i < d.length; i += 4) { const g = 80 + Math.random() * 175; d[i] = d[i + 1] = d[i + 2] = g; d[i + 3] = 255; }
+      x.putImageData(id, 0, 0);
+      NZURL = c.toDataURL();
+    } catch (e) { NZURL = ""; }
+    return NZURL;
   };
   const makeSnapVideo = (img, r) => {
     const v = document.createElement("video");
     v.className = "snapvid"; v.muted = !DISP.hsound; v.loop = true; v.playsInline = true; v.autoplay = true;
     v.poster = img.getAttribute("src") || "";
     v.src = VIDEO_BASE + videoOf(r);
+    // Neige TV pendant le chargement (Syl, 2026-12-08) : overlay affiche
+    // des la creation, retire quand la video joue (avec un minimum visible
+    // de ~230 ms pour que le flash se voie meme sur connexion rapide).
+    const nz = document.createElement("div");
+    nz.className = "snapnoise";
+    nz.style.backgroundImage = 'url("' + noiseTile() + '")';
+    v._nz = nz;
+    const t0 = Date.now();
+    const killNz = () => { if (v._nz) { v._nz.remove(); v._nz = null; } };
+    v.addEventListener("playing", () => {
+      const wait = Math.max(0, 230 - (Date.now() - t0));
+      setTimeout(() => { if (v._nz) { v._nz.classList.add("off"); setTimeout(killNz, 160); } }, wait);
+    });
+    v.addEventListener("error", killNz);
     img.parentElement.appendChild(v);
+    img.parentElement.appendChild(nz);
+    staticBurst();
     const pr = v.play(); if (pr && pr.catch) pr.catch(() => { if (!v.muted) { v.muted = true; const p2 = v.play(); if (p2 && p2.catch) p2.catch(() => {}); } });
     return v;
   };
@@ -3184,6 +3238,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     if (!TVID) return;
     if (TVID_IO) TVID_IO.unobserve(TVID);
     try { TVID.pause(); TVID.removeAttribute("src"); TVID.load(); } catch (e) {}
+    if (TVID._nz) { TVID._nz.remove(); TVID._nz = null; }
     TVID.remove(); TVID = null; TVID_IMG = null;
   };
   const TVID_IO = ("IntersectionObserver" in window) ? new IntersectionObserver(es => { for (const en of es) if (TVID && en.target === TVID && !en.isIntersecting) stopTapVideo(); }, { threshold: 0.15 }) : null;
