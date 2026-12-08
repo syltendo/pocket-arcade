@@ -287,6 +287,7 @@
   .infoic{vertical-align:-2px;margin-left:3px;color:var(--muted)}
   #tip{display:none;position:fixed;z-index:70;max-width:min(280px,86vw);white-space:pre-line;max-height:70vh;overflow:hidden;background:#1c2733;color:#e8eef4;border:1px solid var(--line);border-radius:8px;padding:8px 11px;font-size:12.5px;line-height:1.45;box-shadow:0 8px 24px rgba(0,0,0,.45);pointer-events:none}
   #tip .tip-off{opacity:.45}
+  #tip .tip-path{font-size:11px;opacity:.6;margin:0 0 2px 12px;word-break:break-all}
   #tip .tip-sep{border-top:1px solid #54687f;margin:8px 0}
   /* Admin mode (Syl, 2026-12-03): overrides editor */
   .adminbtn{margin-left:6px;padding:0 5px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:#ff922e;font-size:11px;line-height:1.5;cursor:pointer;vertical-align:1px}
@@ -2451,14 +2452,17 @@ function versionsTipHTML(r){
   const strip = t => String(t || "").replace(/\s*\([^()]*\)\s*$/, "");
   const parentBase = strip((r.versions.find(v => !v.alt) || r.versions[0] || {}).title);
   const cv = cardVersOf(r);
+  const cp = (CARD && CARD.paths && CARD.paths[keyOf(r)]) || null;
   const line = v => {
     const name = (v.title && strip(v.title) === parentBase && v.label) ? v.label : (v.title || v.label || v.set);
     const off = cv && !vOnCard(r, v, cv);
-    return `<div${off ? ' class="tip-off"' : ""}>• ${esc(v.set ? `${name} (${v.set})` : name)}</div>`;
+    const p = cp && v.set && cp[v.set] ? `<div class="tip-path">${esc(cp[v.set])}</div>` : "";
+    return `<div${off ? ' class="tip-off"' : ""}>• ${esc(v.set ? `${name} (${v.set})` : name)}</div>` + p;
   };
   const mains = r.versions.filter(v => !v.alt).map(line);
   const alts = r.versions.filter(v => v.alt).map(line);
-  return mains.length && alts.length ? mains.join("") + '<div class="tip-sep"></div>' + alts.join("") : mains.concat(alts).join("");
+  const body = mains.length && alts.length ? mains.join("") + '<div class="tip-sep"></div>' + alts.join("") : mains.concat(alts).join("");
+  return body + (cp && cp[""] ? `<div class="tip-path">${esc(cp[""])}</div>` : "");
 }
 function vcountText(r){
   const n = r.versions.length;
@@ -2548,13 +2552,13 @@ async function scanCard(){
   const coreDirs = [];
   if (cdir) { try { for await (const h of cdir.values()) if (h.kind === "directory") coreDirs.push(h); } catch (e) {} }
   const entries = [];
-  async function collect(dir, inCommon){
+  async function collect(dir, inCommon, prefix){
     for await (const h of dir.values()) {
-      if (h.kind === "file") entries.push([h.name, true, inCommon]);
-      else if (h.kind === "directory") { entries.push([h.name, false, inCommon]); await collect(h, inCommon || h.name === "common"); }
+      if (h.kind === "file") entries.push([h.name, true, inCommon, prefix + h.name]);
+      else if (h.kind === "directory") { entries.push([h.name, false, inCommon, prefix + h.name]); await collect(h, inCommon || h.name === "common", prefix + h.name + "/"); }
     }
   }
-  try { await collect(assets, false); } catch (e) { st.textContent = "The scan stopped early — try again."; return; }
+  try { await collect(assets, false, "Assets/"); } catch (e) { st.textContent = "The scan stopped early — try again."; return; }
   let imgDir = null;
   try { imgDir = await (await root.getDirectoryHandle("Platforms")).getDirectoryHandle("_images"); } catch (e) {}
   const imgFiles = [];
@@ -2581,7 +2585,9 @@ async function scanCard(){
   });
   const found = new Set();
   const foundVers = {};
-  const note = s => { const k = set2key[s]; if (!k) return; found.add(k); (foundVers[k] || (foundVers[k] = new Set())).add(s); };
+  const foundPaths = {};
+  const notePath = (k, set, path) => { if (!k || !path) return; const d = foundPaths[k] || (foundPaths[k] = {}); const kk = set || ""; if (!d[kk]) d[kk] = path; };
+  const note = (s, path) => { const k = set2key[s]; if (!k) return; found.add(k); (foundVers[k] || (foundVers[k] = new Set())).add(s); notePath(k, s, path); };
   // Certains cores nomment leurs ROMs librement dans leurs instance
   // JSONs (RndMnkIII : xmultm72.rom pour X Multiply) : ni le set MAME
   // ni le titre. Index par nom de fichier declare (versions[].roms) ;
@@ -2598,11 +2604,12 @@ async function scanCard(){
       if (!e) rom2ver[stem] = { k, set: v.set || null };
     }));
   });
-  const noteRom = stem => {
+  const noteRom = (stem, path) => {
     const e = rom2ver[stem];
     if (!e) return;
     found.add(e.k);
     if (e.set) (foundVers[e.k] || (foundVers[e.k] = new Set())).add(e.set);
+    notePath(e.k, e.set, path);
   };
   // Certains cores nomment leurs ROMs par le titre du jeu plutôt que par
   // le set MAME (pram0d : mortalkombat.rom). Index secondaire par titre
@@ -2617,26 +2624,28 @@ async function scanCard(){
     (r.regional || []).forEach(e => addTitle(e.t, k, r.set));
     (r.versions || []).forEach(v => addTitle(v.mtitle || v.title, k, v.set));
   });
-  const noteTitle = name => {
+  const noteTitle = (name, path) => {
     const e = title2ver[squish(name)];
     if (!e || e.keys.size !== 1) return;
     const k = [...e.keys][0];
     found.add(k);
     const ss = e.sets[k];
     if (ss && ss.size === 1) (foundVers[k] || (foundVers[k] = new Set())).add([...ss][0]);
+    notePath(k, ss && ss.size === 1 ? [...ss][0] : null, path);
   };
-  for (const [name, isFile, inCommon] of entries) {
+  for (const [name, isFile, inCommon, path] of entries) {
     if (isFile) {
       const m = name.match(/^(.+)\.(json|zip|rom)$/i);
-      if (m) { if (set2key[m[1]]) note(m[1]); else noteTitle(m[1]); }
+      if (m) { if (set2key[m[1]]) note(m[1], path); else noteTitle(m[1], path); }
       const rm = name.match(/^(.+)\.[a-z0-9]+$/i);
-      if (rm) noteRom(rm[1].toLowerCase());
-    } else if (inCommon) { if (set2key[name]) note(name); else noteTitle(name); }
+      if (rm) noteRom(rm[1].toLowerCase(), path);
+    } else if (inCommon) { if (set2key[name]) note(name, path); else noteTitle(name, path); }
     scanTick();
   }
   if (!found.size) { st.textContent = `No arcade games found in "${root.name || "that folder"}" — pick the SD card itself.`; return; }
   const oldCores = CARD && CARD.cores, oldCts = CARD && CARD.cts;
   CARD = { ts: Date.now(), games: [...found], v2: true, vers: Object.fromEntries(Object.entries(foundVers).map(([k, s]) => [k, [...s]])) };
+  if (Object.keys(foundPaths).length) CARD.paths = foundPaths;
   if (coresFound) { CARD.cores = coresFound; CARD.cts = Date.now(); }
   else if (oldCores) { CARD.cores = oldCores; CARD.cts = oldCts; }
   CARDSET = new Set(CARD.games);
