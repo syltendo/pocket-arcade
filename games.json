@@ -2370,6 +2370,7 @@
    {
     "t": "Air Duel",
     "r": [
+     "Japan",
      "World"
     ]
    }
@@ -2412,8 +2413,23 @@
   ],
   "versions": [
    {
-    "set": "airduel",
-    "label": "World, M82 hardware",
+    "set": "airdueljm72",
+    "label": "Japan, M72 hardware",
+    "title": "Air Duel (Japan, M72 hardware)",
+    "cores": [
+     "Irem M72 · irem_m72"
+    ],
+    "alt": false,
+    "patreon": false,
+    "mtitle": "Air Duel",
+    "region": "Japan",
+    "roms": [
+     "airdum72"
+    ]
+   },
+   {
+    "set": "airduelm72",
+    "label": "World, M72 hardware",
     "title": "Air Duel (World, M72 hardware)",
     "cores": [
      "Irem M72 · irem_m72"
@@ -12094,7 +12110,9 @@
   "regional": [
    {
     "t": "Burning Fight",
-    "r": []
+    "r": [
+     "USA"
+    ]
    }
   ],
   "west": null,
@@ -12162,6 +12180,63 @@
      "NeoMillie"
     ],
     "alt": false,
+    "patreon": false,
+    "mtitle": "Burning Fight",
+    "region": null,
+    "roms": [
+     "crom0",
+     "m1rom",
+     "prom",
+     "srom",
+     "vroma0"
+    ]
+   },
+   {
+    "set": "burningfh",
+    "label": "NGH-018, US",
+    "title": "Burning Fight (NGH-018, US)",
+    "cores": [
+     "NeoMillie"
+    ],
+    "alt": true,
+    "patreon": false,
+    "mtitle": "Burning Fight",
+    "region": "USA",
+    "roms": [
+     "crom0",
+     "m1rom",
+     "prom",
+     "srom",
+     "vroma0"
+    ]
+   },
+   {
+    "set": "burningfp",
+    "label": "prototype, older",
+    "title": "Burning Fight (prototype, older)",
+    "cores": [
+     "NeoMillie"
+    ],
+    "alt": true,
+    "patreon": false,
+    "mtitle": "Burning Fight",
+    "region": null,
+    "roms": [
+     "crom0",
+     "m1rom",
+     "prom",
+     "srom",
+     "vroma0"
+    ]
+   },
+   {
+    "set": "burningfpa",
+    "label": "prototype, near final, ver 23.3, 910326",
+    "title": "Burning Fight (prototype, near final, ver 23.3, 910326)",
+    "cores": [
+     "NeoMillie"
+    ],
+    "alt": true,
     "patreon": false,
     "mtitle": "Burning Fight",
     "region": null,
@@ -13821,10 +13896,11 @@
   ],
   "versions": [
    {
-    "set": "choplift",
-    "label": "8751 315-5151",
-    "title": "Choplifter (unprotected)",
+    "set": "chopliftu",
+    "label": "unprotected",
+    "title": "Choplifter",
     "cores": [
+     "Sega System 1/2 · SEGASYS1",
      "Sega System 1/2 · segasystem1"
     ],
     "alt": false,
@@ -13834,18 +13910,6 @@
     "roms": [
      "choplftu"
     ]
-   },
-   {
-    "set": "chopliftu",
-    "label": "unprotected",
-    "title": "Choplifter",
-    "cores": [
-     "Sega System 1/2 · SEGASYS1"
-    ],
-    "alt": false,
-    "patreon": false,
-    "mtitle": "Choplifter",
-    "region": null
    }
   ],
   "added": "2026-08-01",
@@ -21115,7 +21179,7 @@
    {
     "t": "Dragon Breed",
     "r": [
-     "World"
+     "Japan"
     ]
    }
   ],
@@ -21165,8 +21229,8 @@
   ],
   "versions": [
    {
-    "set": "dbreed",
-    "label": "World, M81 hardware",
+    "set": "dbreedjm72",
+    "label": "Japan, M72 hardware",
     "title": "Dragon Breed (Japan, M72 hardware)",
     "cores": [
      "Irem M72 · irem_m72"
@@ -21174,7 +21238,7 @@
     "alt": false,
     "patreon": false,
     "mtitle": "Dragon Breed",
-    "region": "World",
+    "region": "Japan",
     "roms": [
      "dbreem72"
     ]
@@ -21601,7 +21665,7 @@
    {
     "t": "Dream Soccer '94",
     "r": [
-     "World"
+     "Japan"
     ]
    }
   ],
@@ -21643,8 +21707,8 @@
   ],
   "versions": [
    {
-    "set": "dsoccr94",
-    "label": "World, M107 hardware",
+    "set": "dsoccr94j",
+    "label": "Japan, M92 hardware",
     "title": "Dream Soccer '94 (Japan, M92 hardware)",
     "cores": [
      "Irem M92 · irem_m92"
@@ -21652,7 +21716,7 @@
     "alt": false,
     "patreon": false,
     "mtitle": "Dream Soccer '94",
-    "region": "World",
+    "region": "Japan",
     "roms": [
      "dsocc94j"
     ]
@@ -21663,7 +21727,7 @@
   "snap": "dsoccr94.png",
   "tsnap": "dsoccr94-title.png",
   "tsnap_us": null,
-  "tsnap_jp": null
+  "tsnap_jp": "dsoccr94-title-jp.png"
  },
  {
   "title": "Dungeons & Dragons: Shadow over Mystara",
@@ -23404,7 +23468,21 @@
     "mtitle": "Escape from the Planet of the Robot Monsters",
     "region": null,
     "roms": [
-     "atari_escape",
+     "atari_escape"
+    ]
+   },
+   {
+    "set": "eprom2",
+    "label": "set 2",
+    "title": "Escape from the Planet of the Robot Monsters (set 2)",
+    "cores": [
+     "Esc Robot Monst · eprom"
+    ],
+    "alt": true,
+    "patreon": false,
+    "mtitle": "Escape from the Planet of the Robot Monsters",
+    "region": null,
+    "roms": [
      "atari_escape2"
     ]
    }
@@ -26995,6 +27073,7 @@
    {
     "t": "G.I. Joe",
     "r": [
+     "Asia",
      "Japan",
      "USA",
      "World"
@@ -27048,7 +27127,19 @@
     "alt": false,
     "patreon": false,
     "mtitle": "G.I. Joe",
-    "region": "World",
+    "region": "World"
+   },
+   {
+    "set": "gijoea",
+    "label": "Asia, AA",
+    "title": "G.I. Joe (Asia, AA)",
+    "cores": [
+     "G.I. Joe: A Real American Hero · gijoe"
+    ],
+    "alt": true,
+    "patreon": false,
+    "mtitle": "G.I. Joe",
+    "region": "Asia",
     "roms": [
      "gijoeaa"
     ]
@@ -28402,23 +28493,12 @@
   "brew": false,
   "has_main": true,
   "platforms": [
-   "Alpha Denshi 68K96V · AR.Alpha96V",
-   "Alpha Denshi 68K96V · EmDav.Alpha96V"
+   "Alpha Denshi 68K96V · Alpha96V"
   ],
   "core_authors": [
    {
     "platform": "Alpha Denshi 68K96V",
-    "pid": "ar.alpha96v",
-    "authors": [
-     {
-      "name": "EmDav",
-      "url": "https://github.com/emdavfpga-code/openFPGA-Alpha96V"
-     }
-    ]
-   },
-   {
-    "platform": "Alpha Denshi 68K96V",
-    "pid": "emdav.alpha96v",
+    "pid": "alpha96v",
     "authors": [
      {
       "name": "EmDav",
@@ -28432,8 +28512,7 @@
   "port_years": {},
   "ports_aka": {},
   "cores": [
-   "AR.Alpha96V",
-   "EmDav.Alpha96V"
+   "Alpha96V"
   ],
   "authors": [
    "EmDav"
@@ -28447,8 +28526,7 @@
     "label": "",
     "title": "Gang Wars",
     "cores": [
-     "Alpha Denshi 68K96V · AR.Alpha96V",
-     "Alpha Denshi 68K96V · EmDav.Alpha96V"
+     "Alpha Denshi 68K96V · Alpha96V"
     ],
     "alt": false,
     "patreon": false,
@@ -28456,7 +28534,7 @@
     "region": null
    }
   ],
-  "added": "2026-12-05",
+  "added": "2026-12-06",
   "updated": "2026-12-06",
   "snap": "gangwars.png",
   "tsnap": "gangwars-title.png",
@@ -34654,6 +34732,7 @@
    {
     "t": "Image Fight",
     "r": [
+     "Japan",
      "World"
     ]
    }
@@ -34713,7 +34792,19 @@
     "alt": false,
     "patreon": false,
     "mtitle": "Image Fight",
-    "region": "World",
+    "region": "World"
+   },
+   {
+    "set": "imgfightj",
+    "label": "Japan",
+    "title": "Image Fight (Japan)",
+    "cores": [
+     "Irem M72 · irem_m72"
+    ],
+    "alt": false,
+    "patreon": false,
+    "mtitle": "Image Fight",
+    "region": "Japan",
     "roms": [
      "imgfihtj"
     ]
@@ -34724,7 +34815,7 @@
   "snap": "imgfight.png",
   "tsnap": "imgfight-title.png",
   "tsnap_us": null,
-  "tsnap_jp": null
+  "tsnap_jp": "imgfight-title-jp.png"
  },
  {
   "title": "In The Hunt",
@@ -52749,7 +52840,8 @@
    {
     "t": "Performan",
     "r": [
-     "Japan"
+     "Japan",
+     "USA"
     ]
    }
   ],
@@ -52800,7 +52892,19 @@
     "alt": false,
     "patreon": false,
     "mtitle": "Performan",
-    "region": "Japan",
+    "region": "Japan"
+   },
+   {
+    "set": "perfrmanu",
+    "label": "US",
+    "title": "Performan (US)",
+    "cores": [
+     "performan"
+    ],
+    "alt": false,
+    "patreon": false,
+    "mtitle": "Performan",
+    "region": "USA",
     "roms": [
      "perfranu"
     ]
@@ -52810,7 +52914,7 @@
   "updated": "2023-01-22",
   "snap": "perfrman.png",
   "tsnap": "perfrman-title.png",
-  "tsnap_us": null,
+  "tsnap_us": "perfrman-title-us.png",
   "tsnap_jp": null
  },
  {
@@ -54745,6 +54849,25 @@
     "patreon": false,
     "mtitle": "Gunbarl",
     "region": "Japan",
+    "roms": [
+     "rom_0",
+     "rom_1",
+     "rom_3",
+     "rom_6",
+     "rom_7"
+    ]
+   },
+   {
+    "set": "ptblank2c",
+    "label": "World, unknown version",
+    "title": "Point Blank 2 (World, unknown version)",
+    "cores": [
+     "Namco System 11 · NamcoSystem11"
+    ],
+    "alt": true,
+    "patreon": false,
+    "mtitle": "Point Blank 2",
+    "region": "World",
     "roms": [
      "rom_0",
      "rom_1",
@@ -57971,8 +58094,8 @@
    "SNES": 1995
   },
   "ports_aka": {
-   "SNES": "Kirby's Avalanche / Kirby's Ghost Trap",
-   "Genesis": "Dr. Robotnik's Mean Bean Machine"
+   "Genesis": "Dr. Robotnik's Mean Bean Machine",
+   "SNES": "Kirby's Avalanche / Kirby's Ghost Trap"
   },
   "cores": [
    "system_c"
@@ -64368,6 +64491,25 @@
      "srom",
      "vroma0"
     ]
+   },
+   {
+    "set": "roboarmya",
+    "label": "NGM-032 ~ NGH-032",
+    "title": "Robo Army (NGM-032 ~ NGH-032)",
+    "cores": [
+     "NeoMillie"
+    ],
+    "alt": true,
+    "patreon": false,
+    "mtitle": "Robo Army",
+    "region": null,
+    "roms": [
+     "crom0",
+     "m1rom",
+     "prom",
+     "srom",
+     "vroma0"
+    ]
    }
   ],
   "added": "2022-08-01",
@@ -65588,10 +65730,7 @@
     "mtitle": "Run and Gun",
     "region": null,
     "roms": [
-     "rungunuaad",
-     "rungunuabd",
-     "rungunuba",
-     "rungunubad"
+     "rungunuaad"
     ]
    },
    {
@@ -65617,6 +65756,51 @@
     "patreon": false,
     "mtitle": "Run and Gun",
     "region": null
+   },
+   {
+    "set": "rungunua",
+    "label": "ver UBA 1993 10.8",
+    "title": "Run and Gun (ver UBA 1993 10.8)",
+    "cores": [
+     "jtrungun"
+    ],
+    "alt": true,
+    "patreon": false,
+    "mtitle": "Run and Gun",
+    "region": null,
+    "roms": [
+     "rungunuba"
+    ]
+   },
+   {
+    "set": "rungunuad",
+    "label": "dual screen with demux adapter",
+    "title": "Run and Gun (ver UBA 1993 10.8) (dual screen with demux adapter)",
+    "cores": [
+     "jtrungun"
+    ],
+    "alt": true,
+    "patreon": false,
+    "mtitle": "Run and Gun",
+    "region": null,
+    "roms": [
+     "rungunubad"
+    ]
+   },
+   {
+    "set": "rungunud",
+    "label": "ver UAB 1993 10.12, dedicated twin cabinet",
+    "title": "Run and Gun (ver UAB 1993 10.12, dedicated twin cabinet)",
+    "cores": [
+     "jtrungun"
+    ],
+    "alt": true,
+    "patreon": false,
+    "mtitle": "Run and Gun",
+    "region": null,
+    "roms": [
+     "rungunuabd"
+    ]
    }
   ],
   "added": "2025-11-07",
@@ -67992,22 +68176,23 @@
     "alt": false,
     "patreon": false,
     "mtitle": "SegaSonic Cosmo Fighter",
-    "region": "World",
-    "roms": [
-     "sonicgtj"
-    ]
+    "region": "World"
    },
    {
     "set": "sonicfgtj",
     "label": "Japan",
     "title": "SegaSonic Cosmo Fighter (Japan)",
     "cores": [
-     "Sega System C/C2 · SEGASYSC"
+     "Sega System C/C2 · SEGASYSC",
+     "Sega System C/C2 · system_c"
     ],
     "alt": false,
     "patreon": false,
     "mtitle": "SegaSonic Cosmo Fighter",
-    "region": "Japan"
+    "region": "Japan",
+    "roms": [
+     "sonicgtj"
+    ]
    }
   ],
   "added": "2026-07-29",
@@ -69541,23 +69726,12 @@
   "brew": false,
   "has_main": true,
   "platforms": [
-   "Alpha Denshi 68K96V · AR.Alpha96V",
-   "Alpha Denshi 68K96V · EmDav.Alpha96V"
+   "Alpha Denshi 68K96V · Alpha96V"
   ],
   "core_authors": [
    {
     "platform": "Alpha Denshi 68K96V",
-    "pid": "ar.alpha96v",
-    "authors": [
-     {
-      "name": "EmDav",
-      "url": "https://github.com/emdavfpga-code/openFPGA-Alpha96V"
-     }
-    ]
-   },
-   {
-    "platform": "Alpha Denshi 68K96V",
-    "pid": "emdav.alpha96v",
+    "pid": "alpha96v",
     "authors": [
      {
       "name": "EmDav",
@@ -69571,8 +69745,7 @@
   "port_years": {},
   "ports_aka": {},
   "cores": [
-   "AR.Alpha96V",
-   "EmDav.Alpha96V"
+   "Alpha96V"
   ],
   "authors": [
    "EmDav"
@@ -69586,8 +69759,7 @@
     "label": "World",
     "title": "Sky Adventure",
     "cores": [
-     "Alpha Denshi 68K96V · AR.Alpha96V",
-     "Alpha Denshi 68K96V · EmDav.Alpha96V"
+     "Alpha Denshi 68K96V · Alpha96V"
     ],
     "alt": false,
     "patreon": false,
@@ -69595,7 +69767,7 @@
     "region": "World"
    }
   ],
-  "added": "2026-12-05",
+  "added": "2026-12-06",
   "updated": "2026-12-06",
   "snap": "skyadvnt.png",
   "tsnap": "skyadvnt-title.png",
@@ -71026,10 +71198,12 @@
    }
   ],
   "home_ports": [
+   "Neo Geo AES",
    "Neo Geo CD"
   ],
   "ports_np": [],
   "port_years": {
+   "Neo Geo AES": 1991,
    "Neo Geo CD": 1995
   },
   "ports_aka": {},
@@ -71054,6 +71228,25 @@
      "NeoMillie"
     ],
     "alt": false,
+    "patreon": false,
+    "mtitle": "Soccer Brawl",
+    "region": null,
+    "roms": [
+     "crom0",
+     "m1rom",
+     "prom",
+     "srom",
+     "vroma0"
+    ]
+   },
+   {
+    "set": "socbrawlh",
+    "label": "NGH-031",
+    "title": "Soccer Brawl (NGH-031)",
+    "cores": [
+     "NeoMillie"
+    ],
+    "alt": true,
     "patreon": false,
     "mtitle": "Soccer Brawl",
     "region": null,
@@ -71464,6 +71657,18 @@
    {
     "set": "anpanman",
     "label": "Rev B",
+    "title": "Soreike! Anpanman Popcorn Koujou (Rev B)",
+    "cores": [
+     "Sega System C/C2 · system_c"
+    ],
+    "alt": false,
+    "patreon": false,
+    "mtitle": "Soreike! Anpanman Popcorn Koujou",
+    "region": null
+   },
+   {
+    "set": "anpanmana",
+    "label": "Rev A",
     "title": "Soreike! Anpanman Popcorn Koujou (Rev A)",
     "cores": [
      "Sega System C/C2 · system_c"
@@ -72053,18 +72258,20 @@
  {
   "title": "Space Race",
   "set": null,
-  "year": null,
-  "manufacturer": null,
-  "players": null,
-  "sim": false,
+  "year": "1973",
+  "manufacturer": "Atari",
+  "players": 2,
+  "sim": true,
   "coop": false,
-  "comp": false,
+  "comp": true,
   "scroll": null,
   "buttons": null,
-  "vertical": null,
-  "genre": null,
-  "genres": [],
-  "genre_top": null,
+  "vertical": false,
+  "genre": "Racing",
+  "genres": [
+   "Racing"
+  ],
+  "genre_top": "Racing",
   "regional": [
    {
     "t": "Space Race",
@@ -72123,7 +72330,7 @@
   ],
   "added": "2022-09-09",
   "updated": "2022-10-11",
-  "snap": null,
+  "snap": "spacerace.png",
   "tsnap": null,
   "tsnap_us": null,
   "tsnap_jp": null
@@ -73029,6 +73236,7 @@
    {
     "t": "Stack Columns",
     "r": [
+     "Japan",
      "World"
     ]
    }
@@ -73073,6 +73281,18 @@
    {
     "set": "stkclmns",
     "label": "World",
+    "title": "Stack Columns (World)",
+    "cores": [
+     "Sega System C/C2 · system_c"
+    ],
+    "alt": false,
+    "patreon": false,
+    "mtitle": "Stack Columns",
+    "region": "World"
+   },
+   {
+    "set": "stkclmnsj",
+    "label": "Japan",
     "title": "Stack Columns (Japan)",
     "cores": [
      "Sega System C/C2 · system_c"
@@ -73080,7 +73300,7 @@
     "alt": false,
     "patreon": false,
     "mtitle": "Stack Columns",
-    "region": "World",
+    "region": "Japan",
     "roms": [
      "stkclnsj"
     ]
@@ -73091,7 +73311,7 @@
   "snap": "stkclmns.png",
   "tsnap": "stkclmns-title.png",
   "tsnap_us": null,
-  "tsnap_jp": null
+  "tsnap_jp": "stkclmns-title-jp.png"
  },
  {
   "title": "Stakes Winner",
@@ -73484,22 +73704,23 @@
     "alt": false,
     "patreon": false,
     "mtitle": "Star Jacker",
-    "region": null,
-    "roms": [
-     "starjcks"
-    ]
+    "region": null
    },
    {
     "set": "starjacks",
     "label": "Stern Electronics",
     "title": "Star Jacker (alt)",
     "cores": [
-     "Sega System 1/2 · SEGASYS1"
+     "Sega System 1/2 · SEGASYS1",
+     "Sega System 1/2 · segasystem1"
     ],
     "alt": false,
     "patreon": false,
     "mtitle": "Star Jacker",
-    "region": null
+    "region": null,
+    "roms": [
+     "starjcks"
+    ]
    }
   ],
   "added": "2026-08-01",
@@ -77287,23 +77508,12 @@
   "brew": false,
   "has_main": true,
   "platforms": [
-   "Alpha Denshi 68K96V · AR.Alpha96V",
-   "Alpha Denshi 68K96V · EmDav.Alpha96V"
+   "Alpha Denshi 68K96V · Alpha96V"
   ],
   "core_authors": [
    {
     "platform": "Alpha Denshi 68K96V",
-    "pid": "ar.alpha96v",
-    "authors": [
-     {
-      "name": "EmDav",
-      "url": "https://github.com/emdavfpga-code/openFPGA-Alpha96V"
-     }
-    ]
-   },
-   {
-    "platform": "Alpha Denshi 68K96V",
-    "pid": "emdav.alpha96v",
+    "pid": "alpha96v",
     "authors": [
      {
       "name": "EmDav",
@@ -77317,8 +77527,7 @@
   "port_years": {},
   "ports_aka": {},
   "cores": [
-   "AR.Alpha96V",
-   "EmDav.Alpha96V"
+   "Alpha96V"
   ],
   "authors": [
    "EmDav"
@@ -77332,8 +77541,7 @@
     "label": "US",
     "title": "Super Champion Baseball",
     "cores": [
-     "Alpha Denshi 68K96V · AR.Alpha96V",
-     "Alpha Denshi 68K96V · EmDav.Alpha96V"
+     "Alpha Denshi 68K96V · Alpha96V"
     ],
     "alt": false,
     "patreon": false,
@@ -77341,7 +77549,7 @@
     "region": "USA"
    }
   ],
-  "added": "2026-12-05",
+  "added": "2026-12-06",
   "updated": "2026-12-06",
   "snap": "sbasebal.png",
   "tsnap": "sbasebal-title.png",
@@ -81146,10 +81354,7 @@
     "mtitle": "Teenage Mutant Ninja Turtles - Turtles in Time",
     "region": null,
     "roms": [
-     "tmnt22pu_ap",
-     "tmnt24pu_ap",
      "tmnt2_ap",
-     "tmnt2a_ap",
      "tmnt2o",
      "tmnt2o_ap"
     ]
@@ -81191,36 +81396,48 @@
     "label": "2 Players ver UDA",
     "title": "Teenage Mutant Ninja Turtles Turtles in Time (2 Players ver UDA)",
     "cores": [
+     "TMNT: Turtles In Time · tmnt2",
      "jtriders"
     ],
     "alt": true,
     "patreon": false,
     "mtitle": "Teenage Mutant Ninja Turtles - Turtles in Time",
-    "region": null
+    "region": null,
+    "roms": [
+     "tmnt22pu_ap"
+    ]
    },
    {
     "set": "tmnt24pu",
     "label": "4 Players ver UEA",
     "title": "Teenage Mutant Ninja Turtles Turtles in Time (4 Players ver UEA)",
     "cores": [
+     "TMNT: Turtles In Time · tmnt2",
      "jtriders"
     ],
     "alt": true,
     "patreon": false,
     "mtitle": "Teenage Mutant Ninja Turtles - Turtles in Time",
-    "region": null
+    "region": null,
+    "roms": [
+     "tmnt24pu_ap"
+    ]
    },
    {
     "set": "tmnt2a",
     "label": "4 Players ver ADA",
     "title": "Teenage Mutant Ninja Turtles Turtles in Time (4 Players ver ADA)",
     "cores": [
+     "TMNT: Turtles In Time · tmnt2",
      "jtriders"
     ],
     "alt": true,
     "patreon": false,
     "mtitle": "Teenage Mutant Ninja Turtles - Turtles in Time",
-    "region": null
+    "region": null,
+    "roms": [
+     "tmnt2a_ap"
+    ]
    }
   ],
   "added": "2024-07-27",
@@ -88094,10 +88311,12 @@
    }
   ],
   "home_ports": [
+   "Neo Geo AES",
    "Neo Geo CD"
   ],
   "ports_np": [],
   "port_years": {
+   "Neo Geo AES": 1994,
    "Neo Geo CD": 1994
   },
   "ports_aka": {},
@@ -88122,6 +88341,25 @@
      "NeoMillie"
     ],
     "alt": false,
+    "patreon": false,
+    "mtitle": "Top Hunter - Roddy & Cathy",
+    "region": null,
+    "roms": [
+     "crom0",
+     "m1rom",
+     "prom",
+     "srom",
+     "vroma0"
+    ]
+   },
+   {
+    "set": "tophuntrh",
+    "label": "NGH-046",
+    "title": "Top Hunter - Roddy & Cathy (NGH-046)",
+    "cores": [
+     "NeoMillie"
+    ],
+    "alt": true,
     "patreon": false,
     "mtitle": "Top Hunter - Roddy & Cathy",
     "region": null,
@@ -100257,7 +100495,7 @@
    {
     "t": "X Multiply",
     "r": [
-     "World"
+     "Japan"
     ]
    }
   ],
@@ -100299,8 +100537,8 @@
   ],
   "versions": [
    {
-    "set": "xmultipl",
-    "label": "World, M81 hardware",
+    "set": "xmultiplm72",
+    "label": "Japan, M72 hardware",
     "title": "X Multiply (Japan, M72 hardware)",
     "cores": [
      "Irem M72 · irem_m72"
@@ -100308,7 +100546,7 @@
     "alt": false,
     "patreon": false,
     "mtitle": "X Multiply",
-    "region": "World",
+    "region": "Japan",
     "roms": [
      "xmultm72"
     ]
@@ -100319,7 +100557,7 @@
   "snap": "xmultipl.png",
   "tsnap": "xmultipl-title.png",
   "tsnap_us": null,
-  "tsnap_jp": null
+  "tsnap_jp": "xmultipl-title-jp.png"
  },
  {
   "title": "X-Men",
@@ -100595,17 +100833,14 @@
    {
     "set": "xmvsf",
     "label": "Euro 961004",
-    "title": "X-Men Vs. Street Fighter (Japan 960909)",
+    "title": "X-Men Vs. Street Fighter (Europe 961004)",
     "cores": [
      "Capcom CPS-2 · jtcps2"
     ],
     "alt": false,
     "patreon": false,
     "mtitle": "X-Men Vs. Street Fighter",
-    "region": null,
-    "roms": [
-     "xmvsfjr4"
-    ]
+    "region": null
    },
    {
     "set": "xmvsfa",
@@ -100725,7 +100960,10 @@
     "alt": true,
     "patreon": false,
     "mtitle": "X-Men Vs. Street Fighter",
-    "region": "Japan"
+    "region": "Japan",
+    "roms": [
+     "xmvsfjr4"
+    ]
    },
    {
     "set": "xmvsfr1",
