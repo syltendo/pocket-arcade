@@ -1646,6 +1646,7 @@ function closeLB(){ stopAutoplay(); stopLB(); $("lightbox").hidden = true; }
 // screen, in-game screenshot, gameplay video (when available). Clicking
 // the media or a dot moves within the game; the arrows change game.
 let LB_MEDIA = [], LB_MI = 0;
+let LB_SEEK = 0;
 // The media type the user last picked in the lightbox (title screen,
 // gameplay image or video). It persists while browsing from game to
 // game with the arrows (Syl, 2026-11-26): landing on a game that lacks
@@ -1677,7 +1678,7 @@ function showLBMedia(){
     vid.className = r.vertical ? "lb-v" : "";
     vid.poster = r.snap ? snapUrl(r.snap) : (titleSnapOf(r) ? snapUrl(titleSnapOf(r)) : "");
     if (vid.dataset.cur !== it.src) { vid.src = it.src; vid.dataset.cur = it.src; }
-    vid.currentTime = 0;
+    vid.currentTime = LB_SEEK; LB_SEEK = 0;
     vid.loop = !AUTOPLAY;
     vid.muted = !SND;
     $("lb-snd").hidden = false;
@@ -3114,6 +3115,32 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     if (HVID_IMG) delete HVID_IMG._hvid;
     HVID_IMG = null;
   };
+  const makeSnapVideo = (img, r) => {
+    const v = document.createElement("video");
+    v.className = "snapvid"; v.muted = !DISP.hsound; v.loop = true; v.playsInline = true; v.autoplay = true;
+    v.poster = img.getAttribute("src") || "";
+    v.src = VIDEO_BASE + VIDEOS[r.set];
+    img.parentElement.appendChild(v);
+    const pr = v.play(); if (pr && pr.catch) pr.catch(() => { if (!v.muted) { v.muted = true; const p2 = v.play(); if (p2 && p2.catch) p2.catch(() => {}); } });
+    return v;
+  };
+  // Tactile (Syl, 2026-12-08): un tap sur une vignette joue la video en
+  // place, un 2e tap successif ouvre la lightbox sur l'onglet Video, a la
+  // position de lecture. La video s'arrete si elle sort de l'ecran. Le
+  // desktop (survol) est inchange.
+  let TVID = null, TVID_IMG = null;
+  const stopTapVideo = () => {
+    if (!TVID) return;
+    if (TVID_IO) TVID_IO.unobserve(TVID);
+    try { TVID.pause(); TVID.removeAttribute("src"); TVID.load(); } catch (e) {}
+    TVID.remove(); TVID = null; TVID_IMG = null;
+  };
+  const TVID_IO = ("IntersectionObserver" in window) ? new IntersectionObserver(es => { for (const en of es) if (TVID && en.target === TVID && !en.isIntersecting) stopTapVideo(); }, { threshold: 0.15 }) : null;
+  const startTapVideo = (img, r) => {
+    stopHoverVideo(); stopTapVideo();
+    TVID = makeSnapVideo(img, r); TVID_IMG = img;
+    if (TVID_IO) TVID_IO.observe(TVID);
+  };
   const imgHoverOver = e => {
     const img = e.target.closest("img.snap");
     if (!img || img.contains(e.relatedTarget)) return;
@@ -3123,13 +3150,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     if (r.set && VIDEOS[r.set] && window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
       if (img._hvid) return;
       img._hvid = true;
-      const v = document.createElement("video");
-      v.className = "snapvid"; v.muted = !DISP.hsound; v.loop = true; v.playsInline = true; v.autoplay = true;
-      v.poster = img.getAttribute("src") || "";
-      v.src = VIDEO_BASE + VIDEOS[r.set];
-      img.parentElement.appendChild(v);
-      HVID = v; HVID_IMG = img;
-      const p = v.play(); if (p && p.catch) p.catch(() => { if (!v.muted) { v.muted = true; const p2 = v.play(); if (p2 && p2.catch) p2.catch(() => {}); } });
+      HVID = makeSnapVideo(img, r); HVID_IMG = img;
       return;
     }
     const f = DISP.thumb === "title" ? r.snap : titleSnapOf(r);
@@ -3330,7 +3351,21 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     if (mb) { LB_MI = parseInt(mb.dataset.mi || "0", 10); LB_TYPE = lbTypeOf(LB_MEDIA[LB_MI]); if (LB_TYPE !== "video") stopAutoplay(); showLBMedia(); return; }
     if (e.target.closest("#lb-img") || e.target.closest("#lb-vid")) { lbAdvance(); return; }
     const im = e.target.closest("img.snap");
-    if (im) { stopHoverVideo(); openLB(parseInt(im.dataset.lbi || "0", 10), true); return; }
+    if (im) {
+      const r = LB_LIST[+im.dataset.lbi];
+      if (r && r.set && VIDEOS[r.set] && window.matchMedia("(hover: none) and (pointer: coarse)").matches) {
+        if (TVID_IMG === im && im.isConnected) {
+          const t = TVID ? TVID.currentTime : 0;
+          stopTapVideo();
+          LB_TYPE = "video"; LB_SEEK = t;
+          openLB(+im.dataset.lbi);
+          return;
+        }
+        startTapVideo(im, r);
+        return;
+      }
+      stopHoverVideo(); stopTapVideo(); openLB(parseInt(im.dataset.lbi || "0", 10), true); return;
+    }
     if (e.target.closest("#lightbox")) closeLB();
   });
   document.addEventListener("keydown", e => {
