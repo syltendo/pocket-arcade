@@ -2397,6 +2397,28 @@ async function scanCard(){
   const found = new Set();
   const foundVers = {};
   const note = s => { const k = set2key[s]; if (!k) return; found.add(k); (foundVers[k] || (foundVers[k] = new Set())).add(s); };
+  // Certains cores nomment leurs ROMs librement dans leurs instance
+  // JSONs (RndMnkIII : xmultm72.rom pour X Multiply) : ni le set MAME
+  // ni le titre. Index par nom de fichier declare (versions[].roms) ;
+  // un nom partage par plusieurs jeux est ignore, comme les titres.
+  const rom2ver = {};
+  const romAmb = new Set();
+  DATA.forEach(r => {
+    const k = keyOf(r);
+    (r.versions || []).forEach(v => (v.roms || []).forEach(stem => {
+      if (romAmb.has(stem)) return;
+      const e = rom2ver[stem];
+      if (e && e.k !== k) { delete rom2ver[stem]; romAmb.add(stem); return; }
+      if (e && e.set !== (v.set || null)) e.set = null;
+      if (!e) rom2ver[stem] = { k, set: v.set || null };
+    }));
+  });
+  const noteRom = stem => {
+    const e = rom2ver[stem];
+    if (!e) return;
+    found.add(e.k);
+    if (e.set) (foundVers[e.k] || (foundVers[e.k] = new Set())).add(e.set);
+  };
   // Certains cores nomment leurs ROMs par le titre du jeu plutôt que par
   // le set MAME (pram0d : mortalkombat.rom). Index secondaire par titre
   // écrasé (minuscules, alphanumérique seul) ; un titre partagé par
@@ -2423,6 +2445,8 @@ async function scanCard(){
       if (h.kind === "file") {
         const m = h.name.match(/^(.+)\.(json|zip|rom)$/i);
         if (m) { if (set2key[m[1]]) note(m[1]); else noteTitle(m[1]); }
+        const rm = h.name.match(/^(.+)\.[a-z0-9]+$/i);
+        if (rm) noteRom(rm[1].toLowerCase());
       } else if (h.kind === "directory") {
         if (inCommon) { if (set2key[h.name]) note(h.name); else noteTitle(h.name); }
         await walk(h, inCommon || h.name === "common");
