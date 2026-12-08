@@ -1752,6 +1752,7 @@ function showLBMedia(){
       nzEl.style.backgroundImage = 'url("' + noiseTile() + '")';
       nzEl.classList.remove("off");
       nzEl.hidden = false;
+      staticBurst(SND);
       const nzT0 = Date.now();
       if (vid._nzH) vid.removeEventListener("playing", vid._nzH);
       vid._nzH = () => {
@@ -3242,7 +3243,6 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     v.addEventListener("error", killNz);
     img.parentElement.appendChild(v);
     img.parentElement.appendChild(nz);
-    staticBurst(DISP.hsound);
     const pr = v.play(); if (pr && pr.catch) pr.catch(() => { if (!v.muted) { v.muted = true; const p2 = v.play(); if (p2 && p2.catch) p2.catch(() => {}); } });
     return v;
   };
