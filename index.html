@@ -442,6 +442,7 @@
   #lb-vidwrap[hidden]{display:none}
   #lb-crt{position:absolute;inset:0;border-radius:6px;pointer-events:none;background:radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.28) 100%),repeating-linear-gradient(0deg,rgba(0,0,0,.22) 0 1px,transparent 1px 3px),repeating-linear-gradient(90deg,rgba(255,0,80,.05) 0 1px,rgba(0,255,80,.04) 1px 2px,rgba(0,80,255,.05) 2px 3px)}
   #lb-crt[hidden]{display:none}
+  #lb-noise{border-radius:6px}
   #lb-media{display:flex;margin-top:12px;border:1px solid rgba(255,255,255,.35);border-radius:8px;overflow:hidden}
   #lb-media[hidden]{display:none}
   #lb-media button{padding:6px 14px;background:transparent;border:none;color:#bbb;cursor:pointer;font-size:13px}
@@ -1689,6 +1690,39 @@ function videoOf(r){ // variante regionale selon le mode de titres (cles "@us"/"
   if (TMODE === "jp" && VIDEOS[r.set + "@jp"]) return VIDEOS[r.set + "@jp"];
   return VIDEOS[r.set] || null;
 }
+// Neige TV (Syl, 2026-12-08) : tuile de bruit generee en canvas (une fois)
+// + souffle de bruit blanc WebAudio. Partages vignettes et lightbox.
+let AC = null, NZURL = null;
+function noiseTile(){
+  if (NZURL !== null) return NZURL;
+  try {
+    const c = document.createElement("canvas"); c.width = c.height = 128;
+    const x = c.getContext("2d"), id = x.createImageData(128, 128), d = id.data;
+    for (let i = 0; i < d.length; i += 4) { const g = 80 + Math.random() * 175; d[i] = d[i + 1] = d[i + 2] = g; d[i + 3] = 255; }
+    x.putImageData(id, 0, 0);
+    NZURL = c.toDataURL();
+  } catch (e) { NZURL = ""; }
+  return NZURL;
+}
+function staticBurst(on){
+  if (!on) return;
+  try {
+    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+    if (AC.state === "suspended") AC.resume();
+    if (AC.state !== "running") return;
+    const dur = 0.35, sr = AC.sampleRate, buf = AC.createBuffer(1, Math.floor(sr * dur), sr), d = buf.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    const src = AC.createBufferSource(); src.buffer = buf;
+    const f = AC.createBiquadFilter(); f.type = "bandpass"; f.frequency.value = 1800; f.Q.value = 0.5;
+    const g = AC.createGain(), t = AC.currentTime;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.1, t + 0.03);
+    g.gain.setValueAtTime(0.1, t + dur - 0.12);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    src.connect(f); f.connect(g); g.connect(AC.destination);
+    src.start(t); src.stop(t + dur);
+  } catch (e) {}
+}
 function mediaOf(r){
   const m = [];
   const tsf = titleSnapOf(r);
@@ -1711,6 +1745,22 @@ function showLBMedia(){
     vid.onloadedmetadata = () => { fitLB(vid, vid.videoWidth, vid.videoHeight); if (seek) { try { vid.currentTime = seek; } catch (e) {} } };
     vid.className = r.vertical ? "lb-v" : "";
     vid.poster = r.snap ? snapUrl(r.snap) : (titleSnapOf(r) ? snapUrl(titleSnapOf(r)) : "");
+    // Transition neige TV (Syl, 2026-12-08) : meme effet que les vignettes
+    // quand la video de la lightbox charge (ouverture, navigation, autoplay).
+    const nzEl = $("lb-noise"), nzNeed = vid.dataset.cur !== it.src || vid.readyState < 3;
+    if (nzNeed) {
+      nzEl.style.backgroundImage = 'url("' + noiseTile() + '")';
+      nzEl.classList.remove("off");
+      nzEl.hidden = false;
+      staticBurst(SND);
+      const nzT0 = Date.now();
+      if (vid._nzH) vid.removeEventListener("playing", vid._nzH);
+      vid._nzH = () => {
+        const wait = Math.max(0, 230 - (Date.now() - nzT0));
+        setTimeout(() => { nzEl.classList.add("off"); setTimeout(() => { nzEl.hidden = true; }, 160); }, wait);
+      };
+      vid.addEventListener("playing", vid._nzH);
+    } else nzEl.hidden = true;
     if (vid.dataset.cur !== it.src) { vid.src = it.src; vid.dataset.cur = it.src; }
     if (seek && vid.readyState >= 1) { try { vid.currentTime = seek; } catch (e) {} } else if (!seek) vid.currentTime = 0;
     vid.loop = !AUTOPLAY;
@@ -1721,6 +1771,7 @@ function showLBMedia(){
   } else {
     stopLB();
     $("lb-vidwrap").hidden = true;
+    $("lb-noise").hidden = true;
     $("lb-snd").hidden = true;
     lb.hidden = false;
     lb.style.aspectRatio = ""; lb.style.removeProperty("--lbrn");
@@ -3170,40 +3221,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     if (HVID_IMG) delete HVID_IMG._hvid;
     HVID_IMG = null;
   };
-  // Petit souffle de bruit blanc facon TV sans signal (Syl, 2026-12-08),
-  // genere en WebAudio, seulement si le son des videos de survol est actif.
-  let AC = null;
-  const staticBurst = () => {
-    if (!DISP.hsound) return;
-    try {
-      AC = AC || new (window.AudioContext || window.webkitAudioContext)();
-      if (AC.state === "suspended") AC.resume();
-      if (AC.state !== "running") return;
-      const dur = 0.35, sr = AC.sampleRate, buf = AC.createBuffer(1, Math.floor(sr * dur), sr), d = buf.getChannelData(0);
-      for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
-      const src = AC.createBufferSource(); src.buffer = buf;
-      const f = AC.createBiquadFilter(); f.type = "bandpass"; f.frequency.value = 1800; f.Q.value = 0.5;
-      const g = AC.createGain(), t = AC.currentTime;
-      g.gain.setValueAtTime(0.0001, t);
-      g.gain.exponentialRampToValueAtTime(0.1, t + 0.03);
-      g.gain.setValueAtTime(0.1, t + dur - 0.12);
-      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-      src.connect(f); f.connect(g); g.connect(AC.destination);
-      src.start(t); src.stop(t + dur);
-    } catch (e) {}
-  };
-  let NZURL = null;
-  const noiseTile = () => {
-    if (NZURL !== null) return NZURL;
-    try {
-      const c = document.createElement("canvas"); c.width = c.height = 128;
-      const x = c.getContext("2d"), id = x.createImageData(128, 128), d = id.data;
-      for (let i = 0; i < d.length; i += 4) { const g = 80 + Math.random() * 175; d[i] = d[i + 1] = d[i + 2] = g; d[i + 3] = 255; }
-      x.putImageData(id, 0, 0);
-      NZURL = c.toDataURL();
-    } catch (e) { NZURL = ""; }
-    return NZURL;
-  };
+
   const makeSnapVideo = (img, r) => {
     const v = document.createElement("video");
     v.className = "snapvid"; v.muted = !DISP.hsound; v.loop = true; v.playsInline = true; v.autoplay = true;
@@ -3225,7 +3243,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     v.addEventListener("error", killNz);
     img.parentElement.appendChild(v);
     img.parentElement.appendChild(nz);
-    staticBurst();
+    staticBurst(DISP.hsound);
     const pr = v.play(); if (pr && pr.catch) pr.catch(() => { if (!v.muted) { v.muted = true; const p2 = v.play(); if (p2 && p2.catch) p2.catch(() => {}); } });
     return v;
   };
@@ -3587,7 +3605,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
 });
 </script>
 <div id="tip" role="tooltip"></div>
-<div id="lightbox" hidden><button id="lb-prev" class="lb-nav" type="button" aria-label="Previous game">‹</button><img id="lb-img" alt=""><span id="lb-vidwrap" hidden><video id="lb-vid" muted loop playsinline preload="none"></video><span id="lb-crt"></span></span><div id="lb-cap"></div><div id="lb-media" role="group" aria-label="Media" hidden></div><button id="lb-snd" type="button" hidden aria-label="Toggle sound"></button><button id="lb-next" class="lb-nav" type="button" aria-label="Next game">›</button></div>
+<div id="lightbox" hidden><button id="lb-prev" class="lb-nav" type="button" aria-label="Previous game">‹</button><img id="lb-img" alt=""><span id="lb-vidwrap" hidden><video id="lb-vid" muted loop playsinline preload="none"></video><span id="lb-crt"></span><span id="lb-noise" class="snapnoise" hidden></span></span><div id="lb-cap"></div><div id="lb-media" role="group" aria-label="Media" hidden></div><button id="lb-snd" type="button" hidden aria-label="Toggle sound"></button><button id="lb-next" class="lb-nav" type="button" aria-label="Next game">›</button></div>
 <script data-goatcounter="https://pocket-arcade.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>
