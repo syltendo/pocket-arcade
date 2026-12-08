@@ -65,6 +65,7 @@
   .filters>.side-h:first-of-type{border-top:none;padding-top:0;margin-top:0}
   .filters label:first-child{margin-top:0}
   select,input[type=search],input[type=email]{width:100%;background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:7px;padding:6px 8px;font-size:14px}
+  .filters select:hover{border-color:var(--muted)}
   #authbox{flex:0 0 auto;margin-left:auto;padding-top:6px;position:relative}
   #auth-btn{display:inline-flex;align-items:center;gap:7px;padding:7px 12px;border-radius:20px;border:1px solid var(--line);background:transparent;color:var(--text);cursor:pointer;font-size:13.5px}
   #auth-btn:hover{border-color:var(--accent)}
@@ -222,6 +223,7 @@
   #sort-h{display:none}
   #setpanel #sortsel{width:100%;margin:2px 0 8px}
   #scanbtn{margin-top:12px;width:100%;padding:8px;border-radius:7px;border:1px solid var(--accent);background:transparent;color:var(--accent);cursor:pointer}
+  #scanbtn:hover{background:rgba(46,140,255,.12)}
   #scanbtn:disabled{border-color:var(--line);color:var(--muted);cursor:default}
   .scanstatus{font-size:12px;color:var(--muted);margin-top:7px;line-height:1.5}
   .scanstatus button{background:none;border:none;color:var(--accent);cursor:pointer;font:inherit;padding:0;text-decoration:underline}
@@ -344,6 +346,7 @@
   .viewswitch,.titleswitch{display:inline-flex;margin-left:auto;border:1px solid var(--line);border-radius:8px;overflow:hidden;flex:0 0 auto;background:var(--panel2)}
   #toolbar .viewswitch:hover,#toolbar .titleswitch:hover,#cv-toolbar .viewswitch:hover{border-color:var(--muted)}
   #setpanel .titleswitch:hover,#cv-setpanel .titleswitch:hover{border-color:var(--muted)}
+  #cardswitch:hover{border-color:var(--muted)}
   .viewswitch button,.titleswitch button{padding:7px 11px;background:transparent;border:none;color:var(--muted);cursor:pointer;font-size:13px}
   .viewswitch button svg{display:block}
   .viewswitch button.on,.titleswitch button.on{background:var(--accent);color:#fff;font-weight:600}
@@ -408,6 +411,7 @@
     #coreview.cv-large #cv-grid{grid-template-columns:minmax(0,1fr)}
     h1{font-size:24px}
     #filtertoggle{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;padding:9px 12px;margin:0;border-radius:8px;border:1px solid var(--line);background:var(--panel2);color:var(--text);font-size:14.5px;font-weight:600;cursor:pointer}
+    #filtertoggle:hover{border-color:var(--muted)}
     #ft-count{color:var(--accent);font-weight:600;font-size:13px}
     .filters{max-height:none;overflow:visible}
     .filters{display:flex;flex-direction:column}
