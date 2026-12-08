@@ -1747,7 +1747,7 @@ function showLBMedia(){
     vid.poster = r.snap ? snapUrl(r.snap) : (titleSnapOf(r) ? snapUrl(titleSnapOf(r)) : "");
     // Transition neige TV (Syl, 2026-12-08) : meme effet que les vignettes
     // quand la video de la lightbox charge (ouverture, navigation, autoplay).
-    const nzEl = $("lb-noise"), nzNeed = vid.dataset.cur !== it.src || vid.readyState < 3;
+    const nzEl = $("lb-noise"), nzNeed = (vid.dataset.cur !== it.src || vid.readyState < 3) && !$("lightbox").hidden;
     if (nzNeed) {
       nzEl.style.backgroundImage = 'url("' + noiseTile() + '")';
       nzEl.classList.remove("off");
