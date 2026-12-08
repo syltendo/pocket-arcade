@@ -22,7 +22,7 @@
   body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 'Poppins',-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
   header{padding:16px 0 8px;display:flex;gap:10px 22px;align-items:flex-start;flex-wrap:wrap}
   .headmain{flex:1 1 430px;min-width:260px}
-  h1{margin:0 0 4px;font-size:28px;letter-spacing:.2px}
+  h1{margin:0 0 4px;font-size:28px;letter-spacing:.2px;font-weight:600}
   #secswitch{margin:12px 0 4px;border:none;border-radius:9px;overflow:visible}
   #secswitch button{padding:7px 15px 6px;background:transparent;border:1px solid #fff;color:#fff;font-family:'Press Start 2P',ui-monospace,monospace;font-size:11px;text-transform:uppercase;letter-spacing:.04em}
   #secswitch button:first-child{border-radius:9px 0 0 9px}
@@ -37,7 +37,7 @@
   #aboutmodal .af-card{max-height:calc(100dvh - 44px);overflow-y:auto;padding:32px 36px}
   #aboutmodal .af-head{font-size:28px}
   #aboutmodal p{line-height:1.65;margin:0 0 12px;font-size:14.5px}
-  #aboutmodal h3{font-size:20px;margin:20px 0 8px}
+  #aboutmodal h3{font-size:20px;margin:20px 0 8px;font-weight:600}
   #aboutmodal a{color:var(--accent)}
   #aboutmodal b,#aboutmodal strong{color:var(--accent)}
   #aboutmodal .about-suggest{border-top:1px solid var(--line);padding-top:12px;margin-top:16px}
@@ -58,7 +58,7 @@
   .filters{grid-area:side;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px;height:fit-content;max-height:calc(100vh - 24px);overflow-y:auto;position:sticky;top:12px}
   @media (max-width:860px){.filters{position:static}}
   .filters label{display:block;font-size:10px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:9px 0 3px}
-  .side-h{font-size:12.5px;font-weight:700;color:var(--text);text-transform:uppercase;letter-spacing:.07em;margin:12px 0 0;padding-top:10px;border-top:1px solid var(--line)}
+  .side-h{font-size:12.5px;font-weight:600;color:var(--text);text-transform:uppercase;letter-spacing:.07em;margin:12px 0 0;padding-top:10px;border-top:1px solid var(--line)}
   .filters>.side-h:first-of-type{border-top:none;padding-top:0;margin-top:0}
   .filters label:first-child{margin-top:0}
   select,input[type=search],input[type=email]{width:100%;background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:7px;padding:6px 8px;font-size:14px}
@@ -124,7 +124,7 @@
      per-game notes. */
   .listhead{margin:0 0 10px}
   .listtitlerow{display:flex;align-items:center;gap:6px}
-  #listtitle{font-size:32px;line-height:1.25;margin:0;font-weight:650;min-width:0;overflow-wrap:anywhere}
+  #listtitle{font-size:32px;line-height:1.25;margin:0;font-weight:600;min-width:0;overflow-wrap:anywhere}
   #listtitle.own{cursor:pointer;border-radius:6px}
   #listtitle.own:hover{background:var(--panel2)}
   #listtitle-input{font:inherit;color:var(--text);background:var(--panel);border:1px solid var(--accent);border-radius:6px;padding:2px 8px;width:min(480px,80vw)}
@@ -241,12 +241,12 @@
   #admin-modal{position:fixed;inset:0;background:rgba(4,8,14,.66);z-index:120;display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:22px 10px}
   #admin-modal[hidden]{display:none}
   .af-card{background:var(--panel);border:1px solid var(--line);border-radius:12px;max-width:700px;width:100%;padding:16px 18px;color:var(--text)}
-  .af-head{display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:15px;margin-bottom:10px}
+  .af-head{display:flex;justify-content:space-between;align-items:center;font-weight:600;font-size:15px;margin-bottom:10px}
   .af-x{border:1px solid var(--line);background:none;color:var(--muted);border-radius:6px;cursor:pointer;padding:2px 8px}
   .af-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px}
   .af-lab{display:block;font-size:12px;color:var(--muted);margin:7px 0}
   .af-lab input[type="text"],.af-lab textarea{width:100%;box-sizing:border-box;margin-top:3px;background:var(--bg);border:1px solid var(--line);border-radius:7px;color:var(--text);padding:6px 8px;font-size:13px}
-  .af-sec{font-weight:700;font-size:13px;margin:14px 0 6px}
+  .af-sec{font-weight:600;font-size:13px;margin:14px 0 6px}
   .af-add{margin-left:8px;border:1px solid var(--line);background:none;color:var(--accent);border-radius:6px;cursor:pointer;font-size:12px;padding:1px 8px}
   .af-row{display:flex;gap:8px;align-items:center;margin:5px 0;flex-wrap:wrap}
   .af-imgrow{display:flex;gap:10px;align-items:center;margin:6px 0;flex-wrap:wrap}
@@ -277,7 +277,7 @@
   #coreview{grid-area:main;padding:0 0 34px}
   #coreview[hidden]{display:none}
   @media (max-width:860px){#coreview{padding:0 0 24px}}
-  #coreview h2{margin:0 0 2px;font-size:25px}
+  #coreview h2{margin:0 0 2px;font-size:25px;font-weight:600}
   .cv-back{background:none;border:none;color:var(--accent);cursor:pointer;font-size:14px;padding:0 0 12px}
   .cv-authors{color:var(--muted);font-size:14px;margin-bottom:2px}
   .cv-authors a{color:var(--muted)}
@@ -299,7 +299,7 @@
   #cv-qwrap{display:flex;align-items:center;flex:1 1 auto;min-width:0;max-width:360px}
   #cv-q{width:100%;height:29px;box-sizing:border-box;padding:0 9px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--text);font:inherit;font-size:13.5px}
   #cv-setpanel{position:absolute;right:0;top:calc(100% + 6px);z-index:60;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:12px 14px;min-width:220px;box-shadow:0 10px 30px rgba(0,0,0,.5);text-align:left}
-  #cv-setpanel h4{margin:12px 0 6px;font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted)}
+  #cv-setpanel h4{margin:12px 0 6px;font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:600}
   #cv-setpanel > h4:first-child{margin-top:0}
   #cv-setpanel label{display:flex;gap:7px;align-items:center;margin:6px 0;font-size:13.5px;cursor:pointer}
   #coreview table.cv-h-img th:nth-child(1),#coreview table.cv-h-img td:nth-child(1),
@@ -347,7 +347,7 @@
   #apbtn.on{color:var(--accent);border-color:var(--accent)}
   #apbtn:disabled{opacity:.45;cursor:default}
   #setpanel{position:absolute;right:0;top:calc(100% + 6px);z-index:60;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:12px 14px;min-width:248px;box-shadow:0 10px 30px rgba(0,0,0,.5);text-align:left}
-  #setpanel h4{margin:12px 0 6px;font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted)}
+  #setpanel h4{margin:12px 0 6px;font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:600}
   #setpanel > h4:first-child{margin-top:0}
   #setpanel .titleswitch{display:flex;margin:0}
   #setpanel .titleswitch button{flex:1}
