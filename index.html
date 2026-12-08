@@ -488,6 +488,14 @@
 #tmodeswitch button{height:29px;box-sizing:border-box}
 #toolbar .viewswitch button{height:29px;box-sizing:border-box;padding-top:0;padding-bottom:0}
 #setbtn,#cv-setbtn,#apbtn{height:29px;box-sizing:border-box;padding-top:0;padding-bottom:0}
+  @media (max-width:860px){
+    #setpanel,#cv-setpanel{width:calc(100vw - 20px);min-width:0;column-count:2;column-gap:22px;max-height:calc(100vh - 130px);max-height:calc(100dvh - 130px);overflow-y:auto}
+    #setpanel>*,#cv-setpanel>*{break-inside:avoid}
+    #setpanel h4,#cv-setpanel h4{break-after:avoid}
+    #setpanel>label:first-of-type{break-after:avoid}
+    #setpanel #thumbswitch{break-after:avoid}
+    #setpanel .titleswitch button,#cv-setpanel .titleswitch button{min-width:0;padding-left:3px;padding-right:3px;font-size:12px}
+  }
 </style>
 </head>
 <body>
