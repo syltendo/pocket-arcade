@@ -91,6 +91,7 @@
   .flink{cursor:pointer}
   .flink:hover{color:var(--accent)}
   #sortsel,#cv-sortsel{width:auto;background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:6px;font-size:13px;height:30px;padding:0 6px;cursor:pointer}
+  #sortsel:hover,#cv-sortsel:hover{border-color:var(--muted)}
   #rows .c-core .flink, #grid .flink[data-core]{text-decoration:underline;text-underline-offset:2px}
   .check input{accent-color:var(--accent)}
   #reset{margin-top:12px;width:100%;padding:8px;border-radius:7px;border:1px solid var(--line);background:transparent;color:var(--muted);cursor:pointer}
@@ -339,6 +340,7 @@
   /* View modes (Syl, 2026-11-25): Table / Grid switcher. */
   .titleswitch{border:1px solid var(--line);border-radius:8px;overflow:hidden;flex:0 0 auto}
   .viewswitch,.titleswitch{display:inline-flex;margin-left:auto;border:1px solid var(--line);border-radius:8px;overflow:hidden;flex:0 0 auto;background:var(--panel2)}
+  #toolbar .viewswitch:hover,#toolbar .titleswitch:hover,#cv-toolbar .viewswitch:hover{border-color:var(--muted)}
   .viewswitch button,.titleswitch button{padding:7px 11px;background:transparent;border:none;color:var(--muted);cursor:pointer;font-size:13px}
   .viewswitch button svg{display:block}
   .viewswitch button.on,.titleswitch button.on{background:var(--accent);color:#fff;font-weight:600}
