@@ -12,12 +12,15 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Press+Start+2P&display=swap" rel="stylesheet">
 <meta name="description" content="Searchable database of arcade games playable on the Analogue Pocket via openFPGA cores. One entry per game, with all its versions and every platform/core that runs it. Filter by genre, players, publisher, year, core and screen orientation.">
+<script>try{var _t=localStorage.getItem("padb_theme");if(_t&&_t!=="capcom")document.documentElement.dataset.theme=_t;}catch(e){}</script>
 <style>
   :root{
     --bg:#0d1117; --panel:#161b22; --panel2:#1c2330; --line:#2a3242;
-    --text:#e6edf3; --muted:#9aa7b8; --accent:#2e8cff; --accent2:#3fb68b;
+    --text:#e6edf3; --muted:#9aa7b8; --accent:#0C4DA2; --accent2:#3fb68b;
+    --accent-rgb:12,77,162; --hl:#FFCB08; --hl-rgb:255,203,8; --hl-deep:#EDB800;
     --badge:#8957e5; --alt:#57606a;
   }
+  html[data-theme="konami"]{--accent:#FF0018;--accent-rgb:255,0,24;--hl:#FF7B17;--hl-rgb:255,123,23;--hl-deep:#E56A0D}
   *{box-sizing:border-box}
   body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 -apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
   header{padding:16px 0 8px;display:flex;gap:10px 22px;align-items:flex-start;flex-wrap:wrap}
@@ -89,7 +92,7 @@
   .pill{font:inherit;font-size:12px;line-height:1;padding:5px 10px;border-radius:999px;border:1px solid var(--line);background:var(--panel2);color:var(--muted);cursor:pointer}
   .pill:hover{color:var(--text);border-color:var(--muted)}
   .pill.on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
-  #f-special .pill.on[data-sp="pat"],#f-special .pill.on[data-sp="proto"],#f-special .pill.on[data-sp="hacks"]{background:#ffcf4d;border-color:#ffcf4d;color:#4a3500}
+  #f-special .pill.on[data-sp="pat"],#f-special .pill.on[data-sp="proto"],#f-special .pill.on[data-sp="hacks"]{background:var(--hl);border-color:var(--hl);color:#4a3500}
   .flink{cursor:pointer}
   .flink:hover{color:var(--accent)}
   #sortsel,#cv-sortsel{width:auto;background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:6px;font-size:13px;height:30px;padding:0 6px;cursor:pointer}
@@ -97,19 +100,19 @@
   #rows .c-core .flink, #grid .flink[data-core]{text-decoration:underline;text-underline-offset:2px}
   .check input{accent-color:var(--accent)}
   #reset{margin-top:12px;width:100%;padding:8px;border-radius:7px;border:1px solid var(--line);background:transparent;color:var(--muted);cursor:pointer}
-  select.on,#q.on{border-color:#ffcf4d;box-shadow:0 0 0 1px #ffcf4d;background:rgba(255,207,77,.08)}
-  .filters label.on{color:#ffcf4d}
+  select.on,#q.on{border-color:var(--hl);box-shadow:0 0 0 1px var(--hl);background:rgba(var(--hl-rgb),.08)}
+  .filters label.on{color:var(--hl)}
   .filters label.check.on{font-weight:700}
-  #reset.on{background:#ffcf4d;border-color:#ffcf4d;color:#4a3500;font-weight:600}
+  #reset.on{background:var(--hl);border-color:var(--hl);color:#4a3500;font-weight:600}
   #chips,#cv-chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
   #chips:empty,#cv-chips:empty{display:none}
-  .chip{display:inline-flex;align-items:center;gap:4px;padding:3px 4px 3px 10px;border:1px solid #ffcf4d;border-radius:20px;background:rgba(255,207,77,.10);font-size:12.5px}
+  .chip{display:inline-flex;align-items:center;gap:4px;padding:3px 4px 3px 10px;border:1px solid var(--hl);border-radius:20px;background:rgba(var(--hl-rgb),.10);font-size:12.5px}
   .chip button{border:none;background:none;color:inherit;cursor:pointer;font-size:15px;line-height:1;padding:2px 5px;border-radius:50%}
-  .chip button:hover{background:rgba(255,207,77,.25)}
+  .chip button:hover{background:rgba(var(--hl-rgb),.25)}
   #backbtn{display:inline-flex;align-items:center;padding:4px 12px;border:1px solid var(--line);border-radius:20px;background:var(--panel2);color:var(--text);font-size:12.5px;font-weight:600;cursor:pointer}
   #backbtn:hover{border-color:var(--accent);color:var(--accent)}
   #reset:hover{color:var(--text);border-color:var(--muted)}
-  #reset.on:hover{background:#f2c230;border-color:#f2c230;color:#4a3500}
+  #reset.on:hover{background:var(--hl-deep);border-color:var(--hl-deep);color:#4a3500}
   .count{color:var(--muted);margin:2px 0 10px}
   .count b{color:var(--accent)}
   /* Sticky toolbar (Syl, 2026-11-26): the view modes and the settings
@@ -149,7 +152,7 @@
   .listactions button:hover{color:var(--text);border-color:var(--muted)}
   #listdesc{color:var(--muted);margin:5px 0 0;font-size:14px;white-space:pre-wrap;max-width:680px}
   #listdesc.own{cursor:pointer;border-radius:4px;padding:1px 5px;margin-left:-5px}
-  #listdesc.own:hover{background:rgba(46,140,255,.14)}
+  #listdesc.own:hover{background:rgba(var(--accent-rgb),.14)}
   #listdesc.ph{opacity:.5}
   #listdesc.descwhite, span.descwhite{color:var(--text)}
   .coremeta{display:block;margin-top:10px}
@@ -182,8 +185,8 @@
   .wiki{display:inline-block;color:var(--muted);margin-left:6px;vertical-align:-1px;text-decoration:none}
   .wiki:hover{color:var(--text)}
   .favbtn{position:absolute;top:3px;right:3px;width:23px;height:23px;display:flex;align-items:center;justify-content:center;padding:0;border:none;border-radius:6px;background:none;color:rgba(255,255,255,.92);font-size:15px;line-height:1;cursor:pointer;z-index:3;text-shadow:0 1px 3px rgba(0,0,0,.7);opacity:0;pointer-events:none;transition:opacity .15s}
-  .favbtn:hover{color:#ffcf4d}
-  .favbtn.on{color:#ffcf4d;opacity:1;pointer-events:auto}
+  .favbtn:hover{color:var(--hl)}
+  .favbtn.on{color:var(--hl);opacity:1;pointer-events:auto}
   tr:hover .favbtn,.card-snap:hover .favbtn,.favbtn:focus-visible{opacity:1;pointer-events:auto}
   .favbtn.favstatic{position:static;width:auto;height:auto;background:none;color:var(--muted);font-size:15px;border-radius:0;text-shadow:none;opacity:1;pointer-events:auto}
   .favbtn.favstatic:hover{color:var(--accent)}
@@ -214,7 +217,7 @@
   .b-vs{background:#d9534f;color:#fff}
   .b-hack{background:#b18cff;color:#25104d}
   .b-brew{background:#45c8dc;color:#05303a}
-  .b-proto{background:#ffd23e;color:#4a3500}
+  .b-proto{background:var(--hl);color:#4a3500}
   .snapwrap{position:relative;display:inline-block;line-height:0}
   .snapvid{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000;pointer-events:none}
   .cardpill{display:inline-block;font-size:11px;line-height:1.5;padding:0 7px;border:1px solid var(--accent2);color:var(--accent2);border-radius:10px;white-space:nowrap;vertical-align:2px}
@@ -223,7 +226,7 @@
   #sort-h{display:none}
   #setpanel #sortsel{width:100%;margin:2px 0 8px}
   #scanbtn{margin-top:12px;width:100%;padding:8px;border-radius:7px;border:1px solid var(--accent);background:transparent;color:var(--accent);cursor:pointer}
-  #scanbtn:hover{background:rgba(46,140,255,.12)}
+  #scanbtn:hover{background:rgba(var(--accent-rgb),.12)}
   #scanbtn:disabled{border-color:var(--line);color:var(--muted);cursor:default}
   .scanstatus{font-size:12px;color:var(--muted);margin-top:7px;line-height:1.5}
   .scanstatus button{background:none;border:none;color:var(--accent);cursor:pointer;font:inherit;padding:0;text-decoration:underline}
@@ -234,11 +237,11 @@
   .portnp{color:var(--muted);opacity:.45}
   .gnote{color:var(--muted);font-size:11.5px;font-weight:400;font-style:italic;margin-top:5px}
   .mynote{margin-top:7px;color:var(--accent);font-size:12.5px;font-weight:400;max-width:440px;white-space:pre-wrap;overflow-wrap:break-word;cursor:text;padding:1px 5px;margin-left:-5px;border-radius:4px}
-  .mynote:hover{background:rgba(46,140,255,.14)}
+  .mynote:hover{background:rgba(var(--accent-rgb),.14)}
   .mynote .mn-ico{color:var(--accent);margin-left:5px;font-size:11px;opacity:0;transition:opacity .15s}
   .mynote:hover .mn-ico{opacity:1}
   .mynotebtn{display:block;margin-top:7px;background:none;border:none;color:var(--muted);cursor:pointer;font-size:13px;padding:1px 5px;margin-left:-5px;border-radius:4px;opacity:.5}
-  .mynotebtn:hover{opacity:1;background:rgba(46,140,255,.14)}
+  .mynotebtn:hover{opacity:1;background:rgba(var(--accent-rgb),.14)}
   .westcon{border-bottom:1px dotted var(--muted);cursor:help}
   .infoic{vertical-align:-2px;margin-left:3px;color:var(--muted)}
   #tip{display:none;position:fixed;z-index:70;max-width:min(280px,86vw);white-space:pre-line;max-height:70vh;overflow:hidden;background:#1c2733;color:#e8eef4;border:1px solid var(--line);border-radius:8px;padding:8px 11px;font-size:12.5px;line-height:1.45;box-shadow:0 8px 24px rgba(0,0,0,.45);pointer-events:none}
@@ -336,7 +339,7 @@
   .glink{color:inherit;text-decoration:underline;text-decoration-color:var(--accent);text-underline-offset:2px;cursor:pointer}
   .glink:hover{color:var(--accent)}
   tr td{transition:background-color .5s}
-  tr.flash td{background:rgba(46,140,255,.22)}
+  tr.flash td{background:rgba(var(--accent-rgb),.22)}
   .card{transition:border-color .5s,box-shadow .5s}
   .card.flash{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
   .vcount{color:var(--muted);font-size:11.5px;margin-top:2px}
@@ -351,7 +354,7 @@
   .viewswitch button svg{display:block}
   .viewswitch button.on,.titleswitch button.on{background:var(--accent);color:#fff;font-weight:600}
   .viewswitch button:not(.on):hover,.titleswitch button:not(.on):hover{color:var(--text)}
-  #cardswitch button.on[data-card="on"],#cardswitch button.on[data-card="not"]{background:#ffcf4d;color:#4a3500}
+  #cardswitch button.on[data-card="on"],#cardswitch button.on[data-card="not"]{background:var(--hl);color:#4a3500}
   .setwrap{position:relative;margin-left:8px}
   #setbtn,#cv-setbtn{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:8px;background:var(--panel2);color:var(--muted);padding:7px 9px;cursor:pointer}
   #setbtn:hover,#cv-setbtn:hover{color:var(--text);border-color:var(--muted)}
@@ -456,7 +459,7 @@
     #sbtoggle,#cv-sbtoggle{display:none}
     #qwrap,#cv-qwrap{flex:none;max-width:none}
     #qbtn,#cv-qbtn{display:flex;height:29px;width:31px;align-items:center;justify-content:center;padding:0;border:1px solid var(--line);border-radius:8px;background:var(--panel2);color:var(--text);cursor:pointer}
-    #qbtn.on,#cv-qbtn.on{border-color:#ffcf4d;color:#ffcf4d}
+    #qbtn.on,#cv-qbtn.on{border-color:var(--hl);color:var(--hl)}
     #qpop,#cv-qpop{display:none;position:absolute;left:8px;right:8px;top:52px;z-index:60;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:8px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
     #qpop.open,#cv-qpop.open{display:block}
     #qpop #q,#cv-qpop #cv-q{height:38px;font-size:16px}
@@ -583,7 +586,7 @@
       <p id="listdesc" hidden></p>
     </div>
     <div id="toolbar"><button id="sbtoggle" type="button" title="Hide filters" aria-label="Hide filters" aria-expanded="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="9.5" y1="4" x2="9.5" y2="20"/></svg></button><span class="listmenuwrap"><button id="listmenu-btn" type="button" title="Lists" aria-label="Lists">Lists ▾</button><div id="listmenu" hidden></div></span><button id="coresbtn" type="button" title="Browse all cores" hidden>Cores</button><select id="sortsel" title="Sort by"><option value="" disabled>Sort by…</option><option value="added">Added</option><option value="updated">Updated</option><option value="title">Name</option><option value="year">Year</option></select><span id="countbar" class="count"></span><span id="qwrap"><button id="qbtn" type="button" title="Search" aria-label="Search" aria-expanded="false"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="21" y2="21"/></svg></button><span id="qpop"><input type="search" id="q" placeholder="Title or MAME set (e.g. sf2ce)…" aria-label="Search"></span></span><div class="titleswitch" id="tmodeswitch" role="group" aria-label="Title names"><button type="button" data-tmode="mix" class="on" title="Best-known title for each game, regional variants below">Auto</button><button type="button" data-tmode="us" title="US title first, strictly">🇺🇸 <span class="tmlab">US</span></button><button type="button" data-tmode="jp" title="Japanese title first">🇯🇵 <span class="tmlab">JP</span></button></div><div class="viewswitch" role="group" aria-label="View mode"><button type="button" data-view="table" class="on" title="Table view" aria-label="Table view"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="3" y1="9.5" x2="21" y2="9.5"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="9" y1="9.5" x2="9" y2="20"/></svg></button><button type="button" data-view="grid" title="Grid view" aria-label="Grid view"><svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg></button></div>
-      <button id="apbtn" type="button" title="Play every video in the current list, one after another">▶ <span class="aplab">Autoplay</span></button><span class="setwrap"><button id="setbtn" type="button" title="Display settings" aria-label="Display settings"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button><div id="setpanel" hidden><h4>Columns</h4><label><input type="checkbox" data-col="snap" checked> Screenshot</label><div class="titleswitch" id="thumbswitch" role="group" aria-label="Table screenshots" style="margin:2px 0 8px"><button type="button" data-thumb="title" class="on">Title screen</button><button type="button" data-thumb="snap">Gameplay</button></div><div class="titleswitch" id="shotswitch" role="group" aria-label="Screenshot size" style="margin:2px 0 8px"><button type="button" data-shot="s">Small</button><button type="button" data-shot="m" class="on">Medium</button><button type="button" data-shot="l">Large</button></div><label><input type="checkbox" data-col="year" checked> Year</label><label><input type="checkbox" data-col="pub" checked> Publisher</label><label><input type="checkbox" data-col="genre" checked> Genre</label><label><input type="checkbox" data-col="players"> Players</label><label><input type="checkbox" data-col="core" checked> Core</label><label><input type="checkbox" data-col="ports" checked> Ports</label><h4>Notes</h4><label><input type="checkbox" id="dc-notes" checked> Database notes</label><label><input type="checkbox" id="dc-mynotes" checked> Private notes</label><h4>Videos</h4><label><input type="checkbox" id="dc-hsound" checked> Sound on hover videos</label><div id="admin-sec" hidden><h4>Admin</h4><label style="color:#ff922e"><input type="checkbox" id="admin-mode" style="accent-color:#ff922e"> Admin mode</label><button id="admin-list" type="button">My corrections…</button></div><h4 id="sort-h">Sort</h4><h4 id="tm-h">Title names</h4><button id="setreset" type="button">Reset to defaults</button></div></span></div>
+      <button id="apbtn" type="button" title="Play every video in the current list, one after another">▶ <span class="aplab">Autoplay</span></button><span class="setwrap"><button id="setbtn" type="button" title="Display settings" aria-label="Display settings"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button><div id="setpanel" hidden><h4>Theme</h4><div class="titleswitch themeswitch" role="group" aria-label="Theme"><button type="button" data-theme-v="capcom" class="on">Capcom</button><button type="button" data-theme-v="konami">Konami</button></div><h4>Columns</h4><label><input type="checkbox" data-col="snap" checked> Screenshot</label><div class="titleswitch" id="thumbswitch" role="group" aria-label="Table screenshots" style="margin:2px 0 8px"><button type="button" data-thumb="title" class="on">Title screen</button><button type="button" data-thumb="snap">Gameplay</button></div><div class="titleswitch" id="shotswitch" role="group" aria-label="Screenshot size" style="margin:2px 0 8px"><button type="button" data-shot="s">Small</button><button type="button" data-shot="m" class="on">Medium</button><button type="button" data-shot="l">Large</button></div><label><input type="checkbox" data-col="year" checked> Year</label><label><input type="checkbox" data-col="pub" checked> Publisher</label><label><input type="checkbox" data-col="genre" checked> Genre</label><label><input type="checkbox" data-col="players"> Players</label><label><input type="checkbox" data-col="core" checked> Core</label><label><input type="checkbox" data-col="ports" checked> Ports</label><h4>Notes</h4><label><input type="checkbox" id="dc-notes" checked> Database notes</label><label><input type="checkbox" id="dc-mynotes" checked> Private notes</label><h4>Videos</h4><label><input type="checkbox" id="dc-hsound" checked> Sound on hover videos</label><div id="admin-sec" hidden><h4>Admin</h4><label style="color:#ff922e"><input type="checkbox" id="admin-mode" style="accent-color:#ff922e"> Admin mode</label><button id="admin-list" type="button">My corrections…</button></div><h4 id="sort-h">Sort</h4><h4 id="tm-h">Title names</h4><button id="setreset" type="button">Reset to defaults</button></div></span></div>
     <div class="tablewrap" id="tablewrap"><table>
       <thead><tr>
         <th class="c-snap"></th><th class="sortable" data-sort="title">Game</th><th class="sortable c-year" data-sort="year">Year</th><th class="sortable c-pub" data-sort="pub">Publisher</th><th class="sortable c-genre" data-sort="genre">Genre</th>
@@ -775,7 +778,7 @@ function ensureCoreShell(){
   $("coreview").innerHTML = `
   <div id="cv-main">
   <div id="cv-chips"></div>
-  <div id="cv-toolbar"><button id="cv-sbtoggle" type="button" title="Hide filters" aria-label="Hide filters" aria-expanded="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="9.5" y1="4" x2="9.5" y2="20"/></svg></button><span id="cv-count" class="count"></span><select id="cv-sortsel" title="Sort by"><option value="" disabled>Sort by…</option><option value="created">Added</option><option value="updated">Updated</option><option value="platform">Name</option></select><span id="cv-qwrap"><button id="cv-qbtn" type="button" title="Search" aria-label="Search" aria-expanded="false"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="21" y2="21"/></svg></button><span id="cv-qpop"><input type="search" id="cv-q" placeholder="Search cores or authors\u2026" aria-label="Search cores"></span></span><div class="viewswitch" role="group" aria-label="View mode"><button type="button" data-cvview="table" title="Table view" aria-label="Table view"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="3" y1="9.5" x2="21" y2="9.5"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="9" y1="9.5" x2="9" y2="20"/></svg></button><button type="button" data-cvview="grid" title="Grid view" aria-label="Grid view"><svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg></button></div><span class="setwrap"><button id="cv-setbtn" type="button" title="Display settings" aria-label="Display settings"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button><div id="cv-setpanel" hidden><h4>Columns</h4><label><input type="checkbox" data-ccol="img"> Platform image</label><div class="titleswitch" id="cv-imgswitch" style="margin:2px 0 8px" role="group" aria-label="Platform image size"><button type="button" data-cvimg="s" class="on">Small</button><button type="button" data-cvimg="l">Large</button></div><label><input type="checkbox" data-ccol="author"> Author</label><label><input type="checkbox" data-ccol="games"> Games</label><label><input type="checkbox" data-ccol="version"> Version</label><label><input type="checkbox" data-ccol="updated"> Updated</label><label><input type="checkbox" data-ccol="created"> Created</label><h4>My SD card</h4><label><input type="checkbox" id="cv-instonly"> Installed cores only</label></div></span></div>
+  <div id="cv-toolbar"><button id="cv-sbtoggle" type="button" title="Hide filters" aria-label="Hide filters" aria-expanded="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="9.5" y1="4" x2="9.5" y2="20"/></svg></button><span id="cv-count" class="count"></span><select id="cv-sortsel" title="Sort by"><option value="" disabled>Sort by…</option><option value="created">Added</option><option value="updated">Updated</option><option value="platform">Name</option></select><span id="cv-qwrap"><button id="cv-qbtn" type="button" title="Search" aria-label="Search" aria-expanded="false"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="21" y2="21"/></svg></button><span id="cv-qpop"><input type="search" id="cv-q" placeholder="Search cores or authors\u2026" aria-label="Search cores"></span></span><div class="viewswitch" role="group" aria-label="View mode"><button type="button" data-cvview="table" title="Table view" aria-label="Table view"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="3" y1="9.5" x2="21" y2="9.5"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="9" y1="9.5" x2="9" y2="20"/></svg></button><button type="button" data-cvview="grid" title="Grid view" aria-label="Grid view"><svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg></button></div><span class="setwrap"><button id="cv-setbtn" type="button" title="Display settings" aria-label="Display settings"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button><div id="cv-setpanel" hidden><h4>Theme</h4><div class="titleswitch themeswitch" role="group" aria-label="Theme"><button type="button" data-theme-v="capcom" class="on">Capcom</button><button type="button" data-theme-v="konami">Konami</button></div><h4>Columns</h4><label><input type="checkbox" data-ccol="img"> Platform image</label><div class="titleswitch" id="cv-imgswitch" style="margin:2px 0 8px" role="group" aria-label="Platform image size"><button type="button" data-cvimg="s" class="on">Small</button><button type="button" data-cvimg="l">Large</button></div><label><input type="checkbox" data-ccol="author"> Author</label><label><input type="checkbox" data-ccol="games"> Games</label><label><input type="checkbox" data-ccol="version"> Version</label><label><input type="checkbox" data-ccol="updated"> Updated</label><label><input type="checkbox" data-ccol="created"> Created</label><h4>My SD card</h4><label><input type="checkbox" id="cv-instonly"> Installed cores only</label></div></span></div>
   <div id="cv-body"></div>
   </div>`;
   $("cv-q").addEventListener("input", ev => { CV_QUERY = ev.target.value; renderCoreIndex(); refreshCvQBtn(); });
@@ -808,6 +811,7 @@ function ensureCoreShell(){
   document.addEventListener("keydown", ev => { if (ev.key === "Escape") { const p = $("cv-setpanel"); if (p && !p.hidden) { p.hidden = true; $("cv-setbtn").classList.remove("open"); } } });
   document.querySelectorAll("#cv-setpanel [data-ccol]").forEach(c => c.addEventListener("change", () => { CV_COLS[c.dataset.ccol] = c.checked; cvSavePrefs(); renderCoreIndex(); }));
   document.querySelectorAll("#cv-imgswitch [data-cvimg]").forEach(b => b.addEventListener("click", () => { CV_IMGSIZE = b.dataset.cvimg; cvSavePrefs(); renderCoreIndex(); }));
+  if (window.bindTheme) bindTheme();
 }
 function authorLinks(authors){
   const as = [...new Set((authors || []).map(a => a.name).filter(Boolean))];
@@ -3306,6 +3310,20 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   $("dc-mynotes").addEventListener("change", e => { DISP.mynotes = e.target.checked ? 1 : 0; saveDisp(); apply(); });
   $("dc-hsound").addEventListener("change", e => { DISP.hsound = e.target.checked ? 1 : 0; saveDisp(); });
   document.querySelectorAll("#cardswitch button").forEach(b => b.addEventListener("click", () => setCardF(b.dataset.card)));
+  let THEME = "capcom";
+  try { THEME = localStorage.getItem("padb_theme") || "capcom"; } catch(e) {}
+  function applyTheme(){
+    if (THEME === "capcom") delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = THEME;
+    document.querySelectorAll(".themeswitch [data-theme-v]").forEach(b => b.classList.toggle("on", b.dataset.themeV === THEME));
+  }
+  window.bindTheme = function(){
+    document.querySelectorAll(".themeswitch [data-theme-v]").forEach(b => {
+      if (b.dataset.tbound) return; b.dataset.tbound = "1";
+      b.addEventListener("click", () => { THEME = b.dataset.themeV; try { localStorage.setItem("padb_theme", THEME); } catch(e) {} applyTheme(); });
+    });
+    applyTheme();
+  };
+  bindTheme();
   document.querySelectorAll("#thumbswitch button").forEach(b => b.addEventListener("click", () => setThumb(b.dataset.thumb)));
   document.querySelectorAll("#shotswitch button").forEach(b => b.addEventListener("click", () => setShot(b.dataset.shot)));
   $("setreset").addEventListener("click", () => {
