@@ -53,6 +53,7 @@
   .shell.sb-closed .filters{display:none}
   #sbtoggle,#cv-sbtoggle{height:29px;width:31px;flex:none;display:flex;align-items:center;justify-content:center;padding:0;border:1px solid var(--line);border-radius:8px;background:var(--panel2);color:var(--text);cursor:pointer}
   #sbtoggle.off,#cv-sbtoggle.off{opacity:.55}
+  #sbtoggle:hover,#cv-sbtoggle:hover{color:var(--text);border-color:var(--muted)}
   .head{grid-area:head}
   section{grid-area:main;padding-bottom:40px}
   @media (max-width:860px){.shell{grid-template-columns:minmax(0,1fr);grid-template-areas:"head" "side" "main" "foot"}}
@@ -117,6 +118,7 @@
   #toolbar .count{margin:0}
   #qwrap{display:flex;align-items:center;flex:1 1 auto;min-width:0;max-width:360px}
   #qbtn,#cv-qbtn{display:none}
+  #qbtn:hover,#cv-qbtn:hover{border-color:var(--muted)}
   #qpop,#cv-qpop{display:block;flex:1;min-width:0}
   #q{width:100%;height:29px;box-sizing:border-box;padding:0 9px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--text);font:inherit;font-size:13.5px}
   #toolbar .viewswitch{margin-left:0}
@@ -132,7 +134,7 @@
   #listtitle-input{font:inherit;color:var(--text);background:var(--panel);border:1px solid var(--accent);border-radius:6px;padding:2px 8px;width:min(480px,80vw)}
   .listmenuwrap{position:relative;flex:none}
   #listmenu-btn,#coresbtn{padding:6px 9px;border-radius:7px;border:1px solid var(--line);background:var(--panel2);color:var(--muted);cursor:pointer;font-size:13px}
-  #listmenu-btn:hover{color:var(--text);border-color:var(--muted)}
+  #listmenu-btn:hover,#coresbtn:hover{color:var(--text);border-color:var(--muted)}
   #listmenu{position:absolute;left:0;top:calc(100% + 6px);z-index:60;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:6px;min-width:230px;max-height:320px;overflow-y:auto;box-shadow:0 10px 30px rgba(0,0,0,.5)}
   .lm-item{display:block;width:100%;text-align:left;padding:7px 9px;border:0;border-radius:7px;background:transparent;color:var(--text);cursor:pointer;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .lm-item:hover{background:var(--panel)}
@@ -340,13 +342,14 @@
   .viewswitch button,.titleswitch button{padding:7px 11px;background:transparent;border:none;color:var(--muted);cursor:pointer;font-size:13px}
   .viewswitch button svg{display:block}
   .viewswitch button.on,.titleswitch button.on{background:var(--accent);color:#fff;font-weight:600}
+  .viewswitch button:not(.on):hover,.titleswitch button:not(.on):hover{color:var(--text)}
   #cardswitch button.on[data-card="on"],#cardswitch button.on[data-card="not"]{background:#ffcf4d;color:#4a3500}
   .setwrap{position:relative;margin-left:8px}
   #setbtn,#cv-setbtn{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:8px;background:var(--panel2);color:var(--muted);padding:7px 9px;cursor:pointer}
-  #setbtn:hover,#cv-setbtn:hover{color:var(--text)}
+  #setbtn:hover,#cv-setbtn:hover{color:var(--text);border-color:var(--muted)}
   #setbtn.open,#cv-setbtn.open{color:var(--accent);border-color:var(--accent)}
   #apbtn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:8px;background:var(--panel2);color:var(--muted);padding:7px 10px;cursor:pointer;font-size:13px;margin-left:8px}
-  #apbtn:hover{color:var(--text)}
+  #apbtn:hover{color:var(--text);border-color:var(--muted)}
   #apbtn.on{color:var(--accent);border-color:var(--accent)}
   #apbtn:disabled{opacity:.45;cursor:default}
   #setpanel{position:absolute;right:0;top:calc(100% + 6px);z-index:60;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:12px 14px;min-width:248px;box-shadow:0 10px 30px rgba(0,0,0,.5);text-align:left}
