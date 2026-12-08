@@ -806,9 +806,22 @@ function cvSideFiltered(infos){
   // (Core, Author, pastille Patreon) s'appliquent au niveau du core.
   const core = $("f-core").value, author = $("f-author").value;
   if (CV_INSTONLY && cardCores()) infos = infos.filter(e => { const s = coreInstall(e.pid); return s && s.installed; });
+  // Filtre carte, section Cores (Syl, 2026-12-08) : il porte sur le CORE
+  // (installé ou non d'après le scan de Cores/), pas sur ses jeux — un
+  // core non installé n'a rien à faire dans « On card » même si un de ses
+  // jeux est présent sur la carte. Sans données cores du scan, repli sur
+  // l'ancien comportement par jeu.
+  const ccx = cardCores();
   let pass = null;
-  if (sideFiltersActive()) { pass = new Set(); for (const r of DATA) if (gamePass(r)) pass.add(keyOf(r)); }
+  if (sideFiltersActive()) {
+    pass = new Set();
+    const saveCardF = CARDF;
+    if (ccx && CARDF !== "all") CARDF = "all";
+    for (const r of DATA) if (gamePass(r)) pass.add(keyOf(r));
+    CARDF = saveCardF;
+  }
   return infos.filter(e => {
+    if (ccx && CARDF !== "all") { const si = coreInstall(e.pid); const inst = !!(si && si.installed); if (CARDF === "on" ? !inst : inst) return false; }
     if (core && e.label !== core) return false;
     if (COREF && e.label !== COREF) return false;
     if (author && !e.authors.some(a => a.name === author)) return false;
