@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Press+Start+2P&display=swap" rel="stylesheet">
 <meta name="description" content="Searchable database of arcade games playable on the Analogue Pocket via openFPGA cores. One entry per game, with all its versions and every platform/core that runs it. Filter by genre, players, publisher, year, core and screen orientation.">
-<script>try{var _t=localStorage.getItem("padb_theme");if(_t==="konami")_t="sf2";if(_t&&_t!=="capcom")document.documentElement.dataset.theme=_t;}catch(e){}</script>
+<script>try{var _t=localStorage.getItem("padb_theme");if(_t==="konami")_t="sf2";if(_t==="pit")_t="mak";if(_t&&_t!=="capcom")document.documentElement.dataset.theme=_t;}catch(e){}</script>
 <style>
   :root{
     --bg:#0d1117; --panel:#161b22; --panel2:#1c2330; --line:#2a3242;
@@ -31,9 +31,9 @@
   html[data-theme="dig"] .titleswitch button.on,html[data-theme="dig"] .viewswitch button.on,html[data-theme="dig"] .pill.on{color:#2a1a00}
   html[data-theme="dig"] #auth-theme .titleswitch button.on{color:#2a1a00}
   html[data-theme="don"]{--accent:#E82B8D;--accent-rgb:232,43,141;--hl:#15EFFF;--hl-rgb:21,239,255;--hl-deep:#0ECFE8;--bg:#101216;--panel:#181b21;--panel2:#21252e;--line:#3a4152}
-  html[data-theme="pit"]{--accent:#4AAC42;--accent-rgb:74,172,66;--hl:#C4E538;--hl-rgb:196,229,56;--hl-deep:#A8C42A;--bg:#100d08;--panel:#181209;--panel2:#211a0f;--line:#47381f}
-  html[data-theme="pit"] .titleswitch button.on,html[data-theme="pit"] .viewswitch button.on,html[data-theme="pit"] .pill.on{color:#0e240a}
-  html[data-theme="pit"] #auth-theme .titleswitch button.on{color:#0e240a}
+  html[data-theme="mak"]{--accent:#4AAC42;--accent-rgb:74,172,66;--hl:#C4E538;--hl-rgb:196,229,56;--hl-deep:#A8C42A;--bg:#100d08;--panel:#181209;--panel2:#211a0f;--line:#47381f}
+  html[data-theme="mak"] .titleswitch button.on,html[data-theme="mak"] .viewswitch button.on,html[data-theme="mak"] .pill.on{color:#0e240a}
+  html[data-theme="mak"] #auth-theme .titleswitch button.on{color:#0e240a}
   *{box-sizing:border-box}
   body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 -apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
   header{padding:16px 0 8px;display:flex;gap:10px 22px;align-items:flex-start;flex-wrap:wrap}
@@ -596,7 +596,7 @@
       </div>
       <div id="auth-theme">
         <label>Theme <span style="text-transform:none;letter-spacing:0">(because black &amp; white is boring)</span></label>
-        <div class="titleswitch themeswitch" role="group" aria-label="Theme"><button type="button" data-theme-v="capcom" class="on">CAP</button><button type="button" data-theme-v="outrun">OUT</button><button type="button" data-theme-v="sf2">SF2</button><button type="button" data-theme-v="pacman">PAC</button><button type="button" data-theme-v="don">DON</button><button type="button" data-theme-v="pit">PIT</button><button type="button" data-theme-v="dig">DIG</button><button type="button" data-theme-v="inv">INV</button><button type="button" data-theme-v="neogeo">NEO</button></div>
+        <div class="titleswitch themeswitch" role="group" aria-label="Theme"><button type="button" data-theme-v="capcom" class="on">CAP</button><button type="button" data-theme-v="outrun">OUT</button><button type="button" data-theme-v="sf2">SF2</button><button type="button" data-theme-v="pacman">PAC</button><button type="button" data-theme-v="don">DON</button><button type="button" data-theme-v="mak">MAK</button><button type="button" data-theme-v="dig">DIG</button><button type="button" data-theme-v="inv">INV</button><button type="button" data-theme-v="neogeo">NEO</button></div>
       </div>
     </div>
   </div>
@@ -3342,7 +3342,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   $("dc-hsound").addEventListener("change", e => { DISP.hsound = e.target.checked ? 1 : 0; saveDisp(); });
   document.querySelectorAll("#cardswitch button").forEach(b => b.addEventListener("click", () => setCardF(b.dataset.card)));
   let THEME = "capcom";
-  try { THEME = localStorage.getItem("padb_theme") || "capcom"; if (THEME === "konami") THEME = "sf2"; } catch(e) {}
+  try { THEME = localStorage.getItem("padb_theme") || "capcom"; if (THEME === "konami") THEME = "sf2"; if (THEME === "pit") THEME = "mak"; } catch(e) {}
   function applyTheme(){
     if (THEME === "capcom") delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = THEME;
     document.querySelectorAll(".themeswitch [data-theme-v]").forEach(b => b.classList.toggle("on", b.dataset.themeV === THEME));
