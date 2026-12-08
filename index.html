@@ -21,6 +21,9 @@
     --badge:#8957e5; --alt:#57606a;
   }
   html[data-theme="konami"]{--accent:#FF0018;--accent-rgb:255,0,24;--hl:#FF7B17;--hl-rgb:255,123,23;--hl-deep:#E56A0D}
+  html[data-theme="outrun"]{--accent:#00A8C5;--accent-rgb:0,168,197;--hl:#FF5A3C;--hl-rgb:255,90,60;--hl-deep:#E04A2E}
+  html[data-theme="pacman"]{--accent:#2438FF;--accent-rgb:36,56,255;--hl:#FFD800;--hl-rgb:255,216,0;--hl-deep:#E0BE00}
+  html[data-theme="neogeo"]{--accent:#005BAC;--accent-rgb:0,91,172;--hl:#C9A227;--hl-rgb:201,162,39;--hl-deep:#B08E1F}
   *{box-sizing:border-box}
   body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 -apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
   header{padding:16px 0 8px;display:flex;gap:10px 22px;align-items:flex-start;flex-wrap:wrap}
@@ -80,7 +83,8 @@
   #authmenu button:hover{border-color:var(--accent)}
   #auth-theme{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
   #auth-theme .titleswitch{display:flex;margin:0}
-  #auth-theme .titleswitch button{flex:1;width:auto;margin:0}
+  #auth-theme .titleswitch{flex-wrap:wrap}
+  #auth-theme .titleswitch button{flex:1 1 30%;width:auto;margin:0}
   #auth-theme .titleswitch button.on{background:var(--accent);color:#fff}
   #auth-theme .titleswitch:hover{border-color:var(--muted)}
   .oauthbtn{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;padding:9px 12px;margin:0 0 8px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);color:var(--text);font-size:14px;font-weight:600;cursor:pointer}
@@ -574,7 +578,7 @@
       </div>
       <div id="auth-theme">
         <label>Theme</label>
-        <div class="titleswitch themeswitch" role="group" aria-label="Theme"><button type="button" data-theme-v="capcom" class="on">Capcom</button><button type="button" data-theme-v="konami">Konami</button></div>
+        <div class="titleswitch themeswitch" role="group" aria-label="Theme"><button type="button" data-theme-v="capcom" class="on">Capcom</button><button type="button" data-theme-v="konami">Konami</button><button type="button" data-theme-v="outrun">Out Run</button><button type="button" data-theme-v="pacman">Pac-Man</button><button type="button" data-theme-v="neogeo">Neo Geo</button></div>
       </div>
     </div>
   </div>
