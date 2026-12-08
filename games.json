@@ -16193,7 +16193,7 @@
   "title": "Crossed Swords 2",
   "set": "crswd2bl",
   "year": "1996",
-  "manufacturer": "bootleg (Razoola)",
+  "manufacturer": "ADK",
   "players": 2,
   "sim": true,
   "coop": false,
@@ -34917,7 +34917,7 @@
   "title": "Idol Mahjong Final Romance 2",
   "set": "froman2b",
   "year": "1995",
-  "manufacturer": "bootleg",
+  "manufacturer": "Video System Co.",
   "players": 1,
   "sim": false,
   "coop": false,
@@ -58617,8 +58617,8 @@
    "SNES": 1995
   },
   "ports_aka": {
-   "SNES": "Kirby's Avalanche / Kirby's Ghost Trap",
-   "Genesis": "Dr. Robotnik's Mean Bean Machine"
+   "Genesis": "Dr. Robotnik's Mean Bean Machine",
+   "SNES": "Kirby's Avalanche / Kirby's Ghost Trap"
   },
   "cores": [
    "system_c"
@@ -99712,8 +99712,8 @@
    "ZX Spectrum": 1989
   },
   "ports_aka": {
-   "Amstrad CPC": "Super Wonder Boy in Monster Land",
    "PC Engine": "Bikkuriman World",
+   "Amstrad CPC": "Super Wonder Boy in Monster Land",
    "ZX Spectrum": "Super Wonder Boy in Monster Land"
   },
   "cores": [
@@ -103558,7 +103558,7 @@
   "title": "Zintrick",
   "set": "zintrckb",
   "year": "1996",
-  "manufacturer": "bootleg",
+  "manufacturer": "ADK",
   "players": 2,
   "sim": true,
   "coop": false,
