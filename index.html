@@ -10,7 +10,7 @@
 <link rel="alternate icon" type="image/png" sizes="64x64" href="favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Press+Start+2P&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
 <meta name="description" content="Searchable database of arcade games playable on the Analogue Pocket via openFPGA cores. One entry per game, with all its versions and every platform/core that runs it. Filter by genre, players, publisher, year, core and screen orientation.">
 <script>try{var _t=localStorage.getItem("padb_theme");if(_t==="konami")_t="sf2";if(_t==="pit")_t="mak";if(_t&&_t!=="capcom")document.documentElement.dataset.theme=_t;}catch(e){}</script>
 <style>
@@ -18,7 +18,7 @@
     --bg:#0d1117; --panel:#161b22; --panel2:#1c2330; --line:#2a3242;
     --text:#e6edf3; --muted:#9aa7b8; --accent:#2e8cff; --accent2:#3fb68b;
     --accent-rgb:46,140,255; --hl:#FFCB08; --hl-rgb:255,203,8; --hl-deep:#EDB800;
-    --badge:#8957e5; --alt:#57606a;
+    --badge:#8957e5; 
   }
   html[data-theme="outrun"]{--accent:#16B5BD;--accent-rgb:22,181,189;--hl:#FF2800;--hl-rgb:255,40,0;--hl-deep:#D92300;--bg:#0a1214;--panel:#101b1e;--panel2:#162529;--line:#28454b}
   html[data-theme="pacman"]{--accent:#2438FF;--accent-rgb:36,56,255;--hl:#FFD800;--hl-rgb:255,216,0;--hl-deep:#E0BE00;--bg:#0a0d1d;--panel:#11152a;--panel2:#181e3a;--line:#2c3462}
@@ -118,10 +118,10 @@
   .authdiv::before,.authdiv::after{content:"";flex:1;border-top:1px solid var(--line)}
   .authmsg{font-size:12px;color:var(--muted);margin-top:6px;min-height:14px}
   .authwho{font-size:13px;color:var(--text);margin-top:2px;word-break:break-all}
-  .listbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 10px}
-  .listbar label{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
-  .listbar label.on{color:var(--accent)}
-  .listbar select{width:auto;min-width:180px}
+  
+  
+  
+  
   .check{display:flex;gap:8px;align-items:center;margin-top:9px;font-size:14px;color:var(--text);text-transform:none;letter-spacing:0}
   .pills{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
   .pill{font:inherit;font-size:12px;line-height:1;padding:5px 10px;border-radius:999px;border:1px solid var(--line);background:var(--panel2);color:var(--muted);cursor:pointer}
@@ -214,7 +214,7 @@
   td.c-players{font-size:12.5px;line-height:1.5}
   td.c-players .badge{margin-top:3px}
   .badge{display:inline-block;font-size:10px;font-weight:600;letter-spacing:.06em;padding:1px 5px;border-radius:4px;margin-left:6px;vertical-align:2px;white-space:nowrap}
-  .b-alt{background:var(--alt);color:#fff}
+  
   .pat-ico{color:var(--badge);margin-left:6px;cursor:help}
   .pat-ico svg{vertical-align:-2px}
   .wiki{display:inline-block;color:var(--muted);margin-left:6px;vertical-align:-1px;text-decoration:none}
@@ -228,9 +228,9 @@
   .favbtn.favstatic.on{color:var(--accent)}
   .frow{display:grid;grid-template-columns:1fr 1fr;gap:0 10px;align-items:end}
   .frow>.wide{grid-column:1/-1}
-  .listbtns{display:flex;gap:6px;flex-wrap:wrap}
-  .listbtns button{padding:7px 10px;border-radius:7px;border:1px solid var(--line);background:transparent;color:var(--muted);cursor:pointer;font-size:12.5px;white-space:nowrap}
-  .listbtns button:hover{color:var(--text);border-color:var(--muted)}
+  
+  
+  
   #favmenu{position:absolute;z-index:50;background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:10px;min-width:210px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
   #favmenu label{display:flex;gap:8px;align-items:center;font-size:14px;text-transform:none;letter-spacing:0;color:var(--text);margin:4px 0;cursor:pointer}
   #favmenu .newrow{display:flex;gap:6px;margin-top:8px}
@@ -326,16 +326,16 @@
   #coreview[hidden]{display:none}
   @media (max-width:860px){#coreview{padding:0 0 24px}}
   #coreview h2{margin:0 0 2px;font-size:25px;font-weight:600}
-  .cv-back{background:none;border:none;color:var(--accent);cursor:pointer;font-size:14px;padding:0 0 12px}
-  .cv-authors{color:var(--muted);font-size:14px;margin-bottom:2px}
-  .cv-authors a{color:var(--muted)}
-  .cv-meta{color:var(--muted);font-size:13.5px;margin:2px 0 4px}
-  .cv-stats{color:var(--muted);font-size:13.5px;margin-bottom:14px}
-  .cv-games{list-style:none;margin:8px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:2px 30px}
-  .cv-games li{padding:3px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .cv-games a{color:var(--text);text-decoration:none}
-  .cv-games a:hover{color:var(--accent);text-decoration:underline}
-  .cv-year{color:var(--muted);font-size:12.5px}
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
   .cv-hist{margin-top:16px;font-size:13px;color:var(--muted)}
   .cv-hist summary{cursor:pointer;color:var(--text);font-size:14px}
   .cv-hist div{padding:1.5px 0}
@@ -365,7 +365,7 @@
   .cv-card{display:block;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px;color:var(--text);text-decoration:none}
   .cv-card:hover{border-color:var(--accent)}
   .cv-card img{width:100%;height:auto;display:block;border-radius:4px;margin-bottom:8px}
-  .cv-card .cv-noimg{height:74px;border-radius:4px;background:var(--panel2);margin-bottom:8px}
+  
   .cv-card .cv-name{font-weight:600}
   .cv-card .cv-sub{color:var(--muted);font-size:12.5px;margin-top:2px}
   .corepill{display:inline-block;font-size:10px;font-weight:600;letter-spacing:.06em;padding:1px 5px;border-radius:4px;margin-left:6px;vertical-align:2px;white-space:nowrap;background:transparent;border:1px solid var(--accent);color:var(--accent)}
@@ -672,7 +672,6 @@ const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;
 const FLAGS = {Japan:"🇯🇵", USA:"🇺🇸", Europe:"🇪🇺", World:"🌍", Asia:"🌏", Korea:"🇰🇷", Brazil:"🇧🇷",
                Australia:"🇦🇺", Canada:"🇨🇦", China:"🇨🇳", Taiwan:"🇹🇼", "Hong Kong":"🇭🇰", Germany:"🇩🇪",
                France:"🇫🇷", Spain:"🇪🇸", Italy:"🇮🇹", UK:"🇬🇧"};
-const flagStr = regions => (regions||[]).map(r => FLAGS[r] || "").filter(Boolean).join(" ");
 const ROMAN = {ii:"2", iii:"3", iv:"4", v:"5", vi:"6", vii:"7", viii:"8", ix:"9", x:"10"};
 const normSearch = s => s.toLowerCase().replace(/[a-z]+/g, t => ROMAN[t] || t);
 // The Ports filter works per machine, not per regional label: Famicom/NES,
@@ -1195,11 +1194,6 @@ function titleSet(r){
 
 function cardHtml(r){
   const ts = titleSet(r);
-  const alts = r.regional.filter(e => e.t !== r.title);
-  const altHtml = alts.filter(e => e.r.includes("Japan") || e.r.includes("Europe") || e.r.includes("UK") || e === usEntryOf(r))
-    .sort((a, b) => (a.r.includes("Japan") ? 0 : 1) - (b.r.includes("Japan") ? 0 : 1))
-    .map(e => `<div class="ports">${esc(e.r.includes("Japan") ? "🇯🇵" + ((e.r.includes("Europe") || e.r.includes("UK")) ? "🇪🇺" : "") : e.r.includes("USA") ? "🇺🇸" : (e.r.includes("Europe") || e.r.includes("UK")) ? "🇪🇺" : "")} ${esc(e.t)}</div>`).join("");
-  const westHtml = r.west ? `<div class="ports">🇺🇸 ${esc(r.west)}</div>` : "";
   const noteTxt = noteOf(r);
   const noteHtml = (noteTxt && DISP.notes) ? `<div class="gnote">${linkifyGames(noteTxt, keyOf(r))}</div>` : "";
   const wikiHtml = r.wiki ? `<a class="wiki" href="${esc(r.wiki)}" target="_blank" rel="noopener" title="${r.wiki.includes("wikipedia.org") ? "Wikipedia article" : "Wiki article"}"><svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19 19H5V5h7V3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2v-7h-2v7zM14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3h-7z"/></svg></a>` : "";
@@ -1309,12 +1303,6 @@ function apply(){
   $("tablewrap").hidden = isGrid;
   if (isGrid) $("grid").innerHTML = out.map(cardHtml).join("");
   $("rows").innerHTML = out.map(r => {
-    const main = r.regional.find(e => e.t === r.title);
-    const alts = r.regional.filter(e => e.t !== r.title);
-    const altHtml = alts.filter(e => e.r.includes("Japan") || e.r.includes("Europe") || e.r.includes("UK"))
-    .sort((a, b) => (a.r.includes("Japan") ? 0 : 1) - (b.r.includes("Japan") ? 0 : 1))
-      .map(e => `<div class="ports">${esc((e.r.includes("Japan") ? "🇯🇵" : "") + (e.r.includes("Europe") || e.r.includes("UK") ? "🇪🇺" : ""))} ${esc(e.t)}</div>`).join("");
-    const westHtml = r.west ? `<div class="ports">🇺🇸 ${esc(r.west)}</div>` : "";
     const ts = titleSet(r);
     const noteTxt = noteOf(r);
     const wikiHtml = r.wiki ? `<a class="wiki" href="${esc(r.wiki)}" target="_blank" rel="noopener" title="${r.wiki.includes("wikipedia.org") ? "Wikipedia article" : "Wiki article"}"><svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19 19H5V5h7V3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2v-7h-2v7zM14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3h-7z"/></svg></a>` : "";
@@ -1352,15 +1340,10 @@ function setSpecial(v){
 }
 let YEARF = null, COREF = "";
 function setYearF(y){ YEARF = (YEARF === y ? null : y); apply(); if (CVIEW === "index") renderCoreIndex(); }
-function setCoreF(c){ COREF = (COREF === c ? "" : c); if (COREVIEW && COREF !== COREVIEW.platform) { COREVIEW = null; $("f-core").value = ""; if (location.hash.startsWith("#c=")) history.replaceState(null, "", location.pathname + location.search); refreshListHead(); } apply(); if (CVIEW === "index") renderCoreIndex(); }
 const selDef = (id, label) => ({ id, label,
   active: () => $(id).value !== "",
   text: () => $(id).selectedOptions[0].textContent,
   clear: () => { $(id).value = ""; } });
-const chkDef = (id, label) => ({ id, label, plain: true,
-  active: () => $(id).checked,
-  text: () => label,
-  clear: () => { $(id).checked = false; } });
 const FILTER_DEFS = [
   { id: "q", label: "Search",
     active: () => $("q").value.trim() !== "",
