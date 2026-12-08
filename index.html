@@ -691,6 +691,11 @@ const canonPort = p => PORT_CANON[p] || p;
 // the full name as a hover tooltip) when it has more than 3.
 const PORT_MACHINES = [["Amiga","Amiga"],["Amstrad CPC","CPC"],["Atari 2600","2600"],["Atari 5200","5200"],["Atari 7800","7800"],["Atari Lynx","Lynx"],["Atari ST","Atari ST"],["Commodore 64","C64"],["ColecoVision","ColecoVision"],["Dreamcast","DC"],["Famicom","FC"],["Famicom Disk System","FDS"],["Game Boy","GB"],["Game Boy Color","GBC"],["Game Boy Advance","GBA"],["Game Gear","GG"],["Genesis","GEN"],["Intellivision","Intellivision"],["Master System","SMS"],["Mega Drive","MD"],["Mega-CD","Mega-CD"],["MSX","MSX"],["MSX2","MSX2"],["Neo Geo AES","AES"],["Neo Geo CD","NGCD"],["Neo Geo Pocket","NGP"],["Neo Geo Pocket Color","NGPC"],["NES","NES"],["Nintendo 64","N64"],["Nintendo DS","NDS"],["PC Engine","PCE"],["TurboGrafx-16","TG16"],["PC Engine CD","PCECD"],["TurboGrafx-CD","TGCD"],["PlayStation","PS1"],["Saturn","Saturn"],["Sega CD","Sega CD"],["SG-1000","SG-1000"],["Super Famicom","SFC"],["SNES","SNES"],["Vectrex","Vectrex"],["WonderSwan","WonderSwan"],["WonderSwan Color","WonderSwan Color"],["Sharp X68000","X68000"],["ZX Spectrum","ZX Spectrum"],["32X","32X"]];
 const PORT_ABBREV = {};
+// Tri chronologique de la colonne Ports (Syl, 2026-12-08): les machines
+// sont classees par annee de sortie de leur portage; sans date, en fin de
+// liste; a annee egale, l'ordre d'origine est conserve (tri stable).
+function portYearKey(r, p){ const y = (r.port_years || {})[p]; const m = y != null ? String(y).match(/\d{4}/) : null; return m ? +m[0] : 9999; }
+function portsByYear(r){ return [...(r.home_ports || [])].sort((a, b) => portYearKey(r, a) - portYearKey(r, b)); }
 PORT_MACHINES.forEach(([f, a]) => { if (a !== f) PORT_ABBREV[f] = a; });
 let DATA = [];
 let sortKey = "title", sortDir = 1;   // tri par defaut : par nom, A vers Z (Syl, 2026-12-07)
@@ -1327,7 +1332,7 @@ function apply(){
     <td class="c-genre">${(r.genres && r.genres.length ? r.genres : (r.genre ? [r.genre] : [])).map(g => `<span class="flink" data-genre="${esc(g)}" title="Show only this genre">${esc(g)}</span>`).join(", ") || "—"}</td>
     <td class="c-players">${r.players ? `${r.players} player${r.players>1?"s":""}${r.players>1 && !r.sim ? " (alternating)" : ""}` : "—"}${r.coop?' <span class="badge b-coop">CO-OP</span>':""}${r.comp?' <span class="badge b-vs">VERSUS</span>':""}</td>
     <td class="ports c-core">${(r.core_authors && r.core_authors.length) ? r.core_authors.map(pa => `<div><span class="flink" data-core="${esc(paLabel(r, pa))}">${esc(pa.platform)}</span> (${pa.authors.map(a => esc(a.name)).join(", ")})${lockedPlatforms(r).has(paPid(r, pa)) ? LOCK_ICO : ""}</div>`).join("") : r.platforms.map(p => `<span class="flink" data-core="${esc(coreLabels().get(pidOfString(p)) || p)}">${esc(p)}</span>`).join(", ")}${r.versions.length ? `<div class="vcount" data-tiphtml="${esc(versionsTipHTML(r))}">${vcountText(r)}</div>` : ""}</td>
-    <td class="ports c-ports">${(r.home_ports || []).length ? (r.home_ports || []).map(p => { const a = (r.ports_aka || {})[p]; const ab = (r.home_ports || []).length > 3 ? PORT_ABBREV[p] : null; const isNp = (r.ports_np || []).includes(p); const disp = ab ? `<span title="${esc(isNp ? "Unplayable on the Analogue Pocket" : p)}">${esc(ab)}</span>` : esc(p); const lab = isNp ? `<span class="portnp"${ab ? "" : ` title="Unplayable on the Analogue Pocket"`}>${disp}</span>` : disp; return lab + (a ? ` <span class="aka">(${esc(a)})</span>` : ""); }).join(", ") : "—"}</td>
+    <td class="ports c-ports">${(r.home_ports || []).length ? portsByYear(r).map(p => { const a = (r.ports_aka || {})[p]; const ab = (r.home_ports || []).length > 3 ? PORT_ABBREV[p] : null; const isNp = (r.ports_np || []).includes(p); const disp = ab ? `<span title="${esc(isNp ? "Unplayable on the Analogue Pocket" : p)}">${esc(ab)}</span>` : esc(p); const lab = isNp ? `<span class="portnp"${ab ? "" : ` title="Unplayable on the Analogue Pocket"`}>${disp}</span>` : disp; return lab + (a ? ` <span class="aka">(${esc(a)})</span>` : ""); }).join(", ") : "—"}</td>
   </tr>`;
   }).join("");
   syncFilterUI();
