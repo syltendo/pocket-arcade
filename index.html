@@ -460,6 +460,10 @@
 <div class="shell">
   <aside class="filters collapsed">
     <button id="filtertoggle" type="button" aria-expanded="false"><span>Filters</span><span id="ft-count"></span></button>
+    <div class="side-h">My SD card</div>
+    <button id="scanbtn" type="button">Scan my SD card…</button>
+    <div id="scanstatus" class="scanstatus"></div>
+    <div class="titleswitch cardswitch" id="cardswitch" role="group" aria-label="SD card filter" hidden><button type="button" data-card="all" class="on">All</button><button type="button" data-card="on">On card</button><button type="button" data-card="not">Not on card</button></div>
     <div class="side-h">Game</div>
     <div class="frow">
       <div class="wide">
@@ -519,10 +523,6 @@
       <button type="button" class="pill" data-sp="proto">Prototypes</button>
       <button type="button" class="pill" data-sp="hacks">Hacks &amp; homebrews</button>
     </div>
-    <div class="side-h">My SD card</div>
-    <button id="scanbtn" type="button">Scan my SD card…</button>
-    <div id="scanstatus" class="scanstatus"></div>
-    <div class="titleswitch cardswitch" id="cardswitch" role="group" aria-label="SD card filter" hidden><button type="button" data-card="all" class="on">All</button><button type="button" data-card="on">On card</button><button type="button" data-card="not">Not on card</button></div>
     <button id="reset">Reset all filters</button>
   </aside>
   <div class="head">
