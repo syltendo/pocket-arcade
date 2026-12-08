@@ -1685,7 +1685,7 @@ function showLBMedia(){
     vid.poster = r.snap ? snapUrl(r.snap) : (titleSnapOf(r) ? snapUrl(titleSnapOf(r)) : "");
     if (vid.dataset.cur !== it.src) { vid.src = it.src; vid.dataset.cur = it.src; }
     if (seek && vid.readyState >= 1) { try { vid.currentTime = seek; } catch (e) {} } else if (!seek) vid.currentTime = 0;
-    vid.loop = false;
+    vid.loop = !AUTOPLAY;
     vid.muted = !SND;
     $("lb-snd").hidden = false;
     updSndIcon();
@@ -3121,23 +3121,9 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     if (HVID_IMG) delete HVID_IMG._hvid;
     HVID_IMG = null;
   };
-  // Boucle pilotee en JS (Syl, 2026-12-08): sur iOS, le loop natif des
-  // WebM joue deux fois puis cale. On repart a zero sur 'ended', et si la
-  // lecture ne repart pas (seek ignore), on recharge completement le flux.
-  const loopify = v => {
-    v.loop = false;
-    v.addEventListener("ended", () => {
-      try { v.currentTime = 0; } catch (e) {}
-      const p = v.play(); if (p && p.catch) p.catch(() => {});
-      setTimeout(() => {
-        if (v.isConnected && v.paused) { try { v.load(); const p2 = v.play(); if (p2 && p2.catch) p2.catch(() => {}); } catch (e) {} }
-      }, 1000);
-    });
-  };
   const makeSnapVideo = (img, r) => {
     const v = document.createElement("video");
-    v.className = "snapvid"; v.muted = !DISP.hsound; v.playsInline = true; v.autoplay = true;
-    loopify(v);
+    v.className = "snapvid"; v.muted = !DISP.hsound; v.loop = true; v.playsInline = true; v.autoplay = true;
     v.poster = img.getAttribute("src") || "";
     v.src = VIDEO_BASE + VIDEOS[r.set];
     img.parentElement.appendChild(v);
@@ -3241,13 +3227,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   // Gameplay videos (prototype, 2026-11-24): only loaded when a game's
   // lightbox opens; if a video fails, the lightbox falls back to the snap.
   fetch("videos.json", {cache: "no-cache"}).then(r => r.ok ? r.json() : {}).catch(() => ({})).then(v => { VIDEOS = v || {}; if (VIEW === "grid") apply(); });
-  $("lb-vid").addEventListener("ended", () => {
-    if (AUTOPLAY) { navLB(1); return; }
-    const vid = $("lb-vid");
-    try { vid.currentTime = 0; } catch (e) {}
-    vid.play().catch(() => {});
-    setTimeout(() => { if (!$("lightbox").hidden && vid.paused) { try { vid.load(); vid.play().catch(() => {}); } catch (e) {} } }, 1000);
-  });
+  $("lb-vid").addEventListener("ended", () => { if (AUTOPLAY) navLB(1); });
   $("lb-vid").addEventListener("error", () => {
     const r = LB_LIST[LB_IDX];
     if (r && VIDEOS[r.set]) { delete VIDEOS[r.set]; openLB(LB_IDX); }
