@@ -2340,7 +2340,7 @@ function refreshCardUI(){
   btn.textContent = has ? "Rescan my SD card…" : "Scan my SD card…";
   st.innerHTML = has
     ? `<b>${CARD.games.length}</b> game${CARD.games.length === 1 ? "" : "s"} on your card${cardCores() ? ` · <b>${Object.keys(cardCores()).length}</b> cores detected` : ""}${CARD.imgs ? ` · <b>${CARD.imgs}</b> platform image${CARD.imgs === 1 ? "" : "s"} from your card` : ""} · scanned ${new Date(CARD.ts).toLocaleDateString()} · <button type="button" id="cardforget">forget</button>`
-    : "See which of these games are already on your Pocket SD card. Read-only: file names and platform images are read locally — nothing is uploaded or changed.";
+    : "See which games are already on your Pocket SD card. Read-only: file names and platform images are read locally. Nothing is uploaded or changed.";
   const f = $("cardforget");
   if (f) f.addEventListener("click", () => {
     CARD = null; CARDSET = new Set();
