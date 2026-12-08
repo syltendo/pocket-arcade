@@ -1221,7 +1221,7 @@ function titleSet(r){
   const order = TMODE === "jp" ? [[usT, "us"], [woT, "world"], [euT, "eu"]]
               : TMODE === "eu" ? [[usT, "us"], [woT, "world"], [jpT, "jp"]]
               : [[woT, "world"], [euT, "eu"], [jpT, "jp"]];
-  const RANK = TMODE === "jp" ? { us: 0, world: 1, eu: 2, jp: 3 }
+  const RANK = TMODE === "jp" ? { us: 0, world: 1, eu: 2, jp: 3, cn: 4 }
              : TMODE === "eu" ? { us: 0, world: 1, jp: 2, eu: 3 }
              : { world: 0, eu: 1, jp: 2, us: 3 };
   const srcOf = t => (usE && t === usE.t) ? usE
@@ -1242,6 +1242,13 @@ function titleSet(r){
         ? `<div class="ports"${tsv}><span class="westcon" data-tip="${esc(westTip(r))}">${esc(t)}${INFO_SVG}</span></div>`
         : `<div class="ports"${tsv}>${flag} ${esc(t)}</div>`;
       lines.push({ b, html });
+    }
+  }
+  if (TMODE === "jp") { // Syl, 2026-12-08 : en mode JP, les noms chinois s'affichent aussi (pas de mode CN, ce sont des sous-titres)
+    for (const e of r.regional) {
+      if (!e || e.t === want || seenT.has(e.t) || bucketOf(e) !== "cn") continue;
+      seenT.add(e.t);
+      lines.push({ b: "cn", html: `<div class="ports">${entryFlags(e)} ${esc(e.t)}</div>` });
     }
   }
   lines.sort((x, y) => (RANK[x.b] ?? 9) - (RANK[y.b] ?? 9));
