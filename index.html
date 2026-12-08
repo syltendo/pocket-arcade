@@ -2452,7 +2452,8 @@ function versionsTipHTML(r){
   const strip = t => String(t || "").replace(/\s*\([^()]*\)\s*$/, "");
   const parentBase = strip((r.versions.find(v => !v.alt) || r.versions[0] || {}).title);
   const cv = cardVersOf(r);
-  const cp = (CARD && CARD.paths && CARD.paths[keyOf(r)]) || null;
+  const cp0 = (CARD && CARD.paths && CARD.paths[keyOf(r)]) || null;
+  const cp = cp0 ? Object.fromEntries(Object.entries(cp0).filter(([, p]) => !/\.json$/i.test(p))) : null;
   const line = v => {
     const name = (v.title && strip(v.title) === parentBase && v.label) ? v.label : (v.title || v.label || v.set);
     const off = cv && !vOnCard(r, v, cv);
