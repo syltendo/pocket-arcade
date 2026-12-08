@@ -3128,11 +3128,11 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   $("grid").addEventListener("mouseover", tsHoverOver);
   $("rows").addEventListener("mouseout", tsHoverOut);
   $("grid").addEventListener("mouseout", tsHoverOut);
-  // Survol de l'IMAGE elle-même (Syl, 2026-12-01) : bascule vers l'autre
-  // capture — le gameplay si l'écran-titre est affiché, l'écran-titre du
-  // mode actif (Auto/US/JP) si c'est le gameplay. Tableau et grille.
-  // Depuis 2026-12-05 : si le jeu a une vidéo, c'est elle qui joue en
-  // boucle au survol (desktop), à la place du changement de capture.
+  // Survol de l'IMAGE elle-même (desktop) : si le jeu a une vidéo, elle
+  // joue en boucle au survol, par-dessus la capture. L'ancienne bascule
+  // écran-titre <-> gameplay au survol a été retirée (Syl, 2026-12-08) :
+  // la vignette garde la capture du réglage Screenshots, et le clic ouvre
+  // la lightbox (onglet Video si le jeu a une vidéo).
   let HVID = null, HVID_IMG = null;
   const stopHoverVideo = () => {
     if (!HVID) return;
@@ -3180,6 +3180,16 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       startTapVideo(im, r);
       return;
     }
+    // Desktop (Syl, 2026-12-08) : un clic sur une vignette dont la video
+    // de survol joue ouvre la lightbox sur l'onglet Video, en reprenant
+    // a la position de lecture du survol.
+    if (r && r.set && VIDEOS[r.set] && window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+      const t = (HVID && HVID_IMG === im) ? HVID.currentTime : 0;
+      stopHoverVideo(); stopTapVideo();
+      LB_TYPE = "video"; LB_SEEK = t;
+      openLB(+im.dataset.lbi);
+      return;
+    }
     stopHoverVideo(); stopTapVideo(); openLB(parseInt(im.dataset.lbi || "0", 10), true);
   };
   // WebKit mobile (Chrome/Safari iOS) retient le clic synthetise apres un
@@ -3212,21 +3222,12 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       HVID = makeSnapVideo(img, r); HVID_IMG = img;
       return;
     }
-    const f = DISP.thumb === "title" ? r.snap : titleSnapOf(r);
-    if (!f) return;
-    const target = snapUrl(f);
-    if (img.getAttribute("src") === target) return;
-    img.dataset.prev = img.getAttribute("src");
-    const pre = new Image();
-    pre.onload = () => { if (img.dataset.prev) img.src = target; };
-    pre.src = target;
   };
   const imgHoverOut = e => {
     if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
     const img = e.target.closest("img.snap");
     if (!img || img.contains(e.relatedTarget)) return;
     if (img._hvid) { stopHoverVideo(); return; }
-    if (img.dataset.prev) { img.src = img.dataset.prev; delete img.dataset.prev; }
   };
   $("rows").addEventListener("mouseover", imgHoverOver);
   $("grid").addEventListener("mouseover", imgHoverOver);
