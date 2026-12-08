@@ -266,6 +266,8 @@
   #scanbtn:disabled{border-color:var(--line);color:var(--muted);cursor:default}
   .scanstatus{font-size:12px;color:var(--muted);margin-top:7px;line-height:1.5}
   .scanstatus button{background:none;border:none;color:var(--accent);cursor:pointer;font:inherit;padding:0;text-decoration:underline}
+  .scanbar{height:8px;border:1px solid #fff;background:transparent;border-radius:2px;overflow:hidden}
+  .scanfill{height:100%;width:0;background:#fff;transition:width .12s linear}
   .ver{font-size:13px;margin:1px 0}
   .ver .set{margin-left:4px}
   .ports{color:var(--muted);font-size:13px}
@@ -2435,19 +2437,40 @@ async function scanCard(){
   let root;
   try { root = await window.showDirectoryPicker({ mode: "read" }); } catch (e) { return; }
   const assets = await findAssets(root) || root;
-  st.textContent = "Scanning…";
+  st.innerHTML = '<div class="scanbar"><div class="scanfill" id="scanfill"></div></div>';
+  const scanfill = $("scanfill");
+  let scanDone = 0, scanTotal = 0, scanPaint = 0;
+  const scanTick = () => { scanDone++; if (!scanfill || !scanTotal) return; const now = performance.now(); if (now - scanPaint > 80 || scanDone >= scanTotal) { scanPaint = now; scanfill.style.width = Math.min(100, Math.round(scanDone / scanTotal * 100)) + "%"; } };
+  // Tout est d'abord énuméré (noms seuls, aucune lecture) pour que le
+  // total de la barre de progression soit connu d'avance : elle ne peut
+  // que se remplir, jamais reculer (Syl, 2026-12-08).
+  let cdir = null;
+  if ((root.name || "").toLowerCase() === "cores") cdir = root;
+  else { for (const nm of ["Cores", "cores"]) { try { cdir = await root.getDirectoryHandle(nm); break; } catch (e) {} } }
+  const coreDirs = [];
+  if (cdir) { try { for await (const h of cdir.values()) if (h.kind === "directory") coreDirs.push(h); } catch (e) {} }
+  const entries = [];
+  async function collect(dir, inCommon){
+    for await (const h of dir.values()) {
+      if (h.kind === "file") entries.push([h.name, true, inCommon]);
+      else if (h.kind === "directory") { entries.push([h.name, false, inCommon]); await collect(h, inCommon || h.name === "common"); }
+    }
+  }
+  try { await collect(assets, false); } catch (e) { st.textContent = "The scan stopped early — try again."; return; }
+  let imgDir = null;
+  try { imgDir = await (await root.getDirectoryHandle("Platforms")).getDirectoryHandle("_images"); } catch (e) {}
+  const imgFiles = [];
+  if (imgDir) { try { for await (const h of imgDir.values()) if (h.kind === "file" && /\.bin$/i.test(h.name)) imgFiles.push(h); } catch (e) {} }
+  scanTotal = coreDirs.length + entries.length + imgFiles.length;
   let coresFound = null;
   try {
-    let cdir = null;
-    if ((root.name || "").toLowerCase() === "cores") cdir = root;
-    else { for (const nm of ["Cores", "cores"]) { try { cdir = await root.getDirectoryHandle(nm); break; } catch (e) {} } }
-    if (cdir) {
+    if (coreDirs.length) {
       const cf = {};
-      for await (const h of cdir.values()) {
-        if (h.kind !== "directory") continue;
+      for (const h of coreDirs) {
         let ver = "";
         try { const fh = await h.getFileHandle("core.json"); const j = JSON.parse(await (await fh.getFile()).text()); ver = ((j.core || {}).metadata || {}).version || (j.core || {}).version || ""; } catch (e) {}
         cf[h.name.toLowerCase()] = ver;
+        scanTick();
       }
       if (Object.keys(cf).length) coresFound = cf;
     }
@@ -2504,20 +2527,15 @@ async function scanCard(){
     const ss = e.sets[k];
     if (ss && ss.size === 1) (foundVers[k] || (foundVers[k] = new Set())).add([...ss][0]);
   };
-  async function walk(dir, inCommon){
-    for await (const h of dir.values()) {
-      if (h.kind === "file") {
-        const m = h.name.match(/^(.+)\.(json|zip|rom)$/i);
-        if (m) { if (set2key[m[1]]) note(m[1]); else noteTitle(m[1]); }
-        const rm = h.name.match(/^(.+)\.[a-z0-9]+$/i);
-        if (rm) noteRom(rm[1].toLowerCase());
-      } else if (h.kind === "directory") {
-        if (inCommon) { if (set2key[h.name]) note(h.name); else noteTitle(h.name); }
-        await walk(h, inCommon || h.name === "common");
-      }
-    }
+  for (const [name, isFile, inCommon] of entries) {
+    if (isFile) {
+      const m = name.match(/^(.+)\.(json|zip|rom)$/i);
+      if (m) { if (set2key[m[1]]) note(m[1]); else noteTitle(m[1]); }
+      const rm = name.match(/^(.+)\.[a-z0-9]+$/i);
+      if (rm) noteRom(rm[1].toLowerCase());
+    } else if (inCommon) { if (set2key[name]) note(name); else noteTitle(name); }
+    scanTick();
   }
-  try { await walk(assets, false); } catch (e) { st.textContent = "The scan stopped early — try again."; return; }
   if (!found.size) { st.textContent = `No arcade games found in "${root.name || "that folder"}" — pick the SD card itself.`; return; }
   const oldCores = CARD && CARD.cores, oldCts = CARD && CARD.cts;
   CARD = { ts: Date.now(), games: [...found], v2: true, vers: Object.fromEntries(Object.entries(foundVers).map(([k, s]) => [k, [...s]])) };
@@ -2528,13 +2546,11 @@ async function scanCard(){
   // Platform images from the card (Platforms/_images/*.bin), decoded
   // locally like the rest of the scan is read-only.
   try {
-    const pdir = await root.getDirectoryHandle("Platforms");
-    const idir = await pdir.getDirectoryHandle("_images");
     const blobs = {};
-    for await (const h of idir.values()) {
-      if (h.kind !== "file" || !/\.bin$/i.test(h.name)) continue;
+    for (const h of imgFiles) {
       const blob = await decodePlatformBin(await (await h.getFile()).arrayBuffer());
       if (blob) blobs[h.name.replace(/\.bin$/i, "").toLowerCase()] = blob;
+      scanTick();
     }
     if (Object.keys(blobs).length) {
       CARD.imgs = Object.keys(blobs).length;
