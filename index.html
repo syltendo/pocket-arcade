@@ -3162,7 +3162,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   // le 1er tap ne faisait rien. On intercepte donc le tap tactile a la
   // source (pointerup, avant toute la sequence souris) et on supprime
   // cette sequence. Un defilement depasse le seuil et ne declenche rien.
-  let PD = null;
+  let PD = null, TAP_GUARD = null;
   document.addEventListener("pointerdown", e => { PD = e.pointerType === "touch" ? { x: e.clientX, y: e.clientY } : null; }, true);
   document.addEventListener("pointerup", e => {
     if (!PD || e.pointerType !== "touch") return;
@@ -3171,6 +3171,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     const img = e.target.closest && e.target.closest("img.snap");
     if (!img) return;
     e.preventDefault();
+    TAP_GUARD = { t: Date.now() };
     snapTap(img);
   }, true);
   const imgHoverOver = e => {
@@ -3376,6 +3377,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   // (or Esc) to close. (Syl, 2026-11-24)
   const LB = $("lightbox");
   document.addEventListener("click", e => {
+    if (TAP_GUARD && Date.now() - TAP_GUARD.t < 600) { TAP_GUARD = null; return; }
     if (e.target.closest("#lb-prev")) { navLB(-1); return; }
     if (e.target.closest("#lb-next")) { navLB(1); return; }
     if (e.target.closest("#lb-snd")) { toggleSnd(); return; }
