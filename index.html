@@ -1674,11 +1674,12 @@ function showLBMedia(){
     lb.hidden = true;
     vid.hidden = false;
     vid.style.aspectRatio = ""; vid.style.removeProperty("--lbrn");
-    vid.onloadedmetadata = () => fitLB(vid, vid.videoWidth, vid.videoHeight);
+    const seek = LB_SEEK; LB_SEEK = 0;
+    vid.onloadedmetadata = () => { fitLB(vid, vid.videoWidth, vid.videoHeight); if (seek) { try { vid.currentTime = seek; } catch (e) {} } };
     vid.className = r.vertical ? "lb-v" : "";
     vid.poster = r.snap ? snapUrl(r.snap) : (titleSnapOf(r) ? snapUrl(titleSnapOf(r)) : "");
     if (vid.dataset.cur !== it.src) { vid.src = it.src; vid.dataset.cur = it.src; }
-    vid.currentTime = LB_SEEK; LB_SEEK = 0;
+    if (seek && vid.readyState >= 1) { try { vid.currentTime = seek; } catch (e) {} } else if (!seek) vid.currentTime = 0;
     vid.loop = !AUTOPLAY;
     vid.muted = !SND;
     $("lb-snd").hidden = false;
