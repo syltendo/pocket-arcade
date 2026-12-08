@@ -388,6 +388,10 @@
   #toolbar .viewswitch:hover,#toolbar .titleswitch:hover,#cv-toolbar .viewswitch:hover{border-color:var(--muted)}
   #setpanel .titleswitch:hover,#cv-setpanel .titleswitch:hover{border-color:var(--muted)}
   #cardswitch:hover{border-color:var(--muted)}
+  #cardswitch.off{opacity:.45}
+  #cardswitch.off:hover{border-color:var(--line)}
+  #cardswitch.off button{cursor:default}
+  #cardswitch.off button:not(.on):hover{color:var(--muted)}
   .viewswitch button,.titleswitch button{padding:7px 11px;background:transparent;border:none;color:var(--muted);cursor:pointer;font-size:13px}
   .viewswitch button svg{display:block}
   .viewswitch button.on,.titleswitch button.on{background:var(--accent);color:#fff;font-weight:600}
@@ -524,7 +528,7 @@
     <div class="side-h">My SD card</div>
     <button id="scanbtn" type="button">Scan my SD card…</button>
     <div id="scanstatus" class="scanstatus"></div>
-    <div class="titleswitch cardswitch" id="cardswitch" role="group" aria-label="SD card filter" hidden><button type="button" data-card="all" class="on">All</button><button type="button" data-card="on">On card</button><button type="button" data-card="not">Not on card</button></div>
+    <div class="titleswitch cardswitch off" id="cardswitch" role="group" aria-label="SD card filter"><button type="button" data-card="all" class="on">All</button><button type="button" data-card="on">On card</button><button type="button" data-card="not">Not on card</button></div>
     <div class="side-h">Game</div>
     <div class="frow">
       <div class="wide">
@@ -2400,7 +2404,9 @@ function instBadges(pid){
 }
 function refreshCardUI(){
   const has = !!(CARD && CARD.games);
-  $("cardswitch").hidden = !has;
+  const csw = $("cardswitch");
+  csw.classList.toggle("off", !has);
+  csw.querySelectorAll("button").forEach(b => { b.disabled = !has; });
   const st = $("scanstatus"), btn = $("scanbtn");
   if (!window.showDirectoryPicker) {
     btn.disabled = true;
