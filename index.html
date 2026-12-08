@@ -1752,7 +1752,6 @@ function showLBMedia(){
       nzEl.style.backgroundImage = 'url("' + noiseTile() + '")';
       nzEl.classList.remove("off");
       nzEl.hidden = false;
-      staticBurst(SND);
       const nzT0 = Date.now();
       if (vid._nzH) vid.removeEventListener("playing", vid._nzH);
       vid._nzH = () => {
