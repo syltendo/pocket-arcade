@@ -58617,8 +58617,8 @@
    "SNES": 1995
   },
   "ports_aka": {
-   "Genesis": "Dr. Robotnik's Mean Bean Machine",
-   "SNES": "Kirby's Avalanche / Kirby's Ghost Trap"
+   "SNES": "Kirby's Avalanche / Kirby's Ghost Trap",
+   "Genesis": "Dr. Robotnik's Mean Bean Machine"
   },
   "cores": [
    "system_c"
@@ -94542,7 +94542,7 @@
   "title": "Vs. Baseball",
   "set": "vsbball",
   "year": "1984",
-  "manufacturer": "Nintendo of America",
+  "manufacturer": "Nintendo",
   "players": 4,
   "sim": true,
   "coop": false,
@@ -95736,7 +95736,7 @@
   "title": "Vs. Mahjong",
   "set": "vsmahjng",
   "year": "1984",
-  "manufacturer": "Nintendo Co., Ltd.",
+  "manufacturer": "Nintendo",
   "players": 2,
   "sim": true,
   "coop": false,
@@ -97068,7 +97068,7 @@
   "title": "Vs. Tennis",
   "set": "vstennis",
   "year": "1984",
-  "manufacturer": "Nintendo Co., Ltd.",
+  "manufacturer": "Nintendo",
   "players": 4,
   "sim": true,
   "coop": false,
@@ -99712,8 +99712,8 @@
    "ZX Spectrum": 1989
   },
   "ports_aka": {
-   "PC Engine": "Bikkuriman World",
    "Amstrad CPC": "Super Wonder Boy in Monster Land",
+   "PC Engine": "Bikkuriman World",
    "ZX Spectrum": "Super Wonder Boy in Monster Land"
   },
   "cores": [
