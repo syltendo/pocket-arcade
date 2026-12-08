@@ -196,6 +196,7 @@
   #sharebanner button{padding:6px 10px;border-radius:7px;border:1px solid var(--line);background:transparent;color:var(--text);cursor:pointer}
   .snapcell{width:1%;white-space:nowrap}
   .snap{object-fit:contain;border-radius:6px;background:#000;display:block}
+  .snap.dar{object-fit:fill}
   .snap-h{max-width:124px}
   .snap-v{max-width:124px}
   body.shot-s .snap-h,body.shot-s .snap-v{max-width:84px}
@@ -1145,7 +1146,7 @@ function cardHtml(r){
   const meta2 = [DISP.cols.genre ? ((r.genres && r.genres.length ? r.genres : (r.genre ? [r.genre] : [])).map(g => `<span class="flink" data-genre="${esc(g)}" title="Show only this genre">${esc(g)}</span>`).join(", ") || "—") : "", DISP.cols.players ? playersPart.trim() : ""].filter(Boolean).join(" · ");
   const coreLineHtml = DISP.cols.core ? `<div class="card-meta">${coreLine}</div>` : "";
   return `<div class="card">
-    ${DISP.cols.snap ? `<div class="card-snap">${thumbOf(r) ? `<img class="snap" loading="lazy" src="${esc(snapUrl(thumbOf(r)))}" data-lbi="${r._lbi}" alt="" title="Click to enlarge">${vid}` : `<span class="card-nosnap">No screenshot</span>`}${thumbOf(r) ? favBtn : favBtnStatic}</div>` : ""}
+    ${DISP.cols.snap ? `<div class="card-snap"${r.dar?` style="aspect-ratio:${r.dar}"`:""}>${thumbOf(r) ? `<img class="snap${r.dar?" dar":""}" loading="lazy" src="${esc(snapUrl(thumbOf(r)))}" data-lbi="${r._lbi}" alt="" title="Click to enlarge">${vid}` : `<span class="card-nosnap">No screenshot</span>`}${thumbOf(r) ? favBtn : favBtnStatic}</div>` : ""}
     <div class="card-body">
       <div class="card-title">${ts.headHtml}${wikiHtml}${kindHtml}${cardPill(r)}${adminBtnHtml(r)}</div>
       ${ts.subsHtml}
@@ -1253,7 +1254,7 @@ function apply(){
       : r.brew ? ' <span class="badge b-brew">HOMEBREW</span>' : "")
       + (r.proto ? ' <span class="badge b-proto">PROTO</span>' : "");
     return `<tr>
-    <td class="snapcell c-snap">${thumbOf(r)?`<span class="snapwrap"><img class="snap ${r.vertical?"snap-v":"snap-h"}" loading="lazy" src="${esc(snapUrl(thumbOf(r)))}" data-title="${esc(r.title)}" data-lbi="${r._lbi}" alt="" title="Click to enlarge">${favBtn}</span>`:`${favBtnStatic}`}</td>
+    <td class="snapcell c-snap">${thumbOf(r)?`<span class="snapwrap"><img class="snap ${r.vertical?"snap-v":"snap-h"}${r.dar?" dar":""}"${r.dar?` style="aspect-ratio:${r.dar}"`:""} loading="lazy" src="${esc(snapUrl(thumbOf(r)))}" data-title="${esc(r.title)}" data-lbi="${r._lbi}" alt="" title="Click to enlarge">${favBtn}</span>`:`${favBtnStatic}`}</td>
     <td class="title"><span class="gtitle">${ts.headHtml}</span>${wikiHtml}${kindHtml}${cardPill(r)}${ts.subsHtml}${noteHtml}${myNoteHtml(r)}${myNoteBtn(r)}${adminBtnHtml(r)}</td>
     <td class="c-year">${r.year ? `<span class="flink" data-year="${r.year}" title="Show only ${r.year}">${r.year}</span>` : "—"}</td>
     <td class="c-pub">${r.manufacturer ? `<span class="flink" data-pub="${esc(r.manufacturer)}" title="Show only this publisher">${esc(r.manufacturer)}</span>` : "—"}</td>
@@ -1622,9 +1623,11 @@ function showLBMedia(){
     $("lb-snd").hidden = true;
     lb.hidden = false;
     lb.style.aspectRatio = ""; lb.style.removeProperty("--lbrn");
-    lb.onload = () => fitLB(lb, lb.naturalWidth, lb.naturalHeight);
+    lb.style.objectFit = r.dar ? "fill" : "";
+    if (r.dar) { const _dp = r.dar.split("/"); fitLB(lb, +_dp[0], +_dp[1]); lb.onload = null; }
+    else lb.onload = () => fitLB(lb, lb.naturalWidth, lb.naturalHeight);
     lb.src = it.src;
-    if (lb.complete && lb.naturalWidth) fitLB(lb, lb.naturalWidth, lb.naturalHeight);
+    if (!r.dar && lb.complete && lb.naturalWidth) fitLB(lb, lb.naturalWidth, lb.naturalHeight);
     lb.className = r.vertical ? "lb-v" : "";
   }
   $("lb-cap").textContent = titleSet(r).head;
