@@ -17,10 +17,10 @@
   :root{
     --bg:#0d1117; --panel:#161b22; --panel2:#1c2330; --line:#2a3242;
     --text:#e6edf3; --muted:#9aa7b8; --accent:#2e8cff; --accent2:#3fb68b;
-    --accent-rgb:46,140,255; --hl:#FFCB08; --hl-rgb:255,203,8; --hl-deep:#EDB800;
+    --accent-rgb:46,140,255; --hl:#FFCB08; --hl-rgb:255,203,8; --hl-deep:#EDB800; --hl-text:#4a3500;
     --badge:#8957e5; 
   }
-  html[data-theme="outrun"]{--accent:#16B5BD;--accent-rgb:22,181,189;--hl:#FF2800;--hl-rgb:255,40,0;--hl-deep:#D92300;--bg:#0a1214;--panel:#101b1e;--panel2:#162529;--line:#28454b}
+  html[data-theme="outrun"]{--accent:#16B5BD;--accent-rgb:22,181,189;--hl:#FF2800;--hl-rgb:255,40,0;--hl-deep:#D92300;--hl-text:#fff;--bg:#0a1214;--panel:#101b1e;--panel2:#162529;--line:#28454b}
   html[data-theme="pacman"]{--accent:#2438FF;--accent-rgb:36,56,255;--hl:#FFD800;--hl-rgb:255,216,0;--hl-deep:#E0BE00;--bg:#0a0d1d;--panel:#11152a;--panel2:#181e3a;--line:#2c3462}
   html[data-theme="neogeo"]{--accent:#006AC2;--accent-rgb:0,106,194;--hl:#DAA520;--hl-rgb:218,165,32;--hl-deep:#C2941B;--bg:#100e0a;--panel:#1a1712;--panel2:#231f16;--line:#3b3524}
   html[data-theme="sf2"]{--accent:#E60012;--accent-rgb:230,0,18;--hl:#FF7B17;--hl-rgb:255,123,23;--hl-deep:#E56A0D;--bg:#180f07;--panel:#221609;--panel2:#2d1f0e;--line:#543a1c}
@@ -31,7 +31,7 @@
   html[data-theme="dig"] .titleswitch button.on,html[data-theme="dig"] .viewswitch button.on,html[data-theme="dig"] .pill.on{color:#2a1a00}
   html[data-theme="dig"] #auth-theme .titleswitch button.on{color:#2a1a00}
   html[data-theme="don"]{--accent:#E4205C;--accent-rgb:228,32,92;--hl:#15EFFF;--hl-rgb:21,239,255;--hl-deep:#0ECFE8;--bg:#101216;--panel:#181b21;--panel2:#21252e;--line:#3a4152}
-  html[data-theme="mak"]{--accent:#7FA933;--accent-rgb:127,169,51;--hl:#886644;--hl-rgb:136,102,68;--hl-deep:#715538;--bg:#100d08;--panel:#181209;--panel2:#211a0f;--line:#47381f}
+  html[data-theme="mak"]{--accent:#7FA933;--accent-rgb:127,169,51;--hl:#886644;--hl-rgb:136,102,68;--hl-deep:#715538;--hl-text:#fff;--bg:#100d08;--panel:#181209;--panel2:#211a0f;--line:#47381f}
   html[data-theme="mak"] .titleswitch button.on,html[data-theme="mak"] .viewswitch button.on,html[data-theme="mak"] .pill.on{color:#0e240a}
   html[data-theme="mak"] #auth-theme .titleswitch button.on{color:#0e240a}
   html[data-theme="har"]{--accent:#B07FE8;--accent-rgb:176,127,232;--hl:#7FE38B;--hl-rgb:127,227,139;--hl-deep:#63C873;--bg:#120e1c;--panel:#1a1428;--panel2:#231b36;--line:#3e3260}
@@ -128,7 +128,7 @@
   .pill{font:inherit;font-size:12px;line-height:1;padding:5px 10px;border-radius:999px;border:1px solid var(--line);background:var(--panel2);color:var(--muted);cursor:pointer}
   .pill:hover{color:var(--text);border-color:var(--muted)}
   .pill.on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
-  #f-special .pill.on[data-sp="pat"],#f-special .pill.on[data-sp="proto"],#f-special .pill.on[data-sp="hacks"]{background:var(--hl);border-color:var(--hl);color:#4a3500}
+  #f-special .pill.on[data-sp="pat"],#f-special .pill.on[data-sp="proto"],#f-special .pill.on[data-sp="hacks"]{background:var(--hl);border-color:var(--hl);color:var(--hl-text)}
   .flink{cursor:pointer}
   .flink:hover{color:var(--accent)}
   #sortsel,#cv-sortsel{width:auto;background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:6px;font-size:13px;height:30px;padding:0 6px;cursor:pointer}
@@ -139,7 +139,7 @@
   select.on,#q.on{border-color:var(--hl);box-shadow:0 0 0 1px var(--hl);background:rgba(var(--hl-rgb),.08)}
   .filters label.on{color:var(--hl)}
   .filters label.check.on{font-weight:700}
-  #reset.on{background:var(--hl);border-color:var(--hl);color:#4a3500;font-weight:600}
+  #reset.on{background:var(--hl);border-color:var(--hl);color:var(--hl-text);font-weight:600}
   #chips,#cv-chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
   #chips:empty,#cv-chips:empty{display:none}
   .chip{display:inline-flex;align-items:center;gap:4px;padding:3px 4px 3px 10px;border:1px solid var(--hl);border-radius:20px;background:rgba(var(--hl-rgb),.10);font-size:12.5px}
@@ -148,7 +148,7 @@
   #backbtn{display:inline-flex;align-items:center;padding:4px 12px;border:1px solid var(--line);border-radius:20px;background:var(--panel2);color:var(--text);font-size:12.5px;font-weight:600;cursor:pointer}
   #backbtn:hover{border-color:var(--accent);color:var(--accent)}
   #reset:hover{color:var(--text);border-color:var(--muted)}
-  #reset.on:hover{background:var(--hl-deep);border-color:var(--hl-deep);color:#4a3500}
+  #reset.on:hover{background:var(--hl-deep);border-color:var(--hl-deep);color:var(--hl-text)}
   .count{color:var(--muted);margin:2px 0 10px}
   .count b{color:var(--accent)}
   /* Sticky toolbar (Syl, 2026-11-26): the view modes and the settings
@@ -253,7 +253,7 @@
   .b-vs{background:#d9534f;color:#fff}
   .b-hack{background:#b18cff;color:#25104d}
   .b-brew{background:#45c8dc;color:#05303a}
-  .b-proto{background:var(--hl);color:#4a3500}
+  .b-proto{background:var(--hl);color:var(--hl-text)}
   .snapwrap{position:relative;display:inline-block;line-height:0}
   .snapvid{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000;pointer-events:none}
   .cardpill{display:inline-block;font-size:11px;line-height:1.5;padding:0 7px;border:1px solid var(--accent2);color:var(--accent2);border-radius:10px;white-space:nowrap;vertical-align:2px}
@@ -390,7 +390,7 @@
   .viewswitch button svg{display:block}
   .viewswitch button.on,.titleswitch button.on{background:var(--accent);color:#fff;font-weight:600}
   .viewswitch button:not(.on):hover,.titleswitch button:not(.on):hover{color:var(--text)}
-  #cardswitch button.on[data-card="on"],#cardswitch button.on[data-card="not"]{background:var(--hl);color:#4a3500}
+  #cardswitch button.on[data-card="on"],#cardswitch button.on[data-card="not"]{background:var(--hl);color:var(--hl-text)}
   .setwrap{position:relative;margin-left:8px}
   #setbtn,#cv-setbtn{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:8px;background:var(--panel2);color:var(--muted);padding:7px 9px;cursor:pointer}
   #setbtn:hover,#cv-setbtn:hover{color:var(--text);border-color:var(--muted)}
