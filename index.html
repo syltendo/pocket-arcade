@@ -3142,6 +3142,37 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     TVID = makeSnapVideo(img, r); TVID_IMG = img;
     if (TVID_IO) TVID_IO.observe(TVID);
   };
+  const snapTap = im => {
+    const r = LB_LIST[+im.dataset.lbi];
+    if (r && r.set && VIDEOS[r.set] && window.matchMedia("(hover: none) and (pointer: coarse)").matches) {
+      if (TVID_IMG === im && im.isConnected) {
+        const t = TVID ? TVID.currentTime : 0;
+        stopTapVideo();
+        LB_TYPE = "video"; LB_SEEK = t;
+        openLB(+im.dataset.lbi);
+        return;
+      }
+      startTapVideo(im, r);
+      return;
+    }
+    stopHoverVideo(); stopTapVideo(); openLB(parseInt(im.dataset.lbi || "0", 10), true);
+  };
+  // WebKit mobile (Chrome/Safari iOS) retient le clic synthetise apres un
+  // tap quand la page reagit au survol (fond de ligne, etoile des listes):
+  // le 1er tap ne faisait rien. On intercepte donc le tap tactile a la
+  // source (pointerup, avant toute la sequence souris) et on supprime
+  // cette sequence. Un defilement depasse le seuil et ne declenche rien.
+  let PD = null;
+  document.addEventListener("pointerdown", e => { PD = e.pointerType === "touch" ? { x: e.clientX, y: e.clientY } : null; }, true);
+  document.addEventListener("pointerup", e => {
+    if (!PD || e.pointerType !== "touch") return;
+    const moved = Math.hypot(e.clientX - PD.x, e.clientY - PD.y) > 10; PD = null;
+    if (moved) return;
+    const img = e.target.closest && e.target.closest("img.snap");
+    if (!img) return;
+    e.preventDefault();
+    snapTap(img);
+  }, true);
   const imgHoverOver = e => {
     if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
     const img = e.target.closest("img.snap");
@@ -3354,21 +3385,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     if (mb) { LB_MI = parseInt(mb.dataset.mi || "0", 10); LB_TYPE = lbTypeOf(LB_MEDIA[LB_MI]); if (LB_TYPE !== "video") stopAutoplay(); showLBMedia(); return; }
     if (e.target.closest("#lb-img") || e.target.closest("#lb-vid")) { lbAdvance(); return; }
     const im = e.target.closest("img.snap");
-    if (im) {
-      const r = LB_LIST[+im.dataset.lbi];
-      if (r && r.set && VIDEOS[r.set] && window.matchMedia("(hover: none) and (pointer: coarse)").matches) {
-        if (TVID_IMG === im && im.isConnected) {
-          const t = TVID ? TVID.currentTime : 0;
-          stopTapVideo();
-          LB_TYPE = "video"; LB_SEEK = t;
-          openLB(+im.dataset.lbi);
-          return;
-        }
-        startTapVideo(im, r);
-        return;
-      }
-      stopHoverVideo(); stopTapVideo(); openLB(parseInt(im.dataset.lbi || "0", 10), true); return;
-    }
+    if (im) { snapTap(im); return; }
     if (e.target.closest("#lightbox")) closeLB();
   });
   document.addEventListener("keydown", e => {
