@@ -1757,6 +1757,7 @@ function setCardF(m){
   CARDF = m;
   document.querySelectorAll("#cardswitch button").forEach(b => b.classList.toggle("on", b.dataset.card === m));
   apply();
+  if (CVIEW === "index") renderCoreIndex();
 }
 
 // ---- display settings (Syl, 2026-11-25): the settings menu (gear, right
