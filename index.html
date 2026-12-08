@@ -423,6 +423,7 @@
   .card{background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden;display:flex;flex-direction:column}
   .card-snap{position:relative;background:#000;aspect-ratio:4/3;display:flex;align-items:center;justify-content:center}
   .card-snap img.snap{width:100%;height:100%;object-fit:contain;image-rendering:pixelated;cursor:zoom-in;border-radius:0}
+  .card-snap img.snap.dar{object-fit:fill}
   .card-snap .vidtag{position:absolute;left:6px;bottom:6px;background:rgba(0,0,0,.75);color:#fff;font-size:11px;padding:2px 8px;border-radius:10px;pointer-events:none}
 .rflag{display:inline-block;width:1.28em;height:.96em;border-radius:2px;vertical-align:-.13em;margin-right:.22em;box-shadow:inset 0 0 0 1px rgba(130,145,165,.4)}
   .card-nosnap{color:var(--muted);font-size:12px}
@@ -1212,7 +1213,7 @@ function titleSet(r){
       seenT.add(t);
       let b = slotKey, flag = flagSvg(slotKey);
       const srcE = t === r.west ? null : srcOf(t);
-      if (srcE) { flag = entryFlags(srcE) || slotFlag; b = bucketOf(srcE) || b; }
+      if (srcE) { flag = entryFlags(srcE) || flag; b = bucketOf(srcE) || b; }
       const tsv = b === "jp" ? ' data-tsv="jp"' : b === "us" ? ' data-tsv="us"' : b === "eu" ? ' data-tsv="eu"' : "";
       const html = ((t === r.west && r.west_console) || (t === r.title && r.title_console))
         ? `<div class="ports"${tsv}><span class="westcon" data-tip="${esc(westTip(r))}">${esc(t)}${INFO_SVG}</span></div>`
