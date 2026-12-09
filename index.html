@@ -1022,6 +1022,11 @@ function ensureCoreShell(){
   function refreshCvQBtn(){ cvqbtn.classList.toggle("on", CV_QUERY.trim() !== "" || cvqpop.classList.contains("open")); }
   function setCvQPop(open){ cvqpop.classList.toggle("open", open); cvqbtn.setAttribute("aria-expanded", String(open)); refreshCvQBtn(); if (open) $("cv-q").focus(); }
   cvqbtn.addEventListener("click", e => { e.stopPropagation(); setCvQPop(!cvqpop.classList.contains("open")); });
+  $("cv-q").addEventListener("keydown", e => {
+    if (e.key !== "Enter") return;
+    if (cvqpop.classList.contains("open")) { e.preventDefault(); setCvQPop(false); $("cv-q").blur(); }
+    else if (window.matchMedia("(max-width: 860px)").matches) { e.preventDefault(); $("cv-q").blur(); }
+  });
   document.addEventListener("click", e => { if (cvqpop.classList.contains("open") && !e.target.closest("#cv-qwrap")) setCvQPop(false); });
   $("cv-chips").addEventListener("click", chipsClick);
   $("cv-instonly").addEventListener("change", ev => { CV_INSTONLY = ev.target.checked; cvSavePrefs(); renderCoreIndex(); });
@@ -3796,6 +3801,12 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     if (open) $("q").focus();
   }
   qbtn.addEventListener("click", e => { e.stopPropagation(); setQPop(!qpop.classList.contains("open")); });
+  // Mobile : Entree ferme le champ de recherche (popup + clavier) (Syl, 2026-12-09)
+  $("q").addEventListener("keydown", e => {
+    if (e.key !== "Enter") return;
+    if (qpop.classList.contains("open")) { e.preventDefault(); setQPop(false); $("q").blur(); }
+    else if (window.matchMedia("(max-width: 860px)").matches) { e.preventDefault(); $("q").blur(); }
+  });
   document.addEventListener("click", e => {
     if (qpop.classList.contains("open") && !e.target.closest("#qwrap")) setQPop(false);
     refreshQBtn();
