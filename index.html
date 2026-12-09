@@ -1815,9 +1815,7 @@ function renderLbInfo(r){
   row("Genre", (r.genres && r.genres.length ? r.genres : (r.genre ? [r.genre] : [])).map(esc).join(", "));
   row("Players", (r.players ? `${r.players} player${r.players > 1 ? "s" : ""}${r.players > 1 && !r.sim ? " (alternating)" : ""}` : "") + (r.coop ? ' <span class="badge b-coop">CO-OP</span>' : "") + (r.comp ? ' <span class="badge b-vs">VERSUS</span>' : ""));
   row("Core", (r.core_authors && r.core_authors.length) ? r.core_authors.map(pa => `${esc(pa.platform)} (${pa.authors.map(a => esc(a.name)).join(", ")})`).join("<br>") : (r.platforms || []).map(esc).join("<br>"));
-  row("Ports", (r.home_ports || []).length ? portsByYear(r).map(p => { const a = (r.ports_aka || {})[p]; const np = (r.ports_np || []).includes(p); return (np ? `<span class="portnp">${esc(p)}</span>` : esc(p)) + (a ? ` <span class="aka">(${esc(a)})</span>` : ""); }).join(", ") : "");
-  row("Versions", r.versions && r.versions.length ? `<span class="vcount" data-tiphtml="${esc(versionsTipHTML(r))}">${vcountText(r)}</span>` : "");
-  $("lb2-meta").innerHTML = rows.join("");
+  row("Versions", r.versions && r.versions.length ? `<span class="vcount" data-tiphtml="${esc(versionsTipHTML(r))}">${vcountText(r)}</span>` : "");  row("Ports", (r.home_ports || []).length ? portsByYear(r).map(p => { const a = (r.ports_aka || {})[p]; const np = (r.ports_np || []).includes(p); return (np ? `<span class="portnp">${esc(p)}</span>` : esc(p)) + (a ? ` <span class="aka">(${esc(a)})</span>` : ""); }).join(", ") : "");  $("lb2-meta").innerHTML = rows.join("");
   const nt = noteOf(r);
   $("lb2-notes").innerHTML = ((nt && DISP.notes) ? `<div class="gnote">${esc(nt)}</div>` : "") + myNoteHtml(r) + myNoteBtn(r);
   const st = $("lb2-star"), inL = inAnyList(keyOf(r));
