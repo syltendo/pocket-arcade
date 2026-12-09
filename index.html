@@ -1291,7 +1291,7 @@ function routeHash(){
 }
 window.addEventListener("hashchange", routeHash);
 function syncSecSwitch(){
-  $("secswitch").hidden = !!COREVIEW;
+  $("secswitch").hidden = !!COREVIEW || !$("listhead").hidden;
   const cores = location.hash.startsWith("#cores") || location.hash.startsWith("#c=");
   document.querySelectorAll("#secswitch [data-sec]").forEach(b => b.classList.toggle("on", (b.dataset.sec === "cores") === cores));
 }
