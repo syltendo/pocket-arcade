@@ -479,6 +479,8 @@
   #lb-backlog{order:5}
   body.lb2 #favmenu{z-index:90}
   body.lb2 #lb-snd{display:none}
+  #lb-close{position:absolute;top:10px;right:10px;width:32px;height:32px;display:flex;align-items:center;justify-content:center;padding:0;background:transparent;border:none;border-radius:50%;color:var(--muted);cursor:pointer;z-index:5}
+  #lb-close:hover{background:rgba(255,255,255,.12);color:#fff}
   body.lb2 #lb-media{margin-top:12px;position:relative;z-index:2;border-color:transparent}
   body.lb2 #lb-media button,body.lb2 #lb-backlog button,body.lb2 .lbbtn,body.lb2 #lb2-star{border:1px solid rgba(0,0,0,.55);box-shadow:inset 0 1px 0 rgba(255,255,255,.20),inset 0 -2px 0 rgba(0,0,0,.30),0 2px 0 rgba(0,0,0,.45),0 5px 10px rgba(0,0,0,.35);transition:transform .05s ease,box-shadow .05s ease,filter .15s ease}
   body.lb2 #lb-media button:not(.on),body.lb2 #lb-backlog button:not(.on),body.lb2 .lbbtn,body.lb2 #lb2-star{background:linear-gradient(180deg,color-mix(in srgb,var(--panel2) 80%,#fff 20%),var(--panel))}
@@ -488,7 +490,7 @@
   #setpanel #dc-lbsound-row{display:flex}
   body.lb2 td.title .gtitle,body.lb2 td.title .ports,body.lb2 .card-title,body.lb2 .card-body .ports{cursor:pointer}
   body.lb2 #lightbox{padding:30px}
-  body.lb2 #lb2-wrap{display:flex;gap:28px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:26px 28px;max-width:1140px;max-height:calc(100vh - 60px);box-shadow:0 18px 60px rgba(0,0,0,.6);cursor:default;text-align:left}
+  body.lb2 #lb2-wrap{position:relative;display:flex;gap:28px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:26px 28px;max-width:1140px;max-height:calc(100vh - 60px);box-shadow:0 18px 60px rgba(0,0,0,.6);cursor:default;text-align:left}
   body.lb2 #lb2-media{display:flex;flex-direction:column;align-items:center;flex:none}
   body.lb2 #lightbox img,body.lb2 #lightbox video{width:min(600px,calc(min(68vh,540px)*var(--lbrn)))}
   body.lb2 #lb2-info{display:block;width:332px;flex:none;overflow-y:auto;padding-right:2px}
@@ -1855,6 +1857,8 @@ function renderLbInfo(r){
 }
 if (LB2) document.body.classList.add("lb2");
 document.addEventListener("DOMContentLoaded", () => {
+  const _cl = $("lb-close");
+  if (_cl) _cl.addEventListener("click", e => { e.stopPropagation(); closeLB(); });
   const _st = $("lb2-star");
   if (_st) _st.addEventListener("click", e => { e.stopPropagation(); openFavMenu(e.currentTarget, e.currentTarget.dataset.key); });
   // LB2 (test, Syl 2026-12-08) : survoler un titre regional dans la
@@ -3893,7 +3897,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
 });
 </script>
 <div id="tip" role="tooltip"></div>
-<div id="lightbox" hidden><button id="lb-prev" class="lb-nav" type="button" aria-label="Previous game">‹</button><div id="lb2-wrap"><div id="lb2-media"><img id="lb-img" alt=""><span id="lb-vidwrap" hidden><video id="lb-vid" muted loop playsinline preload="none"></video><span id="lb-crt"></span><span id="lb-noise" class="snapnoise" hidden></span></span><div id="lb-media" role="group" aria-label="Media" hidden></div></div><div id="lb2-info"><div id="lb-cap"></div><div id="lb2-subs"></div><div id="lb2-meta"></div><div id="lb2-notes"></div><div id="lb2-actions"><div id="lb-backlog" hidden></div><button id="lb2-star" class="favbtn" type="button" title="Add to a list" hidden>☆</button></div></div></div><button id="lb-snd" type="button" hidden aria-label="Toggle sound"></button><button id="lb-next" class="lb-nav" type="button" aria-label="Next game">›</button></div>
+<div id="lightbox" hidden><button id="lb-prev" class="lb-nav" type="button" aria-label="Previous game">‹</button><div id="lb2-wrap"><button id="lb-close" type="button" aria-label="Close"><svg width="15" height="15" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M2 2 L10 10 M10 2 L2 10"/></svg></button><div id="lb2-media"><img id="lb-img" alt=""><span id="lb-vidwrap" hidden><video id="lb-vid" muted loop playsinline preload="none"></video><span id="lb-crt"></span><span id="lb-noise" class="snapnoise" hidden></span></span><div id="lb-media" role="group" aria-label="Media" hidden></div></div><div id="lb2-info"><div id="lb-cap"></div><div id="lb2-subs"></div><div id="lb2-meta"></div><div id="lb2-notes"></div><div id="lb2-actions"><div id="lb-backlog" hidden></div><button id="lb2-star" class="favbtn" type="button" title="Add to a list" hidden>☆</button></div></div></div><button id="lb-snd" type="button" hidden aria-label="Toggle sound"></button><button id="lb-next" class="lb-nav" type="button" aria-label="Next game">›</button></div>
 <script data-goatcounter="https://pocket-arcade.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>
