@@ -2424,7 +2424,7 @@ function myNoteHtml(r){
 }
 function myNoteBtn(r){
   if (!DISP.mynotes || MYNOTES[keyOf(r)]) return "";
-  return `<button class="mynotebtn" data-madd="${esc(keyOf(r))}" type="button" title="Add your note (private)">✎ Add a note…</button>`;
+  return `<button class="mynotebtn" data-madd="${esc(keyOf(r))}" type="button" title="Add a note (only visible to you)">✎ Add a note…</button>`;
 }
 function indexMyNotesAll(){
   if (typeof DATA === "undefined" || !DATA.length) return;
