@@ -1937,19 +1937,26 @@ function staticBurst(on){
   if (!on) return;
   try {
     AC = AC || new (window.AudioContext || window.webkitAudioContext)();
-    if (AC.state === "suspended") AC.resume();
-    if (AC.state !== "running") return;
-    const dur = 0.35, sr = AC.sampleRate, buf = AC.createBuffer(1, Math.floor(sr * dur), sr), d = buf.getChannelData(0);
-    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
-    const src = AC.createBufferSource(); src.buffer = buf;
-    const f = AC.createBiquadFilter(); f.type = "bandpass"; f.frequency.value = 1800; f.Q.value = 0.5;
-    const g = AC.createGain(), t = AC.currentTime;
-    g.gain.setValueAtTime(0.0001, t);
-    g.gain.exponentialRampToValueAtTime(0.1, t + 0.03);
-    g.gain.setValueAtTime(0.1, t + dur - 0.12);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    src.connect(f); f.connect(g); g.connect(AC.destination);
-    src.start(t); src.stop(t + dur);
+    const play = () => {
+      if (AC.state !== "running") return;
+      const dur = 0.35, sr = AC.sampleRate, buf = AC.createBuffer(1, Math.floor(sr * dur), sr), d = buf.getChannelData(0);
+      for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+      const src = AC.createBufferSource(); src.buffer = buf;
+      const f = AC.createBiquadFilter(); f.type = "bandpass"; f.frequency.value = 1800; f.Q.value = 0.5;
+      const g = AC.createGain(), t = AC.currentTime;
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(0.1, t + 0.03);
+      g.gain.setValueAtTime(0.1, t + dur - 0.12);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      src.connect(f); f.connect(g); g.connect(AC.destination);
+      src.start(t); src.stop(t + dur);
+    };
+    // iOS : resume() est asynchrone et l'ancien code abandonnait si le
+    // contexte n'etait pas deja "running" a l'appel — le burst ne
+    // partait jamais (regression signalee par Syl, 2026-12-08). On joue
+    // des que le contexte tourne, y compris apres un etat "interrupted".
+    if (AC.state === "running") play();
+    else { const pr = AC.resume(); if (pr && pr.then) pr.then(play).catch(() => {}); }
   } catch (e) {}
 }
 function mediaOf(r){
