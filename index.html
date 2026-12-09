@@ -478,8 +478,23 @@
   #lb-cap{order:4}
   #lb-backlog{order:5}
   body.lb2 #favmenu{z-index:90}
-  #lb-close,#aboutclose,#statsclose{position:fixed;top:14px;right:14px;width:44px;height:44px;display:flex;align-items:center;justify-content:center;padding:0;background:rgba(255,255,255,.12);border:none;border-radius:50%;color:#fff;cursor:pointer;z-index:5}
-  #lb-close:hover,#aboutclose:hover,#statsclose:hover{background:rgba(255,255,255,.25)}
+  #lb-close,#aboutclose,#statsclose,#pkclose{position:fixed;top:14px;right:14px;width:44px;height:44px;display:flex;align-items:center;justify-content:center;padding:0;background:rgba(255,255,255,.12);border:none;border-radius:50%;color:#fff;cursor:pointer;z-index:5}
+  #lb-close:hover,#aboutclose:hover,#statsclose:hover,#pkclose:hover{background:rgba(255,255,255,.25)}
+  #pickmodal{position:fixed;inset:0;background:rgba(4,8,14,.66);z-index:120;display:flex;align-items:center;justify-content:center;overflow:auto;padding:22px 10px}
+  #pickmodal[hidden]{display:none}
+  #pickmodal .pk-card{display:flex;flex-direction:column;max-height:calc(100dvh - 44px);padding:0;overflow:hidden;max-width:640px}
+  .pk-head{padding:18px 22px 12px;border-bottom:1px solid var(--line);flex:none}
+  .pk-head h3{margin:0 0 10px;font-size:19px;font-weight:600}
+  #pk-q{width:100%;height:38px;font-size:16px;background:var(--panel2);border:1px solid var(--line);border-radius:8px;color:var(--text);padding:0 12px;box-sizing:border-box}
+  #pk-list{overflow-y:auto;padding:8px 22px 16px}
+  .pk-row{display:flex;align-items:center;gap:12px;padding:7px 0;border-bottom:1px solid var(--line)}
+  .pk-img{width:76px;height:56px;object-fit:contain;background:#111;border-radius:4px;flex:none}
+  .pk-main{flex:1;min-width:0;display:flex;flex-direction:column}
+  .pk-title{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pk-meta{color:var(--muted);font-size:12.5px}
+  .pk-btn{flex:none;padding:6px 13px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--muted);cursor:pointer;font-size:12.5px}
+  .pk-btn.on{background:#fff;color:#141414;border-color:#fff;font-weight:600}
+  .pk-none{color:var(--muted);text-align:center;padding:18px 0}
   body.lb2 #lb-media{margin-top:12px;position:relative;z-index:2;border-color:transparent;border-radius:999px}
   body.lb2 #lightbox #lb-vidwrap{--lbrn:1.3333;aspect-ratio:4/3;width:min(600px,calc(min(68vh,540px)*var(--lbrn)))}
   body.lb2 #lightbox #lb-vidwrap.lb-v{--lbrn:.7941;aspect-ratio:27/34}
@@ -762,7 +777,7 @@
       <div class="listtitlerow">
         <h2 id="listtitle">All games</h2>
         
-        <span class="listactions"><button id="l-share" type="button" hidden>Share</button><button id="l-copy" type="button" hidden>Save a copy</button><button id="l-del" type="button" hidden>Delete</button></span>
+        <span class="listactions"><button id="l-add" type="button" hidden>Add games</button><button id="l-share" type="button" hidden>Share</button><button id="l-copy" type="button" hidden>Save a copy</button><button id="l-del" type="button" hidden>Delete</button></span>
       </div>
       <p id="listdesc" hidden></p>
     </div>
@@ -779,6 +794,7 @@
   </section>
   <section id="coreview" hidden></section>
   <section id="statsview" hidden></section>
+  <div id="pickmodal" hidden><div class="af-card pk-card"><div class="pk-head"><h3 id="pk-title">Add games</h3><input type="search" id="pk-q" placeholder="Search by title or MAME set…" aria-label="Search games"></div><div id="pk-list"></div></div><button type="button" id="pkclose" aria-label="Close"><svg width="15" height="15" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M2 2 L10 10 M10 2 L2 10"/></svg></button></div>
   <footer>
   <p>Data: <a href="https://openfpga-library.github.io/analogue-pocket/">openFPGA Library</a> (core list &amp; releases; game lists come from each core's own instance files),
   MAME 0.264 metadata (year, publisher, players, orientation, parent/clone grouping), genres from
@@ -1095,7 +1111,7 @@ function renderCoreHead(){
   const title = $("listtitle");
   title.innerHTML = esc(e.label) + ' <span class="corepill">CORE</span>' + (e.patreon ? " " + LOCK_ICO : "");
   title.classList.remove("own"); title.title = "";
-  $("l-share").hidden = true; $("l-del").hidden = true; $("l-copy").hidden = true;
+  $("l-add").hidden = true; $("l-share").hidden = true; $("l-del").hidden = true; $("l-copy").hidden = true;
   const parts = [];
   const cdesc = coreDescOf(COREVIEW.pid, m);
   const clink = coreLinkOf(COREVIEW.pid, m);
@@ -2258,6 +2274,7 @@ function refreshListHead(){
     desc.textContent = l.desc || "✎ Add a description…";
     desc.title = own ? "Click to edit the description" : "";
   } else { desc.hidden = true; desc.classList.remove("descwhite"); }
+  $("l-add").hidden = !own;
   $("l-share").hidden = !own;
   $("l-del").hidden = !own;
   $("l-copy").hidden = !(l && l === sharedList);
@@ -3736,6 +3753,52 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     const url = location.origin + location.pathname + "#l=" + payload;
     try { await navigator.clipboard.writeText(url); alert("Share link copied — anyone opening it can view this list and save a copy."); }
     catch(e) { prompt("Copy this share link:", url); }
+  });
+  // Picker d'ajout a une liste (Syl, 2026-12-09) : version allegee — la
+  // recherche reste affichee en haut, les lignes montrent capture, nom,
+  // annee et editeur (pas de noms regionaux, ils sont dans les listes).
+  let pkList = null, pkAll = [];
+  function pickerMatch(r, q){
+    if (!q) return true;
+    const nq = normSearch(q);
+    const qtoks = [...new Set(nq.split(/[^a-z0-9]+/).filter(t => t.length >= 2))];
+    const cq = q.replace(/[^a-z0-9]+/g, "");
+    return r._q.includes(nq) || (qtoks.length > 1 && r._qt && qtoks.every(t => r._qt.has(t))) || (cq.length >= 4 && (r._qc || "").includes(cq));
+  }
+  function renderPicker(){
+    if (!pkList) return;
+    const q = $("pk-q").value.trim().toLowerCase();
+    const inL = new Set(pkList.games);
+    const rows = pkAll.filter(r => pickerMatch(r, q));
+    $("pk-list").innerHTML = rows.map(r => {
+      const k = keyOf(r), on = inL.has(k), th = thumbOf(r);
+      const meta = [r.year, r.manufacturer].filter(Boolean).join(" · ");
+      return `<div class="pk-row">${th ? `<img class="pk-img" loading="lazy" src="${esc(snapUrl(th))}" alt="">` : `<span class="pk-img"></span>`}<span class="pk-main"><span class="pk-title">${esc(titleSet(r).head)}</span>${meta ? `<span class="pk-meta">${esc(meta)}</span>` : ""}</span><button type="button" class="pk-btn${on ? " on" : ""}" data-pk="${esc(k)}">${on ? "✓ Added" : "Add"}</button></div>`;
+    }).join("") || `<p class="pk-none">No game matches your search.</p>`;
+  }
+  function openPicker(){
+    const l = activeList(); if (!l || l === sharedList) return;
+    pkList = l;
+    pkAll = [...DATA].sort((a, b) => titleSet(a).head.localeCompare(titleSet(b).head));
+    $("pk-title").textContent = "Add games to “" + l.name + "”";
+    $("pk-q").value = "";
+    renderPicker();
+    $("pickmodal").hidden = false;
+    $("pk-q").focus();
+  }
+  function closePicker(){ $("pickmodal").hidden = true; pkList = null; }
+  $("l-add").addEventListener("click", openPicker);
+  $("pkclose").addEventListener("click", closePicker);
+  $("pickmodal").addEventListener("click", e => { if (e.target === $("pickmodal")) closePicker(); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("pickmodal").hidden) closePicker(); });
+  $("pk-q").addEventListener("input", renderPicker);
+  $("pk-q").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); $("pk-q").blur(); } });
+  $("pk-list").addEventListener("click", e => {
+    const b = e.target.closest("[data-pk]"); if (!b || !pkList) return;
+    toggleInList(pkList, b.dataset.pk);
+    const on = pkList.games.includes(b.dataset.pk);
+    b.classList.toggle("on", on);
+    b.textContent = on ? "✓ Added" : "Add";
   });
   // shared list from the URL hash
   if (location.hash.startsWith("#l=")) {
