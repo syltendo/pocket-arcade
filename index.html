@@ -1250,18 +1250,19 @@ function openAbout(){
   $("ab-games").textContent = DATA.length;
   if (CORES) $("ab-cores").textContent = Object.keys(CORES).length;
   else ensureCores(() => { if (!$("aboutmodal").hidden) $("ab-cores").textContent = Object.keys(CORES).length; });
-  $("aboutmodal").hidden = false;
+  $("aboutmodal").hidden = false; syncScrollLock();
 }
-function closeAbout(){ const m = $("aboutmodal"); if (m) m.hidden = true; }
+function closeAbout(){ const m = $("aboutmodal"); if (m) m.hidden = true; syncScrollLock(); }
 function openStats(){
   const sv = $("statsview");
   sv.innerHTML = `<div class="af-card"><h2>Statistics</h2><p class="stats-sub">The database in numbers \u2014 computed live from the current data.</p>` + statsHtml() + `</div><button type="button" id="statsclose" aria-label="Close"><svg width="15" height="15" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M2 2 L10 10 M10 2 L2 10"/></svg></button>`;
-  sv.hidden = false;
+  sv.hidden = false; syncScrollLock();
   $("statsclose").addEventListener("click", closeStatsUI);
 }
 function closeStats(){
   const sv = $("statsview");
   if (sv) sv.hidden = true;
+  syncScrollLock();
 }
 function closeStatsUI(){
   closeStats();
@@ -1874,7 +1875,8 @@ function setHardMuted(v, m){
 function stopLB(){ const vid = $("lb-vid"); if (vid) vid.pause(); }
 function syncScrollLock(){
   const lb = $("lightbox"), am = $("admin-modal");
-  const on = (lb && !lb.hidden) || (am && !am.hidden);
+  const on = (lb && !lb.hidden) || (am && !am.hidden)
+    || ["aboutmodal", "statsview", "pickmodal"].some(id => { const m = $(id); return m && !m.hidden; });
   document.body.style.overflow = on ? "hidden" : "";
   document.body.style.overscrollBehavior = on ? "none" : "";
 }
@@ -3794,10 +3796,10 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     $("pk-title").textContent = "Add games to “" + l.name + "”";
     $("pk-q").value = "";
     renderPicker();
-    $("pickmodal").hidden = false;
+    $("pickmodal").hidden = false; syncScrollLock();
     $("pk-q").focus();
   }
-  function closePicker(){ $("pickmodal").hidden = true; pkList = null; }
+  function closePicker(){ $("pickmodal").hidden = true; pkList = null; syncScrollLock(); }
   $("l-add").addEventListener("click", openPicker);
   $("pkclose").addEventListener("click", closePicker);
   $("pickmodal").addEventListener("click", e => { if (e.target === $("pickmodal")) closePicker(); });
