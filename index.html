@@ -857,7 +857,7 @@ function portYearKey(r, p){ const y = (r.port_years || {})[p]; const m = y != nu
 function portsByYear(r){ return [...(r.home_ports || [])].sort((a, b) => portYearKey(r, a) - portYearKey(r, b)); }
 PORT_MACHINES.forEach(([f, a]) => { if (a !== f) PORT_ABBREV[f] = a; });
 let DATA = [];
-let sortKey = "title", sortDir = 1;   // tri par defaut : par nom, A vers Z (Syl, 2026-12-07)
+let sortKey = "added", sortDir = -1;   // tri par defaut : derniers ajouts d'abord (Syl, 2026-12-09 ; remplace le defaut par nom du 2026-12-07)
 const SORTVAL = {
   title:   r => titleSet(r).head.toLowerCase(),
   year:    r => r.year,
@@ -3851,7 +3851,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   });
   const goHome = () => {
     for (const d of FILTER_DEFS) if (d.active()) d.clear();
-    if (sortKey === "added" || sortKey === "updated") { sortKey = "title"; sortDir = 1; markHeaders(); }
+    if (sortKey === "updated") { sortKey = "added"; sortDir = -1; markHeaders(); }
     $("q").value = "";
     if (sharedList) { sharedList = null; $("sharebanner").style.display = "none"; }
     activeListId = "";
