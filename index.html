@@ -1906,7 +1906,7 @@ function renderLbInfo(r){
   const nt = noteOf(r);
   $("lb2-notes").innerHTML = ((nt && DISP.notes) ? `<div class="gnote">${esc(nt)}</div>` : "") + myNoteHtml(r) + myNoteBtn(r);
   const st = $("lb2-star"), inL = inAnyList(keyOf(r));
-  st.hidden = false; st.dataset.key = keyOf(r); st.classList.toggle("on", inL); st.innerHTML = (inL ? "\u2605" : "\u2606") + " Add to a list";
+  st.hidden = false; st.dataset.key = keyOf(r); st.classList.toggle("on", inL); st.innerHTML = (inL ? "\u2605" : "\u2606") + " Lists";
 }
 if (LB2) document.body.classList.add("lb2");
 document.addEventListener("DOMContentLoaded", () => {
