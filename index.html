@@ -619,6 +619,16 @@
     #setpanel #thumbswitch{break-after:avoid}
     #setpanel .titleswitch button,#cv-setpanel .titleswitch button{min-width:0;padding-left:3px;padding-right:3px;font-size:12px}
   }
+  @media (max-width:860px) and (orientation:portrait){
+    .headmain{display:contents}
+    .titlerow{display:contents}
+    header{align-items:center;row-gap:8px}
+    #aboutbtn,#statsbtn{order:1}
+    #authbox{order:2;padding-top:0}
+    .titlerow h1{order:3;flex:0 0 100%}
+    header .sub{order:4;flex:0 0 100%}
+    #secswitch{order:5}
+  }
 </style>
 </head>
 <body>
