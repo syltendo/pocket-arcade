@@ -671,7 +671,7 @@
       </div>
       <div>
         <label for="f-backlog">Backlog</label>
-        <select id="f-backlog"><option value="">All games</option><option value="want">Want to play</option><option value="playing">Playing</option><option value="done">Finished</option><option value="none">Not in backlog</option></select>
+        <select id="f-backlog"><option value="">All games</option><option value="want">Want to play</option><option value="playing">Playing</option><option value="done">Finished</option></select>
       </div>
     </div>
     <div class="frow">
@@ -1464,7 +1464,7 @@ function gamePass(r){
   if (genre && !(r.genres || []).includes(genre)) return false;
   if (pub && !pubHeads(r.manufacturer).includes(pub)) return false;
   const blf = $("f-backlog").value;
-  if (blf === "none" ? BACKLOG[keyOf(r)] : (blf && BACKLOG[keyOf(r)] !== blf)) return false;
+  if (blf && BACKLOG[keyOf(r)] !== blf) return false;
   if (board && !r.boards.includes(board)) return false;
   if (port && !(r._ports || []).includes(port)) return false;
   if (year && decade(r.year) !== year) return false;
