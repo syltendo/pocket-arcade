@@ -1279,6 +1279,13 @@ function routeHash(){
   if (h.startsWith("#c=")) { const pid = decodeURIComponent(h.slice(3)).toLowerCase(); openCorePage(pid); }
   else if (h === "#stats") { COREVIEW = null; CVIEW = null; COREF = ""; openStats(); }
   else if (h === "#cores") { if (COREVIEW) { COREVIEW = null; COREF = ""; $("f-core").value = ""; refreshListHead(); } ensureCores(renderCoreIndex); }
+  else if (h.startsWith("#list=")) {
+    const id = decodeURIComponent(h.slice(6));
+    const l = lists.find(x => x.id === id);
+    if (CVIEW) { closeCoreUI(); CVIEW = null; }
+    if (l) { if (activeListId !== id || COREVIEW) { COREVIEW = null; COREF = ""; activeListId = id; refreshListHead(); apply(); } }
+    else if (activeListId) { activeListId = ""; history.replaceState(null, "", location.pathname + location.search); refreshListHead(); apply(); }
+  }
   else if (CVIEW) { closeCoreUI(); CVIEW = null; refreshListHead(); apply(); }
 }
 window.addEventListener("hashchange", routeHash);
@@ -2259,6 +2266,11 @@ function refreshListHead(){
   if (activeListId === "shared" && !sharedList) activeListId = "";
   const l = activeList();
   const own = !!l && l !== sharedList;
+  // L'URL reflete la liste active (Syl, 2026-12-09) : un reload rouvre la
+  // liste au lieu de revenir a la racine. Les listes partagees (#l=) ont
+  // deja leur propre URL ; avant le routage initial, on ne touche a rien.
+  if (own) { const want = "#list=" + encodeURIComponent(l.id); if (location.hash !== want && !location.hash.startsWith("#l=")) history.replaceState(null, "", want); }
+  else if (!l && _routed && location.hash.startsWith("#list=")) history.replaceState(null, "", location.pathname + location.search);
   $("listhead").hidden = !l;
   const title = $("listtitle");
   title.textContent = l ? l.name : "All games";
