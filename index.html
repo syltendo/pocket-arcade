@@ -1828,8 +1828,14 @@ let SND = true;
 try { SND = localStorage.getItem("padb_sound") !== "0"; } catch (e) {}
 const SND_ON_SVG = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4z" fill="currentColor" stroke="none"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9.5 9.5 0 0 1 0 13"/></svg>';
 const SND_OFF_SVG = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4z" fill="currentColor" stroke="none"/><line x1="16" y1="9" x2="22" y2="15"/><line x1="22" y1="9" x2="16" y2="15"/></svg>';
+function setHardMuted(v, m){
+  v.muted = m;
+  v.defaultMuted = m;
+  if (m) { v.setAttribute("muted", ""); v.volume = 0; }
+  else { v.removeAttribute("muted"); v.volume = 1; }
+}
 function updSndIcon(){ const b = $("lb-snd"), vid = $("lb-vid"); if (b) b.innerHTML = (vid && !vid.muted) ? SND_ON_SVG : SND_OFF_SVG; }
-function toggleSnd(){ const vid = $("lb-vid"); SND = !SND; try { localStorage.setItem("padb_sound", SND ? "1" : "0"); } catch (e) {} vid.muted = !SND; if (SND) vid.play().catch(() => {}); updSndIcon(); }
+function toggleSnd(){ const vid = $("lb-vid"); SND = !SND; try { localStorage.setItem("padb_sound", SND ? "1" : "0"); } catch (e) {} setHardMuted(vid, !SND); if (SND) vid.play().catch(() => {}); updSndIcon(); }
 function stopLB(){ const vid = $("lb-vid"); if (vid) vid.pause(); }
 function syncScrollLock(){
   const lb = $("lightbox"), am = $("admin-modal");
@@ -1961,6 +1967,7 @@ function showLBMedia(){
   const r = LB_LIST[LB_IDX], it = LB_MEDIA[LB_MI], lb = $("lb-img"), vid = $("lb-vid");
   if (!r || !it) return;
   if (it.t === "vid") {
+    setHardMuted(vid, !SND);
     lb.hidden = true;
     $("lb-vidwrap").hidden = false;
     $("lb-crt").hidden = !DISP.crt;
@@ -1997,7 +2004,6 @@ function showLBMedia(){
     if (vid.dataset.cur !== it.src) { vid.src = it.src; vid.dataset.cur = it.src; }
     if (seek && vid.readyState >= 1) { try { vid.currentTime = seek; } catch (e) {} } else if (!seek) vid.currentTime = 0;
     vid.loop = !AUTOPLAY;
-    vid.muted = !SND;
     $("lb-snd").hidden = false;
     updSndIcon();
     vid.play().catch(() => { if (!vid.muted) { vid.muted = true; updSndIcon(); vid.play().catch(() => {}); } });
@@ -3529,7 +3535,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
 
   const makeSnapVideo = (img, r) => {
     const v = document.createElement("video");
-    v.className = "snapvid"; v.muted = !DISP.hsound; v.loop = true; v.playsInline = true; v.autoplay = true;
+    v.className = "snapvid"; setHardMuted(v, !DISP.hsound); v.loop = true; v.playsInline = true; v.autoplay = true;
     v.poster = img.getAttribute("src") || "";
     v.src = VIDEO_BASE + videoOf(r);
     // Neige TV pendant le chargement (Syl, 2026-12-08) : overlay affiche
@@ -3854,7 +3860,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   $("dc-mynotes").addEventListener("change", e => { DISP.mynotes = e.target.checked ? 1 : 0; saveDisp(); apply(); });
   $("dc-hsound").addEventListener("change", e => { DISP.hsound = e.target.checked ? 1 : 0; saveDisp(); });
   const _lbs = $("dc-lbsound");
-  if (_lbs) { _lbs.checked = SND; _lbs.addEventListener("change", e => { SND = e.target.checked; try { localStorage.setItem("padb_sound", SND ? "1" : "0"); } catch (err) {} const v = $("lb-vid"); if (v) { v.muted = !SND; if (SND) v.play().catch(() => {}); } updSndIcon(); }); }
+  if (_lbs) { _lbs.checked = SND; _lbs.addEventListener("change", e => { SND = e.target.checked; try { localStorage.setItem("padb_sound", SND ? "1" : "0"); } catch (err) {} const v = $("lb-vid"); if (v) { setHardMuted(v, !SND); if (SND) v.play().catch(() => {}); } updSndIcon(); }); }
   $("dc-crt").addEventListener("change", e => { DISP.crt = e.target.checked ? 1 : 0; saveDisp(); const cr2 = $("lb-crt"); if (cr2) cr2.hidden = !DISP.crt; });
   document.querySelectorAll("#cardswitch button").forEach(b => b.addEventListener("click", () => setCardF(b.dataset.card)));
   let THEME = "capcom";
