@@ -2407,7 +2407,7 @@ function myNoteHtml(r){
   return t ? `<div class="mynote" data-medit="${esc(keyOf(r))}" title="Click to edit your note">${esc(t)}<span class="mn-ico">✎</span></div>` : "";
 }
 function myNoteBtn(r){
-  if (!DISP.mynotes || MYNOTES[keyOf(r)]) return "";
+  if (!DISP.mynotes || !sbUser || MYNOTES[keyOf(r)]) return "";   // notes privees : compte requis (Syl, 2026-12-09)
   return `<button class="mynotebtn" data-madd="${esc(keyOf(r))}" type="button" title="Add a note (only visible to you)">✎ Add a note…</button>`;
 }
 function indexMyNotesAll(){
@@ -2521,6 +2521,7 @@ document.addEventListener("click", e => {
   if (d) startMyNoteEdit(d.dataset.medit, d);
 });
 function startMyNoteEdit(key, host){
+  if (!sbUser) return;   // pas d ajout / edition de note privee sans compte (Syl, 2026-12-09)
   if (host.querySelector && host.querySelector("textarea")) return;
   const cur = MYNOTES[key] || "";
   const box = document.createElement("div");
