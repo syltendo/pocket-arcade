@@ -496,6 +496,7 @@
   body.lb2 #lb-cap{font-family:"Chakra Petch",-apple-system,"Segoe UI",Roboto,sans-serif;font-size:30px;font-weight:600;color:#fff;margin:0;line-height:1.15}
   body.lb2 #lb2-subs{margin-top:7px;color:var(--muted);font-size:14.5px;line-height:1.45}
   body.lb2 #lb2-meta{margin-top:16px;border-top:1px solid var(--line);padding-top:12px}
+  .lb2-metaline{display:none;font-size:13.5px;margin-top:7px;line-height:1.45}
   .lb2-row{display:flex;gap:12px;margin-top:7px;font-size:13.5px;line-height:1.45}
   .lb2-row:first-child{margin-top:0}
   .lb2-lab{flex:none;width:92px;color:var(--muted);font-size:11px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;padding-top:2px}
@@ -524,6 +525,8 @@
     body.lb2 #lb2-info{width:100%;overflow:visible}
     body.lb2 #lb-cap{font-size:24px}
     body.lb2 .lb2-row[data-lab="Players"],body.lb2 .lb2-row[data-lab="Core"],body.lb2 .lb2-row[data-lab="Ports"]{display:none}
+    body.lb2 .lb2-row[data-lab="Year"],body.lb2 .lb2-row[data-lab="Publisher"],body.lb2 .lb2-row[data-lab="Genre"]{display:none}
+    body.lb2 .lb2-metaline{display:block}
   }
   footer{grid-area:foot;padding:0 0 36px;color:var(--muted);font-size:11.5px}
   a{color:var(--accent)}
@@ -1825,6 +1828,8 @@ function renderLbInfo(r){
   $("lb2-subs").innerHTML = ts.subsHtml || "";
   const rows = [];
   const row = (lab, val) => { if (val) rows.push(`<div class="lb2-row" data-lab="${lab}"><span class="lb2-lab">${lab}</span><span>${val}</span></div>`); };
+  const meta1 = [r.year, r.manufacturer, (r.genres && r.genres.length ? r.genres : (r.genre ? [r.genre] : [])).join(", ")].filter(Boolean).map(esc).join(" \u00b7 ");
+  if (meta1) rows.push(`<div class="lb2-metaline">${meta1}</div>`);
   row("Year", r.year ? String(r.year) : "");
   row("Publisher", r.manufacturer ? esc(r.manufacturer) : "");
   row("Genre", (r.genres && r.genres.length ? r.genres : (r.genre ? [r.genre] : [])).map(esc).join(", "));
