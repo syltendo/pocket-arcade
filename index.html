@@ -257,9 +257,6 @@
   #favmenu .newrow{display:flex;gap:6px;margin-top:8px}
   #favmenu input[type=text]{flex:1;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:5px 7px;font-size:13px}
   #favmenu .newrow button{padding:5px 9px;border-radius:6px;border:1px solid var(--line);background:transparent;color:var(--text);cursor:pointer}
-  #sharebanner{display:none;margin:10px 0 0;padding:0}
-  #sharebanner .in{background:var(--panel2);border:1px solid var(--accent);border-radius:9px;padding:10px 14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-  #sharebanner button{padding:6px 10px;border-radius:7px;border:1px solid var(--line);background:transparent;color:var(--text);cursor:pointer}
   .snapcell{width:1%;white-space:nowrap}
   .snap{object-fit:contain;border-radius:6px;background:#000;display:block}
   .snap.dar{object-fit:fill}
@@ -765,9 +762,6 @@
     </div>
   </div>
 </header>
-<div id="sharebanner"><div class="in"><span id="sharetext"></span>
-  <button id="s-view" type="button">View</button><button id="s-save" type="button">Save a copy</button><button id="s-dismiss" type="button">Dismiss</button>
-</div></div>
   </div>
   <section id="mainview">
     <p class="count" id="count"></p>
@@ -776,7 +770,7 @@
       <div class="listtitlerow">
         <h2 id="listtitle">All games</h2>
         
-        <span class="listactions"><button id="l-add" type="button" hidden>Add games</button><button id="l-share" type="button" hidden>Share</button><button id="l-copy" type="button" hidden>Save a copy</button><button id="l-del" type="button" hidden>Delete</button></span>
+        <span class="listactions"><button id="l-add" type="button" hidden>Add games</button><button id="l-share" type="button" hidden>Share</button><button id="l-del" type="button" hidden>Delete</button></span>
       </div>
       <p id="listdesc" hidden></p>
     </div>
@@ -1106,7 +1100,7 @@ function renderCoreHead(){
   const title = $("listtitle");
   title.innerHTML = esc(e.label) + ' <span class="corepill">CORE</span>' + (e.patreon ? " " + LOCK_ICO : "");
   title.classList.remove("own"); title.title = "";
-  $("l-add").hidden = true; $("l-share").hidden = true; $("l-del").hidden = true; $("l-copy").hidden = true;
+  $("l-add").hidden = true; $("l-share").hidden = true; $("l-del").hidden = true;
   const parts = [];
   const cdesc = coreDescOf(COREVIEW.pid, m);
   const clink = coreLinkOf(COREVIEW.pid, m);
@@ -2288,7 +2282,6 @@ function refreshListHead(){
   $("l-add").hidden = !own;
   $("l-share").hidden = !own;
   $("l-del").hidden = !own;
-  $("l-copy").hidden = !(l && l === sharedList);
   const m = $("listmenu");
   m.innerHTML = "";
   const mk = (label, val) => {
@@ -2356,15 +2349,6 @@ function startDescEdit(){
     if (ev.key === "Escape") { ev.stopPropagation(); finish(false); }
   });
   inp.addEventListener("click", ev => ev.stopPropagation());
-}
-function saveSharedCopy(){
-  if (!sharedList) return;
-  const l = newList(sharedList.name, [...sharedList.games]);
-  l.blurbs = {...(sharedList.blurbs || {})};
-  l.desc = sharedList.desc || "";
-  saveLists();
-  sharedList = null; $("sharebanner").style.display = "none";
-  activeListId = l.id; refreshListHead(); apply();
 }
 function inAnyList(key){ return lists.some(l => l.games.includes(key)); }
 function toggleInList(list, key){
@@ -3753,7 +3737,6 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   });
   $("listtitle").addEventListener("click", () => { const l = activeList(); if (l && l !== sharedList) startTitleEdit(); });
   $("listdesc").addEventListener("click", () => { const l = activeList(); if (l && l !== sharedList) startDescEdit(); });
-  $("l-copy").addEventListener("click", saveSharedCopy);
   $("l-del").addEventListener("click", () => {
     const l = activeList(); if (!l || l === sharedList) return;
     if (confirm(`Delete the list “${l.name}”?`)) {
@@ -3823,18 +3806,10 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       if (obj && Array.isArray(obj.games)) {
         sharedList = {id: "shared", name: String(obj.name || "Shared list"), games: obj.games.map(String), desc: String(obj.desc || ""),
           blurbs: (obj.blurbs && typeof obj.blurbs === "object") ? obj.blurbs : {}};
-        $("sharetext").textContent = `Shared list “${sharedList.name}” — ${sharedList.games.length} games.`;
-        $("sharebanner").style.display = "block";
+        activeListId = "shared";   // ouverture directe en lecture (Syl, 2026-12-09)
       }
     } catch(e) { /* malformed link: ignore */ }
   }
-  $("s-view").addEventListener("click", () => { activeListId = "shared"; refreshListHead(); apply(); });
-  $("s-save").addEventListener("click", saveSharedCopy);
-  $("s-dismiss").addEventListener("click", () => {
-    sharedList = null; $("sharebanner").style.display = "none";
-    if (activeListId === "shared") { activeListId = ""; refreshListHead(); apply(); }
-    else refreshListHead();
-  });
   document.querySelectorAll("th.sortable").forEach(th => th.addEventListener("click", () => {
     const k = th.dataset.sort;
     if (k === sortKey) sortDir = -sortDir;
@@ -3855,7 +3830,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     for (const d of FILTER_DEFS) if (d.active()) d.clear();
     if (sortKey === "updated") { sortKey = "added"; sortDir = -1; markHeaders(); }
     $("q").value = "";
-    if (sharedList) { sharedList = null; $("sharebanner").style.display = "none"; }
+    if (sharedList) { sharedList = null; }
     activeListId = "";
     COREVIEW = null; COREF = ""; $("f-core").value = "";
     history.replaceState(null, "", location.pathname + location.search);
