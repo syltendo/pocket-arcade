@@ -2313,7 +2313,7 @@ function refreshListHead(){
   $("l-add").hidden = !own;
   $("l-share").hidden = !own;
   $("l-del").hidden = !own;
-  $("l-pub").hidden = !(own && sbUser && sbPub);
+  $("l-pub").hidden = !(own && sbUser && sbPub && COMM_LIVE);
   if (own) $("l-pub").textContent = l.pub ? "Make private" : "Make public";
   $("l-pubbadge").hidden = !(l && l.pub);
   const m = $("listmenu");
@@ -2337,7 +2337,7 @@ function refreshListHead(){
   if (sharedList) mk(`${sharedList.name} (${sharedList.community ? "community" : "shared"}, ${sharedList.games.length})`, "shared");
   const sep = document.createElement("div"); sep.className = "lm-sep"; m.appendChild(sep);
   mk("＋ New list", "__new");
-  if (sbPub) { const sep2 = document.createElement("div"); sep2.className = "lm-sep"; m.appendChild(sep2); mk("🌐 Community lists", "__comm"); }
+  if (sbPub && COMM_LIVE) { const sep2 = document.createElement("div"); sep2.className = "lm-sep"; m.appendChild(sep2); mk("🌐 Community lists", "__comm"); }
   syncFilterUI();
 }
 // In-place list renaming, same principle as the per-game notes: click the
@@ -2613,6 +2613,7 @@ const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBh
 let sb = null, sbUser = null, guestLists = null, syncTimer = null;
 let sbDesc = true;   // false until the description column exists in Supabase (Syl runs the SQL); sync then omits it
 let sbPub = false;   // true once the is_public/author columns + public-read policy exist (probe at initAuth)
+let COMM_LIVE = false;   // interrupteur de publication des listes communautaires (Syl : "ne publie pas encore", 2026-12-09)
 function setSyncMsg(t){ const el = $("sync-msg"); if (el) el.textContent = t || ""; }
 function scheduleSync(){
   if (!sbUser) return;
@@ -2667,6 +2668,7 @@ async function onSignedIn(user){
   } else if (lists.length) {
     await syncAll();   // first sign-in: import this device's lists
   }
+  if (!sbPub) { const pr = await sb.from("lists").select("id").eq("is_public", true).limit(1); if (!pr.error) sbPub = true; }   // re-sonde en session authentifiee (l anon peut etre bloque par les privileges)
   await loadMyNotes();
   for (const l of lists) if (l.pub) snapshotBlurbs(l);   // les notes publiees refletent les notes privees actuelles
   await loadBacklog();
@@ -2747,6 +2749,7 @@ function initAuth(){
 // masquees). L auteur garde la main via ses propres listes (bouton
 // Make public / Make private, snapshot de ses notes privees a la publication).
 function openComm(){
+  if (!COMM_LIVE) return;
   COMVIEW = true;
   $("mainview").hidden = true; $("listhead").hidden = true; $("commview").hidden = false;
   syncSecSwitch(); window.scrollTo(0, 0);
