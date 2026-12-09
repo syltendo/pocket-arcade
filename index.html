@@ -1787,7 +1787,13 @@ const SND_OFF_SVG = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none"
 function updSndIcon(){ const b = $("lb-snd"), vid = $("lb-vid"); if (b) b.innerHTML = (vid && !vid.muted) ? SND_ON_SVG : SND_OFF_SVG; }
 function toggleSnd(){ const vid = $("lb-vid"); SND = !SND; try { localStorage.setItem("padb_sound", SND ? "1" : "0"); } catch (e) {} vid.muted = !SND; if (SND) vid.play().catch(() => {}); updSndIcon(); }
 function stopLB(){ const vid = $("lb-vid"); if (vid) vid.pause(); }
-function closeLB(){ stopAutoplay(); stopLB(); $("lightbox").hidden = true; }
+function syncScrollLock(){
+  const lb = $("lightbox"), am = $("admin-modal");
+  const on = (lb && !lb.hidden) || (am && !am.hidden);
+  document.body.style.overflow = on ? "hidden" : "";
+  document.body.style.overscrollBehavior = on ? "none" : "";
+}
+function closeLB(){ stopAutoplay(); stopLB(); $("lightbox").hidden = true; syncScrollLock(); }
 // ---- Lightbox gallery (Syl, 2026-11-25): per game, in order — title
 // screen, in-game screenshot, gameplay video (when available). Clicking
 // the media or a dot moves within the game; the arrows change game.
@@ -1973,6 +1979,7 @@ function openLB(i, fresh){
   if (fresh || !LB_TYPE) LB_TYPE = lbTypeOf(LB_MEDIA[LB_MI]);
   showLBMedia();
   $("lightbox").hidden = false;
+  syncScrollLock();
 }
 function navLB(d){
   if (LB_IDX < 0) return;
@@ -3076,7 +3083,7 @@ function ensureAdminModal(){
   $("af-remove").addEventListener("click", async () => { if (EDIT && ovFields(EDIT.key)) { await afCleanupStoredImages(EDIT.key); await ovDelete(EDIT.key); afApplyToRecord(EDIT.key, EDIT.rec, EDIT.base, null); closeAdminModal(); apply(); } });
   $("af-edit-view").addEventListener("input", afPreview);
 }
-function closeAdminModal(){ const m = $("admin-modal"); if (m) m.hidden = true; EDIT = null; }
+function closeAdminModal(){ const m = $("admin-modal"); if (m) m.hidden = true; EDIT = null; syncScrollLock(); }
 function afMsg(t){ const el = $("af-msg"); if (el) el.textContent = t || ""; }
 function afRegionalRow(e){
   const div = document.createElement("div"); div.className = "af-row";
@@ -3260,6 +3267,7 @@ async function openAdminEditor(key){
   for (const [field, label] of IMG_FIELDS) $("af-images").appendChild(afImageRow(field, label));
   afMsg("");
   $("admin-modal").hidden = false;
+  syncScrollLock();
   afPreview();
 }
 function afApplyToRecord(key, rec, base, fields){
@@ -3331,6 +3339,7 @@ async function openAdminList(){
   EDIT = null;
   $("af-edit-view").hidden = true; $("af-list-view").hidden = false;
   $("admin-modal").hidden = false;
+  syncScrollLock();
   $("af-list-rows").innerHTML = "<div class='af-msg'>Loading…</div>";
   OVERRIDES = await loadOverrides(8000);
   const keys = Object.keys(OVERRIDES).filter(k => !k.startsWith("core:")).sort();
