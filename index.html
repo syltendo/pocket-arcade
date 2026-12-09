@@ -542,8 +542,7 @@
   body.lb2 #lb2-star:hover{border-color:rgba(255,255,255,.7);filter:none;color:var(--text)}
   body.lb2 #lb2-star.on{background:#fff;color:#141414;border-color:#fff;box-shadow:none}
   body.lb2 #lb2-star:active{transform:none;box-shadow:none}
-  body.lb2 #lb2-star:hover{color:var(--hl)}
-  body.lb2 #lb2-star.on{color:var(--hl)}
+  body.lb2 #lb2-star:hover:not(.on){color:var(--hl)}
   @media (max-width:860px) and (orientation:landscape){
     body.lb2 #lightbox{padding:10px}
     body.lb2 #lb2-wrap{gap:18px;padding:14px 16px;max-height:calc(100dvh - 20px)}
