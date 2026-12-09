@@ -828,6 +828,7 @@ function flagSvg(k){ // drapeaux SVG inline : Windows ne rend pas les emoji drap
     jp: '<rect width="24" height="18" fill="#fff"/><circle cx="12" cy="9" r="4.3" fill="#BC002D"/>',
     eu: '<rect width="24" height="18" fill="#003399"/><g fill="#FFCC00"><circle cx="12" cy="3.4" r="1.05"/><circle cx="14.8" cy="4.15" r="1.05"/><circle cx="16.85" cy="6.2" r="1.05"/><circle cx="17.6" cy="9" r="1.05"/><circle cx="16.85" cy="11.8" r="1.05"/><circle cx="14.8" cy="13.85" r="1.05"/><circle cx="12" cy="14.6" r="1.05"/><circle cx="9.2" cy="13.85" r="1.05"/><circle cx="7.15" cy="11.8" r="1.05"/><circle cx="6.4" cy="9" r="1.05"/><circle cx="7.15" cy="6.2" r="1.05"/><circle cx="9.2" cy="4.15" r="1.05"/></g>',
     cn: '<rect width="24" height="18" fill="#DE2910"/><g fill="#FFDE00"><path transform="translate(5 4.6) scale(2.7)" d="M0,-1 L0.225,-0.309 L0.951,-0.309 L0.363,0.118 L0.588,0.809 L0,0.382 L-0.588,0.809 L-0.363,0.118 L-0.951,-0.309 L-0.225,-0.309 Z"/><path transform="translate(9.4 2.1) scale(0.95)" d="M0,-1 L0.225,-0.309 L0.951,-0.309 L0.363,0.118 L0.588,0.809 L0,0.382 L-0.588,0.809 L-0.363,0.118 L-0.951,-0.309 L-0.225,-0.309 Z"/><path transform="translate(10.6 4.2) scale(0.95)" d="M0,-1 L0.225,-0.309 L0.951,-0.309 L0.363,0.118 L0.588,0.809 L0,0.382 L-0.588,0.809 L-0.363,0.118 L-0.951,-0.309 L-0.225,-0.309 Z"/><path transform="translate(10.6 6.6) scale(0.95)" d="M0,-1 L0.225,-0.309 L0.951,-0.309 L0.363,0.118 L0.588,0.809 L0,0.382 L-0.588,0.809 L-0.363,0.118 L-0.951,-0.309 L-0.225,-0.309 Z"/><path transform="translate(9.4 8.7) scale(0.95)" d="M0,-1 L0.225,-0.309 L0.951,-0.309 L0.363,0.118 L0.588,0.809 L0,0.382 L-0.588,0.809 L-0.363,0.118 L-0.951,-0.309 L-0.225,-0.309 Z"/></g>',
+    kr: '<rect width="24" height="18" fill="#fff"/><circle cx="12" cy="9" r="3.6" fill="#0047A0"/><path fill="#CD2E3A" d="M8.4 9a3.6 3.6 0 0 1 7.2 0z"/><circle cx="13.8" cy="9" r="1.8" fill="#CD2E3A"/><circle cx="10.2" cy="9" r="1.8" fill="#0047A0"/><g fill="#000"><rect x="1.7" y="1.1" width="3" height="0.55"/><rect x="1.7" y="2.2" width="3" height="0.55"/><rect x="1.7" y="3.3" width="3" height="0.55"/><rect x="19.3" y="1.1" width="1.3" height="0.55"/><rect x="21" y="1.1" width="1.3" height="0.55"/><rect x="19.3" y="2.2" width="3" height="0.55"/><rect x="19.3" y="3.3" width="1.3" height="0.55"/><rect x="21" y="3.3" width="1.3" height="0.55"/><rect x="1.7" y="14.15" width="3" height="0.55"/><rect x="1.7" y="15.25" width="1.3" height="0.55"/><rect x="3.4" y="15.25" width="1.3" height="0.55"/><rect x="1.7" y="16.35" width="3" height="0.55"/><rect x="19.3" y="14.15" width="1.3" height="0.55"/><rect x="21" y="14.15" width="1.3" height="0.55"/><rect x="19.3" y="15.25" width="1.3" height="0.55"/><rect x="21" y="15.25" width="1.3" height="0.55"/><rect x="19.3" y="16.35" width="1.3" height="0.55"/><rect x="21" y="16.35" width="1.3" height="0.55"/></g>',
     world: '<circle cx="12" cy="9" r="7.6" fill="#2F7FC4"/><g fill="none" stroke="#D8ECFA" stroke-width="1"><ellipse cx="12" cy="9" rx="3.9" ry="7.6"/><path d="M4.4 9h15.2M6.1 4.6h11.8M6.1 13.4h11.8"/></g>'
   };
   return '<svg class="rflag" viewBox="0 0 24 18" aria-hidden="true">' + (F[k] || F.world) + '</svg>';
@@ -1348,7 +1349,8 @@ function titleSet(r){
     return (regs.includes("USA") ? flagSvg("us") : "")
          + ((regs.includes("Europe") || regs.includes("UK")) ? flagSvg("eu") : "")
          + (regs.includes("Japan") ? flagSvg("jp") : "")
-         + (regs.includes("China") ? flagSvg("cn") : "");
+         + (regs.includes("China") ? flagSvg("cn") : "")
+         + (regs.includes("Korea") ? flagSvg("kr") : "");
   };
   const bucketOf = e => {
     if (!e) return null;
@@ -1358,6 +1360,7 @@ function titleSet(r){
     if (regs.includes("Europe") || regs.includes("UK")) return "eu";
     if (regs.includes("Japan")) return "jp";
     if (regs.includes("China")) return "cn";
+    if (regs.includes("Korea")) return "kr";
     return null;
   };
   const westHtml = r.west ? (r.west_console
@@ -1369,11 +1372,11 @@ function titleSet(r){
     if (e.t === r.title) continue;
     const b = bucketOf(e);
     if (!b) continue;
-    if (!(e.r.includes("Japan") || e.r.includes("Europe") || e.r.includes("UK") || e.r.includes("World") || e.r.includes("China") || e === usE)) continue;
+    if (!(e.r.includes("Japan") || e.r.includes("Europe") || e.r.includes("UK") || e.r.includes("World") || e.r.includes("China") || e.r.includes("Korea") || e === usE)) continue;
     const tsv = b === "jp" ? ' data-tsv="jp"' : b === "us" ? ' data-tsv="us"' : b === "eu" ? ' data-tsv="eu"' : "";
     altLines.push({ b, html: `<div class="ports"${tsv}>${entryFlags(e)} ${esc(e.t)}</div>` });
   }
-  const MIXRANK = { us: 0, world: 1, eu: 2, jp: 3, cn: 4 };
+  const MIXRANK = { us: 0, world: 1, eu: 2, jp: 3, cn: 4, kr: 5 };
   const mixSubs = altLines.slice().sort((x, y) => MIXRANK[x.b] - MIXRANK[y.b]).map(l => l.html).join("");
   if (TMODE === "mix") return { head: r.title, headHtml: r.title_console ? `<span class="westcon" data-tip="${esc(westTip(r))}">${esc(r.title)}${INFO_SVG}</span>` : esc(r.title), subsHtml: mixSubs };
   const jpE = r.regional.find(e => e.t !== r.title && e.r.includes("Japan"));
@@ -3046,7 +3049,7 @@ let OVERRIDE_NOTES = {};   // key -> note text carried by an override
 let BASE_BY_KEY = {};      // key -> pristine games.json record (overridden keys only)
 let BASE_NOTES = {};       // key -> pristine notes.json value (overridden keys only)
 const OV_GENRES = ["Action", "Platformer", "Adventure", "Run 'n' Gun", "Shoot 'em Up", "Light Gun", "Vs. Fighting", "Racing", "Puzzle", "Beat 'em Up", "Sports", "Maze", "Quiz", "Tabletop", "Other"];
-const OV_REGIONS = ["Japan", "USA", "Europe", "UK", "World", "China"];
+const OV_REGIONS = ["Japan", "USA", "Europe", "UK", "World", "China", "Korea"];
 async function ovFetch(path, opts = {}){
   const headers = { apikey: SUPABASE_ANON_KEY, ...(opts.headers || {}) };
   let token = SUPABASE_ANON_KEY;
