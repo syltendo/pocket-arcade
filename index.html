@@ -473,6 +473,31 @@
   #lb-snd:hover{background:rgba(255,255,255,.25)}
   #lb-snd[hidden]{display:none}
   #lb-cap{color:#eee;margin-top:12px;font-size:15px}
+  #lb2-wrap,#lb2-media,#lb2-info,#lb2-actions{display:contents}
+  #lb-cap{order:3}
+  #lb-media{order:4}
+  #lb-backlog{order:5}
+  body.lb2 #favmenu{z-index:90}
+  @media (min-width:861px){
+    body.lb2 #lightbox{padding:30px}
+    body.lb2 #lb2-wrap{display:flex;gap:28px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:26px 28px;max-width:1140px;max-height:calc(100vh - 60px);box-shadow:0 18px 60px rgba(0,0,0,.6);cursor:default;text-align:left}
+    body.lb2 #lb2-media{display:flex;flex-direction:column;align-items:flex-start;flex:none}
+    body.lb2 #lightbox img,body.lb2 #lightbox video{width:min(600px,calc(min(68vh,540px)*var(--lbrn)))}
+    body.lb2 #lb2-info{display:block;width:332px;flex:none;overflow-y:auto;padding-right:2px}
+    body.lb2 #lb-cap{font-family:"Chakra Petch",-apple-system,"Segoe UI",Roboto,sans-serif;font-size:30px;font-weight:600;color:#fff;margin:0;line-height:1.15}
+    body.lb2 #lb2-subs{margin-top:7px;color:var(--muted);font-size:14.5px;line-height:1.45}
+    body.lb2 #lb2-meta{margin-top:16px;border-top:1px solid var(--line);padding-top:12px}
+    .lb2-row{display:flex;gap:12px;margin-top:7px;font-size:13.5px;line-height:1.45}
+    .lb2-row:first-child{margin-top:0}
+    .lb2-lab{flex:none;width:92px;color:var(--muted);font-size:11px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;padding-top:2px}
+    body.lb2 #lb2-notes{margin-top:14px}
+    body.lb2 #lb2-notes .gnote,body.lb2 #lb2-notes .mynote{font-size:13.5px}
+    body.lb2 #lb2-actions{display:flex;align-items:center;gap:8px;margin-top:18px;border-top:1px solid var(--line);padding-top:14px}
+    body.lb2 #lb-backlog{margin-top:0;justify-content:flex-start}
+    body.lb2 #lb2-star{position:static;opacity:1;pointer-events:auto;width:34px;height:30px;font-size:17px;background:var(--panel2);border:1px solid var(--line);border-radius:14px;text-shadow:none;color:var(--muted)}
+    body.lb2 #lb2-star:hover{color:var(--hl)}
+    body.lb2 #lb2-star.on{color:var(--hl)}
+  }
   footer{grid-area:foot;padding:0 0 36px;color:var(--muted);font-size:11.5px}
   a{color:var(--accent)}
   /* Mobile pass (2026-11-25): collapsible filters, table scrolls inside
@@ -1111,11 +1136,7 @@ function statsHtml(){
   const gen = grp(r => r.genres || []).slice(0, 8);
   const pub = grp(r => pubHeads(r.manufacturer)).slice(0, 8);
   const cor = grp(r => [...new Set((r.platforms || []).map(x => x.split(" \u00b7 ")[0]))]).slice(0, 8);
-  const nv = DATA.reduce((a, r) => a + (r.versions ? r.versions.length : 1), 0);
-  const nvid = DATA.filter(r => VIDEOS[r.set]).length, nts = DATA.filter(r => r.tsnap).length, nsn = DATA.filter(r => r.snap).length;
-  const pct = n => Math.round(100 * n / DATA.length) + "%";
-  return `<p>All versions combined, the database tracks <b>${nv}</b> versions. <b>${pct(nvid)}</b> of games have a video, <b>${pct(nts)}</b> a title screen and <b>${pct(nsn)}</b> a gameplay screenshot.</p>`
-    + `<div class="stats-grid">` + sec("Games by decade", dec) + sec("Top genres", gen) + sec("Top publishers", pub) + sec("Most games per platform", cor) + "</div>";
+  return `<div class="stats-grid">` + sec("Games by decade", dec) + sec("Top genres", gen) + sec("Top publishers", pub) + sec("Most games per platform", cor) + "</div>";
 }
 function ensureAbout(){
   if ($("aboutmodal")) return;
@@ -1761,6 +1782,31 @@ let LB_SEEK = 0;
 // itself is kept for the next games.
 let LB_TYPE = null;
 function lbTypeOf(m){ return m.t === "vid" ? "video" : (m.tab === "Title Screen" ? "title" : "gameplay"); }
+// Lightbox v2 (Syl, 2026-12-08) : refonte desktop deux colonnes, derriere
+// le flag ?lb2 (session) tant qu'elle est en test ; aucun effet sans lui.
+let LB2 = false;
+try { if (new URLSearchParams(location.search).has("lb2")) sessionStorage.setItem("padb_lb2", "1"); LB2 = sessionStorage.getItem("padb_lb2") === "1"; } catch (e) {}
+function renderLbInfo(r){
+  const ts = titleSet(r);
+  $("lb-cap").innerHTML = ts.headHtml;
+  $("lb2-subs").innerHTML = ts.subsHtml || "";
+  const rows = [];
+  const row = (lab, val) => { if (val) rows.push(`<div class="lb2-row"><span class="lb2-lab">${lab}</span><span>${val}</span></div>`); };
+  row("Year", r.year ? String(r.year) : "");
+  row("Publisher", r.manufacturer ? esc(r.manufacturer) : "");
+  row("Genre", (r.genres && r.genres.length ? r.genres : (r.genre ? [r.genre] : [])).map(esc).join(", "));
+  row("Players", (r.players ? `${r.players} player${r.players > 1 ? "s" : ""}${r.players > 1 && !r.sim ? " (alternating)" : ""}` : "") + (r.coop ? ' <span class="badge b-coop">CO-OP</span>' : "") + (r.comp ? ' <span class="badge b-vs">VERSUS</span>' : ""));
+  row("Core", (r.core_authors && r.core_authors.length) ? r.core_authors.map(pa => `${esc(pa.platform)} (${pa.authors.map(a => esc(a.name)).join(", ")})`).join("<br>") : (r.platforms || []).map(esc).join("<br>"));
+  row("Ports", (r.home_ports || []).length ? portsByYear(r).map(p => { const a = (r.ports_aka || {})[p]; const np = (r.ports_np || []).includes(p); return (np ? `<span class="portnp">${esc(p)}</span>` : esc(p)) + (a ? ` <span class="aka">(${esc(a)})</span>` : ""); }).join(", ") : "");
+  row("Versions", r.versions && r.versions.length ? vcountText(r) : "");
+  $("lb2-meta").innerHTML = rows.join("");
+  const nt = noteOf(r);
+  $("lb2-notes").innerHTML = ((nt && DISP.notes) ? `<div class="gnote">${linkifyGames(nt, keyOf(r))}</div>` : "") + myNoteHtml(r) + myNoteBtn(r);
+  const st = $("lb2-star"), inL = inAnyList(keyOf(r));
+  st.hidden = false; st.dataset.key = keyOf(r); st.classList.toggle("on", inL); st.textContent = inL ? "\u2605" : "\u2606";
+}
+if (LB2) document.body.classList.add("lb2");
+document.addEventListener("DOMContentLoaded", () => { const _st = $("lb2-star"); if (_st) _st.addEventListener("click", e => { e.stopPropagation(); openFavMenu(e.currentTarget, e.currentTarget.dataset.key); }); });
 // Gameplay videos are hosted on Cloudflare R2 (Syl, 2026-11-26); the
 // repo only carries the videos.json manifest.
 const VIDEO_BASE = "https://pub-a28e802c68e24d6eaf386c7aee7f49e6.r2.dev/";
@@ -1863,6 +1909,7 @@ function showLBMedia(){
     lb.className = r.vertical ? "lb-v" : "";
   }
   $("lb-cap").textContent = titleSet(r).head;
+  if (LB2) renderLbInfo(r);
   renderLbBacklog();
   const lm = $("lb-media");
   lm.hidden = LB_MEDIA.length <= 1;
@@ -3659,7 +3706,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     if (e.target.closest("#lb-img") || e.target.closest("#lb-vid")) { lbAdvance(); return; }
     const im = e.target.closest("img.snap");
     if (im) { snapTap(im); return; }
-    if (e.target.closest("#lightbox")) closeLB();
+    if (e.target.closest("#lightbox")) { if (LB2 && e.target.closest("#lb2-info")) return; closeLB(); }
   });
   document.addEventListener("keydown", e => {
     if (LB.hidden) return;
@@ -3752,7 +3799,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
 });
 </script>
 <div id="tip" role="tooltip"></div>
-<div id="lightbox" hidden><button id="lb-prev" class="lb-nav" type="button" aria-label="Previous game">‹</button><img id="lb-img" alt=""><span id="lb-vidwrap" hidden><video id="lb-vid" muted loop playsinline preload="none"></video><span id="lb-crt"></span><span id="lb-noise" class="snapnoise" hidden></span></span><div id="lb-cap"></div><div id="lb-media" role="group" aria-label="Media" hidden></div><div id="lb-backlog" hidden></div><button id="lb-snd" type="button" hidden aria-label="Toggle sound"></button><button id="lb-next" class="lb-nav" type="button" aria-label="Next game">›</button></div>
+<div id="lightbox" hidden><button id="lb-prev" class="lb-nav" type="button" aria-label="Previous game">‹</button><div id="lb2-wrap"><div id="lb2-media"><img id="lb-img" alt=""><span id="lb-vidwrap" hidden><video id="lb-vid" muted loop playsinline preload="none"></video><span id="lb-crt"></span><span id="lb-noise" class="snapnoise" hidden></span></span><div id="lb-media" role="group" aria-label="Media" hidden></div></div><div id="lb2-info"><div id="lb-cap"></div><div id="lb2-subs"></div><div id="lb2-meta"></div><div id="lb2-notes"></div><div id="lb2-actions"><div id="lb-backlog" hidden></div><button id="lb2-star" class="favbtn" type="button" title="Add to a list" hidden>☆</button></div></div></div><button id="lb-snd" type="button" hidden aria-label="Toggle sound"></button><button id="lb-next" class="lb-nav" type="button" aria-label="Next game">›</button></div>
 <script data-goatcounter="https://pocket-arcade.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>
