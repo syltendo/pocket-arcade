@@ -1210,7 +1210,7 @@ function statsHtml(){
   const dec = grp(r => [r.year ? Math.floor(r.year / 10) * 10 + "s" : "Unknown"]);
   const gen = grp(r => r.genres || []).slice(0, 8);
   const pub = grp(r => pubHeads(r.manufacturer)).slice(0, 8);
-  const cor = grp(r => [...new Set((r.platforms || []).map(x => x.split(" \u00b7 ")[0]))]).slice(0, 8);
+  const cor = grp(r => [...new Set((r.platforms || []).map(x => { const p = x.split(" \u00b7 ")[0]; return p === "NeoMillie" ? "Neo Geo" : p; }))]).slice(0, 8);
   return `<div class="stats-grid">` + sec("Games by decade", dec) + sec("Top genres", gen) + sec("Top publishers", pub) + sec("Most games per platform", cor) + "</div>";
 }
 function ensureAbout(){
