@@ -477,6 +477,8 @@
   body.lb2 #favmenu{z-index:90}
   #lb-close{position:fixed;top:14px;right:14px;width:44px;height:44px;display:flex;align-items:center;justify-content:center;padding:0;background:rgba(255,255,255,.12);border:none;border-radius:50%;color:#fff;cursor:pointer;z-index:5}
   #lb-close:hover{background:rgba(255,255,255,.25)}
+  #aboutclose{position:fixed;top:14px;right:14px;width:44px;height:44px;display:flex;align-items:center;justify-content:center;padding:0;background:rgba(255,255,255,.12);border:none;border-radius:50%;color:#fff;cursor:pointer;z-index:5}
+  #aboutclose:hover{background:rgba(255,255,255,.25)}
   body.lb2 #lb-media{margin-top:12px;position:relative;z-index:2;border-color:transparent;border-radius:999px}
   body.lb2 #lightbox #lb-vidwrap{--lbrn:1.3333;aspect-ratio:4/3;width:min(600px,calc(min(68vh,540px)*var(--lbrn)))}
   body.lb2 #lightbox #lb-vidwrap.lb-v{--lbrn:.7941;aspect-ratio:27/34}
@@ -1215,7 +1217,7 @@ function ensureAbout(){
   document.body.insertAdjacentHTML("beforeend", `
   <div id="aboutmodal" hidden>
     <div class="af-card">
-      <div class="af-head"><span>About this database</span><button type="button" class="af-x" id="aboutclose" aria-label="Close">\u2715</button></div>
+      <div class="af-head"><span>About this database</span><button type="button" id="aboutclose" aria-label="Close"><svg width="15" height="15" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M2 2 L10 10 M10 2 L2 10"/></svg></button></div>
       <p>Pocket Arcade Database lists every arcade game playable on the Analogue Pocket through openFPGA \u2013 one entry per game, with all of its versions and every core that can run it. It currently covers <b id="ab-games"></b> games across <b id="ab-cores"></b> cores.</p>
       <p>It is built for two things. <strong>Discovery</strong>: hundreds of arcade games are available on the Pocket, many of them tucked inside multi-game cores, and new cores are released all the time \u2013 browsing by genre, publisher, year or core surfaces games you didn't know you could play. <strong>Finding</strong>: when a game you want is one of dozens carried by a single core, the database tells you exactly which core runs it, and in which versions.</p>
       <h3>What the SD card scan can and can't do</h3>
