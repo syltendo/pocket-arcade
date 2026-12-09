@@ -1822,7 +1822,36 @@ function renderLbInfo(r){
   st.hidden = false; st.dataset.key = keyOf(r); st.classList.toggle("on", inL); st.textContent = inL ? "\u2605" : "\u2606";
 }
 if (LB2) document.body.classList.add("lb2");
-document.addEventListener("DOMContentLoaded", () => { const _st = $("lb2-star"); if (_st) _st.addEventListener("click", e => { e.stopPropagation(); openFavMenu(e.currentTarget, e.currentTarget.dataset.key); }); });
+document.addEventListener("DOMContentLoaded", () => {
+  const _st = $("lb2-star");
+  if (_st) _st.addEventListener("click", e => { e.stopPropagation(); openFavMenu(e.currentTarget, e.currentTarget.dataset.key); });
+  // LB2 (test, Syl 2026-12-08) : survoler un titre regional dans la
+  // lightbox, quand l'onglet Title Screen est affiche, montre l'ecran-
+  // titre de cette region (meme mecanisme que dans la liste).
+  const _subs = $("lb2-subs");
+  if (_subs) {
+    let _pv = null, _pvKey = null;
+    _subs.addEventListener("mouseover", e => {
+      if (!LB2) return;
+      const line = e.target.closest("[data-tsv]");
+      if (!line || line.contains(e.relatedTarget)) return;
+      const r = LB_LIST[LB_IDX], it = LB_MEDIA[LB_MI];
+      if (!r || !it || it.t !== "img" || it.tab !== "Title Screen") return;
+      const f = line.dataset.tsv === "jp" ? (r.tsnap_jp || r.tsnap) : line.dataset.tsv === "eu" ? (r.tsnap_eu || r.tsnap) : (r.tsnap_us || r.tsnap);
+      if (!f) return;
+      const lb = $("lb-img"), target = snapUrl(f);
+      if (lb.getAttribute("src") === target) return;
+      _pv = lb.getAttribute("src"); _pvKey = keyOf(r);
+      lb.src = target;
+    });
+    _subs.addEventListener("mouseout", e => {
+      const line = e.target.closest("[data-tsv]");
+      if (!line || line.contains(e.relatedTarget)) return;
+      if (_pv && LB_LIST[LB_IDX] && keyOf(LB_LIST[LB_IDX]) === _pvKey) $("lb-img").src = _pv;
+      _pv = null; _pvKey = null;
+    });
+  }
+});
 // Gameplay videos are hosted on Cloudflare R2 (Syl, 2026-11-26); the
 // repo only carries the videos.json manifest.
 const VIDEO_BASE = "https://pub-a28e802c68e24d6eaf386c7aee7f49e6.r2.dev/";
