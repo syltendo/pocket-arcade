@@ -3535,7 +3535,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
 
   const makeSnapVideo = (img, r) => {
     const v = document.createElement("video");
-    v.className = "snapvid"; setHardMuted(v, !DISP.hsound); v.loop = true; v.playsInline = true; v.autoplay = true;
+    v.className = "snapvid"; setHardMuted(v, !DISP.hsound || window.matchMedia("(hover: none)").matches); v.loop = true; v.playsInline = true; v.autoplay = true;
     v.poster = img.getAttribute("src") || "";
     v.src = VIDEO_BASE + videoOf(r);
     // Neige TV pendant le chargement (Syl, 2026-12-08) : overlay affiche
