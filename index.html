@@ -3093,6 +3093,7 @@ function applyOverrideFields(r, f){
   if (f.genres !== undefined) { r.genres = Array.isArray(f.genres) ? f.genres : []; r.genre = r.genres[0] || ""; r.genre_top = r.genre; }
   if (f.wiki !== undefined) r.wiki = f.wiki || null;
   if (f.manufacturer !== undefined) r.manufacturer = f.manufacturer || "";
+  if (f.year !== undefined) r.year = f.year;
   if (f.home_ports !== undefined) { const rawHp = Array.isArray(f.home_ports) ? f.home_ports : []; r.home_ports = rawHp.flatMap(l => OLD_PORT_LABELS[l] || [l]); r._ports = [...new Set(r.home_ports.map(canonPort))]; r.ports_np = r.home_ports.filter(l => NP_PORT_LABELS.has(l)); }
   if (f.ports_aka !== undefined) r.ports_aka = f.ports_aka || {};
   if (f.port_years !== undefined) r.port_years = f.port_years || {};
@@ -3167,6 +3168,7 @@ function ensureAdminModal(){
         <div class="af-grid">
           <label class="af-lab">Title <input type="text" id="af-title"></label>
           <label class="af-lab">Publisher <input type="text" id="af-pub"></label>
+          <label class="af-lab">Year <input type="number" id="af-year" min="1970" max="2100" step="1"></label>
           <label class="af-lab">Western name (west) <input type="text" id="af-west"></label>
           <label class="af-lab af-chkwrap"><input type="checkbox" id="af-westcon"> Console-only western name</label>
           <label class="af-lab">Western-name info text <input type="text" id="af-tip"></label>
@@ -3322,6 +3324,7 @@ function afReadForm(){
     wiki: $("af-wiki").value.trim() || null,
     home_ports: ports.map(p => p.label), ports_aka, port_years,
     manufacturer: $("af-pub").value.trim(),
+    year: /^\d+$/.test($("af-year").value.trim()) ? +$("af-year").value.trim() : null,
     proto: $("af-proto").checked, hack: $("af-hack").checked, brew: $("af-brew").checked
   };
 }
@@ -3331,7 +3334,7 @@ function afBaseValues(base, baseNote){
     title_tip: base.title_tip || null, regional: base.regional || [],
     genres: base.genres || [], note: baseNote || "", wiki: base.wiki || null,
     home_ports: base.home_ports || [], ports_aka: base.ports_aka || {}, port_years: base.port_years || {},
-    manufacturer: base.manufacturer || "", proto: !!base.proto, hack: !!base.hack, brew: !!base.brew
+    manufacturer: base.manufacturer || "", year: base.year || null, proto: !!base.proto, hack: !!base.hack, brew: !!base.brew
   };
 }
 function afDiff(form, baseVals){
@@ -3349,7 +3352,7 @@ function afPreview(){
   const scr = titleSnapOf(clone) || clone.snap;
   TMODE = savedMode;
   $("af-preview").innerHTML = `<div class="af-pv-title">${ts.headHtml}${ts.subsHtml}</div>` +
-    `<div class="af-pv-meta">Auto screen: ${esc(scr || "—")} · Genres: ${esc((clone.genres || []).join(", ") || "—")} · Publisher: ${esc(clone.manufacturer || "—")}</div>` +
+    `<div class="af-pv-meta">Auto screen: ${esc(scr || "—")} · Genres: ${esc((clone.genres || []).join(", ") || "—")} · Publisher: ${esc(clone.manufacturer || "—")} · Year: ${esc(clone.year != null ? String(clone.year) : "—")}</div>` +
     (form.note ? `<div class="gnote">${linkifyGames(form.note, EDIT.key)}</div>` : "");
 }
 async function openAdminEditor(key){
@@ -3369,6 +3372,7 @@ async function openAdminEditor(key){
   $("af-title-head").textContent = "Edit — " + base.title + " (" + key + ")";
   $("af-title").value = rec.title || "";
   $("af-pub").value = rec.manufacturer || "";
+  $("af-year").value = rec.year || "";
   $("af-west").value = rec.west || "";
   $("af-westcon").checked = !!rec.west_console;
   $("af-tip").value = rec.title_tip || "";
