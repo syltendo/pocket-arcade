@@ -76,6 +76,20 @@
   #aboutmodal a{color:var(--accent)}
   #aboutmodal b,#aboutmodal strong{color:var(--accent)}
   #aboutmodal .about-suggest{border-top:1px solid var(--line);padding-top:12px;margin-top:16px}
+  #aboutmodal .stat-h{font-size:14px;margin:14px 0 6px}
+  .stat-row{display:flex;align-items:center;gap:8px;margin:3px 0;font-size:13px}
+  .stat-lab{flex:0 0 128px;text-align:right;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .stat-track{flex:1;height:10px;background:var(--panel2);border-radius:2px;overflow:hidden}
+  .stat-bar{display:block;height:100%;background:var(--accent);border-radius:2px}
+  .stat-n{flex:0 0 36px}
+  .blchip{display:inline-block;font-size:10.5px;font-weight:600;letter-spacing:.02em;padding:1px 7px;border-radius:8px;margin-left:7px;vertical-align:2px;border:1px solid var(--line);white-space:nowrap}
+  .blchip.want{color:var(--accent);border-color:var(--accent)}
+  .blchip.playing{color:#3FB68B;border-color:#3FB68B}
+  .blchip.done{color:var(--muted)}
+  #lb-backlog{display:flex;gap:6px;justify-content:center;margin-top:10px;flex-wrap:wrap}
+  #lb-backlog[hidden]{display:none}
+  #lb-backlog button{background:var(--panel2);color:var(--muted);border:1px solid var(--line);border-radius:14px;padding:4px 13px;font-size:12.5px;cursor:pointer}
+  #lb-backlog button.on{color:var(--hl-text);background:var(--hl);border-color:var(--hl);font-weight:600}
   h1 .db{color:var(--accent)}
   .sub{color:var(--muted);margin:0 0 6px}
   h1 .logo{height:30px;width:30px;vertical-align:-5px;margin-right:9px}
@@ -545,6 +559,12 @@
       <div class="wide">
         <label for="f-pub">Publisher / Developer</label>
         <select id="f-pub"><option value="">All publishers</option></select>
+      </div>
+    </div>
+    <div class="frow">
+      <div class="wide">
+        <label for="f-backlog">Backlog</label>
+        <select id="f-backlog"><option value="">All games</option><option value="want">Want to play</option><option value="playing">Playing</option><option value="done">Finished</option><option value="none">Not in backlog</option></select>
       </div>
     </div>
     <div class="frow">
@@ -1081,6 +1101,20 @@ function openCorePage(pid){
 function openCoreByName(name){
   for (const e of coreInfoMap().values()) if (e.label === name) { location.hash = "c=" + encodeURIComponent(e.pid); return; }
 }
+function statsHtml(){
+  const bar = (lab, n, max) => `<div class="stat-row"><span class="stat-lab">${esc(lab)}</span><span class="stat-track"><span class="stat-bar" style="width:${Math.max(2, Math.round(100 * n / max))}%"></span></span><span class="stat-n">${n}</span></div>`;
+  const grp = fn => { const m = new Map(); for (const r of DATA) for (const k of fn(r)) m.set(k, (m.get(k) || 0) + 1); return [...m.entries()].sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1)); };
+  const sec = (t, rows) => rows.length ? `<h4 class="stat-h">${t}</h4>` + rows.map(([k, n]) => bar(k, n, rows[0][1])).join("") : "";
+  const dec = grp(r => [r.year ? Math.floor(r.year / 10) * 10 + "s" : "Unknown"]);
+  const gen = grp(r => r.genres || []).slice(0, 8);
+  const pub = grp(r => pubHeads(r.manufacturer)).slice(0, 8);
+  const cor = grp(r => [...new Set((r.platforms || []).map(x => x.split(" \u00b7 ")[0]))]).slice(0, 8);
+  const nv = DATA.reduce((a, r) => a + (r.versions ? r.versions.length : 1), 0);
+  const nvid = DATA.filter(r => VIDEOS[r.set]).length, nts = DATA.filter(r => r.tsnap).length, nsn = DATA.filter(r => r.snap).length;
+  const pct = n => Math.round(100 * n / DATA.length) + "%";
+  return `<p>All versions combined, the database tracks <b>${nv}</b> versions. <b>${pct(nvid)}</b> of games have a video, <b>${pct(nts)}</b> a title screen and <b>${pct(nsn)}</b> a gameplay screenshot.</p>`
+    + sec("Games by decade", dec) + sec("Top genres", gen) + sec("Top publishers", pub) + sec("Most games per platform", cor);
+}
 function ensureAbout(){
   if ($("aboutmodal")) return;
   document.body.insertAdjacentHTML("beforeend", `
@@ -1092,6 +1126,8 @@ function ensureAbout(){
       <h3>What the SD card scan can and can't do</h3>
       <p>Scanning your SD card shows which of these games and cores are already on <em>your</em> card \u2013 nothing more. The site is read-only: it cannot install, update or remove anything on your card. To manage your card, use an updater such as <a href="https://github.com/mattpannella/pupdate" target="_blank" rel="noopener">pupdate</a> or <a href="https://github.com/neil-morrison44/pocket-sync" target="_blank" rel="noopener">Pocket Sync</a>.</p>
       <p>Game data comes from the openFPGA Library and MAME; the database is refreshed as new cores are released.</p>
+      <h3>By the numbers</h3>
+      <div id="ab-stats"></div>
       <p class="about-suggest"><a href="https://github.com/syltendo/pocket-arcade/issues/new?template=suggestion.yml" target="_blank" rel="noopener">Suggest an improvement</a> \u2013 a missing game, wrong data, or an idea for the site.</p>
     </div>
   </div>`);
@@ -1101,6 +1137,7 @@ function ensureAbout(){
 function openAbout(){
   ensureAbout();
   $("ab-games").textContent = DATA.length;
+  const _st = $("ab-stats"); if (_st) _st.innerHTML = statsHtml();
   if (CORES) $("ab-cores").textContent = Object.keys(CORES).length;
   else ensureCores(() => { if (!$("aboutmodal").hidden) $("ab-cores").textContent = Object.keys(CORES).length; });
   $("aboutmodal").hidden = false;
@@ -1278,7 +1315,7 @@ function cardHtml(r){
   return `<div class="card">
     ${DISP.cols.snap ? `<div class="card-snap"${r.dar?` style="aspect-ratio:${r.dar}"`:""}>${thumbOf(r) ? `<img class="snap${r.dar?" dar":""}" loading="lazy" src="${esc(snapUrl(thumbOf(r)))}" data-lbi="${r._lbi}" alt="" title="Click to enlarge">${vid}` : `<span class="card-nosnap">No screenshot</span>`}${thumbOf(r) ? favBtn : favBtnStatic}</div>` : ""}
     <div class="card-body">
-      <div class="card-title">${ts.headHtml}${wikiHtml}${kindHtml}${cardPill(r)}${adminBtnHtml(r)}</div>
+      <div class="card-title">${ts.headHtml}${blChip(r)}${wikiHtml}${kindHtml}${cardPill(r)}${adminBtnHtml(r)}</div>
       ${ts.subsHtml}
       ${meta1 ? `<div class="card-meta">${meta1}</div>` : ""}
       ${meta2 ? `<div class="card-meta">${meta2}</div>` : ""}
@@ -1297,6 +1334,8 @@ function gamePass(r){
         port = $("f-port").value;
   if (genre && !(r.genres || []).includes(genre)) return false;
   if (pub && !pubHeads(r.manufacturer).includes(pub)) return false;
+  const blf = $("f-backlog").value;
+  if (blf === "none" ? BACKLOG[keyOf(r)] : (blf && BACKLOG[keyOf(r)] !== blf)) return false;
   if (board && !r.boards.includes(board)) return false;
   if (port && !(r._ports || []).includes(port)) return false;
   if (year && decade(r.year) !== year) return false;
@@ -1314,7 +1353,7 @@ function gamePass(r){
   return true;
 }
 function sideFiltersActive(){
-  return !!($("f-genre").value || $("f-pub").value || $("f-year").value || $("f-board").value || $("f-screen").value || $("f-scroll").value || $("f-port").value || $("f-core").value || $("f-author").value || YEARF !== null || COREF || SPECIAL || CARDF);
+  return !!($("f-genre").value || $("f-pub").value || $("f-backlog").value || $("f-year").value || $("f-board").value || $("f-screen").value || $("f-scroll").value || $("f-port").value || $("f-core").value || $("f-author").value || YEARF !== null || COREF || SPECIAL || CARDF);
 }
 function apply(){
 
@@ -1379,7 +1418,7 @@ function apply(){
       + (r.proto ? ' <span class="badge b-proto">PROTO</span>' : "");
     return `<tr>
     <td class="snapcell c-snap">${thumbOf(r)?`<span class="snapwrap"><img class="snap ${r.vertical?"snap-v":"snap-h"}${r.dar?" dar":""}"${r.dar?` style="aspect-ratio:${r.dar}"`:""} loading="lazy" src="${esc(snapUrl(thumbOf(r)))}" data-title="${esc(r.title)}" data-lbi="${r._lbi}" alt="" title="Click to enlarge">${favBtn}</span>`:`${favBtnStatic}`}</td>
-    <td class="title"><span class="gtitle">${ts.headHtml}</span>${wikiHtml}${kindHtml}${cardPill(r)}${ts.subsHtml}${noteHtml}${myNoteHtml(r)}${myNoteBtn(r)}${adminBtnHtml(r)}</td>
+    <td class="title"><span class="gtitle">${ts.headHtml}</span>${blChip(r)}${wikiHtml}${kindHtml}${cardPill(r)}${ts.subsHtml}${noteHtml}${myNoteHtml(r)}${myNoteBtn(r)}${adminBtnHtml(r)}</td>
     <td class="c-year">${r.year ? `<span class="flink" data-year="${r.year}" title="Show only ${r.year}">${r.year}</span>` : "—"}</td>
     <td class="c-pub">${r.manufacturer ? `<span class="flink" data-pub="${esc(r.manufacturer)}" title="Show only this publisher">${esc(r.manufacturer)}</span>` : "—"}</td>
     <td class="c-genre">${(r.genres && r.genres.length ? r.genres : (r.genre ? [r.genre] : [])).map(g => `<span class="flink" data-genre="${esc(g)}" title="Show only this genre">${esc(g)}</span>`).join(", ") || "—"}</td>
@@ -1416,6 +1455,7 @@ const FILTER_DEFS = [
     clear: () => { $("q").value = ""; } },
   selDef("f-genre", "Genre"),
   selDef("f-pub", "Publisher"),
+  selDef("f-backlog", "Backlog"),
   selDef("f-year", "Year"),
   selDef("f-screen", "Screen"),
   selDef("f-scroll", "Scrolling"),
@@ -1809,6 +1849,7 @@ function showLBMedia(){
     lb.className = r.vertical ? "lb-v" : "";
   }
   $("lb-cap").textContent = titleSet(r).head;
+  renderLbBacklog();
   const lm = $("lb-media");
   lm.hidden = LB_MEDIA.length <= 1;
   lm.innerHTML = LB_MEDIA.map((m, i) => `<button type="button" data-mi="${i}" class="${i === LB_MI ? "on" : ""}">${m.tab}</button>`).join("");
@@ -2192,6 +2233,62 @@ async function loadMyNotes(){
   }
   reindexAllSearch();
 }
+// ---- Backlog personnel (Syl, 2026-12-08) : un statut par jeu (want /
+// playing / done), pose depuis la lightbox, visible en puce dans les
+// listes, filtrable dans la barre laterale. Local (padb_backlog) +
+// synchro Supabase user_status quand connecte, sur le modele des notes
+// privees. Fail-open si la table n'existe pas encore.
+let BACKLOG = {};
+try { const _bl = JSON.parse(localStorage.getItem("padb_backlog") || "{}"); if (_bl && typeof _bl === "object") BACKLOG = _bl; } catch (e) {}
+let guestBacklog = null;
+const BL_LABELS = { want: "Want to play", playing: "Playing", done: "Finished" };
+function saveBacklogLocal(){ try { localStorage.setItem("padb_backlog", JSON.stringify(BACKLOG)); } catch (e) {} }
+function blChip(r){
+  const st = BACKLOG[keyOf(r)];
+  return st ? `<span class="blchip ${st}">${st === "done" ? "\u2713 " : ""}${BL_LABELS[st]}</span>` : "";
+}
+async function pushBacklog(key){
+  if (!sb || !sbUser) return;
+  try {
+    if (BACKLOG[key]) await sb.from("user_status").upsert({ user_id: sbUser.id, game_key: key, status: BACKLOG[key], updated_at: new Date().toISOString() });
+    else await sb.from("user_status").delete().eq("user_id", sbUser.id).eq("game_key", key);
+  } catch (e) { /* table absente ou hors ligne : le local fait foi */ }
+}
+async function loadBacklog(){
+  if (!sb || !sbUser) return;
+  let data = null;
+  try { const res = await sb.from("user_status").select("game_key,status"); if (!res.error) data = res.data; } catch (e) {}
+  if (!data) return;   // table user_status pas encore creee : on garde le local
+  guestBacklog = BACKLOG;
+  if (data.length) {
+    BACKLOG = {};
+    for ( const row of data) if (row && row.game_key && BL_LABELS[row.status]) BACKLOG[row.game_key] = row.status;
+    saveBacklogLocal();
+  } else if (Object.keys(BACKLOG).length) {
+    for (const k in BACKLOG) await pushBacklog(k);   // premiere connexion : import du local
+  }
+}
+function setBacklog(key, status){
+  if (status && BACKLOG[key] !== status) BACKLOG[key] = status; else delete BACKLOG[key];
+  saveBacklogLocal(); pushBacklog(key);
+  renderLbBacklog(); apply();
+}
+function renderLbBacklog(){
+  const box = $("lb-backlog");
+  if (!box) return;
+  const r = LB_LIST[LB_IDX];
+  if (!r) { box.hidden = true; return; }
+  const cur = BACKLOG[keyOf(r)] || "";
+  box.hidden = false;
+  box.innerHTML = Object.keys(BL_LABELS).map(st =>
+    `<button type="button" data-bl="${st}" class="${cur === st ? "on" : ""}">${st === "done" ? "\u2713 " : ""}${BL_LABELS[st]}</button>`).join("");
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest("#lb-backlog button[data-bl]");
+  if (!b) return;
+  const r = LB_LIST[LB_IDX];
+  if (r) setBacklog(keyOf(r), b.dataset.bl);
+});
 document.addEventListener("click", e => {
   const b = e.target.closest(".mynotebtn[data-madd]");
   if (b) { startMyNoteEdit(b.dataset.madd, b); return; }
@@ -2284,6 +2381,7 @@ async function onSignedIn(user){
     await syncAll();   // first sign-in: import this device's lists
   }
   await loadMyNotes();
+  await loadBacklog();
   refreshListHead(); apply();
   checkAdmin();
   setSyncMsg("Lists synced ✓");
@@ -2292,6 +2390,7 @@ function onSignedOut(){
   sbUser = null;
   if (guestLists) { lists = guestLists; guestLists = null; }
   if (guestNotes) { MYNOTES = guestNotes; guestNotes = null; saveMyNotesLocal(); reindexAllSearch(); }
+  if (guestBacklog) { BACKLOG = guestBacklog; guestBacklog = null; saveBacklogLocal(); }
   localStorage.setItem(LS_KEY, JSON.stringify(lists));
   $("auth-out").hidden = false; $("auth-in").hidden = true;
   $("auth-btn").classList.remove("signed");
@@ -3176,7 +3275,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   fillSelect("f-board", DATA.flatMap(r => r.boards));
   fillSelect("f-port", DATA.flatMap(r => r._ports || []));
   fillSelect("f-year", DATA.map(r => decade(r.year)));
-  ["q","f-genre","f-pub","f-year","f-core","f-author","f-board","f-port","f-screen","f-scroll"]
+  ["q","f-genre","f-pub","f-backlog","f-year","f-core","f-author","f-board","f-port","f-screen","f-scroll"]
     .forEach(id => $(id).addEventListener("input", () => { apply(); if (CVIEW === "index") renderCoreIndex(); }));
   $("sortsel").addEventListener("change", () => {
     const v = $("sortsel").value;
@@ -3639,7 +3738,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
 });
 </script>
 <div id="tip" role="tooltip"></div>
-<div id="lightbox" hidden><button id="lb-prev" class="lb-nav" type="button" aria-label="Previous game">‹</button><img id="lb-img" alt=""><span id="lb-vidwrap" hidden><video id="lb-vid" muted loop playsinline preload="none"></video><span id="lb-crt"></span><span id="lb-noise" class="snapnoise" hidden></span></span><div id="lb-cap"></div><div id="lb-media" role="group" aria-label="Media" hidden></div><button id="lb-snd" type="button" hidden aria-label="Toggle sound"></button><button id="lb-next" class="lb-nav" type="button" aria-label="Next game">›</button></div>
+<div id="lightbox" hidden><button id="lb-prev" class="lb-nav" type="button" aria-label="Previous game">‹</button><img id="lb-img" alt=""><span id="lb-vidwrap" hidden><video id="lb-vid" muted loop playsinline preload="none"></video><span id="lb-crt"></span><span id="lb-noise" class="snapnoise" hidden></span></span><div id="lb-cap"></div><div id="lb-backlog" hidden></div><div id="lb-media" role="group" aria-label="Media" hidden></div><button id="lb-snd" type="button" hidden aria-label="Toggle sound"></button><button id="lb-next" class="lb-nav" type="button" aria-label="Next game">›</button></div>
 <script data-goatcounter="https://pocket-arcade.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>
