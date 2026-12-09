@@ -478,6 +478,7 @@
   #lb-media{order:4}
   #lb-backlog{order:5}
   body.lb2 #favmenu{z-index:90}
+  body.lb2 td.title .gtitle,body.lb2 td.title .ports,body.lb2 .card-title,body.lb2 .card-body .ports{cursor:pointer}
   body.lb2 #lightbox{padding:30px}
   body.lb2 #lb2-wrap{display:flex;gap:28px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:26px 28px;max-width:1140px;max-height:calc(100vh - 60px);box-shadow:0 18px 60px rgba(0,0,0,.6);cursor:default;text-align:left}
   body.lb2 #lb2-media{display:flex;flex-direction:column;align-items:flex-start;flex:none}
@@ -3501,6 +3502,18 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     }
     stopHoverVideo(); stopTapVideo(); openLB(parseInt(im.dataset.lbi || "0", 10), true);
   };
+  // LB2 (test, Syl 2026-12-08) : le titre du jeu et ses variantes
+  // regionales ouvrent aussi la lightbox, comme la vignette.
+  document.addEventListener("click", e => {
+    if (!LB2) return;
+    if (e.target.closest("a, button, .mynote, .mynotebtn, .vcount, [data-admin]")) return;
+    const t = e.target.closest("td.title .gtitle, td.title .ports, .card-title, .card-body .ports");
+    if (!t) return;
+    const host = t.closest("tr") || t.closest(".card");
+    const fb = host && host.querySelector(".favbtn");
+    const r = fb ? DATA.find(x => keyOf(x) === fb.dataset.key) : null;
+    if (r && r._lbi != null) { stopHoverVideo(); stopTapVideo(); openLB(r._lbi, true); }
+  });
   // WebKit mobile (Chrome/Safari iOS) retient le clic synthetise apres un
   // tap quand la page reagit au survol (fond de ligne, etoile des listes):
   // le 1er tap ne faisait rien. On intercepte donc le tap tactile a la
