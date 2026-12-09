@@ -1960,8 +1960,14 @@ function showLBMedia(){
     $("lb-vidwrap").hidden = false;
     $("lb-crt").hidden = !DISP.crt;
     vid.style.aspectRatio = ""; vid.style.removeProperty("--lbrn");
+    // Cadre deterministe des l'affichage (comme les images) : le ratio
+    // affiche du jeu, sans attendre les metadonnees de la video — sur
+    // iOS elles peuvent arriver tard et laisser la video a une taille
+    // reduite (bug signale par Syl, 1942 -> 1941, 2026-12-08).
+    if (r.dar) { const _dp = r.dar.split("/"); fitLB(vid, +_dp[0], +_dp[1]); }
     const seek = LB_SEEK; LB_SEEK = 0;
     vid.onloadedmetadata = () => { fitLB(vid, vid.videoWidth, vid.videoHeight); if (seek) { try { vid.currentTime = seek; } catch (e) {} } };
+    vid.oncanplay = () => fitLB(vid, vid.videoWidth, vid.videoHeight);
     vid.className = r.vertical ? "lb-v" : "";
     vid.poster = r.snap ? snapUrl(r.snap) : (titleSnapOf(r) ? snapUrl(titleSnapOf(r)) : "");
     // Transition neige TV (Syl, 2026-12-08) : meme effet que les vignettes
@@ -1989,6 +1995,7 @@ function showLBMedia(){
     vid.play().catch(() => { if (!vid.muted) { vid.muted = true; updSndIcon(); vid.play().catch(() => {}); } });
   } else {
     stopLB();
+    vid.oncanplay = null;
     $("lb-vidwrap").hidden = true;
     $("lb-noise").hidden = true;
     $("lb-snd").hidden = true;
