@@ -469,16 +469,12 @@
   .lb-nav:hover{background:rgba(255,255,255,.25)}
   #lb-prev{left:10px}
   #lb-next{right:10px}
-  #lb-snd{position:absolute;top:14px;right:14px;width:44px;height:44px;border:none;border-radius:50%;background:rgba(255,255,255,.12);color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;z-index:2}
-  #lb-snd:hover{background:rgba(255,255,255,.25)}
-  #lb-snd[hidden]{display:none}
   #lb-cap{color:#eee;margin-top:12px;font-size:15px}
   #lb2-wrap,#lb2-media,#lb2-info,#lb2-actions{display:contents}
   #lb-media{order:3}
   #lb-cap{order:4}
   #lb-backlog{order:5}
   body.lb2 #favmenu{z-index:90}
-  body.lb2 #lb-snd{display:none}
   #lb-close{position:absolute;top:5px;right:5px;width:32px;height:32px;display:flex;align-items:center;justify-content:center;padding:0;background:transparent;border:none;border-radius:50%;color:var(--muted);cursor:pointer;z-index:5}
   #lb-close:hover{background:rgba(255,255,255,.12);color:#fff}
   body.lb2 #lb-media{margin-top:12px;position:relative;z-index:2;border-color:transparent;border-radius:999px}
@@ -1826,16 +1822,12 @@ document.addEventListener("click", e => {
 let LB_LIST = [], LB_IDX = -1;
 let SND = true;
 try { SND = localStorage.getItem("padb_sound") !== "0"; } catch (e) {}
-const SND_ON_SVG = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4z" fill="currentColor" stroke="none"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9.5 9.5 0 0 1 0 13"/></svg>';
-const SND_OFF_SVG = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4z" fill="currentColor" stroke="none"/><line x1="16" y1="9" x2="22" y2="15"/><line x1="22" y1="9" x2="16" y2="15"/></svg>';
 function setHardMuted(v, m){
   v.muted = m;
   v.defaultMuted = m;
   if (m) { v.setAttribute("muted", ""); v.volume = 0; }
   else { v.removeAttribute("muted"); v.volume = 1; }
 }
-function updSndIcon(){ const b = $("lb-snd"), vid = $("lb-vid"); if (b) b.innerHTML = (vid && !vid.muted) ? SND_ON_SVG : SND_OFF_SVG; }
-function toggleSnd(){ const vid = $("lb-vid"); SND = !SND; try { localStorage.setItem("padb_sound", SND ? "1" : "0"); } catch (e) {} setHardMuted(vid, !SND); if (SND) vid.play().catch(() => {}); updSndIcon(); }
 function stopLB(){ const vid = $("lb-vid"); if (vid) vid.pause(); }
 function syncScrollLock(){
   const lb = $("lightbox"), am = $("admin-modal");
@@ -2010,15 +2002,12 @@ function showLBMedia(){
     if (vid.dataset.cur !== it.src) { vid.src = it.src; vid.dataset.cur = it.src; }
     if (seek && vid.readyState >= 1) { try { vid.currentTime = seek; } catch (e) {} } else if (!seek) vid.currentTime = 0;
     vid.loop = !AUTOPLAY;
-    $("lb-snd").hidden = false;
-    updSndIcon();
-    vid.play().catch(() => { if (!vid.muted) { vid.muted = true; updSndIcon(); vid.play().catch(() => {}); } });
+    vid.play().catch(() => { if (!vid.muted) { vid.muted = true; vid.play().catch(() => {}); } });
   } else {
     stopLB();
     vid.oncanplay = null;
     $("lb-vidwrap").hidden = true;
     $("lb-noise").hidden = true;
-    $("lb-snd").hidden = true;
     lb.hidden = false;
     lb.style.aspectRatio = ""; lb.style.removeProperty("--lbrn");
     lb.style.objectFit = r.dar ? "fill" : "";
@@ -3832,7 +3821,6 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     if (TAP_GUARD && Date.now() - TAP_GUARD.t < 600) { TAP_GUARD = null; return; }
     if (e.target.closest("#lb-prev")) { navLB(-1); return; }
     if (e.target.closest("#lb-next")) { navLB(1); return; }
-    if (e.target.closest("#lb-snd")) { toggleSnd(); return; }
     const ap = e.target.closest("#apbtn");
     if (ap) { AUTOPLAY ? stopAutoplay() : startAutoplay(); return; }
     const mb = e.target.closest("#lb-media button");
@@ -3866,7 +3854,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   $("dc-mynotes").addEventListener("change", e => { DISP.mynotes = e.target.checked ? 1 : 0; saveDisp(); apply(); });
   $("dc-hsound").addEventListener("change", e => { DISP.hsound = e.target.checked ? 1 : 0; saveDisp(); });
   const _lbs = $("dc-lbsound");
-  if (_lbs) { _lbs.checked = SND; _lbs.addEventListener("change", e => { SND = e.target.checked; try { localStorage.setItem("padb_sound", SND ? "1" : "0"); } catch (err) {} const v = $("lb-vid"); if (v) { setHardMuted(v, !SND); if (SND) v.play().catch(() => {}); } updSndIcon(); }); }
+  if (_lbs) { _lbs.checked = SND; _lbs.addEventListener("change", e => { SND = e.target.checked; try { localStorage.setItem("padb_sound", SND ? "1" : "0"); } catch (err) {} const v = $("lb-vid"); if (v) { setHardMuted(v, !SND); if (SND) v.play().catch(() => {}); } }); }
   $("dc-crt").addEventListener("change", e => { DISP.crt = e.target.checked ? 1 : 0; saveDisp(); const cr2 = $("lb-crt"); if (cr2) cr2.hidden = !DISP.crt; });
   document.querySelectorAll("#cardswitch button").forEach(b => b.addEventListener("click", () => setCardF(b.dataset.card)));
   let THEME = "capcom";
@@ -3935,7 +3923,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
 });
 </script>
 <div id="tip" role="tooltip"></div>
-<div id="lightbox" hidden><button id="lb-prev" class="lb-nav" type="button" aria-label="Previous game">‹</button><div id="lb2-wrap"><button id="lb-close" type="button" aria-label="Close"><svg width="15" height="15" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M2 2 L10 10 M10 2 L2 10"/></svg></button><div id="lb2-media"><img id="lb-img" alt=""><span id="lb-vidwrap" hidden><video id="lb-vid" muted loop playsinline preload="none"></video><span id="lb-crt"></span><span id="lb-noise" class="snapnoise" hidden></span></span><div id="lb-media" role="group" aria-label="Media" hidden></div></div><div id="lb2-info"><div id="lb-cap"></div><div id="lb2-subs"></div><div id="lb2-meta"></div><div id="lb2-notes"></div><div id="lb2-actions"><div id="lb-backlog" hidden></div><button id="lb2-star" class="favbtn" type="button" title="Add to a list" hidden>☆</button></div></div></div><button id="lb-snd" type="button" hidden aria-label="Toggle sound"></button><button id="lb-next" class="lb-nav" type="button" aria-label="Next game">›</button></div>
+<div id="lightbox" hidden><button id="lb-prev" class="lb-nav" type="button" aria-label="Previous game">‹</button><div id="lb2-wrap"><button id="lb-close" type="button" aria-label="Close"><svg width="15" height="15" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M2 2 L10 10 M10 2 L2 10"/></svg></button><div id="lb2-media"><img id="lb-img" alt=""><span id="lb-vidwrap" hidden><video id="lb-vid" muted loop playsinline preload="none"></video><span id="lb-crt"></span><span id="lb-noise" class="snapnoise" hidden></span></span><div id="lb-media" role="group" aria-label="Media" hidden></div></div><div id="lb2-info"><div id="lb-cap"></div><div id="lb2-subs"></div><div id="lb2-meta"></div><div id="lb2-notes"></div><div id="lb2-actions"><div id="lb-backlog" hidden></div><button id="lb2-star" class="favbtn" type="button" title="Add to a list" hidden>☆</button></div></div></div><button id="lb-next" class="lb-nav" type="button" aria-label="Next game">›</button></div>
 <script data-goatcounter="https://pocket-arcade.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>
