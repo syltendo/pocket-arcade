@@ -2054,13 +2054,28 @@ function openLB(i, fresh){
   $("lightbox").hidden = false;
   syncScrollLock();
 }
+// Ancre (Syl, 2026-12-09) : en naviguant dans la lightbox, la liste en
+// arriere-plan defile pour garder le jeu courant au centre — en fermant,
+// on retombe dessus. Le scroll est verrouille (overflow hidden) : on
+// deverrouille le temps du saut, dans la meme frame, puis on reverrouille.
+function anchorLB(){
+  const r = LB_LIST[LB_IDX]; if (!r) return;
+  const btn = document.querySelector('.favbtn[data-key="' + keyOf(r) + '"]');
+  const el = btn ? btn.closest("tr, .card") : null;
+  if (!el) return;
+  const b = document.body, prev = b.style.overflow;
+  b.style.overflow = "";
+  el.scrollIntoView({ block: "center" });
+  b.style.overflow = prev;
+}
 function navLB(d){
   if (LB_IDX < 0) return;
-  if (!AUTOPLAY) { openLB(LB_IDX + d); return; }
+  if (!AUTOPLAY) { openLB(LB_IDX + d); anchorLB(); return; }
   let i = LB_IDX + d;
   while (i >= 0 && i < LB_LIST.length && !VIDEOS[LB_LIST[i].set]) i += d;
   if (i < 0 || i >= LB_LIST.length) { if (d > 0) stopAutoplay(); return; }
   openLB(i);
+  anchorLB();
 }
 // Autoplay (Syl, 2026-11-26): play every video of the current filtered
 // list once, in order, then stop at the end of the list (no looping).
