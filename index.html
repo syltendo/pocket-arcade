@@ -2023,7 +2023,6 @@ function showLBMedia(){
   lm.hidden = LB_MEDIA.length <= 1;
   lm.innerHTML = LB_MEDIA.map((m, i) => `<button type="button" data-mi="${i}" class="${i === LB_MI ? "on" : ""}">${m.tab}</button>`).join("");
 }
-function lbAdvance(){ if (LB_MEDIA.length > 1) { LB_MI = (LB_MI + 1) % LB_MEDIA.length; LB_TYPE = lbTypeOf(LB_MEDIA[LB_MI]); if (LB_TYPE !== "video") stopAutoplay(); showLBMedia(); } }
 function openLB(i, fresh){
   if (!LB_LIST.length) return;
   LB_IDX = (i + LB_LIST.length) % LB_LIST.length;
@@ -3826,7 +3825,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     if (ap) { AUTOPLAY ? stopAutoplay() : startAutoplay(); return; }
     const mb = e.target.closest("#lb-media button");
     if (mb) { LB_MI = parseInt(mb.dataset.mi || "0", 10); LB_TYPE = lbTypeOf(LB_MEDIA[LB_MI]); if (LB_TYPE !== "video") stopAutoplay(); showLBMedia(); return; }
-    if (e.target.closest("#lb-img") || e.target.closest("#lb-vid")) { lbAdvance(); return; }
+    if (e.target.closest("#lb-img") || e.target.closest("#lb-vid")) return;
     const im = e.target.closest("img.snap");
     if (im) { snapTap(im); return; }
     if (e.target.closest("#lightbox")) { if (LB2 && e.target.closest("#lb2-info")) return; closeLB(); }
