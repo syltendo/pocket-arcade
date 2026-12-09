@@ -2,7 +2,7 @@
 
 A searchable database of every arcade game playable on the **Analogue Pocket** through openFPGA cores — with the core and platform that run each game.
 
-**Live site:** https://syltendo.github.io/pocket-arcade-db/
+**Live site:** https://syltendo.github.io/pocket-arcade/
 
 ## What it does
 
