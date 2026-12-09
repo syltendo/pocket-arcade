@@ -67,6 +67,9 @@
   .titlerow{display:flex;align-items:center;gap:8px}
   #aboutbtn,#statsbtn{background:none;border:none;color:#fff;opacity:.6;cursor:pointer;padding:5px;display:inline-flex;border-radius:50%}
   #aboutbtn:hover,#statsbtn:hover{opacity:1}
+  #statsview{position:fixed;inset:0;background:rgba(4,8,14,.66);z-index:120;display:flex;align-items:center;justify-content:center;overflow:auto;padding:22px 10px}
+  #statsview[hidden]{display:none}
+  #statsview .af-card{max-height:calc(100dvh - 44px);overflow-y:auto;padding:28px 32px;max-width:880px}
   #statsview h2{margin:0 0 2px;font-size:25px;font-weight:600}
   .stats-sub{color:var(--muted);margin:0 0 12px}
   .stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:4px 36px}
@@ -475,10 +478,8 @@
   #lb-cap{order:4}
   #lb-backlog{order:5}
   body.lb2 #favmenu{z-index:90}
-  #lb-close{position:fixed;top:14px;right:14px;width:44px;height:44px;display:flex;align-items:center;justify-content:center;padding:0;background:rgba(255,255,255,.12);border:none;border-radius:50%;color:#fff;cursor:pointer;z-index:5}
-  #lb-close:hover{background:rgba(255,255,255,.25)}
-  #aboutclose{position:fixed;top:14px;right:14px;width:44px;height:44px;display:flex;align-items:center;justify-content:center;padding:0;background:rgba(255,255,255,.12);border:none;border-radius:50%;color:#fff;cursor:pointer;z-index:5}
-  #aboutclose:hover{background:rgba(255,255,255,.25)}
+  #lb-close,#aboutclose,#statsclose{position:fixed;top:14px;right:14px;width:44px;height:44px;display:flex;align-items:center;justify-content:center;padding:0;background:rgba(255,255,255,.12);border:none;border-radius:50%;color:#fff;cursor:pointer;z-index:5}
+  #lb-close:hover,#aboutclose:hover,#statsclose:hover{background:rgba(255,255,255,.25)}
   body.lb2 #lb-media{margin-top:12px;position:relative;z-index:2;border-color:transparent;border-radius:999px}
   body.lb2 #lightbox #lb-vidwrap{--lbrn:1.3333;aspect-ratio:4/3;width:min(600px,calc(min(68vh,540px)*var(--lbrn)))}
   body.lb2 #lightbox #lb-vidwrap.lb-v{--lbrn:.7941;aspect-ratio:27/34}
@@ -1238,17 +1239,21 @@ function openAbout(){
 }
 function closeAbout(){ const m = $("aboutmodal"); if (m) m.hidden = true; }
 function openStats(){
-  closeCoreUI();
-  $("mainview").hidden = true;
   const sv = $("statsview");
-  sv.innerHTML = `<h2>Statistics</h2><p class="stats-sub">The database in numbers \u2014 computed live from the current data.</p>` + statsHtml();
+  sv.innerHTML = `<div class="af-card"><h2>Statistics</h2><p class="stats-sub">The database in numbers \u2014 computed live from the current data.</p>` + statsHtml() + `</div><button type="button" id="statsclose" aria-label="Close"><svg width="15" height="15" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M2 2 L10 10 M10 2 L2 10"/></svg></button>`;
   sv.hidden = false;
-  window.scrollTo(0, 0);
+  $("statsclose").addEventListener("click", closeStatsUI);
 }
 function closeStats(){
   const sv = $("statsview");
-  if (sv && !sv.hidden) { sv.hidden = true; if (!CVIEW && !COREVIEW) $("mainview").hidden = false; }
+  if (sv) sv.hidden = true;
 }
+function closeStatsUI(){
+  closeStats();
+  if (location.hash === "#stats") history.replaceState(null, "", location.pathname + location.search);
+}
+$("statsview").addEventListener("click", e => { if (e.target === $("statsview")) closeStatsUI(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && $("statsview") && !$("statsview").hidden) closeStatsUI(); });
 $("statsbtn").addEventListener("click", () => { if (location.hash === "#stats") openStats(); else location.hash = "stats"; });
 $("aboutbtn").addEventListener("click", openAbout);
 document.addEventListener("keydown", e => { if (e.key === "Escape" && $("aboutmodal") && !$("aboutmodal").hidden) closeAbout(); });
