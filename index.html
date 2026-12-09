@@ -295,6 +295,26 @@
   .portnp{color:var(--muted);opacity:.45}
   .gnote{color:var(--muted);font-size:11.5px;font-weight:400;font-style:italic;margin-top:5px}
   .mynote{margin-top:7px;color:var(--accent);font-size:12.5px;font-weight:400;max-width:440px;white-space:pre-wrap;overflow-wrap:break-word;cursor:text;padding:1px 5px;margin-left:-5px;border-radius:4px}
+  .l-note{margin-top:7px;color:var(--muted);font-size:12.5px;font-style:italic;max-width:440px;white-space:pre-wrap;overflow-wrap:break-word}
+  .pubbadge{background:var(--accent);color:#fff;font-size:12px;font-weight:600;border-radius:20px;padding:2px 10px;white-space:nowrap}
+  #commview{padding:4px 0 30px}
+  .commhead{display:flex;align-items:center;gap:14px;margin-bottom:14px}
+  .commhead h2{font-family:"Chakra Petch",sans-serif;font-size:26px;margin:0}
+  #comm-back{background:transparent;border:1px solid var(--line);color:var(--text);border-radius:8px;padding:7px 13px;cursor:pointer;font:inherit}
+  #comm-back:hover{border-color:var(--accent)}
+  #comm-q{width:100%;padding:10px 13px;border-radius:9px;border:1px solid var(--line);background:var(--panel);color:var(--text);font:inherit;margin-bottom:18px}
+  .commgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:15px}
+  .commcard{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden;cursor:pointer;transition:transform .12s,border-color .12s}
+  .commcard:hover{transform:translateY(-3px);border-color:var(--accent)}
+  .commcover{display:grid;grid-template-columns:1fr 1fr;gap:2px;background:#000;aspect-ratio:2.6/1}
+  .commcover img{width:100%;height:100%;object-fit:cover;display:block}
+  .commbody{padding:12px 14px 13px}
+  .commbody h3{margin:0 0 2px;font-size:17px}
+  .commby{color:var(--muted);font-size:13px;margin:0 0 6px}
+  .commdesc{opacity:.85;font-size:13.5px;margin:0 0 9px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .commmeta{display:flex;justify-content:space-between;color:var(--muted);font-size:13px}
+  .commopen{color:var(--accent);font-weight:600}
+  .commempty{color:var(--muted);padding:26px 0;text-align:center}
   .mynote:hover{background:rgba(var(--accent-rgb),.14)}
   .mynote .mn-ico{color:var(--accent);margin-left:5px;font-size:11px;opacity:0;transition:opacity .15s}
   .mynote:hover .mn-ico{opacity:1}
@@ -770,7 +790,8 @@
       <div class="listtitlerow">
         <h2 id="listtitle">All games</h2>
         
-        <span class="listactions"><button id="l-add" type="button" hidden>Add games</button><button id="l-share" type="button" hidden>Share</button><button id="l-del" type="button" hidden>Delete</button></span>
+        <span id="l-pubbadge" class="pubbadge" hidden>🌐 Public</span>
+        <span class="listactions"><button id="l-add" type="button" hidden>Add games</button><button id="l-share" type="button" hidden>Share</button><button id="l-pub" type="button" hidden>Make public</button><button id="l-del" type="button" hidden>Delete</button></span>
       </div>
       <p id="listdesc" hidden></p>
     </div>
@@ -787,6 +808,12 @@
   </section>
   <section id="coreview" hidden></section>
   <section id="statsview" hidden></section>
+  <section id="commview" hidden>
+    <div class="commhead"><button id="comm-back" type="button">← Back</button><h2>Community Lists</h2></div>
+    <input type="search" id="comm-q" placeholder="Search lists… (name, author, description)" aria-label="Search community lists">
+    <div class="commgrid" id="commgrid"></div>
+    <div class="commempty" id="commempty" hidden>No public lists yet — publish one of yours!</div>
+  </section>
   <div id="pickmodal" hidden><div class="af-card pk-card"><div class="pk-head"><h3 id="pk-title">Add games</h3><input type="search" id="pk-q" placeholder="Search by title or MAME set…" aria-label="Search games"></div><div id="pk-list"></div></div><button type="button" id="pkclose" aria-label="Close"><svg width="15" height="15" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M2 2 L10 10 M10 2 L2 10"/></svg></button></div>
   <footer>
   <p>Data: <a href="https://openfpga-library.github.io/analogue-pocket/">openFPGA Library</a> (core list &amp; releases; game lists come from each core's own instance files),
@@ -1265,6 +1292,7 @@ $("aboutbtn").addEventListener("click", openAbout);
 document.addEventListener("keydown", e => { if (e.key === "Escape" && $("aboutmodal") && !$("aboutmodal").hidden) closeAbout(); });
 function routeHash(){
   _routed = true;
+  closeComm();
   const h = location.hash;
   if (h !== "#stats") closeStats();
   if (h.startsWith("#c=")) { const pid = decodeURIComponent(h.slice(3)).toLowerCase(); openCorePage(pid); }
@@ -1280,8 +1308,9 @@ function routeHash(){
   else if (CVIEW) { closeCoreUI(); CVIEW = null; refreshListHead(); apply(); }
 }
 window.addEventListener("hashchange", routeHash);
+let COMVIEW = false, COMM_LISTS = [];   // declare tot : syncSecSwitch() tourne des l init (piege TDZ)
 function syncSecSwitch(){
-  $("secswitch").hidden = !!COREVIEW || !$("listhead").hidden;
+  $("secswitch").hidden = !!COREVIEW || COMVIEW || !$("listhead").hidden;
   const cores = location.hash.startsWith("#cores") || location.hash.startsWith("#c=");
   document.querySelectorAll("#secswitch [data-sec]").forEach(b => b.classList.toggle("on", (b.dataset.sec === "cores") === cores));
 }
@@ -1449,7 +1478,7 @@ function cardHtml(r){
       ${meta1 ? `<div class="card-meta">${meta1}</div>` : ""}
       ${meta2 ? `<div class="card-meta">${meta2}</div>` : ""}
       ${coreLineHtml}
-      ${noteHtml}${myNoteHtml(r)}${myNoteBtn(r)}
+      ${noteHtml}${listBlurbHtml(r)}${myNoteHtml(r)}${myNoteBtn(r)}
     </div>
   </div>`;
 }
@@ -1547,7 +1576,7 @@ function apply(){
       + (r.proto ? ' <span class="badge b-proto">PROTO</span>' : "");
     return `<tr>
     <td class="snapcell c-snap">${thumbOf(r)?`<span class="snapwrap"><img class="snap ${r.vertical?"snap-v":"snap-h"}${r.dar?" dar":""}"${r.dar?` style="aspect-ratio:${r.dar}"`:""} loading="lazy" src="${esc(snapUrl(thumbOf(r)))}" data-title="${esc(r.title)}" data-lbi="${r._lbi}" alt="" title="Click to enlarge">${favBtn}</span>`:`${favBtnStatic}`}</td>
-    <td class="title"><span class="gtitle">${ts.headHtml}</span>${blChip(r)}${wikiHtml}${kindHtml}${cardPill(r)}${ts.subsHtml}${noteHtml}${myNoteHtml(r)}${myNoteBtn(r)}${adminBtnHtml(r)}</td>
+    <td class="title"><span class="gtitle">${ts.headHtml}</span>${blChip(r)}${wikiHtml}${kindHtml}${cardPill(r)}${ts.subsHtml}${noteHtml}${listBlurbHtml(r)}${myNoteHtml(r)}${myNoteBtn(r)}${adminBtnHtml(r)}</td>
     <td class="c-year">${r.year ? `<span class="flink" data-year="${r.year}" title="Show only ${r.year}">${r.year}</span>` : "—"}</td>
     <td class="c-pub">${r.manufacturer ? `<span class="flink" data-pub="${esc(r.manufacturer)}" title="Show only this publisher">${esc(r.manufacturer)}</span>` : "—"}</td>
     <td class="c-genre">${(r.genres && r.genres.length ? r.genres : (r.genre ? [r.genre] : [])).map(g => `<span class="flink" data-genre="${esc(g)}" title="Show only this genre">${esc(g)}</span>`).join(", ") || "—"}</td>
@@ -2245,7 +2274,7 @@ let LAST_ORDER = [];
 let PRESERVE_ORDER = null;
 let lists = [];
 try { lists = JSON.parse(localStorage.getItem(LS_KEY) || "[]"); } catch(e) { lists = []; }
-lists.forEach(l => { if (!l.blurbs || typeof l.blurbs !== "object") l.blurbs = {}; if (typeof l.desc !== "string") l.desc = ""; });
+lists.forEach(l => { if (!l.blurbs || typeof l.blurbs !== "object") l.blurbs = {}; if (typeof l.desc !== "string") l.desc = ""; if (typeof l.pub !== "boolean") l.pub = false; if (typeof l.author !== "string") l.author = ""; });
 let sharedList = null;   // {name, games:[keys]} from a #l= link, not yet saved
 function saveLists(){ localStorage.setItem(LS_KEY, JSON.stringify(lists)); scheduleSync(); }
 function listById(id){ return lists.find(l => l.id === id) || (sharedList && sharedList.id === id ? sharedList : null); }
@@ -2271,17 +2300,22 @@ function refreshListHead(){
   title.classList.toggle("own", own);
   title.title = own ? "Click to rename" : "";
   const desc = $("listdesc");
-  if (l && (own || l.desc)) {
+  let descTxt = l ? (l.desc || "") : "";
+  if (l && l === sharedList && l.community && l.author) descTxt = descTxt ? descTxt + " — by " + l.author : "by " + l.author;
+  if (l && (own || descTxt)) {
     desc.hidden = false;
     desc.classList.toggle("own", own);
     desc.classList.toggle("ph", own && !l.desc);
-    desc.classList.toggle("descwhite", !!l.desc);
-    desc.textContent = l.desc || "✎ Add a description…";
+    desc.classList.toggle("descwhite", !!descTxt);
+    desc.textContent = descTxt || "✎ Add a description…";
     desc.title = own ? "Click to edit the description" : "";
   } else { desc.hidden = true; desc.classList.remove("descwhite"); }
   $("l-add").hidden = !own;
   $("l-share").hidden = !own;
   $("l-del").hidden = !own;
+  $("l-pub").hidden = !(own && sbUser && sbPub);
+  if (own) $("l-pub").textContent = l.pub ? "Make private" : "Make public";
+  $("l-pubbadge").hidden = !(l && l.pub);
   const m = $("listmenu");
   m.innerHTML = "";
   const mk = (label, val) => {
@@ -2289,8 +2323,9 @@ function refreshListHead(){
     b.type = "button"; b.className = "lm-item"; b.textContent = label;
     if (activeListId === val) b.classList.add("on");
     b.addEventListener("click", () => {
-      m.hidden = true;
-      if (val === "__new") {
+      m.hidden = true; closeComm();
+      if (val === "__comm") { openComm(); }
+      else if (val === "__new") {
         const nl = newList("Untitled list");
         activeListId = nl.id; refreshListHead(); apply(); startTitleEdit();
       } else { activeListId = val; refreshListHead(); apply(); }
@@ -2299,9 +2334,10 @@ function refreshListHead(){
   };
   mk("All games", "");
   for (const x of lists) mk(`${x.name} (${x.games.length})`, x.id);
-  if (sharedList) mk(`${sharedList.name} (shared, ${sharedList.games.length})`, "shared");
+  if (sharedList) mk(`${sharedList.name} (${sharedList.community ? "community" : "shared"}, ${sharedList.games.length})`, "shared");
   const sep = document.createElement("div"); sep.className = "lm-sep"; m.appendChild(sep);
   mk("＋ New list", "__new");
+  if (sbPub) { const sep2 = document.createElement("div"); sep2.className = "lm-sep"; m.appendChild(sep2); mk("🌐 Community lists", "__comm"); }
   syncFilterUI();
 }
 // In-place list renaming, same principle as the per-game notes: click the
@@ -2350,6 +2386,17 @@ function startDescEdit(){
   });
   inp.addEventListener("click", ev => ev.stopPropagation());
 }
+function snapshotBlurbs(l){ l.blurbs = {}; for (const k of l.games) if (MYNOTES[k]) l.blurbs[k] = MYNOTES[k]; }
+function syncPublicBlurbs(key){
+  let changed = false;
+  for (const l of lists) {
+    if (!l.pub || !l.games.includes(key)) continue;
+    const v = MYNOTES[key] || "";
+    if (v && l.blurbs[key] !== v) { l.blurbs[key] = v; changed = true; }
+    else if (!v && l.blurbs[key]) { delete l.blurbs[key]; changed = true; }
+  }
+  if (changed) saveLists();
+}
 function inAnyList(key){ return lists.some(l => l.games.includes(key)); }
 function toggleInList(list, key){
   const i = list.games.indexOf(key);
@@ -2359,7 +2406,7 @@ function toggleInList(list, key){
   refreshListHead(); apply();
 }
 function newList(name, games){
-  const l = {id: "l" + Date.now().toString(36) + Math.floor(Math.random()*999), name, games: games || [], blurbs: {}, desc: ""};
+  const l = {id: "l" + Date.now().toString(36) + Math.floor(Math.random()*999), name, games: games || [], blurbs: {}, desc: "", pub: false, author: ""};
   lists.push(l); saveLists(); refreshListHead();
   return l;
 }
@@ -2401,12 +2448,19 @@ let MYNOTES = {};
 try { const _mn = JSON.parse(localStorage.getItem("padb_mynotes") || "{}"); if (_mn && typeof _mn === "object") MYNOTES = _mn; } catch (e) {}
 let guestNotes = null;   // this device's notes, kept aside while signed in (mirrors guestLists)
 function saveMyNotesLocal(){ try { localStorage.setItem("padb_mynotes", JSON.stringify(MYNOTES)); } catch (e) {} }
+function listBlurbHtml(r){
+  const l = activeList(); if (!l || !l.blurbs) return "";
+  const t = l.blurbs[keyOf(r)];
+  return t ? `<div class="l-note">${esc(t)}</div>` : "";
+}
 function myNoteHtml(r){
   if (!DISP.mynotes) return "";
+  const al = activeList(); if (al && al === sharedList) return "";   // liste d un autre : ses notes, pas les miennes (Syl, 2026-12-09)
   const t = MYNOTES[keyOf(r)];
   return t ? `<div class="mynote" data-medit="${esc(keyOf(r))}" title="Click to edit your note">${esc(t)}<span class="mn-ico">✎</span></div>` : "";
 }
 function myNoteBtn(r){
+  const al = activeList(); if (al && al === sharedList) return "";   // pas d ajout de MES notes dans la liste d un autre
   if (!DISP.mynotes || !sbUser || MYNOTES[keyOf(r)]) return "";   // notes privees : compte requis (Syl, 2026-12-09)
   return `<button class="mynotebtn" data-madd="${esc(keyOf(r))}" type="button" title="Add a note (only visible to you)">✎ Add a note…</button>`;
 }
@@ -2538,7 +2592,7 @@ function startMyNoteEdit(key, host){
     if (save) {
       const v = inp.value.trim();
       if (v) MYNOTES[key] = v; else delete MYNOTES[key];
-      saveMyNotesLocal(); pushMyNote(key); refreshSearchFor(key);
+      saveMyNotesLocal(); pushMyNote(key); syncPublicBlurbs(key); refreshSearchFor(key);
     }
     apply();
   };
@@ -2558,6 +2612,7 @@ const SUPABASE_URL = "https://epxzqmdgkylnztrltjlk.supabase.co";
 const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVweHpxbWRna3lsbnp0cmx0amxrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU1NjA2MTcsImV4cCI6MjExMTEzNjYxN30.4DAnCFACfGp5HTj8JB4zp1U5DqZ8rQulLY3AV9GNxNQ";
 let sb = null, sbUser = null, guestLists = null, syncTimer = null;
 let sbDesc = true;   // false until the description column exists in Supabase (Syl runs the SQL); sync then omits it
+let sbPub = false;   // true once the is_public/author columns + public-read policy exist (probe at initAuth)
 function setSyncMsg(t){ const el = $("sync-msg"); if (el) el.textContent = t || ""; }
 function scheduleSync(){
   if (!sbUser) return;
@@ -2567,15 +2622,19 @@ function scheduleSync(){
 async function syncAll(){
   if (!sb || !sbUser) return;
   setSyncMsg("Syncing…");
-  const rows = lists.map(l => { const r = {id: l.id, user_id: sbUser.id, name: l.name,
+  const buildRows = () => lists.map(l => { const r = {id: l.id, user_id: sbUser.id, name: l.name,
     games: l.games, blurbs: l.blurbs || {}, updated_at: new Date().toISOString()};
-    if (sbDesc) r.description = l.desc || ""; return r; });
+    if (sbDesc) r.description = l.desc || "";
+    if (sbPub) { r.is_public = !!l.pub; r.author = l.author || ""; }
+    return r; });
+  let rows = buildRows();
   let err = null;
   if (rows.length) { const r = await sb.from("lists").upsert(rows); err = r.error; }
-  if (err && sbDesc && /description/.test(err.message || "")) {
-    sbDesc = false;
-    const plain = rows.map(({description, ...rest}) => rest);
-    if (plain.length) { const r = await sb.from("lists").upsert(plain); err = r.error; }
+  if (err && /description|is_public|author/.test(err.message || "")) {
+    if (/description/.test(err.message)) sbDesc = false;
+    if (/is_public|author/.test(err.message)) sbPub = false;
+    rows = buildRows();
+    if (rows.length) { const r = await sb.from("lists").upsert(rows); err = r.error; }
   }
   if (!err) {
     let q = sb.from("lists").delete().eq("user_id", sbUser.id);
@@ -2593,7 +2652,8 @@ async function onSignedIn(user){
   $("auth-btn").title = user.email || "Account";
   $("auth-btn-label").hidden = true;
   setSyncMsg("Loading your lists…");
-  let res1 = await sb.from("lists").select("id,name,games,blurbs,description").order("created_at");
+  let res1 = await sb.from("lists").select("id,name,games,blurbs,description,is_public,author").order("created_at");
+  if (res1.error && sbPub) { sbPub = false; res1 = await sb.from("lists").select("id,name,games,blurbs,description").order("created_at"); }
   if (res1.error && sbDesc) { sbDesc = false; res1 = await sb.from("lists").select("id,name,games,blurbs").order("created_at"); }
   const { data, error } = res1;
   if (error) { setSyncMsg("Could not load your account lists."); return; }
@@ -2601,12 +2661,14 @@ async function onSignedIn(user){
   if (data && data.length) {
     lists = data.map(r => ({id: r.id, name: r.name, games: Array.isArray(r.games) ? r.games : [],
       blurbs: (r.blurbs && typeof r.blurbs === "object") ? r.blurbs : {},
-      desc: typeof r.description === "string" ? r.description : ""}));
+      desc: typeof r.description === "string" ? r.description : "",
+      pub: !!r.is_public, author: typeof r.author === "string" ? r.author : ""}));
     saveLists();
   } else if (lists.length) {
     await syncAll();   // first sign-in: import this device's lists
   }
   await loadMyNotes();
+  for (const l of lists) if (l.pub) snapshotBlurbs(l);   // les notes publiees refletent les notes privees actuelles
   await loadBacklog();
   refreshListHead(); apply();
   checkAdmin();
@@ -2628,6 +2690,9 @@ function onSignedOut(){
 function initAuth(){
   if (!window.supabase || !SUPABASE_URL.startsWith("https://")) return;
   sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  sb.from("lists").select("id").eq("is_public", true).limit(1)
+    .then(({ error }) => { if (!error && !sbPub) { sbPub = true; refreshListHead(); } })
+    .catch(() => {});
   $("authbox").hidden = false;
   // Account menu: the header button toggles the panel; outside click / Esc closes it.
   $("auth-btn").addEventListener("click", () => { $("authmenu").hidden = !$("authmenu").hidden; });
@@ -2674,6 +2739,44 @@ function initAuth(){
   sb.auth.getSession().then(({ data }) => {
     if (data.session && data.session.user && !sbUser) onSignedIn(data.session.user);
   });
+}
+
+// ---- Community lists (Syl, 2026-12-09) : listes publiques des comptes,
+// decouverte en grille ; un clic ouvre la liste en lecture seule via le
+// slot sharedList (aucune edition, notes de l auteur incluses, les miennes
+// masquees). L auteur garde la main via ses propres listes (bouton
+// Make public / Make private, snapshot de ses notes privees a la publication).
+function openComm(){
+  COMVIEW = true;
+  $("mainview").hidden = true; $("listhead").hidden = true; $("commview").hidden = false;
+  syncSecSwitch(); window.scrollTo(0, 0);
+  renderComm();
+  if (sb) sb.from("lists").select("id,name,games,blurbs,description,author").eq("is_public", true).order("created_at", { ascending: false })
+    .then(({ data, error }) => { if (!error && data) { COMM_LISTS = data; renderComm(); } }).catch(() => {});
+}
+function closeComm(){
+  if (!COMVIEW) return;
+  COMVIEW = false; $("commview").hidden = true; $("mainview").hidden = false;
+  syncSecSwitch();
+}
+function renderComm(){
+  const q = $("comm-q").value.trim().toLowerCase();
+  const shown = COMM_LISTS.filter(x => !q || (x.name + " " + (x.author || "") + " " + (x.description || "")).toLowerCase().includes(q));
+  const byKey = new Map(DATA.map(r => [keyOf(r), r]));
+  $("commgrid").innerHTML = shown.map(x => {
+    const gs = (x.games || []).map(k => byKey.get(k)).filter(Boolean);
+    const cover = gs.slice(0, 4).map(g => g.snap ? `<img src="snaps/${esc(g.snap)}" alt="" loading="lazy">` : "").join("");
+    return `<article class="commcard"><div class="commcover">${cover}</div><div class="commbody"><h3>${esc(x.name)}</h3><p class="commby">by ${esc(x.author || "—")}</p><p class="commdesc">${esc(x.description || "")}</p><div class="commmeta"><span>${gs.length} games</span><span class="commopen">Open →</span></div></div></article>`;
+  }).join("");
+  $("commempty").hidden = shown.length > 0;
+  $("commgrid").querySelectorAll(".commcard").forEach((c, i) => c.addEventListener("click", () => openCommList(shown[i])));
+}
+function openCommList(x){
+  sharedList = {id: "shared", name: String(x.name || "Community list"), games: (x.games || []).map(String),
+    desc: String(x.description || ""), blurbs: (x.blurbs && typeof x.blurbs === "object") ? x.blurbs : {},
+    community: true, author: String(x.author || ""), pub: true};
+  closeComm();
+  activeListId = "shared"; refreshListHead(); apply();
 }
 
 // ---- SD card scan (prototype, Syl 2026-11-25) ----------------------
@@ -3787,6 +3890,14 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   }
   function closePicker(){ $("pickmodal").hidden = true; pkList = null; syncScrollLock(); }
   $("l-add").addEventListener("click", openPicker);
+  $("l-pub").addEventListener("click", () => {
+    const l = activeList(); if (!l || l === sharedList || !sbUser) return;
+    l.pub = !l.pub;
+    if (l.pub) { if (!l.author) l.author = (sbUser.email || "").split("@")[0]; snapshotBlurbs(l); }
+    saveLists(); refreshListHead();
+  });
+  $("comm-back").addEventListener("click", () => { closeComm(); refreshListHead(); apply(); });
+  $("comm-q").addEventListener("input", renderComm);
   $("pkclose").addEventListener("click", closePicker);
   $("pickmodal").addEventListener("click", e => { if (e.target === $("pickmodal")) closePicker(); });
   document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("pickmodal").hidden) closePicker(); });
@@ -3831,6 +3942,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     for (const d of FILTER_DEFS) if (d.active()) d.clear();
     if (sortKey === "updated") { sortKey = "added"; sortDir = -1; markHeaders(); }
     $("q").value = "";
+    closeComm();
     if (sharedList) { sharedList = null; }
     activeListId = "";
     COREVIEW = null; COREF = ""; $("f-core").value = "";
