@@ -505,6 +505,18 @@
   body.lb2 #lb2-actions{display:flex;align-items:center;gap:8px;margin-top:18px;border-top:1px solid var(--line);padding-top:14px}
   body.lb2 #lb-backlog{margin-top:0;justify-content:flex-start}
   body.lb2 #lb2-star{position:static;opacity:1;pointer-events:auto;width:34px;height:30px;font-size:17px;background:var(--panel2);border:1px solid var(--line);border-radius:14px;text-shadow:none;color:var(--muted)}
+  body.lb2 #lb-backlog{gap:0;border:1px solid rgba(255,255,255,.35);border-radius:8px;overflow:hidden;flex-wrap:nowrap}
+  body.lb2 #lb-backlog:hover{border-color:rgba(255,255,255,.65)}
+  body.lb2 #lb-backlog button{border:none;border-radius:0;box-shadow:none;color:var(--muted);padding:4px 10px}
+  body.lb2 #lb-backlog button:not(.on){background:transparent}
+  body.lb2 #lb-backlog button + button{border-left:1px solid rgba(255,255,255,.18)}
+  body.lb2 #lb-backlog button:hover{filter:none;background:rgba(255,255,255,.10);color:var(--text)}
+  body.lb2 #lb-backlog button.on{background:#fff;color:#141414;box-shadow:none}
+  body.lb2 #lb-backlog button:active{transform:none;box-shadow:none}
+  body.lb2 #lb2-star{width:32px;height:32px;border-radius:50%;background:transparent;border:1px solid rgba(255,255,255,.35);box-shadow:none;color:var(--muted)}
+  body.lb2 #lb2-star:hover{border-color:rgba(255,255,255,.7);filter:none;color:var(--text)}
+  body.lb2 #lb2-star.on{background:#fff;color:#141414;border-color:#fff;box-shadow:none}
+  body.lb2 #lb2-star:active{transform:none;box-shadow:none}
   body.lb2 #lb2-star:hover{color:var(--hl)}
   body.lb2 #lb2-star.on{color:var(--hl)}
   @media (max-width:860px) and (orientation:landscape){
