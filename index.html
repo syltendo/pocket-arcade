@@ -482,6 +482,9 @@
   #lb-close{position:absolute;top:5px;right:5px;width:32px;height:32px;display:flex;align-items:center;justify-content:center;padding:0;background:transparent;border:none;border-radius:50%;color:var(--muted);cursor:pointer;z-index:5}
   #lb-close:hover{background:rgba(255,255,255,.12);color:#fff}
   body.lb2 #lb-media{margin-top:12px;position:relative;z-index:2;border-color:transparent;border-radius:999px}
+  body.lb2 #lightbox #lb-vidwrap{--lbrn:1.3333;aspect-ratio:4/3;width:min(600px,calc(min(68vh,540px)*var(--lbrn)))}
+  body.lb2 #lightbox #lb-vidwrap.lb-v{--lbrn:.7941;aspect-ratio:27/34}
+  body.lb2 #lightbox #lb-vid{width:100%;height:100%}
   body.lb2 #lb-media button,body.lb2 #lb-backlog button,body.lb2 .lbbtn,body.lb2 #lb2-star{border:1px solid rgba(0,0,0,.55);box-shadow:inset 0 1px 0 rgba(255,255,255,.20),inset 0 -2px 0 rgba(0,0,0,.30),0 2px 0 rgba(0,0,0,.45),0 5px 10px rgba(0,0,0,.35);transition:transform .05s ease,box-shadow .05s ease,filter .15s ease}
   body.lb2 #lb-media button:not(.on),body.lb2 #lb-backlog button:not(.on),body.lb2 .lbbtn,body.lb2 #lb2-star{background:linear-gradient(180deg,color-mix(in srgb,var(--panel2) 80%,#fff 20%),var(--panel))}
   body.lb2 #lb-media button:not(.on):hover,body.lb2 #lb-backlog button:hover,body.lb2 .lbbtn:hover,body.lb2 #lb2-star:hover{filter:brightness(1.15)}
@@ -524,6 +527,7 @@
     body.lb2 #lightbox{padding:10px}
     body.lb2 #lb2-wrap{gap:18px;padding:14px 16px;max-height:calc(100dvh - 20px)}
     body.lb2 #lightbox img,body.lb2 #lightbox video{width:min(54vw,calc(72dvh*var(--lbrn)))}
+    body.lb2 #lightbox #lb-vidwrap{width:min(54vw,calc(72dvh*var(--lbrn)))}
     body.lb2 #lb2-info{width:248px}
     body.lb2 #lb-cap{font-size:22px}
     body.lb2 #lb2-subs{font-size:13px}
@@ -535,6 +539,7 @@
     body.lb2 #lb2-wrap{flex-direction:column;align-items:center;gap:16px;padding:16px;width:calc(100vw - 24px);max-height:calc(100dvh - 24px);overflow-y:auto}
     body.lb2 #lb2-media{align-items:center}
     body.lb2 #lightbox img,body.lb2 #lightbox video{width:min(86vw,calc(48dvh*var(--lbrn)))}
+    body.lb2 #lightbox #lb-vidwrap{width:min(86vw,calc(48dvh*var(--lbrn)))}
     body.lb2 #lb2-info{width:100%;overflow:visible}
     body.lb2 #lb-cap{font-size:24px}
     body.lb2 #lb2-meta{border-top:none;padding-top:0}
@@ -1964,10 +1969,13 @@ function showLBMedia(){
     // affiche du jeu, sans attendre les metadonnees de la video — sur
     // iOS elles peuvent arriver tard et laisser la video a une taille
     // reduite (bug signale par Syl, 1942 -> 1941, 2026-12-08).
-    if (r.dar) { const _dp = r.dar.split("/"); fitLB(vid, +_dp[0], +_dp[1]); }
+    const wrap = $("lb-vidwrap");
+    wrap.className = r.vertical ? "lb-v" : "";
+    wrap.style.aspectRatio = ""; wrap.style.removeProperty("--lbrn");
+    if (r.dar) { const _dp = r.dar.split("/"); fitLB(wrap, +_dp[0], +_dp[1]); }
     const seek = LB_SEEK; LB_SEEK = 0;
-    vid.onloadedmetadata = () => { fitLB(vid, vid.videoWidth, vid.videoHeight); if (seek) { try { vid.currentTime = seek; } catch (e) {} } };
-    vid.oncanplay = () => fitLB(vid, vid.videoWidth, vid.videoHeight);
+    vid.onloadedmetadata = () => { fitLB(wrap, vid.videoWidth, vid.videoHeight); if (seek) { try { vid.currentTime = seek; } catch (e) {} } };
+    vid.oncanplay = () => fitLB(wrap, vid.videoWidth, vid.videoHeight);
     vid.className = r.vertical ? "lb-v" : "";
     vid.poster = r.snap ? snapUrl(r.snap) : (titleSnapOf(r) ? snapUrl(titleSnapOf(r)) : "");
     // Transition neige TV (Syl, 2026-12-08) : meme effet que les vignettes
