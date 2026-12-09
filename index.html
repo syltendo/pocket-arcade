@@ -1994,12 +1994,21 @@ function showLBMedia(){
       nzEl.hidden = false;
       staticBurst(SND);
       const nzT0 = Date.now();
-      if (vid._nzH) vid.removeEventListener("playing", vid._nzH);
-      vid._nzH = () => {
+      // Revelation seulement quand une vraie frame est a l'ecran
+      // (requestVideoFrameCallback) : sur iOS, "playing" part avant la
+      // premiere frame et le fondu du bruit laissait voir le recadrage
+      // de la video (signale par Syl, 2026-12-08). Filet a 1,5 s.
+      let nzDone = false;
+      const nzReveal = () => {
+        if (nzDone) return; nzDone = true;
         const wait = Math.max(0, 230 - (Date.now() - nzT0));
         setTimeout(() => { nzEl.classList.add("off"); setTimeout(() => { nzEl.hidden = true; }, 160); }, wait);
       };
+      if (vid._nzH) vid.removeEventListener("playing", vid._nzH);
+      vid._nzH = nzReveal;
       vid.addEventListener("playing", vid._nzH);
+      if (vid.requestVideoFrameCallback) vid.requestVideoFrameCallback(() => nzReveal());
+      setTimeout(nzReveal, 1500);
     } else nzEl.hidden = true;
     if (vid.dataset.cur !== it.src) { vid.src = it.src; vid.dataset.cur = it.src; }
     if (seek && vid.readyState >= 1) { try { vid.currentTime = seek; } catch (e) {} } else if (!seek) vid.currentTime = 0;
