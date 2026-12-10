@@ -88,14 +88,6 @@
   .stat-track{flex:1;height:10px;background:var(--panel2);border-radius:2px;overflow:hidden}
   .stat-bar{display:block;height:100%;background:var(--accent);border-radius:2px}
   .stat-n{flex:0 0 36px}
-  .blchip{display:inline-block;font-size:10.5px;font-weight:600;letter-spacing:.02em;padding:1px 7px;border-radius:8px;margin-left:7px;vertical-align:2px;border:1px solid var(--line);white-space:nowrap}
-  .blchip.want{color:var(--accent);border-color:var(--accent)}
-  .blchip.playing{color:#3FB68B;border-color:#3FB68B}
-  .blchip.done{color:var(--muted)}
-  #lb-backlog{display:flex;gap:6px;justify-content:center;margin-top:10px;flex-wrap:wrap}
-  #lb-backlog[hidden]{display:none}
-  #lb-backlog button{background:var(--panel2);color:var(--muted);border:1px solid var(--line);border-radius:14px;padding:4px 13px;font-size:12.5px;cursor:pointer}
-  #lb-backlog button.on{color:var(--hl-text);background:var(--hl);border-color:var(--hl);font-weight:600}
   h1 .db{color:var(--accent)}
   .sub{color:var(--muted);margin:0 0 6px}
   h1 .logo{height:30px;width:30px;vertical-align:-5px;margin-right:9px}
@@ -473,7 +465,6 @@
   #lb2-wrap,#lb2-media,#lb2-info,#lb2-actions{display:contents}
   #lb-media{order:3}
   #lb-cap{order:4}
-  #lb-backlog{order:5}
   body.lb2 #favmenu{z-index:90}
   #lb-close,#aboutclose,#statsclose,#pkclose{position:fixed;top:14px;right:14px;width:44px;height:44px;display:flex;align-items:center;justify-content:center;padding:0;background:rgba(255,255,255,.12);border:none;border-radius:50%;color:#fff;cursor:pointer;z-index:5}
   #lb-close:hover,#aboutclose:hover,#statsclose:hover,#pkclose:hover{background:rgba(255,255,255,.25)}
@@ -496,10 +487,10 @@
   body.lb2 #lightbox #lb-vidwrap{--lbrn:1.3333;aspect-ratio:4/3;width:min(600px,calc(min(68vh,540px)*var(--lbrn)))}
   body.lb2 #lightbox #lb-vidwrap.lb-v{--lbrn:.7941;aspect-ratio:27/34}
   body.lb2 #lightbox #lb-vid{width:100%;height:100%;object-fit:fill}
-  body.lb2 #lb-media button,body.lb2 #lb-backlog button,body.lb2 .lbbtn,body.lb2 #lb2-star{border:1px solid rgba(0,0,0,.55);box-shadow:inset 0 1px 0 rgba(255,255,255,.20),inset 0 -2px 0 rgba(0,0,0,.30),0 2px 0 rgba(0,0,0,.45),0 5px 10px rgba(0,0,0,.35);transition:transform .05s ease,box-shadow .05s ease,filter .15s ease}
-  body.lb2 #lb-media button:not(.on),body.lb2 #lb-backlog button:not(.on),body.lb2 .lbbtn,body.lb2 #lb2-star{background:linear-gradient(180deg,color-mix(in srgb,var(--panel2) 80%,#fff 20%),var(--panel))}
-  body.lb2 #lb-media button:not(.on):hover,body.lb2 #lb-backlog button:hover,body.lb2 .lbbtn:hover,body.lb2 #lb2-star:hover{filter:brightness(1.15)}
-  body.lb2 #lb-media button:active,body.lb2 #lb-backlog button:active,body.lb2 .lbbtn:active,body.lb2 #lb2-star:active{transform:translateY(1px);box-shadow:inset 0 1px 0 rgba(255,255,255,.12),inset 0 -1px 0 rgba(0,0,0,.3),0 1px 0 rgba(0,0,0,.45),0 2px 5px rgba(0,0,0,.3)}
+  body.lb2 #lb-media button,body.lb2 .lbbtn,body.lb2 #lb2-star{border:1px solid rgba(0,0,0,.55);box-shadow:inset 0 1px 0 rgba(255,255,255,.20),inset 0 -2px 0 rgba(0,0,0,.30),0 2px 0 rgba(0,0,0,.45),0 5px 10px rgba(0,0,0,.35);transition:transform .05s ease,box-shadow .05s ease,filter .15s ease}
+  body.lb2 #lb-media button:not(.on),body.lb2 .lbbtn,body.lb2 #lb2-star{background:linear-gradient(180deg,color-mix(in srgb,var(--panel2) 80%,#fff 20%),var(--panel))}
+  body.lb2 #lb-media button:not(.on):hover,body.lb2 .lbbtn:hover,body.lb2 #lb2-star:hover{filter:brightness(1.15)}
+  body.lb2 #lb-media button:active,body.lb2 .lbbtn:active,body.lb2 #lb2-star:active{transform:translateY(1px);box-shadow:inset 0 1px 0 rgba(255,255,255,.12),inset 0 -1px 0 rgba(0,0,0,.3),0 1px 0 rgba(0,0,0,.45),0 2px 5px rgba(0,0,0,.3)}
   body.lb2 #lb-media button.on{background:linear-gradient(180deg,color-mix(in srgb,var(--hl) 70%,#fff 30%),var(--hl));color:var(--hl-text);border-color:rgba(0,0,0,.4);box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 -2px 6px rgba(0,0,0,.25),0 2px 0 rgba(0,0,0,.45),0 5px 10px rgba(0,0,0,.35)}
   /* Relief plat pour le selecteur de medias (Syl, 2026-12-08) : fonds unis
      (plus de degrade convexe), un liseré de lumiere fin en haut, une ombre
@@ -525,18 +516,8 @@
   body.lb2 #lb2-notes{margin-top:14px}
   body.lb2 #lb2-notes .gnote,body.lb2 #lb2-notes .mynote{font-size:13.5px}
   body.lb2 #lb2-actions{display:flex;flex-direction:column;align-items:flex-start;gap:10px;margin-top:18px;border-top:1px solid var(--line);padding-top:14px}
-  body.lb2 #lb-backlog{margin-top:0;justify-content:flex-start;order:1}
   body.lb2 #lb2-star{position:static;opacity:1;pointer-events:auto;width:34px;height:30px;font-size:17px;background:var(--panel2);border:1px solid var(--line);border-radius:14px;text-shadow:none;color:var(--muted)}
-  body.lb2 #lb-backlog{gap:0;flex-wrap:nowrap}
-  body.lb2 #lb-backlog button{border:1px solid rgba(255,255,255,.35);border-left:none;border-radius:0;box-shadow:none;color:var(--muted);padding:7px 14px;font-size:13px}
-  body.lb2 #lb-backlog button:first-child{border-left:1px solid rgba(255,255,255,.35);border-radius:8px 0 0 8px}
-  body.lb2 #lb-backlog button:last-child{border-radius:0 8px 8px 0}
-  body.lb2 #lb-backlog button:not(.on){background:transparent}
-  body.lb2 #lb-backlog button + button{border-left:1px solid rgba(255,255,255,.18)}
-  body.lb2 #lb-backlog button:hover{filter:none;background:rgba(255,255,255,.10);color:var(--text)}
-  body.lb2 #lb-backlog button.on{background:#fff;color:#141414;box-shadow:none}
-  body.lb2 #lb-backlog button:active{transform:none;box-shadow:none}
-  body.lb2 #lb2-star{order:2;width:auto;height:auto;border-radius:8px;padding:7px 14px;font-size:13px;line-height:normal;display:flex;align-items:center;gap:7px;background:transparent;border:1px solid rgba(255,255,255,.35);box-shadow:none;color:var(--muted)}
+  body.lb2 #lb2-star{width:auto;height:auto;border-radius:8px;padding:7px 14px;font-size:13px;line-height:normal;display:flex;align-items:center;gap:7px;background:transparent;border:1px solid rgba(255,255,255,.35);box-shadow:none;color:var(--muted)}
   body.lb2 #lb2-star:hover{border-color:rgba(255,255,255,.7);filter:none;color:var(--text)}
   body.lb2 #lb2-star.on{background:var(--accent);color:#fff;border-color:var(--accent);box-shadow:none}
   body.lb2 #lb2-star:active{transform:none;box-shadow:none}
@@ -669,10 +650,6 @@
       <div>
         <label for="f-pub">Publisher / Dev</label>
         <select id="f-pub"><option value="">All publishers</option></select>
-      </div>
-      <div>
-        <label for="f-backlog">Backlog</label>
-        <select id="f-backlog"><option value="">All games</option><option value="want">Want to play</option><option value="playing">Playing</option><option value="done">Finished</option></select>
       </div>
     </div>
     <div class="frow">
@@ -1445,7 +1422,7 @@ function cardHtml(r){
   return `<div class="card">
     ${DISP.cols.snap ? `<div class="card-snap"${r.dar?` style="aspect-ratio:${r.dar}"`:""}>${thumbOf(r) ? `<img class="snap${r.dar?" dar":""}" loading="lazy" src="${esc(snapUrl(thumbOf(r)))}" data-lbi="${r._lbi}" alt="" title="Click to enlarge">${vid}` : `<span class="card-nosnap">No screenshot</span>`}${thumbOf(r) ? favBtn : favBtnStatic}</div>` : ""}
     <div class="card-body">
-      <div class="card-title">${ts.headHtml}${blChip(r)}${wikiHtml}${kindHtml}${cardPill(r)}${adminBtnHtml(r)}</div>
+      <div class="card-title">${ts.headHtml}${wikiHtml}${kindHtml}${cardPill(r)}${adminBtnHtml(r)}</div>
       ${ts.subsHtml}
       ${meta1 ? `<div class="card-meta">${meta1}</div>` : ""}
       ${meta2 ? `<div class="card-meta">${meta2}</div>` : ""}
@@ -1464,8 +1441,6 @@ function gamePass(r){
         port = $("f-port").value;
   if (genre && !(r.genres || []).includes(genre)) return false;
   if (pub && !pubHeads(r.manufacturer).includes(pub)) return false;
-  const blf = $("f-backlog").value;
-  if (blf && BACKLOG[keyOf(r)] !== blf) return false;
   if (board && !r.boards.includes(board)) return false;
   if (port && !(r._ports || []).includes(port)) return false;
   if (year && decade(r.year) !== year) return false;
@@ -1483,7 +1458,7 @@ function gamePass(r){
   return true;
 }
 function sideFiltersActive(){
-  return !!($("f-genre").value || $("f-pub").value || $("f-backlog").value || $("f-year").value || $("f-board").value || $("f-screen").value || $("f-scroll").value || $("f-port").value || $("f-core").value || $("f-author").value || YEARF !== null || COREF || SPECIAL || CARDF);
+  return !!($("f-genre").value || $("f-pub").value || $("f-year").value || $("f-board").value || $("f-screen").value || $("f-scroll").value || $("f-port").value || $("f-core").value || $("f-author").value || YEARF !== null || COREF || SPECIAL || CARDF);
 }
 function apply(){
 
@@ -1548,7 +1523,7 @@ function apply(){
       + (r.proto ? ' <span class="badge b-proto">PROTO</span>' : "");
     return `<tr>
     <td class="snapcell c-snap">${thumbOf(r)?`<span class="snapwrap"><img class="snap ${r.vertical?"snap-v":"snap-h"}${r.dar?" dar":""}"${r.dar?` style="aspect-ratio:${r.dar}"`:""} loading="lazy" src="${esc(snapUrl(thumbOf(r)))}" data-title="${esc(r.title)}" data-lbi="${r._lbi}" alt="" title="Click to enlarge">${favBtn}</span>`:`${favBtnStatic}`}</td>
-    <td class="title"><span class="gtitle">${ts.headHtml}</span>${blChip(r)}${wikiHtml}${kindHtml}${cardPill(r)}${ts.subsHtml}${noteHtml}${myNoteHtml(r)}${myNoteBtn(r)}${adminBtnHtml(r)}</td>
+    <td class="title"><span class="gtitle">${ts.headHtml}</span>${wikiHtml}${kindHtml}${cardPill(r)}${ts.subsHtml}${noteHtml}${myNoteHtml(r)}${myNoteBtn(r)}${adminBtnHtml(r)}</td>
     <td class="c-year">${r.year ? `<span class="flink" data-year="${r.year}" title="Show only ${r.year}">${r.year}</span>` : "—"}</td>
     <td class="c-pub">${r.manufacturer ? `<span class="flink" data-pub="${esc(r.manufacturer)}" title="Show only this publisher">${esc(r.manufacturer)}</span>` : "—"}</td>
     <td class="c-genre">${(r.genres && r.genres.length ? r.genres : (r.genre ? [r.genre] : [])).map(g => `<span class="flink" data-genre="${esc(g)}" title="Show only this genre">${esc(g)}</span>`).join(", ") || "—"}</td>
@@ -1585,7 +1560,6 @@ const FILTER_DEFS = [
     clear: () => { $("q").value = ""; } },
   selDef("f-genre", "Genre"),
   selDef("f-pub", "Publisher"),
-  selDef("f-backlog", "Backlog"),
   selDef("f-year", "Year"),
   selDef("f-screen", "Screen"),
   selDef("f-scroll", "Scrolling"),
@@ -2064,7 +2038,6 @@ function showLBMedia(){
   }
   $("lb-cap").textContent = titleSet(r).head;
   if (LB2) renderLbInfo(r);
-  renderLbBacklog();
   const lm = $("lb-media");
   lm.hidden = LB_MEDIA.length <= 1;
   lm.innerHTML = LB_MEDIA.map((m, i) => `<button type="button" data-mi="${i}" class="${i === LB_MI ? "on" : ""}">${m.tab}</button>`).join("");
@@ -2459,62 +2432,10 @@ async function loadMyNotes(){
   }
   reindexAllSearch();
 }
-// ---- Backlog personnel (Syl, 2026-12-08) : un statut par jeu (want /
-// playing / done), pose depuis la lightbox, visible en puce dans les
-// listes, filtrable dans la barre laterale. Local (padb_backlog) +
-// synchro Supabase user_status quand connecte, sur le modele des notes
-// privees. Fail-open si la table n'existe pas encore.
-let BACKLOG = {};
-try { const _bl = JSON.parse(localStorage.getItem("padb_backlog") || "{}"); if (_bl && typeof _bl === "object") BACKLOG = _bl; } catch (e) {}
-let guestBacklog = null;
-const BL_LABELS = { want: "Want to play", playing: "Playing", done: "Finished" };
-function saveBacklogLocal(){ try { localStorage.setItem("padb_backlog", JSON.stringify(BACKLOG)); } catch (e) {} }
-function blChip(r){
-  const st = BACKLOG[keyOf(r)];
-  return st ? `<span class="blchip ${st}">${st === "done" ? "\u2713 " : ""}${BL_LABELS[st]}</span>` : "";
-}
-async function pushBacklog(key){
-  if (!sb || !sbUser) return;
-  try {
-    if (BACKLOG[key]) await sb.from("user_status").upsert({ user_id: sbUser.id, game_key: key, status: BACKLOG[key], updated_at: new Date().toISOString() });
-    else await sb.from("user_status").delete().eq("user_id", sbUser.id).eq("game_key", key);
-  } catch (e) { /* table absente ou hors ligne : le local fait foi */ }
-}
-async function loadBacklog(){
-  if (!sb || !sbUser) return;
-  let data = null;
-  try { const res = await sb.from("user_status").select("game_key,status"); if (!res.error) data = res.data; } catch (e) {}
-  if (!data) return;   // table user_status pas encore creee : on garde le local
-  guestBacklog = BACKLOG;
-  if (data.length) {
-    BACKLOG = {};
-    for ( const row of data) if (row && row.game_key && BL_LABELS[row.status]) BACKLOG[row.game_key] = row.status;
-    saveBacklogLocal();
-  } else if (Object.keys(BACKLOG).length) {
-    for (const k in BACKLOG) await pushBacklog(k);   // premiere connexion : import du local
-  }
-}
-function setBacklog(key, status){
-  if (status && BACKLOG[key] !== status) BACKLOG[key] = status; else delete BACKLOG[key];
-  saveBacklogLocal(); pushBacklog(key);
-  renderLbBacklog(); apply();
-}
-function renderLbBacklog(){
-  const box = $("lb-backlog");
-  if (!box) return;
-  const r = LB_LIST[LB_IDX];
-  if (!r) { box.hidden = true; return; }
-  const cur = BACKLOG[keyOf(r)] || "";
-  box.hidden = false;
-  box.innerHTML = Object.keys(BL_LABELS).map(st =>
-    `<button type="button" data-bl="${st}" class="${cur === st ? "on" : ""}">${st === "done" ? "\u2713 " : ""}${BL_LABELS[st]}</button>`).join("");
-}
-document.addEventListener("click", e => {
-  const b = e.target.closest("#lb-backlog button[data-bl]");
-  if (!b) return;
-  const r = LB_LIST[LB_IDX];
-  if (r) setBacklog(keyOf(r), b.dataset.bl);
-});
+// Backlog supprime (Syl, 2026-12-09, sans conversion) : les listes privees
+// font le meme travail. On purge juste la cle locale ; la table Supabase
+// user_status n'est plus ni lue ni ecrite.
+try { localStorage.removeItem("padb_backlog"); } catch (e) {}
 document.addEventListener("click", e => {
   const b = e.target.closest(".mynotebtn[data-madd]");
   if (b) { startMyNoteEdit(b.dataset.madd, b); return; }
@@ -2608,7 +2529,6 @@ async function onSignedIn(user){
     await syncAll();   // first sign-in: import this device's lists
   }
   await loadMyNotes();
-  await loadBacklog();
   refreshListHead(); apply();
   checkAdmin();
   setSyncMsg("Lists synced ✓");
@@ -2617,7 +2537,6 @@ function onSignedOut(){
   sbUser = null;
   if (guestLists) { lists = guestLists; guestLists = null; }
   if (guestNotes) { MYNOTES = guestNotes; guestNotes = null; saveMyNotesLocal(); reindexAllSearch(); }
-  if (guestBacklog) { BACKLOG = guestBacklog; guestBacklog = null; saveBacklogLocal(); }
   localStorage.setItem(LS_KEY, JSON.stringify(lists));
   $("auth-out").hidden = false; $("auth-in").hidden = true;
   $("auth-btn").classList.remove("signed");
@@ -3508,7 +3427,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   fillSelect("f-board", DATA.flatMap(r => r.boards));
   fillSelect("f-port", DATA.flatMap(r => r._ports || []));
   fillSelect("f-year", DATA.map(r => decade(r.year)));
-  ["q","f-genre","f-pub","f-backlog","f-year","f-core","f-author","f-board","f-port","f-screen","f-scroll"]
+  ["q","f-genre","f-pub","f-year","f-core","f-author","f-board","f-port","f-screen","f-scroll"]
     .forEach(id => $(id).addEventListener("input", () => { apply(); if (CVIEW === "index") renderCoreIndex(); }));
   $("sortsel").addEventListener("change", () => {
     const v = $("sortsel").value;
@@ -4027,7 +3946,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
 });
 </script>
 <div id="tip" role="tooltip"></div>
-<div id="lightbox" hidden><button id="lb-prev" class="lb-nav" type="button" aria-label="Previous game">‹</button><div id="lb2-wrap"><button id="lb-close" type="button" aria-label="Close"><svg width="15" height="15" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M2 2 L10 10 M10 2 L2 10"/></svg></button><div id="lb2-media"><img id="lb-img" alt=""><span id="lb-vidwrap" hidden><video id="lb-vid" muted loop playsinline preload="none"></video><span id="lb-crt"></span><span id="lb-noise" class="snapnoise" hidden></span></span><div id="lb-media" role="group" aria-label="Media" hidden></div></div><div id="lb2-info"><div id="lb-cap"></div><div id="lb2-subs"></div><div id="lb2-meta"></div><div id="lb2-notes"></div><div id="lb2-actions"><div id="lb-backlog" hidden></div><button id="lb2-star" class="favbtn" type="button" title="Add to a list" hidden>☆</button></div></div></div><button id="lb-next" class="lb-nav" type="button" aria-label="Next game">›</button></div>
+<div id="lightbox" hidden><button id="lb-prev" class="lb-nav" type="button" aria-label="Previous game">‹</button><div id="lb2-wrap"><button id="lb-close" type="button" aria-label="Close"><svg width="15" height="15" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M2 2 L10 10 M10 2 L2 10"/></svg></button><div id="lb2-media"><img id="lb-img" alt=""><span id="lb-vidwrap" hidden><video id="lb-vid" muted loop playsinline preload="none"></video><span id="lb-crt"></span><span id="lb-noise" class="snapnoise" hidden></span></span><div id="lb-media" role="group" aria-label="Media" hidden></div></div><div id="lb2-info"><div id="lb-cap"></div><div id="lb2-subs"></div><div id="lb2-meta"></div><div id="lb2-notes"></div><div id="lb2-actions"><button id="lb2-star" class="favbtn" type="button" title="Add to a list" hidden>☆</button></div></div></div><button id="lb-next" class="lb-nav" type="button" aria-label="Next game">›</button></div>
 <script data-goatcounter="https://pocket-arcade.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>
