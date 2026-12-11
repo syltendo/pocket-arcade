@@ -5306,7 +5306,8 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   function invalidateScan(pid){ if (pid) delete SCANS[pid]; }
   function isInstalled(g, scan){
     const main = (g.versions || [])[0] || { set: g.set, title: g.title };
-    const romThere = scan.roms.has(main.set + ".rom") || [...scan.roms].some(n => n.toLowerCase().startsWith((main.set || "").toLowerCase() + "-") && /\.rom$/i.test(n)) || (scan.dirs && scan.dirs.has((main.set || "").toLowerCase()));
+    const sets = [main.set, ...(g.versions || []).map(v => v.set)].filter(Boolean);
+    const romThere = sets.some(s => scan.roms.has(s + ".rom") || (scan.dirs && scan.dirs.has(s.toLowerCase()))) || [...scan.roms].some(n => sets.some(s => n.toLowerCase().startsWith(s.toLowerCase() + "-")) && /\.rom$/i.test(n));
     return scan.jsons.has(main.title + ".json") && romThere;
   }
   async function gameInstalled(g, scan){
