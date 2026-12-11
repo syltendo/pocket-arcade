@@ -4320,8 +4320,8 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       libB.title = LIB ? "ROM library: " + LIB.name + (LIBINDEX ? " (" + LIBINDEX.size.toLocaleString("en-US") + " files)" : "") + " — click to pick another folder" : "Pick your ROM library folder";
     };
     setStatus();
-    const activateSD = (h) => { SD = h; setStatus(); if (typeof renderCoreOpts === "function") renderCoreOpts(); if (CUR) window.pilotOnShow(CUR); decorateRows(); refreshRowStates(); refreshCvBtns(); if (typeof window.scanCardWith === "function") window.scanCardWith(h).catch(() => {}); };
-    const activateLIB = async (h) => { LIB = h; rescanB.disabled = false; await indexLibrary(); setStatus(); refreshRowStates(); if (CUR) window.pilotOnShow(CUR); };
+    const activateSD = (h) => { SD = h; setTimeout(() => probeFolders(), 0); setStatus(); if (typeof renderCoreOpts === "function") renderCoreOpts(); if (CUR) window.pilotOnShow(CUR); decorateRows(); refreshRowStates(); refreshCvBtns(); if (typeof window.scanCardWith === "function") window.scanCardWith(h).catch(() => {}); };
+    const activateLIB = async (h) => { LIB = h; setTimeout(() => probeFolders(), 0); rescanB.disabled = false; await indexLibrary(); setStatus(); refreshRowStates(); if (CUR) window.pilotOnShow(CUR); };
     const unmountSD = async (forget) => {
       SD = null;
       delete pending.sd;
@@ -4345,15 +4345,13 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     });
     // Detection d'ejection (Syl, 2026-12-11) : sonder la carte toutes
     // les 5 s ; si la lecture echoue, la carte a ete retiree.
-    setInterval(async () => {
+    const probeFolders = async () => {
       if (busy) return;
       if (SD){
-        try { await SD.getDirectoryHandle("Cores", { create: false }); }
+        try { await SD.values().next(); }
         catch (e) {
-          if (e.name !== "NotFoundError"){ // pas de dossier Cores : carte presente quand meme
-            batchLog("SD card disconnected — pick it again in the sidebar when it is back.", "err");
-            unmountSD(false);
-          }
+          batchLog("SD card disconnected — pick it again in the sidebar when it is back.", "err");
+          unmountSD(false);
         }
       }
       if (LIB){
@@ -4365,7 +4363,8 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
           batchLog("ROM library folder disconnected — pick it again in the sidebar when it is back.", "err");
         }
       }
-    }, 5000);
+    };
+    setInterval(probeFolders, 5000);
     const pending = {};
     const syncReconnect = () => {
       const names = [];
