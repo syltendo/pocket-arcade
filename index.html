@@ -2912,7 +2912,11 @@ async function scanCard(){
   };
   for (const [name, isFile, inCommon, path] of entries) {
     if (isFile) {
-      const m = name.match(/^(.+)\.(json|zip|rom)$/i);
+      // Un JSON d'instance seul ne prouve rien : l'installation d'un
+      // core depose les JSONs de TOUS ses jeux, ROM ou pas (Syl,
+      // 2026-12-10 — "On card" listait des jeux non installes).
+      // Seules les ROMs comptent (.rom/.zip, stems declares, titres).
+      const m = name.match(/^(.+)\.(zip|rom)$/i);
       if (m) { if (set2key[m[1]]) note(m[1], path); else noteTitle(m[1], path); }
       const rm = name.match(/^(.+)\.[a-z0-9]+$/i);
       if (rm) noteRom(rm[1].toLowerCase(), path);
