@@ -1092,6 +1092,7 @@ function renderCoreHead(){
   else if (ADMIN_MODE) parts.push(`<button type="button" class="adminbtn" id="cv-descedit">✎ Add a description…</button>`);
   const meta = [];
   if (e.authors.length) meta.push(`by ${e.authors.map(a => `<a href="${esc(a.url)}" target="_blank" rel="noopener">${esc(a.name)}</a>`).join(", ")}`);
+  if (m.fund && m.fund.length) meta.push(`<span class="fundlinks">♥ Support: ${m.fund.map(f => `<a href="${esc(f.url)}" target="_blank" rel="noopener">${esc(f.label)}</a>`).join(" · ")}</span>`);
   if (m.v && /^v?\d+\.\d+/.test(m.v)) meta.push("Version " + m.v.replace(/^v/, ""));
   if (m.u) meta.push("Updated " + fmtDate(m.u));
   if (m.r && m.r !== m.u) meta.push("First released " + fmtDate(m.r));
