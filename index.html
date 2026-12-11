@@ -4696,11 +4696,29 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     if (!names.length && main.set) names.push((main.set + ".zip").toLowerCase());
     return names;
   }
-  async function convertFromMame(main, L){
-    L("Fetching the MRA recipe for " + main.title + "…");
-    let mraText;
-    try { mraText = await fetchMra(main.title); }
-    catch (e){ L("MRA recipe not found for this game (" + e.message + ").", "err"); return null; }
+  // bazset : la recette MRA est embarquee dans le ROM Builder .exe
+  // de la release (manifest JSON, une entree par variante).
+  function bazsetRecipe(files, romName){
+    for (const [name, data] of files){
+      if (!/rom_builder\.exe$/i.test(name)) continue;
+      const text = new TextDecoder("latin1").decode(data);
+      const re = /"output":\s*"([^"]+)"[\s\S]*?"recipe":\s*("(?:[^"\\]|\\.)*")/g;
+      let m;
+      while ((m = re.exec(text))){
+        if (m[1].toLowerCase() === romName.toLowerCase()){
+          try { return JSON.parse(m[2]); } catch (e) { return null; }
+        }
+      }
+    }
+    return null;
+  }
+  async function convertFromMame(main, L, givenRecipe){
+    let mraText = givenRecipe;
+    if (!mraText){
+      L("Fetching the MRA recipe for " + main.title + "…");
+      try { mraText = await fetchMra(main.title); }
+      catch (e){ L("MRA recipe not found for this game (" + e.message + ").", "err"); return null; }
+    }
     const zipNames = new Set(mraZipNames(mraText, main));
     if (main.set) zipNames.add((main.set + ".zip").toLowerCase());
     const zipMaps = [], foundZips = [];
@@ -5046,6 +5064,18 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
           const back = await getFileH(await getDir(SD, ["Assets", pid, "common"], false), romName);
           const size = back ? (await back.getFile()).size : -1;
           if (size === bytes.length){ L("Packed ROM written and verified (" + size + " bytes).", "ok"); romOk = true; }
+          else L("Write verification failed: " + size + " vs " + bytes.length + " bytes.", "err");
+        }
+      }
+      else if (!found && core.coreId.startsWith("bazset.") && bazsetRecipe(files, romName)){
+        L("Ready-made " + romName + " not in your library — trying conversion from your MAME zips…");
+        const bytes = await convertFromMame(main, L, bazsetRecipe(files, romName));
+        if (bytes){
+          if (prog) prog.update(null, "Writing " + romName + "…");
+          await writeFile(SD, ["Assets", pid, "common", romName], bytes);
+          const back = await getFileH(await getDir(SD, ["Assets", pid, "common"], false), romName);
+          const size = back ? (await back.getFile()).size : -1;
+          if (size === bytes.length){ L("Converted ROM written and verified (" + size + " bytes).", "ok"); romOk = true; }
           else L("Write verification failed: " + size + " vs " + bytes.length + " bytes.", "err");
         }
       }
