@@ -6070,8 +6070,10 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     row.before(wrapTop);
     wrapTop.appendChild(box);
     box.innerHTML = "";
-    box.classList.add("editable");
-    box.title = SD ? "Change the platform image" : "Pick the SD card to change the platform image";
+    const coreInstalled = SD ? await coreState(core.coreId) : false;
+    if (typeof COREVIEW === "undefined" || !COREVIEW || COREVIEW.pid !== dbPid) return;
+    box.classList.toggle("editable", !!coreInstalled);
+    box.title = !SD ? "Pick the SD card to change the platform image" : coreInstalled ? "Change the platform image" : "Install this core to change the platform image";
     const pid = core.pid || dbPid;
     let shown = false;
     if (SD){
@@ -6087,10 +6089,11 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     }
     const hint = document.createElement("div");
     hint.className = "pilot-platimg-hint";
-    hint.textContent = SD ? "✎ Change image" : "Pick the SD card to change the image";
+    hint.textContent = !SD ? "Pick the SD card to change the image" : coreInstalled ? "✎ Change image" : "Install this core to change the image";
     box.appendChild(hint);
     box.onclick = () => {
       if (!SD){ const sdB = document.getElementById("pilot-sd"); if (sdB) sdB.click(); return; }
+      if (!coreInstalled) return;
       openPlatImgPopup(dbPid, core);
     };
     // Infos de plateforme en lecture seule, bouton Edit -> popup
