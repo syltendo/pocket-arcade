@@ -5367,8 +5367,10 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   async function updateRowBtn(g, b){
     const pid = ppid((g.platforms || [])[0] || "");
     if (!pid || !SD) return;
-    const scan = await scanPlatform(pid);
-    const inst = await gameInstalled(g, scan);
+    let inst = false;
+    for (const p of (g.platforms || [])){
+      if (await gameInstalled(g, await scanPlatform(ppid(p)))){ inst = true; break; }
+    }
     const main = (g.versions || [])[0] || { set: g.set };
     const srcMissing = !inst && LIBINDEX && main.set && !LIBINDEX.has((main.set + ".rom").toLowerCase()) && !LIBINDEX.has((main.set + ".zip").toLowerCase());
     b.textContent = inst ? "Remove" : srcMissing ? "⬇ Install ⚠" : "⬇ Install";
