@@ -5115,6 +5115,15 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     const destRom = await getFileH(commonDir, romName);
     let romOk = false;
     if (destRom){ L("ROM already on the card (" + (await destRom.getFile()).size + " bytes) — not overwritten."); romOk = true; }
+    else if ([...files.keys()].some(k => new RegExp("^Assets/" + pid + "/common/[^/]+\\.rom$", "i").test(k))){
+      // La release embarque la ROM (August.Mazinger : mazinger-world.rom)
+      const k = [...files.keys()].find(k => new RegExp("^Assets/" + pid + "/common/[^/]+\\.rom$", "i").test(k));
+      const name = k.split("/").pop(), bytes = files.get(k);
+      await writeFile(SD, ["Assets", pid, "common", name], bytes);
+      const back = await getFileH(commonDir, name);
+      if (back && (await back.getFile()).size === bytes.length){ L("ROM shipped with the core → common/" + name + " (" + bytes.length + " bytes).", "ok"); romOk = true; }
+      else L("Write verification failed for " + name + ".", "err");
+    }
     else {
       L("Looking for " + romName + " in your library…");
       const found = await findFile(LIB, romName, 0);
