@@ -1263,7 +1263,7 @@ function routeHash(){
     if (l) { if (activeListId !== id || COREVIEW) { COREVIEW = null; COREF = ""; activeListId = id; refreshListHead(); apply(); } }
     else if (activeListId) { activeListId = ""; history.replaceState(null, "", location.pathname + location.search); refreshListHead(); apply(); }
   }
-  else if (CVIEW) { closeCoreUI(); CVIEW = null; refreshListHead(); apply(); }
+  else if (CVIEW || COREVIEW) { if (CVIEW) closeCoreUI(); CVIEW = null; COREVIEW = null; COREF = ""; $("f-core").value = ""; refreshListHead(); apply(); }
 }
 window.addEventListener("hashchange", routeHash);
 function syncSecSwitch(){
