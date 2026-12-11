@@ -6315,6 +6315,24 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       URL.revokeObjectURL(im.src);
       fileIn.value = "";
     });
+    const resetBtn = document.createElement("button");
+    resetBtn.type = "button";
+    resetBtn.textContent = "Reset to the core's original image";
+    resetBtn.title = "Stage the platform image shipped in the " + core.coreId + " release, then Save";
+    resetBtn.addEventListener("click", async () => {
+      resetBtn.disabled = true;
+      try {
+        const files = await unzip(await fetchZipBytes(core.url, null));
+        const want = ("platforms/_images/" + pid + ".bin").toLowerCase();
+        let hit = null;
+        for (const [name, data] of files)
+          if (name.replace(/\\/g, "/").toLowerCase() === want) hit = data;
+        if (!hit) collect("The " + core.coreId + " release ships no platform image for " + pid + ".", "err");
+        else { stageBytes(hit, "the core's original image"); markSel(null); }
+      } catch (e) { collect("Could not fetch the core release: " + e.message, "err"); }
+      resetBtn.disabled = false;
+    });
+    btnrow.appendChild(resetBtn);
     btnrow.appendChild(upBtn);
     const upHint = document.createElement("span");
     upHint.className = "pp-uphint";
