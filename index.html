@@ -1099,7 +1099,7 @@ function renderCoreHead(){
   if (m.r && m.r !== m.u) meta.push("First released " + fmtDate(m.r));
   const histHtml = (m.hist && m.hist.length) ? `<a href="#" id="cv-histlink">Release history (${m.hist.length})</a><span id="cv-hist" hidden>${m.hist.map(h => `<br>${fmtDate(h.d)} — ${esc(h.v)}`).join("")}</span>` : "";
   const cinst = coreInstall(COREVIEW.pid);
-  if (cinst && cinst.installed) { meta.push("Installed on your card" + (cinst.iv ? " (version " + cinst.iv.replace(/^v/, "") + ")" : "")); if (cinst.upd) meta.push(`<span class="updflag">⬆ Update available${m.v ? " (" + m.v.replace(/^v/, "") + ")" : ""}</span>`); }
+  if (cinst && cinst.installed && cinst.upd) { if (cinst.iv) meta.push("Installed version " + cinst.iv.replace(/^v/, "")); meta.push(`<span class="updflag">⬆ Update available${m.v ? " (" + m.v.replace(/^v/, "") + ")" : ""}</span>`); }
   if (meta.length) parts.push(`<span class="coremeta">${meta.join(" · ")}${histHtml ? " · " + histHtml : ""}</span>`);
   else if (histHtml) parts.push(histHtml);
   const desc = $("listdesc");
