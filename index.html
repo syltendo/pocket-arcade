@@ -4067,6 +4067,9 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   .pilot-side .pilot-librow{display:flex;gap:6px}
   .pilot-side #pilot-reconnect{background:none;border:none;padding:2px 0;color:var(--accent);text-decoration:underline;text-underline-offset:2px;font-size:13px;text-align:left;cursor:pointer}
   .pilot-side #pilot-reconnect:hover{filter:brightness(1.2)}
+  .pilot-recrow{display:flex;gap:10px;align-items:baseline}
+  .pilot-side #pilot-reconnect-forget{background:none;border:none;padding:2px 0;color:var(--muted);text-decoration:underline;text-underline-offset:2px;font-size:13px;cursor:pointer}
+  .pilot-side #pilot-reconnect-forget:hover{color:var(--text)}
   body.lb2 #lb2-install{width:auto;height:auto;border-radius:8px;padding:7px 14px;font-size:13px;line-height:normal;display:flex;align-items:center;gap:7px;background:transparent;border:1px solid rgba(255,255,255,.35);box-shadow:none;color:var(--muted);cursor:pointer}
   body.lb2 #lb2-install:hover:not(:disabled){border-color:rgba(255,255,255,.7);color:var(--text)}
   body.lb2 #lb2-install:disabled{opacity:.45;cursor:default}
@@ -4318,8 +4321,10 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     b.className = "pilot-side";
     scanBtn.after(b);
     const mk = (id, label) => { const x = document.createElement("button"); x.type = "button"; x.id = id; x.textContent = label; return x; };
-    const sdB = mk("pilot-sd", "SD card…"), libB = mk("pilot-lib", "ROM library…"), rescanB = mk("pilot-librescan", "↻"), libForgetB = mk("pilot-libforget", "✕"), recB = mk("pilot-reconnect", "↻ Reconnect");
+    const sdB = mk("pilot-sd", "SD card…"), libB = mk("pilot-lib", "ROM library…"), rescanB = mk("pilot-librescan", "↻"), libForgetB = mk("pilot-libforget", "✕"), recB = mk("pilot-reconnect", "↻ Reconnect"), recForgetB = mk("pilot-reconnect-forget", "forget");
     recB.style.display = "none";
+    recForgetB.style.display = "none";
+    recForgetB.title = "Forget the remembered folders";
     recB.title = "Reconnect the folders from last time (no folder picker)";
     rescanB.title = "Re-scan the library folder (after adding files)";
     rescanB.disabled = true;
@@ -4330,7 +4335,8 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     const libRow = document.createElement("div");
     libRow.className = "pilot-librow";
     libRow.append(libB, rescanB, libForgetB);
-    b.append(sdB, libRow, recB);
+    const recRow = document.createElement("div"); recRow.className = "pilot-recrow"; recRow.append(recB, recForgetB);
+    b.append(sdB, libRow, recRow);
     // Le statut vit dans les boutons eux-memes (Syl, 2026-12-10) :
     // "SD Test \u2713" une fois le dossier choisi.
     // Icones monochromes (currentColor), bouton rempli quand monte.
@@ -4398,6 +4404,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       if (pending.sd) names.push("SD card (" + pending.sd.name + ")");
       if (pending.lib) names.push("ROM library (" + pending.lib.name + ")");
       recB.style.display = names.length ? "" : "none";
+      recForgetB.style.display = names.length ? "" : "none";
       recB.textContent = "↻ Reconnect " + names.join(" + ");
       if (names.length){
         const aside = document.querySelector("aside.filters");
@@ -4413,6 +4420,11 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     });
     libB.addEventListener("click", async () => {
       try { const h = await window.showDirectoryPicker({ mode: "read" }); delete pending.lib; syncReconnect(); await activateLIB(h); await saveHandle("lib", h); } catch (e) {}
+    });
+    recForgetB.addEventListener("click", async () => {
+      delete pending.sd; delete pending.lib;
+      syncReconnect();
+      await deleteHandle("sd"); await deleteHandle("lib");
     });
     recB.addEventListener("click", async () => {
       recB.disabled = true;
