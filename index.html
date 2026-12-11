@@ -2217,7 +2217,7 @@ function setCardF(m){
 // ---- display settings (Syl, 2026-11-25): the settings menu (gear, right
 // of the view modes) hosts the title-name order, per-column visibility
 // and the game-notes toggle. Persisted in localStorage padb_display.
-let DISP = { cols: { snap: 1, year: 1, pub: 1, genre: 1, players: 0, core: 1, ports: 1 }, notes: 1, mynotes: 1, thumb: "title", shot: "m", hsound: 1, crt: 1, crtsnap: 0 };
+let DISP = { cols: { snap: 1, year: 1, pub: 1, genre: 1, players: 0, core: 1, ports: 1 }, notes: 1, mynotes: 1, thumb: "title", shot: "m", hsound: 1, crt: 1, crtsnap: 1 };
 function loadDisp(){
   try {
     const d = JSON.parse(localStorage.getItem("padb_display"));
@@ -4004,7 +4004,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   document.querySelectorAll("#thumbswitch button").forEach(b => b.addEventListener("click", () => setThumb(b.dataset.thumb)));
   document.querySelectorAll("#shotswitch button").forEach(b => b.addEventListener("click", () => setShot(b.dataset.shot)));
   $("setreset").addEventListener("click", () => {
-    DISP = { cols: { snap: 1, year: 1, pub: 1, genre: 1, players: 0, core: 1, ports: 1 }, notes: 1, mynotes: 1, thumb: "title", shot: "m", hsound: 1, crt: 1, crtsnap: 0 };
+    DISP = { cols: { snap: 1, year: 1, pub: 1, genre: 1, players: 0, core: 1, ports: 1 }, notes: 1, mynotes: 1, thumb: "title", shot: "m", hsound: 1, crt: 1, crtsnap: 1 };
     saveDisp(); applyDisp(); apply();
   });
   const setpanel = $("setpanel");
