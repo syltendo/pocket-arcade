@@ -4386,22 +4386,32 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     });
     // Detection d'ejection (Syl, 2026-12-11) : sonder la carte toutes
     // les 5 s ; si la lecture echoue, la carte a ete retiree.
+    // Deux echecs consecutifs avant de declarer une deconnexion : un
+    // partage NFS/SMB peut renvoyer une erreur transitoire (rapport
+    // Discord, Chrome Linux) sans que le dossier ait disparu.
+    const probeFails = { sd: 0, lib: 0 };
     const probeFolders = async () => {
       if (busy) return;
       if (SD){
-        try { await SD.values().next(); }
+        try { await SD.values().next(); probeFails.sd = 0; }
         catch (e) {
-          batchLog("SD card disconnected — pick it again in the sidebar when it is back.", "err");
-          unmountSD(false);
+          if (++probeFails.sd >= 2){
+            probeFails.sd = 0;
+            batchLog("SD card disconnected — pick it again in the sidebar when it is back.", "err");
+            unmountSD(false);
+          }
         }
       }
       if (LIB){
-        try { await LIB.values().next(); }
+        try { await LIB.values().next(); probeFails.lib = 0; }
         catch (e) {
-          LIB = null; LIBINDEX = null;
-          setStatus(); refreshRowStates();
-          if (CUR) window.pilotOnShow(CUR);
-          batchLog("ROM library folder disconnected — pick it again in the sidebar when it is back.", "err");
+          if (++probeFails.lib >= 2){
+            probeFails.lib = 0;
+            LIB = null; LIBINDEX = null;
+            setStatus(); refreshRowStates();
+            if (CUR) window.pilotOnShow(CUR);
+            batchLog("ROM library folder disconnected — pick it again in the sidebar when it is back.", "err");
+          }
         }
       }
     };
