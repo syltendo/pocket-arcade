@@ -792,6 +792,71 @@
 <script>
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+// Modale de confirmation maison (Syl, 2026-12-10) : remplace les
+// confirm()/alert() natifs de Chrome par des popups du site.
+function askModal(message, okLabel, cancelLabel, danger){
+  return new Promise(resolve => {
+    if (!document.getElementById("ask-style")){
+      const st = document.createElement("style"); st.id = "ask-style";
+      st.textContent = ".ask-back{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:400;display:flex;align-items:center;justify-content:center;padding:18px}"
+        + ".ask-panel{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:14px;max-width:420px;width:100%;padding:22px 24px;box-shadow:0 18px 50px rgba(0,0,0,.5)}"
+        + ".ask-msg{font-size:15px;line-height:1.5;white-space:pre-line;margin-bottom:20px}"
+        + ".ask-actions{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}"
+        + ".ask-actions button{font:inherit;font-size:14px;padding:9px 18px;border-radius:9px;border:1px solid var(--line);background:var(--panel2);color:var(--text);cursor:pointer}"
+        + ".ask-actions button:hover{border-color:var(--muted)}"
+        + ".ask-actions .ask-ok{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}"
+        + ".ask-actions .ask-ok.danger{background:#c0392b;border-color:#c0392b}";
+      document.head.appendChild(st);
+    }
+    const back = document.createElement("div"); back.className = "ask-back";
+    const panel = document.createElement("div"); panel.className = "ask-panel"; panel.setAttribute("role", "alertdialog");
+    const msg = document.createElement("div"); msg.className = "ask-msg"; msg.textContent = message;
+    const acts = document.createElement("div"); acts.className = "ask-actions";
+    const done = v => { document.removeEventListener("keydown", onKey, true); back.remove(); syncScrollLock(); resolve(v); };
+    const onKey = e => { if (e.key === "Escape"){ e.preventDefault(); done(false); } };
+    if (cancelLabel){
+      const c = document.createElement("button"); c.type = "button"; c.className = "ask-cancel"; c.textContent = cancelLabel;
+      c.addEventListener("click", () => done(false)); acts.appendChild(c);
+    }
+    const ok = document.createElement("button"); ok.type = "button";
+    ok.className = "ask-ok" + (danger ? " danger" : ""); ok.textContent = okLabel || "OK";
+    ok.addEventListener("click", () => done(true)); acts.appendChild(ok);
+    panel.append(msg, acts); back.appendChild(panel);
+    back.addEventListener("click", e => { if (e.target === back) done(false); });
+    document.addEventListener("keydown", onKey, true);
+    document.body.appendChild(back);
+    syncScrollLock();
+    (danger && cancelLabel ? acts.querySelector(".ask-cancel") : ok).focus();
+  });
+}
+const askConfirm = (message, okLabel, danger) => askModal(message, okLabel || "OK", "Cancel", danger);
+// Confirmation avec une option a cocher : resout {ok, checked} ou false.
+function askConfirmCheck(message, okLabel, danger, checkLabel){
+  return new Promise(resolve => {
+    const back = document.createElement("div"); back.className = "ask-back";
+    const panel = document.createElement("div"); panel.className = "ask-panel"; panel.setAttribute("role", "alertdialog");
+    const msg = document.createElement("div"); msg.className = "ask-msg"; msg.textContent = message;
+    const lab = document.createElement("label"); lab.className = "ask-check";
+    const cb = document.createElement("input"); cb.type = "checkbox";
+    lab.append(cb, document.createTextNode(" " + checkLabel));
+    const acts = document.createElement("div"); acts.className = "ask-actions";
+    const done = v => { document.removeEventListener("keydown", onKey, true); back.remove(); syncScrollLock(); resolve(v); };
+    const onKey = e => { if (e.key === "Escape"){ e.preventDefault(); done(false); } };
+    const c = document.createElement("button"); c.type = "button"; c.className = "ask-cancel"; c.textContent = "Cancel";
+    c.addEventListener("click", () => done(false));
+    const ok = document.createElement("button"); ok.type = "button";
+    ok.className = "ask-ok" + (danger ? " danger" : ""); ok.textContent = okLabel || "OK";
+    ok.addEventListener("click", () => done({ ok: true, checked: cb.checked }));
+    acts.append(c, ok);
+    panel.append(msg, lab, acts); back.appendChild(panel);
+    back.addEventListener("click", e => { if (e.target === back) done(false); });
+    document.addEventListener("keydown", onKey, true);
+    document.body.appendChild(back);
+    syncScrollLock();
+    c.focus();
+  });
+}
+const askAlert = message => askModal(message, "OK", null, false);
 const FLAGS = {Japan:"🇯🇵", USA:"🇺🇸", Europe:"🇪🇺", World:"🌍", Asia:"🌏", Korea:"🇰🇷", Brazil:"🇧🇷",
                Australia:"🇦🇺", Canada:"🇨🇦", China:"🇨🇳", Taiwan:"🇹🇼", "Hong Kong":"🇭🇰", Germany:"🇩🇪",
                France:"🇫🇷", Spain:"🇪🇸", Italy:"🇮🇹", UK:"🇬🇧"};
@@ -1064,11 +1129,11 @@ function renderCoreIndex(){
   $("coreview").classList.toggle("cv-large", CV_IMGSIZE === "l");
   const arrow = key => CV_SORT.k === key ? ` <span class="arr">${CV_SORT.d === 1 ? "\u25b2" : "\u25bc"}</span>` : "";
   if (CV_VIEW === "grid") {
-    $("cv-body").innerHTML = `<div id="cv-grid">${infos.map(e => { const m = CORES[e.pid] || {}; const parts = []; if (CV_COLS.games) parts.push(`${e._fg ?? e.games} game${(e._fg ?? e.games) === 1 ? "" : "s"}`); if (CV_COLS.version && m.v && /^v?\d+\.\d+/.test(m.v)) parts.push("v" + esc(m.v.replace(/^v/, ""))); if (CV_COLS.updated && m.u) parts.push(fmtDate(m.u)); return `<a class="cv-card" href="#c=${encodeURIComponent(e.pid)}">${CV_COLS.img ? `<img src="${cardImgSrc(e.pid, m)}" alt="" loading="lazy">` : ""}<div class="cv-name">${esc(e.platform)}${e.patreon ? " " + LOCK_ICO : ""}${instBadges(e.pid)}</div>${CV_COLS.author ? `<div class="cv-sub">${authorLinks(e.authors)}</div>` : ""}${parts.length ? `<div class="cv-sub">${parts.join(" \u00b7 ")}</div>` : ""}</a>`; }).join("")}</div>`;
+    $("cv-body").innerHTML = `<div id="cv-grid">${infos.map(e => { const m = CORES[e.pid] || {}; const parts = []; if (CV_COLS.games) parts.push(`${e._fg ?? e.games} game${(e._fg ?? e.games) === 1 ? "" : "s"}`); if (CV_COLS.version && m.v && /^v?\d+\.\d+/.test(m.v)) parts.push("v" + esc(m.v.replace(/^v/, ""))); if (CV_COLS.updated && m.u) parts.push(fmtDate(m.u)); return `<a class="cv-card" href="#c=${encodeURIComponent(e.pid)}">${CV_COLS.img ? `<img src="${cardImgSrc(e.pid, m)}" alt="" loading="lazy">` : ""}<div class="cv-name">${esc(e.platform)}${e.patreon ? " " + LOCK_ICO : ""}</div>${CV_COLS.author ? `<div class="cv-sub">${authorLinks(e.authors)}</div>` : ""}${parts.length ? `<div class="cv-sub">${parts.join(" \u00b7 ")}</div>` : ""}</a>`; }).join("")}</div>`;
   } else {
     const hide = Object.keys(CV_COLS).filter(c => !CV_COLS[c]).map(c => "cv-h-" + c).join(" ");
     $("cv-body").innerHTML = `<div class="tablewrap"><table class="${hide}"><thead><tr><th class="c-snap"></th><th class="sortable" data-cvs="platform">Core${arrow("platform")}</th><th class="sortable" data-cvs="author">Author${arrow("author")}</th><th class="sortable" data-cvs="games">Games${arrow("games")}</th><th>Version</th><th class="sortable" data-cvs="updated">Updated${arrow("updated")}</th><th class="sortable" data-cvs="created">Created${arrow("created")}</th></tr></thead>
-    <tbody>${infos.map(e => { const m = CORES[e.pid] || {}; return `<tr><td class="snapcell"><a href="#c=${encodeURIComponent(e.pid)}"><img class="pimg" src="${cardImgSrc(e.pid, m)}" alt="" loading="lazy"></a></td><td class="title"><a href="#c=${encodeURIComponent(e.pid)}">${esc(e.platform)}</a>${e.patreon ? " " + LOCK_ICO : ""}${instBadges(e.pid)}</td><td>${authorLinks(e.authors)}</td><td>${e._fg ?? e.games}</td><td>${esc(verLabel(m.v))}</td><td class="cv-date">${m.u ? fmtDate(m.u) : "\u2014"}</td><td class="cv-date">${m.r ? fmtDate(m.r) : "\u2014"}</td></tr>`; }).join("")}</tbody></table></div>`;
+    <tbody>${infos.map(e => { const m = CORES[e.pid] || {}; return `<tr><td class="snapcell"><a href="#c=${encodeURIComponent(e.pid)}"><img class="pimg" src="${cardImgSrc(e.pid, m)}" alt="" loading="lazy"></a></td><td class="title"><a href="#c=${encodeURIComponent(e.pid)}">${esc(e.platform)}</a>${e.patreon ? " " + LOCK_ICO : ""}</td><td>${authorLinks(e.authors)}</td><td>${e._fg ?? e.games}</td><td>${esc(verLabel(m.v))}</td><td class="cv-date">${m.u ? fmtDate(m.u) : "\u2014"}</td><td class="cv-date">${m.r ? fmtDate(m.r) : "\u2014"}</td></tr>`; }).join("")}</tbody></table></div>`;
     document.querySelectorAll("#cv-body th[data-cvs]").forEach(th => th.addEventListener("click", () => {
       const key = th.dataset.cvs;
       if (CV_SORT.k === key) CV_SORT.d = -CV_SORT.d; else CV_SORT = { k: key, d: (key === "platform" || key === "author") ? 1 : -1 };
@@ -1529,9 +1594,9 @@ function apply(){
     const kindHtml = (r.hack ? ' <span class="badge b-hack">HACK</span>'
       : r.brew ? ' <span class="badge b-brew">HOMEBREW</span>' : "")
       + (r.proto ? ' <span class="badge b-proto">PROTO</span>' : "");
-    return `<tr>
+    return `<tr data-pkey="${esc(keyOf(r))}">
     <td class="snapcell c-snap">${thumbOf(r)?`<span class="snapwrap"><img class="snap ${r.vertical?"snap-v":"snap-h"}${r.dar?" dar":""}"${r.dar?` style="aspect-ratio:${r.dar}"`:""} loading="lazy" src="${esc(snapUrl(thumbOf(r)))}" data-title="${esc(r.title)}" data-lbi="${r._lbi}" alt="" title="Click to enlarge">${favBtn}</span>`:`${favBtnStatic}`}</td>
-    <td class="title"><span class="gtitle">${ts.headHtml}</span>${wikiHtml}${kindHtml}${cardPill(r)}${ts.subsHtml}${noteHtml}${myNoteHtml(r)}${myNoteBtn(r)}${adminBtnHtml(r)}</td>
+    <td class="title"><span class="gtitle">${ts.headHtml}</span>${wikiHtml}${kindHtml}${ts.subsHtml}${noteHtml}${myNoteHtml(r)}${myNoteBtn(r)}${adminBtnHtml(r)}</td>
     <td class="c-year">${r.year ? `<span class="flink" data-year="${r.year}" title="Show only ${r.year}">${r.year}</span>` : "—"}</td>
     <td class="c-pub">${r.manufacturer ? `<span class="flink" data-pub="${esc(r.manufacturer)}" title="Show only this publisher">${esc(r.manufacturer)}</span>` : "—"}</td>
     <td class="c-genre">${(r.genres && r.genres.length ? r.genres : (r.genre ? [r.genre] : [])).map(g => `<span class="flink" data-genre="${esc(g)}" title="Show only this genre">${esc(g)}</span>`).join(", ") || "—"}</td>
@@ -1851,7 +1916,8 @@ function stopLB(){ const vid = $("lb-vid"); if (vid) vid.pause(); }
 function syncScrollLock(){
   const lb = $("lightbox"), am = $("admin-modal");
   const on = (lb && !lb.hidden) || (am && !am.hidden)
-    || ["aboutmodal", "statsview", "pickmodal"].some(id => { const m = $(id); return m && !m.hidden; });
+    || ["aboutmodal", "statsview", "pickmodal"].some(id => { const m = $(id); return m && !m.hidden; })
+    || !!document.querySelector(".ask-back");
   document.body.style.overflow = on ? "hidden" : "";
   document.body.style.overscrollBehavior = on ? "none" : "";
 }
@@ -1889,6 +1955,7 @@ function renderLbInfo(r){
   $("lb2-notes").innerHTML = ((nt && DISP.notes) ? `<div class="gnote">${esc(nt)}</div>` : "") + myNoteHtml(r); // pas de bouton "Add a note" dans la lightbox (Syl, 2026-12-09) : la note existante reste affichee
   const st = $("lb2-star"), inL = inAnyList(keyOf(r));
   st.hidden = false; st.dataset.key = keyOf(r); st.classList.toggle("on", inL); st.innerHTML = (inL ? "\u2605" : "\u2606") + " Lists";
+  if (window.pilotOnShow) window.pilotOnShow(r);
 }
 if (LB2) document.body.classList.add("lb2");
 document.addEventListener("DOMContentLoaded", () => {
@@ -2779,7 +2846,7 @@ function refreshCardUI(){
   btn.textContent = has ? "Rescan my SD card…" : "Scan my SD card…";
   st.innerHTML = has
     ? `<b>${CARD.games.length}</b> game${CARD.games.length === 1 ? "" : "s"} on your card${cardCores() ? ` · <b>${Object.keys(cardCores()).length}</b> cores detected` : ""} · scanned ${new Date(CARD.ts).toLocaleDateString()} · <button type="button" id="cardforget">forget</button>`
-    : "See which games are already on your Pocket SD card. Read-only: file names and platform images are read locally. Nothing is uploaded or changed.";
+    : "Pick your SD card to see your games and install cores. Games install from your own ROMs. None are provided, but your MAME sets are converted for you.";
   const f = $("cardforget");
   if (f) f.addEventListener("click", () => {
     CARD = null; CARDSET = new Set();
@@ -2813,11 +2880,12 @@ async function findAssets(root){
   }
   return null;
 }
-async function scanCard(){
+async function scanCard(picked){
+  if (!DATA.length && picked) { for (let i = 0; i < 40 && !DATA.length; i++) await new Promise(r => setTimeout(r, 500)); }
   const st = $("scanstatus");
   if (!DATA.length) { st.textContent = "Still loading the database — try again in a second."; return; }
-  let root;
-  try { root = await window.showDirectoryPicker({ mode: "read" }); } catch (e) { return; }
+  let root = picked;
+  if (!root) { try { root = await window.showDirectoryPicker({ mode: "read" }); } catch (e) { return; } }
   const assets = await findAssets(root) || root;
   st.innerHTML = '<div class="scanbar"><div class="scanfill" id="scanfill"></div></div>';
   const scanfill = $("scanfill");
@@ -2953,7 +3021,8 @@ async function scanCard(){
   refreshCardUI(); apply();
   if (CVIEW === "index") renderCoreIndex(); else if (COREVIEW) renderCoreHead();
 }
-$("scanbtn").addEventListener("click", scanCard);
+$("scanbtn").addEventListener("click", () => scanCard());
+window.scanCardWith = (h) => scanCard(h);
 refreshCardUI();
 
 // ---- Admin overrides (Syl, 2026-12-03): corrections stored in Supabase
@@ -3671,19 +3740,19 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   });
   $("listtitle").addEventListener("click", () => { const l = activeList(); if (l && l !== sharedList) startTitleEdit(); });
   $("listdesc").addEventListener("click", () => { const l = activeList(); if (l && l !== sharedList) startDescEdit(); });
-  $("l-del").addEventListener("click", () => {
+  $("l-del").addEventListener("click", async () => {
     const l = activeList(); if (!l || l === sharedList) return;
-    if (confirm(`Delete the list “${l.name}”?`)) {
+    if (await askConfirm(`Delete the list “${l.name}”?`, "Delete list", true)) {
       lists = lists.filter(x => x.id !== l.id); activeListId = ""; saveLists();
       refreshListHead(); apply();
     }
   });
   $("l-share").addEventListener("click", async () => {
-    const l = activeList(); if (!l) { alert("Select a list first."); return; }
+    const l = activeList(); if (!l) { askAlert("Select a list first."); return; }
     const payload = btoa(unescape(encodeURIComponent(JSON.stringify({name: l.name, games: l.games, blurbs: l.blurbs || {}, desc: l.desc || ""}))))
       .replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
     const url = location.origin + location.pathname + "#l=" + payload;
-    try { await navigator.clipboard.writeText(url); alert("Share link copied — anyone opening it can view this list and save a copy."); }
+    try { await navigator.clipboard.writeText(url); askAlert("Share link copied — anyone opening it can view this list and save a copy."); }
     catch(e) { prompt("Copy this share link:", url); }
   });
   // Picker d'ajout a une liste (Syl, 2026-12-09) : version allegee — la
@@ -3959,7 +4028,2521 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
 });
 </script>
 <div id="tip" role="tooltip"></div>
-<div id="lightbox" hidden><button id="lb-prev" class="lb-nav" type="button" aria-label="Previous game">‹</button><div id="lb2-wrap"><button id="lb-close" type="button" aria-label="Close"><svg width="15" height="15" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M2 2 L10 10 M10 2 L2 10"/></svg></button><div id="lb2-media"><img id="lb-img" alt=""><span id="lb-vidwrap" hidden><video id="lb-vid" muted loop playsinline preload="none"></video><span id="lb-crt"></span><span id="lb-noise" class="snapnoise" hidden></span></span><div id="lb-media" role="group" aria-label="Media" hidden></div></div><div id="lb2-info"><div id="lb-cap"></div><div id="lb2-subs"></div><div id="lb2-meta"></div><div id="lb2-notes"></div><div id="lb2-actions"><button id="lb2-star" class="favbtn" type="button" title="Add to a list" hidden>☆</button></div></div></div><button id="lb-next" class="lb-nav" type="button" aria-label="Next game">›</button></div>
+<div id="lightbox" hidden><button id="lb-prev" class="lb-nav" type="button" aria-label="Previous game">‹</button><div id="lb2-wrap"><button id="lb-close" type="button" aria-label="Close"><svg width="15" height="15" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M2 2 L10 10 M10 2 L2 10"/></svg></button><div id="lb2-media"><img id="lb-img" alt=""><span id="lb-vidwrap" hidden><video id="lb-vid" muted loop playsinline preload="none"></video><span id="lb-crt"></span><span id="lb-noise" class="snapnoise" hidden></span></span><div id="lb-media" role="group" aria-label="Media" hidden></div></div><div id="lb2-info"><div id="lb-cap"></div><div id="lb2-installed" hidden></div><div id="lb2-subs"></div><div id="lb2-meta"></div><div id="lb2-notes"></div><div id="lb2-actions"><button id="lb2-star" class="favbtn" type="button" title="Add to a list" hidden>☆</button><button id="lb2-install" type="button" title="Install this game on the SD card">⬇ Install</button><div id="lb2-prog" hidden><div class="pbar"><div id="lb2-progfill"></div></div><span class="progtext" id="lb2-progtext"></span></div><div id="lb2-pilotlog"></div></div></div></div><button id="lb-next" class="lb-nav" type="button" aria-label="Next game">›</button></div>
+<style>
+  .pilot-side{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+  .pilot-side button{width:100%;padding:5px 8px;border-radius:7px;border:1px solid var(--accent);background:transparent;color:var(--accent);cursor:pointer;font:inherit;font-size:13.5px}
+  .pilot-side button:hover:not(:disabled){background:rgba(var(--accent-rgb),.12)}
+  .pilot-side button.mounted{background:var(--accent);color:#fff}
+  .pilot-side button.mounted:hover:not(:disabled){background:var(--accent);filter:brightness(1.08)}
+  .pilot-side button svg{width:15px;height:15px;vertical-align:-2.5px;margin-right:6px}
+  .pilot-side button:disabled{border-color:var(--line);color:var(--muted);cursor:default}
+  .pilot-side #pilot-lib{flex:1}
+  .pilot-side #pilot-librescan,.pilot-side #pilot-libforget{width:auto;padding:5px 7px;font-size:12.5px}
+  .pilot-side .pilot-librow{display:flex;gap:6px}
+  .pilot-side #pilot-reconnect{background:var(--accent);color:#141414;font-weight:700}
+  body.lb2 #lb2-install{width:auto;height:auto;border-radius:8px;padding:7px 14px;font-size:13px;line-height:normal;display:flex;align-items:center;gap:7px;background:transparent;border:1px solid rgba(255,255,255,.35);box-shadow:none;color:var(--muted);cursor:pointer}
+  body.lb2 #lb2-install:hover:not(:disabled){border-color:rgba(255,255,255,.7);color:var(--text)}
+  body.lb2 #lb2-install:disabled{opacity:.45;cursor:default}
+  #lb2-installed{color:#3fb68b;font-weight:600;font-size:13.5px;margin-top:4px}
+  #lb2-pilotlog{width:100%;font:12px/1.6 ui-monospace,Menlo,Consolas,monospace;color:var(--muted);white-space:pre-wrap;word-break:break-word;max-height:130px;overflow-y:auto}
+  #lb2-pilotlog .ok{color:var(--green,#3fb68b)} #lb2-pilotlog .err{color:#ff6b6b}
+  .pilot-rowbtn,.pilot-optbtn{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:7px;padding:4px 10px;font-size:12.5px;cursor:pointer;white-space:nowrap}
+  .pilot-rowbtn:hover:not(:disabled),.pilot-optbtn:hover:not(:disabled){border-color:var(--accent);color:var(--accent)}
+  .pilot-rowbtn.srcmiss{opacity:.55}
+  .pilot-rowbtn:disabled,.pilot-optbtn:disabled{opacity:.45;cursor:default}
+  .pilot-cvbox{display:flex;flex-direction:column;gap:4px;align-items:flex-start}
+  .pilot-installed{color:#3fb68b;font-size:12.5px;padding:4px 2px;white-space:nowrap}
+  .pilot-auth{font-size:12px;color:var(--muted);margin-top:2px;font-weight:normal}
+  .pilot-auth a{color:var(--muted)}
+  #pilot-coreopts{margin:6px 0 4px}
+  .pilot-corepill-btn{font:inherit;font-size:12.5px;font-weight:600;padding:4px 12px;border-radius:7px;border:1px solid var(--accent);background:var(--accent);color:#fff;cursor:pointer;margin-left:8px;vertical-align:3px;white-space:nowrap}
+  .pilot-updatebtn{background:var(--hl);border-color:var(--hl);color:var(--hl-text)}
+  .pilot-cvupdate{font-size:12.5px;font-weight:600;padding:4px 12px;border-radius:7px;background:var(--hl);border:1px solid var(--hl);color:var(--hl-text);white-space:nowrap}
+  .pilot-cvupdate:hover{border-color:var(--hl)}
+  .pp-uphint{color:var(--muted);font-size:12px;margin-left:8px}
+  .pilot-corepill-btn:hover:not(:disabled){filter:brightness(1.08)}
+  .pilot-corepill-btn:disabled{opacity:.5;cursor:default}
+  .pilot-corepill-inst{display:inline-block;font-size:12.5px;font-weight:600;color:#3fb68b;margin-left:8px;vertical-align:3px;white-space:nowrap}
+  .pilot-corepill-uninstall{font:inherit;font-size:12.5px;padding:4px 12px;border-radius:7px;border:1px solid var(--line);background:var(--panel2);color:var(--text);cursor:pointer;margin-left:8px;vertical-align:3px;white-space:nowrap}
+  .pilot-corepill-uninstall:hover:not(:disabled),.pilot-cvuninstall:hover:not(:disabled){border-color:#ff6b6b;color:#ff6b6b}
+  .pilot-histbtn{font:inherit;font-size:11.5px;padding:1px 8px;border-radius:6px;border:1px solid var(--line);background:var(--panel2);color:var(--text);cursor:pointer}
+  .pilot-histbtn:hover:not(:disabled){border-color:var(--accent);color:var(--accent)}
+  .pilot-histbtn:disabled{opacity:.5;cursor:default}
+  .pilot-corepill-uninstall:disabled{opacity:.5;cursor:default}
+  #pilot-plattop{display:flex;gap:18px;align-items:flex-start;flex-wrap:wrap;margin:2px 0 10px}
+  .pilot-platinfo{font-size:14px;line-height:1.65;color:var(--text)}
+  .pilot-platinfo .pp-ik{color:var(--muted);display:inline-block;min-width:104px}
+  .pilot-platinfo button{margin-top:8px;justify-self:start}
+  .pilot-platedit{cursor:text;padding:1px 5px;margin-left:-5px;border-radius:4px}
+  .pilot-platedit:hover{background:rgba(var(--accent-rgb),.14)}
+  .pilot-platedit .mn-ico{color:var(--accent);margin-left:5px;font-size:11px;opacity:0;transition:opacity .15s}
+  .pilot-platedit:hover .mn-ico{opacity:1}
+  .pilot-platinput{font:inherit;font-size:14px;background:var(--panel2);color:var(--text);border:1px solid var(--accent);border-radius:5px;padding:1px 6px;width:240px}
+  .pilot-platwarn{border:1px solid #e8a13a;background:rgba(232,161,58,.12);color:var(--text);border-radius:8px;padding:8px 12px;max-width:420px;line-height:1.45}
+  .pp-form-2col{grid-template-columns:repeat(2,1fr)}
+  #pilot-platimg-top{position:relative;width:283px;max-width:72vw;margin:0;flex:none;border-radius:9px;overflow:hidden;border:1px solid var(--line);background:#0a0a0a}
+  #pilot-platimg-top canvas,#pilot-platimg-top img{width:100%;aspect-ratio:521/165;object-fit:cover;display:block}
+  #pilot-platimg-top.editable{cursor:pointer}
+  #pilot-platimg-top .pilot-platimg-hint{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.55);color:#fff;font-size:13.5px;font-weight:600;opacity:0;transition:opacity .15s}
+  #pilot-platimg-top.editable:hover .pilot-platimg-hint{opacity:1}
+  .ask-back{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:400;display:flex;align-items:center;justify-content:center;padding:18px}
+  .ask-panel{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:14px;max-width:420px;width:100%;padding:22px 24px;box-shadow:0 18px 50px rgba(0,0,0,.5)}
+  .ask-actions{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
+  .ask-actions button{font:inherit;font-size:14px;padding:9px 18px;border-radius:9px;border:1px solid var(--line);background:var(--panel2);color:var(--text);cursor:pointer}
+  .ask-panel.pilot-imgpop{max-width:720px;max-height:88vh;overflow-y:auto}
+  .pilot-imgpop h3{margin:0 0 6px;font-size:17px}
+  .pilot-shared-warn{color:#ffb02e}
+  .pp-org-group{margin:10px 0}
+  .pp-org-group h5{margin:0 0 4px;font-size:13.5px}
+  .pp-org-group ul{margin:0;padding-left:18px;font-size:13px;color:var(--muted);line-height:1.5}
+  .pilot-imgpop .pp-status{margin:8px 0 0}
+  .ask-msg{font-size:15px;line-height:1.5;white-space:pre-line;margin-bottom:20px}
+  .ask-check{display:flex;gap:8px;align-items:flex-start;font-size:14px;line-height:1.45;margin:-8px 0 20px;cursor:pointer}
+  .ask-check input{margin-top:2px;flex:none}
+  .ask-actions .ask-ok{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+  .ask-actions .ask-ok.danger{background:#c0392b;border-color:#c0392b}
+  .pp-btnrow .pp-orgbtn{font:inherit;font-size:13.5px;font-weight:600;padding:8px 16px;border-radius:8px;border:1px solid var(--accent);background:transparent;color:var(--accent);cursor:pointer}
+  .pp-btnrow .pp-orgbtn.primary{background:var(--accent);color:#fff}
+  .pp-btnrow .pp-orgbtn:hover:not(:disabled){filter:brightness(1.12)}
+  .pp-btnrow .pp-orgbtn:disabled{opacity:.4;cursor:default}
+  .ask-actions .pilot-imgpop-done{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+  #pilot-coreopts .pp-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+  #pilot-coreopts .pp-actions button{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px 14px;font:inherit;font-size:13.5px;cursor:pointer}
+  #pilot-coreopts .pp-actions button:hover:not(:disabled){border-color:var(--accent)}
+  #pilot-coreopts .pp-actions button:disabled{opacity:.45;cursor:default}
+  #pilot-coreopts .pp-status{margin-top:10px;font:12px/1.5 ui-monospace,Menlo,Consolas,monospace;color:var(--muted);white-space:pre-wrap}
+  #pilot-coreopts .pp-sections{display:grid;grid-template-columns:1fr 1fr;column-gap:40px}
+  #pilot-coreopts .pp-sec{margin-top:20px;border-top:1px solid var(--line);padding-top:14px}
+  #pilot-coreopts .pp-sec-wide{grid-column:1/-1}
+  @media (max-width:680px){ #pilot-coreopts .pp-sections{grid-template-columns:1fr} }
+  #pilot-coreopts .pp-sec h4{margin:0 0 12px;font-size:14px}
+  #pilot-coreopts .pp-note{color:var(--muted);font-size:12px;margin-top:8px}
+  .pp-req{display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px dashed var(--line);font-size:13px}
+  .pp-req:last-child{border-bottom:none}
+  .pp-req .nm{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .pp-req .st{margin-left:auto;color:var(--muted);white-space:nowrap}
+  .pp-req .st.ok{color:#3fb68b}
+  .pp-req button{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:7px;padding:4px 10px;font-size:12.5px;cursor:pointer;white-space:nowrap}
+  .pp-req button:hover:not(:disabled){border-color:var(--accent)}
+  .pp-req button:disabled{opacity:.45}
+  .pp-dmprev{position:relative;border-radius:9px;overflow:hidden;aspect-ratio:4/3;background:#111;border:1px solid var(--line);margin-bottom:10px}
+  .pp-dmprev img{width:100%;height:100%;object-fit:cover;display:block}
+  .pp-dmprev .scan{position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(0,0,0,.25) 0 1px,transparent 1px 3px);pointer-events:none}
+  .pp-dmprev .pp-dmcap{position:absolute;left:0;right:0;bottom:0;background:rgba(0,0,0,.55);color:#fff;font-size:12px;padding:4px 8px}
+  .pp-dmlist{display:grid;grid-template-columns:1fr 1fr;gap:2px 14px;max-height:308px;overflow-y:auto}
+  .pp-dmrow{display:flex;align-items:center;gap:8px;padding:5px 8px;border-radius:7px;cursor:pointer;font-size:13px;min-width:0}
+  .pp-dmrow:hover{background:var(--panel2)}
+  .pp-dmrow.previewing{outline:1px solid var(--accent);outline-offset:-1px}
+  .pp-dmrow input{accent-color:var(--accent);width:15px;height:15px;cursor:pointer;flex:none}
+  .pp-dmrow span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .dmf-crt{filter:saturate(1.16) contrast(1.06)}
+  .dmf-gray{filter:grayscale(1) contrast(.92)}
+  .dmf-dmg{filter:sepia(1) hue-rotate(38deg) saturate(1.7) contrast(.95)}
+  .dmf-gbp{filter:sepia(.65) hue-rotate(35deg) saturate(1.15) brightness(1.08)}
+  .dmf-gbpl{filter:sepia(.55) hue-rotate(35deg) saturate(1.1) brightness(1.22)}
+  .dmf-refl{filter:saturate(.72) contrast(.92) brightness(1.05)}
+  .dmf-gbc{filter:saturate(1.18) contrast(1.03)}
+  .dmf-gbcp{filter:saturate(1.32) brightness(1.08)}
+  .dmf-back{filter:saturate(1.12) brightness(1.13)}
+  .dmf-gba{filter:saturate(.88) brightness(1.07) contrast(.94)}
+  .dmf-gba101{filter:saturate(1.06) brightness(1.16)}
+  .dmf-gg{filter:saturate(1.22) contrast(1.03)}
+  .dmf-ggp{filter:saturate(1.25) brightness(1.1)}
+  .dmf-ngp{filter:grayscale(1) contrast(1.06)}
+  .dmf-ngpc{filter:saturate(1.12)}
+  .dmf-ngpcp{filter:saturate(1.15) brightness(1.09)}
+  .dmf-te{filter:saturate(1.16) brightness(1.06)}
+  .dmf-lt{filter:saturate(1.1) brightness(1.13)}
+  .dmf-lynx{filter:saturate(.94) contrast(.97)}
+  .dmf-lynxp{filter:saturate(1) brightness(1.09)}
+  .dmf-neon{filter:saturate(1.65) contrast(1.12) hue-rotate(-12deg)}
+  .dmf-vf{filter:sepia(.6) hue-rotate(72deg) saturate(1.7) brightness(1.12)}
+  .pp-platimg{width:100%;border-radius:8px;border:1px solid var(--line);background:#0a0a0a;display:block}
+  .pp-gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;margin:8px 0 4px}
+  .pp-galcell{border:1px solid var(--line);border-radius:9px;padding:6px;cursor:pointer;background:var(--panel2);text-align:center}
+  .pp-galcell:hover{border-color:var(--accent)}
+  .pp-galcell.sel{border-color:#3fb68b}
+  .pp-galcell.err{opacity:.5;cursor:default}
+  .pp-galcell canvas,.pp-galcell img{width:100%;aspect-ratio:521/165;object-fit:cover;display:block;border-radius:5px;background:#111}
+  .pp-gallb{font-size:11.5px;margin-top:5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .pp-galcell.sel .pp-gallb{color:#3fb68b}
+  .pp-form{display:grid;grid-template-columns:repeat(4,1fr);gap:8px 12px;margin-top:12px}
+  @media (max-width:900px){ .pp-form{grid-template-columns:1fr 1fr} }
+  @media (max-width:520px){ .pp-form{grid-template-columns:1fr} }
+  .pp-platgrid{display:grid;grid-template-columns:1.35fr 1fr;column-gap:40px;align-items:start}
+
+  @media (max-width:680px){ .pp-platgrid{grid-template-columns:1fr} .pp-dmlist{grid-template-columns:1fr} }
+  .pp-form label{font-size:12px;color:var(--muted);display:flex;flex-direction:column;gap:4px}
+  .pp-form input{background:var(--panel2);border:1px solid var(--line);border-radius:7px;color:var(--text);padding:6px 8px;font:inherit;font-size:13.5px}
+  .pp-btnrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .pp-btnrow button{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:7px 12px;font-size:13px;cursor:pointer}
+  .pp-btnrow button:hover:not(:disabled){border-color:var(--accent)}
+  .pp-btnrow button:disabled{opacity:.45}
+  .pilot-rowact{display:flex;align-items:center;gap:8px;margin-top:6px}
+  .pilot-hidecol{display:none!important}
+  #cv-body td.title .pilot-cvbox{flex-direction:row;align-items:center;margin-top:6px}
+  #pilot-bar{position:fixed;left:0;right:0;bottom:0;z-index:80;background:var(--panel);border-top:2px solid var(--accent);padding:10px 16px;box-shadow:0 -6px 24px rgba(0,0,0,.5)}
+  #pilot-bar button{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:7px;padding:5px 12px;font:inherit;font-size:13px;cursor:pointer;margin-left:8px}
+  #pilot-bar button:disabled{opacity:.45;cursor:default}
+  #pilot-batchlog{font:12px/1.6 ui-monospace,Menlo,Consolas,monospace;color:var(--muted);max-height:120px;overflow-y:auto;margin-top:6px;white-space:pre-wrap}
+  #pilot-batchlog .ok{color:#3fb68b} #pilot-batchlog .err{color:#ff6b6b}
+  .pbar{height:6px;background:var(--panel2);border:1px solid var(--line);border-radius:3px;overflow:hidden;margin:6px 0 2px}
+  .pbar>div{height:100%;background:var(--accent);width:0;transition:width .15s}
+  .pbar>div.ind{animation:pind 1.1s ease-in-out infinite alternate}
+  @keyframes pind{from{margin-left:0}to{margin-left:60%}}
+  .progtext{font:12px ui-monospace,Menlo,Consolas,monospace;color:var(--muted)}
+  #cv-grid .pilot-cvbox{margin-top:8px}
+</style>
+<script>
+// ===== Pilote d'installation SD (Syl, 2026-12-09, merge 2026-12-10) =====
+(function(){
+  const LIB_API = "https://openfpga-library.github.io/analogue-pocket/api/v3/cores.json";
+  let SD = null, LIB = null, CUR = null, PLAT2CORE = null, busy = false;
+  let LIBINDEX = null; // noms de fichiers (minuscules) de la bibliotheque, indexes a la selection
+  async function indexLibrary(){
+    LIBINDEX = null;
+    if (!LIB) return;
+    const set = new Set();
+    const walk = async (dir, depth) => {
+      for await (const e of dir.values()){
+        if (e.kind === "file") set.add(e.name.toLowerCase());
+        else if (e.kind === "directory" && depth < 6) await walk(e, depth + 1);
+      }
+    };
+    try { await walk(LIB, 0); LIBINDEX = set; } catch (e) { LIBINDEX = null; }
+  }
+
+  function logEl(){ return document.getElementById("lb2-pilotlog"); }
+  function plog(msg, cls){
+    const el = logEl(); if (!el) return;
+    const d = document.createElement("div");
+    if (cls) d.className = cls;
+    d.textContent = msg;
+    el.appendChild(d);
+    el.scrollTop = el.scrollHeight;
+  }
+  function ready(){ return !!(SD && LIB); }
+  function syncBtn(){
+    const b = document.getElementById("lb2-install");
+    if (b) b.style.display = "none"; // pas d'installation depuis la lightbox (Syl, 2026-12-10)
+  }
+  window.pilotOnShow = async function(r){
+    CUR = r;
+    const el = logEl(); if (el) el.innerHTML = "";
+    const inst = document.getElementById("lb2-installed");
+    if (inst) inst.hidden = true;
+    syncBtn();
+    if (!SD) return;
+    const pid = ppid((r.platforms || [])[0] || "");
+    const scan = await scanPlatform(pid);
+    if (CUR !== r) return;
+    if (inst && await gameInstalled(r, scan)){ inst.textContent = "\u2713 Installed"; inst.hidden = false; }
+  };
+  // --- Barre jaune : boutons SD / bibliotheque ---
+  // --- Persistance des dossiers choisis (IndexedDB) : apres un reload,
+  // reconnexion silencieuse si Chrome a garde la permission, sinon un
+  // bouton Reconnect (un clic, pas de selecteur de dossier).
+  function idbHandles(){
+    return new Promise((resolve, reject) => {
+      const req = indexedDB.open("padb-pilot", 1);
+      req.onupgradeneeded = () => req.result.createObjectStore("handles");
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+  }
+  async function saveHandle(key, handle){
+    try {
+      if (!window.FileSystemHandle || !(handle instanceof FileSystemHandle)) return;
+      const db = await idbHandles();
+      await new Promise((resolve, reject) => {
+        const tx = db.transaction("handles", "readwrite");
+        tx.objectStore("handles").put(handle, key);
+        tx.oncomplete = resolve;
+        tx.onerror = () => reject(tx.error);
+      });
+    } catch (e) {}
+  }
+  async function deleteHandle(key){
+    try {
+      const db = await idbHandles();
+      await new Promise((resolve, reject) => {
+        const tx = db.transaction("handles", "readwrite");
+        tx.objectStore("handles").delete(key);
+        tx.oncomplete = resolve;
+        tx.onerror = () => reject(tx.error);
+      });
+    } catch (e) {}
+  }
+  async function loadHandle(key){
+    try {
+      const db = await idbHandles();
+      return await new Promise((resolve, reject) => {
+        const rq = db.transaction("handles").objectStore("handles").get(key);
+        rq.onsuccess = () => resolve(rq.result || null);
+        rq.onerror = () => reject(rq.error);
+      });
+    } catch (e) { return null; }
+  }
+  function wireBanner(){
+    const scanBtn = document.getElementById("scanbtn");
+    if (!scanBtn) return void setTimeout(wireBanner, 120);
+    scanBtn.style.display = "none"; // remplace par le bouton SD du pilote (meme choix, scan + install)
+    const b = document.createElement("div");
+    b.className = "pilot-side";
+    scanBtn.after(b);
+    const mk = (id, label) => { const x = document.createElement("button"); x.type = "button"; x.id = id; x.textContent = label; return x; };
+    const sdB = mk("pilot-sd", "SD card…"), libB = mk("pilot-lib", "ROM library…"), rescanB = mk("pilot-librescan", "↻"), libForgetB = mk("pilot-libforget", "✕"), recB = mk("pilot-reconnect", "↻ Reconnect");
+    recB.style.display = "none";
+    recB.title = "Reconnect the folders from last time (no folder picker)";
+    rescanB.title = "Re-scan the library folder (after adding files)";
+    rescanB.disabled = true;
+    libForgetB.title = "Forget the ROM library folder";
+    libForgetB.style.display = "none";
+    localStorage.removeItem("padb_pilot_filing");
+    localStorage.removeItem("padb_pilot_genre");
+    const libRow = document.createElement("div");
+    libRow.className = "pilot-librow";
+    libRow.append(libB, rescanB, libForgetB);
+    b.append(sdB, libRow, recB);
+    // Le statut vit dans les boutons eux-memes (Syl, 2026-12-10) :
+    // "SD Test \u2713" une fois le dossier choisi.
+    // Icones monochromes (currentColor), bouton rempli quand monte.
+    const ICO_SD = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M6 3h8l5 5v12a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 5 20V4.5A1.5 1.5 0 0 1 6 3z"/><path d="M8.5 3v5M12 3v5M15.5 5.5V8"/></svg>';
+    const ICO_LIB = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 5.5A1.5 1.5 0 0 1 4.5 4h4l2.5 3h8.5A1.5 1.5 0 0 1 21 8.5v9A1.5 1.5 0 0 1 19.5 19h-15A1.5 1.5 0 0 1 3 17.5z"/></svg>';
+    const setStatus = () => {
+      sdB.innerHTML = ICO_SD + esc(SD ? SD.name + " ✓" : "SD card…");
+      sdB.classList.toggle("mounted", !!SD);
+      libRow.style.display = SD ? "" : "none";
+      libB.innerHTML = ICO_LIB + esc(LIB ? LIB.name + " ✓" : "ROM library…");
+      libB.classList.toggle("mounted", !!LIB);
+      libForgetB.style.display = LIB ? "" : "none";
+      libB.title = LIB ? "ROM library: " + LIB.name + (LIBINDEX ? " (" + LIBINDEX.size.toLocaleString("en-US") + " files)" : "") + " — click to pick another folder" : "Pick your ROM library folder";
+    };
+    setStatus();
+    const activateSD = (h) => { SD = h; setStatus(); if (typeof renderCoreOpts === "function") renderCoreOpts(); if (CUR) window.pilotOnShow(CUR); decorateRows(); refreshRowStates(); refreshCvBtns(); if (typeof window.scanCardWith === "function") window.scanCardWith(h).catch(() => {}); };
+    const activateLIB = async (h) => { LIB = h; rescanB.disabled = false; await indexLibrary(); setStatus(); refreshRowStates(); if (CUR) window.pilotOnShow(CUR); };
+    document.addEventListener("click", async (e) => {
+      if (!e.target.closest || !e.target.closest("#cardforget")) return;
+      SD = null;
+      delete pending.sd;
+      syncReconnect();
+      setStatus();
+      for (const k of Object.keys(SCANS)) delete SCANS[k];
+      document.querySelectorAll(".pilot-rowbtn[data-key]").forEach(b => {
+        b.textContent = "⬇ Install";
+        b.classList.remove("on", "srcmiss");
+        if (b._lab) b._lab.style.display = "none";
+        b.disabled = true;
+      });
+      refreshCvBtns();
+      if (typeof renderCoreOpts === "function") renderCoreOpts();
+      if (CUR) window.pilotOnShow(CUR);
+      await deleteHandle("sd");
+    });
+    const pending = {};
+    const syncReconnect = () => {
+      const names = [];
+      if (pending.sd) names.push("SD card (" + pending.sd.name + ")");
+      if (pending.lib) names.push("ROM library (" + pending.lib.name + ")");
+      recB.style.display = names.length ? "" : "none";
+      recB.textContent = "↻ Reconnect " + names.join(" + ");
+      if (names.length){
+        const aside = document.querySelector("aside.filters");
+        if (aside && aside.classList.contains("collapsed")){
+          aside.classList.remove("collapsed");
+          const ft = document.getElementById("filtertoggle");
+          if (ft) ft.setAttribute("aria-expanded", "true");
+        }
+      }
+    };
+    sdB.addEventListener("click", async () => {
+      try { const h = await window.showDirectoryPicker({ mode: "readwrite" }); delete pending.sd; syncReconnect(); activateSD(h); await saveHandle("sd", h); } catch (e) {}
+    });
+    libB.addEventListener("click", async () => {
+      try { const h = await window.showDirectoryPicker({ mode: "read" }); delete pending.lib; syncReconnect(); await activateLIB(h); await saveHandle("lib", h); } catch (e) {}
+    });
+    recB.addEventListener("click", async () => {
+      recB.disabled = true;
+      try {
+        if (pending.sd && await pending.sd.requestPermission({ mode: "readwrite" }) === "granted"){ const h = pending.sd; delete pending.sd; activateSD(h); }
+        if (pending.lib && await pending.lib.requestPermission({ mode: "read" }) === "granted"){ const h = pending.lib; delete pending.lib; await activateLIB(h); }
+      } catch (e) {}
+      recB.disabled = false;
+      syncReconnect();
+    });
+    (async () => {
+      if (!window.showDirectoryPicker || !window.indexedDB) return;
+      const [sdH, libH] = await Promise.all([loadHandle("sd"), loadHandle("lib")]);
+      if (sdH && !SD){
+        const p = await sdH.queryPermission({ mode: "readwrite" }).catch(() => "denied");
+        if (p === "granted") activateSD(sdH); else if (p === "prompt") pending.sd = sdH;
+      }
+      if (libH && !LIB){
+        const p = await libH.queryPermission({ mode: "read" }).catch(() => "denied");
+        if (p === "granted") await activateLIB(libH); else if (p === "prompt") pending.lib = libH;
+      }
+      syncReconnect();
+    })();
+    libForgetB.addEventListener("click", async () => {
+      LIB = null;
+      LIBINDEX = null;
+      delete pending.lib;
+      syncReconnect();
+      rescanB.disabled = true;
+      setStatus();
+      refreshRowStates();
+      if (CUR) window.pilotOnShow(CUR);
+      await deleteHandle("lib");
+    });
+    rescanB.addEventListener("click", async () => {
+      if (!LIB) return;
+      rescanB.disabled = true;
+      await indexLibrary();
+      setStatus(); refreshRowStates(); if (CUR) window.pilotOnShow(CUR);
+      rescanB.disabled = false;
+    });
+    // L'utilisateur ajoute des fichiers dans le Finder puis revient : on
+    // re-indexe tout seul et on met a jour les indications si ca a change.
+    window.addEventListener("focus", async () => {
+      if (!LIB || busy) return;
+      const before = LIBINDEX;
+      await indexLibrary();
+      const changed = !before || !LIBINDEX || before.size !== LIBINDEX.size || [...LIBINDEX].some(n => !before.has(n));
+      if (changed){ setStatus(); refreshRowStates(); if (CUR) window.pilotOnShow(CUR); }
+    });
+    if (!window.showDirectoryPicker){ sdB.disabled = true; libB.disabled = true; rescanB.disabled = true; st.textContent = "Chrome or Edge required"; }
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", wireBanner); else wireBanner();
+  // Avertissement experimental a l'ouverture (Syl, 2026-12-10).
+  (async () => {
+    try { if (localStorage.getItem("padb_pilot_warned")) return; } catch (e) {}
+    const ans = await askConfirmCheck(
+      "⚠ Experimental feature\n\nInstalling cores and games on your SD card from this site is experimental. It writes to the card you pick, so keep a backup of it, and use a test card if you can.\n\nNo ROMs are provided: games install from your own library, converted locally in your browser.",
+      "Got it", false, "Don't show this again");
+    if (ans && ans.checked) try { localStorage.setItem("padb_pilot_warned", "1"); } catch (e) {}
+  })();
+
+  // --- File System Access helpers ---
+  async function getDir(root, parts, create){
+    let cur = root;
+    for (const part of parts){
+      try { cur = await cur.getDirectoryHandle(part, { create: !!create }); }
+      catch (e) { if (create) throw e; return null; }
+    }
+    return cur;
+  }
+  async function getFileH(dir, name){
+    if (!dir) return null;
+    try { return await dir.getFileHandle(name, { create: false }); } catch (e) { return null; }
+  }
+  async function writeFile(root, parts, data){
+    const dir = await getDir(root, parts.slice(0, -1), true);
+    const fh = await dir.getFileHandle(parts[parts.length - 1], { create: true });
+    const w = await fh.createWritable();
+    await w.write(data);
+    await w.close();
+  }
+  async function findFile(dir, filename, depth){
+    if (depth > 6) return null;
+    for await (const h of dir.values()){
+      if (h.kind === "file" && h.name.toLowerCase() === filename.toLowerCase()) return h;
+      if (h.kind === "directory"){ const hit = await findFile(h, filename, depth + 1); if (hit) return hit; }
+    }
+    return null;
+  }
+
+  // --- Minimal ZIP reader (stored + deflate) ---
+  async function unzip(buf){
+    const dv = new DataView(buf), u8 = new Uint8Array(buf);
+    let eocd = -1;
+    for (let i = buf.byteLength - 22; i >= 0; i--){ if (dv.getUint32(i, true) === 0x06054b50){ eocd = i; break; } }
+    if (eocd < 0) throw new Error("not a zip file");
+    const count = dv.getUint16(eocd + 10, true);
+    let off = dv.getUint32(eocd + 16, true);
+    const out = new Map();
+    for (let n = 0; n < count; n++){
+      if (dv.getUint32(off, true) !== 0x02014b50) break;
+      const method = dv.getUint16(off + 10, true), csize = dv.getUint32(off + 20, true);
+      const nlen = dv.getUint16(off + 28, true), elen = dv.getUint16(off + 30, true), clen = dv.getUint16(off + 32, true);
+      const lho = dv.getUint32(off + 42, true);
+      const name = new TextDecoder().decode(u8.slice(off + 46, off + 46 + nlen));
+      off += 46 + nlen + elen + clen;
+      if (name.endsWith("/")) continue;
+      const lnlen = dv.getUint16(lho + 26, true), lelen = dv.getUint16(lho + 28, true);
+      const comp = u8.slice(lho + 30 + lnlen + lelen, lho + 30 + lnlen + lelen + csize);
+      if (method === 0) out.set(name, comp);
+      else if (method === 8){
+        const stream = new Blob([comp]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
+        out.set(name, new Uint8Array(await new Response(stream).arrayBuffer()));
+      }
+    }
+    return out;
+  }
+
+  // --- Conversion MAME -> .rom (recettes MRA, cores Jotego) ---
+  // Port JS des builders Python eprouves (semantique mra-tools-c) :
+  // parties trouvees par CRC d'abord puis par nom, entrelacements (maps),
+  // littéraux hexadecimaux, offset/length/repeat, <patch> ignore (le
+  // asm_md5 Pocket est celui de l'assemblage NON patche), verification MD5.
+  const CRC_TABLE = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++){ let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+  function crc32hex(u8){ let c = 0xFFFFFFFF; for (let i = 0; i < u8.length; i++) c = CRC_TABLE[(c ^ u8[i]) & 0xFF] ^ (c >>> 8); return ((c ^ 0xFFFFFFFF) >>> 0).toString(16).padStart(8, "0"); }
+  function md5hex(u8){
+    const S = [7,12,17,22,7,12,17,22,7,12,17,22,7,12,17,22,5,9,14,20,5,9,14,20,5,9,14,20,5,9,14,20,4,11,16,23,4,11,16,23,4,11,16,23,4,11,16,23,6,10,15,21,6,10,15,21,6,10,15,21,6,10,15,21];
+    const K = new Uint32Array(64);
+    for (let i = 0; i < 64; i++) K[i] = Math.floor(Math.abs(Math.sin(i + 1)) * 4294967296);
+    const len = u8.length;
+    const padded = new Uint8Array(((len + 9 + 63) >> 6) << 6);
+    padded.set(u8);
+    padded[len] = 0x80;
+    const dv = new DataView(padded.buffer);
+    dv.setUint32(padded.length - 8, (len << 3) >>> 0, true);
+    dv.setUint32(padded.length - 4, Math.floor(len / 536870912), true);
+    let a0 = 0x67452301, b0 = 0xefcdab89, c0 = 0x98badcfe, d0 = 0x10325476;
+    const M = new Uint32Array(16);
+    for (let chunk = 0; chunk < padded.length; chunk += 64){
+      for (let i = 0; i < 16; i++) M[i] = dv.getUint32(chunk + i * 4, true);
+      let A = a0, B = b0, C = c0, D = d0;
+      for (let i = 0; i < 64; i++){
+        let F, g;
+        if (i < 16){ F = (B & C) | (~B & D); g = i; }
+        else if (i < 32){ F = (D & B) | (~D & C); g = (5 * i + 1) % 16; }
+        else if (i < 48){ F = B ^ C ^ D; g = (3 * i + 5) % 16; }
+        else { F = C ^ (B | ~D); g = (7 * i) % 16; }
+        F = (F + A + K[i] + M[g]) | 0;
+        A = D; D = C; C = B;
+        B = (B + ((F << S[i]) | (F >>> (32 - S[i])))) | 0;
+      }
+      a0 = (a0 + A) | 0; b0 = (b0 + B) | 0; c0 = (c0 + C) | 0; d0 = (d0 + D) | 0;
+    }
+    return [a0, b0, c0, d0].map(x => { let s = ""; for (let i = 0; i < 4; i++) s += ((x >> (i * 8)) & 0xFF).toString(16).padStart(2, "0"); return s; }).join("");
+  }
+  function mraInt(s){ return /^0x/i.test(s) ? parseInt(s, 16) : parseInt(s, 10); }
+  function patternFromMap(mapStr, defaultIndex){
+    const n = mapStr.length;
+    let chars = "", mapIndex = defaultIndex, found = false;
+    for (let i = n - 1; i >= 0; i--){
+      if (mapStr[i] !== "0"){
+        if (!found){ mapIndex = n - i - 1; found = true; }
+        chars += String(parseInt(mapStr[i], 10) - 1);
+      }
+    }
+    return [chars, mapIndex];
+  }
+  function assembleMra(mraText, zipMaps){
+    const byName = new Map(), byCrc = new Map();
+    for (const zm of zipMaps) for (const [name, data] of zm){
+      const base = name.split("/").pop().toLowerCase();
+      if (!byName.has(base)) byName.set(base, data);
+      const crc = crc32hex(data);
+      if (!byCrc.has(crc)) byCrc.set(crc, data);
+    }
+    const doc = new DOMParser().parseFromString(mraText, "text/xml");
+    let romEl = null;
+    for (const el of doc.getElementsByTagName("rom")) if (el.getAttribute("index") === "0"){ romEl = el; break; }
+    if (!romEl) throw new Error("no rom index 0 in the MRA recipe");
+    const getPart = (el) => {
+      const name = el.getAttribute("name");
+      const crcAttr = (el.getAttribute("crc") || "").toLowerCase() || null;
+      let data = null;
+      if (crcAttr && byCrc.has(crcAttr)) data = byCrc.get(crcAttr);
+      else if (name && byName.has(name.toLowerCase())) data = byName.get(name.toLowerCase());
+      if (!data){
+        const txt = (el.textContent || "").replace(/[^0-9a-fA-F]/g, "");
+        if (txt){
+          const out = new Uint8Array(txt.length / 2);
+          for (let i = 0; i < out.length; i++) out[i] = parseInt(txt.substr(i * 2, 2), 16);
+          return out;
+        }
+        throw new Error("part not found in the MAME zip: " + (name || "?") + (crcAttr ? " (crc " + crcAttr + ")" : ""));
+      }
+      if (crcAttr && crc32hex(data) !== crcAttr) throw new Error("CRC mismatch for " + name + " — the zip part does not match the recipe (wrong MAME set version?)");
+      return data;
+    };
+    const slice = (el, data) => {
+      const offset = el.getAttribute("offset") ? mraInt(el.getAttribute("offset")) : 0;
+      if (offset >= data.length) return new Uint8Array(0);
+      let end = data.length;
+      const lenAttr = el.getAttribute("length") || el.getAttribute("size");
+      if (lenAttr){ const length = mraInt(lenAttr); if (length < data.length - offset) end = offset + length; }
+      return data.slice(offset, end);
+    };
+    const chunks = [];
+    const emitPart = (el) => {
+      const data = slice(el, getPart(el));
+      const repeat = el.getAttribute("repeat") ? mraInt(el.getAttribute("repeat")) : 1;
+      for (let i = 0; i < repeat; i++) chunks.push(data);
+    };
+    const emitInterleave = (el) => {
+      const width = Math.floor(parseInt(el.getAttribute("output") || el.getAttribute("width") || "8", 10) / 8);
+      const entries = [];
+      [...el.getElementsByTagName("part")].forEach((p, idx) => {
+        const data = slice(p, getPart(p));
+        let pattern, mapIndex;
+        if (p.getAttribute("pattern") !== null){ pattern = p.getAttribute("pattern"); mapIndex = idx; }
+        else if (p.getAttribute("map") !== null){ [pattern, mapIndex] = patternFromMap(p.getAttribute("map"), idx); }
+        else { pattern = "0"; mapIndex = idx; }
+        const offsets = [...pattern].map(c => parseInt(c, 10));
+        if (offsets.some(o => o >= offsets.length)) throw new Error("invalid pattern " + pattern + " from map " + p.getAttribute("map"));
+        entries.push([mapIndex, data, offsets]);
+      });
+      entries.sort((a, b) => a[0] - b[0]);
+      const nValues = Math.floor(entries[0][1].length / entries[0][2].length);
+      let total = 0;
+      for (const [, data, offsets] of entries){
+        if (data.length % offsets.length || Math.floor(data.length / offsets.length) !== nValues) throw new Error("interleaved part size mismatch");
+        total += offsets.length;
+      }
+      if (total !== width) throw new Error("interleave width mismatch: patterns give " + total + " bytes, output is " + width);
+      const buf = new Uint8Array(nValues * width);
+      let o = 0;
+      for (let i = 0; i < nValues; i++) for (const [, data, offsets] of entries){ const base = i * offsets.length; for (const off of offsets) buf[o++] = data[base + off]; }
+      const repeat = el.getAttribute("repeat") ? mraInt(el.getAttribute("repeat")) : 1;
+      for (let i = 0; i < repeat; i++) chunks.push(buf);
+    };
+    for (const child of romEl.children){
+      if (child.tagName === "part") emitPart(child);
+      else if (child.tagName === "interleave" || child.tagName === "group") emitInterleave(child);
+      else if (child.tagName === "patch") { /* MiSTer only: the Pocket asm_md5 is the unpatched assembly */ }
+      else throw new Error("unsupported element <" + child.tagName + "> in the recipe");
+    }
+    const total = chunks.reduce((a, c) => a + c.length, 0);
+    const out = new Uint8Array(total);
+    let o = 0;
+    for (const c of chunks){ out.set(c, o); o += c.length; }
+    return { bytes: out, asmMd5: romEl.getAttribute("asm_md5") };
+  }
+  const MRACACHE = new Map();
+  async function fetchMra(title){
+    if (MRACACHE.has(title)){
+      const v = MRACACHE.get(title);
+      if (v) return v;
+      throw new Error("HTTP 404");
+    }
+    const r = await fetch("https://raw.githubusercontent.com/jotego/jtbin/master/mra/" + encodeURIComponent(title + ".mra"));
+    if (!r.ok){ MRACACHE.set(title, null); throw new Error("HTTP " + r.status); }
+    const text = await r.text();
+    MRACACHE.set(title, text);
+    return text;
+  }
+  function mraZipNames(mraText, main){
+    const names = [];
+    const m = mraText.match(/<rom[^>]*\bzip="([^"]*)"/);
+    if (m) for (const z of m[1].split(/[\s|]+/)) if (z && !names.includes(z.toLowerCase())) names.push(z.toLowerCase());
+    if (!names.length && main.set) names.push((main.set + ".zip").toLowerCase());
+    return names;
+  }
+  async function convertFromMame(main, L){
+    L("Fetching the MRA recipe for " + main.title + "…");
+    let mraText;
+    try { mraText = await fetchMra(main.title); }
+    catch (e){ L("MRA recipe not found for this game (" + e.message + ").", "err"); return null; }
+    const zipNames = new Set(mraZipNames(mraText, main));
+    if (main.set) zipNames.add((main.set + ".zip").toLowerCase());
+    const zipMaps = [], foundZips = [];
+    for (const zn of zipNames){
+      const fh = await findFile(LIB, zn, 0);
+      if (!fh) continue;
+      foundZips.push(zn);
+      zipMaps.push(await unzip(await (await fh.getFile()).arrayBuffer()));
+    }
+    if (!zipMaps.length){
+      L("MAME zip not found in your library (looked for: " + [...zipNames].join(", ") + ").", "err");
+      return null;
+    }
+    L("Assembling " + main.set + ".rom from " + foundZips.join(" + ") + "…");
+    let res;
+    try { res = assembleMra(mraText, zipMaps); }
+    catch (e){ L("MAME conversion failed: " + e.message, "err"); return null; }
+    if (res.asmMd5 && res.asmMd5 !== "None"){
+      const actual = md5hex(res.bytes);
+      if (actual !== res.asmMd5.toLowerCase()){
+        L("Assembled ROM does not match the recipe MD5 (" + actual + " vs " + res.asmMd5 + ") — wrong MAME set version?", "err");
+        return null;
+      }
+      L("Assembled " + main.set + ".rom (" + res.bytes.length.toLocaleString("en-US") + " bytes, MD5 verified).", "ok");
+    } else L("Assembled " + main.set + ".rom (" + res.bytes.length.toLocaleString("en-US") + " bytes; the recipe has no MD5 to verify against).", "ok");
+    return res.bytes;
+  }
+
+  const RELAY = window.PILOT_RELAY || "https://pocket-core-relay.syltendo.workers.dev";
+  function fmtMB(b){ return (b / 1048576).toFixed(1) + " MB"; }
+  async function fetchZipBytes(url, onProg){
+    const attempt = async (u) => {
+      const r = await fetch(u);
+      if (!r.ok) throw new Error("HTTP " + r.status + " for " + u);
+      const total = +r.headers.get("content-length") || 0;
+      if (!r.body || !r.body.getReader){ const buf = await r.arrayBuffer(); if (onProg) onProg(buf.byteLength, total || buf.byteLength); return buf; }
+      const reader = r.body.getReader();
+      const chunks = []; let loaded = 0;
+      for (;;){
+        const { done, value } = await reader.read();
+        if (done) break;
+        chunks.push(value); loaded += value.length;
+        if (onProg) onProg(loaded, total);
+      }
+      const out = new Uint8Array(loaded); let o = 0;
+      for (const c of chunks){ out.set(c, o); o += c.length; }
+      return out.buffer;
+    };
+    try { return await attempt(url); }
+    catch (e) {
+      if (!RELAY) throw new Error("direct download blocked: this host does not allow downloads from a web page (CORS), and the relay is not configured yet.");
+      return await attempt(RELAY + "?u=" + encodeURIComponent(url));
+    }
+  }
+  function makeProg(wrapId, fillId, textId){
+    return {
+      update(frac, text){
+        const w = document.getElementById(wrapId); if (!w) return;
+        w.hidden = false;
+        const f = document.getElementById(fillId);
+        if (frac == null){ f.style.width = "40%"; f.classList.add("ind"); }
+        else { f.classList.remove("ind"); f.style.width = Math.round(frac * 100) + "%"; }
+        if (text != null) document.getElementById(textId).textContent = text;
+      },
+      done(){ const w = document.getElementById(wrapId); if (w) w.hidden = true; }
+    };
+  }
+  const lbProg = makeProg("lb2-prog", "lb2-progfill", "lb2-progtext");
+
+  let platPromise = null;
+  async function loadPlat2Core(){
+    if (PLAT2CORE) return PLAT2CORE;
+    if (platPromise) return platPromise;
+    platPromise = (async () => {
+    const cores = await (await fetch(LIB_API)).json();
+    const list = Array.isArray(cores) ? cores : (cores.data || []);
+    const map = {};
+    const entries = [];
+    for (const c of list){
+      const rel = (c.releases || [])[0];
+      if (!rel || !rel.download_url) continue;
+      const pids = (((rel.core || {}).metadata || {}).platform_ids) || [];
+      entries.push({ coreId: c.id, url: rel.download_url, pids,
+        releases: (c.releases || []).filter(r => r.download_url).map(r => ({ v: ((r.core || {}).metadata || {}).version || r.version || "", url: r.download_url })) });
+    }
+    // Le pid de la base est souvent le nom court du core
+    // (cps3newgeneration) et non le platform_id Library (cps3sf1) :
+    // on indexe par platform_ids d'abord, puis par suffixe et id
+    // complet du core, sans jamais ecraser une cle platform_id.
+    for (const e of entries) for (const pid of e.pids) if (!map[pid]) map[pid] = e;
+    for (const e of entries){
+      const suf = e.coreId.slice(e.coreId.lastIndexOf(".") + 1).toLowerCase();
+      if (suf && !map[suf]) map[suf] = e;
+      const full = e.coreId.toLowerCase();
+      if (!map[full]) map[full] = e;
+    }
+    return (PLAT2CORE = map);
+    })();
+    return platPromise;
+  }
+
+  // Resout un pid de la base vers le core Library et le vrai
+  // platform_id a utiliser sur la carte (core.pid).
+  async function resolveCore(pid){
+    const map = await loadPlat2Core();
+    const core = map[pid];
+    if (!core) return null;
+    return { ...core, pid: core.pids.includes(pid) ? pid : (core.pids[0] || pid) };
+  }
+  // --- Packing CPS-3 (EmDav) depuis les zips MAME de la bibliotheque ---
+  // Port de Tools/CPS3/Pack-Cps3.ps1 : puces identifiees par SHA-1
+  // contre cps3_sets.json (livre dans le zip du core), entrelacement
+  // programme/graphismes, en-tete 32 octets. Aucun octet ne sort.
+  async function sha1Hex(bytes){
+    const d = await crypto.subtle.digest("SHA-1", bytes);
+    return [...new Uint8Array(d)].map(b => b.toString(16).padStart(2, "0")).join("");
+  }
+  async function packCps3(game, coreFiles, L, prog){
+    const cfgRaw = coreFiles.get("Tools/CPS3/cps3_sets.json");
+    if (!cfgRaw){ L("cps3_sets.json not found in the core release — cannot pack.", "err"); return null; }
+    let cfg;
+    try { cfg = (JSON.parse(new TextDecoder().decode(cfgRaw)) || {}).games[game]; } catch (e) {}
+    if (!cfg){ L("No CPS-3 packing recipe for " + game + ".", "err"); return null; }
+    const bios = cfg.chips[0];
+    const wanted = new Map(cfg.chips.map(c => [c.sha1, c.name]));
+    if (cfg.noCdAlternative) wanted.set(cfg.noCdAlternative.sha1, bios.name);
+    const zipNames = [game + ".zip", cfg.noCdSet + ".zip"];
+    if (cfg.noCdAlternative) zipNames.push(cfg.noCdAlternative.set + ".zip");
+    const sources = [];
+    for (const zn of zipNames){
+      const fh = await findFile(LIB, zn, 0);
+      if (fh) sources.push([zn, fh]);
+    }
+    if (!sources.length){ L("MAME zip not found in your library (looked for: " + zipNames.join(", ") + ").", "err"); return null; }
+    L("Packing " + game + ".rom from " + sources.map(s => s[0]).join(" + ") + "…");
+    const found = new Map();
+    const COMBINED = new Set(["10", "20", "30", "31", "40", "41", "50", "51", "60", "61"]);
+    const readChip = async (data) => {
+      if (data.length !== 0x80000 && data.length !== 0x200000) return;
+      const d = await sha1Hex(data);
+      if (wanted.has(d)){
+        const name = wanted.get(d);
+        if (!found.has(name) || d === bios.sha1) found.set(name, data);
+      }
+    };
+    const readCombined = async (data, name) => {
+      const expected = (name === "50" && game !== "sfiii3") ? 0x400000 : 0x800000;
+      if (data.length !== expected) return;
+      const stride = (name === "10" || name === "20") ? 4 : 2;
+      for (let base = 0; base < data.length; base += 0x200000 * stride){
+        for (let lane = 0; lane < stride; lane++){
+          const chip = new Uint8Array(0x200000);
+          for (let i = 0; i < 0x200000; i++) chip[i] = data[base + i * stride + lane];
+          await readChip(chip);
+        }
+      }
+    };
+    const readArchive = async (bytes, allowNested) => {
+      const entries = await unzip(bytes);
+      for (const [path, data] of entries){
+        const base = path.split("/").pop();
+        if (allowNested && zipNames.includes(base)) await readArchive(data.slice().buffer, false);
+        else if (COMBINED.has(base)) await readCombined(data, base);
+        else await readChip(data);
+      }
+    };
+    for (const [zn, fh] of sources){
+      if (prog) prog.update(null, "Reading " + zn + "…");
+      await readArchive(await (await fh.getFile()).arrayBuffer(), true);
+    }
+    const missing = cfg.chips.filter(c => !found.has(c.name)).map(c => c.name);
+    if (missing.length){
+      L("Missing CPS-3 chip(s) in your zips: " + missing.join(", ") + " — a merged set or the NoCD set (" + cfg.noCdSet + ".zip) usually completes it.", "err");
+      return null;
+    }
+    if (prog) prog.update(null, "Assembling " + game + ".rom…");
+    const third = game === "sfiii3";
+    const banks = third ? [0, 0x100, 0x2100, 0x4100, 0x6100, 0x8100, 0xffff] : [0, 0x100, 0x1100, 0x3100, 0x5100, 0xffff, 0xffff];
+    const expected = third ? 0x5080020 : 0x2c80020;
+    const img = new Uint8Array(expected);
+    let pos = 0;
+    const header = new Uint8Array(32);
+    banks.forEach((v, i) => { header[2 * i] = v >> 8; header[2 * i + 1] = v & 0xff; });
+    const hc = cfg.headerConfig;
+    for (let i = 0; i < 10; i++) header[16 + i] = parseInt(hc.slice(2 * i, 2 * i + 2), 16);
+    img.set(header, pos); pos += 32;
+    img.set(found.get(bios.name), pos); pos += 0x80000;
+    for (const slot of (third ? [1, 2] : [1])){
+      const a = found.get(game + "-simm" + slot + ".0"), b = found.get(game + "-simm" + slot + ".1"),
+            c = found.get(game + "-simm" + slot + ".2"), d = found.get(game + "-simm" + slot + ".3");
+      for (let i = 0; i < a.length; i++){
+        img[pos + 4 * i] = b[i]; img[pos + 4 * i + 1] = a[i];
+        img[pos + 4 * i + 2] = d[i]; img[pos + 4 * i + 3] = c[i];
+      }
+      pos += a.length * 4;
+    }
+    const lastSlot = third ? 6 : 5;
+    for (let slot = 3; slot <= lastSlot; slot++){
+      const lanes = (slot === 5 && !third) ? 2 : 8;
+      for (let lane = 0; lane < lanes; lane += 2){
+        const even = found.get(game + "-simm" + slot + "." + lane), odd = found.get(game + "-simm" + slot + "." + (lane + 1));
+        for (let i = 0; i < even.length; i++){
+          img[pos + 2 * i] = odd[i]; img[pos + 2 * i + 1] = even[i];
+        }
+        pos += even.length * 2;
+      }
+    }
+    if (pos !== expected){ L("Packed size mismatch: " + pos + " vs " + expected + ".", "err"); return null; }
+    L("Assembled " + game + ".rom (" + expected.toLocaleString("en-US") + " bytes, all " + cfg.chips.length + " chips SHA-1 verified).", "ok");
+    return img;
+  }
+  const coreInstallDecisions = new Map();
+  function errCapture(logFn){
+    const errs = [];
+    return { errs, log: (msg, cls) => { if (cls === "err") errs.push(msg); logFn(msg, cls); } };
+  }
+  function installFailedPopup(title, errs){
+    const lines = errs.filter(m => !/install skipped|Install incomplete/.test(m));
+    if (!lines.length) return;
+    askAlert(title + " was not installed.\n\n" + lines.join("\n"));
+  }
+  async function install(g, logFn, prog){
+    const L = logFn || plog;
+    const dbPid = ppid((g.platforms || [])[0] || "");
+    const main = (g.versions || [])[0] || { set: g.set, title: g.title };
+    const romName = main.set + ".rom";
+    L("— Installing " + g.title + " (" + dbPid + ") —");
+    const core = await resolveCore(dbPid);
+    if (!core){ L("No downloadable core in the openFPGA Library for platform " + dbPid + ".", "err"); return false; }
+    const pid = core.pid;
+    // Core absent de la carte : proposer de l'installer (Syl, 2026-12-10).
+    if (!(await coreState(core.coreId))){
+      // Seul un oui est memorise : un Cancel redemande la fois
+      // suivante (Syl, 2026-12-10).
+      if (!coreInstallDecisions.get(core.coreId)){
+        const yes = await askConfirm("The core " + core.coreId + " is not on the card yet.\n\nInstall it too, so " + g.title + " can run?", "Install core");
+        if (yes) coreInstallDecisions.set(core.coreId, true);
+        else {
+          L("Core " + core.coreId + " not installed — game install skipped. Install the core from the Cores view, or retry and accept.", "err");
+          return false;
+        }
+      }
+    }
+    L("Fetching the core release (" + core.coreId + ")…");
+    let files;
+    try { files = await unzip(await fetchZipBytes(core.url, (loaded, total) => { if (prog) prog.update(total ? loaded / total : null, "Downloading " + core.coreId + "… " + fmtMB(loaded) + (total ? " / " + fmtMB(total) : "")); })); }
+    catch (e) { if (prog) prog.done(); L("Could not download/unzip the core release: " + e.message, "err"); return false; }
+    const coreDir = await getDir(SD, ["Cores", core.coreId], false);
+    // Certains zips embarquent plusieurs cores (CPS-3 : 3 cores, 1 zip).
+    // N'installer que celui du jeu — sinon Pocket Sync reclame les
+    // fichiers plateforme des cores freres ("Missing platform file").
+    const ownCore = [...files.keys()].some(p => p.startsWith("Cores/" + core.coreId + "/"));
+    const todo = [];
+    const coreWasThere = !!(coreDir && await getFileH(coreDir, "core.json"));
+    if (coreWasThere) L("Core already on the card — left as is.");
+    else {
+      todo.push(...[...files].filter(([path]) =>
+        (ownCore ? path.startsWith("Cores/" + core.coreId + "/") : path.startsWith("Cores/")) ||
+        path.startsWith("Assets/" + pid + "/common/")));
+    }
+    // Fichier plateforme : cree s'il manque, jamais ecrase — meme si le
+    // core etait deja la (repare les cartes classees avant ce fix).
+    const platPaths = ownCore ? ["Platforms/" + pid + ".json"]
+      : [...files.keys()].filter(p => p.startsWith("Platforms/") && p.endsWith(".json") && !p.startsWith("Platforms/_images/"));
+    for (const platPath of platPaths){
+      if (!files.has(platPath)) continue;
+      const fn = platPath.split("/").pop();
+      const pdir = await getDir(SD, ["Platforms"], false);
+      if (!(pdir && await getFileH(pdir, fn))) todo.push([platPath, files.get(platPath)]);
+    }
+    if (todo.length){
+      let n = 0;
+      for (const [path, data] of todo){
+        await writeFile(SD, path.split("/"), data); n++;
+        if (prog) prog.update(n / todo.length, "Writing core files " + n + "/" + todo.length);
+      }
+      L(coreWasThere ? "Missing platform file added." : "Core installed (" + n + " files). Existing platform files and Presets/ untouched.", "ok");
+    }
+    let jsonName = main.title + ".json";
+    let relKey = "Assets/" + pid + "/" + core.coreId + "/" + jsonName;
+    let altKey = "Assets/" + pid + "/" + core.coreId + "/_alternatives/" + jsonName;
+    let srcJson = files.get(relKey) || files.get(altKey);
+    let jsonless = false;
+    if (!srcJson){
+      // Repli : l'instance dont un data_slot charge exactement cette ROM
+      // (nom de fichier different du titre de la base).
+      const prefix = "Assets/" + pid + "/" + core.coreId + "/";
+      const candidates = [...files.keys()].filter(k => k.startsWith(prefix) && k.endsWith(".json"));
+      for (const k of candidates){
+        try {
+          const inst = (JSON.parse(new TextDecoder().decode(files.get(k))) || {}).instance || {};
+          if ((inst.data_slots || []).some(s => (s.filename || "").toLowerCase() === romName.toLowerCase())){
+            srcJson = files.get(k);
+            jsonName = k.split("/").pop();
+            relKey = k;
+            altKey = k;
+            L("Instance JSON found by ROM name: " + jsonName + ".");
+            break;
+          }
+        } catch (e) {}
+      }
+      // Core sans instance JSON (CPS3, plasticbugs...) : il charge la
+      // ROM directement depuis common/, rien d'autre a installer.
+      if (!srcJson && !candidates.length){
+        jsonless = true;
+        L("This core ships no instance JSON — it loads " + romName + " directly from common/.");
+      }
+    }
+    if (!srcJson && !jsonless) L("Instance JSON \"" + jsonName + "\" not found in the core release.", "err");
+    else if (srcJson) {
+      // Layout release par defaut ; les dossiers de genre se creent
+      // uniquement depuis les Options du core (File by genre).
+      const parts = (files.get(relKey) ? relKey : altKey).split("/");
+      const ex = await getFileH(await getDir(SD, parts.slice(0, -1), false), jsonName);
+      if (ex && (await ex.getFile()).size === srcJson.length) L("Instance JSON already at " + parts.slice(0, -1).join("/") + "/ — left as is.");
+      else { await writeFile(SD, parts, srcJson); L("Instance JSON → " + parts.join("/"), "ok"); }
+    }
+    const commonDir = await getDir(SD, ["Assets", pid, "common"], true);
+    const destRom = await getFileH(commonDir, romName);
+    let romOk = false;
+    if (destRom){ L("ROM already on the card (" + (await destRom.getFile()).size + " bytes) — not overwritten."); romOk = true; }
+    else {
+      L("Looking for " + romName + " in your library…");
+      const found = await findFile(LIB, romName, 0);
+      if (!found && core.coreId.startsWith("jotego.")){
+        L("Ready-made " + romName + " not in your library — trying conversion from your MAME zips…");
+        const bytes = await convertFromMame(main, L);
+        if (bytes){
+          if (prog) prog.update(null, "Writing " + romName + "…");
+          await writeFile(SD, ["Assets", pid, "common", romName], bytes);
+          const back = await getFileH(await getDir(SD, ["Assets", pid, "common"], false), romName);
+          const size = back ? (await back.getFile()).size : -1;
+          if (size === bytes.length){ L("Converted ROM written and verified (" + size + " bytes).", "ok"); romOk = true; }
+          else L("Write verification failed: " + size + " vs " + bytes.length + " bytes.", "err");
+        }
+      }
+      else if (!found && core.coreId.startsWith("EmDav.CPS3")){
+        L("Ready-made " + romName + " not in your library — trying CPS-3 packing from your MAME zips…");
+        const bytes = await packCps3(main.set, files, L, prog);
+        if (bytes){
+          if (prog) prog.update(null, "Writing " + romName + "…");
+          await writeFile(SD, ["Assets", pid, "common", romName], bytes);
+          const back = await getFileH(await getDir(SD, ["Assets", pid, "common"], false), romName);
+          const size = back ? (await back.getFile()).size : -1;
+          if (size === bytes.length){ L("Packed ROM written and verified (" + size + " bytes).", "ok"); romOk = true; }
+          else L("Write verification failed: " + size + " vs " + bytes.length + " bytes.", "err");
+        }
+      }
+      else if (!found) L("ROM not found in your library — add " + romName + " to your library folder and retry (the core is already installed).", "err");
+      else {
+        const file = await found.getFile();
+        if (prog) prog.update(null, "Copying " + romName + " (" + fmtMB(file.size) + ")…");
+        await writeFile(SD, ["Assets", pid, "common", romName], file);
+        const back = await getFileH(await getDir(SD, ["Assets", pid, "common"], false), romName);
+        const size = back ? (await back.getFile()).size : -1;
+        if (size === file.size) { L("ROM copied and verified (" + size + " bytes).", "ok"); romOk = true; }
+        else L("Copy verification failed: " + size + " vs " + file.size + " bytes.", "err");
+      }
+    }
+    if ((srcJson || jsonless) && romOk) L("✓ " + g.title + " installed and verified.", "ok");
+    else L("Install incomplete for " + g.title + " — see above.", "err");
+    if (prog) prog.done();
+    invalidateScan(ppid((g.platforms || [])[0] || ""));
+    return !!((srcJson || jsonless) && romOk);
+  }
+
+  // --- Etat d'installation par plateforme (scan mis en cache) ---
+  const SCANS = {};
+  async function scanPlatform(pid){
+    if (SCANS[pid]) return SCANS[pid];
+    const res = { jsons: new Set(), roms: new Set() };
+    SCANS[pid] = res;
+    const core = await resolveCore(pid).catch(() => null);
+    const rpid = core ? core.pid : pid;
+    const platDir = await getDir(SD, ["Assets", rpid], false);
+    if (platDir){
+      const walk = async (dir, depth) => { if (depth > 3) return; for await (const h of dir.values()){ if (h.kind === "file"){ if (h.name.endsWith(".json") && !h.name.startsWith("._")) res.jsons.add(h.name); } else if (h.kind === "directory") await walk(h, depth + 1); } };
+      await walk(platDir, 0);
+      const commonDir = await getDir(SD, ["Assets", rpid, "common"], false);
+      if (commonDir) for await (const h of commonDir.values()) if (h.kind === "file") res.roms.add(h.name);
+    }
+    return res;
+  }
+  function invalidateScan(pid){ if (pid) delete SCANS[pid]; }
+  function isInstalled(g, scan){
+    const main = (g.versions || [])[0] || { set: g.set, title: g.title };
+    return scan.jsons.has(main.title + ".json") && scan.roms.has(main.set + ".rom");
+  }
+  async function gameInstalled(g, scan){
+    if (isInstalled(g, scan)) return true;
+    // Core sans instance JSON : ROM dans common/ + core sur la carte.
+    const main = (g.versions || [])[0] || { set: g.set, title: g.title };
+    if (!scan.roms.has(main.set + ".rom") || scan.jsons.size) return false;
+    const core = await resolveCore(ppid((g.platforms || [])[0] || "")).catch(() => null);
+    return !!(core && await coreState(core.coreId));
+  }
+  async function uninstall(g, logFn){
+    const L = logFn || plog;
+    const dbPid = ppid((g.platforms || [])[0] || "");
+    const core = await resolveCore(dbPid).catch(() => null);
+    const pid = core ? core.pid : dbPid;
+    const main = (g.versions || [])[0] || { set: g.set, title: g.title };
+    const romName = main.set + ".rom", jsonName = main.title + ".json";
+    const removed = [];
+    const platDir = await getDir(SD, ["Assets", pid], false);
+    if (platDir){
+      const walkRm = async (dir, rel, depth) => {
+        if (depth > 4) return;
+        if (await getFileH(dir, jsonName)){ await dir.removeEntry(jsonName); removed.push(rel ? rel + "/" + jsonName : jsonName); }
+        for await (const sub of dir.values()){
+          if (sub.kind === "directory" && sub.name !== "common") await walkRm(sub, rel ? rel + "/" + sub.name : sub.name, depth + 1);
+        }
+      };
+      await walkRm(platDir, "", 0);
+    }
+    const commonDir = await getDir(SD, ["Assets", pid, "common"], false);
+    if (commonDir && await getFileH(commonDir, romName)){ await commonDir.removeEntry(romName); removed.push("common/" + romName); }
+    invalidateScan(dbPid);
+    if (removed.length){ L("Removed for " + g.title + ": " + removed.join(", ") + " (core left in place).", "ok"); return true; }
+    L("Nothing to remove for " + g.title + ".", "err");
+    return false;
+  }
+
+  // --- Barre du bas : journal + progression ---
+  const bar = document.createElement("div");
+  bar.id = "pilot-bar"; bar.hidden = true;
+  bar.innerHTML = '<button type="button" id="pilot-bclear">Clear</button><div id="pilot-prog" hidden><div class="pbar"><div id="pilot-progfill"></div></div><span class="progtext" id="pilot-progtext"></span></div><div id="pilot-batchlog"></div>';
+  document.body.appendChild(bar);
+  const barProg = makeProg("pilot-prog", "pilot-progfill", "pilot-progtext");
+  let barForced = false;
+  function showBar(){ barForced = true; syncBatchBar(); }
+  function batchLog(msg, cls){
+    showBar();
+    const el = document.getElementById("pilot-batchlog");
+    const d = document.createElement("div");
+    if (cls) d.className = cls;
+    d.textContent = msg;
+    el.appendChild(d);
+    el.scrollTop = el.scrollHeight;
+  }
+  function syncBatchBar(){ bar.hidden = !barForced; }
+  document.getElementById("pilot-bclear").addEventListener("click", () => {
+    barForced = false;
+    document.getElementById("pilot-batchlog").innerHTML = "";
+    syncBatchBar();
+  });
+  // --- Vue table : bouton par ligne ---
+  function recByKey(key){
+    if (typeof DATA === "undefined" || typeof keyOf !== "function" || !DATA.length) return null;
+    if (!recByKey._m || recByKey._n !== DATA.length){
+      recByKey._m = new Map();
+      for (const r of DATA) recByKey._m.set(keyOf(r), r);
+      recByKey._n = DATA.length;
+    }
+    return recByKey._m.get(key) || null;
+  }
+  // Les actions vivent dans la cellule du titre (Syl, 2026-12-10 :
+  // gagner les colonnes selection + actions).
+  function decorateRows(){
+    const tbody = document.getElementById("rows");
+    if (!tbody) return;
+    for (const tr of tbody.querySelectorAll("tr[data-pkey]:not([data-pilot])")){
+      tr.dataset.pilot = "1";
+      const key = tr.dataset.pkey;
+      const tdTitle = tr.querySelector("td.title");
+      if (!tdTitle) continue;
+      const act = document.createElement("div"); act.className = "pilot-rowact";
+      const lab = document.createElement("span"); lab.className = "pilot-installed"; lab.textContent = "✓ Installed"; lab.style.display = "none";
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "pilot-rowbtn"; b.dataset.key = key; b.textContent = "⬇ Install";
+      b._lab = lab;
+      b.addEventListener("click", e => { e.stopPropagation(); rowAction(key, b); });
+      act.appendChild(lab);
+      act.appendChild(b);
+      tdTitle.appendChild(act);
+      const g = recByKey(key);
+      if (g && SD) updateRowBtn(g, b);
+      else if (!SD) b.disabled = true;
+    }
+  }
+  async function updateRowBtn(g, b){
+    const pid = ppid((g.platforms || [])[0] || "");
+    if (!pid || !SD) return;
+    const scan = await scanPlatform(pid);
+    const inst = await gameInstalled(g, scan);
+    const main = (g.versions || [])[0] || { set: g.set };
+    const srcMissing = !inst && LIBINDEX && main.set && !LIBINDEX.has((main.set + ".rom").toLowerCase()) && !LIBINDEX.has((main.set + ".zip").toLowerCase());
+    b.textContent = inst ? "Remove" : srcMissing ? "⬇ Install ⚠" : "⬇ Install";
+    if (b._lab) b._lab.style.display = inst ? "" : "none";
+    b.classList.toggle("on", inst);
+    b.classList.toggle("srcmiss", !!srcMissing);
+    b.title = srcMissing ? "ROM source not in your library — needs " + main.set + ".rom (or " + main.set + ".zip for Jotego cores)" : "";
+    b.disabled = false;
+  }
+  function refreshRowStates(){
+    document.querySelectorAll(".pilot-rowbtn[data-key]").forEach(b => {
+      const g = recByKey(b.dataset.key);
+      if (g) updateRowBtn(g, b);
+    });
+  }
+  async function rowAction(key, b){
+    const g = recByKey(key);
+    if (!g) return;
+    if (!SD){ askAlert("Pick the SD card in the sidebar first."); return; }
+    const pid = ppid((g.platforms || [])[0] || "");
+    const scan = await scanPlatform(pid);
+    b.disabled = true;
+    showBar();
+    if (await gameInstalled(g, scan)){
+      if (await askConfirm("Remove " + g.title + " from the card?\n\nIts instance JSON and ROM — the core stays.", "Remove", true)) await uninstall(g, batchLog);
+    } else {
+      if (!LIB){ askAlert("Pick your ROM library in the sidebar first."); b.disabled = false; return; }
+      const cap = errCapture(batchLog);
+      if (!(await install(g, cap.log, barProg))) installFailedPopup(g.title, cap.errs);
+    }
+    invalidateScan(pid);
+    updateRowBtn(g, b);
+    b.disabled = false;
+    if (typeof COREVIEW !== "undefined" && COREVIEW && COREVIEW.pid === pid) renderCoreOpts();
+  }
+  // --- Vue Cores : installer / retirer un core ---
+  async function coreState(coreId){
+    const d = await getDir(SD, ["Cores", coreId], false);
+    return !!(d && await getFileH(d, "core.json"));
+  }
+  // Les records portent soit le pid nu ("jt1942"), soit "Nom · pid"
+  // ("Capcom CPS-1 · jtcps1") : pidOfString (le helper du site) normalise.
+  function ppid(p){ return typeof pidOfString === "function" ? pidOfString(p) : String(p || "").toLowerCase(); }
+  function genreByJson(pid){
+    const m = {};
+    if (typeof DATA === "undefined" || !DATA) return m;
+    for (const r of DATA){
+      if (!((r.platforms || []).some(p => ppid(p) === pid))) continue;
+      for (const v of (r.versions || [])){
+        const key = v.title + ".json";
+        if (!(key in m)) m[key] = r.genre_top || r.genre || "Other";
+      }
+    }
+    return m;
+  }
+  let GMAP_ALL = null;
+  function genreByJsonAll(){
+    if (GMAP_ALL) return GMAP_ALL;
+    const m = {};
+    if (typeof DATA !== "undefined" && DATA) for (const r of DATA) for (const v of (r.versions || [])){
+      const key = v.title + ".json";
+      if (!(key in m)) m[key] = r.genre_top || r.genre || "Other";
+    }
+    GMAP_ALL = m;
+    return m;
+  }
+  // Resolution d'un nom de fichier JSON vers un genre : d'abord les jeux de
+  // cette plateforme, puis toute la base (un core sans donnees dediees ne
+  // doit pas bloquer le classement), par titre exact puis par nom de base.
+  function genreResolver(pid){
+    const gmap = genreByJson(pid), all = genreByJsonAll();
+    const bm = baseGenreMap(gmap), ba = baseGenreMap(all);
+    return (name) => { const base = name.replace(/\.json$/, "").split(" (")[0]; return gmap[name] || all[name] || bm[base] || ba[base]; };
+  }
+  // Le scan garde les versions installees dans CARD.cores : le pilote
+  // le met a jour apres chaque install/downgrade/uninstall, sinon la
+  // page du core affiche une version perimee (Syl, 2026-12-10).
+  function noteCoreVersion(coreId, ver){
+    try {
+      if (typeof CARD === "undefined" || !CARD) return;
+      CARD.cores = CARD.cores || {};
+      if (ver === null) delete CARD.cores[coreId.toLowerCase()];
+      else CARD.cores[coreId.toLowerCase()] = ver;
+      localStorage.setItem("padb_card", JSON.stringify(CARD));
+    } catch (e) {}
+  }
+  async function installCore(pid, logFn, prog){
+    const L = logFn || plog;
+    const core = await resolveCore(pid);
+    if (!core){ L("No downloadable core in the Library for " + pid + ".", "err"); return false; }
+    const already = await coreState(core.coreId);
+    let files;
+    try { files = await unzip(await fetchZipBytes(core.url, (loaded, total) => { if (prog) prog.update(total ? loaded / total : null, "Downloading " + core.coreId + "… " + fmtMB(loaded) + (total ? " / " + fmtMB(total) : "")); })); }
+    catch (e) { if (prog) prog.done(); L("Download failed for " + core.coreId + ": " + e.message, "err"); return false; }
+    // Zip multi-cores (CPS-3) : n'installer que ce core, sa plateforme
+    // et ses assets — pas les cores freres (Pocket Sync reclamerait
+    // leurs fichiers plateforme).
+    const ownCore = [...files.keys()].some(p => p.startsWith("Cores/" + core.coreId + "/"));
+    const realPid = core.pid || pid;
+    // Pas les instance JSONs des jeux (Syl, 2026-12-10) : installer un
+    // core ne doit pas faire croire que tous ses jeux sont jouables.
+    // Chaque jeu installe apporte son propre JSON ; seuls les assets
+    // communs (common/) du zip sont ecrits.
+    const isGameJson = path => path.startsWith("Assets/") && path.endsWith(".json") && !path.includes("/common/");
+    const todo = already ? [] : [...files].filter(([path]) => {
+      if (path.startsWith("Presets/") || isGameJson(path)) return false;
+      if (!ownCore) return path.startsWith("Cores/") || path.startsWith("Assets/") || path.startsWith("Platforms/_images/");
+      return path.startsWith("Cores/" + core.coreId + "/") ||
+             path.startsWith("Assets/" + realPid + "/") ||
+             path === "Platforms/_images/" + realPid + ".bin";
+    });
+    // Fichiers plateforme : jamais ecrases (les noms personnalises de
+    // l'utilisateur restent intacts), mais un fichier absent est cree —
+    // sans lui, Pocket Sync et la Pocket n'ont aucune plateforme definie.
+    const platTodo = [];
+    let platKept = 0;
+    for (const [path, data] of files){
+      if (!(path.startsWith("Platforms/") && path.endsWith(".json") && !path.startsWith("Platforms/_images/"))) continue;
+      if (ownCore && path !== "Platforms/" + realPid + ".json") continue;
+      const parts = path.split("/");
+      const dir = await getDir(SD, parts.slice(0, -1), false);
+      if (dir && await getFileH(dir, parts[parts.length - 1])) platKept++;
+      else platTodo.push([path, data]);
+    }
+    let n = 0;
+    const all = [...todo, ...platTodo];
+    for (const [path, data] of all){
+      await writeFile(SD, path.split("/"), data); n++;
+      if (prog) prog.update(n / all.length, "Writing files " + n + "/" + all.length + " — " + core.coreId);
+    }
+    if (prog) prog.done();
+    if (already) L(core.coreId + " is already installed" + (platTodo.length ? " — missing platform file added." : "."), "ok");
+    if (!already) noteCoreVersion(core.coreId, (core.releases && core.releases[0] && core.releases[0].v) || "");
+    if (already) {} else L(core.coreId + " installed (" + n + " files" + (platTodo.length ? "; " + platTodo.length + " platform file(s) added" : "") + (platKept ? "; " + platKept + " platform file(s) already on the card, kept" : "") + "; Presets/ skipped).", "ok");
+    return true;
+  }
+  // Suppression recursive manuelle : removeEntry({recursive:true})
+  // renvoie NotFoundError sur certaines cartes (Syl, 2026-12-10,
+  // cores bazset) alors que le dossier existe.
+  async function removeTree(parent, name){
+    const dir = await getDir(parent, [name], false);
+    if (!dir) return;
+    const names = [];
+    for await (const h of dir.values()) names.push([h.name, h.kind]);
+    for (const [n, kind] of names){
+      if (kind === "directory") await removeTree(dir, n);
+      else { try { await dir.removeEntry(n); } catch (e) { if (e.name !== "NotFoundError") throw e; } }
+    }
+    try { await parent.removeEntry(name); }
+    catch (e) { if (e.name !== "NotFoundError") throw e; }
+  }
+  async function uninstallCore(coreId, logFn, wipe){
+    const L = logFn || plog;
+    const coresDir = await getDir(SD, ["Cores"], false);
+    if (!(coresDir && await getDir(SD, ["Cores", coreId], false))){
+      L(coreId + " is not installed.", "err");
+      return false;
+    }
+    if (wipe){
+      // Efface aussi les JSONs du core et les ROMs de ses jeux :
+      // fichiers nommes par les data_slots des instance JSONs +
+      // <set>.rom des jeux de la plateforme dans la base.
+      const rpid = wipe.realPid;
+      const wanted = new Set();
+      if (typeof DATA !== "undefined" && DATA) for (const g of DATA){
+        if (ppid((g.platforms || [])[0] || "") !== wipe.dbPid) continue;
+        for (const v of (g.versions || [])) if (v.set) wanted.add((v.set + ".rom").toLowerCase());
+      }
+      let jsonCount = 0;
+      const coreAssets = await getDir(SD, ["Assets", rpid, coreId], false);
+      if (coreAssets){
+        const walk = async (dir, depth) => {
+          if (depth > 4) return;
+          for await (const h of dir.values()){
+            if (h.kind === "directory"){ await walk(h, depth + 1); continue; }
+            if (!h.name.toLowerCase().endsWith(".json") || h.name.startsWith("._")) continue;
+            jsonCount++;
+            try {
+              const j = JSON.parse(await (await h.getFile()).text());
+              for (const s of ((j.instance && j.instance.data_slots) || []))
+                if (s && s.filename) wanted.add(String(s.filename).split("/").pop().toLowerCase());
+            } catch (e) {}
+          }
+        };
+        await walk(coreAssets, 0);
+        const platDir = await getDir(SD, ["Assets", rpid], false);
+        if (platDir) await removeTree(platDir, coreId);
+      }
+      let romCount = 0;
+      const commonDir = await getDir(SD, ["Assets", rpid, "common"], false);
+      if (commonDir){
+        const names = [];
+        for await (const h of commonDir.values()) if (h.kind === "file" && wanted.has(h.name.toLowerCase())) names.push(h.name);
+        for (const n of names){ await commonDir.removeEntry(n); romCount++; }
+      }
+      invalidateScan(wipe.dbPid);
+      L("Deleted " + jsonCount + " instance JSON(s) and " + romCount + " ROM file(s) from Assets/" + rpid + "/.", "ok");
+    }
+    await removeTree(coresDir, coreId);
+    noteCoreVersion(coreId, null);
+    L(wipe ? coreId + " removed, with its games." : coreId + " removed. Its Assets (ROMs and JSONs) stay on the card — reinstalling the core restores its games.", "ok");
+    return true;
+  }
+  // --- Options par core installe : reclasser ses JSONs apres coup ---
+  async function moveOnCard(fromParts, toParts){
+    const srcDir = await getDir(SD, fromParts.slice(0, -1), false);
+    const fh = srcDir && await getFileH(srcDir, fromParts[fromParts.length - 1]);
+    if (!fh) return false;
+    const data = await (await fh.getFile()).arrayBuffer();
+    await writeFile(SD, toParts, data);
+    await srcDir.removeEntry(fromParts[fromParts.length - 1]);
+    return true;
+  }
+  function baseGenreMap(gmap){
+    const m = {};
+    for (const k of Object.keys(gmap)){ const b = k.replace(/\.json$/, "").split(" (")[0]; if (!(b in m)) m[b] = gmap[k]; }
+    return m;
+  }
+  async function listJsons(parts){
+    const d = await getDir(SD, parts, false);
+    if (!d) return [];
+    const out = [];
+    for await (const e of d.values()) if (e.kind === "file" && e.name.endsWith(".json") && !e.name.startsWith("._")) out.push(e.name);
+    return out;
+  }
+  async function fileCoreByGenre(dbPid, core, L){
+    const pid = core.pid || dbPid, coreId = core.coreId;
+    const genreOf = genreResolver(dbPid);
+    let moved = 0, left = 0;
+    for (const name of await listJsons(["Assets", pid, coreId])){
+      const g = genreOf(name);
+      if (g && await moveOnCard(["Assets", pid, coreId, name], ["Assets", pid, coreId, g, name])) moved++; else left++;
+    }
+    // _alternatives reste a la racine du core : seuls les jeux
+    // principaux partent dans les dossiers de genre (Syl, 2026-12-10).
+    if (!moved && !left) L("No instance JSONs found in " + coreId + "/ — nothing to file.", "err");
+    else L("Filed " + moved + " JSON(s) by genre for " + coreId + (left ? " (" + left + " left in place — no genre known)" : "") + ".", moved ? "ok" : undefined);
+    invalidateScan(dbPid);
+  }
+  async function openOrganizePopup(dbPid, core){
+    const pid = core.pid || dbPid, coreId = core.coreId;
+    const pop = openPilotPopup("Organize games", [{ label: "Cancel" }]);
+    const render = async () => {
+      pop.body.innerHTML = '<div class="pp-note">Reading the card…</div>';
+      const genreOf = genreResolver(dbPid);
+      const root = await listJsons(["Assets", pid, coreId]);
+      const byGenre = new Map(), unknown = [];
+      for (const name of root){
+        const g = genreOf(name);
+        if (g){ if (!byGenre.has(g)) byGenre.set(g, []); byGenre.get(g).push(name.replace(/\.json$/i, "")); }
+        else unknown.push(name.replace(/\.json$/i, ""));
+      }
+      let filed = 0;
+      const coreDir = await getDir(SD, ["Assets", pid, coreId], false);
+      if (coreDir) for await (const e of coreDir.values())
+        if (e.kind === "directory" && e.name !== "_alternatives")
+          filed += (await listJsons(["Assets", pid, coreId, e.name])).length;
+      const alts = (await listJsons(["Assets", pid, coreId, "_alternatives"])).length;
+      pop.body.innerHTML = "";
+      const intro = document.createElement("div");
+      intro.className = "pp-note";
+      intro.textContent = "Game JSONs live in Assets/" + pid + "/" + coreId + "/. Sorting into genre folders moves the main games into genre folders inside that folder; _alternatives always stays at its root. Restore original layout undoes it.";
+      pop.body.appendChild(intro);
+      if (filed){
+        const n = document.createElement("div");
+        n.className = "pp-note";
+        n.textContent = filed + " game(s) already filed in genre folders.";
+        pop.body.appendChild(n);
+      }
+      if (alts){
+        const n = document.createElement("div");
+        n.className = "pp-note";
+        n.textContent = alts + " alternative version(s) in _alternatives/ — they stay there either way.";
+        pop.body.appendChild(n);
+      }
+      if (!root.length && !filed){
+        const n = document.createElement("div");
+        n.className = "pp-note";
+        n.textContent = "No instance JSONs found for this core yet — install a game first.";
+        pop.body.appendChild(n);
+      }
+      for (const g of [...byGenre.keys()].sort()){
+        const grp = document.createElement("div");
+        grp.className = "pp-org-group";
+        const h = document.createElement("h5");
+        h.textContent = "📁 " + g + "/ (" + byGenre.get(g).length + ")";
+        const ul = document.createElement("ul");
+        for (const t of byGenre.get(g).sort()){
+          const li = document.createElement("li");
+          li.textContent = t;
+          ul.appendChild(li);
+        }
+        grp.append(h, ul);
+        pop.body.appendChild(grp);
+      }
+      if (unknown.length){
+        const grp = document.createElement("div");
+        grp.className = "pp-org-group";
+        const h = document.createElement("h5");
+        h.textContent = "Stays in " + coreId + "/ — no genre known (" + unknown.length + ")";
+        const ul = document.createElement("ul");
+        for (const t of unknown.sort()){
+          const li = document.createElement("li");
+          li.textContent = t;
+          ul.appendChild(li);
+        }
+        grp.append(h, ul);
+        pop.body.appendChild(grp);
+      }
+      const row = document.createElement("div");
+      row.className = "pp-btnrow";
+      const fileBtn = document.createElement("button");
+      fileBtn.type = "button"; fileBtn.className = "pp-orgbtn primary";
+      fileBtn.textContent = "📁 Sort into genre folders";
+      fileBtn.disabled = !root.length;
+      fileBtn.addEventListener("click", async () => { fileBtn.disabled = true; await fileCoreByGenre(dbPid, core, pop.collect); await render(); });
+      const backBtn = document.createElement("button");
+      backBtn.type = "button"; backBtn.className = "pp-orgbtn";
+      backBtn.textContent = "↩ Restore original layout";
+      backBtn.disabled = !filed;
+      backBtn.addEventListener("click", async () => { backBtn.disabled = true; await unfileCore(dbPid, core, pop.collect); await render(); });
+      row.append(fileBtn, backBtn);
+      pop.body.appendChild(row);
+    };
+    await render();
+  }
+  async function unfileCore(dbPid, core, L){
+    const pid = core.pid || dbPid, coreId = core.coreId;
+    const titles = new Set([...Object.keys(genreByJson(dbPid)), ...Object.keys(genreByJsonAll())]);
+    let moved = 0;
+    // Balaye les dossiers de genre a deux endroits : dans le dossier du
+    // core (le bon emplacement) et au niveau plateforme (ancien
+    // emplacement du pilote, pour reparer les cartes classees avant le fix).
+    const sweep = async (baseParts) => {
+      const base = await getDir(SD, baseParts, false);
+      if (!base) return;
+      for await (const e of base.values()){
+        if (e.kind !== "directory" || e.name === "common" || e.name === "_alternatives") continue;
+        if (baseParts.length === 2 && e.name === coreId) continue;
+        for (const name of await listJsons([...baseParts, e.name]))
+          if (titles.has(name) && await moveOnCard([...baseParts, e.name, name], ["Assets", pid, coreId, name])) moved++;
+        for (const name of await listJsons([...baseParts, e.name, "_alternatives"]))
+          if (titles.has(name) && await moveOnCard([...baseParts, e.name, "_alternatives", name], ["Assets", pid, coreId, "_alternatives", name])) moved++;
+      }
+    };
+    await sweep(["Assets", pid, coreId]);
+    await sweep(["Assets", pid]);
+    L("Restore original layout: " + moved + " JSON(s) moved into " + coreId + "/.", moved ? "ok" : undefined);
+    invalidateScan(dbPid);
+  }
+  // --- Lecture de fichiers sur la carte ---
+  async function readCardFile(parts){
+    const dir = await getDir(SD, parts.slice(0, -1), false);
+    const fh = dir && await getFileH(dir, parts[parts.length - 1]);
+    return fh ? await fh.getFile() : null;
+  }
+  async function readCardText(parts){ const f = await readCardFile(parts); return f ? await f.text() : null; }
+  async function readCardJSON(parts){ const t = await readCardText(parts); if (!t) return null; try { return JSON.parse(t); } catch (e) { return null; } }
+  // --- Display Modes (memes ids et libelles que Pocket Sync) ---
+  const DMODES = [
+    ["CRT Trinitron", 0x10, false, "dmf-crt"], ["Grayscale LCD", 0x20, false, "dmf-gray"],
+    ["Original GB DMG", 0x21, true, "dmf-dmg"], ["Original GBP", 0x22, true, "dmf-gbp"],
+    ["Original GBP Light", 0x23, true, "dmf-gbpl"], ["Reflective Color LCD", 0x30, false, "dmf-refl"],
+    ["Original GBC LCD", 0x31, false, "dmf-gbc"], ["Original GBC LCD+", 0x32, false, "dmf-gbcp"],
+    ["Backlit Color LCD", 0x40, false, "dmf-back"], ["Original GBA LCD", 0x41, false, "dmf-gba"],
+    ["Original GBA SP 101", 0x42, false, "dmf-gba101"], ["Original GG", 0x51, false, "dmf-gg"],
+    ["Original GG+", 0x52, false, "dmf-ggp"], ["Original NGP", 0x61, false, "dmf-ngp"],
+    ["Original NGPC", 0x62, false, "dmf-ngpc"], ["Original NGPC+", 0x63, false, "dmf-ngpcp"],
+    ["TurboExpress", 0x71, false, "dmf-te"], ["PC Engine LT", 0x72, false, "dmf-lt"],
+    ["Original Lynx", 0x81, false, "dmf-lynx"], ["Original Lynx+", 0x82, false, "dmf-lynxp"],
+    ["Pinball Neon Matrix", 0xe0, false, "dmf-neon"], ["Vacuum Fluorescent", 0xe1, false, "dmf-vf"]
+  ];
+  // --- Image plateforme : 521x165, 16-bit monochrome tourne 90 CCW,
+  // luminosite inversee dans l'octet fort (verifie contre des .bin reels).
+  function encodePlatBin(canvas){
+    const d = canvas.getContext("2d").getImageData(0, 0, 521, 165).data;
+    const out = new Uint8Array(521 * 165 * 2);
+    for (let r = 0; r < 521; r++) for (let c = 0; c < 165; c++){
+      const i = (c * 521 + (520 - r)) * 4;
+      const lum = Math.round(0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2]);
+      out[(r * 165 + c) * 2] = 255 - lum;
+    }
+    return out;
+  }
+  function decodePlatBin(bytes){
+    const cv = document.createElement("canvas"); cv.width = 521; cv.height = 165;
+    const ctx = cv.getContext("2d");
+    const img = ctx.createImageData(521, 165);
+    for (let y = 0; y < 165; y++) for (let x = 0; x < 521; x++){
+      const g = 255 - bytes[((520 - x) * 165 + y) * 2], o = (y * 521 + x) * 4;
+      img.data[o] = img.data[o + 1] = img.data[o + 2] = g; img.data[o + 3] = 255;
+    }
+    ctx.putImageData(img, 0, 0);
+    return cv;
+  }
+  function ppSection(wrap, title){
+    const sec = document.createElement("div");
+    sec.className = "pp-sec";
+    sec.innerHTML = "<h4></h4><div class=\"pp-secbody\"></div>";
+    sec.querySelector("h4").textContent = title;
+    wrap.querySelector(".pp-sections").appendChild(sec);
+    return sec.querySelector(".pp-secbody");
+  }
+  // --- Options du core, integrees a sa page (Syl, 2026-12-10 :
+  // le popup doublonnait l'en-tete de la page). Visibles seulement
+  // SD montee ; sections completes si le core est installe.
+  // Installer une ancienne version depuis la release history
+  // (Syl, 2026-12-10) : seuls les fichiers du core sont remplaces,
+  // les jeux et JSONs sur la carte restent intacts.
+  async function installCoreVersion(pid, core, version, url, noConfirm){
+    if (!noConfirm){
+      const ans = await askConfirm("Install " + core.coreId + " version " + version + "?\n\nIt replaces the core files on the card. Your games stay as they are.", "Install " + version, false);
+      if (!ans) return;
+    }
+    showBar();
+    let files;
+    try { files = await unzip(await fetchZipBytes(url, (loaded, total) => barProg.update(total ? loaded / total : null, "Downloading " + core.coreId + " " + version + "… " + fmtMB(loaded) + (total ? " / " + fmtMB(total) : "")))); }
+    catch (e) { barProg.done(); batchLog("Download failed for " + core.coreId + " " + version + ": " + e.message, "err"); askAlert("Version " + version + " was not installed.\n\nDownload failed: " + e.message); return; }
+    const own = [...files].filter(([p]) => p.startsWith("Cores/" + core.coreId + "/"));
+    const todo = own.length ? own : [...files].filter(([p]) => p.startsWith("Cores/"));
+    let n = 0;
+    for (const [path, data] of todo){
+      await writeFile(SD, path.split("/"), data); n++;
+      barProg.update(n / todo.length, "Writing files " + n + "/" + todo.length + " — " + core.coreId);
+    }
+    barProg.done();
+    noteCoreVersion(core.coreId, version);
+    batchLog("✓ " + core.coreId + " " + version + " installed (" + n + " files).", "ok");
+    refreshCvBtns(); refreshRowStates();
+    if (typeof renderCoreHead === "function") renderCoreHead();
+  }
+  function decorateHist(pid, core){
+    const hist = document.getElementById("cv-hist");
+    if (!hist || !SD || !core.releases) return;
+    const m = (typeof CORES !== "undefined" && CORES[pid]) || {};
+    if (!m.hist || hist.dataset.pilot) return;
+    hist.dataset.pilot = "1";
+    hist.innerHTML = "";
+    for (const h of m.hist){
+      const line = document.createElement("span");
+      line.textContent = fmtDate(h.d) + " — " + h.v;
+      const rel = core.releases.find(r => r.v === h.v);
+      if (rel){
+        const b = document.createElement("button");
+        b.type = "button"; b.className = "pilot-histbtn"; b.textContent = "⬇ Install";
+        b.title = "Install version " + h.v + " on the SD card";
+        b.addEventListener("click", async () => { b.disabled = true; await installCoreVersion(pid, core, h.v, rel.url); b.disabled = false; });
+        line.appendChild(document.createTextNode(" "));
+        line.appendChild(b);
+      }
+      hist.appendChild(document.createElement("br"));
+      hist.appendChild(line);
+    }
+  }
+  // Nettoyage des JSONs orphelins (Syl, 2026-12-10) : les instance
+  // JSONs dont aucun fichier demande (data_slots) n'est dans common/
+  // correspondent a des jeux non installes — la Pocket les listerait
+  // sans pouvoir les lancer. Confirmation avec le compte exact.
+  async function cleanOrphans(pid, core, collect){
+    const realPid = core.pid || pid;
+    const base = await getDir(SD, ["Assets", realPid, core.coreId], false);
+    if (!base){ collect("No game JSONs on the card for this core.", "ok"); return; }
+    const common = new Set();
+    const commonDir = await getDir(SD, ["Assets", realPid, "common"], false);
+    if (commonDir) for await (const h of commonDir.values()) if (h.kind === "file") common.add(h.name.toLowerCase());
+    const orphans = [], kept = [];
+    const walk = async (dir, rel, depth) => {
+      if (depth > 4) return;
+      for await (const h of dir.values()){
+        if (h.kind === "directory"){ await walk(h, rel ? rel + "/" + h.name : h.name, depth + 1); continue; }
+        if (!h.name.toLowerCase().endsWith(".json") || h.name.startsWith("._")) continue;
+        let wanted = [];
+        try {
+          const j = JSON.parse(await (await h.getFile()).text());
+          wanted = ((j.instance && j.instance.data_slots) || [])
+            .map(s => s && s.filename ? String(s.filename).split("/").pop().toLowerCase() : "")
+            .filter(Boolean);
+        } catch (e) {}
+        const entry = { dir, name: h.name, rel: rel ? rel + "/" + h.name : h.name };
+        if (wanted.length && !wanted.some(w => common.has(w))) orphans.push(entry);
+        else kept.push(entry);
+      }
+    };
+    await walk(base, "", 0);
+    if (!orphans.length){ collect("No orphan game JSONs — every JSON on the card has its ROM in common/.", "ok"); return; }
+    const sample = orphans.slice(0, 5).map(o => o.name.replace(/\.json$/, "")).join(", ");
+    const yes = await askConfirm(
+      orphans.length + " game JSON(s) on the card have no ROM in Assets/" + realPid + "/common/ — those games cannot run, but the Pocket lists them anyway.\n\n" +
+      sample + (orphans.length > 5 ? ", …" : "") + "\n\n" +
+      kept.length + " JSON(s) with their ROM present stay untouched. Installing a game again brings its JSON back.",
+      "Remove " + orphans.length + " orphan JSON(s)", true);
+    if (!yes) return;
+    showBar();
+    let n = 0;
+    for (const o of orphans){
+      try { await o.dir.removeEntry(o.name); n++; }
+      catch (e) { if (e.name !== "NotFoundError") collect("Could not remove " + o.rel + ": " + e.message, "err"); }
+    }
+    invalidateScan(pid);
+    collect("Removed " + n + " orphan game JSON(s). " + kept.length + " installed game(s) kept.", "ok");
+    refreshRowStates();
+  }
+  let coreOptsToken = 0;
+  async function renderCoreOpts(){
+    const token = ++coreOptsToken;
+    let wrap = document.getElementById("pilot-coreopts");
+    const pid = (typeof COREVIEW !== "undefined" && COREVIEW) ? COREVIEW.pid : null;
+    if (!pid){ if (wrap) wrap.remove(); const ti = document.getElementById("pilot-plattop"); if (ti) ti.remove(); return; }
+    const core = await resolveCore(pid);
+    if (token !== coreOptsToken) return;
+    if (!core){ if (wrap) wrap.remove(); return; }
+    const inst = SD ? await coreState(core.coreId) : false;
+    if (token !== coreOptsToken) return;
+    // Badge CORE -> bouton d'installation / etat installe
+    const pill = document.querySelector("#listtitle .corepill");
+    if (pill){
+      if (inst){
+        const s = document.createElement("span");
+        s.className = "pilot-corepill-inst"; s.textContent = "✓ Core installed";
+        const ub = document.createElement("button");
+        ub.type = "button"; ub.className = "pilot-corepill-uninstall"; ub.textContent = "Uninstall";
+        ub.title = "Remove " + core.coreId + " from the SD card";
+        ub.addEventListener("click", async () => {
+          const shared = sharedCoresFor(core.pid || pid).filter(x => x !== core.coreId);
+          const ans = await askConfirmCheck(
+            "Remove the core " + core.coreId + "?" + (shared.length ? "\n\nIts platform is shared with " + shared.join(" and ") + " — the ROMs in common/ serve those cores too." : ""),
+            "Remove core", true,
+            "Also delete its game JSONs and ROMs (Assets/" + (core.pid || pid) + "/)");
+          if (!ans) return;
+          ub.disabled = true;
+          showBar();
+          try { await uninstallCore(core.coreId, batchLog, ans.checked ? { dbPid: pid, realPid: core.pid || pid } : null); }
+          catch (e) { batchLog("Could not remove " + core.coreId + ": " + e.message, "err"); askAlert("The core was not removed.\n\n" + e.message); }
+          refreshCvBtns(); refreshRowStates();
+          if (typeof renderCoreHead === "function") renderCoreHead();
+        });
+        const cinst = (typeof coreInstall === "function") ? coreInstall(pid) : null;
+        if (cinst && cinst.upd){
+          const m = (typeof CORES !== "undefined" && CORES[pid]) || {};
+          const up = document.createElement("button");
+          up.type = "button"; up.className = "pilot-corepill-btn pilot-updatebtn";
+          up.textContent = "⬆ Update" + (m.v ? " to " + m.v.replace(/^v/, "") : "");
+          up.title = "Install the latest " + core.coreId + " release on the SD card";
+          up.addEventListener("click", async () => {
+            up.disabled = true;
+            showBar();
+            const cap = errCapture(batchLog);
+            // installCore saute un core deja present : forcer via la
+            // derniere release connue, comme un downgrade inverse.
+            const rel = core.releases && core.releases[0];
+            if (rel) await installCoreVersion(pid, core, rel.v, rel.url, true);
+            else if (!(await installCore(pid, cap.log, barProg)) && cap.errs.length)
+              askAlert("The core was not updated.\n\n" + cap.errs.join("\n"));
+            refreshCvBtns(); refreshRowStates();
+            if (typeof renderCoreHead === "function") renderCoreHead();
+          });
+          pill.replaceWith(s, up, ub);
+        } else pill.replaceWith(s, ub);
+      } else {
+        const b = document.createElement("button");
+        b.type = "button"; b.className = "pilot-corepill-btn"; b.textContent = "⬇ Install core";
+        b.title = SD ? "Install " + core.coreId + " on the SD card" : "Pick the SD card first";
+        b.addEventListener("click", async () => {
+          if (!SD){ const sdB = document.getElementById("pilot-sd"); if (sdB) sdB.click(); return; }
+          b.disabled = true;
+          showBar();
+          const cap = errCapture(batchLog);
+          if (!(await installCore(pid, cap.log, barProg)) && cap.errs.length)
+            askAlert("The core was not installed.\n\n" + cap.errs.join("\n"));
+          refreshCvBtns(); refreshRowStates();
+          if (typeof renderCoreHead === "function") renderCoreHead();
+        });
+        pill.replaceWith(b);
+      }
+    }
+    renderTopPlatImg(pid, core);
+    decorateHist(pid, core);
+    if (!SD){ if (wrap) wrap.remove(); return; }
+    if (!wrap){
+      wrap = document.createElement("div");
+      wrap.id = "pilot-coreopts";
+      const head = document.getElementById("listhead");
+      if (!head) return;
+      head.after(wrap);
+    }
+    wrap.innerHTML = '<div class="pp-actions"></div><div class="pp-status"></div><div class="pp-sections"></div>';
+    const status = wrap.querySelector(".pp-status");
+    const collect = (msg, cls) => { batchLog(msg, cls); status.textContent = msg; };
+    const acts = wrap.querySelector(".pp-actions");
+    const mk = (label2, fn) => { const x = document.createElement("button"); x.type = "button"; x.textContent = label2; x.addEventListener("click", async () => { x.disabled = true; await fn(); x.disabled = false; }); acts.appendChild(x); return x; };
+    if (!inst){ wrap.remove(); return; }
+    mk("Organize games", () => openOrganizePopup(pid, core));
+    mk("Clean orphan JSONs", () => cleanOrphans(pid, core, collect));
+    mk("Required Files", async () => {
+      const pop = openPilotPopup("Required Files");
+      await buildRequiredList(pid, core, pop.body, pop.collect);
+    });
+    // Platform info : a droite de l'image, lecture seule (Syl,
+    // 2026-12-10) — voir renderTopPlatImg.
+    // Display Modes masque pour le moment (Syl, 2026-12-10) :
+    // await buildDMSection(pid, core, wrap, collect);
+  }
+  // Accroches : la page du core se (re)dessine -> options a jour ;
+  // on la quitte -> options retirees.
+  if (typeof renderCoreHead === "function"){
+    const _rch = renderCoreHead;
+    renderCoreHead = function(){ _rch(); renderCoreOpts(); };
+  }
+  if (typeof refreshListHead === "function"){
+    const _rlh = refreshListHead;
+    refreshListHead = function(){ _rlh(); if (!(typeof COREVIEW !== "undefined" && COREVIEW)) renderCoreOpts(); };
+  }
+  // --- Required Files : fichiers demandes par les instances installees,
+  // hors ROMs des jeux (BIOS et compagnie), attendus dans common/.
+  async function collectRequiredFiles(dbPid, core){
+    const pid = (core && core.pid) || dbPid;
+    const gameFiles = new Set();
+    if (typeof DATA !== "undefined" && DATA) for (const r of DATA){
+      if (!((r.platforms || []).some(p => ppid(p) === dbPid))) continue;
+      for (const v of (r.versions || [])) if (v.set) gameFiles.add((v.set + ".rom").toLowerCase());
+      if (r.set) gameFiles.add((r.set + ".rom").toLowerCase());
+    }
+    const wanted = new Map();
+    const platDir = await getDir(SD, ["Assets", pid], false);
+    if (platDir){
+      const walk = async (dir, depth) => {
+        if (depth > 3) return;
+        for await (const e of dir.values()){
+          if (e.kind === "directory"){ if (e.name !== "common") await walk(e, depth + 1); }
+          else if (e.name.endsWith(".json") && !e.name.startsWith("._")){
+            try {
+              const inst = (JSON.parse(await (await e.getFile()).text()) || {}).instance || {};
+              // Les .sav/.log sont ecrits par le core lui-meme
+              // (sauvegardes), pas des fichiers a fournir.
+              for (const s of (inst.data_slots || [])) if (s.filename && !gameFiles.has(s.filename.toLowerCase()) && !/\.(sav|log)$/i.test(s.filename)) wanted.set(s.filename, true);
+            } catch (err) {}
+          }
+        }
+      };
+      await walk(platDir, 0);
+    }
+    const common = await getDir(SD, ["Assets", pid, "common"], false);
+    const out = [];
+    for (const name of wanted.keys()){
+      const fh = common && await getFileH(common, name);
+      out.push({ name, size: fh ? (await fh.getFile()).size : null });
+    }
+    out.sort((a, b) => a.name.localeCompare(b.name));
+    return out;
+  }
+  async function buildRequiredList(dbPid, core, body, collect){
+    const pid = core.pid || dbPid;
+    body.innerHTML = '<div class="pp-note">Checking the installed games…</div>';
+    const files = await collectRequiredFiles(dbPid, core);
+    body.innerHTML = "";
+    if (!files.length){
+      body.innerHTML = '<div class="pp-note">No required files found — the installed games only need their own ROMs, or no game is installed for this core yet.</div>';
+      return;
+    }
+    for (const f of files){
+      const row = document.createElement("div");
+      row.className = "pp-req";
+      const present = f.size !== null;
+      row.innerHTML = '<span class="nm"></span><span class="st' + (present ? " ok" : "") + '">' + (present ? "✓ on card (" + f.size.toLocaleString("en-US") + " B)" : "✗ missing") + '</span>';
+      row.querySelector(".nm").textContent = f.name;
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.textContent = present ? "Replace from library" : "Copy from library";
+      btn.addEventListener("click", async () => {
+        if (!LIB){ collect("Pick your ROM library in the sidebar first, then retry.", "err"); return; }
+        btn.disabled = true;
+        const found = await findFile(LIB, f.name, 0);
+        if (!found){ collect(f.name + " not found in your library.", "err"); btn.disabled = false; return; }
+        const data = await (await found.getFile()).arrayBuffer();
+        await writeFile(SD, ["Assets", pid, "common", f.name], new Uint8Array(data));
+        const back = await readCardFile(["Assets", pid, "common", f.name]);
+        if (back && back.size === data.byteLength){
+          collect("✓ " + f.name + " copied to Assets/" + pid + "/common/ (" + data.byteLength.toLocaleString("en-US") + " B, verified).", "ok");
+          row.querySelector(".st").textContent = "✓ on card (" + data.byteLength.toLocaleString("en-US") + " B)";
+          row.querySelector(".st").classList.add("ok");
+          btn.textContent = "Replace from library";
+        } else collect("Copy of " + f.name + " could not be verified.", "err");
+        btn.disabled = false;
+      });
+      row.appendChild(btn);
+      body.appendChild(row);
+    }
+    const note = document.createElement("div");
+    note.className = "pp-note";
+    note.textContent = "Files the installed games ask for besides their own ROMs (BIOS etc.), expected in Assets/" + pid + "/common/. Copies come from your own library folder.";
+    body.appendChild(note);
+  }
+  // --- Display Modes : Cores/<core>/video.json, comme Pocket Sync ---
+  async function buildDMSection(pid, core, wrap, collect){
+    const body = ppSection(wrap, "Display Modes");
+    const vj = await readCardJSON(["Cores", core.coreId, "video.json"]);
+    if (!vj || !vj.video){
+      body.innerHTML = '<div class="pp-note">This core has no video.json on the card — display modes cannot be set for it.</div>';
+      return;
+    }
+    const video = vj.video;
+    const active = new Set(Array.isArray(video.display_modes)
+      ? video.display_modes.map(m => parseInt(m.id))
+      : ((video.scaler_modes || []).some(s => s.height > 200 && s.height < 400) ? [0x10] : []));
+    let snap = null, snapTitle = "";
+    if (typeof DATA !== "undefined" && DATA){
+      const rec = DATA.find(r => (r.platforms || []).some(p => ppid(p) === pid) && r.snap);
+      if (rec){ snap = snapUrl(rec.snap); snapTitle = rec.title; }
+    }
+    // Un seul apercu : il reflete le mode choisi dans la liste (clic sur
+    // une ligne), les coches activent/desactivent les modes pour de vrai.
+    const prev = document.createElement("div");
+    prev.className = "pp-dmprev";
+    prev.innerHTML = (snap ? '<img alt="" crossorigin="anonymous">' : "") + '<div class="scan"></div><div class="pp-dmcap"></div>';
+    const pimg = prev.querySelector("img");
+    if (pimg) pimg.src = snap;
+    const scan = prev.querySelector(".scan");
+    const cap = prev.querySelector(".pp-dmcap");
+    body.appendChild(prev);
+    const list = document.createElement("div");
+    list.className = "pp-dmlist";
+    body.appendChild(list);
+    const warn = document.createElement("div");
+    warn.className = "pp-note";
+    body.appendChild(warn);
+    const syncWarn = () => { warn.textContent = active.size > 16 ? "Cores only support up to 16 display modes, you have " + active.size + " selected." : ""; };
+    let previewId = null;
+    const showPreview = (entry, row) => {
+      previewId = entry[1];
+      if (pimg) pimg.className = entry[3];
+      scan.style.display = entry[1] === 0x10 ? "" : "none";
+      cap.textContent = entry[0] + (active.has(entry[1]) ? " — enabled" : " — disabled");
+      list.querySelectorAll(".pp-dmrow").forEach(r => r.classList.toggle("previewing", r === row));
+    };
+    const save = async () => {
+      video.display_modes = [...active].sort((a, b) => a - b).map(x => ({ id: "0x" + x.toString(16).padStart(2, "0") }));
+      await writeFile(SD, ["Cores", core.coreId, "video.json"], new TextEncoder().encode(JSON.stringify(vj, null, 2)));
+    };
+    const rows = new Map();
+    for (const entry of DMODES){
+      const [name, id, needsCore] = entry;
+      const row = document.createElement("div");
+      row.className = "pp-dmrow";
+      const cb = document.createElement("input");
+      cb.type = "checkbox";
+      cb.checked = active.has(id);
+      cb.dataset.dmid = String(id);
+      const sp = document.createElement("span");
+      sp.textContent = name;
+      row.appendChild(cb); row.appendChild(sp);
+      row.addEventListener("click", (e) => { if (e.target !== cb) showPreview(entry, row); });
+      cb.addEventListener("change", async () => {
+        if (cb.checked && needsCore && !(await askConfirm("This display mode requires the core to be updated. Turn it on anyway?", "Turn on"))){ cb.checked = false; return; }
+        if (cb.checked) active.add(id); else active.delete(id);
+        await save();
+        syncWarn();
+        if (previewId === id) showPreview(entry, row);
+        collect("Display modes updated in video.json (" + active.size + " active).", "ok");
+      });
+      list.appendChild(row);
+      rows.set(id, row);
+    }
+    const initEntry = DMODES.find(e => e[1] === 0x10 && active.has(0x10)) || DMODES.find(e => active.has(e[1])) || DMODES[0];
+    showPreview(initEntry, rows.get(initEntry[1]));
+    syncWarn();
+    const note = document.createElement("div");
+    note.className = "pp-note";
+    note.textContent = "Written to Cores/" + core.coreId + "/video.json, like Pocket Sync does. Click a mode to preview it" + (snapTitle ? " on " + snapTitle : "") + " (CSS approximation); tick the box to enable it.";
+    body.appendChild(note);
+  }
+  // --- Platforme : image + definition (Platforms/<pid>.json) ---
+  // --- Packs d'images plateforme : les memes que Pocket Sync --------
+  // Liste + zip fusionne heberges par Pocket Sync (GitHub Pages, CORS
+  // ouvert). Le zip fait 74 Mo : on ne telecharge jamais tout, on lit
+  // son repertoire central puis chaque image par requetes Range.
+  const PACKS_URL = "https://neil-morrison44.github.io/pocket-sync/image_packs.json";
+  const PACKS_ZIP = "https://neil-morrison44.github.io/pocket-sync/platforms.zip";
+  let packListPromise = null, packDirPromise = null;
+  const packBinCache = new Map();
+  async function loadPackList(){
+    if (!packListPromise) packListPromise = (async () => {
+      const packs = await (await fetch(PACKS_URL)).json();
+      // Le pack de Syl est dans la liste pupdate mais pas encore dans
+      // celle de Pocket Sync : on l'ajoute via son repo GitHub.
+      try {
+        const files = await (await fetch("https://api.github.com/repos/syltendo/pocket-platform-images/contents/Platforms/_images")).json();
+        const pids = files.filter(f => f.name.endsWith(".bin")).map(f => f.name.slice(0, -4));
+        if (pids.length) packs.push({ owner: "syltendo", repository: "pocket-platform-images", variant: "", image_platforms: pids, extra: true });
+      } catch (e) {}
+      return packs;
+    })();
+    return packListPromise;
+  }
+  async function rangeBytes(url, start, end){
+    const r = await fetch(url, { headers: { Range: "bytes=" + start + "-" + end } });
+    if (r.status !== 206) throw new Error("range request failed (HTTP " + r.status + ")");
+    return new Uint8Array(await r.arrayBuffer());
+  }
+  async function packZipDirectory(){
+    if (!packDirPromise) packDirPromise = (async () => {
+      const head = await fetch(PACKS_ZIP, { method: "HEAD" });
+      const size = parseInt(head.headers.get("content-length"), 10);
+      const tailLen = Math.min(size, 131072);
+      const tail = await rangeBytes(PACKS_ZIP, size - tailLen, size - 1);
+      const dv = new DataView(tail.buffer, tail.byteOffset, tail.byteLength);
+      let eocd = -1;
+      for (let i = tail.length - 22; i >= 0; i--){ if (dv.getUint32(i, true) === 0x06054b50){ eocd = i; break; } }
+      if (eocd < 0) throw new Error("platforms.zip: end of directory not found");
+      const count = dv.getUint16(eocd + 10, true);
+      const cdSize = dv.getUint32(eocd + 12, true);
+      const cdOff = dv.getUint32(eocd + 16, true);
+      let cd = tail, cdBase = size - tailLen;
+      if (cdOff < cdBase){ cd = await rangeBytes(PACKS_ZIP, cdOff, cdOff + cdSize - 1); cdBase = cdOff; }
+      const cdv = new DataView(cd.buffer, cd.byteOffset, cd.byteLength);
+      const map = new Map();
+      let off = cdOff - cdBase;
+      for (let n = 0; n < count; n++){
+        if (cdv.getUint32(off, true) !== 0x02014b50) break;
+        const method = cdv.getUint16(off + 10, true), csize = cdv.getUint32(off + 20, true);
+        const nlen = cdv.getUint16(off + 28, true), elen = cdv.getUint16(off + 30, true), clen = cdv.getUint16(off + 32, true);
+        const lho = cdv.getUint32(off + 42, true);
+        const name = new TextDecoder().decode(cd.slice(off + 46, off + 46 + nlen));
+        map.set(name, { method, csize, lho });
+        off += 46 + nlen + elen + clen;
+      }
+      return map;
+    })();
+    return packDirPromise;
+  }
+  async function packEntryBytes(entry){
+    const chunk = await rangeBytes(PACKS_ZIP, entry.lho, entry.lho + 30 + 1024 + entry.csize - 1);
+    const dv = new DataView(chunk.buffer, chunk.byteOffset, chunk.byteLength);
+    const nlen = dv.getUint16(26, true), elen = dv.getUint16(28, true);
+    const start = 30 + nlen + elen;
+    const comp = chunk.slice(start, start + entry.csize);
+    if (entry.method === 0) return comp;
+    const stream = new Blob([comp]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
+    return new Uint8Array(await new Response(stream).arrayBuffer());
+  }
+  async function fetchPackBin(pack, pid){
+    const key = pack.owner + "/" + pack.repository + "/" + (pack.variant || "") + ":" + pid;
+    if (packBinCache.has(key)) return packBinCache.get(key);
+    let bytes = null;
+    if (pack.extra){
+      const rel = await (await fetch("https://api.github.com/repos/" + pack.owner + "/" + pack.repository + "/releases/latest")).json();
+      const asset = (rel.assets || []).find(a => a.name.endsWith(".zip"));
+      if (!asset) throw new Error("no zip in the latest release");
+      const files = await unzip(await fetchZipBytes(asset.browser_download_url));
+      bytes = files.get("Platforms/_images/" + pid + ".bin") || null;
+    } else {
+      const dir = await packZipDirectory();
+      const entry = dir.get(pack.owner + "__" + pack.repository + "__" + (pack.variant || "default") + "/Platforms/_images/" + pid + ".bin");
+      if (entry) bytes = await packEntryBytes(entry);
+    }
+    packBinCache.set(key, bytes);
+    return bytes;
+  }
+  function packLabel(pack, siblings){
+    let label = pack.owner;
+    if (siblings > 1 && pack.variant)
+      label += " · " + pack.variant.replace(/^pocket-platform-overrides-/, "").replace(/_/g, " ");
+    return label;
+  }
+  function sharedCoresFor(realPid){
+    const ids = [];
+    if (PLAT2CORE) for (const c of Object.values(PLAT2CORE))
+      if (c && (c.pids || []).includes(realPid) && !ids.includes(c.coreId)) ids.push(c.coreId);
+    return ids;
+  }
+  // Image de la plateforme juste au-dessus du titre du core (Syl,
+  // 2026-12-10) ; survol = indication, clic = popup d'edition (SD montee).
+  async function renderTopPlatImg(dbPid, core){
+    const title = document.getElementById("listtitle");
+    if (!title) return;
+    let wrapTop = document.getElementById("pilot-plattop");
+    if (!wrapTop){ wrapTop = document.createElement("div"); wrapTop.id = "pilot-plattop"; }
+    let box = document.getElementById("pilot-platimg-top");
+    if (!box){ box = document.createElement("div"); box.id = "pilot-platimg-top"; }
+    // Au-dessus du titre : avant la rangee flex, pas dedans.
+    // Image a gauche, infos de plateforme a droite (Syl, 2026-12-10).
+    const row = title.closest(".listtitlerow") || title;
+    row.before(wrapTop);
+    wrapTop.appendChild(box);
+    box.innerHTML = "";
+    box.classList.add("editable");
+    box.title = SD ? "Change the platform image" : "Pick the SD card to change the platform image";
+    const pid = core.pid || dbPid;
+    let shown = false;
+    if (SD){
+      const bin = await readCardFile(["Platforms", "_images", pid + ".bin"]);
+      if (typeof COREVIEW === "undefined" || !COREVIEW || COREVIEW.pid !== dbPid) return;
+      if (bin && bin.size === 171930){ box.appendChild(decodePlatBin(new Uint8Array(await bin.arrayBuffer()))); shown = true; }
+    }
+    if (!shown && typeof cardImgSrc === "function"){
+      const im = document.createElement("img");
+      im.alt = "";
+      im.src = cardImgSrc(dbPid, (typeof CORES !== "undefined" && CORES && CORES[dbPid]) || {});
+      box.appendChild(im);
+    }
+    const hint = document.createElement("div");
+    hint.className = "pilot-platimg-hint";
+    hint.textContent = SD ? "✎ Change image" : "Pick the SD card to change the image";
+    box.appendChild(hint);
+    box.onclick = () => {
+      if (!SD){ const sdB = document.getElementById("pilot-sd"); if (sdB) sdB.click(); return; }
+      openPlatImgPopup(dbPid, core);
+    };
+    // Infos de plateforme en lecture seule, bouton Edit -> popup
+    let info = wrapTop.querySelector(".pilot-platinfo");
+    if (info) info.remove();
+    if (SD){
+      const coreInst = await coreState(core.coreId);
+      const pj = (await readCardJSON(["Platforms", pid + ".json"])) || { platform: {} };
+      if (typeof COREVIEW === "undefined" || !COREVIEW || COREVIEW.pid !== dbPid) return;
+      const pf = pj.platform || {};
+      info = document.createElement("div");
+      info.className = "pilot-platinfo";
+      const rows = [["Name", "name", pf.name], ["Category", "category", pf.category], ["Manufacturer", "manufacturer", pf.manufacturer], ["Year", "year", pf.year]]
+        .filter(([, , v]) => v !== undefined && v !== null && v !== "");
+      if (rows.length){
+        for (const [lab, key, v] of rows){
+          const line = document.createElement("div");
+          const k = document.createElement("span"); k.className = "pp-ik"; k.textContent = lab;
+          const val = document.createElement("span");
+          val.className = "pilot-platedit";
+          val.title = "Click to edit";
+          val.textContent = String(v);
+          const ico = document.createElement("span"); ico.className = "mn-ico"; ico.textContent = "✎";
+          val.appendChild(ico);
+          val.addEventListener("click", () => {
+            const inp = document.createElement("input");
+            inp.type = key === "year" ? "number" : "text";
+            inp.className = "pilot-platinput";
+            inp.value = String(v);
+            val.replaceWith(inp);
+            inp.focus(); inp.select();
+            let done = false;
+            const finish = async (save) => {
+              if (done) return; done = true;
+              if (save && inp.value.trim() !== String(v)){
+                const np = { ...pf };
+                if (key === "year"){
+                  const y = parseInt(inp.value, 10);
+                  if (Number.isFinite(y)) np.year = y; else delete np.year;
+                } else np[key] = inp.value.trim();
+                pj.platform = np;
+                await writeFile(SD, ["Platforms", pid + ".json"], new TextEncoder().encode(JSON.stringify(pj, null, 2)));
+                batchLog("✓ Platform info saved to Platforms/" + pid + ".json.", "ok");
+              }
+              renderTopPlatImg(dbPid, core);
+            };
+            inp.addEventListener("blur", () => finish(true));
+            inp.addEventListener("keydown", e => {
+              if (e.key === "Enter") inp.blur();
+              else if (e.key === "Escape"){ done = true; renderTopPlatImg(dbPid, core); }
+            });
+          });
+          line.append(k, document.createTextNode(" "), val);
+          info.appendChild(line);
+        }
+      } else if (coreInst) {
+        info.innerHTML = '<div class="pilot-platwarn">⚠ <b>No platform info on the card.</b> The Pocket needs Platforms/' + pid + '.json for this core to work properly.</div>';
+      }
+      if (!rows.length && coreInst){
+        const rb = document.createElement("button");
+        rb.type = "button"; rb.className = "pilot-rowbtn"; rb.textContent = "⬇ Install platform info";
+        rb.title = "Write Platforms/" + pid + ".json from the " + core.coreId + " release";
+        rb.addEventListener("click", async () => {
+          rb.disabled = true;
+          try {
+            const files = await unzip(await fetchZipBytes(core.url, null));
+            const want = ("platforms/" + pid + ".json").toLowerCase();
+            let hit = null;
+            for (const [name, data] of files)
+              if (name.replace(/\\/g, "/").toLowerCase() === want) hit = data;
+            if (!hit){
+              const label = ((typeof CORES !== "undefined" && CORES[dbPid]) || {}).label || pid;
+              hit = new TextEncoder().encode(JSON.stringify({ platform: { name: label, category: "Arcade" } }, null, 2));
+            }
+            await writeFile(SD, ["Platforms", pid + ".json"], hit);
+            batchLog("✓ Platform info installed to Platforms/" + pid + ".json.", "ok");
+            renderTopPlatImg(dbPid, core);
+          } catch (e) {
+            batchLog("Could not install platform info: " + e.message, "err");
+            askAlert("Platform info was not installed.\n\n" + e.message);
+            rb.disabled = false;
+          }
+        });
+        const warn = info.querySelector(".pilot-platwarn");
+        (warn || info).appendChild(document.createElement("br"));
+        (warn || info).appendChild(rb);
+      }
+      wrapTop.appendChild(info);
+    }
+  }
+  function openPilotPopup(title, buttons){
+    const back = document.createElement("div"); back.className = "ask-back";
+    const panel = document.createElement("div"); panel.className = "ask-panel pilot-imgpop";
+    panel.setAttribute("role", "dialog");
+    const h = document.createElement("h3"); h.textContent = title;
+    panel.appendChild(h);
+    const body = document.createElement("div");
+    panel.appendChild(body);
+    const status = document.createElement("div");
+    status.className = "pp-status";
+    panel.appendChild(status);
+    const acts = document.createElement("div");
+    acts.className = "ask-actions";
+    panel.appendChild(acts);
+    back.appendChild(panel);
+    document.body.appendChild(back);
+    syncScrollLock();
+    const dismiss = () => { back.remove(); document.removeEventListener("keydown", onKey); syncScrollLock(); };
+    const onKey = e => { if (e.key === "Escape") dismiss(); };
+    document.addEventListener("keydown", onKey);
+    back.addEventListener("click", e => { if (e.target === back) dismiss(); });
+    for (const b of (buttons || [{ label: "Done", primary: true }])){
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = b.primary ? "pilot-imgpop-done" : "ask-cancel";
+      btn.textContent = b.label;
+      btn.addEventListener("click", async () => { if (!b.onClick || (await b.onClick()) !== false) dismiss(); });
+      acts.appendChild(btn);
+    }
+    const collect = (msg, cls) => { batchLog(msg, cls); status.textContent = msg; };
+    return { panel, body, collect, dismiss };
+  }
+  async function openPlatImgPopup(dbPid, core){
+    const pid = core.pid || dbPid;
+    let editor = null;
+    const { panel, body, collect } = openPilotPopup("Platform image", [
+      { label: "Cancel" },
+      { label: "Save", primary: true, onClick: async () => { if (editor) await editor.save(); } }
+    ]);
+    const shared = sharedCoresFor(pid);
+    if (shared.length > 1){
+      const installed = [];
+      for (const id of shared) if (await coreState(id)) installed.push(id);
+      const others = installed.filter(id => id !== core.coreId);
+      if (others.length){
+        const n = document.createElement("div");
+        n.className = "pp-note pilot-shared-warn";
+        n.textContent = installed.length > 1
+          ? "⚠ This platform image is shared by the cores " + installed.join(" and ") + " — changing it will modify all of them."
+          : "⚠ This platform image is used by the installed core " + others[0] + " — changing it will modify that core too.";
+        panel.insertBefore(n, body);
+      }
+    }
+    editor = await buildImageEditor(dbPid, core, body, collect, () => renderTopPlatImg(dbPid, core));
+  }
+  // Editeur d'image plateforme (popup) : apercu, galerie des images
+  // disponibles, upload, reset vers l'image du repo du core.
+  async function buildImageEditor(dbPid, core, container, collect, onChange){
+    const pid = core.pid || dbPid;
+    const preview = document.createElement("div");
+    container.appendChild(preview);
+    const showBin = async () => {
+      preview.innerHTML = "";
+      const bin = await readCardFile(["Platforms", "_images", pid + ".bin"]);
+      if (bin && bin.size === 171930){
+        const cv = decodePlatBin(new Uint8Array(await bin.arrayBuffer()));
+        cv.className = "pp-platimg";
+        preview.appendChild(cv);
+      } else if (typeof cardImgSrc === "function"){
+        const im = document.createElement("img");
+        im.className = "pp-platimg";
+        im.alt = "";
+        im.src = cardImgSrc(dbPid, (typeof CORES !== "undefined" && CORES && CORES[dbPid]) || {});
+        preview.appendChild(im);
+        const n = document.createElement("div");
+        n.className = "pp-note";
+        n.textContent = bin ? "The image on the card has an unexpected size (" + bin.size + " B) — showing the Library image instead." : "No image on the card for this platform — showing the Library image.";
+        preview.appendChild(n);
+      }
+    };
+    await showBin();
+    const btnrow = document.createElement("div");
+    btnrow.className = "pp-btnrow";
+    let pending = null; // {bytes, label} — rien n'est ecrit avant Save
+    const stageBytes = (bytes, label) => {
+      pending = { bytes, label };
+      preview.innerHTML = "";
+      const cv = decodePlatBin(bytes);
+      cv.className = "pp-platimg";
+      preview.appendChild(cv);
+    };
+    const applyImage = async (img, label) => {
+      const cv = document.createElement("canvas");
+      cv.width = 521; cv.height = 165;
+      const ctx = cv.getContext("2d");
+      ctx.fillStyle = "#000"; ctx.fillRect(0, 0, 521, 165);
+      const s = Math.max(521 / img.naturalWidth, 165 / img.naturalHeight);
+      const w = img.naturalWidth * s, h = img.naturalHeight * s;
+      ctx.drawImage(img, (521 - w) / 2, (165 - h) / 2, w, h);
+      stageBytes(encodePlatBin(cv), label || "uploaded image");
+    };
+    // Galerie : toutes les images disponibles pour cette plateforme
+    // (carte, Library, packs Pocket Sync), cliquer pour appliquer.
+    const galHead = document.createElement("div");
+    galHead.className = "pp-note";
+    galHead.textContent = "Platform images — click one to select it, then Save:";
+    container.appendChild(galHead);
+    const gal = document.createElement("div");
+    gal.className = "pp-gal";
+    container.appendChild(gal);
+    const markSel = (cell) => { gal.querySelectorAll(".pp-galcell").forEach(c => c.classList.toggle("sel", c === cell)); };
+    const addCell = (label, title) => {
+      const cell = document.createElement("div");
+      cell.className = "pp-galcell";
+      cell.title = title || label;
+      const lb = document.createElement("div");
+      lb.className = "pp-gallb";
+      lb.textContent = label;
+      cell.appendChild(lb);
+      gal.appendChild(cell);
+      return { cell, lb };
+    };
+    (async () => {
+      const cardBin = await readCardFile(["Platforms", "_images", pid + ".bin"]);
+      let cardBytes = null;
+      if (cardBin && cardBin.size === 171930){
+        cardBytes = new Uint8Array(await cardBin.arrayBuffer());
+        const { cell, lb } = addCell("On the card");
+        cell.insertBefore(decodePlatBin(cardBytes), lb);
+        cell.classList.add("sel");
+        cell.addEventListener("click", async () => { pending = null; await showBin(); markSel(cell); });
+      }
+      if (typeof cardImgSrc === "function"){
+        const { cell, lb } = addCell("Library");
+        const im = document.createElement("img");
+        im.alt = "";
+        im.src = cardImgSrc(dbPid, (typeof CORES !== "undefined" && CORES && CORES[dbPid]) || {});
+        cell.insertBefore(im, lb);
+        cell.addEventListener("click", async () => {
+          try {
+            const full = new Image();
+            full.crossOrigin = "anonymous";
+            full.src = im.src;
+            await full.decode();
+            await applyImage(full, "Library image");
+            markSel(cell);
+          } catch (e) { collect("Could not load the Library image: " + e.message, "err"); }
+        });
+      }
+      let packs;
+      try { packs = (await loadPackList()).filter(p => (p.image_platforms || []).includes(pid)); }
+      catch (e) { galHead.textContent = "Could not load the image pack list: " + e.message; return; }
+      if (!packs.length){
+        const n = document.createElement("div");
+        n.className = "pp-note";
+        n.textContent = "No image pack covers this platform yet.";
+        gal.after(n);
+        return;
+      }
+      const byOwner = {};
+      packs.forEach(p => { byOwner[p.owner] = (byOwner[p.owner] || 0) + 1; });
+      await Promise.all(packs.map(async (pack) => {
+        const label = packLabel(pack, byOwner[pack.owner]);
+        const { cell, lb } = addCell(label, pack.owner + "/" + pack.repository + (pack.variant ? " (" + pack.variant + ")" : ""));
+        lb.textContent = label + " …";
+        try {
+          const bytes = await fetchPackBin(pack, pid);
+          if (!bytes || bytes.length !== 171930){ cell.remove(); return; }
+          cell.insertBefore(decodePlatBin(bytes), lb);
+          lb.textContent = label;
+          if (cardBytes && bytes.every((b, i) => b === cardBytes[i])) markSel(cell);
+          cell.addEventListener("click", () => { stageBytes(bytes, label); markSel(cell); });
+        } catch (e) {
+          lb.textContent = label + " ✗";
+          cell.title += " — " + e.message;
+          cell.classList.add("err");
+        }
+      }));
+    })();
+    const upBtn = document.createElement("button");
+    upBtn.type = "button";
+    upBtn.textContent = "Upload an image…";
+    const fileIn = document.createElement("input");
+    fileIn.type = "file";
+    fileIn.accept = "image/*";
+    fileIn.className = "pp-fileinput";
+    fileIn.style.display = "none";
+    upBtn.addEventListener("click", () => fileIn.click());
+    fileIn.addEventListener("change", async () => {
+      const f = fileIn.files && fileIn.files[0];
+      if (!f) return;
+      const im = new Image();
+      im.src = URL.createObjectURL(f);
+      try { await im.decode(); await applyImage(im); }
+      catch (e) { collect("Could not use that image: " + e.message, "err"); }
+      URL.revokeObjectURL(im.src);
+      fileIn.value = "";
+    });
+    btnrow.appendChild(upBtn);
+    const upHint = document.createElement("span");
+    upHint.className = "pp-uphint";
+    upHint.textContent = "Best: 521×165 PNG, black artwork on white";
+    btnrow.appendChild(upHint);
+    btnrow.appendChild(fileIn);
+    container.appendChild(btnrow);
+    return {
+      save: async () => {
+        if (!pending) return;
+        await writeFile(SD, ["Platforms", "_images", pid + ".bin"], pending.bytes);
+        // La liste des cores lit les images du dernier scan
+        // (CARD_BIN_IMGS) : mettre a jour tout de suite, sous le
+        // platform_id reel ET le pid de la base (ils different pour
+        // 47 plateformes, ex. cps3re vs cps3redearth).
+        try {
+          const blob = await decodePlatformBin(pending.bytes.slice().buffer);
+          if (blob){
+            const url = URL.createObjectURL(blob);
+            const keys = [pid.toLowerCase(), dbPid.toLowerCase()];
+            const m = (typeof CORES !== "undefined" && CORES[dbPid]) || null;
+            if (m && m.img) keys.push(m.img.replace(/\.png$/i, "").toLowerCase());
+            for (const k of keys){
+              CARD_BIN_IMGS[k] = url;
+              if (typeof CARD !== "undefined" && CARD && CARD.ts && typeof idbCardImgsPutOne === "function")
+                idbCardImgsPutOne(k, { ts: CARD.ts, v: 3, blob });
+            }
+            if (typeof CVIEW !== "undefined" && CVIEW === "index" && typeof renderCoreIndex === "function") renderCoreIndex();
+          }
+        } catch (e) {}
+        if (onChange) onChange();
+        collect("✓ Platform image (" + pending.label + ") written to Platforms/_images/" + pid + ".bin.", "ok");
+        pending = null;
+      }
+    };
+  }
+  async function buildPlatSection(dbPid, core, wrap, collect){
+    const pid = core.pid || dbPid;
+    const body = ppSection(wrap, "Platform info");
+    body.parentElement.classList.add("pp-sec-wide");
+    // Definition de la plateforme
+    const pj = (await readCardJSON(["Platforms", pid + ".json"])) || { platform: {} };
+    const pf = pj.platform || {};
+    const form = document.createElement("div");
+    form.className = "pp-form";
+    const fields = [["Name", "name", pf.name || ""], ["Category", "category", pf.category || ""], ["Manufacturer", "manufacturer", pf.manufacturer || ""], ["Year", "year", pf.year || ""]];
+    const inputs = {};
+    for (const [lab, key, val] of fields){
+      const l = document.createElement("label");
+      l.textContent = lab;
+      const inp = document.createElement("input");
+      inp.type = key === "year" ? "number" : "text";
+      inp.value = val;
+      inp.dataset.pfield = key;
+      inputs[key] = inp;
+      l.appendChild(inp);
+      form.appendChild(l);
+    }
+    body.appendChild(form);
+    const srow = document.createElement("div");
+    srow.className = "pp-btnrow";
+    const save = document.createElement("button");
+    save.type = "button";
+    save.textContent = "Save platform info";
+    save.addEventListener("click", async () => {
+      const np = { ...pf };
+      np.name = inputs.name.value.trim();
+      np.category = inputs.category.value.trim();
+      np.manufacturer = inputs.manufacturer.value.trim();
+      const y = parseInt(inputs.year.value, 10);
+      if (Number.isFinite(y)) np.year = y; else delete np.year;
+      pj.platform = np;
+      await writeFile(SD, ["Platforms", pid + ".json"], new TextEncoder().encode(JSON.stringify(pj, null, 2)));
+      collect("✓ Platform info saved to Platforms/" + pid + ".json.", "ok");
+    });
+    srow.appendChild(save);
+    body.appendChild(srow);
+    const note = document.createElement("div");
+    note.className = "pp-note";
+    note.textContent = "Platform info lives in Platforms/" + pid + ".json — the same file Pocket Sync and the Pocket read. The platform image sits above the core title; click it to change it.";
+    body.appendChild(note);
+  }
+  function decorateCvRows(){
+    const body = document.getElementById("cv-body");
+    if (!body) return;
+    const head = body.querySelector("thead tr");
+    if (head){
+      // L'auteur et les actions vivent dans la colonne Core : la
+      // colonne Author disparait (une colonne gagnee, Syl 2026-12-10).
+      // Masquage par classe, aucun decalage d'index : les regles
+      // nth-child du site restent valides.
+      const ath = head.querySelector('th[data-cvs="author"]');
+      if (ath) ath.classList.add("pilot-hidecol");
+      const acol = document.querySelector('#cv-setpanel [data-ccol="author"]');
+      if (acol && acol.parentElement) acol.parentElement.style.display = "none";
+    }
+    for (const tr of body.querySelectorAll("tbody tr:not([data-pilot])")){
+      tr.dataset.pilot = "1";
+      const a = tr.querySelector('a[href^="#c="]');
+      if (!a) continue;
+      const pid = decodeURIComponent(a.getAttribute("href").slice(3));
+      const titleTd = tr.querySelector("td.title");
+      const authTd = titleTd ? titleTd.nextElementSibling : null;
+      if (authTd) authTd.classList.add("pilot-hidecol");
+      if (!titleTd) continue;
+      if (authTd && authTd.innerHTML.trim() && !titleTd.querySelector(".pilot-auth") && (typeof CV_COLS === "undefined" || CV_COLS.author)){
+        const div = document.createElement("div");
+        div.className = "pilot-auth";
+        div.innerHTML = authTd.innerHTML;
+        titleTd.appendChild(div);
+      }
+      const box = document.createElement("div"); box.className = "pilot-cvbox";
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "pilot-rowbtn"; b.dataset.pid = pid; b.textContent = "…";
+      b.addEventListener("click", () => cvAction(pid, b));
+      const lab = document.createElement("span"); lab.className = "pilot-installed"; lab.textContent = "✓ Core installed"; lab.style.display = "none";
+      const ub = document.createElement("button");
+      ub.type = "button"; ub.className = "pilot-rowbtn pilot-cvuninstall"; ub.textContent = "Uninstall"; ub.style.display = "none";
+      ub.addEventListener("click", () => cvUninstall(pid, b));
+      const up = document.createElement("button");
+      up.type = "button"; up.className = "pilot-rowbtn pilot-cvupdate"; up.textContent = "⬆ Update"; up.style.display = "none";
+      up.addEventListener("click", () => cvUpdate(pid, b));
+      b._lab = lab; b._ub = ub; b._up = up;
+      box.appendChild(b); box.appendChild(lab); box.appendChild(up); box.appendChild(ub);
+      titleTd.appendChild(box);
+      updateCvBtn(pid, b);
+    }
+    for (const card of body.querySelectorAll("#cv-grid .cv-card:not([data-pilot])")){
+      card.dataset.pilot = "1";
+      const pid = decodeURIComponent(card.getAttribute("href").slice(3));
+      const box = document.createElement("div"); box.className = "pilot-cvbox";
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "pilot-rowbtn"; b.dataset.pid = pid; b.textContent = "…";
+      b.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); cvAction(pid, b); });
+      const lab = document.createElement("span"); lab.className = "pilot-installed"; lab.textContent = "✓ Core installed"; lab.style.display = "none";
+      const ub = document.createElement("button");
+      ub.type = "button"; ub.className = "pilot-rowbtn pilot-cvuninstall"; ub.textContent = "Uninstall"; ub.style.display = "none";
+      ub.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); cvUninstall(pid, b); });
+      const up = document.createElement("button");
+      up.type = "button"; up.className = "pilot-rowbtn pilot-cvupdate"; up.textContent = "⬆ Update"; up.style.display = "none";
+      up.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); cvUpdate(pid, b); });
+      b._lab = lab; b._ub = ub; b._up = up;
+      box.appendChild(b); box.appendChild(lab); box.appendChild(up); box.appendChild(ub);
+      card.appendChild(box);
+      updateCvBtn(pid, b);
+    }
+  }
+  async function updateCvBtn(pid, b){
+    const core = await resolveCore(pid);
+    const lab = b._lab;
+    if (!core){ b.textContent = "—"; b.disabled = true; b.title = "No downloadable core in the Library"; b.style.display = ""; b.dataset.inst = ""; if (lab) lab.style.display = "none"; if (b._ub) b._ub.style.display = "none"; if (b._up) b._up.style.display = "none"; return; }
+    if (!SD){ b.textContent = "⬇ Install core"; b.disabled = true; b.style.display = ""; b.dataset.inst = ""; if (lab) lab.style.display = "none"; if (b._ub) b._ub.style.display = "none"; if (b._up) b._up.style.display = "none"; return; }
+    const inst = await coreState(core.coreId);
+    b.dataset.inst = inst ? "1" : "";
+    if (inst){
+      b.style.display = "none";
+      if (lab) lab.style.display = "";
+      if (b._ub){ b._ub.style.display = ""; b._ub.title = "Remove " + core.coreId + " from the SD card"; }
+      const cinst = (typeof coreInstall === "function") ? coreInstall(pid) : null;
+      if (lab && cinst && cinst.upd) lab.style.display = "none";
+      if (b._up){
+        const m = (typeof CORES !== "undefined" && CORES[pid]) || {};
+        b._up.style.display = (cinst && cinst.upd) ? "" : "none";
+        b._up.textContent = "⬆ Update" + (m.v ? " to " + m.v.replace(/^v/, "") : "");
+        b._up.title = "Installed version " + ((cinst && cinst.iv) || "?") + " — install the latest release";
+      }
+    } else {
+      b.textContent = "⬇ Install core";
+      b.disabled = false;
+      b.style.display = "";
+      if (lab) lab.style.display = "none";
+      if (b._ub) b._ub.style.display = "none";
+      if (b._up) b._up.style.display = "none";
+    }
+  }
+  async function cvUpdate(pid, b){
+    if (!SD) return;
+    const core = await resolveCore(pid);
+    if (!core) return;
+    if (b._up) b._up.disabled = true;
+    showBar();
+    const rel = core.releases && core.releases[0];
+    if (rel) await installCoreVersion(pid, core, rel.v, rel.url, true);
+    if (b._up) b._up.disabled = false;
+    refreshCvBtns(); refreshRowStates();
+  }
+  function refreshCvBtns(){ document.querySelectorAll(".pilot-rowbtn[data-pid]").forEach(b => updateCvBtn(b.dataset.pid, b)); }
+  async function cvUninstall(pid, b){
+    if (!SD) return;
+    const core = await resolveCore(pid);
+    if (!core) return;
+    const shared = sharedCoresFor(core.pid || pid).filter(x => x !== core.coreId);
+    const ans = await askConfirmCheck(
+      "Remove the core " + core.coreId + "?" + (shared.length ? "\n\nIts platform is shared with " + shared.join(" and ") + " — the ROMs in common/ serve those cores too." : ""),
+      "Remove core", true,
+      "Also delete its game JSONs and ROMs (Assets/" + (core.pid || pid) + "/)");
+    if (!ans) return;
+    if (b._ub) b._ub.disabled = true;
+    showBar();
+    try { await uninstallCore(core.coreId, batchLog, ans.checked ? { dbPid: pid, realPid: core.pid || pid } : null); }
+    catch (e) { batchLog("Could not remove " + core.coreId + ": " + e.message, "err"); askAlert("The core was not removed.\n\n" + e.message); }
+    refreshCvBtns(); refreshRowStates();
+    if (b._ub) b._ub.disabled = false;
+  }
+  async function cvAction(pid, b){
+    if (!SD){ askAlert("Pick the SD card in the sidebar first."); return; }
+    const core = await resolveCore(pid);
+    if (!core) return;
+    if (await coreState(core.coreId)) return;
+    b.disabled = true;
+    showBar();
+    const cap = errCapture(batchLog);
+    if (!(await installCore(pid, cap.log, barProg)) && cap.errs.length)
+      askAlert("The core was not installed.\n\n" + cap.errs.join("\n"));
+    updateCvBtn(pid, b);
+    b.disabled = false;
+  }
+
+  // --- Decoration automatique apres chaque rendu ---
+  let decoTimer = null;
+  const decoObs = new MutationObserver(() => {
+    clearTimeout(decoTimer);
+    decoTimer = setTimeout(() => { decorateRows(); decorateCvRows(); }, 200);
+  });
+  decoObs.observe(document.body, { childList: true, subtree: true });
+  decorateRows();
+})();
+</script>
 <script data-goatcounter="https://pocket-arcade.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>
