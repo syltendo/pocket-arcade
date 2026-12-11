@@ -4549,6 +4549,21 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
         out.set(name, new Uint8Array(await new Response(stream).arrayBuffer()));
       }
     }
+    // Zip enveloppe (BoogieWings : <dossier>/SD/Cores/... + make_roms/) :
+    // si Cores/ n'est pas a la racine, remonter le prefixe qui le contient
+    // et garder les .mra de make_roms a la racine pour la conversion.
+    if (![...out.keys()].some(k => k.startsWith("Cores/"))){
+      const hit = [...out.keys()].find(k => /(^|\/)Cores\//.test(k));
+      if (hit){
+        const prefix = hit.slice(0, hit.indexOf("Cores/"));
+        const remapped = new Map();
+        for (const [k, v] of out){
+          if (k.startsWith(prefix)) remapped.set(k.slice(prefix.length), v);
+          else if (/\.mra$/i.test(k)) remapped.set(k.split("/").pop(), v);
+        }
+        return remapped;
+      }
+    }
     return out;
   }
 
