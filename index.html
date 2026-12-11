@@ -4700,20 +4700,33 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   // de la release (manifest JSON, une entree par variante).
   function bazsetRecipe(files, romName){
     for (const [name, data] of files){
+      if (/rom_builder\.py$/i.test(name)){
+        // Builder Python (ex. Gorf) : MEMBERS = [(nom, crc), ...],
+        // substitutions raw[0x..]=0x.. apres assemblage.
+        const text = new TextDecoder().decode(data);
+        const mem = [...text.matchAll(/\("([^"]+)",\s*0x([0-9a-fA-F]+)\)/g)];
+        if (!mem.length) continue;
+        const zipM = text.match(/([a-z0-9_]+\.zip)/i);
+        const parts = mem.map(m => '<part name="' + m[1] + '" crc="' + m[2].toLowerCase().padStart(8, "0") + '" />').join("");
+        const patches = [...text.matchAll(/raw\[(0x[0-9a-fA-F]+)\]\s*=\s*(0x[0-9a-fA-F]+)/g)]
+          .map(m => [parseInt(m[1], 16), parseInt(m[2], 16)]);
+        return { recipe: '<rom index="0" zip="' + (zipM ? zipM[1] : romName.replace(/\.rom$/, ".zip")) + '" md5="none">' + parts + "</rom>", patches };
+      }
       if (!/rom_builder\.exe$/i.test(name)) continue;
       const text = new TextDecoder("latin1").decode(data);
       const re = /"output":\s*"([^"]+)"[\s\S]*?"recipe":\s*("(?:[^"\\]|\\.)*")/g;
       let m;
       while ((m = re.exec(text))){
         if (m[1].toLowerCase() === romName.toLowerCase()){
-          try { return JSON.parse(m[2]); } catch (e) { return null; }
+          try { return { recipe: JSON.parse(m[2]), patches: [] }; } catch (e) { return null; }
         }
       }
     }
     return null;
   }
   async function convertFromMame(main, L, givenRecipe){
-    let mraText = givenRecipe;
+    let mraText = givenRecipe && givenRecipe.recipe ? givenRecipe.recipe : givenRecipe;
+    const patches = (givenRecipe && givenRecipe.patches) || [];
     if (!mraText){
       L("Fetching the MRA recipe for " + main.title + "…");
       try { mraText = await fetchMra(main.title); }
@@ -4734,7 +4747,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     }
     L("Assembling " + main.set + ".rom from " + foundZips.join(" + ") + "…");
     let res;
-    try { res = assembleMra(mraText, zipMaps); }
+    try { res = assembleMra(mraText, zipMaps); for (const [off, val] of patches) res.bytes[off] = val; }
     catch (e){ L("MAME conversion failed: " + e.message, "err"); return null; }
     if (res.asmMd5 && res.asmMd5 !== "None"){
       const actual = md5hex(res.bytes);
