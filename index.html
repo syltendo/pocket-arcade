@@ -419,7 +419,7 @@
   #apbtn:hover{color:var(--text);border-color:var(--muted)}
   #apbtn.on{color:var(--accent);border-color:var(--accent)}
   #apbtn:disabled{opacity:.45;cursor:default}
-  #setpanel{position:absolute;right:0;top:calc(100% + 6px);z-index:60;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:12px 14px;min-width:248px;box-shadow:0 10px 30px rgba(0,0,0,.5);text-align:left}
+  #setpanel{position:absolute;right:0;top:calc(100% + 6px);z-index:60;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:12px 14px;width:min(480px,calc(100vw - 20px));column-count:2;column-gap:22px;max-height:calc(100dvh - 130px);overflow-y:auto;box-shadow:0 10px 30px rgba(0,0,0,.5);text-align:left}
   #setpanel h4{margin:12px 0 6px;font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:600}
   #setpanel > h4:first-child{margin-top:0}
   #setpanel .titleswitch,#cv-setpanel .titleswitch{display:flex;margin:0}
@@ -621,7 +621,7 @@
 #toolbar .viewswitch button{height:29px;box-sizing:border-box;padding-top:0;padding-bottom:0}
 #setbtn,#cv-setbtn,#apbtn{height:29px;box-sizing:border-box;padding-top:0;padding-bottom:0}
   @media (max-width:860px){
-    #setpanel,#cv-setpanel{width:calc(100vw - 20px);min-width:0;column-count:2;column-gap:22px;max-height:calc(100vh - 130px);max-height:calc(100dvh - 130px);overflow-y:auto}
+    #cv-setpanel{width:calc(100vw - 20px);min-width:0;column-count:2;column-gap:22px;max-height:calc(100vh - 130px);max-height:calc(100dvh - 130px);overflow-y:auto}
     #setpanel>*,#cv-setpanel>*{break-inside:avoid}
     #setpanel h4,#cv-setpanel h4{break-after:avoid}
     #setpanel>label:first-of-type{break-after:avoid}
