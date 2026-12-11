@@ -4346,12 +4346,24 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     // Detection d'ejection (Syl, 2026-12-11) : sonder la carte toutes
     // les 5 s ; si la lecture echoue, la carte a ete retiree.
     setInterval(async () => {
-      if (!SD || busy) return;
-      try { await SD.getDirectoryHandle("Cores", { create: false }); }
-      catch (e) {
-        if (e.name === "NotFoundError") return; // pas de dossier Cores : carte presente quand meme
-        batchLog("SD card disconnected — pick it again in the sidebar when it is back.", "err");
-        unmountSD(false);
+      if (busy) return;
+      if (SD){
+        try { await SD.getDirectoryHandle("Cores", { create: false }); }
+        catch (e) {
+          if (e.name !== "NotFoundError"){ // pas de dossier Cores : carte presente quand meme
+            batchLog("SD card disconnected — pick it again in the sidebar when it is back.", "err");
+            unmountSD(false);
+          }
+        }
+      }
+      if (LIB){
+        try { await LIB.values().next(); }
+        catch (e) {
+          LIB = null; LIBINDEX = null;
+          setStatus(); refreshRowStates();
+          if (CUR) window.pilotOnShow(CUR);
+          batchLog("ROM library folder disconnected — pick it again in the sidebar when it is back.", "err");
+        }
       }
     }, 5000);
     const pending = {};
