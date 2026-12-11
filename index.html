@@ -2856,14 +2856,15 @@ function refreshCardUI(){
     ? `<b>${CARD.games.length}</b> game${CARD.games.length === 1 ? "" : "s"} on your card${cardCores() ? ` · <b>${Object.keys(cardCores()).length}</b> cores detected` : ""} · scanned ${new Date(CARD.ts).toLocaleDateString()} · <button type="button" id="cardforget">forget</button>`
     : "Pick your SD card to see your games and install cores. Games install from your own ROMs. None are provided, but your MAME sets are converted for you.";
   const f = $("cardforget");
-  if (f) f.addEventListener("click", () => {
-    CARD = null; CARDSET = new Set();
-    localStorage.removeItem("padb_card");
-    setCardBinImgs({}); idbCardImgsClear();
-    setCardF("all");
-    refreshCardUI(); apply();
-    if (CVIEW === "index") renderCoreIndex();
-  });
+  if (f) f.addEventListener("click", () => window.clearCardScan());
+}
+window.clearCardScan = function(){
+  CARD = null; CARDSET = new Set();
+  localStorage.removeItem("padb_card");
+  setCardBinImgs({}); idbCardImgsClear();
+  setCardF("all");
+  refreshCardUI(); apply();
+  if (CVIEW === "index") renderCoreIndex();
 }
 // Locate the Assets folder from wherever the visitor pointed the
 // picker: the card root, a backup folder nesting the card, or Assets
@@ -4339,6 +4340,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     const activateLIB = async (h) => { LIB = h; setTimeout(() => probeFolders(), 0); rescanB.disabled = false; await indexLibrary(); setStatus(); refreshRowStates(); if (CUR) window.pilotOnShow(CUR); };
     const unmountSD = async (forget) => {
       SD = null;
+      if (typeof window.clearCardScan === "function") window.clearCardScan();
       delete pending.sd;
       syncReconnect();
       setStatus();
