@@ -204,6 +204,7 @@
   #listdesc.ph{opacity:.5}
   #listdesc.descwhite, span.descwhite{color:var(--text)}
   .coremeta{display:block;margin-top:10px}
+  .authorico{width:18px;height:18px;border-radius:50%;vertical-align:-4px;margin-right:5px}
   .desc-edit{width:min(680px,100%);box-sizing:border-box;font:inherit;font-size:14px;color:var(--text);background:var(--panel);border:1px solid var(--accent);border-radius:6px;padding:6px 8px;resize:vertical}
   .desc-btnrow{display:flex;gap:6px;margin-top:6px}
   .desc-btn{font:inherit;font-size:13px;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:4px 12px;cursor:pointer}
@@ -1168,7 +1169,7 @@ function renderCoreHead(){
   if (cdesc) parts.push(`<span class="descwhite">${descHtml(cdesc)}${clink ? ` <a href="${esc(clink.href)}" target="_blank" rel="noopener">${esc(clink.label)}</a>` : ""}</span>${ADMIN_MODE ? ` <button type="button" class="adminbtn" id="cv-descedit" title="Edit the core description">✎ Edit (Admin)</button>` : ""}`);
   else if (ADMIN_MODE) parts.push(`<button type="button" class="adminbtn" id="cv-descedit">✎ Add a description…</button>`);
   const meta = [];
-  if (e.authors.length) meta.push(`by ${e.authors.map(a => `<a href="${esc(a.url)}" target="_blank" rel="noopener">${esc(a.name)}</a>`).join(", ")}`);
+  if (e.authors.length) meta.push(`by ${e.authors.map(a => { const gh = (a.url || "").match(/^https:\/\/github\.com\/([A-Za-z0-9-]+)/); return `<a href="${esc(a.url)}" target="_blank" rel="noopener">${gh ? `<img class="authorico" src="https://github.com/${gh[1]}.png?size=40" alt="" loading="lazy" onerror="this.remove()">` : ""}${esc(a.name)}</a>`; }).join(", ")}`);
   if (m.fund && m.fund.length) meta.push(`<span class="fundlinks">♥ Support: ${m.fund.map(f => `<a href="${esc(f.url)}" target="_blank" rel="noopener">${esc(f.label)}</a>`).join(" · ")}</span>`);
   if (m.v && /^v?\d+\.\d+/.test(m.v)) meta.push("Version " + m.v.replace(/^v/, ""));
   if (m.u) meta.push("Updated " + fmtDate(m.u));
