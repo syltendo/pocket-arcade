@@ -5445,6 +5445,14 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       if (!(await install(g, cap.log, barProg))) installFailedPopup(g.title, cap.errs);
     }
     invalidateScan(pid);
+    // Mettre a jour le filtre On card / Not on card sans rescan complet
+    try {
+      const nowInst = await gameInstalled(g, await scanPlatform(pid));
+      if (typeof CARDSET !== "undefined"){
+        if (nowInst) CARDSET.add(key); else CARDSET.delete(key);
+        if (typeof CARDF !== "undefined" && CARDF !== "all" && typeof apply === "function") apply();
+      }
+    } catch (e) {}
     updateRowBtn(g, b);
     b.disabled = false;
     if (typeof COREVIEW !== "undefined" && COREVIEW && COREVIEW.pid === pid) renderCoreOpts();
