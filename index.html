@@ -1064,11 +1064,11 @@ function renderCoreIndex(){
   $("coreview").classList.toggle("cv-large", CV_IMGSIZE === "l");
   const arrow = key => CV_SORT.k === key ? ` <span class="arr">${CV_SORT.d === 1 ? "\u25b2" : "\u25bc"}</span>` : "";
   if (CV_VIEW === "grid") {
-    $("cv-body").innerHTML = `<div id="cv-grid">${infos.map(e => { const m = CORES[e.pid] || {}; const parts = []; if (CV_COLS.games) parts.push(`${e._fg ?? e.games} game${(e._fg ?? e.games) === 1 ? "" : "s"}`); if (CV_COLS.version && m.v && /^v?\d+\.\d+/.test(m.v)) parts.push("v" + esc(m.v.replace(/^v/, ""))); if (CV_COLS.updated && m.u) parts.push(fmtDate(m.u)); return `<a class="cv-card" href="#c=${encodeURIComponent(e.pid)}">${CV_COLS.img ? `<img src="${cardImgSrc(e.pid, m)}" alt="" loading="lazy">` : ""}<div class="cv-name">${esc(e.label)}${e.patreon ? " " + LOCK_ICO : ""}${instBadges(e.pid)}</div>${CV_COLS.author ? `<div class="cv-sub">${authorLinks(e.authors)}</div>` : ""}${parts.length ? `<div class="cv-sub">${parts.join(" \u00b7 ")}</div>` : ""}</a>`; }).join("")}</div>`;
+    $("cv-body").innerHTML = `<div id="cv-grid">${infos.map(e => { const m = CORES[e.pid] || {}; const parts = []; if (CV_COLS.games) parts.push(`${e._fg ?? e.games} game${(e._fg ?? e.games) === 1 ? "" : "s"}`); if (CV_COLS.version && m.v && /^v?\d+\.\d+/.test(m.v)) parts.push("v" + esc(m.v.replace(/^v/, ""))); if (CV_COLS.updated && m.u) parts.push(fmtDate(m.u)); return `<a class="cv-card" href="#c=${encodeURIComponent(e.pid)}">${CV_COLS.img ? `<img src="${cardImgSrc(e.pid, m)}" alt="" loading="lazy">` : ""}<div class="cv-name">${esc(e.platform)}${e.patreon ? " " + LOCK_ICO : ""}${instBadges(e.pid)}</div>${CV_COLS.author ? `<div class="cv-sub">${authorLinks(e.authors)}</div>` : ""}${parts.length ? `<div class="cv-sub">${parts.join(" \u00b7 ")}</div>` : ""}</a>`; }).join("")}</div>`;
   } else {
     const hide = Object.keys(CV_COLS).filter(c => !CV_COLS[c]).map(c => "cv-h-" + c).join(" ");
     $("cv-body").innerHTML = `<div class="tablewrap"><table class="${hide}"><thead><tr><th class="c-snap"></th><th class="sortable" data-cvs="platform">Core${arrow("platform")}</th><th class="sortable" data-cvs="author">Author${arrow("author")}</th><th class="sortable" data-cvs="games">Games${arrow("games")}</th><th>Version</th><th class="sortable" data-cvs="updated">Updated${arrow("updated")}</th><th class="sortable" data-cvs="created">Created${arrow("created")}</th></tr></thead>
-    <tbody>${infos.map(e => { const m = CORES[e.pid] || {}; return `<tr><td class="snapcell"><a href="#c=${encodeURIComponent(e.pid)}"><img class="pimg" src="${cardImgSrc(e.pid, m)}" alt="" loading="lazy"></a></td><td class="title"><a href="#c=${encodeURIComponent(e.pid)}">${esc(e.label)}</a>${e.patreon ? " " + LOCK_ICO : ""}${instBadges(e.pid)}</td><td>${authorLinks(e.authors)}</td><td>${e._fg ?? e.games}</td><td>${esc(verLabel(m.v))}</td><td class="cv-date">${m.u ? fmtDate(m.u) : "\u2014"}</td><td class="cv-date">${m.r ? fmtDate(m.r) : "\u2014"}</td></tr>`; }).join("")}</tbody></table></div>`;
+    <tbody>${infos.map(e => { const m = CORES[e.pid] || {}; return `<tr><td class="snapcell"><a href="#c=${encodeURIComponent(e.pid)}"><img class="pimg" src="${cardImgSrc(e.pid, m)}" alt="" loading="lazy"></a></td><td class="title"><a href="#c=${encodeURIComponent(e.pid)}">${esc(e.platform)}</a>${e.patreon ? " " + LOCK_ICO : ""}${instBadges(e.pid)}</td><td>${authorLinks(e.authors)}</td><td>${e._fg ?? e.games}</td><td>${esc(verLabel(m.v))}</td><td class="cv-date">${m.u ? fmtDate(m.u) : "\u2014"}</td><td class="cv-date">${m.r ? fmtDate(m.r) : "\u2014"}</td></tr>`; }).join("")}</tbody></table></div>`;
     document.querySelectorAll("#cv-body th[data-cvs]").forEach(th => th.addEventListener("click", () => {
       const key = th.dataset.cvs;
       if (CV_SORT.k === key) CV_SORT.d = -CV_SORT.d; else CV_SORT = { k: key, d: (key === "platform" || key === "author") ? 1 : -1 };
@@ -1083,7 +1083,7 @@ function renderCoreHead(){
   const m = (CORES && CORES[COREVIEW.pid]) || {};
   $("listhead").hidden = false;
   const title = $("listtitle");
-  title.innerHTML = esc(e.label) + ' <span class="corepill">CORE</span>' + (e.patreon ? " " + LOCK_ICO : "");
+  title.innerHTML = esc(e.platform) + ' <span class="corepill">CORE</span>' + (e.patreon ? " " + LOCK_ICO : "");
   title.classList.remove("own"); title.title = "";
   $("l-add").hidden = true; $("l-share").hidden = true; $("l-del").hidden = true;
   const parts = [];
