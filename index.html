@@ -4795,7 +4795,8 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     }
     for (const k of cands){
       const text = new TextDecoder().decode(files.get(k));
-      if (main.set && text.toLowerCase().includes('zip="' + main.set.toLowerCase() + '.zip"')) return text;
+      const low = text.toLowerCase();
+      if (main.set && (low.includes("<setname>" + main.set.toLowerCase() + "</setname>") || low.includes(main.set.toLowerCase() + ".zip"))) return text;
     }
     return cands.length === 1 ? new TextDecoder().decode(files.get(cands[0])) : null;
   }
