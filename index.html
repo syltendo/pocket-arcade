@@ -4878,9 +4878,14 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
 
   // Resout un pid de la base vers le core Library et le vrai
   // platform_id a utiliser sur la carte (core.pid).
+  // Cores absents de la Library mais installables depuis leur release
+  // GitHub (le relais couvre github.com/releases/download/).
+  const EXTRA_CORES = {
+    boogiewings: { coreId: "rmonic79.BoogieWings", url: "https://github.com/rmonic79/rm-BoogieWings_Pocket/releases/download/v1.8/BoogieWings_Pocket_1.8.zip", pids: ["boogiewings"], releases: [{ v: "1.8", url: "https://github.com/rmonic79/rm-BoogieWings_Pocket/releases/download/v1.8/BoogieWings_Pocket_1.8.zip" }] }
+  };
   async function resolveCore(pid){
     const map = await loadPlat2Core();
-    const core = map[pid];
+    const core = map[pid] || EXTRA_CORES[pid];
     if (!core) return null;
     return { ...core, pid: core.pids.includes(pid) ? pid : (core.pids[0] || pid) };
   }
