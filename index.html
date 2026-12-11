@@ -4754,6 +4754,19 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     }
     return cands.length === 1 ? new TextDecoder().decode(files.get(cands[0])) : null;
   }
+  // Recettes MRA distantes connues (repo MiSTer de l'auteur, le zip
+  // Pocket ne les embarque pas) : coreId -> base URL, fichier <titre>.mra.
+  const REMOTE_MRA = {
+    "Gm0rk.AtariG42": "https://raw.githubusercontent.com/Gm0rk/Arcade-Atari-G42_MiSTer/main/mra/"
+  };
+  async function remoteMra(coreId, main){
+    const base = REMOTE_MRA[coreId];
+    if (!base) return null;
+    try {
+      const r = await fetch(base + encodeURIComponent(main.title + ".mra"));
+      return r.ok ? await r.text() : null;
+    } catch (e) { return null; }
+  }
   async function convertFromMame(main, L, givenRecipe){
     let mraText = givenRecipe && givenRecipe.recipe ? givenRecipe.recipe : givenRecipe;
     const patches = (givenRecipe && givenRecipe.patches) || [];
@@ -5136,9 +5149,10 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
           else L("Write verification failed: " + size + " vs " + bytes.length + " bytes.", "err");
         }
       }
-      else if (!found && releaseMra(files, main)){
+      else if (!found && (releaseMra(files, main) || await remoteMra(core.coreId, main))){
+        const recipe = releaseMra(files, main) || await remoteMra(core.coreId, main);
         L("Ready-made " + romName + " not in your library — trying conversion from your MAME zips…");
-        const bytes = await convertFromMame(main, L, releaseMra(files, main));
+        const bytes = await convertFromMame(main, L, recipe);
         if (bytes){
           if (prog) prog.update(null, "Writing " + romName + "…");
           await writeFile(SD, ["Assets", pid, "common", romName], bytes);
