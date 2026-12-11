@@ -1098,7 +1098,7 @@ function renderCoreHead(){
   if (m.r && m.r !== m.u) meta.push("First released " + fmtDate(m.r));
   const histHtml = (m.hist && m.hist.length) ? `<a href="#" id="cv-histlink">Release history (${m.hist.length})</a><span id="cv-hist" hidden>${m.hist.map(h => `<br>${fmtDate(h.d)} — ${esc(h.v)}`).join("")}</span>` : "";
   const cinst = coreInstall(COREVIEW.pid);
-  if (cinst && cinst.installed) { meta.push("Installed on your card"); if (cinst.upd) meta.push("Update available"); }
+  if (cinst && cinst.installed) { meta.push("Installed on your card" + (cinst.iv ? " (version " + cinst.iv.replace(/^v/, "") + ")" : "")); if (cinst.upd) meta.push("Update available" + (m.v ? " (" + m.v.replace(/^v/, "") + ")" : "")); }
   if (meta.length) parts.push(`<span class="coremeta">${meta.join(" · ")}${histHtml ? " · " + histHtml : ""}</span>`);
   else if (histHtml) parts.push(histHtml);
   const desc = $("listdesc");
@@ -2756,7 +2756,8 @@ function coreInstall(pid){
   const inst = m.cs.filter(c => Object.prototype.hasOwnProperty.call(cc, c.i.toLowerCase()));
   if (!inst.length) return { installed: false };
   const upd = inst.some(c => { const iv = cc[c.i.toLowerCase()]; return !!iv && !!c.v && iv !== c.v; });
-  return { installed: true, upd };
+  const ivs = inst.map(c => cc[c.i.toLowerCase()]).filter(Boolean);
+  return { installed: true, upd, iv: ivs[0] || "" };
 }
 function instBadges(pid){
   const s = coreInstall(pid);
