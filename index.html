@@ -4971,9 +4971,26 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     const main = (g.versions || [])[0] || { set: g.set, title: g.title };
     const romName = main.set + ".rom";
     L("— Installing " + g.title + " (" + dbPid + ") —");
-    const core = await resolveCore(dbPid);
+    let core = await resolveCore(dbPid);
     if (!core){ L("No downloadable core in the openFPGA Library for platform " + dbPid + ".", "err"); return false; }
     const pid = core.pid;
+    L("Fetching the core release (" + core.coreId + ")…");
+    let files;
+    try { files = await unzip(await fetchZipBytes(core.url, (loaded, total) => { if (prog) prog.update(total ? loaded / total : null, "Downloading " + core.coreId + "… " + fmtMB(loaded) + (total ? " / " + fmtMB(total) : "")); })); }
+    catch (e) { if (prog) prog.done(); L("Could not download/unzip the core release: " + e.message, "err"); return false; }
+    // Plateforme partagee par plusieurs cores (PGM : 8 cores, 1 zip) :
+    // le bon core est celui dont le dossier contient l'instance du jeu.
+    {
+      const want = ("/" + main.title + ".json").toLowerCase();
+      for (const k of files.keys()){
+        const parts = k.split("/");
+        if (parts[0] === "Assets" && parts[1] === pid && parts.length === 4 && k.toLowerCase().endsWith(want) && parts[2] !== core.coreId){
+          L("This game runs on " + parts[2] + " (same platform).");
+          core = { ...core, coreId: parts[2] };
+          break;
+        }
+      }
+    }
     // Core absent de la carte : proposer de l'installer (Syl, 2026-12-10).
     if (!(await coreState(core.coreId))){
       // Seul un oui est memorise : un Cancel redemande la fois
@@ -4987,10 +5004,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
         }
       }
     }
-    L("Fetching the core release (" + core.coreId + ")…");
-    let files;
-    try { files = await unzip(await fetchZipBytes(core.url, (loaded, total) => { if (prog) prog.update(total ? loaded / total : null, "Downloading " + core.coreId + "… " + fmtMB(loaded) + (total ? " / " + fmtMB(total) : "")); })); }
-    catch (e) { if (prog) prog.done(); L("Could not download/unzip the core release: " + e.message, "err"); return false; }
+
     const coreDir = await getDir(SD, ["Cores", core.coreId], false);
     // Certains zips embarquent plusieurs cores (CPS-3 : 3 cores, 1 zip).
     // N'installer que celui du jeu — sinon Pocket Sync reclame les
