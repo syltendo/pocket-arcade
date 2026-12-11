@@ -5256,7 +5256,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
           else L("Write verification failed: " + size + " vs " + bytes.length + " bytes.", "err");
         }
       }
-      else if (!found) L(romName ? "ROM not found in your library — add " + romName + " to your library folder and retry (the core is already installed)." : "This game needs its ready-made ROM folder in common/ — the site cannot build it from a MAME zip.", "err");
+      else if (!found) L(pid === "ng" ? "Game folder not found in your library — add the ready-made " + (main.set || main.title) + " folder (or a zip of it) to your library and retry. Neo Geo games cannot be built from a MAME zip yet." : romName ? "ROM not found in your library — add " + romName + " to your library folder and retry (the core is already installed)." : "This game needs its ready-made ROM folder in common/ — the site cannot build it from a MAME zip.", "err");
       else {
         const file = await found.getFile();
         if (prog) prog.update(null, "Copying " + romName + " (" + fmtMB(file.size) + ")…");
