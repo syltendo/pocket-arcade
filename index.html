@@ -4065,7 +4065,8 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   .pilot-side #pilot-lib{flex:1}
   .pilot-side #pilot-librescan,.pilot-side #pilot-libforget{width:auto;padding:5px 7px;font-size:12.5px}
   .pilot-side .pilot-librow{display:flex;gap:6px}
-  .pilot-side #pilot-reconnect{background:var(--accent);color:#141414;font-weight:700}
+  .pilot-side #pilot-reconnect{background:none;border:none;padding:2px 0;color:var(--accent);text-decoration:underline;text-underline-offset:2px;font-size:13px;text-align:left;cursor:pointer}
+  .pilot-side #pilot-reconnect:hover{filter:brightness(1.2)}
   body.lb2 #lb2-install{width:auto;height:auto;border-radius:8px;padding:7px 14px;font-size:13px;line-height:normal;display:flex;align-items:center;gap:7px;background:transparent;border:1px solid rgba(255,255,255,.35);box-shadow:none;color:var(--muted);cursor:pointer}
   body.lb2 #lb2-install:hover:not(:disabled){border-color:rgba(255,255,255,.7);color:var(--text)}
   body.lb2 #lb2-install:disabled{opacity:.45;cursor:default}
