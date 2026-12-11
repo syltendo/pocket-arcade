@@ -4515,6 +4515,21 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     await w.write(data);
     await w.close();
   }
+  // Dossier de jeu pret dans la bibliotheque (Darksoft Neo Geo) :
+  // chercher un dossier du nom attendu contenant prom, le copier tel quel.
+  async function findGameFolder(dir, names, depth){
+    if (!dir || depth > 4) return null;
+    const want = names.filter(Boolean).map(n => n.toLowerCase().replace(/[^a-z0-9]/g, ""));
+    for await (const h of dir.values()){
+      if (h.kind !== "directory" || h.name.startsWith(".")) continue;
+      if (want.includes(h.name.toLowerCase().replace(/[^a-z0-9]/g, ""))){
+        try { await h.getFileHandle("prom"); return h; } catch (e) {}
+      }
+      const sub = await findGameFolder(h, names, depth + 1);
+      if (sub) return sub;
+    }
+    return null;
+  }
   async function findFile(dir, filename, depth){
     if (depth > 6) return null;
     for await (const h of dir.values()){
@@ -5139,6 +5154,24 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       if (back && (await back.getFile()).size === bytes.length){ L("ROM shipped with the core → common/" + name + " (" + bytes.length + " bytes).", "ok"); romOk = true; }
       else L("Write verification failed for " + name + ".", "err");
     }
+    else if (await (async () => {
+      // Dossier Darksoft pret dans la bibliotheque ?
+      let dataPath = null;
+      try { dataPath = JSON.parse(new TextDecoder().decode(srcJson)).instance.data_path; } catch (e) {}
+      const folder = await findGameFolder(LIB, [dataPath, main.set, main.title], 0);
+      if (!folder) return false;
+      const destName = dataPath || folder.name;
+      let n = 0;
+      for await (const h of folder.values()){
+        if (h.kind !== "file" || h.name.startsWith("._")) continue;
+        const buf = new Uint8Array(await (await h.getFile()).arrayBuffer());
+        await writeFile(SD, ["Assets", pid, "common", destName, h.name], buf);
+        n++;
+      }
+      L("Game folder copied from your library → common/" + destName + "/ (" + n + " files).", "ok");
+      romOk = n > 0;
+      return true;
+    })()) { /* dossier copie */ }
     else {
       L("Looking for " + romName + " in your library…");
       const found = await findFile(LIB, romName, 0);
