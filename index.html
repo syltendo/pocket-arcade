@@ -5133,14 +5133,8 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       }
     }
     if (!srcJson && !jsonless) L("Instance JSON \"" + jsonName + "\" not found in the core release.", "err");
-    else if (srcJson) {
-      // Layout release par defaut ; les dossiers de genre se creent
-      // uniquement depuis les Options du core (File by genre).
-      const parts = (files.get(relKey) ? relKey : altKey).split("/");
-      const ex = await getFileH(await getDir(SD, parts.slice(0, -1), false), jsonName);
-      if (ex && (await ex.getFile()).size === srcJson.length) L("Instance JSON already at " + parts.slice(0, -1).join("/") + "/ — left as is.");
-      else { await writeFile(SD, parts, srcJson); L("Instance JSON → " + parts.join("/"), "ok"); }
-    }
+    // Le JSON ne s'ecrit qu'une fois la ROM installee (voir plus bas) :
+    // un echec ROM ne doit pas laisser un jeu fantome dans le menu.
     const commonDir = await getDir(SD, ["Assets", pid, "common"], true);
     const destRom = await getFileH(commonDir, romName);
     let romOk = false;
@@ -5234,6 +5228,12 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
         if (size === file.size) { L("ROM copied and verified (" + size + " bytes).", "ok"); romOk = true; }
         else L("Copy verification failed: " + size + " vs " + file.size + " bytes.", "err");
       }
+    }
+    if (srcJson && romOk) {
+      const parts = (files.get(relKey) ? relKey : altKey).split("/");
+      const ex = await getFileH(await getDir(SD, parts.slice(0, -1), false), jsonName);
+      if (ex && (await ex.getFile()).size === srcJson.length) L("Instance JSON already at " + parts.slice(0, -1).join("/") + "/ — left as is.");
+      else { await writeFile(SD, parts, srcJson); L("Instance JSON → " + parts.join("/"), "ok"); }
     }
     if ((srcJson || jsonless) && romOk) L("✓ " + g.title + " installed and verified.", "ok");
     else L("Install incomplete for " + g.title + " — see above.", "err");
