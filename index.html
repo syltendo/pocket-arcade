@@ -4718,7 +4718,12 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       let m;
       while ((m = re.exec(text))){
         if (m[1].toLowerCase() === romName.toLowerCase()){
-          try { return { recipe: JSON.parse(m[2]), patches: [] }; } catch (e) { return null; }
+          try {
+            let recipe = JSON.parse(m[2]);
+            if (!/<rom[^>]*index=/.test(recipe))
+              recipe = recipe.replace(/<rom(\s|>)/, '<rom index="0" zip="' + romName.replace(/\.rom$/i, ".zip") + '"$1');
+            return { recipe, patches: [] };
+          } catch (e) { return null; }
         }
       }
     }
