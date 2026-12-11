@@ -5153,7 +5153,30 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       let dataPath = null;
       try { dataPath = JSON.parse(new TextDecoder().decode(srcJson)).instance.data_path; } catch (e) {}
       const folder = await findGameFolder(LIB, [dataPath, main.set, main.title], 0);
-      if (!folder) return false;
+      if (!folder){
+        // Dossier Darksoft zippe dans la bibliotheque ?
+        for (const nm of [dataPath, main.set, main.title].filter(Boolean)){
+          const zf = await findFile(LIB, nm + ".zip", 0);
+          if (!zf) continue;
+          try {
+            const entries = await unzip(await (await zf.getFile()).arrayBuffer());
+            const promKey = [...entries.keys()].find(k => /(^|\/)prom$/i.test(k));
+            if (!promKey) continue;
+            const prefix = promKey.slice(0, promKey.length - 4);
+            const destName = dataPath || nm;
+            let n = 0;
+            for (const [k, v] of entries){
+              if (!k.startsWith(prefix) || k.includes("/", prefix.length)) continue;
+              const name = k.slice(prefix.length);
+              if (!name || name.startsWith("._")) continue;
+              await writeFile(SD, ["Assets", pid, "common", destName, name], v);
+              n++;
+            }
+            if (n){ L("Game folder unzipped from your library → common/" + destName + "/ (" + n + " files).", "ok"); romOk = true; return true; }
+          } catch (e) {}
+        }
+        return false;
+      }
       const destName = dataPath || folder.name;
       let n = 0;
       for await (const h of folder.values()){
