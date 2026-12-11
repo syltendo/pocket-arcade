@@ -4737,6 +4737,23 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     }
     return null;
   }
+  // MRA embarque dans la release (HarpMudd, antongale, plasticbugs...) :
+  // chercher un .mra dont le nom ou le zip declare correspond au jeu.
+  function releaseMra(files, main){
+    const cands = [...files.keys()].filter(k => /\.mra$/i.test(k));
+    if (!cands.length) return null;
+    const norm = s => (s || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+    for (const k of cands){
+      const base = k.split("/").pop().replace(/\.mra$/i, "");
+      if (norm(base) === norm(main.set) || norm(base) === norm(main.title))
+        return new TextDecoder().decode(files.get(k));
+    }
+    for (const k of cands){
+      const text = new TextDecoder().decode(files.get(k));
+      if (main.set && text.toLowerCase().includes('zip="' + main.set.toLowerCase() + '.zip"')) return text;
+    }
+    return cands.length === 1 ? new TextDecoder().decode(files.get(cands[0])) : null;
+  }
   async function convertFromMame(main, L, givenRecipe){
     let mraText = givenRecipe && givenRecipe.recipe ? givenRecipe.recipe : givenRecipe;
     const patches = (givenRecipe && givenRecipe.patches) || [];
@@ -5110,6 +5127,18 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       else if (!found && core.coreId.startsWith("bazset.") && bazsetRecipe(files, romName)){
         L("Ready-made " + romName + " not in your library — trying conversion from your MAME zips…");
         const bytes = await convertFromMame(main, L, bazsetRecipe(files, romName));
+        if (bytes){
+          if (prog) prog.update(null, "Writing " + romName + "…");
+          await writeFile(SD, ["Assets", pid, "common", romName], bytes);
+          const back = await getFileH(await getDir(SD, ["Assets", pid, "common"], false), romName);
+          const size = back ? (await back.getFile()).size : -1;
+          if (size === bytes.length){ L("Converted ROM written and verified (" + size + " bytes).", "ok"); romOk = true; }
+          else L("Write verification failed: " + size + " vs " + bytes.length + " bytes.", "err");
+        }
+      }
+      else if (!found && releaseMra(files, main)){
+        L("Ready-made " + romName + " not in your library — trying conversion from your MAME zips…");
+        const bytes = await convertFromMame(main, L, releaseMra(files, main));
         if (bytes){
           if (prog) prog.update(null, "Writing " + romName + "…");
           await writeFile(SD, ["Assets", pid, "common", romName], bytes);
