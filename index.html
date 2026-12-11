@@ -375,6 +375,7 @@
   #coreview td.cv-date{font-size:13px;color:var(--muted)}
   .cv-inst{display:inline-block;font-size:11px;line-height:1.5;padding:0 7px;border:1px solid var(--accent2);color:var(--accent2);border-radius:10px;white-space:nowrap;vertical-align:2px}
   .cv-inst.upd{border-color:var(--accent);color:var(--accent)}
+  .updflag{background:var(--hl);color:var(--hl-text);font-weight:700;border-radius:5px;padding:1px 7px}
   #cv-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(235px,1fr));gap:12px}
   #coreview.cv-large .pimg{width:210px}
   #coreview.cv-large #cv-grid{grid-template-columns:repeat(auto-fill,minmax(340px,1fr))}
@@ -1098,7 +1099,7 @@ function renderCoreHead(){
   if (m.r && m.r !== m.u) meta.push("First released " + fmtDate(m.r));
   const histHtml = (m.hist && m.hist.length) ? `<a href="#" id="cv-histlink">Release history (${m.hist.length})</a><span id="cv-hist" hidden>${m.hist.map(h => `<br>${fmtDate(h.d)} — ${esc(h.v)}`).join("")}</span>` : "";
   const cinst = coreInstall(COREVIEW.pid);
-  if (cinst && cinst.installed) { meta.push("Installed on your card" + (cinst.iv ? " (version " + cinst.iv.replace(/^v/, "") + ")" : "")); if (cinst.upd) meta.push("Update available" + (m.v ? " (" + m.v.replace(/^v/, "") + ")" : "")); }
+  if (cinst && cinst.installed) { meta.push("Installed on your card" + (cinst.iv ? " (version " + cinst.iv.replace(/^v/, "") + ")" : "")); if (cinst.upd) meta.push(`<span class="updflag">⬆ Update available${m.v ? " (" + m.v.replace(/^v/, "") + ")" : ""}</span>`); }
   if (meta.length) parts.push(`<span class="coremeta">${meta.join(" · ")}${histHtml ? " · " + histHtml : ""}</span>`);
   else if (histHtml) parts.push(histHtml);
   const desc = $("listdesc");
