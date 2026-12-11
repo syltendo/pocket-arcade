@@ -2898,7 +2898,14 @@ async function findAssets(root){
   }
   return null;
 }
+window.PADB_SCANNING = false;
 async function scanCard(picked){
+  window.PADB_SCANNING = true;
+  if (typeof window.pilotScanState === "function") window.pilotScanState();
+  try { return await scanCardInner(picked); }
+  finally { window.PADB_SCANNING = false; if (typeof window.pilotScanState === "function") window.pilotScanState(); }
+}
+async function scanCardInner(picked){
   if (!DATA.length && picked) { for (let i = 0; i < 40 && !DATA.length; i++) await new Promise(r => setTimeout(r, 500)); }
   const st = $("scanstatus");
   if (!DATA.length) { st.textContent = "Still loading the database — try again in a second."; return; }
@@ -5241,8 +5248,12 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     b.classList.toggle("on", inst);
     b.classList.toggle("srcmiss", !!srcMissing);
     b.title = srcMissing ? "ROM source not in your library — needs " + main.set + ".rom (or " + main.set + ".zip for Jotego cores)" : "";
-    b.disabled = false;
+    b.disabled = !!window.PADB_SCANNING;
   }
+  window.pilotScanState = () => {
+    document.querySelectorAll(".pilot-rowbtn[data-key], .pilot-rowbtn[data-pid]").forEach(b => { b.disabled = !!window.PADB_SCANNING || !SD; });
+    if (!window.PADB_SCANNING && SD){ refreshRowStates(); refreshCvBtns(); }
+  };
   function refreshRowStates(){
     document.querySelectorAll(".pilot-rowbtn[data-key]").forEach(b => {
       const g = recByKey(b.dataset.key);
