@@ -5205,7 +5205,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       return true;
     })()) { /* dossier copie */ }
     else {
-      L("Looking for " + romName + " in your library…");
+      L("Looking for " + (romName || "the game folder") + " in your library…");
       const found = await findFile(LIB, romName, 0);
       if (!found && core.coreId.startsWith("jotego.")){
         L("Ready-made " + romName + " not in your library — trying conversion from your MAME zips…");
