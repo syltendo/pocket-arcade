@@ -890,7 +890,12 @@ function coreInfoMap(){
     if (!m.has(pid)) m.set(pid, { pid, platform: p.split(" \u00b7 ")[0], authors: [], games: 0, versions: 0, patreon: false });
     const e = m.get(pid); e.games++; e.versions += (r.versions || []).length;
     (e.keys || (e.keys = new Set())).add(keyOf(r));
-    if (r.patreon) e.patreon = true;
+    // Verrou seulement si TOUTES les versions du jeu sur ce core
+    // sont Patreon pour CE core (patreon_cores) : un set offert
+    // gratuitement par EmDav et en Patreon par Jotego ne verrouille
+    // pas EmDav (Syl, 2026-12-10).
+    const vs = (r.versions || []).filter(v => (v.cores || []).some(c => pidOfString(c) === pid));
+    if (vs.length && vs.every(v => (v.patreon_cores || []).includes(pid))) e._patGames = (e._patGames || 0) + 1;
   }
   for (const r of DATA) for (const pa of r.core_authors || []) {
     const s = platStringFor(r, pa.platform);
@@ -899,6 +904,7 @@ function coreInfoMap(){
     const e = m.get(pid);
     if (e) { e.platform = pa.platform; if (!e.authors.length && pa.authors && pa.authors.length) e.authors = pa.authors; }
   }
+  for (const e of m.values()) e.patreon = e.games > 0 && (e._patGames || 0) === e.games;
   // Libellés : quand un même nom d'affichage couvre plusieurs cores
   // d'auteurs différents, on qualifie par l'auteur (Syl, 2026-12-01).
   const byPlat = new Map();
@@ -1292,7 +1298,7 @@ function lockedPlatforms(r) {
   for (const pa of r.core_authors) {
     const pid = paPid(r, pa);
     const vs = r.versions.filter(v => (v.cores || []).some(c => pidOfString(c) === pid));
-    if (vs.length && vs.every(v => v.patreon)) out.add(pid);
+    if (vs.length && vs.every(v => (v.patreon_cores || []).includes(pid))) out.add(pid);
   }
   return out;
 }
