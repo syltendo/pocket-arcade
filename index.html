@@ -4828,7 +4828,8 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   // Recettes MRA distantes connues (repo MiSTer de l'auteur, le zip
   // Pocket ne les embarque pas) : coreId -> base URL, fichier <titre>.mra.
   const REMOTE_MRA = {
-    "Gm0rk.AtariG42": "https://raw.githubusercontent.com/Gm0rk/Arcade-Atari-G42_MiSTer/main/mra/"
+    "Gm0rk.AtariG42": "https://raw.githubusercontent.com/Gm0rk/Arcade-Atari-G42_MiSTer/main/mra/",
+    "nulliocaesar.ATetris": "https://raw.githubusercontent.com/nulliocaesar/ATetris-Pocket/main/pkg/rom-recipes/xml/"
   };
   async function remoteMra(coreId, main){
     const base = REMOTE_MRA[coreId];
