@@ -4106,7 +4106,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   .pilot-updatebtn{background:var(--hl);border-color:var(--hl);color:var(--hl-text)}
   .pilot-iv{color:var(--muted);font-size:12.5px;white-space:nowrap}
   .pilot-cvupdate{font-size:12.5px;font-weight:600;padding:4px 12px;border-radius:7px;background:var(--hl);border:1px solid var(--hl);color:var(--hl-text);white-space:nowrap}
-  .pilot-cvupdate:hover{border-color:var(--hl)}
+  .pilot-cvupdate:hover:not(:disabled){border-color:var(--hl);color:var(--hl-text);filter:brightness(1.08)}
   .pp-uphint{color:var(--muted);font-size:12px;margin-left:8px}
   .pilot-corepill-btn:hover:not(:disabled){filter:brightness(1.08)}
   .pilot-corepill-btn:disabled{opacity:.5;cursor:default}
