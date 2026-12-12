@@ -4517,13 +4517,24 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     let cur = root;
     for (const part of parts){
       try { cur = await cur.getDirectoryHandle(part, { create: !!create }); }
-      catch (e) { if (create) throw e; return null; }
+      catch (e) {
+        if (create) throw e;
+        // Casse differente sur la carte (SEGASYS1 vs segasys1...)
+        let found = null;
+        try { for await (const h of cur.values()) if (h.kind === "directory" && h.name.toLowerCase() === part.toLowerCase()){ found = h; break; } } catch (e2) {}
+        if (!found) return null;
+        cur = found;
+      }
     }
     return cur;
   }
   async function getFileH(dir, name){
     if (!dir) return null;
-    try { return await dir.getFileHandle(name, { create: false }); } catch (e) { return null; }
+    try { return await dir.getFileHandle(name, { create: false }); }
+    catch (e) {
+      try { for await (const h of dir.values()) if (h.kind === "file" && h.name.toLowerCase() === name.toLowerCase()) return h; } catch (e2) {}
+      return null;
+    }
   }
   async function writeFile(root, parts, data){
     const dir = await getDir(root, parts.slice(0, -1), true);
