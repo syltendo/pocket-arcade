@@ -5418,10 +5418,13 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     b.classList.toggle("on", inst);
     b.classList.toggle("srcmiss", !!srcMissing);
     b.title = srcMissing ? "ROM source not in your library — needs " + main.set + ".rom (or " + main.set + ".zip for Jotego cores)" : "";
-    b.disabled = !!window.PADB_SCANNING;
+    b.style.visibility = window.PADB_SCANNING ? "hidden" : "";
   }
   window.pilotScanState = () => {
-    document.querySelectorAll(".pilot-rowbtn[data-key], .pilot-rowbtn[data-pid]").forEach(b => { b.disabled = !!window.PADB_SCANNING || !SD; });
+    document.querySelectorAll(".pilot-rowbtn[data-key], .pilot-rowbtn[data-pid]").forEach(b => {
+      b.disabled = !SD;
+      b.style.visibility = window.PADB_SCANNING ? "hidden" : "";
+    });
     if (!window.PADB_SCANNING && SD){ refreshRowStates(); refreshCvBtns(); }
   };
   function refreshRowStates(){
