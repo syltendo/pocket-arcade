@@ -6009,7 +6009,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     const inst = SD ? await coreState(core.coreId) : false;
     if (token !== coreOptsToken) return;
     // Badge CORE -> bouton d'installation / etat installe
-    const pill = document.querySelector("#listtitle .corepill");
+    const pill = document.querySelector("#listtitle .corepill, #listtitle .pilot-corepill-btn, #listtitle .pilot-corepill-inst");
     if (pill){
       if (inst){
         const s = document.createElement("span");
@@ -6052,8 +6052,8 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
             refreshCvBtns(); refreshRowStates();
             if (typeof renderCoreHead === "function") renderCoreHead();
           });
-          pill.replaceWith(s, up, ub);
-        } else pill.replaceWith(s, ub);
+          pill.replaceWith(s, up, ub); document.querySelectorAll("#listtitle .pilot-corepill-uninstall").forEach((x,i)=>{ if (i) x.remove(); });
+        } else { pill.replaceWith(s, ub); document.querySelectorAll("#listtitle .pilot-corepill-uninstall").forEach((x,i)=>{ if (i) x.remove(); }); }
       } else {
         const b = document.createElement("button");
         b.type = "button"; b.className = "pilot-corepill-btn"; b.textContent = "⬇ Install core";
