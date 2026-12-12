@@ -1179,7 +1179,12 @@ function renderCoreHead(){
   const histHtml = (m.hist && m.hist.length) ? `<a href="#" id="cv-histlink">Release history (${m.hist.length})</a><span id="cv-hist" hidden>${m.hist.map(h => `<br>${fmtDate(h.d)} — ${esc(h.v)}`).join("")}</span>` : "";
   const cinst = coreInstall(COREVIEW.pid);
   if (cinst && cinst.installed && cinst.upd && cinst.iv) meta.push("Installed version " + cinst.iv.replace(/^v/, ""));
-  if (meta.length) parts.push(`<span class="coremeta">${meta.join(" · ")}${histHtml ? " · " + histHtml : ""}</span>`);
+  if (meta.length){
+    const di = meta.findIndex(x => x.startsWith("Updated "));
+    const line1 = di >= 0 ? meta.slice(0, di) : meta;
+    const line2 = di >= 0 ? meta.slice(di) : [];
+    parts.push(`<span class="coremeta">${line1.join(" · ")}${line2.length ? "<br>" + line2.join(" · ") : ""}${histHtml ? " · " + histHtml : ""}</span>`);
+  }
   else if (histHtml) parts.push(histHtml);
   const desc = $("listdesc");
   desc.hidden = false; desc.classList.remove("own", "ph", "descwhite"); desc.title = "";
