@@ -5323,9 +5323,13 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     const sets = [main.set, ...(g.versions || []).flatMap(v => [v.set, ...(v.roms || [])])].filter(Boolean);
     // Instance JSON present + une ROM quelconque dans common/ sur une
     // plateforme mono-jeu : le jeu est installe (nom de ROM libre).
-    if (scan.jsons.has(main.title + ".json") && scan.jsons.size === 1 && [...scan.roms].some(n => /\.rom$/i.test(n))) return true;
+    const norm = s => String(s || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+    const jsonNames = new Set([...scan.jsons].map(n => norm(n.replace(/\.json$/i, ""))));
+    const titles = [g.title, main.title, ...(g.versions || []).map(v => v.title), ...(g.regional || []).map(r => r.t)];
+    const jsonThere = titles.some(t => jsonNames.has(norm(t)));
+    if (jsonThere && scan.jsons.size === 1 && [...scan.roms].some(n => /\.rom$/i.test(n))) return true;
     const romThere = sets.some(s => scan.roms.has(s + ".rom") || (scan.dirs && scan.dirs.has(s.toLowerCase()))) || [...scan.roms].some(n => sets.some(s => n.toLowerCase().startsWith(s.toLowerCase() + "-")) && /\.rom$/i.test(n));
-    return scan.jsons.has(main.title + ".json") && romThere;
+    return jsonThere && romThere;
   }
   async function gameInstalled(g, scan){
     if (isInstalled(g, scan)) return true;
