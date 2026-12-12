@@ -714,7 +714,8 @@
     </div>
     <div class="side-h">Options</div>
     <div class="pills" id="f-special">
-      <button type="button" class="pill on" data-sp="">All</button>
+      <button type="button" class="pill on" data-sp="off">Official</button>
+      <button type="button" class="pill" data-sp="">All</button>
       <button type="button" class="pill" data-sp="pat">Patreon cores</button>
       <button type="button" class="pill" data-sp="proto">Prototypes</button>
       <button type="button" class="pill" data-sp="hacks">Hacks &amp; homebrews</button>
@@ -1541,6 +1542,7 @@ function gamePass(r){
   if (YEARF !== null && r.year !== YEARF) return false;
   if (SPECIAL === "proto" && !r.proto) return false;
   if (SPECIAL === "hacks" && !(r.hack || r.brew)) return false;
+  if (SPECIAL === "off" && (r.hack || r.brew) && !$("q").value.trim()) return false;
   if (screen === "v" && r.vertical !== true) return false;
   if (screen === "h" && r.vertical !== false) return false;
   if (scroll === "v" && r.scroll !== "v") return false;
@@ -1634,7 +1636,7 @@ function apply(){
 // the Reset button with the active count.
 // Pastilles exclusives Options + filtres rapides par clic dans le tableau
 // (année exacte, core affiché) — Syl, 2026-11-30.
-let SPECIAL = "";
+let SPECIAL = "off";
 function setSpecial(v){
   SPECIAL = v;
   document.querySelectorAll("#f-special .pill").forEach(p => p.classList.toggle("on", p.dataset.sp === v));
@@ -1662,7 +1664,7 @@ const FILTER_DEFS = [
   selDef("f-board", "Platform"),
   selDef("f-port", "Ports"),
   { id: "f-special", label: "Special", plain: true,
-    active: () => SPECIAL !== "",
+    active: () => SPECIAL !== "" && SPECIAL !== "off",
     text: () => SPECIAL === "pat" ? "Patreon cores only" : SPECIAL === "proto" ? "Prototypes only" : "Hacks & homebrews only",
     clear: () => setSpecial("") },
   { id: "f-yearq", label: "Year", noel: true,
@@ -3556,7 +3558,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   });
   $("f-special").addEventListener("click", e => {
     const p = e.target.closest(".pill"); if (!p) return;
-    setSpecial(SPECIAL === p.dataset.sp ? "" : p.dataset.sp);
+    setSpecial(SPECIAL === p.dataset.sp ? "off" : p.dataset.sp);
   });
   document.addEventListener("click", e => {
     const f = e.target.closest(".flink"); if (!f) return;
