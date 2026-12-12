@@ -5302,14 +5302,14 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   const SCANS = {};
   async function scanPlatform(pid){
     if (SCANS[pid]) return SCANS[pid];
-    const res = { jsons: new Set(), roms: new Set(), dirs: new Set() };
+    const res = { jsons: new Set(), roms: new Set(), dirs: new Set(), jsonPaths: {} };
     SCANS[pid] = res;
     const core = await resolveCore(pid).catch(() => null);
     const rpid = core ? core.pid : pid;
     const platDir = await getDir(SD, ["Assets", rpid], false);
     if (platDir){
-      const walk = async (dir, depth) => { if (depth > 3) return; for await (const h of dir.values()){ if (h.kind === "file"){ if (h.name.endsWith(".json") && !h.name.startsWith("._")) res.jsons.add(h.name); } else if (h.kind === "directory") await walk(h, depth + 1); } };
-      await walk(platDir, 0);
+      const walk = async (dir, depth, prefix) => { if (depth > 3) return; for await (const h of dir.values()){ if (h.kind === "file"){ if (h.name.endsWith(".json") && !h.name.startsWith("._")){ res.jsons.add(h.name); if (!res.jsonPaths[h.name]) res.jsonPaths[h.name] = prefix + h.name; } } else if (h.kind === "directory") await walk(h, depth + 1, prefix + h.name + "/"); } };
+      await walk(platDir, 0, "");
       const commonDir = await getDir(SD, ["Assets", rpid, "common"], false);
       if (commonDir) for await (const h of commonDir.values()){
         if (h.kind === "file") res.roms.add(h.name);
@@ -5449,7 +5449,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       const lines = [];
       if (rom) lines.push("Assets/" + rpid + "/common/" + rom);
       if (dir) lines.push("Assets/" + rpid + "/common/" + dir + "/");
-      if (json) lines.push("Assets/" + rpid + "/" + (core ? core.coreId + "/" : "") + json);
+      if (json) lines.push("Assets/" + rpid + "/" + ((instScan.jsonPaths && instScan.jsonPaths[json]) || ((core ? core.coreId + "/" : "") + json)));
       b._lab.title = lines.join("\n");
     }
     const main = (g.versions || [])[0] || { set: g.set };
