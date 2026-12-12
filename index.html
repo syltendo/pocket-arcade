@@ -5429,9 +5429,26 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   async function updateRowBtn(g, b){
     const pid = ppid((g.platforms || [])[0] || "");
     if (!pid || !SD) return;
-    let inst = false;
+    let inst = false, instPid = null, instScan = null;
     for (const p of (g.platforms || [])){
-      if (await gameInstalled(g, await scanPlatform(ppid(p)))){ inst = true; break; }
+      const scan = await scanPlatform(ppid(p));
+      if (await gameInstalled(g, scan)){ inst = true; instPid = ppid(p); instScan = scan; break; }
+    }
+    if (inst && b._lab){
+      const core = await resolveCore(instPid).catch(() => null);
+      const rpid = core ? core.pid : instPid;
+      const main2 = (g.versions || [])[0] || { set: g.set, title: g.title };
+      const sets = [main2.set, ...(g.versions || []).flatMap(v => [v.set, ...(v.roms || [])])].filter(Boolean);
+      const rom = [...instScan.roms].find(n => sets.some(s => n.toLowerCase() === (s + ".rom").toLowerCase() || n.toLowerCase().startsWith(s.toLowerCase() + "-")));
+      const dir = sets.map(s => s.toLowerCase()).find(s => instScan.dirs && instScan.dirs.has(s));
+      const norm = s => String(s || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+      const titles = [g.title, main2.title, ...(g.versions || []).map(v => v.title)].map(norm);
+      const json = [...instScan.jsons].find(n => titles.includes(norm(n.replace(/\.json$/i, ""))));
+      const lines = [];
+      if (rom) lines.push("Assets/" + rpid + "/common/" + rom);
+      if (dir) lines.push("Assets/" + rpid + "/common/" + dir + "/");
+      if (json) lines.push("Assets/" + rpid + "/" + (core ? core.coreId + "/" : "") + json);
+      b._lab.title = lines.join("\n");
     }
     const main = (g.versions || [])[0] || { set: g.set };
     const srcMissing = !inst && LIBINDEX && main.set && !LIBINDEX.has((main.set + ".rom").toLowerCase()) && !LIBINDEX.has((main.set + ".zip").toLowerCase());
