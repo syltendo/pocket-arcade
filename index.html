@@ -1540,7 +1540,7 @@ function gamePass(r){
   if (year && decade(r.year) !== year) return false;
   if (YEARF !== null && r.year !== YEARF) return false;
   if (SPECIAL.has("proto") && !r.proto) return false;
-  if (SPECIAL.has("hacks") && !(r.hack || r.brew)) return false;
+  if (SPECIAL.has("hacks") && !SPECIAL.has("off") && !(r.hack || r.brew)) return false;
   if (SPECIAL.has("off") && !SPECIAL.has("hacks") && (r.hack || r.brew) && !$("q").value.trim()) return false;
   if (screen === "v" && r.vertical !== true) return false;
   if (screen === "h" && r.vertical !== false) return false;
