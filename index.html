@@ -5310,6 +5310,9 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   function isInstalled(g, scan){
     const main = (g.versions || [])[0] || { set: g.set, title: g.title };
     const sets = [main.set, ...(g.versions || []).map(v => v.set)].filter(Boolean);
+    // Instance JSON present + une ROM quelconque dans common/ sur une
+    // plateforme mono-jeu : le jeu est installe (nom de ROM libre).
+    if (scan.jsons.has(main.title + ".json") && scan.jsons.size === 1 && [...scan.roms].some(n => /\.rom$/i.test(n))) return true;
     const romThere = sets.some(s => scan.roms.has(s + ".rom") || (scan.dirs && scan.dirs.has(s.toLowerCase()))) || [...scan.roms].some(n => sets.some(s => n.toLowerCase().startsWith(s.toLowerCase() + "-")) && /\.rom$/i.test(n));
     return scan.jsons.has(main.title + ".json") && romThere;
   }
