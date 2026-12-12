@@ -649,7 +649,7 @@
     #secswitch{order:5}
   }
   @media (max-width:1100px){ .vctxt{display:none} }
-  @media (max-width:860px){ .pilot-rowact{display:none!important} }
+  body.no-fsa .pilot-rowact,body.no-fsa .pilot-cvbox{display:none!important}
 </style>
 </head>
 <body>
@@ -4505,7 +4505,8 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     });
     if (!window.showDirectoryPicker){ sdB.disabled = true; libB.disabled = true; rescanB.disabled = true; st.textContent = "Chrome or Edge required"; }
   }
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", wireBanner); else wireBanner();
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", wireBanner); else if (!window.showDirectoryPicker) document.body.classList.add("no-fsa");
+  wireBanner();
   // Avertissement experimental a l'ouverture (Syl, 2026-12-10).
   (async () => {
     try { if (localStorage.getItem("padb_pilot_warned")) return; } catch (e) {}
