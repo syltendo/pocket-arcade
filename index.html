@@ -4332,6 +4332,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     } catch (e) { return null; }
   }
   function wireBanner(){
+    if (document.querySelector(".pilot-side")) return;
     const scanBtn = document.getElementById("scanbtn");
     if (!scanBtn) return void setTimeout(wireBanner, 120);
     scanBtn.style.display = "none"; // remplace par le bouton SD du pilote (meme choix, scan + install)
@@ -4510,8 +4511,8 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     });
     if (!window.showDirectoryPicker){ sdB.disabled = true; libB.disabled = true; rescanB.disabled = true; st.textContent = "Chrome or Edge required"; }
   }
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", wireBanner); else if (!window.showDirectoryPicker) document.body.classList.add("no-fsa");
-  wireBanner();
+  if (!window.showDirectoryPicker) document.body.classList.add("no-fsa");
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", wireBanner); else wireBanner();
   // Avertissement experimental a l'ouverture (Syl, 2026-12-10).
   (async () => {
     try { if (localStorage.getItem("padb_pilot_warned")) return; } catch (e) {}
