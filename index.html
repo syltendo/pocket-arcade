@@ -5689,7 +5689,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       pop.body.innerHTML = "";
       const intro = document.createElement("div");
       intro.className = "pp-note";
-      intro.textContent = "Game JSONs live in Assets/" + pid + "/" + coreId + "/. Sorting into genre folders moves the main games into genre folders inside that folder; _alternatives always stays at its root. Restore original layout undoes it.";
+      intro.textContent = "Game JSONs live in Assets/" + pid + "/" + coreId + "/. Sorting into genre folders moves the main games into genre folders inside that folder; _alternatives always stays at its root.";
       pop.body.appendChild(intro);
       if (filed){
         const n = document.createElement("div");
@@ -5745,6 +5745,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       const fileBtn = document.createElement("button");
       fileBtn.type = "button"; fileBtn.className = "pp-orgbtn primary";
       fileBtn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" style="vertical-align:-3px;margin-right:5px"><path fill="#f5b921" d="M3 5a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v1H3z"/><path fill="#ffcf4d" d="M3 8h18l-1.6 9.2A2 2 0 0 1 17.4 19H5.6a2 2 0 0 1-2-1.8z"/></svg>Sort into genre folders';
+      fileBtn.title = "Move the main game JSONs into genre folders inside the core folder";
       fileBtn.disabled = !root.length;
       fileBtn.addEventListener("click", async () => { fileBtn.disabled = true; await fileCoreByGenre(dbPid, core, pop.collect); await render(); });
       const backBtn = document.createElement("button");
