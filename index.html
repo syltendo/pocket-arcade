@@ -1115,9 +1115,10 @@ function ensureCoreShell(){
   if (window.bindTheme) bindTheme();
 }
 function authorLinks(authors){
-  const as = [...new Set((authors || []).map(a => a.name).filter(Boolean))];
+  const seen = new Set(), as = [];
+  for (const a of authors || []) if (a.name && !seen.has(a.name)){ seen.add(a.name); as.push(a); }
   if (!as.length) return "\u2014";
-  return as.map(n => `<span class="flink" data-author="${esc(n)}">${esc(n)}</span>`).join(", ");
+  return as.map(a => { const gh = (a.url || "").match(/^https:\/\/github\.com\/([A-Za-z0-9-]+)/); return `<span class="flink" data-author="${esc(a.name)}">${gh ? `<img class="authorico" src="https://github.com/${gh[1]}.png?size=40" alt="" loading="lazy" onerror="this.remove()">` : ""}${esc(a.name)}</span>`; }).join(", ");
 }
 function renderCoreIndex(){
   CVIEW = "index";
@@ -1171,7 +1172,7 @@ function renderCoreHead(){
   if (cdesc) parts.push(`<span class="descwhite">${descHtml(cdesc)}${clink ? ` <a href="${esc(clink.href)}" target="_blank" rel="noopener">${esc(clink.label)}</a>` : ""}</span>${ADMIN_MODE ? ` <button type="button" class="adminbtn" id="cv-descedit" title="Edit the core description">✎ Edit (Admin)</button>` : ""}`);
   else if (ADMIN_MODE) parts.push(`<button type="button" class="adminbtn" id="cv-descedit">✎ Add a description…</button>`);
   const meta = [];
-  if (e.authors.length) meta.push(`by ${e.authors.map(a => { const gh = (a.url || "").match(/^https:\/\/github\.com\/([A-Za-z0-9-]+)/); return `<a href="${esc(a.url)}" target="_blank" rel="noopener">${gh ? `<img class="authorico" src="https://github.com/${gh[1]}.png?size=40" alt="" loading="lazy" onerror="this.remove()">` : ""}${esc(a.name)}</a>`; }).join(", ")}`);
+  if (e.authors.length) meta.push(`${e.authors.map(a => { const gh = (a.url || "").match(/^https:\/\/github\.com\/([A-Za-z0-9-]+)/); return `<a href="${esc(a.url)}" target="_blank" rel="noopener">${gh ? `<img class="authorico" src="https://github.com/${gh[1]}.png?size=40" alt="" loading="lazy" onerror="this.remove()">` : ""}${esc(a.name)}</a>`; }).join(", ")}`);
   if (m.fund && m.fund.length) meta.push(`<span class="fundlinks">♥ Support: ${m.fund.map(f => `<a href="${esc(f.url)}" target="_blank" rel="noopener">${esc(f.label)}</a>`).join(" · ")}</span>`);
   if (m.v && /^v?\d+\.\d+/.test(m.v)) meta.push("Version " + m.v.replace(/^v/, ""));
   if (m.u) meta.push("Updated " + fmtDate(m.u));
