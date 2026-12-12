@@ -5469,7 +5469,14 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   // --- Vue Cores : installer / retirer un core ---
   async function coreState(coreId){
     const d = await getDir(SD, ["Cores", coreId], false);
-    return !!(d && await getFileH(d, "core.json"));
+    if (d && await getFileH(d, "core.json")) return true;
+    // Casse differente sur la carte (Spiritualized.NES vs dossier reel)
+    const coresDir = await getDir(SD, ["Cores"], false);
+    if (!coresDir) return false;
+    for await (const h of coresDir.values())
+      if (h.kind === "directory" && h.name.toLowerCase() === coreId.toLowerCase())
+        return !!(await getFileH(h, "core.json"));
+    return false;
   }
   // Les records portent soit le pid nu ("jt1942"), soit "Nom · pid"
   // ("Capcom CPS-1 · jtcps1") : pidOfString (le helper du site) normalise.
