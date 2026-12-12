@@ -5450,7 +5450,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       if (rom) lines.push("Assets/" + rpid + "/common/" + rom);
       if (dir) lines.push("Assets/" + rpid + "/common/" + dir + "/");
       if (json) lines.push("Assets/" + rpid + "/" + ((instScan.jsonPaths && instScan.jsonPaths[json]) || ((core ? core.coreId + "/" : "") + json)));
-      b._lab.title = lines.join("\n");
+      b._lab.title = lines.map(l => "• " + l).join("\n");
     }
     const main = (g.versions || [])[0] || { set: g.set };
     const srcMissing = !inst && LIBINDEX && main.set && !LIBINDEX.has((main.set + ".rom").toLowerCase()) && !LIBINDEX.has((main.set + ".zip").toLowerCase());
