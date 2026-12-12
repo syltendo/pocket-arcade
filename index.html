@@ -4096,6 +4096,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   #pilot-coreopts{margin:6px 0 4px}
   .pilot-corepill-btn{font:inherit;font-size:12.5px;font-weight:600;padding:4px 12px;border-radius:7px;border:1px solid var(--accent);background:var(--accent);color:#fff;cursor:pointer;margin-left:8px;vertical-align:3px;white-space:nowrap}
   .pilot-updatebtn{background:var(--hl);border-color:var(--hl);color:var(--hl-text)}
+  .pilot-iv{color:var(--muted);font-size:12.5px;white-space:nowrap}
   .pilot-cvupdate{font-size:12.5px;font-weight:600;padding:4px 12px;border-radius:7px;background:var(--hl);border:1px solid var(--hl);color:var(--hl-text);white-space:nowrap}
   .pilot-cvupdate:hover{border-color:var(--hl)}
   .pp-uphint{color:var(--muted);font-size:12px;margin-left:8px}
@@ -6796,8 +6797,9 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       const up = document.createElement("button");
       up.type = "button"; up.className = "pilot-rowbtn pilot-cvupdate"; up.textContent = "⬆ Update"; up.style.display = "none";
       up.addEventListener("click", () => cvUpdate(pid, b));
-      b._lab = lab; b._ub = ub; b._up = up;
-      box.appendChild(b); box.appendChild(lab); box.appendChild(up); box.appendChild(ub);
+      const iv = document.createElement("span"); iv.className = "pilot-iv"; iv.style.display = "none";
+      b._lab = lab; b._ub = ub; b._up = up; b._iv = iv;
+      box.appendChild(b); box.appendChild(lab); box.appendChild(iv); box.appendChild(up); box.appendChild(ub);
       titleTd.appendChild(box);
       updateCvBtn(pid, b);
     }
@@ -6815,8 +6817,9 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       const up = document.createElement("button");
       up.type = "button"; up.className = "pilot-rowbtn pilot-cvupdate"; up.textContent = "⬆ Update"; up.style.display = "none";
       up.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); cvUpdate(pid, b); });
-      b._lab = lab; b._ub = ub; b._up = up;
-      box.appendChild(b); box.appendChild(lab); box.appendChild(up); box.appendChild(ub);
+      const iv = document.createElement("span"); iv.className = "pilot-iv"; iv.style.display = "none";
+      b._lab = lab; b._ub = ub; b._up = up; b._iv = iv;
+      box.appendChild(b); box.appendChild(lab); box.appendChild(iv); box.appendChild(up); box.appendChild(ub);
       card.appendChild(box);
       updateCvBtn(pid, b);
     }
@@ -6824,8 +6827,8 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   async function updateCvBtn(pid, b){
     const core = await resolveCore(pid);
     const lab = b._lab;
-    if (!core){ b.textContent = "—"; b.disabled = true; b.title = "No downloadable core in the Library"; b.style.display = ""; b.dataset.inst = ""; if (lab) lab.style.display = "none"; if (b._ub) b._ub.style.display = "none"; if (b._up) b._up.style.display = "none"; return; }
-    if (!SD){ b.textContent = "⬇ Install core"; b.disabled = true; b.style.display = ""; b.dataset.inst = ""; if (lab) lab.style.display = "none"; if (b._ub) b._ub.style.display = "none"; if (b._up) b._up.style.display = "none"; return; }
+    if (!core){ b.textContent = "—"; b.disabled = true; b.title = "No downloadable core in the Library"; b.style.display = ""; b.dataset.inst = ""; if (lab) lab.style.display = "none"; if (b._ub) b._ub.style.display = "none"; if (b._up) b._up.style.display = "none"; if (b._iv) b._iv.style.display = "none"; return; }
+    if (!SD){ b.textContent = "⬇ Install core"; b.disabled = true; b.style.display = ""; b.dataset.inst = ""; if (lab) lab.style.display = "none"; if (b._ub) b._ub.style.display = "none"; if (b._up) b._up.style.display = "none"; if (b._iv) b._iv.style.display = "none"; return; }
     const inst = await coreState(core.coreId);
     b.dataset.inst = inst ? "1" : "";
     if (inst){
@@ -6839,6 +6842,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
         b._up.style.display = (cinst && cinst.upd) ? "" : "none";
         b._up.textContent = "⬆ Update" + (m.v ? " to " + m.v.replace(/^v/, "") : "");
         b._up.title = "Installed version " + ((cinst && cinst.iv) || "?") + " — install the latest release";
+        if (b._iv){ b._iv.style.display = (cinst && cinst.upd && cinst.iv) ? "" : "none"; b._iv.textContent = cinst && cinst.iv ? "v" + String(cinst.iv).replace(/^v/, "") + " installed" : ""; }
       }
     } else {
       b.textContent = "⬇ Install core";
@@ -6847,6 +6851,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       if (lab) lab.style.display = "none";
       if (b._ub) b._ub.style.display = "none";
       if (b._up) b._up.style.display = "none";
+      if (b._iv) b._iv.style.display = "none";
     }
   }
   async function cvUpdate(pid, b){
