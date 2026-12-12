@@ -4131,6 +4131,8 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   .pilot-imgpop h3{margin:0 0 6px;font-size:17px}
   .pilot-shared-warn{color:#ffb02e}
   .pp-org-group{margin:10px 0}
+  .pp-org-cols{column-count:2;column-gap:22px}
+  .pp-org-cols .pp-org-group{break-inside:avoid}
   .pp-org-group h5{margin:0 0 4px;font-size:13.5px}
   .pp-org-group ul{margin:0;padding-left:18px;font-size:13px;color:var(--muted);line-height:1.5}
   .pilot-imgpop .pp-status{margin:8px 0 0}
@@ -5707,11 +5709,14 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
         n.textContent = "No instance JSONs found for this core yet — install a game first.";
         pop.body.appendChild(n);
       }
+      const cols = document.createElement("div");
+      cols.className = "pp-org-cols";
+      pop.body.appendChild(cols);
       for (const g of [...byGenre.keys()].sort()){
         const grp = document.createElement("div");
         grp.className = "pp-org-group";
         const h = document.createElement("h5");
-        h.textContent = "📁 " + g + "/ (" + byGenre.get(g).length + ")";
+        h.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" style="vertical-align:-3px;margin-right:5px"><path fill="#f5b921" d="M3 5a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v1H3z"/><path fill="#ffcf4d" d="M3 8h18l-1.6 9.2A2 2 0 0 1 17.4 19H5.6a2 2 0 0 1-2-1.8z"/></svg>' + esc(g) + "/ (" + byGenre.get(g).length + ")";
         const ul = document.createElement("ul");
         for (const t of byGenre.get(g).sort()){
           const li = document.createElement("li");
@@ -5719,7 +5724,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
           ul.appendChild(li);
         }
         grp.append(h, ul);
-        pop.body.appendChild(grp);
+        cols.appendChild(grp);
       }
       if (unknown.length){
         const grp = document.createElement("div");
@@ -5733,13 +5738,13 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
           ul.appendChild(li);
         }
         grp.append(h, ul);
-        pop.body.appendChild(grp);
+        cols.appendChild(grp);
       }
       const row = document.createElement("div");
       row.className = "pp-btnrow";
       const fileBtn = document.createElement("button");
       fileBtn.type = "button"; fileBtn.className = "pp-orgbtn primary";
-      fileBtn.textContent = "📁 Sort into genre folders";
+      fileBtn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" style="vertical-align:-3px;margin-right:5px"><path fill="#f5b921" d="M3 5a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v1H3z"/><path fill="#ffcf4d" d="M3 8h18l-1.6 9.2A2 2 0 0 1 17.4 19H5.6a2 2 0 0 1-2-1.8z"/></svg>Sort into genre folders';
       fileBtn.disabled = !root.length;
       fileBtn.addEventListener("click", async () => { fileBtn.disabled = true; await fileCoreByGenre(dbPid, core, pop.collect); await render(); });
       const backBtn = document.createElement("button");
