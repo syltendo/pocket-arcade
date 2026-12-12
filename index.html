@@ -3263,7 +3263,7 @@ async function afProcessImage(file, field){
   const ref = field === "snap" ? (EDIT.base.snap || EDIT.base.tsnap) : (EDIT.base.tsnap || EDIT.base.snap);
   if (ref) {
     const im = new Image();
-    await new Promise((res, rej) => { im.onload = res; im.onerror = rej; im.src = snapUrl(ref); });
+    await new Promise(res => { im.onload = res; im.onerror = res; im.src = snapUrl(ref); });
     tw = im.naturalWidth; th = im.naturalHeight;
   }
   const canvas = document.createElement("canvas");
