@@ -1539,9 +1539,13 @@ function gamePass(r){
   if (port && !(r._ports || []).includes(port)) return false;
   if (year && decade(r.year) !== year) return false;
   if (YEARF !== null && r.year !== YEARF) return false;
-  if (SPECIAL.has("proto") && !r.proto) return false;
-  if (SPECIAL.has("hacks") && !SPECIAL.has("off") && !(r.hack || r.brew)) return false;
-  if (SPECIAL.has("off") && !SPECIAL.has("hacks") && (r.hack || r.brew) && !$("q").value.trim()) return false;
+  if (SPECIAL.size && !$("q").value.trim()) {
+    const cat = (SPECIAL.has("off") && !(r.hack || r.brew))
+      || (SPECIAL.has("hacks") && (r.hack || r.brew))
+      || (SPECIAL.has("proto") && r.proto)
+      || (SPECIAL.has("pat") && r.patreon);
+    if (!cat) return false;
+  }
   if (screen === "v" && r.vertical !== true) return false;
   if (screen === "h" && r.vertical !== false) return false;
   if (scroll === "v" && r.scroll !== "v") return false;
@@ -1573,7 +1577,6 @@ function apply(){
     if (core && !(r.core_authors || []).some(pa => paLabel(r, pa) === core) && !(r.platforms || []).some(p => (coreLabels().get(pidOfString(p)) || p.split(" \u00b7 ")[0]) === core)) return false;
     if (author && !r.authors.includes(author)) return false;
     if (COREF && !(r.core_authors || []).some(pa => paLabel(r, pa) === COREF) && !(r.platforms || []).some(p => (coreLabels().get(pidOfString(p)) || p) === COREF)) return false;
-    if (SPECIAL.has("pat") && !r.patreon) return false;
     const al = activeList();
     if (al && !al.games.includes(keyOf(r))) return false;
     return true;
