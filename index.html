@@ -5998,6 +5998,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
           if (typeof renderCoreHead === "function") renderCoreHead();
         });
         const cinst = (typeof coreInstall === "function") ? coreInstall(pid) : null;
+        if (cinst && cinst.upd && cinst.iv) s.textContent = "✓ Version " + String(cinst.iv).replace(/^v/, "") + " installed";
         if (cinst && cinst.upd){
           const m = (typeof CORES !== "undefined" && CORES[pid]) || {};
           const up = document.createElement("button");
