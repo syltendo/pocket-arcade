@@ -5751,6 +5751,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       const backBtn = document.createElement("button");
       backBtn.type = "button"; backBtn.className = "pp-orgbtn";
       backBtn.textContent = "↩ Restore original layout";
+      backBtn.title = "Move every game JSON back to the core folder root, as the release ships them";
       backBtn.disabled = !filed;
       backBtn.addEventListener("click", async () => { backBtn.disabled = true; await unfileCore(dbPid, core, pop.collect); await render(); });
       row.append(fileBtn, backBtn);
