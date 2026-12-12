@@ -5669,7 +5669,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   }
   async function openOrganizePopup(dbPid, core){
     const pid = core.pid || dbPid, coreId = core.coreId;
-    const pop = openPilotPopup("Organize games", [{ label: "Cancel" }]);
+    const pop = openPilotPopup("Organize games", [{ label: "Done" }]);
     const render = async () => {
       pop.body.innerHTML = '<div class="pp-note">Reading the card…</div>';
       const genreOf = genreResolver(dbPid);
