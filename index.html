@@ -5441,6 +5441,15 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     }
     const commonDir = await getDir(SD, ["Assets", pid, "common"], false);
     if (commonDir && await getFileH(commonDir, romName)){ await commonDir.removeEntry(romName); removed.push("common/" + romName); }
+    if (commonDir && main.set){
+      for await (const h of commonDir.values()){
+        if (h.kind === "directory" && h.name.toLowerCase() === String(main.set).toLowerCase()){
+          await removeTree(commonDir, h.name);
+          removed.push("common/" + h.name + "/");
+        }
+      }
+    }
+    for (const p2 of (g.platforms || [])) invalidateScan(ppid(p2));
     invalidateScan(dbPid);
     if (removed.length){ L("Removed for " + g.title + ": " + removed.join(", ") + " (core left in place).", "ok"); return true; }
     L("Nothing to remove for " + g.title + ".", "err");
@@ -5586,10 +5595,12 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       const cap = errCapture(batchLog);
       if (!(await install(g, cap.log, barProg))) installFailedPopup(g.title, cap.errs);
     }
+    for (const p2 of (g.platforms || [])) invalidateScan(ppid(p2));
     invalidateScan(pid);
     // Mettre a jour le filtre On card / Not on card sans rescan complet
     try {
-      const nowInst = await gameInstalled(g, await scanPlatform(pid));
+      let nowInst = false;
+      for (const p2 of (g.platforms || [])) if (await gameInstalled(g, await scanPlatform(ppid(p2)))) { nowInst = true; break; }
       if (typeof CARDSET !== "undefined"){
         if (nowInst) CARDSET.add(key); else CARDSET.delete(key);
         if (typeof CARDF !== "undefined" && CARDF !== "all" && typeof apply === "function") apply();
