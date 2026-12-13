@@ -5617,8 +5617,11 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     const libHasNeo = LIBINDEX && [...LIBINDEX].some(n => /\.(neo|mlz|zip)$/.test(n) && neoNameMatches(g, n));
     const srcMissing = !inst && LIBINDEX && main.set && !LIBINDEX.has((main.set + ".rom").toLowerCase()) && !LIBINDEX.has((main.set + ".zip").toLowerCase()) && !libHasNeo;
     const isNgGame = (g.platforms || []).map(ppid).some(x => x === "neogeo" || x === "neomillie" || x === "ng");
-    b.classList.toggle("pilot-remove", !!inst);
-    b.textContent = isNgGame ? (inst ? "Remove folder" : srcMissing ? "⬇ Install folder ⚠" : "⬇ Install folder") : (inst ? "Remove" : srcMissing ? "⬇ Install ⚠" : "⬇ Install");
+    const mainSets = [main.set, ...(g.versions || []).map(v => v.set)].filter(Boolean);
+    const hasFolder = instScan && mainSets.some(s => instScan.dirs && instScan.dirs.has(s.toLowerCase()));
+    const mainInst = isNgGame ? hasFolder : inst;
+    b.classList.toggle("pilot-remove", !!mainInst);
+    b.textContent = isNgGame ? (mainInst ? "Remove folder" : srcMissing ? "⬇ Install folder ⚠" : "⬇ Install folder") : (inst ? "Remove" : srcMissing ? "⬇ Install ⚠" : "⬇ Install");
     if (b._lab) b._lab.style.display = inst ? "" : "none";
     if (b._neo){
       const sets2 = [main.set, ...(g.versions || []).map(v => v.set)].filter(Boolean);
