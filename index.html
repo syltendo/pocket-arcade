@@ -3237,6 +3237,9 @@ function ensureAdminModal(){
     </div>
   </div>`);
   document.querySelectorAll("[data-afclose]").forEach(b => b.addEventListener("click", closeAdminModal));
+  let afDownOnBackdrop = false;
+  $("admin-modal").addEventListener("mousedown", e => { afDownOnBackdrop = e.target === $("admin-modal"); });
+  $("admin-modal").addEventListener("click", e => { if (afDownOnBackdrop && e.target === $("admin-modal")) closeAdminModal(); afDownOnBackdrop = false; });
   document.addEventListener("keydown", e => { if (e.key === "Escape" && $("admin-modal") && !$("admin-modal").hidden) closeAdminModal(); });
   $("af-reg-add").addEventListener("click", () => { $("af-regional").appendChild(afRegionalRow(null)); });
   $("af-port-add").addEventListener("click", () => { $("af-ports").appendChild(afPortRow(null)); });
