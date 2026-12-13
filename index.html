@@ -1016,6 +1016,11 @@ function paPid(r, pa){ return pa.pid || pidOfString(platStringFor(r, pa.platform
 function paLabel(r, pa){ return coreLabels().get(paPid(r, pa)) || pa.platform; }
 function verLabel(v){ return (v && /^v?\d+\.\d+/.test(v)) ? v.replace(/^v/, "") : "\u2014"; }
 function ensureCores(cb){ if (CORES) return cb(); fetch("cores.json", { cache: "no-cache" }).then(r => r.ok ? r.json() : {}).catch(() => ({})).then(c => { CORES = c; cb(); }); }
+// Historique des releases : hist.json separe de cores.json
+// (audit 2026-12-13), charge a la premiere page core seulement.
+let HIST = null, HIST_PROMISE = null;
+function ensureHist(){ if (!HIST_PROMISE) HIST_PROMISE = fetch("hist.json", { cache: "no-cache" }).then(r => r.ok ? r.json() : {}).catch(() => ({})).then(h => { HIST = h; return h; }); return HIST_PROMISE; }
+function histOf(pid){ return (HIST && HIST[pid]) || (CORES && CORES[pid] && CORES[pid].hist) || null; }
 function showCoreUI(){ const wasHidden = $("coreview").hidden; $("mainview").hidden = true; $("coreview").hidden = false; if (wasHidden) window.scrollTo(0, 0); }
 function closeCoreUI(){ $("coreview").hidden = true; $("mainview").hidden = false; }
 let CV_QUERY = "", CV_VIEW = "grid";
@@ -1168,6 +1173,7 @@ function renderCoreIndex(){
 function renderCoreHead(){
   const e = coreInfoMap().get(COREVIEW.pid);
   if (!e) return;
+  if (!HIST){ const _hp = COREVIEW.pid; ensureHist().then(() => { if (COREVIEW && COREVIEW.pid === _hp) renderCoreHead(); }); }
   const m = (CORES && CORES[COREVIEW.pid]) || {};
   $("listhead").hidden = false;
   const title = $("listtitle");
@@ -1185,7 +1191,8 @@ function renderCoreHead(){
   if (m.v && /^v?\d+\.\d+/.test(m.v)) meta.push("Version " + m.v.replace(/^v/, ""));
   if (m.u) meta.push("Updated " + fmtDate(m.u));
   if (m.r && m.r !== m.u) meta.push("First released " + fmtDate(m.r));
-  const histHtml = (m.hist && m.hist.length) ? `<a href="#" id="cv-histlink">Release history (${m.hist.length})</a><span id="cv-hist" hidden>${m.hist.map(h => `<br>${fmtDate(h.d)} — ${esc(h.v)}`).join("")}</span>` : "";
+  const _hist = histOf(COREVIEW.pid);
+  const histHtml = (_hist && _hist.length) ? `<a href="#" id="cv-histlink">Release history (${_hist.length})</a><span id="cv-hist" hidden>${_hist.map(h => `<br>${fmtDate(h.d)} — ${esc(h.v)}`).join("")}</span>` : "";
   const cinst = coreInstall(COREVIEW.pid);
   if (cinst && cinst.installed && cinst.upd && cinst.iv) meta.push("Installed version " + cinst.iv.replace(/^v/, ""));
   if (meta.length){
@@ -6351,11 +6358,11 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   function decorateHist(pid, core){
     const hist = document.getElementById("cv-hist");
     if (!hist || !SD || !core.releases) return;
-    const m = (typeof CORES !== "undefined" && CORES[pid]) || {};
-    if (!m.hist || hist.dataset.pilot) return;
+    const _hist = (typeof histOf === "function") ? histOf(pid) : null;
+    if (!_hist || hist.dataset.pilot) return;
     hist.dataset.pilot = "1";
     hist.innerHTML = "";
-    for (const h of m.hist){
+    for (const h of _hist){
       const line = document.createElement("span");
       line.textContent = fmtDate(h.d) + " — " + h.v;
       const rel = core.releases.find(r => r.v === h.v);
