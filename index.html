@@ -1055,7 +1055,6 @@ function cvSideFiltered(infos){
     if (core && e.label !== core) return false;
     if (COREF && e.label !== COREF) return false;
     if (author && !e.authors.some(a => a.name === author)) return false;
-    if (SPECIAL.has("pat") && !e.patreon) return false;
     if (pass) {
       const fk = [];
       for (const k of e.keys) if (pass.has(k)) fk.push(k);
@@ -1541,10 +1540,10 @@ function gamePass(r){
   if (YEARF !== null && r.year !== YEARF) return false;
   if (SPECIAL.size && !$("q").value.trim()) {
     const cat = (SPECIAL.has("off") && !(r.hack || r.brew))
-      || (SPECIAL.has("hacks") && (r.hack || r.brew))
-      || (SPECIAL.has("proto") && r.proto)
-      || (SPECIAL.has("pat") && r.patreon);
-    if (!cat) return false;
+      || (SPECIAL.has("hacks") && (r.hack || r.brew));
+    if ((SPECIAL.has("off") || SPECIAL.has("hacks")) && !cat) return false;
+    if (SPECIAL.has("proto") && !r.proto) return false;
+    if (SPECIAL.has("pat") && !r.patreon) return false;
   }
   if (screen === "v" && r.vertical !== true) return false;
   if (screen === "h" && r.vertical !== false) return false;
