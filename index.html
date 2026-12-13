@@ -522,6 +522,9 @@
   /* pan-y sur la carte elle-meme (conteneur scrollable en portrait) :
      sinon le navigateur annule le pointer des le premier move horizontal. */
   body.lb2 #lb2-wrap,body.lb2 #lb2-wrap *{touch-action:pan-y}
+  body.lb2 #lb2-wrap{-webkit-touch-callout:none}
+  #lightbox{overscroll-behavior:none}
+  #lightbox img,#lightbox video{-webkit-touch-callout:none}
   body.lb2 #lb2-wrap.lb-dragging{transition:none!important;user-select:none;-webkit-user-select:none}
   body.lb2 #lb2-wrap.lb-sliding{transition:transform .34s cubic-bezier(.22,.61,.36,1)}
   #lb-img{-webkit-user-drag:none;user-select:none}
@@ -3298,7 +3301,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-13 15:52";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-13 15:54";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
 function syncSiteVersion(){ const th = document.querySelector("#tablewrap th.c-snap"); if (th) th.innerHTML = IS_ADMIN ? `<span style="font-size:10px;font-weight:400;color:var(--muted);white-space:nowrap" title="Site version (admin only)">${SITE_VERSION}</span>` : ""; }
 let OVERRIDES = {};        // key -> {fields, updated_at}
 let OVERRIDE_NOTES = {};   // key -> note text carried by an override
@@ -4208,60 +4211,106 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   // Screenshot lightbox: click a snap to see it large, click anywhere
   // (or Esc) to close. (Syl, 2026-11-24)
   const LB = $("lightbox");
-  // Carrousel (Syl, 2026-12-13) : la carte suit le doigt (pointer
-  // events, touch + souris), la voisine entre en face ; relacher au-dela
-  // du seuil ou avec de l'elan change de jeu, sinon retour elastique.
-  // touch-action:pan-y laisse le navigateur gerer le scroll vertical
-  // des infos et nous livre le geste horizontal (pointercancel si le
-  // geste devient vertical avant verrouillage).
+  // Carrousel (Syl, 2026-12-13) : la carte suit le doigt, la voisine
+  // entre en face ; relacher au-dela du seuil ou avec de l'elan change
+  // de jeu, sinon retour elastique.
+  // Tactile = Touch Events, pas Pointer Events : sur WebKit (Chrome /
+  // Safari iOS) le scroll natif du conteneur portrait reprend le geste
+  // et envoie pointercancel, ce qui snapait la carte a tous les coups
+  // (signale par Syl le 2026-12-13) ; les touchmove continuent
+  // d'arriver, et preventDefault des le verrouillage horizontal
+  // empeche la reprise. touch-action:pan-y laisse le scroll vertical
+  // des infos au navigateur. Souris/stylet = Pointer Events.
   const _clb = $("lb-close");
   if (_clb) LB.appendChild(_clb);   // hors de la carte : ne glisse pas avec elle
   const _limg = $("lb-img");
   if (_limg) _limg.draggable = false;
-  LB.addEventListener("pointerdown", e => {
-    if (LB.hidden || !e.isPrimary || (e.pointerType === "mouse" && e.button !== 0)) return;
-    if (e.target.closest("button, a, input, textarea, select, [contenteditable], .mynote")) return;
+  const lbDragBegin = (id, x, y, target, touch) => {
+    if (LB.hidden) return false;
+    if (target.closest && target.closest("button, a, input, textarea, select, [contenteditable], .mynote")) return false;
     if (LB_SLIDE) lbFinishSlide();
     if (LB_WHEEL) { clearTimeout(LB_WHEEL.timer); const w = LB_WHEEL; LB_WHEEL = null; lbDragRelease(w, false); if (LB_SLIDE) lbFinishSlide(false); }
-    LB_DRAG = { id: e.pointerId, sx: e.clientX, sy: e.clientY, dx: 0, cur: 0,
+    LB_DRAG = { id, touch: !!touch, sx: x, sy: y, dx: 0, cur: 0,
                 locked: false, dead: false, ghost: null, dir: 0,
-                samples: [{ x: e.clientX, t: Date.now() }] };
-  });
-  LB.addEventListener("pointermove", e => {
-    if (!LB_DRAG || e.pointerId !== LB_DRAG.id) return;
-    const s = LB_DRAG;
-    if (s.dead) return;
-    const dx = e.clientX - s.sx, dy = e.clientY - s.sy;
-    const now = Date.now();
-    s.samples.push({ x: e.clientX, t: now });
+                samples: [{ x, t: Date.now() }] };
+    return true;
+  };
+  // true des que le verrouillage horizontal est acquis (l'appelant
+  // preventDefault : scroll natif et clic synthetise supprimes).
+  const lbDragTrack = (s, x, y) => {
+    if (s.dead) return false;
+    const dx = x - s.sx, dy = y - s.sy, now = Date.now();
+    s.samples.push({ x, t: now });
     s.samples = s.samples.filter(p => now - p.t <= 120);
     if (!s.locked) {
-      if (Math.abs(dy) > 10 && Math.abs(dy) >= Math.abs(dx)) { s.dead = true; return; }
-      if (Math.abs(dx) < 8 || Math.abs(dx) < 1.3 * Math.abs(dy)) return;
+      if (Math.abs(dy) > 10 && Math.abs(dy) >= Math.abs(dx)) { s.dead = true; return false; }
+      if (Math.abs(dx) < (s.touch ? 6 : 8) || Math.abs(dx) < 1.3 * Math.abs(dy)) return false;
       s.locked = true;
-      try { LB.setPointerCapture(e.pointerId); } catch (err) {}
       const w = $("lb2-wrap"); if (w) w.classList.add("lb-dragging");
       try { const sel = window.getSelection && getSelection(); if (sel) sel.removeAllRanges(); } catch (err) {}
     }
-    e.preventDefault();
     lbDragMove(s, dx);
-  });
-  const lbPointerEnd = (e, cancelled) => {
-    if (!LB_DRAG || e.pointerId !== LB_DRAG.id) return;
-    const s = LB_DRAG; LB_DRAG = null;
+    return true;
+  };
+  const lbDragFinish = (s, x, cancelled, forceSnap) => {
     if (!s.locked) return;
     TAP_GUARD = { t: Date.now() };   // avale le clic synthetise (backdrop)
     const now = Date.now();
     const old = s.samples.find(p => now - p.t <= 110) || s.samples[0];
-    const vx = (old && now > old.t) ? (e.clientX - old.x) / (now - old.t) : 0;
+    const vx = (old && now > old.t) ? (x - old.x) / (now - old.t) : 0;
     const stride = s.ghost ? s.ghost.stride : window.innerWidth;
-    const commit = !cancelled && !!s.ghost &&
-      (Math.abs(s.cur) > Math.min(130, stride * 0.22) ||
-       (Math.abs(s.cur) > 48 && Math.abs(vx) > 0.45 && Math.sign(vx) === Math.sign(s.cur)));
+    const past = Math.abs(s.cur) > Math.min(110, stride * 0.18);
+    // Cancel (reprise scroll/systeme) apres le seuil : l'intention est
+    // claire, on commit quand meme, sinon snap systematique sur iOS.
+    const commit = !forceSnap && !!s.ghost && (past ||
+      (!cancelled && Math.abs(s.cur) > 40 && Math.abs(vx) > 0.35 && Math.sign(vx) === Math.sign(s.cur)));
     lbDragRelease(s, commit);
+  };
+  LB.addEventListener("pointerdown", e => {
+    if (e.pointerType === "touch") return;   // tactile : Touch Events ci-dessous
+    if (!e.isPrimary || (e.pointerType === "mouse" && e.button !== 0)) return;
+    lbDragBegin(e.pointerId, e.clientX, e.clientY, e.target, false);
+  });
+  LB.addEventListener("pointermove", e => {
+    if (!LB_DRAG || LB_DRAG.touch || e.pointerId !== LB_DRAG.id) return;
+    const was = LB_DRAG.locked;
+    if (lbDragTrack(LB_DRAG, e.clientX, e.clientY)) {
+      e.preventDefault();
+      // Capture souris/stylet seulement : sur un pointeur tactile,
+      // WebKit la reprend et annule le geste.
+      if (!was) { try { LB.setPointerCapture(e.pointerId); } catch (err) {} }
+    }
+  });
+  const lbPointerEnd = (e, cancelled) => {
+    if (!LB_DRAG || LB_DRAG.touch || e.pointerId !== LB_DRAG.id) return;
+    const s = LB_DRAG; LB_DRAG = null;
+    lbDragFinish(s, e.clientX, cancelled);
   };
   LB.addEventListener("pointerup", e => lbPointerEnd(e, false));
   LB.addEventListener("pointercancel", e => lbPointerEnd(e, true));
+  LB.addEventListener("touchstart", e => {
+    if (e.touches.length !== 1) {
+      if (LB_DRAG && LB_DRAG.touch) { const s = LB_DRAG; LB_DRAG = null; lbDragFinish(s, s.sx + (s.cur || 0), true, true); }
+      return;
+    }
+    const t = e.touches[0];
+    lbDragBegin(t.identifier, t.clientX, t.clientY, e.target, true);
+  }, { passive: true });
+  LB.addEventListener("touchmove", e => {
+    if (!LB_DRAG || !LB_DRAG.touch) return;
+    const t = [...e.changedTouches].find(t => t.identifier === LB_DRAG.id);
+    if (!t) return;
+    if (lbDragTrack(LB_DRAG, t.clientX, t.clientY) && e.cancelable) e.preventDefault();
+  }, { passive: false });
+  const lbTouchEnd = (e, cancelled) => {
+    if (!LB_DRAG || !LB_DRAG.touch) return;
+    const t = [...e.changedTouches].find(t => t.identifier === LB_DRAG.id);
+    if (!t) return;
+    const s = LB_DRAG; LB_DRAG = null;
+    lbDragFinish(s, t.clientX, cancelled);
+  };
+  LB.addEventListener("touchend", e => lbTouchEnd(e, false), { passive: true });
+  LB.addEventListener("touchcancel", e => lbTouchEnd(e, true), { passive: true });
   // Trackpad / molette horizontale (desktop) : meme suivi, les doigts
   // qui partent a gauche (deltaX positif) emmenent la carte a gauche.
   // Le scroll vertical des infos reste intact ; verrou apres commit
