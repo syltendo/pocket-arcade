@@ -4363,7 +4363,11 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     libRow.className = "pilot-librow";
     libRow.append(libB, rescanB, libForgetB);
     const recRow = document.createElement("div"); recRow.className = "pilot-recrow"; recRow.append(recB, recForgetB);
-    b.append(sdB, libRow, recRow);
+    const updB = mk("pilot-updall", "⬆ Update all cores");
+    updB.title = "Download and install every available core update";
+    updB.style.display = "none";
+    updB.addEventListener("click", () => updateAllCores());
+    b.append(sdB, libRow, recRow, updB);
     // Le statut vit dans les boutons eux-memes (Syl, 2026-12-10) :
     // "SD Test \u2713" une fois le dossier choisi.
     // Icones monochromes (currentColor), bouton rempli quand monte.
@@ -4373,6 +4377,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       sdB.innerHTML = ICO_SD + esc(SD ? SD.name + " ✓" : "SD card…");
       sdB.classList.toggle("mounted", !!SD);
       libRow.style.display = SD ? "" : "none";
+      const _ub = document.getElementById("pilot-updall"); if (_ub) _ub.style.display = SD ? "" : "none";
       libB.innerHTML = ICO_LIB + esc(LIB ? LIB.name + " ✓" : "ROM library…");
       libB.classList.toggle("mounted", !!LIB);
       libForgetB.style.display = LIB ? "" : "none";
@@ -5740,6 +5745,47 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     if (!moved && !left) L("No instance JSONs found in " + coreId + "/ — nothing to file.", "err");
     else L("Filed " + moved + " JSON(s) by genre for " + coreId + (left ? " (" + left + " left in place — no genre known)" : "") + ".", moved ? "ok" : undefined);
     invalidateScan(dbPid);
+  }
+
+  async function updateAllCores(){
+    if (!SD || typeof CORES === "undefined" || !CORES) return;
+    const ups = [];
+    for (const pid of Object.keys(CORES)){
+      const ci = (typeof coreInstall === "function") ? coreInstall(pid) : null;
+      if (ci && ci.installed && ci.upd) ups.push({ pid, iv: ci.iv, v: CORES[pid].v, label: CORES[pid].label || pid });
+    }
+    if (!ups.length){ askAlert("All installed cores are up to date."); return; }
+    const pop = openPilotPopup("Core updates", [{ label: "Cancel" }]);
+    const intro = document.createElement("div"); intro.className = "pp-note";
+    intro.textContent = ups.length + " update(s) available. Uncheck the ones to skip:";
+    pop.body.appendChild(intro);
+    const boxes = ups.map(u => {
+      const lab = document.createElement("label"); lab.className = "ask-check";
+      const cb = document.createElement("input"); cb.type = "checkbox"; cb.checked = true;
+      lab.append(cb, document.createTextNode(" " + u.label + " — " + String(u.iv || "?").replace(/^v/, "") + " → " + String(u.v || "").replace(/^v/, "")));
+      pop.body.appendChild(lab);
+      return { u, cb };
+    });
+    const go = document.createElement("button");
+    go.type = "button"; go.className = "pp-orgbtn primary"; go.textContent = "Update selected";
+    pop.body.appendChild(go);
+    go.addEventListener("click", async () => {
+      go.disabled = true;
+      const sel = boxes.filter(x => x.cb.checked).map(x => x.u);
+      let ok = 0; const failed = [];
+      for (const u of sel){
+        const core = await resolveCore(u.pid);
+        const rel = core && core.releases && core.releases[0];
+        if (!rel){ failed.push(u.label); continue; }
+        pop.collect("Updating " + core.coreId + "…");
+        await installCoreVersion(u.pid, core, rel.v, rel.url, true);
+        const ci = coreInstall(u.pid);
+        if (ci && !ci.upd) ok++; else failed.push(u.label);
+      }
+      pop.collect("✓ " + ok + " core(s) updated." + (failed.length ? " Failed: " + failed.join(", ") + "." : ""), failed.length ? "err" : "ok");
+      refreshCvBtns(); refreshRowStates();
+      if (typeof renderCoreOpts === "function") renderCoreOpts();
+    });
   }
   async function openOrganizePopup(dbPid, core){
     const pid = core.pid || dbPid, coreId = core.coreId;
