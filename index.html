@@ -3120,6 +3120,7 @@ function applyOverrideFields(r, f){
   if (f.regional !== undefined) r.regional = Array.isArray(f.regional) ? f.regional : [];
   if (f.genres !== undefined) { r.genres = Array.isArray(f.genres) ? f.genres : []; r.genre = r.genres[0] || ""; r.genre_top = r.genre; }
   if (f.wiki !== undefined) r.wiki = f.wiki || null;
+  if (f.series !== undefined) { if (f.series) r.series = f.series; else delete r.series; }
   if (f.manufacturer !== undefined) r.manufacturer = f.manufacturer || "";
   if (f.year !== undefined) r.year = f.year;
   if (f.home_ports !== undefined) { const rawHp = Array.isArray(f.home_ports) ? f.home_ports : []; r.home_ports = rawHp.flatMap(l => OLD_PORT_LABELS[l] || [l]); r._ports = [...new Set(r.home_ports.map(canonPort))]; r.ports_np = r.home_ports.filter(l => NP_PORT_LABELS.has(l)); }
