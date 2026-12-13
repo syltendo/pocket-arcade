@@ -5852,6 +5852,26 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     return fh ? await fh.getFile() : null;
   }
   async function readCardText(parts){ const f = await readCardFile(parts); return f ? await f.text() : null; }
+
+  let platValsCache = null;
+  async function platFieldValues(){
+    if (platValsCache) return platValsCache;
+    const cats = new Set(), mans = new Set();
+    try {
+      const dir = await getDir(SD, ["Platforms"], false);
+      if (dir) for await (const h of dir.values()){
+        if (h.kind !== "file" || !h.name.toLowerCase().endsWith(".json")) continue;
+        try {
+          const pj = JSON.parse(await (await h.getFile()).text());
+          const pf = (pj && pj.platform) || {};
+          if (pf.category) cats.add(String(pf.category));
+          if (pf.manufacturer) mans.add(String(pf.manufacturer));
+        } catch (e) {}
+      }
+    } catch (e) {}
+    platValsCache = { category: [...cats].sort(), manufacturer: [...mans].sort() };
+    return platValsCache;
+  }
   async function readCardJSON(parts){ const t = await readCardText(parts); if (!t) return null; try { return JSON.parse(t); } catch (e) { return null; } }
   // --- Display Modes (memes ids et libelles que Pocket Sync) ---
   const DMODES = [
@@ -6431,6 +6451,15 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
             const inp = document.createElement("input");
             inp.type = key === "year" ? "number" : "text";
             inp.className = "pilot-platinput";
+            if (key === "category" || key === "manufacturer"){
+              const dlId = "plat-dl-" + key;
+              inp.setAttribute("list", dlId);
+              platFieldValues().then(vals => {
+                let dl = document.getElementById(dlId);
+                if (!dl){ dl = document.createElement("datalist"); dl.id = dlId; document.body.appendChild(dl); }
+                dl.innerHTML = vals[key].map(x => `<option value="${esc(x)}">`).join("");
+              });
+            }
             inp.value = (v === undefined || v === null) ? "" : String(v);
             val.replaceWith(inp);
             inp.focus(); inp.select();
@@ -6445,6 +6474,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
                 } else np[key] = inp.value.trim();
                 pj.platform = np;
                 await writeFile(SD, ["Platforms", pid + ".json"], new TextEncoder().encode(JSON.stringify(pj, null, 2)));
+                platValsCache = null;
                 batchLog("✓ Platform info saved to Platforms/" + pid + ".json.", "ok");
               }
               renderTopPlatImg(dbPid, core);
