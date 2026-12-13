@@ -5535,13 +5535,13 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       line1.appendChild(b);
       act.appendChild(line1);
       tdTitle.appendChild(act);
-      const tr = tdTitle.closest("tr");
-      if (tr && !tr.dataset.dropWired){
-        tr.dataset.dropWired = "1";
-        tr.addEventListener("dragover", e => { e.preventDefault(); tr.style.outline = "2px dashed var(--accent)"; });
-        tr.addEventListener("dragleave", () => { tr.style.outline = ""; });
-        tr.addEventListener("drop", async e => {
-          e.preventDefault(); tr.style.outline = "";
+      const trEl = tdTitle.closest("tr");
+      if (trEl && !trEl.dataset.dropWired){
+        trEl.dataset.dropWired = "1";
+        trEl.addEventListener("dragover", e => { e.preventDefault(); trEl.style.outline = "2px dashed var(--accent)"; });
+        trEl.addEventListener("dragleave", () => { trEl.style.outline = ""; });
+        trEl.addEventListener("drop", async e => {
+          e.preventDefault(); trEl.style.outline = "";
           const g3 = recByKey(key); if (!g3 || !SD) return;
           const f = e.dataTransfer.files && e.dataTransfer.files[0];
           if (!f) return;
