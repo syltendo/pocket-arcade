@@ -5612,7 +5612,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
         if (f) return { f, name: nm + ext };
       }
     const norm = s => String(s || "").toLowerCase().replace(/[^a-z0-9]/g, "");
-    const titles = [g.title, main.title, ...(g.versions || []).map(v => v.title)].map(norm).filter(Boolean);
+    const titles = [g.title, main.title, ...(g.versions || []).map(v => v.title)].map(norm).filter(Boolean).sort((a, b) => b.length - a.length);
     const scan = async (dir, depth) => {
       if (depth > 6) return null;
       for await (const h of dir.values()){
