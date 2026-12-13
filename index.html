@@ -4981,7 +4981,31 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     let res;
     try { res = assembleMra(mraText, zipMaps); for (const [off, val] of patches) res.bytes[off] = val; }
     catch (e){ L("MAME conversion failed: " + e.message, "err"); return null; }
-    if (res.asmMd5 && res.asmMd5 !== "None"){
+    // bazset : le md5 de la recette est celui de l'assemblage amont
+    // (upstream), pas forcement du fichier final Pocket (trailer
+    // mode/dips ajoute, ex. Sega System E) — le builder de l'auteur
+    // l'ignore et verifie taille + SHA-256 du manifest. On fait
+    // pareil : SHA-256 final si le manifest le donne (sans header,
+    // l'assemblage EST le fichier final ; avec header, finalize
+    // verifie le SHA-256 apres ajout), payload_md5 si declare.
+    const info = (givenRecipe && givenRecipe.recipe) ? givenRecipe : null;
+    if (info && info.sha256 && !info.header){
+      const actual = await sha256hex(res.bytes);
+      if (actual && actual !== info.sha256.toLowerCase()){
+        L("Assembled ROM does not match the recipe SHA-256 (" + actual + " vs " + info.sha256.toLowerCase() + ") — wrong MAME set version?", "err");
+        return null;
+      }
+      L("Assembled " + main.set + ".rom (" + res.bytes.length.toLocaleString("en-US") + " bytes" + (actual ? ", SHA-256 verified" : "; SHA-256 unavailable in this browser") + ").", "ok");
+    } else if (info && info.payloadMd5){
+      const actual = md5hex(res.bytes);
+      if (actual !== info.payloadMd5.toLowerCase()){
+        L("Assembled ROM does not match the recipe payload MD5 (" + actual + " vs " + info.payloadMd5.toLowerCase() + ") — wrong MAME set version?", "err");
+        return null;
+      }
+      L("Assembled " + main.set + ".rom (" + res.bytes.length.toLocaleString("en-US") + " bytes, MD5 verified).", "ok");
+    } else if (info && info.sha256){
+      L("Assembled " + main.set + ".rom (" + res.bytes.length.toLocaleString("en-US") + " bytes; final SHA-256 checked after the core header).", "ok");
+    } else if (res.asmMd5 && res.asmMd5 !== "None"){
       const actual = md5hex(res.bytes);
       if (actual !== res.asmMd5.toLowerCase()){
         L("Assembled ROM does not match the recipe MD5 (" + actual + " vs " + res.asmMd5 + ") — wrong MAME set version?", "err");
