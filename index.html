@@ -4364,7 +4364,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     libRow.className = "pilot-librow";
     libRow.append(libB, rescanB, libForgetB);
     const recRow = document.createElement("div"); recRow.className = "pilot-recrow"; recRow.append(recB, recForgetB);
-    const updB = mk("pilot-updall", "⬆ Update all cores");
+    const updB = mk("pilot-updall", "⬆ Update all");
     updB.title = "Download and install every available core update";
     updB.style.display = "none";
     updB.addEventListener("click", () => updateAllCores());
