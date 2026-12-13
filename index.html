@@ -2806,7 +2806,8 @@ function decodePlatformBin(buf){
 }
 function cardImgSrc(pid, m){
   const key = ((m && m.img) || (pid + ".png")).replace(/\.png$/i, "").toLowerCase();
-  return CARD_BIN_IMGS[key] || CARD_BIN_IMGS[pid] || ("pimgs/" + encodeURIComponent((m && m.img) || "blank.png"));
+  const alias = { neomillie: "ng", neogeo: "ng" }[key];
+  return CARD_BIN_IMGS[key] || CARD_BIN_IMGS[pid] || (alias && CARD_BIN_IMGS[alias]) || ("pimgs/" + encodeURIComponent((m && m.img) || "blank.png"));
 }
 loadCardImgs();
 let CARDSET = new Set(CARD && CARD.games ? CARD.games : []);
