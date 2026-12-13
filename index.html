@@ -4783,7 +4783,9 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     const out = new Uint8Array(total);
     let o = 0;
     for (const c of chunks){ out.set(c, o); o += c.length; }
-    return { bytes: out, asmMd5: romEl.getAttribute("asm_md5") };
+    const md5Attr = romEl.getAttribute("md5");
+    const hasPatch = [...romEl.children].some(c => c.tagName === "patch");
+    return { bytes: out, asmMd5: romEl.getAttribute("asm_md5") || (!hasPatch && md5Attr && /^[0-9a-f]{32}$/i.test(md5Attr) ? md5Attr : null) };
   }
   const MRACACHE = new Map();
   async function fetchMra(title){
@@ -4831,10 +4833,94 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
             let recipe = JSON.parse(m[2]);
             if (!/<rom[^>]*index=/.test(recipe))
               recipe = recipe.replace(/<rom(\s|>)/, '<rom index="0" zip="' + romName.replace(/\.rom$/i, ".zip") + '"$1');
-            return { recipe, patches: [] };
+            // Champs du manifest apres la recette : taille finale,
+            // header eventuel a ajouter au payload, checksums.
+            let tail = text.slice(re.lastIndex, re.lastIndex + 600);
+            const nxt = tail.indexOf('"output":');
+            if (nxt >= 0) tail = tail.slice(0, nxt);
+            const num = k => { const mm = tail.match(new RegExp('"' + k + '":\\s*(\\d+)')); return mm ? +mm[1] : null; };
+            const str = k => { const mm = tail.match(new RegExp('"' + k + '":\\s*"([^"]+)"')); return mm ? mm[1] : null; };
+            const assetM = text.match(/"asset_directory":\s*"([^"]+)"/);
+            return { recipe, patches: [], size: num("size"), header: str("header"), sha256: str("sha256"), payloadMd5: str("payload_md5"), assetDir: assetM ? assetM[1] : null };
           } catch (e) { return null; }
         }
       }
+    }
+    return null;
+  }
+  // Verification ROM avant ecriture : taille exacte/max declaree par
+  // le core (data.json size_exact, celle que la Pocket controle —
+  // "size bad" sinon) et MD5 declare par l'instance. En cas d'ecart
+  // on refuse et on n'ecrit rien, plutot qu'un jeu qui ne lance pas.
+  function verifyRom(bytes, expect, romName, L){
+    if (!expect) return true;
+    if (expect.sizeExact && bytes.length !== expect.sizeExact){
+      L("ROM size mismatch for " + romName + ": the core expects exactly " + expect.sizeExact.toLocaleString("en-US") + " bytes, got " + bytes.length.toLocaleString("en-US") + " — not written. Wrong MAME set version, or this ROM needs the core author's builder.", "err");
+      return false;
+    }
+    if (expect.sizeMax && bytes.length > expect.sizeMax){
+      L("ROM too large for " + romName + ": the core accepts at most " + expect.sizeMax.toLocaleString("en-US") + " bytes, got " + bytes.length.toLocaleString("en-US") + " — not written.", "err");
+      return false;
+    }
+    if (expect.md5){
+      const actual = md5hex(bytes);
+      if (actual !== expect.md5.toLowerCase()){
+        L("ROM MD5 mismatch for " + romName + " (" + actual + " vs expected " + expect.md5.toLowerCase() + ") — not written. Wrong MAME set version?", "err");
+        return false;
+      }
+    }
+    return true;
+  }
+  function hexToBytes(hex){
+    const out = new Uint8Array(Math.floor(hex.length / 2));
+    for (let i = 0; i < out.length; i++) out[i] = parseInt(hex.substr(i * 2, 2), 16);
+    return out;
+  }
+  async function sha256hex(u8){
+    try {
+      const h = await crypto.subtle.digest("SHA-256", u8);
+      return [...new Uint8Array(h)].map(b => b.toString(16).padStart(2, "0")).join("");
+    } catch (e) { return null; }
+  }
+  // Certains cores bazset (DoCastleFamily, IkkiSunsoft, Nintendo8080,
+  // MysteriousStones) attendent un header devant le payload assemble :
+  // le manifest donne le header (4 octets), la taille finale (payload
+  // + 8) et le SHA-256 du fichier final. La construction exacte des
+  // 8 octets n'est pas documentee : on essaie les formes plausibles
+  // et on ne garde que celle que le checksum du manifest confirme.
+  // Sans confirmation, on refuse plutot que d'ecrire un "size bad".
+  async function finalizeBazsetRom(bytes, info, finalMd5){
+    if (!info || !info.header || !info.size || bytes.length >= info.size) return bytes;
+    const head = hexToBytes(info.header);
+    const pad = info.size - bytes.length;
+    const cat = (...parts) => { const out = new Uint8Array(parts.reduce((a, p) => a + p.length, 0)); let o = 0; for (const p of parts){ out.set(p, o); o += p.length; } return out; };
+    const fill = v => new Uint8Array(Math.max(0, pad - head.length)).fill(v);
+    const headPad = new Uint8Array(pad);
+    for (let i = 0; i < pad; i++) headPad[i] = head[i % head.length];
+    const revPad = new Uint8Array(pad);
+    for (let i = 0; i < pad; i++) revPad[i] = head[head.length - 1 - (i % head.length)];
+    const cands = [
+      cat(headPad, bytes),
+      cat(head, fill(0), bytes),
+      cat(head, fill(0xff), bytes),
+      cat(fill(0), head, bytes),
+      cat(fill(0xff), head, bytes),
+      cat(head, bytes, fill(0)),
+      cat(head, bytes, fill(0xff)),
+      cat(head, bytes, headPad.slice(0, Math.max(0, pad - head.length))),
+      cat(revPad, bytes),
+      cat(bytes, headPad)
+    ];
+    if (pad === head.length * 2){
+      const dup = new Uint8Array(pad);
+      for (let i = 0; i < head.length; i++){ dup[i * 2] = head[i]; dup[i * 2 + 1] = head[i]; }
+      cands.push(cat(dup, bytes));
+    }
+    for (const cand of cands){
+      if (cand.length !== info.size) continue;
+      if (info.sha256){ if (await sha256hex(cand) === info.sha256.toLowerCase()) return cand; }
+      else if (finalMd5){ if (md5hex(cand) === finalMd5.toLowerCase()) return cand; }
+      else return null;
     }
     return null;
   }
@@ -5217,18 +5303,66 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     if (!srcJson && !jsonless) L("Instance JSON \"" + jsonName + "\" not found in the core release.", "err");
     // Le JSON ne s'ecrit qu'une fois la ROM installee (voir plus bas) :
     // un echec ROM ne doit pas laisser un jeu fantome dans le menu.
+    // Destination reelle de la ROM : le data_slot de l'instance peut
+    // designer un sous-dossier du core (bazset IremM62/Dooyong/... :
+    // "roms/<set>.rom" sous Assets/<pid>/<coreId>/, pas common/ —
+    // ecrire dans common/ donnait "no file" sur la Pocket).
+    let instSlot = null;
+    try {
+      const inst = (JSON.parse(new TextDecoder().decode(srcJson)) || {}).instance || {};
+      const slots = inst.data_slots || [];
+      instSlot = slots.find(sl => sl.filename && sl.filename.split("/").pop().toLowerCase() === (romName || "").toLowerCase())
+        || slots.find(sl => /\.rom$/i.test(sl.filename || "")) || null;
+    } catch (e) {}
+    const destParts = instSlot && instSlot.filename && instSlot.filename.includes("/")
+      ? ["Assets", pid, core.coreId, ...instSlot.filename.split("/").filter(Boolean)]
+      : ["Assets", pid, "common", romName];
+    const destName = destParts[destParts.length - 1];
+    // Taille/MD5 attendus : data.json du core (size_exact du slot,
+    // controle par la Pocket) + md5/size eventuels de l'instance.
+    let expect = null;
+    {
+      const djKey = "Cores/" + core.coreId + "/data.json";
+      if (files.has(djKey)) try {
+        const dj = JSON.parse(new TextDecoder().decode(files.get(djKey)));
+        const slots = (dj.data && dj.data.data_slots) || [];
+        const slot = (instSlot && slots.find(sl => sl.id === instSlot.id))
+          || slots.find(sl => (sl.extensions || []).includes("rom"));
+        if (slot && (slot.size_exact || slot.size_maximum))
+          expect = { sizeExact: slot.size_exact || null, sizeMax: slot.size_maximum || null };
+      } catch (e) {}
+      if (instSlot && (instSlot.md5 || instSlot.size))
+        expect = { ...(expect || {}), md5: instSlot.md5 || null, sizeExact: instSlot.size || (expect && expect.sizeExact) || null };
+    }
     const commonDir = await getDir(SD, ["Assets", pid, "common"], true);
-    const destRom = await getFileH(commonDir, romName);
-    let romOk = false;
-    if (destRom){ L("ROM already on the card (" + (await destRom.getFile()).size + " bytes) — not overwritten."); romOk = true; }
+    const destDir = await getDir(SD, destParts.slice(0, -1), false);
+    const destRom = destDir && romName ? await getFileH(destDir, destName) : null;
+    let romOk = false, destOk = false;
+    if (destRom){
+      const f = await destRom.getFile();
+      const sizeBad = expect && ((expect.sizeExact && f.size !== expect.sizeExact) || (expect.sizeMax && f.size > expect.sizeMax));
+      const md5Bad = !sizeBad && expect && expect.md5
+        && md5hex(new Uint8Array(await f.arrayBuffer())) !== expect.md5.toLowerCase();
+      if (!sizeBad && !md5Bad){
+        L("ROM already on the card (" + f.size + " bytes) — not overwritten.");
+        romOk = true; destOk = true;
+      } else {
+        L("ROM already on the card is wrong (" + f.size.toLocaleString("en-US") + " bytes"
+          + (expect.sizeExact ? ", expected " + expect.sizeExact.toLocaleString("en-US") : "")
+          + (md5Bad ? ", MD5 mismatch" : "") + ") — replacing it.");
+      }
+    }
+    if (destOk) { /* ROM deja la et valide */ }
     else if ([...files.keys()].some(k => new RegExp("^Assets/" + pid + "/common/[^/]+\\.rom$", "i").test(k))){
       // La release embarque la ROM (August.Mazinger : mazinger-world.rom)
       const k = [...files.keys()].find(k => new RegExp("^Assets/" + pid + "/common/[^/]+\\.rom$", "i").test(k));
       const name = k.split("/").pop(), bytes = files.get(k);
-      await writeFile(SD, ["Assets", pid, "common", name], bytes);
-      const back = await getFileH(commonDir, name);
-      if (back && (await back.getFile()).size === bytes.length){ L("ROM shipped with the core → common/" + name + " (" + bytes.length + " bytes).", "ok"); romOk = true; }
-      else L("Write verification failed for " + name + ".", "err");
+      if (verifyRom(bytes, expect, name, L)){
+        await writeFile(SD, [...destParts.slice(0, -1), name], bytes);
+        const back = await getFileH(await getDir(SD, destParts.slice(0, -1), false), name);
+        if (back && (await back.getFile()).size === bytes.length){ L("ROM shipped with the core → " + destParts.slice(0, -1).join("/") + "/" + name + " (" + bytes.length + " bytes).", "ok"); romOk = true; }
+        else L("Write verification failed for " + name + ".", "err");
+      }
     }
     else if (await (async () => {
       // NeoMillie 0.6.2+ : fichier .neo/.mlz pret dans la bibliotheque ?
@@ -5292,11 +5426,13 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
         const bytes = await convertFromMame(main, L);
         if (bytes){
           if (prog) prog.update(null, "Writing " + romName + "…");
-          await writeFile(SD, ["Assets", pid, "common", romName], bytes);
-          const back = await getFileH(await getDir(SD, ["Assets", pid, "common"], false), romName);
-          const size = back ? (await back.getFile()).size : -1;
-          if (size === bytes.length){ L("Converted ROM written and verified (" + size + " bytes).", "ok"); romOk = true; }
-          else L("Write verification failed: " + size + " vs " + bytes.length + " bytes.", "err");
+          if (verifyRom(bytes, expect, romName, L)){
+            await writeFile(SD, destParts, bytes);
+            const back = await getFileH(await getDir(SD, destParts.slice(0, -1), false), destName);
+            const size = back ? (await back.getFile()).size : -1;
+            if (size === bytes.length){ L("Converted ROM written and verified (" + size + " bytes) → " + destParts.join("/") + ".", "ok"); romOk = true; }
+            else L("Write verification failed: " + size + " vs " + bytes.length + " bytes.", "err");
+          }
         }
       }
       else if (!found && core.coreId.startsWith("EmDav.CPS3")){
@@ -5304,23 +5440,42 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
         const bytes = await packCps3(main.set, files, L, prog);
         if (bytes){
           if (prog) prog.update(null, "Writing " + romName + "…");
-          await writeFile(SD, ["Assets", pid, "common", romName], bytes);
-          const back = await getFileH(await getDir(SD, ["Assets", pid, "common"], false), romName);
-          const size = back ? (await back.getFile()).size : -1;
-          if (size === bytes.length){ L("Packed ROM written and verified (" + size + " bytes).", "ok"); romOk = true; }
-          else L("Write verification failed: " + size + " vs " + bytes.length + " bytes.", "err");
+          if (verifyRom(bytes, expect, romName, L)){
+            await writeFile(SD, destParts, bytes);
+            const back = await getFileH(await getDir(SD, destParts.slice(0, -1), false), destName);
+            const size = back ? (await back.getFile()).size : -1;
+            if (size === bytes.length){ L("Packed ROM written and verified (" + size + " bytes) → " + destParts.join("/") + ".", "ok"); romOk = true; }
+            else L("Write verification failed: " + size + " vs " + bytes.length + " bytes.", "err");
+          }
         }
       }
       else if (!found && core.coreId.startsWith("bazset.") && bazsetRecipe(files, romName)){
         L("Ready-made " + romName + " not in your library — trying conversion from your MAME zips…");
-        const bytes = await convertFromMame(main, L, bazsetRecipe(files, romName));
+        const recipeInfo = bazsetRecipe(files, romName);
+        let bytes = await convertFromMame(main, L, recipeInfo);
+        if (bytes && recipeInfo.header && recipeInfo.size && bytes.length < recipeInfo.size){
+          const fin = await finalizeBazsetRom(bytes, recipeInfo, instSlot && instSlot.md5);
+          if (fin){
+            L("Core header added (" + (fin.length - bytes.length) + " bytes, checksum verified) — " + fin.length.toLocaleString("en-US") + " bytes total.", "ok");
+            bytes = fin;
+          } else {
+            L("This core's ROM needs a " + (recipeInfo.size - bytes.length) + "-byte header the site could not reconstruct verifiably (expected " + recipeInfo.size.toLocaleString("en-US") + " bytes, assembled payload " + bytes.length.toLocaleString("en-US") + ") — not written. Build it with the core author's ROM Builder and put the ready .rom in your library.", "err");
+            bytes = null;
+          }
+        }
+        if (bytes && recipeInfo.size && bytes.length !== recipeInfo.size){
+          L("Assembled ROM size mismatch for " + romName + ": the core author's recipe expects " + recipeInfo.size.toLocaleString("en-US") + " bytes, got " + bytes.length.toLocaleString("en-US") + " — not written.", "err");
+          bytes = null;
+        }
         if (bytes){
           if (prog) prog.update(null, "Writing " + romName + "…");
-          await writeFile(SD, ["Assets", pid, "common", romName], bytes);
-          const back = await getFileH(await getDir(SD, ["Assets", pid, "common"], false), romName);
-          const size = back ? (await back.getFile()).size : -1;
-          if (size === bytes.length){ L("Converted ROM written and verified (" + size + " bytes).", "ok"); romOk = true; }
-          else L("Write verification failed: " + size + " vs " + bytes.length + " bytes.", "err");
+          if (verifyRom(bytes, expect, romName, L)){
+            await writeFile(SD, destParts, bytes);
+            const back = await getFileH(await getDir(SD, destParts.slice(0, -1), false), destName);
+            const size = back ? (await back.getFile()).size : -1;
+            if (size === bytes.length){ L("Converted ROM written and verified (" + size + " bytes) → " + destParts.join("/") + ".", "ok"); romOk = true; }
+            else L("Write verification failed: " + size + " vs " + bytes.length + " bytes.", "err");
+          }
         }
       }
       else if (!found && (releaseMra(files, main) || await remoteMra(core.coreId, main))){
@@ -5329,22 +5484,31 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
         const bytes = await convertFromMame(main, L, recipe);
         if (bytes){
           if (prog) prog.update(null, "Writing " + romName + "…");
-          await writeFile(SD, ["Assets", pid, "common", romName], bytes);
-          const back = await getFileH(await getDir(SD, ["Assets", pid, "common"], false), romName);
-          const size = back ? (await back.getFile()).size : -1;
-          if (size === bytes.length){ L("Converted ROM written and verified (" + size + " bytes).", "ok"); romOk = true; }
-          else L("Write verification failed: " + size + " vs " + bytes.length + " bytes.", "err");
+          if (verifyRom(bytes, expect, romName, L)){
+            await writeFile(SD, destParts, bytes);
+            const back = await getFileH(await getDir(SD, destParts.slice(0, -1), false), destName);
+            const size = back ? (await back.getFile()).size : -1;
+            if (size === bytes.length){ L("Converted ROM written and verified (" + size + " bytes) → " + destParts.join("/") + ".", "ok"); romOk = true; }
+            else L("Write verification failed: " + size + " vs " + bytes.length + " bytes.", "err");
+          }
         }
       }
       else if (!found) L(pid === "ng" ? "Game folder not found in your library — add the ready-made " + (main.set || main.title) + " folder (or a zip of it) to your library and retry. Neo Geo games cannot be built from a MAME zip yet." : romName ? "ROM not found in your library — add " + romName + " to your library folder and retry (the core is already installed)." : "This game needs its ready-made ROM folder in common/ — the site cannot build it from a MAME zip.", "err");
       else {
         const file = await found.getFile();
         if (prog) prog.update(null, "Copying " + romName + " (" + fmtMB(file.size) + ")…");
-        await writeFile(SD, ["Assets", pid, "common", romName], file);
-        const back = await getFileH(await getDir(SD, ["Assets", pid, "common"], false), romName);
-        const size = back ? (await back.getFile()).size : -1;
-        if (size === file.size) { L("ROM copied and verified (" + size + " bytes).", "ok"); romOk = true; }
-        else L("Copy verification failed: " + size + " vs " + file.size + " bytes.", "err");
+        let payload = file, okToWrite = true;
+        if (expect){
+          payload = new Uint8Array(await file.arrayBuffer());
+          okToWrite = verifyRom(payload, expect, romName, L);
+        }
+        if (okToWrite){
+          await writeFile(SD, destParts, payload);
+          const back = await getFileH(await getDir(SD, destParts.slice(0, -1), false), destName);
+          const size = back ? (await back.getFile()).size : -1;
+          if (size === file.size) { L("ROM copied and verified (" + size + " bytes) → " + destParts.join("/") + ".", "ok"); romOk = true; }
+          else L("Copy verification failed: " + size + " vs " + file.size + " bytes.", "err");
+        }
       }
     }
     if (srcJson && romOk) {
@@ -5364,13 +5528,13 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   const SCANS = {};
   async function scanPlatform(pid){
     if (SCANS[pid]) return SCANS[pid];
-    const res = { jsons: new Set(), roms: new Set(), dirs: new Set(), jsonPaths: {}, neofiles: {} };
+    const res = { jsons: new Set(), roms: new Set(), dirs: new Set(), jsonPaths: {}, romPaths: {}, neofiles: {} };
     SCANS[pid] = res;
     const core = await resolveCore(pid).catch(() => null);
     const rpid = core ? core.pid : pid;
     const platDir = await getDir(SD, ["Assets", rpid], false);
     if (platDir){
-      const walk = async (dir, depth, prefix) => { if (depth > 3) return; for await (const h of dir.values()){ if (h.kind === "file"){ if (h.name.endsWith(".json") && !h.name.startsWith("._")){ res.jsons.add(h.name); if (!res.jsonPaths[h.name]) res.jsonPaths[h.name] = prefix + h.name; } if (/\.(neo|mlz)$/i.test(h.name)) res.neofiles[h.name.toLowerCase()] = prefix + h.name; } else if (h.kind === "directory") await walk(h, depth + 1, prefix + h.name + "/"); } };
+      const walk = async (dir, depth, prefix) => { if (depth > 3) return; for await (const h of dir.values()){ if (h.kind === "file"){ if (h.name.endsWith(".json") && !h.name.startsWith("._")){ res.jsons.add(h.name); if (!res.jsonPaths[h.name]) res.jsonPaths[h.name] = prefix + h.name; } if (/\.(neo|mlz)$/i.test(h.name)) res.neofiles[h.name.toLowerCase()] = prefix + h.name; if (/\.rom$/i.test(h.name) && !h.name.startsWith("._")){ res.roms.add(h.name); if (!res.romPaths[h.name]) res.romPaths[h.name] = prefix + h.name; } } else if (h.kind === "directory") await walk(h, depth + 1, prefix + h.name + "/"); } };
       await walk(platDir, 0, "");
       const commonDir = await getDir(SD, ["Assets", rpid, "common"], false);
       if (commonDir) for await (const h of commonDir.values()){
@@ -5457,7 +5621,8 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       const walkRm = async (dir, rel, depth) => {
         if (depth > 4) return;
         for await (const h of dir.values()){
-          if (h.kind === "file" && h.name.endsWith(".json") && titles.has(h.name.replace(/\.json$/i, "").toLowerCase())){
+          if (h.kind === "file" && ((h.name.endsWith(".json") && titles.has(h.name.replace(/\.json$/i, "").toLowerCase()))
+              || (romName && h.name.toLowerCase() === romName.toLowerCase()))){
             await dir.removeEntry(h.name);
             removed.push(rpid2 + "/" + (rel ? rel + "/" : "") + h.name);
           } else if (h.kind === "directory" && h.name !== "common"){
@@ -5634,7 +5799,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       const titles = [g.title, main2.title, ...(g.versions || []).map(v => v.title)].map(norm);
       const json = [...instScan.jsons].find(n => titles.includes(norm(n.replace(/\.json$/i, ""))));
       const lines = [];
-      if (rom) lines.push("Assets/" + rpid + "/common/" + rom);
+      if (rom) lines.push("Assets/" + rpid + "/" + ((instScan.romPaths && instScan.romPaths[rom]) || ("common/" + rom)));
       if (dir) lines.push("Assets/" + rpid + "/common/" + dir + "/ (Darksoft)");
       const neo = sets.flatMap(s => [s + ".neo", s + ".mlz"]).map(n => n.toLowerCase()).find(n => instScan.neofiles && instScan.neofiles[n]);
       if (neo) lines.push("Assets/" + rpid + "/" + instScan.neofiles[neo] + " (" + neo.split(".").pop() + ")");
@@ -5664,9 +5829,10 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     b.classList.toggle("srcmiss", !!srcMissing);
     b.title = srcMissing ? "ROM source not in your library — needs " + main.set + ".rom (or " + main.set + ".zip for Jotego cores)" : isNgGame ? "Darksoft folder format, for the Mazamars312 core or NeoMillie" : "";
     b.style.visibility = window.PADB_SCANNING ? "hidden" : "";
+    if (b._neo) b._neo.style.visibility = window.PADB_SCANNING ? "hidden" : "";
   }
   window.pilotScanState = () => {
-    document.querySelectorAll(".pilot-rowbtn[data-key], .pilot-rowbtn[data-pid]").forEach(b => {
+    document.querySelectorAll(".pilot-rowbtn[data-key], .pilot-rowbtn[data-pid], .pilot-neobtn").forEach(b => {
       b.disabled = !SD;
       b.style.visibility = window.PADB_SCANNING ? "hidden" : "";
     });
@@ -6321,6 +6487,16 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     const common = new Set();
     const commonDir = await getDir(SD, ["Assets", realPid, "common"], false);
     if (commonDir) for await (const h of commonDir.values()) if (h.kind === "file") common.add(h.name.toLowerCase());
+    // Certains cores mettent les ROMs sous leur propre dossier
+    // (roms/<set>.rom) : elles comptent comme presentes.
+    const collectRoms = async (dir, depth) => {
+      if (depth > 4) return;
+      for await (const h of dir.values()){
+        if (h.kind === "file" && /\.rom$/i.test(h.name)) common.add(h.name.toLowerCase());
+        else if (h.kind === "directory") await collectRoms(h, depth + 1);
+      }
+    };
+    await collectRoms(base, 0);
     const orphans = [], kept = [];
     const walk = async (dir, rel, depth) => {
       if (depth > 4) return;
@@ -6340,10 +6516,10 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       }
     };
     await walk(base, "", 0);
-    if (!orphans.length){ collect("No orphan game JSONs — every JSON on the card has its ROM in common/.", "ok"); return; }
+    if (!orphans.length){ collect("No orphan game JSONs — every JSON on the card has its ROM present.", "ok"); return; }
     const sample = orphans.slice(0, 5).map(o => o.name.replace(/\.json$/, "")).join(", ");
     const yes = await askConfirm(
-      orphans.length + " game JSON(s) on the card have no ROM in Assets/" + realPid + "/common/ — those games cannot run, but the Pocket lists them anyway.\n\n" +
+      orphans.length + " game JSON(s) on the card have no ROM in Assets/" + realPid + "/ — those games cannot run, but the Pocket lists them anyway.\n\n" +
       sample + (orphans.length > 5 ? ", …" : "") + "\n\n" +
       kept.length + " JSON(s) with their ROM present stay untouched. Installing a game again brings its JSON back.",
       "Remove " + orphans.length + " orphan JSON(s)", true);
