@@ -5775,8 +5775,34 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       if (!root.length && !filed){
         const n = document.createElement("div");
         n.className = "pp-note";
-        n.textContent = "No instance JSONs found for this core yet — install a game first.";
+        n.textContent = "No instance JSONs found for this core yet. If games of this platform are already on the card, add this core's JSONs for them from its release:";
         pop.body.appendChild(n);
+        const sb = document.createElement("button");
+        sb.type = "button"; sb.className = "pp-orgbtn primary";
+        sb.textContent = "Add JSONs for installed games";
+        sb.addEventListener("click", async () => {
+          sb.disabled = true;
+          try {
+            const scan = await scanPlatform(dbPid);
+            const files = await unzip(await fetchZipBytes(core.url, null));
+            let added = 0;
+            for (const [name, data] of files){
+              const parts = name.replace(/\\/g, "/").split("/");
+              if (parts.length !== 4 || parts[0].toLowerCase() !== "assets" || parts[1].toLowerCase() !== pid.toLowerCase() || parts[2].toLowerCase() !== coreId.toLowerCase() || !parts[3].toLowerCase().endsWith(".json")) continue;
+              let dp = null;
+              try { dp = JSON.parse(new TextDecoder().decode(data)).instance.data_path; } catch (e) {}
+              const title = parts[3].replace(/\.json$/i, "");
+              const onCard = (dp && scan.dirs.has(String(dp).toLowerCase())) || scan.jsons.has(parts[3].toLowerCase());
+              if (!onCard) continue;
+              await writeFile(SD, ["Assets", pid, coreId, parts[3]], data);
+              added++;
+            }
+            pop.collect(added ? "✓ " + added + " JSON(s) added for installed games." : "No installed game matched this core's JSONs.", added ? "ok" : "err");
+            invalidateScan(dbPid);
+          } catch (e) { pop.collect("Could not add JSONs: " + e.message, "err"); }
+          await render();
+        });
+        pop.body.appendChild(sb);
       }
       const cols = document.createElement("div");
       cols.className = "pp-org-cols";
