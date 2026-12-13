@@ -5398,6 +5398,19 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     return res;
   }
   function invalidateScan(pid){ if (pid) delete SCANS[pid]; }
+
+  // Matcher Neo Geo unique : un nom de fichier (.neo/.mlz/.zip) correspond
+  // au jeu si son titre normalise commence par un titre du jeu, sans
+  // chiffre ni x juste apres (Metal Slug != Metal Slug 2 / X).
+  const neoNorm = s => String(s || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+  function neoTitles(g){
+    const main = (g.versions || [])[0] || { title: g.title };
+    return [g.title, main.title, ...(g.versions || []).map(v => v.title)].map(neoNorm).filter(Boolean).sort((a, b) => b.length - a.length);
+  }
+  function neoNameMatches(g, filename){
+    const stem = neoNorm(String(filename).replace(/\.(neo|mlz|zip)$/i, ""));
+    return neoTitles(g).some(t => stem.startsWith(t) && !/^[0-9x]/.test(stem.slice(t.length)));
+  }
   function isInstalled(g, scan){
     const main = (g.versions || [])[0] || { set: g.set, title: g.title };
     const sets = [main.set, ...(g.versions || []).flatMap(v => [v.set, ...(v.roms || [])])].filter(Boolean);
@@ -5600,7 +5613,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     const main = (g.versions || [])[0] || { set: g.set };
     const norm3 = s => String(s || "").toLowerCase().replace(/[^a-z0-9]/g, "");
     const titles3 = [g.title, main.title, ...(g.versions || []).map(v => v.title)].map(norm3).filter(Boolean);
-    const libHasNeo = LIBINDEX && [...LIBINDEX].some(n => /\.(neo|mlz)$/.test(n) && titles3.some(t => norm3(n.replace(/\.(neo|mlz)$/, "")).startsWith(t)));
+    const libHasNeo = LIBINDEX && [...LIBINDEX].some(n => /\.(neo|mlz|zip)$/.test(n) && neoNameMatches(g, n));
     const srcMissing = !inst && LIBINDEX && main.set && !LIBINDEX.has((main.set + ".rom").toLowerCase()) && !LIBINDEX.has((main.set + ".zip").toLowerCase()) && !libHasNeo;
     const isNgGame = (g.platforms || []).map(ppid).some(x => x === "neogeo" || x === "neomillie" || x === "ng");
     b.classList.toggle("pilot-remove", !!inst);
@@ -5610,7 +5623,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       const sets2 = [main.set, ...(g.versions || []).map(v => v.set)].filter(Boolean);
       const norm2 = s => String(s || "").toLowerCase().replace(/[^a-z0-9]/g, "");
       const titles2 = [g.title, main.title, ...(g.versions || []).map(v => v.title)].map(norm2).filter(Boolean);
-      const hasNeo = instScan && instScan.neofiles && Object.keys(instScan.neofiles).some(n => sets2.some(s => n === (s + ".neo").toLowerCase() || n === (s + ".mlz").toLowerCase()) || titles2.some(t => norm2(n.replace(/\.(neo|mlz)$/i, "")).startsWith(t)));
+      const hasNeo = instScan && instScan.neofiles && Object.keys(instScan.neofiles).some(n => sets2.some(s => n === (s + ".neo").toLowerCase() || n === (s + ".mlz").toLowerCase()) || neoNameMatches(g, n));
       const isNg = (g.platforms || []).map(ppid).some(x => x === "neogeo" || x === "neomillie" || x === "ng");
       b._neo.style.display = isNg ? "" : "none";
       b._neo.dataset.mode = hasNeo ? "remove" : "install";
