@@ -2878,7 +2878,7 @@ function refreshCardUI(){
   }
   btn.textContent = has ? "Rescan my SD card…" : "Scan my SD card…";
   st.innerHTML = has
-    ? `<b>${CARD.games.length}</b> game${CARD.games.length === 1 ? "" : "s"} on your card${cardCores() ? ` · <b>${Object.keys(cardCores()).length}</b> cores detected` : ""} · scanned ${new Date(CARD.ts).toLocaleDateString()} · <button type="button" id="cardforget">forget</button>`
+    ? `<b>${CARD.games.length}</b> game${CARD.games.length === 1 ? "" : "s"} on your card${cardCores() ? ` · <b>${Object.keys(cardCores()).length}</b> cores` : ""} · scanned ${new Date(CARD.ts).toLocaleDateString()} · <button type="button" id="cardforget">forget</button>`
     : "Pick your SD card to see your games and install cores. Games install from your own ROMs. None are provided, but your MAME sets are converted for you.";
   const f = $("cardforget");
   if (f) f.addEventListener("click", () => window.clearCardScan());
