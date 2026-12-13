@@ -5115,7 +5115,15 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   }
   async function install(g, logFn, prog){
     const L = logFn || plog;
-    const dbPid = ppid((g.platforms || [])[0] || "");
+    const pids = (g.platforms || []).map(ppid);
+    let dbPid = pids[0] || "";
+    if (typeof COREVIEW !== "undefined" && COREVIEW && pids.includes(COREVIEW.pid)) dbPid = COREVIEW.pid;
+    else {
+      for (const cand of pids){
+        const c = await resolveCore(cand);
+        if (c && await coreState(c.coreId)){ dbPid = cand; break; }
+      }
+    }
     const main = (g.versions || [])[0] || { set: g.set, title: g.title };
     const romName = main.set ? main.set + ".rom" : null;
     L("— Installing " + g.title + " (" + dbPid + ") —");
