@@ -7164,7 +7164,8 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     const resetBtn = document.createElement("button");
     resetBtn.type = "button";
     resetBtn.textContent = "Reset to the core's original image";
-    resetBtn.title = "Stage the platform image shipped in the " + core.coreId + " release, then Save";
+    resetBtn.title = "Preview the platform image shipped in the " + core.coreId + " release, then Save to apply it";
+    let resetCell = null, resetBytes = null;
     resetBtn.addEventListener("click", async () => {
       resetBtn.disabled = true;
       try {
@@ -7174,7 +7175,22 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
         for (const [name, data] of files)
           if (name.replace(/\\/g, "/").toLowerCase() === want) hit = data;
         if (!hit) collect("The " + core.coreId + " release ships no platform image for " + pid + ".", "err");
-        else { stageBytes(hit, "the core's original image"); markSel(null); }
+        else {
+          // Meme staging que les cellules de la galerie : apercu
+          // principal + cellule selectionnee, rien d'ecrit avant Save.
+          resetBytes = hit;
+          if (!resetCell){
+            const made = addCell("Core original", "Platform image shipped in the " + core.coreId + " release");
+            resetCell = made.cell;
+            resetCell.addEventListener("click", () => { if (resetBytes){ stageBytes(resetBytes, "the core's original image"); markSel(resetCell); } });
+          }
+          const oldCv = resetCell.querySelector("canvas");
+          if (oldCv) oldCv.remove();
+          resetCell.insertBefore(decodePlatBin(hit), resetCell.querySelector(".pp-gallb"));
+          stageBytes(hit, "the core's original image");
+          markSel(resetCell);
+          preview.scrollIntoView({ block: "nearest", behavior: "smooth" });
+        }
       } catch (e) { collect("Could not fetch the core release: " + e.message, "err"); }
       resetBtn.disabled = false;
     });
