@@ -18,7 +18,7 @@
     --bg:#0d1117; --panel:#161b22; --panel2:#1c2330; --line:#2a3242;
     --text:#e6edf3; --muted:#9aa7b8; --accent:#2e8cff; --accent2:#3fb68b;
     --accent-rgb:46,140,255; --hl:#FFCB08; --hl-rgb:255,203,8; --hl-deep:#EDB800; --hl-text:#4a3500;
-    --badge:#8957e5; 
+    --badge:#8957e5; --ok:#3fb68b; --danger:#ff6b6b; 
   }
   html[data-theme="outrun"]{--accent:#16B5BD;--accent-rgb:22,181,189;--hl:#FF2800;--hl-rgb:255,40,0;--hl-deep:#D92300;--hl-text:#fff;--bg:#0a1214;--panel:#101b1e;--panel2:#162529;--line:#28454b}
   html[data-theme="pacman"]{--accent:#2438FF;--accent-rgb:36,56,255;--hl:#FFD800;--hl-rgb:255,216,0;--hl-deep:#E0BE00;--bg:#0a0d1d;--panel:#11152a;--panel2:#181e3a;--line:#2c3462}
@@ -724,7 +724,7 @@
   <div class="head">
 <header>
   <div class="headmain">
-    <div class="titlerow"><h1><svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><rect x="13" y="3" width="38" height="58" rx="3" fill="#262c38" stroke="#4a5468" stroke-width="1.5"/><rect x="17" y="7" width="30" height="9" rx="2" fill="var(--accent)"/><rect x="17" y="20" width="30" height="17" rx="2" fill="#10131a"/><rect x="19.5" y="22.5" width="25" height="12" rx="1" fill="color-mix(in srgb,var(--accent) 72%,#fff)"/><polygon points="15,41 49,41 51,47 13,47" fill="#39404d"/><line x1="23" y1="44" x2="23" y2="39" stroke="#c6cfd9" stroke-width="2"/><circle cx="23" cy="37.5" r="2.6" fill="#d9534f"/><circle cx="36" cy="43.5" r="2.2" fill="#3fb68b"/><circle cx="43" cy="43.5" r="2.2" fill="#f5a623"/><rect x="24" y="51" width="16" height="7" rx="1" fill="#171b23"/></svg>Pocket Arcade <span class="db">Database</span></h1><button id="aboutbtn" type="button" title="About this database" aria-label="About this database"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="8.6"/><line x1="12" y1="11" x2="12" y2="16" stroke-linecap="round"/><circle cx="12" cy="7.7" r="1.2" fill="currentColor" stroke="none"/></svg></button><button id="statsbtn" type="button" title="Statistics" aria-label="Statistics"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="5" y1="20" x2="5" y2="13" stroke-linecap="round"/><line x1="12" y1="20" x2="12" y2="5" stroke-linecap="round"/><line x1="19" y1="20" x2="19" y2="9" stroke-linecap="round"/></svg></button></div>
+    <div class="titlerow"><h1><svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><rect x="13" y="3" width="38" height="58" rx="3" fill="#262c38" stroke="#4a5468" stroke-width="1.5"/><rect x="17" y="7" width="30" height="9" rx="2" fill="var(--accent)"/><rect x="17" y="20" width="30" height="17" rx="2" fill="#10131a"/><rect x="19.5" y="22.5" width="25" height="12" rx="1" fill="color-mix(in srgb,var(--accent) 72%,#fff)"/><polygon points="15,41 49,41 51,47 13,47" fill="#39404d"/><line x1="23" y1="44" x2="23" y2="39" stroke="#c6cfd9" stroke-width="2"/><circle cx="23" cy="37.5" r="2.6" fill="#d9534f"/><circle cx="36" cy="43.5" r="2.2" fill="var(--ok)"/><circle cx="43" cy="43.5" r="2.2" fill="#f5a623"/><rect x="24" y="51" width="16" height="7" rx="1" fill="#171b23"/></svg>Pocket Arcade <span class="db">Database</span></h1><button id="aboutbtn" type="button" title="About this database" aria-label="About this database"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="8.6"/><line x1="12" y1="11" x2="12" y2="16" stroke-linecap="round"/><circle cx="12" cy="7.7" r="1.2" fill="currentColor" stroke="none"/></svg></button><button id="statsbtn" type="button" title="Statistics" aria-label="Statistics"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="5" y1="20" x2="5" y2="13" stroke-linecap="round"/><line x1="12" y1="20" x2="12" y2="5" stroke-linecap="round"/><line x1="19" y1="20" x2="19" y2="9" stroke-linecap="round"/></svg></button></div>
     <p class="sub">Every arcade game your Analogue Pocket can play through openFPGA – one entry per game, with all of its versions and every core that run it.</p>
     <div class="titleswitch" id="secswitch" role="group" aria-label="Site section"><button type="button" data-sec="games" class="on">Games</button><button type="button" data-sec="cores">Cores</button></div>
   </div>
@@ -4097,15 +4097,15 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   body.lb2 #lb2-install{width:auto;height:auto;border-radius:8px;padding:7px 14px;font-size:13px;line-height:normal;display:flex;align-items:center;gap:7px;background:transparent;border:1px solid rgba(255,255,255,.35);box-shadow:none;color:var(--muted);cursor:pointer}
   body.lb2 #lb2-install:hover:not(:disabled){border-color:rgba(255,255,255,.7);color:var(--text)}
   body.lb2 #lb2-install:disabled{opacity:.45;cursor:default}
-  #lb2-installed{color:#3fb68b;font-weight:600;font-size:13.5px;margin-top:4px}
+  #lb2-installed{color:var(--ok);font-weight:600;font-size:13.5px;margin-top:4px}
   #lb2-pilotlog{width:100%;font:12px/1.6 ui-monospace,Menlo,Consolas,monospace;color:var(--muted);white-space:pre-wrap;word-break:break-word;max-height:130px;overflow-y:auto}
-  #lb2-pilotlog .ok{color:var(--green,#3fb68b)} #lb2-pilotlog .err{color:#ff6b6b}
+  #lb2-pilotlog .ok{color:var(--green,var(--ok))} #lb2-pilotlog .err{color:var(--danger)}
   .pilot-rowbtn,.pilot-optbtn{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:7px;padding:4px 10px;font-size:12.5px;cursor:pointer;white-space:nowrap}
   .pilot-rowbtn:hover:not(:disabled),.pilot-optbtn:hover:not(:disabled){border-color:var(--accent);color:var(--accent)}
   .pilot-rowbtn.srcmiss{opacity:.55}
   .pilot-rowbtn:disabled,.pilot-optbtn:disabled{opacity:.45;cursor:default}
   .pilot-cvbox{display:flex;flex-direction:column;gap:4px;align-items:flex-start}
-  .pilot-installed{color:#3fb68b;font-size:12.5px;padding:4px 2px;white-space:nowrap}
+  .pilot-installed{color:var(--ok);font-size:12.5px;padding:4px 2px;white-space:nowrap}
   .pilot-auth{font-size:12px;color:var(--muted);margin-top:2px;font-weight:normal}
   .pilot-auth a{color:var(--muted)}
   #pilot-coreopts{margin:6px 0 4px}
@@ -4117,9 +4117,9 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   .pp-uphint{color:var(--muted);font-size:12px;margin-left:8px}
   .pilot-corepill-btn:hover:not(:disabled){filter:brightness(1.08)}
   .pilot-corepill-btn:disabled{opacity:.5;cursor:default}
-  .pilot-corepill-inst{display:inline-block;font-size:12.5px;font-weight:600;color:#3fb68b;margin-left:8px;vertical-align:3px;white-space:nowrap}
+  .pilot-corepill-inst{display:inline-block;font-size:12.5px;font-weight:600;color:var(--ok);margin-left:8px;vertical-align:3px;white-space:nowrap}
   .pilot-corepill-uninstall{font:inherit;font-size:12.5px;padding:4px 12px;border-radius:7px;border:1px solid var(--line);background:var(--panel2);color:var(--text);cursor:pointer;margin-left:8px;vertical-align:3px;white-space:nowrap}
-  .pilot-corepill-uninstall:hover:not(:disabled),.pilot-cvuninstall:hover:not(:disabled){border-color:#ff6b6b;color:#ff6b6b}
+  .pilot-corepill-uninstall:hover:not(:disabled),.pilot-cvuninstall:hover:not(:disabled){border-color:var(--danger);color:var(--danger)}
   .pilot-histbtn{font:inherit;font-size:11.5px;padding:1px 8px;border-radius:6px;border:1px solid var(--line);background:var(--panel2);color:var(--text);cursor:pointer}
   .pilot-histbtn:hover:not(:disabled){border-color:var(--accent);color:var(--accent)}
   .pilot-histbtn:disabled{opacity:.5;cursor:default}
@@ -4178,7 +4178,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   .pp-req:last-child{border-bottom:none}
   .pp-req .nm{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .pp-req .st{margin-left:auto;color:var(--muted);white-space:nowrap}
-  .pp-req .st.ok{color:#3fb68b}
+  .pp-req .st.ok{color:var(--ok)}
   .pp-req button{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:7px;padding:4px 10px;font-size:12.5px;cursor:pointer;white-space:nowrap}
   .pp-req button:hover:not(:disabled){border-color:var(--accent)}
   .pp-req button:disabled{opacity:.45}
@@ -4218,11 +4218,11 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   .pp-gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;margin:8px 0 4px}
   .pp-galcell{border:1px solid var(--line);border-radius:9px;padding:6px;cursor:pointer;background:var(--panel2);text-align:center}
   .pp-galcell:hover{border-color:var(--accent)}
-  .pp-galcell.sel{border-color:#3fb68b}
+  .pp-galcell.sel{border-color:var(--ok)}
   .pp-galcell.err{opacity:.5;cursor:default}
   .pp-galcell canvas,.pp-galcell img{width:100%;aspect-ratio:521/165;object-fit:cover;display:block;border-radius:5px;background:#111}
   .pp-gallb{font-size:11.5px;margin-top:5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .pp-galcell.sel .pp-gallb{color:#3fb68b}
+  .pp-galcell.sel .pp-gallb{color:var(--ok)}
   .pp-form{display:grid;grid-template-columns:repeat(4,1fr);gap:8px 12px;margin-top:12px}
   @media (max-width:900px){ .pp-form{grid-template-columns:1fr 1fr} }
   @media (max-width:520px){ .pp-form{grid-template-columns:1fr} }
@@ -4242,7 +4242,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   #pilot-bar button{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:7px;padding:5px 12px;font:inherit;font-size:13px;cursor:pointer;margin-left:8px}
   #pilot-bar button:disabled{opacity:.45;cursor:default}
   #pilot-batchlog{font:12px/1.6 ui-monospace,Menlo,Consolas,monospace;color:var(--muted);max-height:120px;overflow-y:auto;margin-top:6px;white-space:pre-wrap}
-  #pilot-batchlog .ok{color:#3fb68b} #pilot-batchlog .err{color:#ff6b6b}
+  #pilot-batchlog .ok{color:var(--ok)} #pilot-batchlog .err{color:var(--danger)}
   .pbar{height:6px;background:var(--panel2);border:1px solid var(--line);border-radius:3px;overflow:hidden;margin:6px 0 2px}
   .pbar>div{height:100%;background:var(--accent);width:0;transition:width .15s}
   .pbar>div.ind{animation:pind 1.1s ease-in-out infinite alternate}
