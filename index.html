@@ -1640,7 +1640,7 @@ function apply(){
 let SPECIAL = new Set(["off"]);
 function setSpecial(v){
   if (v === "") SPECIAL = new Set(["off"]);
-  else if (SPECIAL.has(v)) SPECIAL.delete(v);
+  else if (SPECIAL.has(v)){ SPECIAL.delete(v); if (!SPECIAL.size) SPECIAL.add("off"); }
   else SPECIAL.add(v);
   document.querySelectorAll("#f-special .pill").forEach(p => p.classList.toggle("on", SPECIAL.has(p.dataset.sp)));
   apply();
