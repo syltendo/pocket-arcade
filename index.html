@@ -8,6 +8,8 @@
 <title>Pocket Arcade Database — every arcade game playable on the Analogue Pocket</title>
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="alternate icon" type="image/png" sizes="64x64" href="favicon.png">
+<link rel="preconnect" href="https://epxzqmdgkylnztrltjlk.supabase.co">
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&display=swap" rel="stylesheet">
@@ -806,7 +808,9 @@
 </div>
 <div id="favmenu" hidden></div>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<!-- supabase-js charge paresseusement par initAuth (audit perf 2026-12-13) :
+     le script synchrone bloquait le parsing alors que rien avant le
+     premier rendu n en a besoin (overrides = REST direct, anon). -->
 <script>
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -2680,8 +2684,22 @@ function onSignedOut(){
   IS_ADMIN = false; ADMIN_MODE = false; refreshAdminUI();
   refreshListHead(); apply();
 }
-function initAuth(){
-  if (!window.supabase || !SUPABASE_URL.startsWith("https://")) return;
+let sbLibPromise = null;
+function loadSupabaseLib(){
+  if (window.supabase) return Promise.resolve(true);
+  if (!sbLibPromise) sbLibPromise = new Promise(res => {
+    const s = document.createElement("script");
+    s.src = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js";
+    s.onload = () => res(!!window.supabase);
+    s.onerror = () => res(false);
+    document.head.appendChild(s);
+  });
+  return sbLibPromise;
+}
+async function initAuth(){
+  if (sb || !SUPABASE_URL.startsWith("https://")) return;
+  if (!await loadSupabaseLib()) return;
+  if (sb) return;
   sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
   $("authbox").hidden = false;
   // Account menu: the header button toggles the panel; outside click / Esc closes it.
