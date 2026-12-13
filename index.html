@@ -5571,7 +5571,9 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     const titles3 = [g.title, main.title, ...(g.versions || []).map(v => v.title)].map(norm3).filter(Boolean);
     const libHasNeo = LIBINDEX && [...LIBINDEX].some(n => /\.(neo|mlz)$/.test(n) && titles3.some(t => norm3(n.replace(/\.(neo|mlz)$/, "")).startsWith(t)));
     const srcMissing = !inst && LIBINDEX && main.set && !LIBINDEX.has((main.set + ".rom").toLowerCase()) && !LIBINDEX.has((main.set + ".zip").toLowerCase()) && !libHasNeo;
-    b.classList.toggle("pilot-remove", !!inst); b.textContent = inst ? "Remove" : srcMissing ? "⬇ Install ⚠" : "⬇ Install";
+    const isNgGame = (g.platforms || []).map(ppid).some(x => x === "neogeo" || x === "neomillie" || x === "ng");
+    b.classList.toggle("pilot-remove", !!inst);
+    b.textContent = isNgGame ? (inst ? "Remove folder" : srcMissing ? "⬇ Install folder ⚠" : "⬇ Install folder") : (inst ? "Remove" : srcMissing ? "⬇ Install ⚠" : "⬇ Install");
     if (b._lab) b._lab.style.display = inst ? "" : "none";
     if (b._neo){
       const sets2 = [main.set, ...(g.versions || []).map(v => v.set)].filter(Boolean);
@@ -5586,7 +5588,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     }
     b.classList.toggle("on", inst);
     b.classList.toggle("srcmiss", !!srcMissing);
-    b.title = srcMissing ? "ROM source not in your library — needs " + main.set + ".rom (or " + main.set + ".zip for Jotego cores)" : "";
+    b.title = srcMissing ? "ROM source not in your library — needs " + main.set + ".rom (or " + main.set + ".zip for Jotego cores)" : isNgGame ? "Darksoft folder format, for the Mazamars312 core (also works on NeoMillie)" : "";
     b.style.visibility = window.PADB_SCANNING ? "hidden" : "";
   }
   window.pilotScanState = () => {
