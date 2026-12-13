@@ -4268,7 +4268,8 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   .pp-btnrow button{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:7px 12px;font-size:13px;cursor:pointer}
   .pp-btnrow button:hover:not(:disabled){border-color:var(--accent)}
   .pp-btnrow button:disabled{opacity:.45}
-  .pilot-rowact{display:flex;align-items:center;gap:8px;margin-top:6px}
+  .pilot-rowact{display:flex;flex-direction:column;gap:6px;margin-top:6px}
+  .pilot-rowline{display:flex;align-items:center;gap:8px}
   .pilot-hidecol{display:none!important}
   #cv-body td.title .pilot-cvbox{flex-direction:row;align-items:center;margin-top:6px}
   #pilot-bar{position:fixed;left:0;right:0;bottom:0;z-index:80;background:var(--panel);border-top:2px solid var(--accent);padding:10px 16px;box-shadow:0 -6px 24px rgba(0,0,0,.5)}
@@ -5498,11 +5499,15 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       const nb = document.createElement("button");
       nb.type = "button"; nb.className = "pilot-rowbtn pilot-neobtn"; nb.textContent = "⬇ .neo"; nb.style.display = "none";
       nb.title = "Also install the .neo/.mlz file for NeoMillie";
-      nb.addEventListener("click", async e => { e.stopPropagation(); const g2 = recByKey(key); if (g2) await installNeoOnly(g2, nb); });
+      nb.addEventListener("click", async e => { e.stopPropagation(); const g2 = recByKey(key); if (!g2) return; if (nb.dataset.mode === "remove") await removeNeoOnly(g2, nb); else await installNeoOnly(g2, nb); });
       b._neo = nb;
-      act.appendChild(lab);
-      act.appendChild(b);
-      act.appendChild(nb);
+      const line1 = document.createElement("div"); line1.className = "pilot-rowline";
+      const line2 = document.createElement("div"); line2.className = "pilot-rowline";
+      line1.appendChild(nb);
+      line2.appendChild(lab);
+      line2.appendChild(b);
+      act.appendChild(line1);
+      act.appendChild(line2);
       tdTitle.appendChild(act);
       const g = recByKey(key);
       if (g && SD) updateRowBtn(g, b);
@@ -5543,7 +5548,10 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       const sets2 = [main.set, ...(g.versions || []).map(v => v.set)].filter(Boolean);
       const hasNeo = instScan && sets2.some(s => instScan.neofiles && (instScan.neofiles[(s + ".neo").toLowerCase()] || instScan.neofiles[(s + ".mlz").toLowerCase()]));
       const isNg = (g.platforms || []).map(ppid).some(x => x === "neogeo" || x === "neomillie" || x === "ng");
-      b._neo.style.display = inst && isNg && !hasNeo ? "" : "none";
+      b._neo.style.display = inst && isNg ? "" : "none";
+      b._neo.dataset.mode = hasNeo ? "remove" : "install";
+      b._neo.textContent = hasNeo ? "Remove .neo" : "⬇ .neo";
+      b._neo.classList.toggle("pilot-remove", !!hasNeo);
     }
     b.classList.toggle("on", inst);
     b.classList.toggle("srcmiss", !!srcMissing);
