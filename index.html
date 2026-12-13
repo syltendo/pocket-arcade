@@ -3201,6 +3201,7 @@ function ensureAdminModal(){
           <label class="af-lab af-chkwrap"><input type="checkbox" id="af-westcon"> Western name (unofficial)</label>
           <label class="af-lab">Western-name info text <input type="text" id="af-tip"></label>
           <label class="af-lab">Wikipedia / wiki URL <input type="text" id="af-wiki" placeholder="https://…"></label>
+          <label class="af-lab">Series <input type="text" id="af-series" list="af-series-list"><datalist id="af-series-list"></datalist></label>
         </div>
         <div class="af-sec">Regional titles <button type="button" class="af-add" id="af-reg-add">+ Add</button></div>
         <div id="af-regional"></div>
@@ -3350,6 +3351,7 @@ function afReadForm(){
     genres: $("af-genres").value.split(",").map(s => s.trim()).filter(Boolean),
     note: $("af-note").value,
     wiki: $("af-wiki").value.trim() || null,
+    series: $("af-series").value.trim() || null,
     home_ports: ports.map(p => p.label), ports_aka, port_years,
     manufacturer: $("af-pub").value.trim(),
     year: /^\d+$/.test($("af-year").value.trim()) ? +$("af-year").value.trim() : null,
@@ -3360,7 +3362,7 @@ function afBaseValues(base, baseNote){
   return {
     title: base.title, west: base.west || null, west_console: !!base.west_console,
     title_tip: base.title_tip || null, regional: base.regional || [],
-    genres: base.genres || [], note: baseNote || "", wiki: base.wiki || null,
+    genres: base.genres || [], note: baseNote || "", wiki: base.wiki || null, series: base.series || null,
     home_ports: base.home_ports || [], ports_aka: base.ports_aka || {}, port_years: base.port_years || {},
     manufacturer: base.manufacturer || "", year: base.year || null, proto: !!base.proto, hack: !!base.hack, brew: !!base.brew
   };
@@ -3405,6 +3407,8 @@ async function openAdminEditor(key){
   $("af-westcon").checked = !!rec.west_console;
   $("af-tip").value = rec.title_tip || "";
   $("af-wiki").value = rec.wiki || "";
+  $("af-series").value = rec.series || "";
+  $("af-series-list").innerHTML = [...new Set(DATA.map(r => r.series).filter(Boolean))].sort().map(s => `<option value="${esc(s)}">`).join("");
   $("af-genres").value = (rec.genres || []).join(", ");
   const curNote = OVERRIDE_NOTES[key] !== undefined ? OVERRIDE_NOTES[key] : noteOf(rec);
   $("af-note").value = curNote || "";
@@ -3431,7 +3435,7 @@ async function openAdminEditor(key){
   afPreview();
 }
 function afApplyToRecord(key, rec, base, fields){
-  const EDITABLE = ["title", "west", "west_console", "title_tip", "regional", "genres", "wiki", "manufacturer", "home_ports", "ports_aka", "port_years", "proto", "hack", "brew", "snap", "tsnap", "tsnap_us", "tsnap_jp", "tsnap_eu"];
+  const EDITABLE = ["series", "title", "west", "west_console", "title_tip", "regional", "genres", "wiki", "manufacturer", "home_ports", "ports_aka", "port_years", "proto", "hack", "brew", "snap", "tsnap", "tsnap_us", "tsnap_jp", "tsnap_eu"];
   for (const k of EDITABLE) { if (base[k] === undefined) delete rec[k]; else rec[k] = JSON.parse(JSON.stringify(base[k])); }
   rec.genre = (rec.genres && rec.genres[0]) || ""; rec.genre_top = rec.genre;
   rec._ports = [...new Set((rec.home_ports || []).map(canonPort))];
