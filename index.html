@@ -5409,7 +5409,12 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     const jsonThere = titles.some(t => jsonNames.has(norm(t)));
     if (jsonThere && scan.jsons.size === 1 && [...scan.roms].some(n => /\.rom$/i.test(n))) return true;
     const romThere = sets.some(s => scan.roms.has(s + ".rom") || (scan.dirs && scan.dirs.has(s.toLowerCase()))) || [...scan.roms].some(n => sets.some(s => n.toLowerCase().startsWith(s.toLowerCase() + "-")) && /\.rom$/i.test(n));
-    return jsonThere && romThere;
+    if (jsonThere && romThere) return true;
+    const neoThere = scan.neofiles && Object.keys(scan.neofiles).some(n => {
+      const stem = norm(n.replace(/\.(neo|mlz)$/i, ""));
+      return sets.some(s => n === (s + ".neo").toLowerCase() || n === (s + ".mlz").toLowerCase()) || titles.some(t => stem === norm(t));
+    });
+    return !!neoThere;
   }
   async function gameInstalled(g, scan){
     if (isInstalled(g, scan)) return true;
