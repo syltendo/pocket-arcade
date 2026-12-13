@@ -5619,7 +5619,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
         if (h.kind === "file" && /\.(neo|mlz)$/i.test(h.name)){
           const stem = norm(h.name.replace(/\.(neo|mlz)$/i, ""));
           if (titles.some(t => stem === t)) return { f: h, name: h.name };
-          if (!scan._best && titles.some(t => stem.startsWith(t))) scan._best = { f: h, name: h.name, len: stem.length };
+          if (!scan._best && titles.some(t => stem.startsWith(t) && !/^\d/.test(stem.slice(t.length)))) scan._best = { f: h, name: h.name, len: stem.length };
         }
         if (h.kind === "directory"){ const hit = await scan(h, depth + 1); if (hit) return hit; }
       }
@@ -5634,7 +5634,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       for await (const h of dir.values()){
         if (h.kind === "file" && /\.zip$/i.test(h.name)){
           const stem = norm(h.name.replace(/\.zip$/i, ""));
-          if (titles.some(t => stem.startsWith(t))){
+          if (titles.some(t => stem.startsWith(t) && !/^\d/.test(stem.slice(t.length)))){
             try {
               const entries = await unzip(await (await h.getFile()).arrayBuffer());
               const k = [...entries.keys()].find(x => /\.(neo|mlz)$/i.test(x));
