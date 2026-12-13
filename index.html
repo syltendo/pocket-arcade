@@ -5574,7 +5574,9 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     if (b._lab) b._lab.style.display = inst ? "" : "none";
     if (b._neo){
       const sets2 = [main.set, ...(g.versions || []).map(v => v.set)].filter(Boolean);
-      const hasNeo = instScan && sets2.some(s => instScan.neofiles && (instScan.neofiles[(s + ".neo").toLowerCase()] || instScan.neofiles[(s + ".mlz").toLowerCase()]));
+      const norm2 = s => String(s || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+      const titles2 = [g.title, main.title, ...(g.versions || []).map(v => v.title)].map(norm2).filter(Boolean);
+      const hasNeo = instScan && instScan.neofiles && Object.keys(instScan.neofiles).some(n => sets2.some(s => n === (s + ".neo").toLowerCase() || n === (s + ".mlz").toLowerCase()) || titles2.some(t => norm2(n.replace(/\.(neo|mlz)$/i, "")).startsWith(t)));
       const isNg = (g.platforms || []).map(ppid).some(x => x === "neogeo" || x === "neomillie" || x === "ng");
       b._neo.style.display = isNg ? "" : "none";
       b._neo.dataset.mode = hasNeo ? "remove" : "install";
