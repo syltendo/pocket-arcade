@@ -4300,8 +4300,9 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   const LIB_API = "https://openfpga-library.github.io/analogue-pocket/api/v3/cores.json";
   let SD = null, LIB = null, CUR = null, PLAT2CORE = null, busy = false;
   let LIBINDEX = null; // noms de fichiers (minuscules) de la bibliotheque, indexes a la selection
+  let LIBNEOSTEMS = null; // stems normalises tries des .neo/.mlz/.zip, pour libHasNeoFile sans reparcourir LIBINDEX par ligne
   async function indexLibrary(){
-    LIBINDEX = null;
+    LIBINDEX = null; LIBNEOSTEMS = null;
     if (!LIB) return;
     const set = new Set();
     const walk = async (dir, depth) => {
@@ -4310,7 +4311,10 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
         else if (e.kind === "directory" && depth < 6) await walk(e, depth + 1);
       }
     };
-    try { await walk(LIB, 0); LIBINDEX = set; } catch (e) { LIBINDEX = null; }
+    try {
+      await walk(LIB, 0); LIBINDEX = set;
+      LIBNEOSTEMS = [...set].filter(n => /\.(neo|mlz|zip)$/.test(n)).map(n => n.replace(/\.(neo|mlz|zip)$/, "").replace(/[^a-z0-9]/g, "")).sort();
+    } catch (e) { LIBINDEX = null; LIBNEOSTEMS = null; }
   }
 
   function logEl(){ return document.getElementById("lb2-pilotlog"); }
@@ -4481,7 +4485,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
         catch (e) {
           if (++probeFails.lib >= 2){
             probeFails.lib = 0;
-            LIB = null; LIBINDEX = null;
+            LIB = null; LIBINDEX = null; LIBNEOSTEMS = null;
             setStatus(); refreshRowStates();
             if (CUR) window.pilotOnShow(CUR);
             batchLog("ROM library folder disconnected — pick it again in the sidebar when it is back.", "err");
@@ -4542,7 +4546,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     })();
     libForgetB.addEventListener("click", async () => {
       LIB = null;
-      LIBINDEX = null;
+      LIBINDEX = null; LIBNEOSTEMS = null;
       delete pending.lib;
       syncReconnect();
       rescanB.disabled = true;
@@ -5422,6 +5426,19 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     const stem = neoNorm(String(filename).replace(/\.(neo|mlz|zip)$/i, ""));
     return neoTitles(g).some(t => stem.startsWith(t) && !/^[0-9x]/.test(stem.slice(t.length)));
   }
+  // Equivalent exact de [...LIBINDEX].some(n => ext && neoNameMatches(g, n)),
+  // sans reparcourir la bibliotheque pour chaque ligne : recherche
+  // dichotomique dans les stems tries. Pour un titre t, un stem convient
+  // s'il vaut t ou si le caractere suivant n'est ni un chiffre ni x ; on
+  // sonde donc les bornes t, t+"a" (apres les chiffres) et t+"y" (apres x).
+  function libHasNeoFile(g){
+    if (!LIBNEOSTEMS) return false;
+    const lowerBound = x => { let lo = 0, hi = LIBNEOSTEMS.length; while (lo < hi){ const mid = (lo + hi) >> 1; if (LIBNEOSTEMS[mid] < x) lo = mid + 1; else hi = mid; } return lo; };
+    return neoTitles(g).some(t => [t, t + "a", t + "y"].some(probe => {
+      const s = LIBNEOSTEMS[lowerBound(probe)];
+      return !!s && s.startsWith(t) && !/^[0-9x]/.test(s.slice(t.length));
+    }));
+  }
   function isInstalled(g, scan){
     const main = (g.versions || [])[0] || { set: g.set, title: g.title };
     const sets = [main.set, ...(g.versions || []).flatMap(v => [v.set, ...(v.roms || [])])].filter(Boolean);
@@ -5534,9 +5551,74 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   }
   // Les actions vivent dans la cellule du titre (Syl, 2026-12-10 :
   // gagner les colonnes selection + actions).
+  // Delegation d'evenements sur le tbody (persistant, seul son innerHTML
+  // est reconstruit par apply()) : 4 listeners au total au lieu de 5 par
+  // ligne recrees a chaque rendu. La cle vient de tr[data-pkey] (le
+  // bouton .neo n'a pas de data-key, refreshRowStates s'en sert pour le
+  // bouton principal uniquement).
+  function wireRowEvents(tbody){
+    if (tbody.dataset.pilotDelegated) return;
+    tbody.dataset.pilotDelegated = "1";
+    let outlineRow = null;
+    const clearOutline = () => { if (outlineRow){ outlineRow.style.outline = ""; outlineRow = null; } };
+    tbody.addEventListener("click", async e => {
+      if (!e.target.closest) return;
+      const nb = e.target.closest(".pilot-neobtn");
+      if (nb){
+        e.stopPropagation();
+        const tr = nb.closest("tr[data-pkey]");
+        const g2 = tr && recByKey(tr.dataset.pkey);
+        if (!g2) return;
+        if (nb.dataset.mode === "remove") await removeNeoOnly(g2, nb); else await installNeoOnly(g2, nb);
+        return;
+      }
+      const b = e.target.closest(".pilot-rowbtn[data-key]");
+      if (b){ e.stopPropagation(); rowAction(b.dataset.key, b); }
+    });
+    tbody.addEventListener("dragover", e => {
+      const tr = e.target.closest && e.target.closest("tr[data-pkey]");
+      if (!tr) return;
+      e.preventDefault();
+      if (outlineRow && outlineRow !== tr) clearOutline();
+      outlineRow = tr;
+      tr.style.outline = "2px dashed var(--accent)";
+    });
+    tbody.addEventListener("dragleave", e => {
+      const tr = e.target.closest && e.target.closest("tr[data-pkey]");
+      if (tr && outlineRow === tr && !(e.relatedTarget && tr.contains(e.relatedTarget))) clearOutline();
+    });
+    tbody.addEventListener("drop", async e => {
+      const tr = e.target.closest && e.target.closest("tr[data-pkey]");
+      if (!tr) return;
+      e.preventDefault(); clearOutline();
+      const g3 = recByKey(tr.dataset.pkey); if (!g3 || !SD) return;
+      const f = e.dataTransfer.files && e.dataTransfer.files[0];
+      if (!f) return;
+      showBar();
+      batchLog("— Dropped " + f.name + " on " + g3.title + " —");
+      try {
+        const buf = new Uint8Array(await f.arrayBuffer());
+        if (/\.(neo|mlz)$/i.test(f.name)){
+          await writeFile(SD, ["Assets", "ng", "uniplexed.NeoMillie", f.name], buf);
+          batchLog("✓ " + f.name + " installed (.neo).", "ok");
+        } else if (/\.zip$/i.test(f.name)){
+          const entries = await unzip(buf.slice().buffer);
+          const k = [...entries.keys()].find(x => /\.(neo|mlz)$/i.test(x));
+          if (k){
+            const name = k.split("/").pop();
+            await writeFile(SD, ["Assets", "ng", "uniplexed.NeoMillie", name], new Uint8Array(entries.get(k)));
+            batchLog("✓ " + name + " installed (.neo from zip).", "ok");
+          } else batchLog("No .neo/.mlz inside " + f.name + ".", "err");
+        } else batchLog("Unsupported file: " + f.name, "err");
+        ["neogeo", "neomillie", "ng"].forEach(invalidateScan);
+        refreshRowStates();
+      } catch (err) { batchLog("Drop install failed: " + err.message, "err"); }
+    });
+  }
   function decorateRows(){
     const tbody = document.getElementById("rows");
     if (!tbody) return;
+    wireRowEvents(tbody);
     for (const tr of tbody.querySelectorAll("tr[data-pkey]:not([data-pilot])")){
       tr.dataset.pilot = "1";
       const key = tr.dataset.pkey;
@@ -5547,11 +5629,9 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       const b = document.createElement("button");
       b.type = "button"; b.className = "pilot-rowbtn"; b.dataset.key = key; b.textContent = "⬇ Install";
       b._lab = lab;
-      b.addEventListener("click", e => { e.stopPropagation(); rowAction(key, b); });
       const nb = document.createElement("button");
       nb.type = "button"; nb.className = "pilot-rowbtn pilot-neobtn"; nb.textContent = "⬇ Install .neo"; nb.style.display = "none";
       nb.title = ".neo/.mlz file, for NeoMillie";
-      nb.addEventListener("click", async e => { e.stopPropagation(); const g2 = recByKey(key); if (!g2) return; if (nb.dataset.mode === "remove") await removeNeoOnly(g2, nb); else await installNeoOnly(g2, nb); });
       b._neo = nb;
       const line1 = document.createElement("div"); line1.className = "pilot-rowline";
       line1.appendChild(lab);
@@ -5559,37 +5639,6 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       line1.appendChild(b);
       act.appendChild(line1);
       tdTitle.appendChild(act);
-      const trEl = tdTitle.closest("tr");
-      if (trEl && !trEl.dataset.dropWired){
-        trEl.dataset.dropWired = "1";
-        trEl.addEventListener("dragover", e => { e.preventDefault(); trEl.style.outline = "2px dashed var(--accent)"; });
-        trEl.addEventListener("dragleave", () => { trEl.style.outline = ""; });
-        trEl.addEventListener("drop", async e => {
-          e.preventDefault(); trEl.style.outline = "";
-          const g3 = recByKey(key); if (!g3 || !SD) return;
-          const f = e.dataTransfer.files && e.dataTransfer.files[0];
-          if (!f) return;
-          showBar();
-          batchLog("— Dropped " + f.name + " on " + g3.title + " —");
-          try {
-            const buf = new Uint8Array(await f.arrayBuffer());
-            if (/\.(neo|mlz)$/i.test(f.name)){
-              await writeFile(SD, ["Assets", "ng", "uniplexed.NeoMillie", f.name], buf);
-              batchLog("✓ " + f.name + " installed (.neo).", "ok");
-            } else if (/\.zip$/i.test(f.name)){
-              const entries = await unzip(buf.slice().buffer);
-              const k = [...entries.keys()].find(x => /\.(neo|mlz)$/i.test(x));
-              if (k){
-                const name = k.split("/").pop();
-                await writeFile(SD, ["Assets", "ng", "uniplexed.NeoMillie", name], new Uint8Array(entries.get(k)));
-                batchLog("✓ " + name + " installed (.neo from zip).", "ok");
-              } else batchLog("No .neo/.mlz inside " + f.name + ".", "err");
-            } else batchLog("Unsupported file: " + f.name, "err");
-            ["neogeo", "neomillie", "ng"].forEach(invalidateScan);
-            refreshRowStates();
-          } catch (err) { batchLog("Drop install failed: " + err.message, "err"); }
-        });
-      }
       const g = recByKey(key);
       if (g && SD) updateRowBtn(g, b);
       else if (!SD) b.disabled = true;
@@ -5622,9 +5671,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       b._lab.title = lines.map(l => "• " + l).join("\n");
     }
     const main = (g.versions || [])[0] || { set: g.set };
-    const norm3 = s => String(s || "").toLowerCase().replace(/[^a-z0-9]/g, "");
-    const titles3 = [g.title, main.title, ...(g.versions || []).map(v => v.title)].map(norm3).filter(Boolean);
-    const libHasNeo = LIBINDEX && [...LIBINDEX].some(n => /\.(neo|mlz|zip)$/.test(n) && neoNameMatches(g, n));
+    const libHasNeo = LIBINDEX && libHasNeoFile(g);
     const srcMissing = !inst && LIBINDEX && main.set && !LIBINDEX.has((main.set + ".rom").toLowerCase()) && !LIBINDEX.has((main.set + ".zip").toLowerCase()) && !libHasNeo;
     const isNgGame = (g.platforms || []).map(ppid).some(x => x === "neogeo" || x === "neomillie" || x === "ng");
     const mainSets = [main.set, ...(g.versions || []).map(v => v.set)].filter(Boolean);
@@ -5635,8 +5682,6 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     if (b._lab) b._lab.style.display = inst ? "" : "none";
     if (b._neo){
       const sets2 = [main.set, ...(g.versions || []).map(v => v.set)].filter(Boolean);
-      const norm2 = s => String(s || "").toLowerCase().replace(/[^a-z0-9]/g, "");
-      const titles2 = [g.title, main.title, ...(g.versions || []).map(v => v.title)].map(norm2).filter(Boolean);
       const hasNeo = instScan && instScan.neofiles && Object.keys(instScan.neofiles).some(n => sets2.some(s => n === (s + ".neo").toLowerCase() || n === (s + ".mlz").toLowerCase()) || neoNameMatches(g, n));
       const isNg = (g.platforms || []).map(ppid).some(x => x === "neogeo" || x === "neomillie" || x === "ng");
       b._neo.style.display = isNg ? "" : "none";
