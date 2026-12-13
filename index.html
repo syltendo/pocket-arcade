@@ -1501,7 +1501,12 @@ function titleSet(r){
 
 function coreGroupsHtml(r, wrap, sep){
   const groups = new Map();
-  for (const pa of r.core_authors || []){
+  let list = r.core_authors || [];
+  if (typeof COREVIEW !== "undefined" && COREVIEW){
+    const mine = list.filter(pa => paPid(r, pa) === COREVIEW.pid);
+    if (mine.length) list = mine;
+  }
+  for (const pa of list){
     if (!groups.has(pa.platform)) groups.set(pa.platform, []);
     groups.get(pa.platform).push(pa);
   }
