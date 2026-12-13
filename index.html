@@ -5497,7 +5497,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       b._lab = lab;
       b.addEventListener("click", e => { e.stopPropagation(); rowAction(key, b); });
       const nb = document.createElement("button");
-      nb.type = "button"; nb.className = "pilot-rowbtn pilot-neobtn"; nb.textContent = "⬇ .neo"; nb.style.display = "none";
+      nb.type = "button"; nb.className = "pilot-rowbtn pilot-neobtn"; nb.textContent = "⬇ Install .neo"; nb.style.display = "none";
       nb.title = "Also install the .neo/.mlz file for NeoMillie";
       nb.addEventListener("click", async e => { e.stopPropagation(); const g2 = recByKey(key); if (!g2) return; if (nb.dataset.mode === "remove") await removeNeoOnly(g2, nb); else await installNeoOnly(g2, nb); });
       b._neo = nb;
@@ -5550,7 +5550,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       const isNg = (g.platforms || []).map(ppid).some(x => x === "neogeo" || x === "neomillie" || x === "ng");
       b._neo.style.display = inst && isNg ? "" : "none";
       b._neo.dataset.mode = hasNeo ? "remove" : "install";
-      b._neo.textContent = hasNeo ? "Remove .neo" : "⬇ .neo";
+      b._neo.textContent = hasNeo ? "Remove .neo" : "⬇ Install .neo";
       b._neo.classList.toggle("pilot-remove", !!hasNeo);
     }
     b.classList.toggle("on", inst);
