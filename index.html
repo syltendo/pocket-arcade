@@ -5622,21 +5622,21 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     const main = (g.versions || [])[0] || { set: g.set, title: g.title };
     btn.disabled = true;
     showBar();
-    plog("— Installing " + g.title + " (.neo) —");
+    batchLog("— Installing " + g.title + " (.neo) —");
     try {
       const hit = await findNeoFile(g);
       if (hit){
         const buf = new Uint8Array(await (await hit.f.getFile()).arrayBuffer());
         await writeFile(SD, ["Assets", "ng", "uniplexed.NeoMillie", hit.name], buf);
-        plog("Game file copied from your library → uniplexed.NeoMillie/" + hit.name + " (" + buf.length + " bytes).", "ok");
-        plog("✓ " + g.title + " installed and verified.", "ok");
+        batchLog("Game file copied from your library → uniplexed.NeoMillie/" + hit.name + " (" + buf.length + " bytes).", "ok");
+        batchLog("✓ " + g.title + " installed and verified.", "ok");
         invalidateScan("neogeo"); invalidateScan("neomillie"); invalidateScan("ng");
         refreshRowStates();
         return;
       }
       askAlert("No " + (main.set || main.title) + ".neo or .mlz file found in your ROM library.");
     } catch (e) {
-      plog("Neo install failed: " + e.message, "err");
+      batchLog("Neo install failed: " + e.message, "err");
       askAlert(g.title + " was not installed.\n\n" + e.message);
     } finally { btn.disabled = false; }
   }
@@ -5657,7 +5657,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
           }
         }
       }
-      if (removed.length) plog("Removed for " + g.title + ": " + removed.join(", ") + " (Darksoft folder left in place).", "ok");
+      if (removed.length) batchLog("Removed for " + g.title + ": " + removed.join(", ") + " (Darksoft folder left in place).", "ok");
       invalidateScan("neogeo"); invalidateScan("neomillie"); invalidateScan("ng");
       refreshRowStates();
     } finally { btn.disabled = false; }
