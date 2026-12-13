@@ -3236,7 +3236,6 @@ function ensureAdminModal(){
       </div>
     </div>
   </div>`);
-  $("admin-modal").addEventListener("click", e => { if (e.target === $("admin-modal")) closeAdminModal(); });
   document.querySelectorAll("[data-afclose]").forEach(b => b.addEventListener("click", closeAdminModal));
   document.addEventListener("keydown", e => { if (e.key === "Escape" && $("admin-modal") && !$("admin-modal").hidden) closeAdminModal(); });
   $("af-reg-add").addEventListener("click", () => { $("af-regional").appendChild(afRegionalRow(null)); });
