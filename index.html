@@ -5530,12 +5530,10 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       nb.addEventListener("click", async e => { e.stopPropagation(); const g2 = recByKey(key); if (!g2) return; if (nb.dataset.mode === "remove") await removeNeoOnly(g2, nb); else await installNeoOnly(g2, nb); });
       b._neo = nb;
       const line1 = document.createElement("div"); line1.className = "pilot-rowline";
-      const line2 = document.createElement("div"); line2.className = "pilot-rowline";
+      line1.appendChild(lab);
       line1.appendChild(nb);
-      line2.appendChild(lab);
-      line2.appendChild(b);
+      line1.appendChild(b);
       act.appendChild(line1);
-      act.appendChild(line2);
       tdTitle.appendChild(act);
       const g = recByKey(key);
       if (g && SD) updateRowBtn(g, b);
