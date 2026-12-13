@@ -4101,7 +4101,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   #lb2-pilotlog{width:100%;font:12px/1.6 ui-monospace,Menlo,Consolas,monospace;color:var(--muted);white-space:pre-wrap;word-break:break-word;max-height:130px;overflow-y:auto}
   #lb2-pilotlog .ok{color:var(--green,var(--ok))} #lb2-pilotlog .err{color:var(--danger)}
   .pilot-rowbtn,.pilot-optbtn{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:7px;padding:4px 10px;font-size:12.5px;cursor:pointer;white-space:nowrap}
-  .pilot-rowbtn:hover:not(:disabled),.pilot-optbtn:hover:not(:disabled){border-color:var(--accent);color:var(--accent)}
+  .pilot-rowbtn:hover:not(:disabled),.pilot-optbtn:hover:not(:disabled){border-color:var(--ok);color:var(--ok)}
   .pilot-rowbtn.srcmiss{opacity:.55}
   .pilot-rowbtn:disabled,.pilot-optbtn:disabled{opacity:.45;cursor:default}
   .pilot-cvbox{display:flex;flex-direction:column;gap:4px;align-items:flex-start}
@@ -4109,7 +4109,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   .pilot-auth{font-size:12px;color:var(--muted);margin-top:2px;font-weight:normal}
   .pilot-auth a{color:var(--muted)}
   #pilot-coreopts{margin:6px 0 4px}
-  .pilot-corepill-btn{font:inherit;font-size:12.5px;font-weight:600;padding:4px 12px;border-radius:7px;border:1px solid var(--accent);background:var(--accent);color:#fff;cursor:pointer;margin-left:8px;vertical-align:3px;white-space:nowrap}
+  .pilot-corepill-btn{font:inherit;font-size:12.5px;font-weight:600;padding:4px 12px;border-radius:7px;border:1px solid var(--ok);background:var(--ok);color:#fff;cursor:pointer;margin-left:8px;vertical-align:3px;white-space:nowrap}
   .pilot-updatebtn{background:var(--hl);border-color:var(--hl);color:var(--hl-text)}
   .pilot-iv{color:var(--muted);font-size:12.5px;white-space:nowrap}
   .pilot-cvupdate{font-size:12.5px;font-weight:600;padding:4px 12px;border-radius:7px;background:var(--hl);border:1px solid var(--hl);color:var(--hl-text);white-space:nowrap}
