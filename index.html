@@ -928,6 +928,7 @@ const SORTVAL = {
 function syncSortSel(){ const s = $("sortsel"); if (!s) return; const oi = $("sort-installed"); if (oi) oi.hidden = !(typeof CARD !== "undefined" && CARD); s.value = ["added", "updated", "title", "year", "installed"].includes(sortKey) ? sortKey : ""; }
 function markHeaders(){
   syncSortSel();
+  if (typeof syncSiteVersion === "function") syncSiteVersion();
   document.querySelectorAll("th.sortable").forEach(th => {
     const base = th.dataset.label || th.textContent.replace(/ [▲▼]$/, "");
     th.dataset.label = base;
@@ -3113,6 +3114,8 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
+const SITE_VERSION = "2026-12-13 11:41";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
+function syncSiteVersion(){ const th = document.querySelector("#tablewrap th.c-snap"); if (th) th.innerHTML = IS_ADMIN ? `<span style="font-size:10px;font-weight:400;color:var(--muted);white-space:nowrap" title="Site version (admin only)">${SITE_VERSION}</span>` : ""; }
 let OVERRIDES = {};        // key -> {fields, updated_at}
 let OVERRIDE_NOTES = {};   // key -> note text carried by an override
 let BASE_BY_KEY = {};      // key -> pristine games.json record (overridden keys only)
@@ -3222,6 +3225,7 @@ async function migrateCoreDescs(){
   } catch (e) {}
 }
 function refreshAdminUI(){
+  syncSiteVersion();
   const sec = $("admin-sec"); if (sec) sec.hidden = !IS_ADMIN;
   if (!IS_ADMIN && ADMIN_MODE) { ADMIN_MODE = false; const c = $("admin-mode"); if (c) c.checked = false; }
   if (typeof DATA !== "undefined" && DATA.length) apply();
