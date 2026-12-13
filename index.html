@@ -146,6 +146,7 @@
   #sortsel,#cv-sortsel{width:auto;background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:6px;font-size:13px;height:30px;padding:0 6px;cursor:pointer}
   #sortsel:hover,#cv-sortsel:hover{border-color:var(--muted)}
   #rows .c-core .flink, #grid .flink[data-core]{text-decoration:underline;text-underline-offset:2px}
+  .core-authors{color:var(--muted);font-size:12px}
   input[type="checkbox"]{accent-color:var(--accent)}
   #reset{margin-top:12px;width:100%;padding:8px;border-radius:7px;border:1px solid var(--line);background:transparent;color:var(--muted);cursor:pointer}
   select.on,#q.on{border-color:var(--hl);box-shadow:0 0 0 1px var(--hl);background:rgba(var(--hl-rgb),.08)}
@@ -1498,6 +1499,22 @@ function titleSet(r){
   return { head: want, headHtml, subsHtml: lines.map(l => l.html).join("") };
 }
 
+function coreGroupsHtml(r, wrap, sep){
+  const groups = new Map();
+  for (const pa of r.core_authors || []){
+    if (!groups.has(pa.platform)) groups.set(pa.platform, []);
+    groups.get(pa.platform).push(pa);
+  }
+  const lock = lockedPlatforms(r);
+  return [...groups.entries()].map(([plat, pas]) => {
+    if (pas.length === 1){
+      const pa = pas[0];
+      return wrap(`<span class="flink" data-core="${esc(paLabel(r, pa))}">${esc(plat)}</span> (${pa.authors.map(a => esc(a.name)).join(", ")})${lock.has(paPid(r, pa)) ? LOCK_ICO : ""}`);
+    }
+    const authors = pas.map(pa => `<span class="flink" data-core="${esc(paLabel(r, pa))}">${pa.authors.map(a => esc(a.name)).join(", ")}</span>${lock.has(paPid(r, pa)) ? LOCK_ICO : ""}`).join(" · ");
+    return wrap(`${esc(plat)}<div class="core-authors">${authors}</div>`);
+  }).join(sep || "");
+}
 function cardHtml(r){
   const ts = titleSet(r);
   const noteTxt = noteOf(r);
@@ -1508,8 +1525,7 @@ function cardHtml(r){
   const kindHtml = (r.hack ? ' <span class="badge b-hack">HACK</span>'
     : r.brew ? ' <span class="badge b-brew">HOMEBREW</span>' : "")
     + (r.proto ? ' <span class="badge b-proto">PROTO</span>' : "");
-  const coreLine = (r.core_authors && r.core_authors.length)
-    ? r.core_authors.map(pa => `<span class="flink" data-core="${esc(paLabel(r, pa))}">${esc(pa.platform)}</span> (${pa.authors.map(a => esc(a.name)).join(", ")})${lockedPlatforms(r).has(paPid(r, pa)) ? LOCK_ICO : ""}`).join("<br>")
+  const coreLine = (r.core_authors && r.core_authors.length) ? coreGroupsHtml(r, s => s, "<br>")
     : r.platforms.map(p => `<span class="flink" data-core="${esc(coreLabels().get(pidOfString(p)) || p)}">${esc(p)}</span>`).join("<br>");
   const vid = VIDEOS[r.set] ? `<span class="vidtag">▶ Video</span>` : "";
   const meta1 = [DISP.cols.year ? (r.year ? `<span class="flink" data-year="${r.year}" title="Show only ${r.year}">${r.year}</span>` : "—") : "", DISP.cols.pub ? (r.manufacturer ? `<span class="flink" data-pub="${esc(r.manufacturer)}" title="Show only this publisher">${esc(r.manufacturer)}</span>` : "—") : ""].filter(Boolean).join(" · ");
@@ -1629,7 +1645,7 @@ function apply(){
     <td class="c-pub">${r.manufacturer ? `<span class="flink" data-pub="${esc(r.manufacturer)}" title="Show only this publisher">${esc(r.manufacturer)}</span>` : "—"}</td>
     <td class="c-genre">${(r.genres && r.genres.length ? r.genres : (r.genre ? [r.genre] : [])).map(g => `<span class="flink" data-genre="${esc(g)}" title="Show only this genre">${esc(g)}</span>`).join(", ") || "—"}</td>
     <td class="c-players">${r.players ? `${r.players} player${r.players>1?"s":""}${r.players>1 && !r.sim ? " (alternating)" : ""}` : "—"}${r.coop?' <span class="badge b-coop">CO-OP</span>':""}${r.comp?' <span class="badge b-vs">VERSUS</span>':""}</td>
-    <td class="ports c-core">${(r.core_authors && r.core_authors.length) ? r.core_authors.map(pa => `<div><span class="flink" data-core="${esc(paLabel(r, pa))}">${esc(pa.platform)}</span> (${pa.authors.map(a => esc(a.name)).join(", ")})${lockedPlatforms(r).has(paPid(r, pa)) ? LOCK_ICO : ""}</div>`).join("") : r.platforms.map(p => `<span class="flink" data-core="${esc(coreLabels().get(pidOfString(p)) || p)}">${esc(p)}</span>`).join(", ")}${r.versions.length ? `<div class="vcount" data-tiphtml="${esc(versionsTipHTML(r))}">${vcountText(r)}</div>` : ""}</td>
+    <td class="ports c-core">${(r.core_authors && r.core_authors.length) ? coreGroupsHtml(r, s => `<div>${s}</div>`) : r.platforms.map(p => `<span class="flink" data-core="${esc(coreLabels().get(pidOfString(p)) || p)}">${esc(p)}</span>`).join(", ")}${r.versions.length ? `<div class="vcount" data-tiphtml="${esc(versionsTipHTML(r))}">${vcountText(r)}</div>` : ""}</td>
     <td class="ports c-ports">${(r.home_ports || []).length ? portsByYear(r).map(p => { const a = (r.ports_aka || {})[p]; const ab = (r.home_ports || []).length > 3 ? PORT_ABBREV[p] : null; const isNp = (r.ports_np || []).includes(p); const disp = ab ? `<span title="${esc(isNp ? "Unplayable on the Analogue Pocket" : p)}">${esc(ab)}</span>` : esc(p); const lab = isNp ? `<span class="portnp"${ab ? "" : ` title="Unplayable on the Analogue Pocket"`}>${disp}</span>` : disp; return `<span class="flink" data-port="${esc(canonPort(p))}" title="Show only games ported to ${esc(p)}">${lab}</span>` + (a ? ` <span class="aka">(${esc(a)})</span>` : ""); }).join(", ") : "—"}</td>
   </tr>`;
   }).join("");
