@@ -5557,7 +5557,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       const sets2 = [main.set, ...(g.versions || []).map(v => v.set)].filter(Boolean);
       const hasNeo = instScan && sets2.some(s => instScan.neofiles && (instScan.neofiles[(s + ".neo").toLowerCase()] || instScan.neofiles[(s + ".mlz").toLowerCase()]));
       const isNg = (g.platforms || []).map(ppid).some(x => x === "neogeo" || x === "neomillie" || x === "ng");
-      b._neo.style.display = inst && isNg ? "" : "none";
+      b._neo.style.display = isNg ? "" : "none";
       b._neo.dataset.mode = hasNeo ? "remove" : "install";
       b._neo.textContent = hasNeo ? "Remove .neo" : "⬇ Install .neo";
       b._neo.classList.toggle("pilot-remove", !!hasNeo);
