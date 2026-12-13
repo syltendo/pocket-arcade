@@ -5569,7 +5569,10 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       b._lab.title = lines.map(l => "• " + l).join("\n");
     }
     const main = (g.versions || [])[0] || { set: g.set };
-    const srcMissing = !inst && LIBINDEX && main.set && !LIBINDEX.has((main.set + ".rom").toLowerCase()) && !LIBINDEX.has((main.set + ".zip").toLowerCase());
+    const norm3 = s => String(s || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+    const titles3 = [g.title, main.title, ...(g.versions || []).map(v => v.title)].map(norm3).filter(Boolean);
+    const libHasNeo = LIBINDEX && [...LIBINDEX].some(n => /\.(neo|mlz)$/.test(n) && titles3.some(t => norm3(n.replace(/\.(neo|mlz)$/, "")).startsWith(t)));
+    const srcMissing = !inst && LIBINDEX && main.set && !LIBINDEX.has((main.set + ".rom").toLowerCase()) && !LIBINDEX.has((main.set + ".zip").toLowerCase()) && !libHasNeo;
     b.classList.toggle("pilot-remove", !!inst); b.textContent = inst ? "Remove" : srcMissing ? "⬇ Install ⚠" : "⬇ Install";
     if (b._lab) b._lab.style.display = inst ? "" : "none";
     if (b._neo){
