@@ -448,7 +448,7 @@
   .card-title{font-weight:600;font-size:14.5px;line-height:1.3}
   .card-meta{color:var(--muted);font-size:12.5px}
   .card .ports{font-size:12px}
-  #lightbox{position:fixed;inset:0;background:rgba(0,0,0,.88);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:60;cursor:zoom-out;padding:20px}
+  #lightbox{touch-action:pan-y;position:fixed;inset:0;background:rgba(0,0,0,.88);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:60;cursor:zoom-out;padding:20px}
   #lightbox[hidden]{display:none}
   #lightbox img,#lightbox video{--lbrn:1.3333;aspect-ratio:4/3;width:min(62vw,672px,calc(min(56vh,504px)*var(--lbrn)));height:auto;object-fit:contain;image-rendering:pixelated;border-radius:6px;box-shadow:0 10px 40px rgba(0,0,0,.5);background:#111}
   #lightbox img.lb-v,#lightbox video.lb-v{--lbrn:.7941;aspect-ratio:27/34;width:min(80vw,540px,calc(min(82vh,680px)*var(--lbrn)))}
@@ -3114,7 +3114,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-13 15:20";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-13 15:40";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
 function syncSiteVersion(){ const th = document.querySelector("#tablewrap th.c-snap"); if (th) th.innerHTML = IS_ADMIN ? `<span style="font-size:10px;font-weight:400;color:var(--muted);white-space:nowrap" title="Site version (admin only)">${SITE_VERSION}</span>` : ""; }
 let OVERRIDES = {};        // key -> {fields, updated_at}
 let OVERRIDE_NOTES = {};   // key -> note text carried by an override
@@ -4024,6 +4024,29 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   // Screenshot lightbox: click a snap to see it large, click anywhere
   // (or Esc) to close. (Syl, 2026-11-24)
   const LB = $("lightbox");
+  // Swipe horizontal (mobile) : jeu precedent/suivant, comme les fleches.
+  // Seuil franc + dominance horizontale pour ne jamais confondre avec le
+  // scroll vertical du panneau infos ; touch-action:pan-y laisse le
+  // navigateur gerer ce scroll et nous livre le geste horizontal.
+  let LB_SWIPE = null;
+  LB.addEventListener("touchstart", e => {
+    LB_SWIPE = null;
+    if (e.touches.length !== 1) return;
+    if (e.target.closest("button, a, input, textarea, select, [contenteditable], .mynote")) return;
+    const t = e.touches[0];
+    LB_SWIPE = { x: t.clientX, y: t.clientY, t: Date.now() };
+  }, { passive: true });
+  LB.addEventListener("touchend", e => {
+    if (!LB_SWIPE || e.changedTouches.length !== 1) { LB_SWIPE = null; return; }
+    const t = e.changedTouches[0];
+    const dx = t.clientX - LB_SWIPE.x, dy = t.clientY - LB_SWIPE.y;
+    const dt = Date.now() - LB_SWIPE.t;
+    LB_SWIPE = null;
+    if (dt > 700 || Math.abs(dx) < 56 || Math.abs(dx) < 2.2 * Math.abs(dy)) return;
+    TAP_GUARD = { t: Date.now() };   // avale le clic synthetise (backdrop)
+    navLB(dx < 0 ? 1 : -1);
+  }, { passive: true });
+  LB.addEventListener("touchcancel", () => { LB_SWIPE = null; }, { passive: true });
   document.addEventListener("click", e => {
     if (TAP_GUARD && Date.now() - TAP_GUARD.t < 600) { TAP_GUARD = null; return; }
     if (e.target.closest("#lb-prev")) { navLB(-1); return; }
