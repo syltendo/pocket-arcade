@@ -448,7 +448,7 @@
   .card-title{font-weight:600;font-size:14.5px;line-height:1.3}
   .card-meta{color:var(--muted);font-size:12.5px}
   .card .ports{font-size:12px}
-  #lightbox{touch-action:pan-y;position:fixed;inset:0;background:rgba(0,0,0,.88);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:60;cursor:zoom-out;padding:20px}
+  #lightbox{touch-action:pan-y;overflow:hidden;position:fixed;inset:0;background:rgba(0,0,0,.88);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:60;cursor:zoom-out;padding:20px}
   #lightbox[hidden]{display:none}
   #lightbox img,#lightbox video{--lbrn:1.3333;aspect-ratio:4/3;width:min(62vw,672px,calc(min(56vh,504px)*var(--lbrn)));height:auto;object-fit:contain;image-rendering:pixelated;border-radius:6px;box-shadow:0 10px 40px rgba(0,0,0,.5);background:#111}
   #lightbox img.lb-v,#lightbox video.lb-v{--lbrn:.7941;aspect-ratio:27/34;width:min(80vw,540px,calc(min(82vh,680px)*var(--lbrn)))}
@@ -515,6 +515,17 @@
   body.lb2 td.title .gtitle,body.lb2 td.title .ports,body.lb2 .card-title,body.lb2 .card-body .ports{cursor:pointer}
   body.lb2 #lightbox{padding:30px}
   body.lb2 #lb2-wrap{position:relative;display:flex;gap:28px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:26px 28px;max-width:1140px;max-height:calc(100vh - 60px);box-shadow:0 18px 60px rgba(0,0,0,.6);cursor:default;text-align:left}
+  /* Carrousel lightbox (Syl, 2026-12-13) : chaque jeu a sa carte, la
+     voisine est pre-rendue (clone statique, sans video ni actions) et
+     glisse avec la carte live, au doigt comme aux fleches. */
+  body.lb2 #lb2-wrap.lb-ghost{position:absolute;z-index:1;pointer-events:none;cursor:default}
+  /* pan-y sur la carte elle-meme (conteneur scrollable en portrait) :
+     sinon le navigateur annule le pointer des le premier move horizontal. */
+  body.lb2 #lb2-wrap,body.lb2 #lb2-wrap *{touch-action:pan-y}
+  body.lb2 #lb2-wrap.lb-dragging{transition:none!important;user-select:none;-webkit-user-select:none}
+  body.lb2 #lb2-wrap.lb-sliding{transition:transform .34s cubic-bezier(.22,.61,.36,1)}
+  #lb-img{-webkit-user-drag:none;user-select:none}
+  @media (prefers-reduced-motion:reduce){body.lb2 #lb2-wrap.lb-sliding{transition:none}}
   body.lb2 #lb2-media{display:flex;flex-direction:column;align-items:center;flex:none}
   body.lb2 #lightbox img,body.lb2 #lightbox video{width:min(600px,calc(min(68vh,540px)*var(--lbrn)))}
   body.lb2 #lb2-info{display:block;width:332px;flex:none;overflow-y:auto;padding-right:2px}
@@ -1963,6 +1974,7 @@ document.addEventListener("click", e => {
 // ---- Lightbox navigation (Syl, 2026-11-24): arrow keys / on-screen
 // arrows move through the screenshots of the currently displayed games.
 let LB_LIST = [], LB_IDX = -1;
+let LB_SLIDE = null, LB_DRAG = null, LB_WHEEL = null, LB_WHEEL_LOCK = 0, LB_KEEP_CAR = false;
 let SND = true;
 try { SND = localStorage.getItem("padb_sound") !== "0"; } catch (e) {}
 function setHardMuted(v, m){
@@ -1980,7 +1992,7 @@ function syncScrollLock(){
   document.body.style.overflow = on ? "hidden" : "";
   document.body.style.overscrollBehavior = on ? "none" : "";
 }
-function closeLB(){ stopAutoplay(); stopLB(); $("lightbox").hidden = true; syncScrollLock(); }
+function closeLB(){ lbCancelCarousel(); stopAutoplay(); stopLB(); $("lightbox").hidden = true; syncScrollLock(); }
 // ---- Lightbox gallery (Syl, 2026-11-25): per game, in order — title
 // screen, in-game screenshot, gameplay video (when available). Clicking
 // the media or a dot moves within the game; the arrows change game.
@@ -2021,7 +2033,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const _cl = $("lb-close");
   if (_cl) _cl.addEventListener("click", e => { e.stopPropagation(); closeLB(); });
   const _st = $("lb2-star");
-  if (_st) _st.addEventListener("click", e => { e.stopPropagation(); openFavMenu(e.currentTarget, e.currentTarget.dataset.key); });
+  if (_st) _st.addEventListener("click", e => { e.stopPropagation(); if (LB_SLIDE) return; openFavMenu(e.currentTarget, e.currentTarget.dataset.key); });
   // LB2 (test, Syl 2026-12-08) : survoler un titre regional dans la
   // lightbox, quand l'onglet Title Screen est affiche, montre l'ecran-
   // titre de cette region (meme mecanisme que dans la liste).
@@ -2181,6 +2193,7 @@ function showLBMedia(){
 }
 function openLB(i, fresh){
   if (!LB_LIST.length) return;
+  if (!LB_KEEP_CAR) lbCancelCarousel();
   LB_IDX = (i + LB_LIST.length) % LB_LIST.length;
   const r = LB_LIST[LB_IDX];
   LB_MEDIA = mediaOf(r);
@@ -2208,13 +2221,184 @@ function anchorLB(){
   b.style.overflow = prev;
 }
 function navLB(d){
-  if (LB_IDX < 0) return;
-  if (!AUTOPLAY) { openLB(LB_IDX + d); anchorLB(); return; }
+  if (LB_IDX < 0 || !LB_LIST.length) return;
+  if (LB_SLIDE) lbFinishSlide();
+  if (LB_DRAG || LB_WHEEL) lbCancelCarousel();
+  const target = lbNavTarget(d);
+  if (target === null) { if (d > 0) stopAutoplay(); return; }
+  if (target === LB_IDX) return;
+  lbSlideTo(d, target);
+}
+
+// ---- Carrousel lightbox (Syl, 2026-12-13) : chaque jeu dans sa propre
+// fenetre qui glisse. La carte live reste l'unique porteuse de la video,
+// des onglets et des actions ; la carte voisine est un clone statique
+// rempli avec le jeu adjacent (media en image, infos, notes, Lists),
+// qui suit le doigt / le trackpad puis cede la place a la carte live
+// mise a jour a la fin du glissement. Les ids du clone sont dupliques
+// mais il est insere apres la carte live (getElementById voit toujours
+// la live), en pointer-events:none et aria-hidden.
+function lbReduced(){ return !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches); }
+function lbNavTarget(d){
+  if (!LB_LIST.length) return null;
+  if (!AUTOPLAY) return (LB_IDX + d + LB_LIST.length) % LB_LIST.length;
   let i = LB_IDX + d;
   while (i >= 0 && i < LB_LIST.length && !VIDEOS[LB_LIST[i].set]) i += d;
-  if (i < 0 || i >= LB_LIST.length) { if (d > 0) stopAutoplay(); return; }
-  openLB(i);
-  anchorLB();
+  return (i < 0 || i >= LB_LIST.length) ? null : i;
+}
+function lbFillGhost(g, r){
+  const q = s => g.querySelector(s);
+  const ts = titleSet(r);
+  q("#lb-cap").innerHTML = ts.headHtml;
+  q("#lb2-subs").innerHTML = ts.subsHtml || "";
+  const rows = [];
+  const row = (lab, val) => { if (val) rows.push(`<div class="lb2-row" data-lab="${lab}"><span class="lb2-lab">${lab}</span><span>${val}</span></div>`); };
+  const meta1 = [r.year, r.manufacturer, (r.genres && r.genres.length ? r.genres : (r.genre ? [r.genre] : [])).join(", ")].filter(Boolean).map(esc).join(" \u00b7 ");
+  if (meta1) rows.push(`<div class="lb2-metaline">${meta1}</div>`);
+  row("Year", r.year ? String(r.year) : "");
+  row("Publisher", r.manufacturer ? esc(r.manufacturer) : "");
+  row("Genre", (r.genres && r.genres.length ? r.genres : (r.genre ? [r.genre] : [])).map(esc).join(", "));
+  row("Players", (r.players ? `${r.players} player${r.players > 1 ? "s" : ""}${r.players > 1 && !r.sim ? " (alternating)" : ""}` : "") + (r.coop ? ' <span class="badge b-coop">CO-OP</span>' : "") + (r.comp ? ' <span class="badge b-vs">VERSUS</span>' : ""));
+  row("Core", ((r.core_authors && r.core_authors.length) ? r.core_authors.map(pa => `${esc(pa.platform)} (${pa.authors.map(a => esc(a.name)).join(", ")})`).join("<br>") : (r.platforms || []).map(esc).join("<br>")) + (r.versions && r.versions.length ? `<div class="vcount" data-tiphtml="${esc(versionsTipHTML(r))}">${vcountText(r)}</div>` : ""));
+  row("Ports", (r.home_ports || []).length ? portsByYear(r).map(p => { const a = (r.ports_aka || {})[p]; const np = (r.ports_np || []).includes(p); return (np ? `<span class="portnp">${esc(p)}</span>` : esc(p)) + (a ? ` <span class="aka">(${esc(a)})</span>` : ""); }).join(", ") : "");
+  q("#lb2-meta").innerHTML = rows.join("");
+  const nt = noteOf(r);
+  q("#lb2-notes").innerHTML = ((nt && DISP.notes) ? `<div class="gnote">${esc(nt)}</div>` : "") + myNoteHtml(r);
+  const inst = q("#lb2-installed"); if (inst) { inst.hidden = true; inst.innerHTML = ""; }
+  const st = q("#lb2-star"), inL = inAnyList(keyOf(r));
+  st.hidden = false; st.dataset.key = keyOf(r); st.classList.toggle("on", inL);
+  st.innerHTML = (inL ? "\u2605" : "\u2606") + " Lists";
+  const comm = q("#lb2-comm"); if (comm) comm.innerHTML = "";
+  const prog = q("#lb2-prog"); if (prog) prog.hidden = true;
+  const log = q("#lb2-pilotlog"); if (log) log.innerHTML = "";
+  const ins = q("#lb2-install"); if (ins) ins.style.display = "none";
+  // Media : meme choix que openLB, mais en image statique (la video ne
+  // demarre que sur la carte live, a la fin du glissement).
+  const media = mediaOf(r);
+  let mi = -1;
+  if (LB_TYPE) mi = media.findIndex(m => lbTypeOf(m) === LB_TYPE);
+  if (mi < 0) mi = media.findIndex(m => m.t === "img" && m.src === snapUrl(thumbOf(r)));
+  mi = Math.max(0, mi);
+  const it = media[mi];
+  const lm = q("#lb-media");
+  lm.hidden = media.length <= 1;
+  lm.innerHTML = media.map((m, i) => `<button type="button" data-mi="${i}" class="${i === mi ? "on" : ""}">${m.tab}</button>`).join("");
+  const vid = q("#lb-vid"); if (vid) { vid.removeAttribute("src"); delete vid.dataset.cur; }
+  const vw = q("#lb-vidwrap"); if (vw) vw.hidden = true;
+  const nz = q("#lb-noise"); if (nz) nz.hidden = true;
+  const img = q("#lb-img"), iw = q("#lb-imgwrap");
+  const imgItem = (it && it.t === "img") ? it
+    : (media.find(m => m.t === "img" && m.src === snapUrl(thumbOf(r))) || media.find(m => m.t === "img"));
+  if (img && iw && imgItem) {
+    iw.hidden = false; img.hidden = false;
+    img.src = imgItem.src;
+    img.className = r.vertical ? "lb-v" : "";
+    img.style.aspectRatio = ""; img.style.removeProperty("--lbrn");
+    img.style.objectFit = r.dar ? "fill" : "";
+    if (r.dar) { const dp = r.dar.split("/"); fitLB(img, +dp[0], +dp[1]); }
+    const crt = q("#lb-crt-img");
+    if (crt) crt.hidden = !(it && it.t === "vid" ? DISP.crt : DISP.crtsnap);
+  } else if (iw) iw.hidden = true;
+  const info = q("#lb2-info"); if (info) info.scrollTop = 0;
+  g.scrollTop = 0;
+}
+function lbMakeGhost(dir, target){
+  const wrap = $("lb2-wrap"), lb = $("lightbox");
+  if (!wrap || !lb || lb.hidden || !LB_LIST[target]) return null;
+  const g = wrap.cloneNode(true);
+  g.classList.add("lb-ghost");
+  g.classList.remove("lb-dragging", "lb-sliding");
+  g.setAttribute("aria-hidden", "true");
+  try { g.inert = true; } catch (e) {}
+  const cl = g.querySelector("#lb-close"); if (cl) cl.remove();
+  g.style.transform = ""; g.style.transition = ""; g.style.transitionDuration = "";
+  lbFillGhost(g, LB_LIST[target]);
+  g.style.left = "0px"; g.style.top = "0px"; g.style.visibility = "hidden";
+  lb.appendChild(g);
+  const wr = wrap.getBoundingClientRect(), lr = lb.getBoundingClientRect();
+  const gr = g.getBoundingClientRect();
+  const gw = gr.width, gh = gr.height;
+  g.style.width = gw + "px";
+  g.style.left = (lr.width / 2 - gw / 2) + "px";
+  g.style.top = Math.max(8, lr.height / 2 - gh / 2) + "px";
+  const stride = Math.max(wr.width, gw) + (window.innerWidth <= 860 ? 18 : 28);
+  g.style.transform = `translate3d(${dir * stride}px,0,0)`;
+  g.style.visibility = "";
+  return { el: g, dir, target, stride };
+}
+function lbSetX(x, ghost){
+  const wrap = $("lb2-wrap");
+  if (wrap) wrap.style.transform = x ? `translate3d(${x}px,0,0)` : "";
+  if (ghost) ghost.el.style.transform = `translate3d(${ghost.dir * ghost.stride + x}px,0,0)`;
+}
+function lbResetX(){
+  const wrap = $("lb2-wrap");
+  if (!wrap) return;
+  wrap.style.transform = ""; wrap.style.transitionDuration = "";
+  wrap.classList.remove("lb-dragging", "lb-sliding");
+}
+function lbFinishSlide(commit){
+  if (!LB_SLIDE) return;
+  const s = LB_SLIDE; LB_SLIDE = null;
+  clearTimeout(s.timer);
+  if (s.ghost) s.ghost.el.remove();
+  lbResetX();
+  if (commit === undefined) commit = !s.snap;
+  if (commit) { LB_KEEP_CAR = true; openLB(s.target); LB_KEEP_CAR = false; anchorLB(); }
+}
+function lbCancelCarousel(){
+  if (LB_SLIDE) { clearTimeout(LB_SLIDE.timer); if (LB_SLIDE.ghost) LB_SLIDE.ghost.el.remove(); LB_SLIDE = null; }
+  if (LB_DRAG && LB_DRAG.ghost) LB_DRAG.ghost.el.remove();
+  LB_DRAG = null;
+  if (LB_WHEEL) { clearTimeout(LB_WHEEL.timer); if (LB_WHEEL.ghost) LB_WHEEL.ghost.el.remove(); LB_WHEEL = null; }
+  lbResetX();
+}
+function lbAnimate(dir, target, ghost, fromX, snap){
+  const wrap = $("lb2-wrap");
+  const finalX = snap ? 0 : -dir * ghost.stride;
+  const remain = Math.abs(finalX - fromX);
+  const dur = lbReduced() ? 0 : Math.max(140, Math.min(340, 340 * remain / ghost.stride));
+  wrap.classList.remove("lb-dragging"); ghost.el.classList.remove("lb-dragging");
+  wrap.classList.add("lb-sliding"); ghost.el.classList.add("lb-sliding");
+  wrap.style.transitionDuration = dur + "ms";
+  ghost.el.style.transitionDuration = dur + "ms";
+  LB_SLIDE = { dir, target, ghost, snap: !!snap, timer: setTimeout(() => lbFinishSlide(), dur + 40) };
+  requestAnimationFrame(() => lbSetX(finalX, ghost));
+}
+function lbSlideTo(dir, target){
+  if (lbReduced() || $("lightbox").hidden) { openLB(target); anchorLB(); return; }
+  const ghost = lbMakeGhost(dir, target);
+  if (!ghost) { openLB(target); anchorLB(); return; }
+  lbSetX(0, ghost);
+  void ghost.el.offsetWidth;
+  lbAnimate(dir, target, ghost, 0, false);
+}
+function lbEnsureGhost(state, dir){
+  if (state.ghost && state.dir === dir) return true;
+  if (state.ghost) { state.ghost.el.remove(); state.ghost = null; }
+  state.dir = dir;
+  const target = lbNavTarget(dir);
+  if (target === null || target === LB_IDX) return false;
+  state.target = target;
+  state.ghost = lbMakeGhost(dir, target);
+  return !!state.ghost;
+}
+function lbDragMove(state, dx){
+  state.dx = dx;
+  if (Math.abs(dx) > 4) lbEnsureGhost(state, dx < 0 ? 1 : -1);
+  let x;
+  if (state.ghost) {
+    x = Math.max(-state.ghost.stride, Math.min(state.ghost.stride, dx));
+    state.ghost.el.classList.add("lb-dragging");
+  } else x = Math.max(-90, Math.min(90, dx * 0.35));   // elastique : pas de voisin (autoplay en bout de liste, jeu unique)
+  state.cur = x;
+  lbSetX(x, state.ghost);
+}
+function lbDragRelease(state, commit){
+  const ghost = state.ghost; state.ghost = null;
+  if (ghost && commit) lbAnimate(state.dir, state.target, ghost, state.cur || 0, false);
+  else if (ghost) lbAnimate(state.dir, LB_IDX, ghost, state.cur || 0, true);
+  else lbResetX();
 }
 // Autoplay (Syl, 2026-11-26): play every video of the current filtered
 // list once, in order, then stop at the end of the list (no looping).
@@ -3114,7 +3298,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-13 15:40";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-13 15:45";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
 function syncSiteVersion(){ const th = document.querySelector("#tablewrap th.c-snap"); if (th) th.innerHTML = IS_ADMIN ? `<span style="font-size:10px;font-weight:400;color:var(--muted);white-space:nowrap" title="Site version (admin only)">${SITE_VERSION}</span>` : ""; }
 let OVERRIDES = {};        // key -> {fields, updated_at}
 let OVERRIDE_NOTES = {};   // key -> note text carried by an override
@@ -4024,29 +4208,95 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   // Screenshot lightbox: click a snap to see it large, click anywhere
   // (or Esc) to close. (Syl, 2026-11-24)
   const LB = $("lightbox");
-  // Swipe horizontal (mobile) : jeu precedent/suivant, comme les fleches.
-  // Seuil franc + dominance horizontale pour ne jamais confondre avec le
-  // scroll vertical du panneau infos ; touch-action:pan-y laisse le
-  // navigateur gerer ce scroll et nous livre le geste horizontal.
-  let LB_SWIPE = null;
-  LB.addEventListener("touchstart", e => {
-    LB_SWIPE = null;
-    if (e.touches.length !== 1) return;
+  // Carrousel (Syl, 2026-12-13) : la carte suit le doigt (pointer
+  // events, touch + souris), la voisine entre en face ; relacher au-dela
+  // du seuil ou avec de l'elan change de jeu, sinon retour elastique.
+  // touch-action:pan-y laisse le navigateur gerer le scroll vertical
+  // des infos et nous livre le geste horizontal (pointercancel si le
+  // geste devient vertical avant verrouillage).
+  const _clb = $("lb-close");
+  if (_clb) LB.appendChild(_clb);   // hors de la carte : ne glisse pas avec elle
+  const _limg = $("lb-img");
+  if (_limg) _limg.draggable = false;
+  LB.addEventListener("pointerdown", e => {
+    if (LB.hidden || !e.isPrimary || (e.pointerType === "mouse" && e.button !== 0)) return;
     if (e.target.closest("button, a, input, textarea, select, [contenteditable], .mynote")) return;
-    const t = e.touches[0];
-    LB_SWIPE = { x: t.clientX, y: t.clientY, t: Date.now() };
-  }, { passive: true });
-  LB.addEventListener("touchend", e => {
-    if (!LB_SWIPE || e.changedTouches.length !== 1) { LB_SWIPE = null; return; }
-    const t = e.changedTouches[0];
-    const dx = t.clientX - LB_SWIPE.x, dy = t.clientY - LB_SWIPE.y;
-    const dt = Date.now() - LB_SWIPE.t;
-    LB_SWIPE = null;
-    if (dt > 700 || Math.abs(dx) < 56 || Math.abs(dx) < 2.2 * Math.abs(dy)) return;
+    if (LB_SLIDE) lbFinishSlide();
+    if (LB_WHEEL) { clearTimeout(LB_WHEEL.timer); const w = LB_WHEEL; LB_WHEEL = null; lbDragRelease(w, false); if (LB_SLIDE) lbFinishSlide(false); }
+    LB_DRAG = { id: e.pointerId, sx: e.clientX, sy: e.clientY, dx: 0, cur: 0,
+                locked: false, dead: false, ghost: null, dir: 0,
+                samples: [{ x: e.clientX, t: Date.now() }] };
+  });
+  LB.addEventListener("pointermove", e => {
+    if (!LB_DRAG || e.pointerId !== LB_DRAG.id) return;
+    const s = LB_DRAG;
+    if (s.dead) return;
+    const dx = e.clientX - s.sx, dy = e.clientY - s.sy;
+    const now = Date.now();
+    s.samples.push({ x: e.clientX, t: now });
+    s.samples = s.samples.filter(p => now - p.t <= 120);
+    if (!s.locked) {
+      if (Math.abs(dy) > 10 && Math.abs(dy) >= Math.abs(dx)) { s.dead = true; return; }
+      if (Math.abs(dx) < 8 || Math.abs(dx) < 1.3 * Math.abs(dy)) return;
+      s.locked = true;
+      try { LB.setPointerCapture(e.pointerId); } catch (err) {}
+      const w = $("lb2-wrap"); if (w) w.classList.add("lb-dragging");
+      try { const sel = window.getSelection && getSelection(); if (sel) sel.removeAllRanges(); } catch (err) {}
+    }
+    e.preventDefault();
+    lbDragMove(s, dx);
+  });
+  const lbPointerEnd = (e, cancelled) => {
+    if (!LB_DRAG || e.pointerId !== LB_DRAG.id) return;
+    const s = LB_DRAG; LB_DRAG = null;
+    if (!s.locked) return;
     TAP_GUARD = { t: Date.now() };   // avale le clic synthetise (backdrop)
-    navLB(dx < 0 ? 1 : -1);
-  }, { passive: true });
-  LB.addEventListener("touchcancel", () => { LB_SWIPE = null; }, { passive: true });
+    const now = Date.now();
+    const old = s.samples.find(p => now - p.t <= 110) || s.samples[0];
+    const vx = (old && now > old.t) ? (e.clientX - old.x) / (now - old.t) : 0;
+    const stride = s.ghost ? s.ghost.stride : window.innerWidth;
+    const commit = !cancelled && !!s.ghost &&
+      (Math.abs(s.cur) > Math.min(130, stride * 0.22) ||
+       (Math.abs(s.cur) > 48 && Math.abs(vx) > 0.45 && Math.sign(vx) === Math.sign(s.cur)));
+    lbDragRelease(s, commit);
+  };
+  LB.addEventListener("pointerup", e => lbPointerEnd(e, false));
+  LB.addEventListener("pointercancel", e => lbPointerEnd(e, true));
+  // Trackpad / molette horizontale (desktop) : meme suivi, les doigts
+  // qui partent a gauche (deltaX positif) emmenent la carte a gauche.
+  // Le scroll vertical des infos reste intact ; verrou apres commit
+  // pour absorber l'inertie du trackpad.
+  LB.addEventListener("wheel", e => {
+    if (LB.hidden || e.ctrlKey) return;
+    const scale = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? window.innerWidth : 1;
+    const dx = e.deltaX * scale, dy = e.deltaY * scale;
+    if (Math.abs(dx) <= Math.abs(dy) || Math.abs(dx) < 1) return;
+    e.preventDefault();
+    const now = Date.now();
+    if (now < LB_WHEEL_LOCK || LB_SLIDE || LB_DRAG) return;
+    if (!LB_WHEEL) {
+      LB_WHEEL = { dx: 0, cur: 0, ghost: null, dir: 0, timer: null };
+      const w = $("lb2-wrap"); if (w) w.classList.add("lb-dragging");
+    }
+    const s = LB_WHEEL;
+    s.dx -= Math.max(-140, Math.min(140, dx));
+    lbDragMove(s, s.dx);
+    clearTimeout(s.timer);
+    const stride = s.ghost ? s.ghost.stride : 0;
+    if (stride && Math.abs(s.cur) > stride * 0.45) {
+      LB_WHEEL = null; LB_WHEEL_LOCK = now + 650;
+      lbDragRelease(s, true);
+      return;
+    }
+    s.timer = setTimeout(() => {
+      if (LB_WHEEL !== s) return;
+      LB_WHEEL = null;
+      const st = s.ghost ? s.ghost.stride : window.innerWidth;
+      const commit = !!s.ghost && Math.abs(s.cur) > Math.min(90, st * 0.16);
+      if (commit) LB_WHEEL_LOCK = Date.now() + 650;
+      lbDragRelease(s, commit);
+    }, 150);
+  }, { passive: false });
   document.addEventListener("click", e => {
     if (TAP_GUARD && Date.now() - TAP_GUARD.t < 600) { TAP_GUARD = null; return; }
     if (e.target.closest("#lb-prev")) { navLB(-1); return; }
@@ -4054,7 +4304,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     const ap = e.target.closest("#apbtn");
     if (ap) { AUTOPLAY ? stopAutoplay() : startAutoplay(); return; }
     const mb = e.target.closest("#lb-media button");
-    if (mb) { LB_MI = parseInt(mb.dataset.mi || "0", 10); LB_TYPE = lbTypeOf(LB_MEDIA[LB_MI]); if (LB_TYPE !== "video") stopAutoplay(); showLBMedia(); return; }
+    if (mb) { if (LB_SLIDE) return; LB_MI = parseInt(mb.dataset.mi || "0", 10); LB_TYPE = lbTypeOf(LB_MEDIA[LB_MI]); if (LB_TYPE !== "video") stopAutoplay(); showLBMedia(); return; }
     if (e.target.closest("#lb-img") || e.target.closest("#lb-vid")) return;
     const im = e.target.closest("img.snap");
     if (im) { snapTap(im); return; }
