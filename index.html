@@ -5638,7 +5638,11 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
             try {
               const entries = await unzip(await (await h.getFile()).arrayBuffer());
               const k = [...entries.keys()].find(x => /\.(neo|mlz)$/i.test(x));
-              if (k) return { bytes: entries.get(k), name: k.split("/").pop() };
+              if (k){
+                const cand = { bytes: entries.get(k), name: k.split("/").pop() };
+                if (/ngm/i.test(h.name)) return cand;
+                if (!zscan._fallback) zscan._fallback = cand;
+              }
             } catch (e) {}
           }
         }
@@ -5646,7 +5650,8 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       }
       return null;
     };
-    return zscan(LIB, 0);
+    const zhit = await zscan(LIB, 0);
+    return zhit || zscan._fallback || null;
   }
   async function installNeoOnly(g, btn){
     if (!SD){ askAlert("Pick the SD card in the sidebar first."); return; }
