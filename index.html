@@ -6716,7 +6716,9 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   }
   // Image de la plateforme juste au-dessus du titre du core (Syl,
   // 2026-12-10) ; survol = indication, clic = popup d'edition (SD montee).
+  let platTopToken = 0;
   async function renderTopPlatImg(dbPid, core){
+    const myToken = ++platTopToken;
     const title = document.getElementById("listtitle");
     if (!title) return;
     let wrapTop = document.getElementById("pilot-plattop");
@@ -6730,6 +6732,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     wrapTop.appendChild(box);
     box.innerHTML = "";
     const coreInstalled = SD ? await coreState(core.coreId) : false;
+    if (myToken !== platTopToken) return;
     if (typeof COREVIEW === "undefined" || !COREVIEW || COREVIEW.pid !== dbPid) return;
     box.classList.toggle("editable", !!coreInstalled);
     box.title = !SD ? "Pick the SD card to change the platform image" : coreInstalled ? "Change the platform image" : "Install this core to change the platform image";
