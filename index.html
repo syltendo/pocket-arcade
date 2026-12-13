@@ -5821,7 +5821,9 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   function genreResolver(pid){
     const gmap = genreByJson(pid), all = genreByJsonAll();
     const bm = baseGenreMap(gmap), ba = baseGenreMap(all);
-    return (name) => { const base = name.replace(/\.json$/, "").split(" (")[0]; return gmap[name] || all[name] || bm[base] || ba[base]; };
+    const normN = s => String(s).toLowerCase().replace(/[^a-z0-9]/g, "");
+    const nm = {}; for (const k in all) nm[normN(k.replace(/\.json$/, ""))] = all[k];
+    return (name) => { const base = name.replace(/\.json$/, "").split(" (")[0]; return gmap[name] || all[name] || bm[base] || ba[base] || nm[normN(name.replace(/\.json$/, ""))] || nm[normN(base)]; };
   }
   // Le scan garde les versions installees dans CARD.cores : le pilote
   // le met a jour apres chaque install/downgrade/uninstall, sinon la
