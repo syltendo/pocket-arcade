@@ -5450,13 +5450,16 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       };
       await walkRm(platDir, "", 0);
     }
-    const commonDir = await getDir(SD, ["Assets", pid, "common"], false);
-    if (commonDir && await getFileH(commonDir, romName)){ await commonDir.removeEntry(romName); removed.push("common/" + romName); }
-    if (commonDir && main.set){
-      for await (const h of commonDir.values()){
-        if (h.kind === "directory" && h.name.toLowerCase() === String(main.set).toLowerCase()){
-          await removeTree(commonDir, h.name);
-          removed.push("common/" + h.name + "/");
+    for (const rpid3 of seenPids){
+      const commonDir = await getDir(SD, ["Assets", rpid3, "common"], false);
+      if (!commonDir) continue;
+      if (await getFileH(commonDir, romName)){ await commonDir.removeEntry(romName); removed.push(rpid3 + "/common/" + romName); }
+      if (main.set){
+        for await (const h of commonDir.values()){
+          if (h.kind === "directory" && h.name.toLowerCase() === String(main.set).toLowerCase()){
+            await removeTree(commonDir, h.name);
+            removed.push(rpid3 + "/common/" + h.name + "/");
+          }
         }
       }
     }
