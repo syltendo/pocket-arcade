@@ -1019,7 +1019,7 @@ function cvCounts(infos){
   for (const e of infos) { const ks = e._fk || e.keys; if (ks) for (const k of ks) keys.add(k); }
   let vers = 0;
   for (const r of DATA) if (keys.has(keyOf(r))) vers += (r.versions || []).length;
-  return `<b>${infos.length}</b> cores<span class="vctxt"> \u00b7 ${vers} versions</span>`;
+  return `<b>${infos.length}</b> cores`;
 }
 function cvFiltered(infos){
   const q = CV_QUERY.trim().toLowerCase();
