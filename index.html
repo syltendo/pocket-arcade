@@ -5526,7 +5526,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       b.addEventListener("click", e => { e.stopPropagation(); rowAction(key, b); });
       const nb = document.createElement("button");
       nb.type = "button"; nb.className = "pilot-rowbtn pilot-neobtn"; nb.textContent = "⬇ Install .neo"; nb.style.display = "none";
-      nb.title = "Also install the .neo/.mlz file for NeoMillie";
+      nb.title = ".neo/.mlz file, for NeoMillie";
       nb.addEventListener("click", async e => { e.stopPropagation(); const g2 = recByKey(key); if (!g2) return; if (nb.dataset.mode === "remove") await removeNeoOnly(g2, nb); else await installNeoOnly(g2, nb); });
       b._neo = nb;
       const line1 = document.createElement("div"); line1.className = "pilot-rowline";
@@ -5588,7 +5588,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     }
     b.classList.toggle("on", inst);
     b.classList.toggle("srcmiss", !!srcMissing);
-    b.title = srcMissing ? "ROM source not in your library — needs " + main.set + ".rom (or " + main.set + ".zip for Jotego cores)" : isNgGame ? "Darksoft folder format, for the Mazamars312 core (also works on NeoMillie)" : "";
+    b.title = srcMissing ? "ROM source not in your library — needs " + main.set + ".rom (or " + main.set + ".zip for Jotego cores)" : isNgGame ? "Darksoft folder format, for the Mazamars312 core or NeoMillie" : "";
     b.style.visibility = window.PADB_SCANNING ? "hidden" : "";
   }
   window.pilotScanState = () => {
