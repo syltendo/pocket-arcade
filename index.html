@@ -916,7 +916,7 @@ PORT_MACHINES.forEach(([f, a]) => { if (a !== f) PORT_ABBREV[f] = a; });
 let DATA = [];
 let sortKey = "added", sortDir = -1;   // tri par defaut : derniers ajouts d'abord (Syl, 2026-12-09 ; remplace le defaut par nom du 2026-12-07)
 const SORTVAL = {
-  title:   r => titleSet(r).head.toLowerCase(),
+  title:   r => (r._st || titleSet(r).head).toLowerCase(),
   year:    r => r.year,
   pub:     r => (r.manufacturer || "").toLowerCase() || null,
   genre:   r => ((r.genres && r.genres[0]) || "").toLowerCase() || null,
@@ -1611,13 +1611,16 @@ function apply(){
     PRESERVE_ORDER = null;
   } else {
     const sv = SORTVAL[sortKey];
+    // Cle de tri titre precalculee une fois par apply() au lieu de
+    // titleSet() a chaque comparaison (audit perf 2026-12-13).
+    out.forEach(r => { r._st = titleSet(r).head; });
     out.sort((a,b) => {
       const va = sv(a), vb = sv(b);
-      if (va === null || va === undefined) return vb === null || vb === undefined ? titleSet(a).head.localeCompare(titleSet(b).head) : 1;
+      if (va === null || va === undefined) return vb === null || vb === undefined ? a._st.localeCompare(b._st) : 1;
       if (vb === null || vb === undefined) return -1;
       const c = (typeof va === "string" ? va.localeCompare(vb) : va - vb) * sortDir;
       if (!c && sortKey === "year" && a.series_pos != null && b.series_pos != null) return a.series_pos - b.series_pos;
-      return c || titleSet(a).head.localeCompare(titleSet(b).head);
+      return c || a._st.localeCompare(b._st);
     });
   }
   LAST_ORDER = out.map(keyOf);
@@ -1632,8 +1635,8 @@ function apply(){
   const isGrid = VIEW === "grid";
   $("grid").hidden = !isGrid;
   $("tablewrap").hidden = isGrid;
-  if (isGrid) $("grid").innerHTML = out.map(cardHtml).join("");
-  $("rows").innerHTML = out.map(r => {
+  if (isGrid){ $("grid").innerHTML = out.map(cardHtml).join(""); $("rows").innerHTML = ""; }
+  else { $("grid").innerHTML = ""; $("rows").innerHTML = out.map(r => {
     const ts = titleSet(r);
     const noteTxt = noteOf(r);
     const wikiHtml = r.wiki ? `<a class="wiki" href="${esc(r.wiki)}" target="_blank" rel="noopener" title="${r.wiki.includes("wikipedia.org") ? "Wikipedia article" : "Wiki article"}"><svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19 19H5V5h7V3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2v-7h-2v7zM14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3h-7z"/></svg></a>` : "";
@@ -1653,7 +1656,7 @@ function apply(){
     <td class="ports c-core">${(r.core_authors && r.core_authors.length) ? coreGroupsHtml(r, s => `<div>${s}</div>`) : r.platforms.map(p => `<span class="flink" data-core="${esc(coreLabels().get(pidOfString(p)) || p)}">${esc(p)}</span>`).join(", ")}${r.versions.length ? `<div class="vcount" data-tiphtml="${esc(versionsTipHTML(r))}">${vcountText(r)}</div>` : ""}</td>
     <td class="ports c-ports">${(r.home_ports || []).length ? portsByYear(r).map(p => { const a = (r.ports_aka || {})[p]; const ab = (r.home_ports || []).length > 3 ? PORT_ABBREV[p] : null; const isNp = (r.ports_np || []).includes(p); const disp = ab ? `<span title="${esc(isNp ? "Unplayable on the Analogue Pocket" : p)}">${esc(ab)}</span>` : esc(p); const lab = isNp ? `<span class="portnp"${ab ? "" : ` title="Unplayable on the Analogue Pocket"`}>${disp}</span>` : disp; return `<span class="flink" data-port="${esc(canonPort(p))}" title="Show only games ported to ${esc(p)}">${lab}</span>` + (a ? ` <span class="aka">(${esc(a)})</span>` : ""); }).join(", ") : "—"}</td>
   </tr>`;
-  }).join("");
+  }).join(""); }
   syncFilterUI();
 }
 
@@ -3582,8 +3585,15 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   fillSelect("f-board", DATA.flatMap(r => r.boards));
   fillSelect("f-port", DATA.flatMap(r => r._ports || []));
   fillSelect("f-year", DATA.map(r => decade(r.year)));
-  ["q","f-genre","f-pub","f-year","f-core","f-author","f-board","f-port","f-screen","f-scroll"]
+  ["f-genre","f-pub","f-year","f-core","f-author","f-board","f-port","f-screen","f-scroll"]
     .forEach(id => $(id).addEventListener("input", () => { apply(); if (CVIEW === "index") renderCoreIndex(); }));
+  // Recherche debouncee (120 ms) : apply() reconstruit toute la liste,
+  // inutile a chaque frappe (audit perf 2026-12-13).
+  let qTimer = null;
+  $("q").addEventListener("input", () => {
+    clearTimeout(qTimer);
+    qTimer = setTimeout(() => { apply(); if (CVIEW === "index") renderCoreIndex(); }, 120);
+  });
   $("sortsel").addEventListener("change", () => {
     const v = $("sortsel").value;
     if (v === "added") { sortKey = "added"; sortDir = -1; }
