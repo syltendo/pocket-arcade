@@ -5005,7 +5005,8 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     const map = await loadPlat2Core();
     const core = map[pid] || EXTRA_CORES[pid];
     if (!core) return null;
-    return { ...core, pid: core.pids.includes(pid) ? pid : (core.pids[0] || pid) };
+    const real = core.pids.find(x => x === x.toLowerCase()) || core.pids[0] || pid;
+    return { ...core, pid: core.pids.includes(pid) && pid === pid.toLowerCase() ? pid : real };
   }
   // --- Packing CPS-3 (EmDav) depuis les zips MAME de la bibliotheque ---
   // Port de Tools/CPS3/Pack-Cps3.ps1 : puces identifiees par SHA-1
