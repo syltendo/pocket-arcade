@@ -5197,6 +5197,19 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       else L("Write verification failed for " + name + ".", "err");
     }
     else if (await (async () => {
+      // NeoMillie 0.6.2+ : fichier .neo/.mlz pret dans la bibliotheque ?
+      if (core.coreId === "uniplexed.NeoMillie"){
+        for (const nm of [main.set, main.title].filter(Boolean)){
+          for (const ext of [".neo", ".mlz"]){
+            const f = await findFile(LIB, nm + ext, 0);
+            if (!f) continue;
+            const buf = new Uint8Array(await (await f.getFile()).arrayBuffer());
+            await writeFile(SD, ["Assets", pid, core.coreId, nm + ext], buf);
+            L("Game file copied from your library → " + core.coreId + "/" + nm + ext + " (" + buf.length + " bytes).", "ok");
+            romOk = true; return true;
+          }
+        }
+      }
       // Dossier Darksoft pret dans la bibliotheque ?
       let dataPath = null;
       try { dataPath = JSON.parse(new TextDecoder().decode(srcJson)).instance.data_path; } catch (e) {}
