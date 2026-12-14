@@ -1573,10 +1573,11 @@ function coreGroupsHtml(r, wrap, sep){
 }
 function playersHtml(r){
   if (!r.players) return "";
-  const label = `${r.players} player${r.players > 1 ? "s" : ""}${r.players > 1 && !r.sim ? " (alternating)" : ""}` + (r.coop ? ", co-op" : "") + (r.comp ? ", versus" : "");
+  const label = `${r.players} player${r.players > 1 ? "s" : ""}${r.simn ? ` (${r.simn} simultaneous)` : (r.players > 1 && !r.sim ? " (alternating)" : "")}` + (r.coop ? ", co-op" : "") + (r.comp ? ", versus" : "");
   const filled = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.8-3.6 3.4-5.5 7-5.5s6.2 1.9 7 5.5z"/></svg>';
   const outline = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.8-3.6 3.4-5.5 7-5.5s6.2 1.9 7 5.5"/></svg>';
-  const icons = (r.players > 1 && !r.sim) ? filled + outline.repeat(r.players - 1) : filled.repeat(r.players);
+  const nFilled = r.simn || ((r.players > 1 && !r.sim) ? 1 : r.players);
+  const icons = filled.repeat(nFilled) + outline.repeat(r.players - nFilled);
   return `<span class="picons" role="img" aria-label="${esc(label)}" title="${esc(label)}">${icons}</span>`;
 }
 function cardHtml(r){
@@ -3313,7 +3314,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-14 12:30";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-14 12:37";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
 function syncSiteVersion(){ const th = document.querySelector("#tablewrap th.c-snap"); if (th) th.innerHTML = IS_ADMIN ? `<span style="font-size:10px;font-weight:400;color:var(--muted);white-space:nowrap" title="Site version (admin only)">${SITE_VERSION}</span>` : ""; }
 let OVERRIDES = {};        // key -> {fields, updated_at}
 let OVERRIDE_NOTES = {};   // key -> note text carried by an override
