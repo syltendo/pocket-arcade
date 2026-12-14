@@ -3244,7 +3244,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-13 23:28";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-13 23:32";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
 function syncSiteVersion(){ const th = document.querySelector("#tablewrap th.c-snap"); if (th) th.innerHTML = IS_ADMIN ? `<span style="font-size:10px;font-weight:400;color:var(--muted);white-space:nowrap" title="Site version (admin only)">${SITE_VERSION}</span>` : ""; }
 let OVERRIDES = {};        // key -> {fields, updated_at}
 let OVERRIDE_NOTES = {};   // key -> note text carried by an override
@@ -4067,9 +4067,9 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     $("q").value = "";
     if (sharedList) { sharedList = null; }
     activeListId = "";
-    COREVIEW = null; COREF = ""; $("f-core").value = "";
+    COREVIEW = null; CORE_ORIGIN = null; CVIEW = null; closeCoreUI(); COREF = ""; $("f-core").value = "";
     history.replaceState(null, "", location.pathname + location.search);
-    refreshListHead(); apply(); window.scrollTo(0, 0);
+    refreshListHead(); apply(); syncSecSwitch(); window.scrollTo(0, 0);
   };
   document.querySelector("h1").addEventListener("click", goHome);
   const _shell = document.querySelector(".shell");
