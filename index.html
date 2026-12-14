@@ -3244,7 +3244,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-14 00:31";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-14 00:37";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
 function syncSiteVersion(){ const th = document.querySelector("#tablewrap th.c-snap"); if (th) th.innerHTML = IS_ADMIN ? `<span style="font-size:10px;font-weight:400;color:var(--muted);white-space:nowrap" title="Site version (admin only)">${SITE_VERSION}</span>` : ""; }
 let OVERRIDES = {};        // key -> {fields, updated_at}
 let OVERRIDE_NOTES = {};   // key -> note text carried by an override
@@ -4488,6 +4488,11 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   .pp-btnrow .pp-orgbtn.primary{background:var(--accent);color:#fff}
   .pp-btnrow .pp-orgbtn:hover:not(:disabled){filter:brightness(1.12)}
   .pp-btnrow .pp-orgbtn:disabled{opacity:.4;cursor:default}
+  .ask-actions .pp-updgo{background:var(--ok);border-color:var(--ok);color:#0a1f16;font-weight:600}
+  .ask-actions .pp-updgo:hover:not(:disabled){filter:brightness(1.1)}
+  .ask-actions .pp-updgo:disabled{opacity:.45;cursor:default}
+  .pp-updlist{max-height:min(46vh,380px);overflow-y:auto;margin:10px 0 4px;padding:6px 10px;border:1px solid var(--line);border-radius:9px;background:var(--panel2)}
+  .pp-updlist .ask-check{margin:0;padding:5px 0}
   .ask-actions .pilot-imgpop-done{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
   #pilot-coreopts .pp-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
   #pilot-coreopts .pp-actions button{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px 14px;font:inherit;font-size:13.5px;cursor:pointer}
@@ -7167,16 +7172,18 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     const intro = document.createElement("div"); intro.className = "pp-note";
     intro.textContent = ups.length + " update(s) available. Uncheck the ones to skip:";
     pop.body.appendChild(intro);
+    const list = document.createElement("div"); list.className = "pp-updlist";
+    pop.body.appendChild(list);
     const boxes = ups.map(u => {
       const lab = document.createElement("label"); lab.className = "ask-check";
       const cb = document.createElement("input"); cb.type = "checkbox"; cb.checked = true;
       lab.append(cb, document.createTextNode(" " + u.label + " — " + String(u.iv || "?").replace(/^v/, "") + " → " + String(u.v || "").replace(/^v/, "")));
-      pop.body.appendChild(lab);
+      list.appendChild(lab);
       return { u, cb };
     });
     const go = document.createElement("button");
-    go.type = "button"; go.className = "pp-orgbtn primary"; go.textContent = "Update selected";
-    pop.body.appendChild(go);
+    go.type = "button"; go.className = "pp-updgo"; go.textContent = "Update selected";
+    pop.acts.appendChild(go);
     go.addEventListener("click", async () => {
       go.disabled = true;
       const sel = boxes.filter(x => x.cb.checked).map(x => x.u);
@@ -7992,7 +7999,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       acts.appendChild(btn);
     }
     const collect = (msg, cls) => { batchLog(msg, cls); status.textContent = msg; };
-    return { panel, body, collect, dismiss };
+    return { panel, body, acts, collect, dismiss };
   }
   async function openPlatImgPopup(dbPid, core){
     const pid = core.pid || dbPid;
