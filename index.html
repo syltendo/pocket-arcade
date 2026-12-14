@@ -237,6 +237,8 @@
   .favbtn:hover{color:var(--hl)}
   .favbtn.on{color:var(--hl);opacity:1;pointer-events:auto}
   tr:hover .favbtn,.card:hover .favbtn,.favbtn:focus-visible{opacity:1;pointer-events:auto}
+  .favbtn:focus{outline:none;box-shadow:none}
+  .favbtn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
   .favbtn.favstatic{position:static;width:auto;height:auto;background:none;color:var(--muted);font-size:15px;border-radius:0;text-shadow:none;opacity:1;pointer-events:auto}
   .favbtn.favstatic:hover{color:var(--accent)}
   .favbtn.favstatic.on{color:var(--accent)}
@@ -268,6 +270,7 @@
   .snapvid{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000;pointer-events:none}
   .snap-sound{position:absolute;right:6px;top:6px;z-index:5;width:26px;height:26px;display:flex;align-items:center;justify-content:center;padding:0;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:rgba(10,14,20,.68);color:#fff;cursor:pointer;backdrop-filter:blur(3px);opacity:0;pointer-events:none;transition:opacity .15s ease}
   .snap-sound:hover{background:rgba(10,14,20,.85);color:var(--hl)}
+  .snap-sound:focus{outline:none;box-shadow:none}
   .snap-sound:focus-visible{opacity:1;pointer-events:auto;outline:2px solid var(--accent);outline-offset:2px}
   .snap-sound svg{width:15px;height:15px;display:block}
   .snapwrap:hover .snap-sound,.card-snap:hover .snap-sound{opacity:1;pointer-events:auto}
@@ -571,6 +574,7 @@
   #lb2-sound:hover{background:rgba(10,14,20,.85);color:var(--hl)}
   body.lb2 #lb2-media:hover #lb2-sound,#lb2-sound:focus-visible{opacity:1;pointer-events:auto}
   @media (hover:none){#lb2-sound{opacity:1;pointer-events:auto}}
+  #lb2-sound:focus,#lb2-star:focus{outline:none;box-shadow:none}
   #lb2-sound:focus-visible,#lb2-star:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
   #lb2-sound svg{width:20px;height:20px;display:block}
   @media (max-width:860px) and (orientation:landscape){
@@ -2104,9 +2108,9 @@ document.addEventListener("DOMContentLoaded", () => {
   const _cl = $("lb-close");
   if (_cl) _cl.addEventListener("click", e => { e.stopPropagation(); closeLB(); });
   const _st = $("lb2-star");
-  if (_st) _st.addEventListener("click", e => { e.stopPropagation(); if (LB_INFO_ANIM) return; openFavMenu(e.currentTarget, e.currentTarget.dataset.key); });
+  if (_st) _st.addEventListener("click", e => { e.stopPropagation(); if (LB_INFO_ANIM) return; openFavMenu(e.currentTarget, e.currentTarget.dataset.key); if (e.detail) e.currentTarget.blur(); });
   const _snd = $("lb2-sound");
-  if (_snd) _snd.addEventListener("click", e => { e.stopPropagation(); setLbSound(!SND); });
+  if (_snd) _snd.addEventListener("click", e => { e.stopPropagation(); setLbSound(!SND); if (e.detail) e.currentTarget.blur(); });
   syncLbSound();
   // LB2 (test, Syl 2026-12-08) : survoler un titre regional dans la
   // lightbox, quand l'onglet Title Screen est affiche, montre l'ecran-
@@ -3309,7 +3313,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-14 11:52";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-14 11:55";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
 function syncSiteVersion(){ const th = document.querySelector("#tablewrap th.c-snap"); if (th) th.innerHTML = IS_ADMIN ? `<span style="font-size:10px;font-weight:400;color:var(--muted);white-space:nowrap" title="Site version (admin only)">${SITE_VERSION}</span>` : ""; }
 let OVERRIDES = {};        // key -> {fields, updated_at}
 let OVERRIDE_NOTES = {};   // key -> note text carried by an override
@@ -3837,7 +3841,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   });
   $("rows").addEventListener("click", e => {
     const b = e.target.closest(".favbtn");
-    if (b) openFavMenu(b, b.dataset.key);
+    if (b) { openFavMenu(b, b.dataset.key); if (e.detail) b.blur(); }
   });
   // Survol d'un titre ALTERNATIF (uniquement quand le réglage Screenshot
   // est sur l'écran-titre) : la vignette bascule sur l'écran-titre de la
@@ -3920,6 +3924,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     v._snd = snd;
     snd.addEventListener("click", e => {
       e.preventDefault(); e.stopPropagation();
+      if (e.detail) snd.blur();
       DISP.hsound = DISP.hsound ? 0 : 1; saveDisp(); applyDisp();
       if (DISP.hsound) { const p = v.play(); if (p && p.catch) p.catch(() => {}); }
     });
@@ -4035,7 +4040,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   $("grid").addEventListener("mouseout", imgHoverOut);
   $("grid").addEventListener("click", e => {
     const b = e.target.closest(".favbtn");
-    if (b) openFavMenu(b, b.dataset.key);
+    if (b) { openFavMenu(b, b.dataset.key); if (e.detail) b.blur(); }
   });
   // Notes (Syl, 2026-11-24): shown as a small line under the game title,
   // not behind an (i) icon. Re-render once the file arrives.
