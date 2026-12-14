@@ -3242,7 +3242,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-13 19:03";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-13 19:30";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
 function syncSiteVersion(){ const th = document.querySelector("#tablewrap th.c-snap"); if (th) th.innerHTML = IS_ADMIN ? `<span style="font-size:10px;font-weight:400;color:var(--muted);white-space:nowrap" title="Site version (admin only)">${SITE_VERSION}</span>` : ""; }
 let OVERRIDES = {};        // key -> {fields, updated_at}
 let OVERRIDE_NOTES = {};   // key -> note text carried by an override
@@ -5064,7 +5064,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   function mraZipNames(mraText, main){
     const names = [];
     const m = mraText.match(/<rom[^>]*\bzip="([^"]*)"/);
-    if (m) for (const z of m[1].split(/[\s|]+/)) if (z && !names.includes(z.toLowerCase())) names.push(z.toLowerCase());
+    if (m) for (const z of m[1].split(/[\s|]+/)){ const b = z.split("/").pop().toLowerCase(); if (b && !names.includes(b)) names.push(b); }
     if (!names.length && main.set) names.push((main.set + ".zip").toLowerCase());
     return names;
   }
@@ -5444,19 +5444,67 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     }
     return cands.length === 1 ? new TextDecoder().decode(files.get(cands[0])) : null;
   }
-  // Recettes MRA distantes connues (repo MiSTer de l'auteur, le zip
-  // Pocket ne les embarque pas) : coreId -> base URL, fichier <titre>.mra.
+  // Recettes MRA distantes connues (repo de l'auteur, le zip Pocket
+  // ne les embarque pas). Deux formes : base URL seule (fichier
+  // <titre>.mra, Gm0rk/ATetris), ou {base, files} avec le nom exact
+  // du MRA par set (obsidian/ericlewis, vague du 2026-12-13 : MRA
+  // verifies un par un dans les repos auteurs). Exclus de la table,
+  // conversion non portee : obsidian.System1 (5 jeux, scripts
+  // patch_*.sh + zip atarisy1 requis avant le MRA), superpac (seul
+  // MRA a <patch>, que l'assembleur ignore), vindctr2 (chip
+  // descramble externe requis). L'assemblage verifie le md5 du MRA
+  // quand il en declare un ; sinon la taille declaree par le core
+  // (verifyRom) reste le garde-fou, et un ecart refuse l'ecriture.
   const REMOTE_MRA = {
     "Gm0rk.AtariG42": "https://raw.githubusercontent.com/Gm0rk/Arcade-Atari-G42_MiSTer/main/mra/",
-    "nulliocaesar.ATetris": "https://raw.githubusercontent.com/nulliocaesar/ATetris-Pocket/main/pkg/rom-recipes/xml/"
+    "nulliocaesar.ATetris": "https://raw.githubusercontent.com/nulliocaesar/ATetris-Pocket/main/pkg/rom-recipes/xml/",
+    "obsidian.AsteroidsDeluxe": { base: "https://raw.githubusercontent.com/obsidian-dot-dev/openFPGA-asteroidsdeluxe/main/mra/", files: { astdelux: "Asteroids Deluxe.mra" } },
+    "obsidian.Bagman": { base: "https://raw.githubusercontent.com/obsidian-dot-dev/openFPGA-Bagman/main/mra/", files: { bagman: "Bagman.mra", botanic: "Botanic (English, Spanish, Set 1).mra", pickin: "Pickin'.mra", squaitsa: "Squash.mra", sbagman: "Super Bagman.mra" } },
+    "obsidian.Defender": { base: "https://raw.githubusercontent.com/obsidian-dot-dev/openFPGA-Defender/main/mra/", files: { colony7: "Colony 7 (Set 1).mra", defender: "Defender (Red Label).mra", jin: "Jin.mra", mayday: "Mayday (Set 1).mra" } },
+    "obsidian.DonkeyKong3": { base: "https://raw.githubusercontent.com/obsidian-dot-dev/openFPGA-DonkeyKong3/main/mra/", files: { dkong3: "Donkey Kong 3 (US).mra" } },
+    "obsidian.DonkeyKongJr": { base: "https://raw.githubusercontent.com/obsidian-dot-dev/openFPGA-DonkeyKongJunior/main/mra/", files: { dkongjr: "Donkey Kong Junior (US, Set F-2).mra" } },
+    "obsidian.Druaga": { base: "https://raw.githubusercontent.com/obsidian-dot-dev/openFPGA-Druaga/main/mra/", files: { digdug2: "Dig Dug II (New Ver).mra", grobda: "Grobda (W, New Ver.).mra", mappy: "Mappy (US).mra", motos: "Motos.mra", pacnpal: "Pac & Pal.mra", pacnchmp: "Pac-Man & Chomp Chomp.mra", todruaga: "The Tower of Druaga.mra" } },
+    "obsidian.Gaplus": { base: "https://raw.githubusercontent.com/obsidian-dot-dev/openFPGA-Gaplus/main/mra/", files: { gaplus: "Gaplus (GP2 Rev B).mra", galaga3: "Galaga 3 (GP3 Rev D).mra" } },
+    "obsidian.Gauntlet": { base: "https://raw.githubusercontent.com/obsidian-dot-dev/openFPGA-Gauntlet/main/mra/", files: { gauntlet: "Gauntlet (rev 14).mra", gauntt2p: "Gauntlet (2 Players, rev 6).mra", gaunt2: "Gauntlet II.mra", gaunt22p: "Gauntlet II (2 Players, rev 2).mra" } },
+    "obsidian.Gyruss": { base: "https://raw.githubusercontent.com/obsidian-dot-dev/openFPGA-Gyruss/main/mra/", files: { gyruss: "Gyruss.mra" } },
+    "obsidian.Joust2": { base: "https://raw.githubusercontent.com/obsidian-dot-dev/openFPGA-Joust2/main/mra/", files: { inferno: "Inferno (Williams).mra", joust2: "Joust 2 - Survival of the Fittest (revision 2).mra", mysticm: "Mystic Marathon.mra", tshoot: "Turkey Shoot - The Day They Took Over.mra" } },
+    "obsidian.MarioBros": { base: "https://raw.githubusercontent.com/obsidian-dot-dev/openFPGA-MarioBros/main/mra/", files: { mario: "Mario Bros. (US, Rev G).mra" } },
+    "obsidian.Robotron": { base: "https://raw.githubusercontent.com/obsidian-dot-dev/openFPGA-Robotron/main/mra/", files: { alienaru: "Alien Arena (Stargate upgrade).mra", bubbles: "Bubbles.mra", joust: "Joust.mra", playball: "Playball (Prototype).mra", robotron: "Robotron 2084.mra", sinistar: "Sinistar.mra", splat: "Splat!.mra", stargate: "Stargate.mra" } },
+    "obsidian.SpaceInvaders": { base: "https://raw.githubusercontent.com/obsidian-dot-dev/openFPGA-SpaceInvaders/main/mra/", files: { invaders: "invaders.mra" } },
+    "obsidian.Starforce": { base: "https://raw.githubusercontent.com/obsidian-dot-dev/openFPGA-StarForce/main/mra/", files: { baluba: "Baluba-louk no Densetsu (Japan).mra", starforc: "StarForce.mra" } },
+    "ericlewis.Asteroids": { base: "https://raw.githubusercontent.com/ericlewis/openfpga-asteroids/main/mra/", files: { asteroid: "Asteroids.mra" } },
+    "ericlewis.Dominos": { base: "https://raw.githubusercontent.com/ericlewis/openfpga-dominos/main/mra/", files: { dominos: "Dominos.mra" } },
+    "ericlewis.DonkeyKong": { base: "https://raw.githubusercontent.com/ericlewis/openFPGA-DonkeyKong/main/mra/", files: { dkong: "Donkey Kong (US, Set 1).mra", dkongo: "Donkey Kong (US set 2).mra", dkongj: "Donkey Kong (Japan set 1).mra", dkongjo: "Donkey Kong (Japan set 2).mra", dkongjo1: "Donkey Kong (Japan set 3).mra", dkonghrd: "Donkey Kong (hard kit).mra", dkongf: "Donkey Kong Foundry (hack).mra", dkongpe: "Donkey Kong Pauline Edition Rev 5 (2013-04-22).mra", dkongjr: "Donkey Kong Junior.mra", radarscp: "https://raw.githubusercontent.com/ericlewis/openFPGA-RadarScope/main/mra/Radar%20Scope%20(rev.%20D).mra", dkong2m: "Donkey Kong (2 marios) - HBMame.mra", kong2600: "Donkey Kong (2600 graphics) - HBMame.mra", dkongpac: "Donkey Kong (Pacman graphics) - HBMame.mra", dkongbcc: "Donkey Kong (US set 1 with barrel control coloring) - HBMame.mra", dkongp: "Donkey Kong (patched) - HBMame.mra", dkongex: "Donkey Kong Foundry - HBMame.mra", dkrdemo: "Donkey Kong Remix demo 1.8 - HBMame.mra", nadkong: "Naked Donkey Kong - HBMame.mra", dkongrainbow: "Rainbow Donkey Kong - HBMame.mra" } },
+    "ericlewis.LunarLander": { base: "https://raw.githubusercontent.com/ericlewis/openfpga-lunarlander/main/mra/", files: { llander: "Lunar Lander.mra" } },
+    "ericlewis.QBert": { base: "https://raw.githubusercontent.com/ericlewis/openfpga-qbert/main/mra/", files: { qbert: "Q'bert (US, Set 1).mra" } },
+    "ericlewis.RadarScope": { base: "https://raw.githubusercontent.com/ericlewis/openFPGA-RadarScope/main/mra/", files: { radarscp: "Radar Scope (rev. D).mra" } },
+    "ericlewis.SuperBreakout": { base: "https://raw.githubusercontent.com/ericlewis/openfpga-superbreakout/main/mra/", files: { sbrkout: "Super Breakout (Rev 04).mra" } }
   };
-  async function remoteMra(coreId, main){
-    const base = REMOTE_MRA[coreId];
-    if (!base) return null;
+  const REMOTE_MRA_CACHE = new Map();
+  async function remoteMra(coreId, main, g){
+    const entry = REMOTE_MRA[coreId];
+    if (!entry) return null;
+    let url;
+    if (typeof entry === "string") url = entry + encodeURIComponent(main.title + ".mra");
+    else {
+      const set = main.set || (g && g.set);
+      const file = set && entry.files[set];
+      if (!file) return null;
+      // Une valeur en URL complete = recette hebergee dans un autre
+      // repo du meme auteur (Radar Scope dans le core Donkey Kong).
+      url = /^https?:\/\//.test(file) ? file : entry.base + encodeURIComponent(file);
+    }
+    if (REMOTE_MRA_CACHE.has(url)) return REMOTE_MRA_CACHE.get(url);
+    let text = null;
     try {
-      const r = await fetch(base + encodeURIComponent(main.title + ".mra"));
-      return r.ok ? await r.text() : null;
-    } catch (e) { return null; }
+      const r = await fetch(url);
+      if (r.ok) text = await r.text();
+    } catch (e) { text = null; }
+    // Un <patch> serait ignore par l'assembleur : si l'auteur en
+    // ajoute un, refuser plutot qu'ecrire une ROM differente.
+    if (text && /<patch[\s>]/.test(text)) text = null;
+    REMOTE_MRA_CACHE.set(url, text);
+    return text;
   }
   // Assemblage au format Chip() de bazset (ex. Diamond Run) : chaque
   // chip du zip MAME est verifie (taille, CRC32, SHA-1, membre racine
@@ -5935,8 +5983,9 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
         if (c && await coreState(c.coreId)){ dbPid = cand; break; }
       }
     }
-    const main = (g.versions || [])[0] || { set: g.set, title: g.title };
-    const romName = main.set ? main.set + ".rom" : null;
+    let main = (g.versions || [])[0] || { set: g.set, title: g.title };
+    if (!main.set && g.set) main = { ...main, set: g.set };
+    let romName = main.set ? main.set + ".rom" : null;
     L("— Installing " + g.title + " (" + dbPid + ") —");
     let core = await resolveCore(dbPid);
     if (!core){ L("No downloadable core in the openFPGA Library for platform " + dbPid + ".", "err"); return false; }
@@ -5957,6 +6006,15 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
           break;
         }
       }
+    }
+    if (!romName){
+      // Ni set de version ni set de jeu : le data.json du core fixe
+      // le nom de ROM attendu (cores jsonless mono-jeu).
+      try {
+        const dj = JSON.parse(new TextDecoder().decode(files.get("Cores/" + core.coreId + "/data.json")));
+        const slot = ((dj.data && dj.data.data_slots) || []).find(sl => /\.rom$/i.test(sl.filename || ""));
+        if (slot){ romName = slot.filename.split("/").pop(); main = { ...main, set: romName.replace(/\.rom$/i, "") }; }
+      } catch (e) {}
     }
     // Core absent de la carte : proposer de l'installer (Syl, 2026-12-10).
     if (!(await coreState(core.coreId))){
@@ -6252,8 +6310,8 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
           }
         }
       }
-      else if (!found && (releaseMra(files, main) || await remoteMra(core.coreId, main))){
-        const recipe = releaseMra(files, main) || await remoteMra(core.coreId, main);
+      else if (!found && (releaseMra(files, main) || await remoteMra(core.coreId, main, g))){
+        const recipe = releaseMra(files, main) || await remoteMra(core.coreId, main, g);
         L("Ready-made " + romName + " not in your library — trying conversion from your MAME zips…");
         const bytes = await convertFromMame(main, L, recipe);
         if (bytes){
