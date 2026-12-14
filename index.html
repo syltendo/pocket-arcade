@@ -3313,7 +3313,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-14 12:14";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-14 12:30";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
 function syncSiteVersion(){ const th = document.querySelector("#tablewrap th.c-snap"); if (th) th.innerHTML = IS_ADMIN ? `<span style="font-size:10px;font-weight:400;color:var(--muted);white-space:nowrap" title="Site version (admin only)">${SITE_VERSION}</span>` : ""; }
 let OVERRIDES = {};        // key -> {fields, updated_at}
 let OVERRIDE_NOTES = {};   // key -> note text carried by an override
@@ -7554,9 +7554,16 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       const wanted = new Set();
       if (typeof DATA !== "undefined" && DATA) for (const g of DATA){
         if (ppid((g.platforms || [])[0] || "") !== wipe.dbPid) continue;
-        for (const v of (g.versions || [])) if (v.set) wanted.add((v.set + ".rom").toLowerCase());
+        for (const v of (g.versions || [])){
+          if (v.set) wanted.add((v.set + ".rom").toLowerCase());
+          for (const stem of (v.roms || [])) wanted.add((stem + ".rom").toLowerCase());
+        }
       }
       let jsonCount = 0;
+      // Capture avant suppression du dossier core : le garde-fou de
+      // platformRootJsons (aucun JSON sous le dossier core) doit
+      // juger l'etat initial de la carte.
+      const platRootW = await platformRootJsons(wipe.dbPid, rpid, coreId);
       const coreAssets = await getDir(SD, ["Assets", rpid, coreId], false);
       if (coreAssets){
         const walk = async (dir, depth) => {
@@ -7575,6 +7582,19 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
         await walk(coreAssets, 0);
         const platDir = await getDir(SD, ["Assets", rpid], false);
         if (platDir) await removeTree(platDir, coreId);
+      }
+      // Instances a la racine de la plateforme (Sega X Board) :
+      // leurs data_slots nomment les ROMs (aburner131.rom...), puis
+      // les JSONs eux-memes partent avec le wipe.
+      const platDirW = await getDir(SD, ["Assets", rpid], false);
+      if (platDirW) for (const name of platRootW){
+        jsonCount++;
+        try {
+          const j = JSON.parse(await (await (await getFileH(platDirW, name)).getFile()).text());
+          for (const sl of ((j.instance && j.instance.data_slots) || []))
+            if (sl && sl.filename) wanted.add(String(sl.filename).split("/").pop().toLowerCase());
+        } catch (e) {}
+        try { await platDirW.removeEntry(name); } catch (e) { if (e.name !== "NotFoundError") throw e; }
       }
       let romCount = 0;
       const commonDir = await getDir(SD, ["Assets", rpid, "common"], false);
@@ -7618,17 +7638,38 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     for await (const e of d.values()) if (e.kind === "file" && e.name.endsWith(".json") && !e.name.startsWith("._")) out.push(e.name);
     return out;
   }
+  // Instances a la racine de la plateforme, sans dossier core
+  // (EmDav Sega X Board : Assets/segaxmulti/<titre>.json). On ne les
+  // revendique pour ce core que si aucun JSON ne vit sous son dossier :
+  // sur une plateforme partagee, un JSON racine serait ambigu. Seuls
+  // les titres de jeux de la plateforme (base) sont retenus.
+  async function platformRootJsons(dbPid, pid, coreId){
+    const coreDir = await getDir(SD, ["Assets", pid, coreId], false);
+    if (coreDir){
+      if ((await listJsons(["Assets", pid, coreId])).length) return [];
+      for await (const e of coreDir.values())
+        if (e.kind === "directory" && (await listJsons(["Assets", pid, coreId, e.name])).length) return [];
+    }
+    const known = genreByJson(dbPid);
+    const normN = t => String(t).toLowerCase().replace(/[^a-z0-9]/g, "");
+    const knownNorm = new Set(Object.keys(known).map(normN));
+    return (await listJsons(["Assets", pid])).filter(n => known[n] || knownNorm.has(normN(n)));
+  }
   async function fileCoreByGenre(dbPid, core, L){
     const pid = core.pid || dbPid, coreId = core.coreId;
     const genreOf = genreResolver(dbPid);
     let moved = 0, left = 0;
-    for (const name of await listJsons(["Assets", pid, coreId])){
+    const entries = [
+      ...(await listJsons(["Assets", pid, coreId])).map(name => ({ name, parts: ["Assets", pid, coreId, name] })),
+      ...(await platformRootJsons(dbPid, pid, coreId)).map(name => ({ name, parts: ["Assets", pid, name] })),
+    ];
+    for (const { name, parts } of entries){
       const g = genreOf(name);
-      if (g && await moveOnCard(["Assets", pid, coreId, name], ["Assets", pid, coreId, g, name])) moved++; else left++;
+      if (g && await moveOnCard(parts, ["Assets", pid, coreId, g, name])) moved++; else left++;
     }
     // _alternatives reste a la racine du core : seuls les jeux
     // principaux partent dans les dossiers de genre (Syl, 2026-12-10).
-    if (!moved && !left) L("No instance JSONs found in " + coreId + "/ — nothing to file.", "err");
+    if (!moved && !left) L("No instance JSONs found for " + coreId + " — nothing to file.", "err");
     else L("Filed " + moved + " JSON(s) by genre for " + coreId + (left ? " (" + left + " left in place — no genre known)" : "") + ".", moved ? "ok" : undefined);
     invalidateScan(dbPid);
   }
@@ -7712,7 +7753,9 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     const render = async () => {
       pop.body.innerHTML = '<div class="pp-note">Reading the card…</div>';
       const genreOf = genreResolver(dbPid);
-      const root = await listJsons(["Assets", pid, coreId]);
+      const coreRoot = await listJsons(["Assets", pid, coreId]);
+      const platRoot = await platformRootJsons(dbPid, pid, coreId);
+      const root = [...coreRoot, ...platRoot];
       const byGenre = new Map(), unknown = [];
       for (const name of root){
         const g = genreOf(name);
@@ -7728,7 +7771,9 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       pop.body.innerHTML = "";
       const intro = document.createElement("div");
       intro.className = "pp-note";
-      intro.textContent = "Game JSONs live in Assets/" + pid + "/" + coreId + "/. Sorting into genre folders moves the main games into genre folders inside that folder; _alternatives always stays at its root.";
+      intro.textContent = platRoot.length
+        ? "This core ships its game JSONs at the platform root, Assets/" + pid + "/. Sorting into genre folders moves the main games into genre folders inside Assets/" + pid + "/" + coreId + "/."
+        : "Game JSONs live in Assets/" + pid + "/" + coreId + "/. Sorting into genre folders moves the main games into genre folders inside that folder; _alternatives always stays at its root.";
       pop.body.appendChild(intro);
 
       if (alts){
@@ -7750,16 +7795,32 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
           try {
             const scan = await scanPlatform(dbPid);
             const files = await unzip(await fetchZipBytes(core.url, null));
+            const romNames = new Set([...scan.roms].map(n => n.toLowerCase()));
+            const jsonNames = new Set([...scan.jsons].map(n => n.toLowerCase()));
             let added = 0;
             for (const [name, data] of files){
               const parts = name.replace(/\\/g, "/").split("/");
-              if (parts.length !== 4 || parts[0].toLowerCase() !== "assets" || parts[1].toLowerCase() !== pid.toLowerCase() || parts[2].toLowerCase() !== coreId.toLowerCase() || !parts[3].toLowerCase().endsWith(".json")) continue;
-              let dp = null;
-              try { dp = JSON.parse(new TextDecoder().decode(data)).instance.data_path; } catch (e) {}
-              const title = parts[3].replace(/\.json$/i, "");
-              const onCard = (dp && scan.dirs.has(String(dp).toLowerCase())) || scan.jsons.has(parts[3].toLowerCase());
+              // Layouts livres par les auteurs : dossier core
+              // (Assets/<pid>/<coreId>/<titre>.json) ou racine de la
+              // plateforme (Sega X Board : Assets/<pid>/<titre>.json).
+              const inCore = parts.length === 4 && parts[2].toLowerCase() === coreId.toLowerCase();
+              const atRoot = parts.length === 3;
+              if ((!inCore && !atRoot) || parts[0].toLowerCase() !== "assets" || parts[1].toLowerCase() !== pid.toLowerCase()) continue;
+              const fileName = parts[parts.length - 1];
+              if (!fileName.toLowerCase().endsWith(".json") || fileName.startsWith("._")) continue;
+              let inst = {};
+              try { inst = JSON.parse(new TextDecoder().decode(data)).instance || {}; } catch (e) {}
+              // Jeu installe : dossier Darksoft (data_path), JSON deja
+              // present, ou ROM declaree par l'instance deja dans
+              // common/ (X Board : aburner131.rom, gpriders.rom...).
+              const slotRoms = (inst.data_slots || [])
+                .map(sl => sl && sl.filename ? String(sl.filename).split("/").pop().toLowerCase() : "")
+                .filter(n => n.endsWith(".rom"));
+              const onCard = (inst.data_path && scan.dirs.has(String(inst.data_path).toLowerCase()))
+                || jsonNames.has(fileName.toLowerCase())
+                || slotRoms.some(n => romNames.has(n));
               if (!onCard) continue;
-              await writeFile(SD, ["Assets", pid, coreId, parts[3]], data);
+              await writeFile(SD, atRoot ? ["Assets", pid, fileName] : ["Assets", pid, coreId, fileName], data);
               added++;
             }
             pop.collect(added ? "✓ " + added + " JSON(s) added for installed games." : "No installed game matched this core's JSONs.", added ? "ok" : "err");
@@ -7790,7 +7851,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
         const grp = document.createElement("div");
         grp.className = "pp-org-group";
         const h = document.createElement("h5");
-        h.textContent = "Stays in " + coreId + "/ — no genre known (" + unknown.length + ")";
+        h.textContent = "Stays in " + (platRoot.length && !coreRoot.length ? pid : coreId) + "/ — no genre known (" + unknown.length + ")";
         const ul = document.createElement("ul");
         for (const t of unknown.sort()){
           const li = document.createElement("li");
@@ -7811,7 +7872,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       const backBtn = document.createElement("button");
       backBtn.type = "button"; backBtn.className = "pp-orgbtn";
       backBtn.textContent = "↩ Restore original layout";
-      backBtn.title = "Move every game JSON back to the core folder root, as the release ships them";
+      backBtn.title = "Move every game JSON back to the core folder root";
       backBtn.disabled = !filed;
       backBtn.addEventListener("click", async () => { backBtn.disabled = true; await unfileCore(dbPid, core, pop.collect); await render(); });
       row.append(fileBtn, backBtn);
@@ -7996,7 +8057,8 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   async function cleanOrphans(pid, core, collect){
     const realPid = core.pid || pid;
     const base = await getDir(SD, ["Assets", realPid, core.coreId], false);
-    if (!base){ collect("No game JSONs on the card for this core.", "ok"); return; }
+    const platRoot = await platformRootJsons(pid, realPid, core.coreId);
+    if (!base && !platRoot.length){ collect("No game JSONs on the card for this core.", "ok"); return; }
     const common = new Set();
     const commonDir = await getDir(SD, ["Assets", realPid, "common"], false);
     if (commonDir) for await (const h of commonDir.values()) if (h.kind === "file") common.add(h.name.toLowerCase());
@@ -8009,27 +8071,36 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
         else if (h.kind === "directory") await collectRoms(h, depth + 1);
       }
     };
-    await collectRoms(base, 0);
+    if (base) await collectRoms(base, 0);
     if (commonDir) await collectRoms(commonDir, 0);
     const orphans = [], kept = [];
+    const consider = async (dir, h, rel) => {
+      let wanted = [];
+      try {
+        const j = JSON.parse(await (await h.getFile()).text());
+        wanted = ((j.instance && j.instance.data_slots) || [])
+          .map(s => s && s.filename ? String(s.filename).split("/").pop().toLowerCase() : "")
+          .filter(Boolean);
+      } catch (e) {}
+      const entry = { dir, name: h.name, rel };
+      if (wanted.length && !wanted.some(w => common.has(w))) orphans.push(entry);
+      else kept.push(entry);
+    };
     const walk = async (dir, rel, depth) => {
       if (depth > 4) return;
       for await (const h of dir.values()){
         if (h.kind === "directory"){ await walk(h, rel ? rel + "/" + h.name : h.name, depth + 1); continue; }
         if (!h.name.toLowerCase().endsWith(".json") || h.name.startsWith("._")) continue;
-        let wanted = [];
-        try {
-          const j = JSON.parse(await (await h.getFile()).text());
-          wanted = ((j.instance && j.instance.data_slots) || [])
-            .map(s => s && s.filename ? String(s.filename).split("/").pop().toLowerCase() : "")
-            .filter(Boolean);
-        } catch (e) {}
-        const entry = { dir, name: h.name, rel: rel ? rel + "/" + h.name : h.name };
-        if (wanted.length && !wanted.some(w => common.has(w))) orphans.push(entry);
-        else kept.push(entry);
+        await consider(dir, h, rel ? rel + "/" + h.name : h.name);
       }
     };
-    await walk(base, "", 0);
+    if (base) await walk(base, "", 0);
+    // Instances a la racine de la plateforme (Sega X Board).
+    const platDirC = platRoot.length ? await getDir(SD, ["Assets", realPid], false) : null;
+    if (platDirC) for (const name of platRoot){
+      const h = await getFileH(platDirC, name);
+      if (h) await consider(platDirC, h, name);
+    }
     if (!orphans.length){ collect("No orphan game JSONs — every JSON on the card has its ROM present.", "ok"); return; }
     const sample = orphans.slice(0, 5).map(o => o.name.replace(/\.json$/, "")).join(", ");
     const yes = await askConfirm(
