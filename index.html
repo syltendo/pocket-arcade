@@ -189,12 +189,18 @@
   .listactions{margin-left:auto;display:flex;gap:6px;flex:none}
   .listactions button{padding:7px 10px;border-radius:7px;border:1px solid var(--line);background:transparent;color:var(--muted);cursor:pointer;font-size:12.5px;white-space:nowrap}
   .listactions button:hover{color:var(--text);border-color:var(--muted)}
+  body:not(.sd-mounted) #l-recent{display:none}
   #listdesc{color:var(--muted);margin:5px 0 0;font-size:14px;white-space:pre-wrap;max-width:680px}
   #listdesc.own{cursor:pointer;border-radius:4px;padding:1px 5px;margin-left:-5px}
   #listdesc.own:hover{background:rgba(var(--accent-rgb),.14)}
   #listdesc.ph{opacity:.5}
   #listdesc.descwhite, span.descwhite{color:var(--text)}
   .coremeta{display:block;margin-top:10px}
+  .pkgcores{display:block;margin-top:10px}
+  .pkgcores .pkg-lab{color:var(--muted)}
+  .pkg-chip{display:inline-flex;align-items:center;gap:5px;padding:2px 10px;margin:3px 4px 0 0;border:1px solid var(--line);border-radius:20px;background:var(--panel2);color:var(--text);font-size:12.5px;text-decoration:none;white-space:nowrap}
+  .pkg-chip:hover{border-color:var(--accent);color:var(--accent)}
+  .pkg-chip .pkg-ok{color:var(--ok);font-weight:700}
   .authorico{width:18px;height:18px;border-radius:50%;vertical-align:-4px;margin-right:5px}
   .desc-edit{width:min(680px,100%);box-sizing:border-box;font:inherit;font-size:14px;color:var(--text);background:var(--panel);border:1px solid var(--accent);border-radius:6px;padding:6px 8px;resize:vertical}
   .desc-btnrow{display:flex;gap:6px;margin-top:6px}
@@ -796,7 +802,7 @@
       <div class="listtitlerow">
         <h2 id="listtitle">All games</h2>
         
-        <span class="listactions"><button id="l-add" type="button" hidden>Add games</button><button id="l-share" type="button" hidden>Share</button><button id="l-del" type="button" hidden>Delete</button></span>
+        <span class="listactions"><button id="l-recent" type="button" hidden title="Write this list into the Pocket Recent (SD card)">Send to Recent</button><button id="l-add" type="button" hidden>Add games</button><button id="l-share" type="button" hidden>Share</button><button id="l-del" type="button" hidden>Delete</button></span>
       </div>
       <p id="listdesc" hidden></p>
     </div>
@@ -1210,7 +1216,7 @@ function renderCoreHead(){
   const title = $("listtitle");
   title.innerHTML = esc(e.platform) + ' <span class="corepill">CORE</span>' + (e.patreon ? " " + LOCK_ICO : "");
   title.classList.remove("own"); title.title = "";
-  $("l-add").hidden = true; $("l-share").hidden = true; $("l-del").hidden = true;
+  $("l-recent").hidden = true; $("l-add").hidden = true; $("l-share").hidden = true; $("l-del").hidden = true;
   const parts = [];
   const cdesc = coreDescOf(COREVIEW.pid, m);
   const clink = coreLinkOf(COREVIEW.pid, m);
@@ -1233,6 +1239,34 @@ function renderCoreHead(){
     parts.push(`<span class="coremeta">${line1.join(" · ")}${line2.length ? "<br>" + line2.join(" · ") : ""}${histHtml ? " · " + histHtml : ""}</span>`);
   }
   else if (histHtml) parts.push(histHtml);
+  // Package multi-cores (Syl, 2026-12-14) : famille derivee au
+  // collect de l'URL de release partagee (cores.json "pkg").
+  // Multi : chips des cores dedies inclus ; dedie : ligne
+  // "Part of the X package" + freres ; variantes/dedies sans
+  // multi (PGM, pram0d) : "Same package". Etat installe par
+  // coreId quand la carte est scannee.
+  const pkg = m.pkg;
+  if (pkg && Array.isArray(pkg.c) && pkg.c.length > 1) {
+    const cc = cardCores();
+    const chip = ([pid, cid, name]) => {
+      const inst = cc && Object.prototype.hasOwnProperty.call(cc, cid.toLowerCase());
+      return `<a class="pkg-chip" href="#c=${encodeURIComponent(pid)}" title="${esc(cid)}${cc ? (inst ? " \u2014 installed" : " \u2014 not installed") : ""}">${inst ? '<span class="pkg-ok">\u2713</span>' : ""}${esc(name)}</a>`;
+    };
+    if (pkg.k === "multi") {
+      const ded = pkg.c.filter(c => c[0] !== COREVIEW.pid);
+      if (ded.length) parts.push(`<span class="pkgcores"><span class="pkg-lab">Included cores:</span> ${ded.map(chip).join("")}</span>`);
+    } else if (pkg.k === "ded" && pkg.m) {
+      const multi = pkg.c.find(c => c[0] === pkg.m);
+      const sibs = pkg.c.filter(c => c[0] !== COREVIEW.pid && c[0] !== pkg.m);
+      parts.push(`<span class="pkgcores"><span class="pkg-lab">Part of the</span> <a href="#c=${encodeURIComponent(pkg.m)}">${esc(multi ? multi[2] : pkg.m)}</a> <span class="pkg-lab">package</span>${sibs.length ? `<br><span class="pkg-lab">Also included:</span> ${sibs.map(chip).join("")}` : ""}</span>`);
+    } else {
+      // Meme plateforme pour tous (PGM) : la page est celle de la
+      // plateforme, on liste toutes les variantes ; sinon freres.
+      const samePid = pkg.c.every(c => c[0] === COREVIEW.pid);
+      const sibs = samePid ? pkg.c : pkg.c.filter(c => c[0] !== COREVIEW.pid);
+      if (sibs.length) parts.push(`<span class="pkgcores"><span class="pkg-lab">Same package:</span> ${sibs.map(chip).join("")}</span>`);
+    }
+  }
   const desc = $("listdesc");
   desc.hidden = false; desc.classList.remove("own", "ph", "descwhite"); desc.title = "";
   desc.innerHTML = parts.join("<br>");
@@ -2583,6 +2617,7 @@ function refreshListHead(){
     desc.textContent = l.desc || "✎ Add a description…";
     desc.title = own ? "Click to edit the description" : "";
   } else { desc.hidden = true; desc.classList.remove("descwhite"); }
+  $("l-recent").hidden = !l;
   $("l-add").hidden = !own;
   $("l-share").hidden = !own;
   $("l-del").hidden = !own;
@@ -3305,7 +3340,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-14 15:12";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-14 15:31";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
 function syncSiteVersion(){ const th = document.querySelector("#tablewrap th.c-snap"); if (th) th.innerHTML = IS_ADMIN ? `<span style="font-size:10px;font-weight:400;color:var(--muted);white-space:nowrap" title="Site version (admin only)">${SITE_VERSION}</span>` : ""; }
 let OVERRIDES = {};        // key -> {fields, updated_at}
 let OVERRIDE_NOTES = {};   // key -> note text carried by an override
@@ -4558,6 +4593,9 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   .ask-actions .pp-updgo:disabled{opacity:.45;cursor:default}
   .pp-updlist{max-height:min(46vh,380px);overflow-y:auto;margin:10px 0 4px;padding:6px 10px;border:1px solid var(--line);border-radius:9px;background:var(--panel2)}
   .pp-updlist .ask-check{margin:0;padding:5px 0}
+  .pp-recentnote{color:var(--muted);font-size:13px;line-height:1.5;margin:8px 0 0}
+  .pp-recentrow{padding:5px 0;font-size:13.5px}
+  .pp-recentsub{color:var(--muted);font-size:12px;overflow-wrap:anywhere}
   .ask-actions .pilot-imgpop-done{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
   #pilot-coreopts .pp-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
   #pilot-coreopts .pp-actions button{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px 14px;font:inherit;font-size:13.5px;cursor:pointer}
@@ -4740,6 +4778,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     const setStatus = () => {
       sdB.innerHTML = ICO_SD + esc(SD ? SD.name + " ✓" : "SD card…");
       sdB.classList.toggle("mounted", !!SD);
+      document.body.classList.toggle("sd-mounted", !!SD);
       libRow.style.display = SD ? "" : "none";
       const _ub = document.getElementById("pilot-updall"); if (_ub) _ub.style.display = SD ? "" : "none";
       libB.innerHTML = ICO_LIB + esc(LIB ? LIB.name + " ✓" : "ROM library…");
@@ -7201,6 +7240,173 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     L("Nothing to remove for " + g.title + ".", "err");
     return false;
   }
+
+
+  // --- Send to Recent : playlist cross-core dans System/recent.bin ---
+  // Format valide sur hardware (Syl, 2026-12-14) : 12 records fixes
+  // de 340 octets, texte brut zero padding, plus recent premier :
+  // platform_id[16] | author[32] | core shortname[32] | chemin JSON[260].
+  const RECENT_FIELDS = [16, 32, 32, 260];
+  function recentRecordBytes(fields){
+    const enc = new TextEncoder();
+    const out = new Uint8Array(340);
+    let pos = 0;
+    fields.forEach((v, i) => {
+      const raw = enc.encode(v);
+      if (raw.length >= RECENT_FIELDS[i]) throw new Error("field too long for recent.bin: " + v);
+      out.set(raw, pos); pos += RECENT_FIELDS[i];
+    });
+    return out;
+  }
+  function parseRecent(data){
+    const dec = new TextDecoder();
+    const recs = [];
+    for (let off = 0; off + 340 <= data.length; off += 340){
+      const raw = data.slice(off, off + 340);
+      const fields = []; let pos = 0;
+      for (const n of RECENT_FIELDS){
+        const part = raw.slice(pos, pos + n);
+        const z = part.indexOf(0);
+        fields.push(dec.decode(z >= 0 ? part.slice(0, z) : part));
+        pos += n;
+      }
+      if (fields[3]) recs.push({ fields, raw });
+    }
+    return recs;
+  }
+  // author/shortname = valeurs du core.json du core installe (repli :
+  // les deux moities du coreId author.shortname).
+  async function coreAuthorShort(coreId, cache){
+    if (cache.has(coreId)) return cache.get(coreId);
+    let author = "", shortname = "";
+    const dot = coreId.indexOf(".");
+    if (dot > 0){ author = coreId.slice(0, dot); shortname = coreId.slice(dot + 1); }
+    try {
+      const d = await getDir(SD, ["Cores", coreId], false);
+      const fh = d && await getFileH(d, "core.json");
+      if (fh){
+        const j = JSON.parse(await (await fh.getFile()).text());
+        const md = ((j.core || {}).metadata) || {};
+        if (md.author) author = md.author;
+        if (md.shortname) shortname = md.shortname;
+      }
+    } catch (e) {}
+    const v = { author, shortname };
+    cache.set(coreId, v);
+    return v;
+  }
+  // Un jeu n'entre dans le Recent que s'il est installe AVEC un JSON
+  // d'instance sur la carte (chemin exact du scan : dossier core,
+  // genre folders, ou racine plateforme type EmDav Sega X/Y) et si le
+  // core vise par ce JSON est installe. Sans JSON (jsonless, .neo
+  // seul), le format d'enregistrement est inconnu : saute.
+  async function recentEntryFor(g, cache){
+    const norm = s => String(s || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+    const main = (g.versions || [])[0] || { title: g.title };
+    const titles = [main.title, g.title, ...(g.versions || []).map(v => v.title), ...(g.regional || []).map(r => r.t)].filter(Boolean);
+    const stem = p => norm(p.split("/").pop().replace(/\.json$/i, ""));
+    let sawInstalledNoJson = false, sawJsonCoreMissing = false;
+    for (const p of (g.platforms || [])){
+      const dbPid = ppid(p);
+      const scan = await scanPlatform(dbPid);
+      const inst = await gameInstalled(g, scan, null);
+      const jsonPaths = (scan.jsonPathList || []).filter(path => titles.some(t => stem(path) === norm(t)));
+      if (!jsonPaths.length){ if (inst) sawInstalledNoJson = true; continue; }
+      if (!inst) continue;
+      // Version principale d'abord, puis JSON sous dossier core
+      // (genre folders) avant la racine plateforme.
+      jsonPaths.sort((a, b) => (stem(b) === norm(main.title)) - (stem(a) === norm(main.title))
+        || b.includes("/") - a.includes("/"));
+      const core = await resolveCore(dbPid).catch(() => null);
+      const rpid = core ? core.pid : dbPid;
+      for (const jp of jsonPaths){
+        const coreId = jp.includes("/") ? jp.split("/")[0] : (core && core.coreId);
+        if (!coreId) continue;
+        if (!(await coreState(coreId))){ sawJsonCoreMissing = true; continue; }
+        const as = await coreAuthorShort(coreId, cache);
+        const path = "/Assets/" + rpid + "/" + jp;
+        const fields = [rpid, as.author, as.shortname, path];
+        const enc = new TextEncoder();
+        if (fields.some((v, i) => enc.encode(v).length >= RECENT_FIELDS[i]))
+          return { error: "path too long for recent.bin" };
+        return { fields, path };
+      }
+    }
+    return { error: sawInstalledNoJson ? "installed without an instance JSON (not supported yet)"
+      : sawJsonCoreMissing ? "instance JSON on the card but its core is not installed"
+      : "not installed on this card" };
+  }
+  async function sendListToRecent(){
+    const l = (typeof activeList === "function") ? activeList() : null;
+    if (!l || !SD) return;
+    const entries = [], skipped = [], seenPaths = new Set(), cache = new Map();
+    for (const key of l.games){
+      const g = recByKey(key);
+      if (!g){ skipped.push({ title: key, why: "not in the database" }); continue; }
+      if (entries.length >= 12){ skipped.push({ title: g.title, why: "beyond the 12 Recent slots" }); continue; }
+      const r = await recentEntryFor(g, cache);
+      if (r.error){ skipped.push({ title: g.title, why: r.error }); continue; }
+      if (seenPaths.has(r.path)){ skipped.push({ title: g.title, why: "already in the list" }); continue; }
+      seenPaths.add(r.path);
+      entries.push({ title: g.title, fields: r.fields, path: r.path });
+    }
+    // Recents actuels : ceux qui ne sont pas dans la liste gardent les
+    // slots restants, derriere, dans leur ordre actuel.
+    const sysDir = await getDir(SD, ["System"], false);
+    const curFh = sysDir && await getFileH(sysDir, "recent.bin");
+    const curBytes = curFh ? new Uint8Array(await (await curFh.getFile()).arrayBuffer()) : null;
+    const tail = (curBytes ? parseRecent(curBytes) : [])
+      .filter(r => !seenPaths.has(r.fields[3])).slice(0, 12 - entries.length);
+    const bakFh = sysDir && await getFileH(sysDir, "recent.bin.bak");
+    let done = false, collect = () => {}, popup = null;
+    const write = async () => {
+      if (done || !entries.length) return true; // bouton devenu Done : ferme
+      try {
+        let backedUp = false;
+        if (curBytes && !bakFh){ await writeFile(SD, ["System", "recent.bin.bak"], curBytes); backedUp = true; }
+        const out = new Uint8Array((entries.length + tail.length) * 340);
+        entries.forEach((e, i) => out.set(recentRecordBytes(e.fields), i * 340));
+        tail.forEach((r, i) => out.set(r.raw, (entries.length + i) * 340));
+        await writeFile(SD, ["System", "recent.bin"], out);
+        const backFh = await getFileH(await getDir(SD, ["System"], false), "recent.bin");
+        const backSize = backFh ? (await backFh.getFile()).size : -1;
+        if (backSize !== out.length) throw new Error("verification failed (" + backSize + " vs " + out.length + " bytes)");
+        done = true;
+        const msg = "✓ Recent updated: " + entries.length + " game(s) from \"" + l.name + "\""
+          + (tail.length ? ", " + tail.length + " previous recent(s) kept behind" : "")
+          + (backedUp ? ". Backup saved as System/recent.bin.bak" : curBytes ? ". Existing backup left untouched" : "") + ".";
+        batchLog(msg, "ok");
+        collect(msg, "ok");
+        const btn = popup && popup.acts.querySelector(".pilot-imgpop-done");
+        if (btn) btn.textContent = "Done";
+        return false; // garde le popup ouvert pour le recap
+      } catch (err) {
+        const msg = "Send to Recent failed: " + err.message;
+        batchLog(msg, "err");
+        collect(msg, "err");
+        return false;
+      }
+    };
+    popup = openPilotPopup("Send to Recent", entries.length
+      ? [{ label: "Cancel" }, { label: "Send to Recent", primary: true, onClick: write }]
+      : [{ label: "Done", primary: true }]);
+    collect = popup.collect;
+    const row = (title, sub) => `<div class="pp-recentrow"><div>${esc(title)}</div><div class="pp-recentsub">${esc(sub)}</div></div>`;
+    popup.body.innerHTML =
+      `<p class="pp-recentnote">Write this list into the Pocket Recent (System/recent.bin), in list order. The Recent holds 12 games and slides as you launch other games, so send the list again whenever you want it back on top.</p>`
+      + (entries.length
+        ? `<div class="pp-updlist">${entries.map((e, i) => row((i + 1) + ". " + e.title, e.path)).join("")}</div>`
+        : `<p class="pp-recentnote">No game from this list can go to the Recent yet.</p>`)
+      + (skipped.length
+        ? `<p class="pp-recentnote">Skipped:</p><div class="pp-updlist">${skipped.map(s => row(s.title, s.why)).join("")}</div>`
+        : "")
+      + (entries.length && tail.length ? `<p class="pp-recentnote">${tail.length} current recent(s) will stay behind the list.</p>` : "")
+      + (entries.length && curBytes && !bakFh ? `<p class="pp-recentnote">A backup of the current Recent will be saved as System/recent.bin.bak first.</p>` : "")
+      + (entries.length && curBytes && bakFh ? `<p class="pp-recentnote">The existing System/recent.bin.bak backup will be left untouched.</p>` : "")
+      + `<p class="pp-recentnote">Note: if pupdate usage stats are enabled on your card, these entries may count as played games.</p>`;
+  }
+  const recentBtn = document.getElementById("l-recent");
+  if (recentBtn) recentBtn.addEventListener("click", () => { sendListToRecent().catch(e => batchLog("Send to Recent failed: " + e.message, "err")); });
 
   // --- Barre du bas : journal + progression ---
   const bar = document.createElement("div");
