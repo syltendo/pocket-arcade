@@ -3316,7 +3316,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-14 13:22";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-14 13:33";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
 function syncSiteVersion(){ const th = document.querySelector("#tablewrap th.c-snap"); if (th) th.innerHTML = IS_ADMIN ? `<span style="font-size:10px;font-weight:400;color:var(--muted);white-space:nowrap" title="Site version (admin only)">${SITE_VERSION}</span>` : ""; }
 let OVERRIDES = {};        // key -> {fields, updated_at}
 let OVERRIDE_NOTES = {};   // key -> note text carried by an override
@@ -8657,6 +8657,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       info = document.createElement("div");
       info.className = "pilot-platinfo";
       const rows = [["Name", "name", pf.name], ["Category", "category", pf.category], ["Manufacturer", "manufacturer", pf.manufacturer], ["Year", "year", pf.year]];
+      const hasPlatInfo = rows.some(([, , v]) => v !== undefined && v !== null && v !== "");
       if (rows.length){
         for (const [lab, key, v] of rows){
           const line = document.createElement("div");
@@ -8813,10 +8814,12 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
           line.append(k, document.createTextNode(" "), val);
           info.appendChild(line);
         }
-      } else if (coreInst) {
-        info.innerHTML = '<div class="pilot-platwarn">⚠ <b>No platform info on the card.</b> The Pocket needs Platforms/' + pid + '.json for this core to work properly.</div>';
       }
-      if (!rows.length && coreInst){
+      if (!hasPlatInfo && coreInst){
+        const warnEl = document.createElement("div");
+        warnEl.className = "pilot-platwarn";
+        warnEl.innerHTML = '⚠ <b>No platform info on the card.</b> The Pocket needs Platforms/' + pid + '.json for this core to work properly.';
+        info.appendChild(warnEl);
         const rb = document.createElement("button");
         rb.type = "button"; rb.className = "pilot-rowbtn"; rb.textContent = "⬇ Install platform info";
         rb.title = "Write Platforms/" + pid + ".json from the " + core.coreId + " release";
