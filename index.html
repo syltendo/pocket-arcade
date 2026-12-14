@@ -3246,7 +3246,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-14 00:42";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-14 00:49";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
 function syncSiteVersion(){ const th = document.querySelector("#tablewrap th.c-snap"); if (th) th.innerHTML = IS_ADMIN ? `<span style="font-size:10px;font-weight:400;color:var(--muted);white-space:nowrap" title="Site version (admin only)">${SITE_VERSION}</span>` : ""; }
 let OVERRIDES = {};        // key -> {fields, updated_at}
 let OVERRIDE_NOTES = {};   // key -> note text carried by an override
@@ -4458,9 +4458,18 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   .pilot-platinfo .pp-ik{color:var(--muted);display:inline-block;min-width:104px}
   .pilot-platinfo button{margin-top:8px;justify-self:start}
   .pilot-platedit{cursor:text;padding:1px 5px;margin-left:-5px;border-radius:4px}
-  .pilot-platedit:hover{background:rgba(var(--accent-rgb),.14)}
+  .pilot-platedit:hover,.pilot-platedit.revealed{background:rgba(var(--accent-rgb),.14)}
   .pilot-platedit .mn-ico{color:var(--accent);margin-left:5px;font-size:11px;opacity:0;transition:opacity .15s}
-  .pilot-platedit:hover .mn-ico{opacity:1}
+  .pilot-platedit:hover .mn-ico,.pilot-platedit.revealed .mn-ico{opacity:1}
+  .pilot-platinfo .pilot-platreset{font:inherit;font-size:12px;line-height:1;color:var(--accent);background:none;border:none;padding:1px 3px;margin:0 0 0 2px;cursor:pointer;opacity:0;transition:opacity .15s;vertical-align:1px}
+  .pilot-platedit:hover .pilot-platreset,.pilot-platedit.revealed .pilot-platreset,.pilot-plateditbox .pilot-platreset{opacity:1}
+  .pilot-platinfo .pilot-platreset:hover:not(:disabled){filter:brightness(1.25)}
+  .pilot-platinfo .pilot-platreset:disabled{opacity:.4;cursor:default}
+  .pilot-plateditbox{display:inline-flex;align-items:center;gap:4px}
+  .pilot-plateditbox .pilot-platreset{margin-left:0;font-size:14px}
+  .pilot-platinfo .pilot-platsave{font:inherit;font-size:12.5px;font-weight:600;padding:2px 10px;margin:0;border-radius:6px;border:1px solid var(--accent);background:var(--accent);color:#fff;cursor:pointer}
+  .pilot-platinfo .pilot-platsave:hover:not(:disabled){filter:brightness(1.08)}
+  .pilot-platinfo .pilot-platsave:disabled{opacity:.5;cursor:default}
   .pilot-platinput{font:inherit;font-size:14px;background:var(--panel2);color:var(--text);border:1px solid var(--accent);border-radius:5px;padding:1px 6px;width:240px}
   .pilot-platwarn{border:1px solid #e8a13a;background:rgba(232,161,58,.12);color:var(--text);border-radius:8px;padding:8px 12px;max-width:420px;line-height:1.45}
   #pilot-platimg-top{position:relative;width:342px;max-width:72vw;margin:0;flex:none;border-radius:9px;overflow:hidden;border:1px solid var(--line);background:#0a0a0a}
@@ -7871,6 +7880,37 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   }
   // Image de la plateforme juste au-dessus du titre du core (Syl,
   // 2026-12-10) ; survol = indication, clic = popup d'edition (SD montee).
+  // Valeur d'origine des infos platform : fichier Platforms/<pid>.json
+  // de la release du core, sinon la Library. Rien n'est ecrit ici, le
+  // reset ne fait que preparer le champ, Save ecrit (Syl, 2026-12-14).
+  const platOrigCache = new Map();
+  let platLibPromise = null;
+  async function platOriginal(core, pid){
+    const cacheKey = core.coreId + "|" + pid;
+    if (platOrigCache.has(cacheKey)) return platOrigCache.get(cacheKey);
+    let orig = null;
+    try {
+      const files = await unzip(await fetchZipBytes(core.url, null));
+      const want = ("platforms/" + pid + ".json").toLowerCase();
+      for (const [name, data] of files){
+        if (name.replace(/\\/g, "/").toLowerCase() !== want) continue;
+        const parsed = JSON.parse(new TextDecoder().decode(data));
+        orig = (parsed && parsed.platform) || {};
+      }
+    } catch (e) {}
+    if (!orig){
+      try {
+        if (!platLibPromise)
+          platLibPromise = fetch("https://openfpga-library.github.io/analogue-pocket/api/v3/platforms.json")
+            .then(r => r.json()).then(d => d.data || []);
+        const lib = await platLibPromise;
+        const hit = lib.find(p => String(p.id).toLowerCase() === pid.toLowerCase());
+        if (hit) orig = hit;
+      } catch (e) {}
+    }
+    platOrigCache.set(cacheKey, orig);
+    return orig;
+  }
   let platTopToken = 0;
   async function renderTopPlatImg(dbPid, core){
     const myToken = ++platTopToken;
@@ -7933,8 +7973,20 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
           val.title = "Click to edit";
           val.textContent = (v === undefined || v === null || v === "") ? "—" : String(v);
           const ico = document.createElement("span"); ico.className = "mn-ico"; ico.textContent = "✎";
-          val.appendChild(ico);
-          val.addEventListener("click", () => {
+          const resetBtn = document.createElement("button");
+          resetBtn.type = "button"; resetBtn.className = "pilot-platreset"; resetBtn.textContent = "↺";
+          resetBtn.title = "Reset to the original value";
+          resetBtn.setAttribute("aria-label", "Reset " + lab + " to the original value");
+          val.append(ico, resetBtn);
+          // Edition par champ (Syl, 2026-12-14) : crayon + reset au
+          // survol (tap tactile = reveler), Save des que le champ est
+          // modifie, clic en dehors = Cancel. Reset prepare la valeur
+          // d'origine sans ecrire, Save ecrit.
+          const startEdit = async (stageReset) => {
+            if (val.dataset.editing) return;
+            val.dataset.editing = "1";
+            const box = document.createElement("span");
+            box.className = "pilot-plateditbox";
             const inp = document.createElement("input");
             inp.type = key === "year" ? "number" : "text";
             inp.className = "pilot-platinput";
@@ -7948,29 +8000,94 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
               });
             }
             inp.value = (v === undefined || v === null) ? "" : String(v);
-            val.replaceWith(inp);
+            const reset2 = document.createElement("button");
+            reset2.type = "button"; reset2.className = "pilot-platreset"; reset2.textContent = "↺";
+            reset2.title = "Reset to the original value";
+            reset2.setAttribute("aria-label", "Reset " + lab + " to the original value");
+            const saveBtn = document.createElement("button");
+            saveBtn.type = "button"; saveBtn.className = "pilot-platsave"; saveBtn.textContent = "Save";
+            saveBtn.style.display = "none";
+            box.append(inp, reset2, saveBtn);
+            val.replaceWith(box);
             inp.focus(); inp.select();
-            let done = false;
-            const finish = async (save) => {
+            let done = false, resetEmpty = false;
+            const cur = String(v ?? "");
+            const syncSave = () => { saveBtn.style.display = inp.value.trim() !== cur ? "" : "none"; };
+            const onOutside = e => { if (!box.contains(e.target)) cancel(); };
+            const cancel = () => {
               if (done) return; done = true;
-              if (save && inp.value.trim() !== String(v ?? "")){
+              document.removeEventListener("pointerdown", onOutside, true);
+              val.classList.remove("revealed");
+              delete val.dataset.editing;
+              box.replaceWith(val);
+            };
+            document.addEventListener("pointerdown", onOutside, true);
+            const doReset = async () => {
+              reset2.disabled = true; inp.disabled = true;
+              try {
+                const orig = await platOriginal(core, pid);
+                if (done) return;
+                if (!orig){
+                  batchLog("No original platform info found for " + pid + " (core release or Library).", "err");
+                  return;
+                }
+                const ov = orig[key];
+                resetEmpty = (ov === undefined || ov === null || ov === "");
+                inp.value = resetEmpty ? "" : String(ov);
+                syncSave();
+              } finally {
+                reset2.disabled = false; inp.disabled = false;
+                if (!done){ inp.focus(); inp.select(); }
+              }
+            };
+            reset2.addEventListener("click", doReset);
+            inp.addEventListener("input", () => {
+              if (inp.value.trim() !== "") resetEmpty = false;
+              syncSave();
+            });
+            saveBtn.addEventListener("click", async () => {
+              if (done) return; done = true;
+              document.removeEventListener("pointerdown", onOutside, true);
+              saveBtn.disabled = true; reset2.disabled = true; inp.disabled = true;
+              try {
                 const np = { ...pf };
                 if (key === "year"){
                   const y = parseInt(inp.value, 10);
                   if (Number.isFinite(y)) np.year = y; else delete np.year;
-                } else np[key] = inp.value.trim();
+                } else if (resetEmpty && inp.value.trim() === "") delete np[key];
+                else np[key] = inp.value.trim();
                 pj.platform = np;
                 await writeFile(SD, ["Platforms", pid + ".json"], new TextEncoder().encode(JSON.stringify(pj, null, 2)));
                 platValsCache = null;
                 batchLog("✓ Platform info saved to Platforms/" + pid + ".json.", "ok");
+              } catch (e) {
+                batchLog("Could not save platform info: " + e.message, "err");
+                askAlert("Platform info was not saved.\n\n" + e.message);
               }
               renderTopPlatImg(dbPid, core);
-            };
-            inp.addEventListener("blur", () => finish(true));
-            inp.addEventListener("keydown", e => {
-              if (e.key === "Enter") inp.blur();
-              else if (e.key === "Escape"){ done = true; renderTopPlatImg(dbPid, core); }
             });
+            inp.addEventListener("keydown", e => {
+              if (e.key === "Enter"){ if (inp.value.trim() !== cur) saveBtn.click(); else cancel(); }
+              else if (e.key === "Escape") cancel();
+            });
+            syncSave();
+            if (stageReset) await doReset();
+          };
+          resetBtn.addEventListener("click", e => { e.stopPropagation(); startEdit(true); });
+          val.addEventListener("click", () => {
+            // Tactile : premier tap = reveler crayon + reset.
+            if (window.matchMedia && matchMedia("(hover: none)").matches && !val.classList.contains("revealed")){
+              val.classList.add("revealed");
+              const unreveal = e => {
+                if (!val.contains(e.target)){
+                  val.classList.remove("revealed");
+                  document.removeEventListener("pointerdown", unreveal, true);
+                }
+              };
+              document.addEventListener("pointerdown", unreveal, true);
+              return;
+            }
+            startEdit(false);
           });
           line.append(k, document.createTextNode(" "), val);
           info.appendChild(line);
