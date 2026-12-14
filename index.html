@@ -3242,7 +3242,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-13 17:06";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-13 17:11";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
 function syncSiteVersion(){ const th = document.querySelector("#tablewrap th.c-snap"); if (th) th.innerHTML = IS_ADMIN ? `<span style="font-size:10px;font-weight:400;color:var(--muted);white-space:nowrap" title="Site version (admin only)">${SITE_VERSION}</span>` : ""; }
 let OVERRIDES = {};        // key -> {fields, updated_at}
 let OVERRIDE_NOTES = {};   // key -> note text carried by an override
@@ -5071,6 +5071,34 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   // bazset : la recette MRA est embarquee dans le ROM Builder .exe
   // de la release (manifest JSON, une entree par variante).
   function bazsetRecipe(files, romName){
+    // Builder compagnon SC-01 (Gorf B02) : le programme assemble
+    // (32 768 octets) n'est que la premiere moitie de l'asset ; le
+    // builder ajoute 512 octets de parametres phonemes derives du
+    // chip SC-01 de l'utilisateur (votrsc01.zip / sc01.bin), pour
+    // 33 280 octets. Constantes lues dans le builder de l'auteur.
+    let sc01 = null;
+    {
+      const names = [...files.keys()];
+      const hasDecode = names.some(n => /decode_sc01\.py$/i.test(n));
+      const hasPack = names.some(n => /pack_sc01_table\.py$/i.test(n));
+      for (const [name, data] of files){
+        if (!/_b02_builder\.py$/i.test(name) || !hasDecode || !hasPack) continue;
+        const text = new TextDecoder().decode(data);
+        const memberM = text.match(/\.read\(['"]([^'"]+)['"]\)/);
+        const crcM = text.match(/crc32\(raw\)\s*!=\s*0x([0-9a-fA-F]+)/);
+        const shaM = text.match(/sha1\(raw\)\.hexdigest\(\)\s*!=\s*['"]([0-9a-fA-F]{40})['"]/);
+        const sizeM = text.match(/len\(result\)\s*!=\s*(\d+)/);
+        if (!memberM || !crcM || !shaM || !sizeM) continue;
+        let zipName = "votrsc01.zip";
+        for (const [n2, d2] of files){
+          if (!/\.(py|txt|md|json)$/i.test(n2)) continue;
+          const zm = new TextDecoder().decode(d2).match(/([a-z0-9_]*sc01[a-z0-9_]*\.zip)/i);
+          if (zm){ zipName = zm[1].toLowerCase(); break; }
+        }
+        sc01 = { zipName, member: memberM[1], crc: crcM[1].toLowerCase().padStart(8, "0"), sha1: shaM[1].toLowerCase(), size: +sizeM[1] };
+        break;
+      }
+    }
     for (const [name, data] of files){
       if (/rom_builder\.py$/i.test(name)){
         // Builder Python (ex. Gorf) : MEMBERS = [(nom, crc), ...],
@@ -5078,11 +5106,13 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
         const text = new TextDecoder().decode(data);
         const mem = [...text.matchAll(/\("([^"]+)",\s*0x([0-9a-fA-F]+)\)/g)];
         if (!mem.length) continue;
-        const zipM = text.match(/([a-z0-9_]+\.zip)/i);
+        const zipM = text.match(/([a-z0-9_]+\.zip)(?![a-z0-9_])/i);
         const parts = mem.map(m => '<part name="' + m[1] + '" crc="' + m[2].toLowerCase().padStart(8, "0") + '" />').join("");
         const patches = [...text.matchAll(/raw\[(0x[0-9a-fA-F]+)\]\s*=\s*(0x[0-9a-fA-F]+)/g)]
           .map(m => [parseInt(m[1], 16), parseInt(m[2], 16)]);
-        return { recipe: '<rom index="0" zip="' + (zipM ? zipM[1] : romName.replace(/\.rom$/, ".zip")) + '" md5="none">' + parts + "</rom>", patches };
+        const preM = text.match(/md5\(raw\)\.hexdigest\(\)\s*!=\s*["']([0-9a-fA-F]{32})["']/);
+        return { recipe: '<rom index="0" zip="' + (zipM ? zipM[1] : romName.replace(/\.rom$/, ".zip")) + '" md5="none">' + parts + "</rom>", patches,
+                 prePatchMd5: preM ? preM[1].toLowerCase() : null, sc01, size: sc01 ? sc01.size : null };
       }
       if (!/rom_builder\.exe$/i.test(name)) continue;
       const text = new TextDecoder("latin1").decode(data);
@@ -5102,7 +5132,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
             const num = k => { const mm = tail.match(new RegExp('"' + k + '":\\s*(\\d+)')); return mm ? +mm[1] : null; };
             const str = k => { const mm = tail.match(new RegExp('"' + k + '":\\s*"([^"]+)"')); return mm ? mm[1] : null; };
             const assetM = text.match(/"asset_directory":\s*"([^"]+)"/);
-            return { recipe, patches: [], size: num("size"), header: str("header"), sha256: str("sha256"), payloadMd5: str("payload_md5"), assetDir: assetM ? assetM[1] : null };
+            return { recipe, patches: [], size: num("size"), legacySize: num("legacy_size"), header: str("header"), sha256: str("sha256"), payloadMd5: str("payload_md5"), assetDir: assetM ? assetM[1] : null };
           } catch (e) { return null; }
         }
       }
@@ -5164,6 +5194,207 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     if (finalMd5) return md5hex(out) === finalMd5.toLowerCase() ? out : null;
     return null;
   }
+  // Table SC-01 (Gorf B02) : port exact de decode_sc01.py +
+  // pack_sc01_table.py de bazset. Le chip de 512 octets contient 64
+  // enregistrements de 64 bits (un par phoneme) ; le trailer fait
+  // 64 x (6 octets de parametres packs + 2 octets zero) = 512.
+  function sc01Trailer(raw){
+    if (raw.length !== 512) throw new Error("SC-01 ROM must be 512 bytes");
+    const bits = (word, positions) => { let r = 0; for (const p of positions) r = (r << 1) | Number((word >> BigInt(p)) & 1n); return r; };
+    const rows = new Array(64);
+    for (let offset = 0; offset < 512; offset += 8){
+      let word = 0n;
+      for (let i = 7; i >= 0; i--) word = (word << 8n) | BigInt(raw[offset + i]);
+      const phone = Number((word >> 56n) & 63n);
+      if (rows[phone]) throw new Error("duplicate SC-01 phoneme " + phone);
+      const row = {};
+      ["f1", "va", "f2", "fc", "f2q", "f3", "fa"].forEach((k, i) => { row[k] = bits(word, [i, i + 7, i + 14, i + 21]); });
+      row.cld = bits(word, [34, 32, 30, 28]);
+      row.vd = bits(word, [35, 33, 31, 29]);
+      row.closure = bits(word, [36]);
+      row.duration = bits(~word, [37, 38, 39, 40, 41, 42, 43]);
+      row.pause = (phone === 3 || phone === 62) ? 1 : 0;
+      rows[phone] = row;
+    }
+    if (rows.some(r => !r)) throw new Error("incomplete SC-01 phoneme table");
+    const out = new Uint8Array(512);
+    const ORDER = ["f1", "f2", "f2q", "f3", "va", "fa", "fc", "vd", "cld"];
+    for (let i = 0; i < 64; i++){
+      const row = rows[i];
+      let word = 0n;
+      ORDER.forEach((k, j) => { word |= BigInt(row[k]) << BigInt(4 * j); });
+      word |= BigInt(row.duration) << 36n | BigInt(row.closure) << 43n | BigInt(row.pause) << 44n;
+      for (let b = 0; b < 6; b++) out[i * 8 + b] = Number((word >> BigInt(8 * b)) & 0xffn);
+    }
+    return out;
+  }
+  async function sc01TrailerFromLibrary(cfg, L){
+    let raw = null;
+    const zfh = await findFile(LIB, cfg.zipName, 0);
+    if (zfh){
+      const entries = await unzip(await (await zfh.getFile()).arrayBuffer());
+      for (const [name, data] of entries)
+        if (name.split("/").pop().toLowerCase() === cfg.member.toLowerCase()){ raw = data; break; }
+    }
+    if (!raw){
+      const fh = await findFile(LIB, cfg.member, 0);
+      if (fh) raw = new Uint8Array(await (await fh.getFile()).arrayBuffer());
+    }
+    if (!raw){
+      L("This game also needs your SC-01 device ROM: add " + cfg.zipName + " (containing " + cfg.member + ") to your library and retry — not written.", "err");
+      return null;
+    }
+    if (raw.length !== 512 || crc32hex(raw) !== cfg.crc || await sha1Hex(raw) !== cfg.sha1){
+      L("The SC-01 ROM in your library does not match the one this core expects (512 bytes, CRC " + cfg.crc + "; the SC-01A is not interchangeable) — not written.", "err");
+      return null;
+    }
+    let trailer;
+    try { trailer = sc01Trailer(raw); }
+    catch (e){ L("SC-01 table conversion failed: " + e.message + " — not written.", "err"); return null; }
+    L("SC-01 speech table added (512 bytes, CRC/SHA-1 verified).", "ok");
+    return trailer;
+  }
+  // B.Rap Boys (bazset, M15) : la recette n'assemble que le prefixe
+  // legacy de 16 121 856 octets. Le builder auteur ajoute ensuite
+  // 34 868 octets : donnees CALC3 transformees depuis la ROM MCU du
+  // prefixe (34 474), metadonnees des 44 tables (264), EEPROM usine
+  // (128) et checksum 16 bits (2). Les tables CALC3/EEPROM ne sont
+  // pas embarquees par l'auteur : comme son builder, on demande
+  // l'accord, on telecharge les deux sources MAME epinglees, on
+  // verifie leurs SHA-256, puis le SHA-256 final publie. Sans
+  // confirmation complete, rien n'est ecrit.
+  async function finalizeBazsetCalc3Rom(bytes, info, romName, L){
+    if (!info || (romName || "").toLowerCase() !== "brapboys.rom" || bytes.length !== 0xF60000 || info.legacySize !== bytes.length || info.size !== bytes.length + 34868) return null;
+    const fail = msg => { L(msg, "err"); return null; };
+    const REV = "ff00703ad65a44f4f4a5762bf5495f78423fdf56";
+    const REFS = [
+      ["kaneko_calc3.cpp", "1830f0202b0d6e4c71a1b01b27a0a09f9e8958618315c5aa267121e7b3decb68"],
+      ["kaneko16.cpp", "14ff4de4cefb8bc081603911ddc86ef85403069b2144909f583503b8c08b29ac"]
+    ];
+    if (!await askConfirm("B.Rap Boys needs two pinned MAME source references to build its CALC3 runtime data:\n\n1. kaneko_calc3.cpp\n2. kaneko16.cpp\n\nDownload them from the official MAME GitHub repository? Both files will be SHA-256 verified. No game ROM is downloaded or uploaded.", "Download references"))
+      return fail("B.Rap Boys was not installed — the MAME reference download was declined, so its CALC3 runtime data cannot be built.");
+    const texts = {};
+    for (const [name, hash] of REFS){
+      L("Downloading pinned MAME reference " + name + "…");
+      let buf;
+      try {
+        const r = await fetch("https://raw.githubusercontent.com/mamedev/mame/" + REV + "/src/mame/kaneko/" + name);
+        if (!r.ok) throw new Error("HTTP " + r.status);
+        buf = new Uint8Array(await r.arrayBuffer());
+      } catch (e) {
+        return fail("Could not download " + name + " (" + e.message + ") — B.Rap Boys not written.");
+      }
+      if (await sha256hex(buf) !== hash)
+        return fail(name + " SHA-256 mismatch — B.Rap Boys not written.");
+      texts[name] = new TextDecoder().decode(buf);
+      L(name + " downloaded and SHA-256 verified.", "ok");
+    }
+    const badRefs = () => fail("The pinned MAME references did not contain the expected CALC3/EEPROM tables — B.Rap Boys not written.");
+    const numbers = s => [...s.matchAll(/(?:^|[^\w])(-1|0x[0-9a-fA-F]+|\d+)/g)]
+      .map(m => m[1].startsWith("0x") ? parseInt(m[1], 16) : parseInt(m[1], 10));
+    const calc = texts["kaneko_calc3.cpp"];
+    const marker = "static const int16_t f_calc3_keydata[0x100][0x40] =";
+    let start = calc.indexOf(marker);
+    if (start < 0) return badRefs();
+    start = calc.indexOf("{", start + marker.length);
+    if (start < 0) return badRefs();
+    let depth = 0, end = start;
+    for (; end < calc.length; end++){
+      if (calc[end] === "{") depth++;
+      else if (calc[end] === "}" && --depth === 0) break;
+    }
+    if (end >= calc.length) return badRefs();
+    const keys = [...calc.slice(start, end + 1).matchAll(/\{([^{}]+)\}/g)]
+      .map(m => numbers(m[1])).filter(r => r.length === 64);
+    const extraOf = name => {
+      const m = calc.match(new RegExp("uint8_t\\s+" + name + "\\[\\]\\s*=\\s*\\{([^{}]+)\\}"));
+      return m ? numbers(m[1]) : null;
+    };
+    const extra = extraOf("extra"), extra2 = extraOf("extra2");
+    if (keys.length !== 256 || !extra || extra.length !== 31 || !extra2 || extra2.length !== 30) return badRefs();
+    const eeMatch = texts["kaneko16.cpp"].match(/brapboys_default_eeprom\s*\[64\]\s*=\s*\{([^{}]+)\}/);
+    if (!eeMatch) return badRefs();
+    const eeVals = numbers(eeMatch[1].replace(/\/\/[^\r\n]*|\/\*[\s\S]*?\*\//g, ""));
+    if (eeVals.length !== 64 || eeVals.some(v => v < 0 || v > 65535)) return badRefs();
+    const ee = new Uint8Array(128);
+    eeVals.forEach((v, i) => { ee[2 * i] = v & 255; ee[2 * i + 1] = v >> 8; });
+    if (await sha256hex(ee) !== "37b6a13cf2cfa72fb299a73800ba9e1ae2308978c8a7ae706ba05612e1cad1a0") return badRefs();
+    const rom = bytes.subarray(0x40000, 0x60000);
+    if (rom.length !== 0x20000 || rom[0] !== 44)
+      return fail("Unexpected CALC3 MCU layout in the assembled B.Rap Boys prefix — not written.");
+    const rot = (v, n) => { v &= 255; n &= 7; return ((v << n) | (v >> (8 - n))) & 255; };
+    const transform = (src, key, ind, i, size, sub, alt, shift) => {
+      const pos = size ? i % size : 0, group = size ? ((i / size) | 0) & 1 : 0, p = pos >> 1;
+      const ex = size && p < extra.length ? extra[p] : 0;
+      const ex2 = size && p < extra2.length ? extra2[p] : 0;
+      let d = src;
+      if (!size){
+        if (sub === 1) d += i & 1 ? key : -key;
+        else if (sub === 2) d += i & 1 ? -key : key;
+        else if (sub === 3) d -= key;
+        if (alt === 0 || alt === 3) d = rot(d, i & 1 ? shift : 8 - shift);
+        else if (alt === 1) d = rot(d, 8 - shift);
+        else if (alt === 2) d = rot(d, shift);
+      } else if (sub === 3 && alt === 0){
+        d = src - ind;
+        if (!(pos & 1)) d -= ex;
+      } else if (group === 0){
+        d = pos & 1 ? rot(src - ind, shift)
+          : rot(sub === 2 ? src + ind + ex : src - ind - ex, 8 - shift);
+      } else {
+        d = !(pos & 1) ? rot(src - ind, shift)
+          : rot(sub === 2 ? src + ex2 : src - ex2, 8 - shift);
+      }
+      return d & 255;
+    };
+    const data = new Uint8Array(34474), meta = new Uint8Array(264);
+    const dataHex = [], metaHex = [];
+    let dataLen = 0, off = 0, checksum = 0;
+    for (const b of rom) checksum = (checksum + b) & 65535;
+    for (let tab = 0; tab < 44; tab++){
+      const at = 1 + off;
+      if (at + 3 >= rom.length) return badRefs();
+      const bso = rom[at], mode = rom[at + 1], flags = rom[at + 2], keyid = rom[at + 3];
+      const shift = (flags >> 4) & 15, sub = flags & 3, alt = (flags >> 2) & 3;
+      const ins = Math.max(0, bso - 3), q = at + bso + 1, ib = at + 4;
+      if (q + 1 >= rom.length) return badRefs();
+      const len = rom[q] | (rom[q + 1] << 8), startData = dataLen;
+      if (q + 2 + len > rom.length || startData + len > data.length) return badRefs();
+      for (let i = 0; i < len; i++){
+        const ind = ins ? rom[ib + i % ins] : 0;
+        const key = ins ? 0 : keys[keyid][i & 63];
+        const b = transform(rom[q + 2 + i], key, ind, i, ins, sub, alt, shift);
+        data[dataLen++] = b;
+        dataHex.push(b.toString(16).padStart(2, "0") + "\n");
+      }
+      const mo = tab * 6;
+      meta[mo] = mode;
+      meta[mo + 1] = len & 255;
+      meta[mo + 2] = len >> 8;
+      meta[mo + 3] = startData & 255;
+      meta[mo + 4] = (startData >> 8) & 255;
+      meta[mo + 5] = (startData >> 16) & 255;
+      metaHex.push(startData.toString(16).padStart(5, "0")
+        + len.toString(16).padStart(4, "0")
+        + mode.toString(16).padStart(2, "0") + "\n");
+      off += bso + 1 + len + 2;
+    }
+    const enc = new TextEncoder();
+    if (dataLen !== data.length
+      || await sha256hex(enc.encode(dataHex.join(""))) !== "db1bcad7a3c29f90e947296b37c4ec218332b397be9214d48baf0e076c98c24d"
+      || await sha256hex(enc.encode(metaHex.join(""))) !== "dedb66558fd646e49318709f0ea61cefa60e8940509f1478809d8f0cf00004fc")
+      return fail("CALC3 runtime tables do not match the author's tested reference — B.Rap Boys not written.");
+    const out = new Uint8Array(info.size);
+    out.set(bytes, 0);
+    out.set(data, bytes.length);
+    out.set(meta, bytes.length + data.length);
+    out.set(ee, bytes.length + data.length + meta.length);
+    out[out.length - 2] = checksum & 255;
+    out[out.length - 1] = checksum >> 8;
+    if (await sha256hex(out) !== "912b5399c7c67c7f94f1c097d94539988e7f6ec53a2b7baa69f23d95d395dca0")
+      return fail("Final B.Rap Boys ROM SHA-256 mismatch — not written. Wrong MAME set version?");
+    return out;
+  }
   // MRA embarque dans la release (HarpMudd, antongale, plasticbugs...) :
   // chercher un .mra dont le nom ou le zip declare correspond au jeu.
   function releaseMra(files, main){
@@ -5218,8 +5449,26 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       return null;
     }
     L("Assembling " + main.set + ".rom from " + foundZips.join(" + ") + "…");
+    const info = (givenRecipe && givenRecipe.recipe) ? givenRecipe : null;
     let res;
-    try { res = assembleMra(mraText, zipMaps); for (const [off, val] of patches) res.bytes[off] = val; }
+    try {
+      res = assembleMra(mraText, zipMaps);
+      // Builder Python bazset : MD5 du programme combine AVANT le
+      // patch de substitution (ex. Gorf raw[0x33fb]=0x14).
+      if (info && info.prePatchMd5 && md5hex(res.bytes) !== info.prePatchMd5){
+        L("Assembled program does not match the builder MD5 (" + md5hex(res.bytes) + " vs " + info.prePatchMd5 + ") — wrong MAME set version?", "err");
+        return null;
+      }
+      for (const [off, val] of patches) res.bytes[off] = val;
+      if (info && info.sc01){
+        const trailer = await sc01TrailerFromLibrary(info.sc01, L);
+        if (!trailer) return null;
+        const joined = new Uint8Array(res.bytes.length + trailer.length);
+        joined.set(res.bytes, 0);
+        joined.set(trailer, res.bytes.length);
+        res = { ...res, bytes: joined };
+      }
+    }
     catch (e){ L("MAME conversion failed: " + e.message, "err"); return null; }
     // bazset : le md5 de la recette est celui de l'assemblage amont
     // (upstream), pas forcement du fichier final Pocket (trailer
@@ -5228,7 +5477,6 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     // pareil : SHA-256 final si le manifest le donne (sans header,
     // l'assemblage EST le fichier final ; avec header, finalize
     // verifie le SHA-256 apres ajout), payload_md5 si declare.
-    const info = (givenRecipe && givenRecipe.recipe) ? givenRecipe : null;
     if (info && info.sha256 && !info.header){
       const actual = await sha256hex(res.bytes);
       if (actual && actual !== info.sha256.toLowerCase()){
@@ -5726,6 +5974,13 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
             L("This core's ROM header/trailer did not verify against the recipe checksum (expected " + recipeInfo.size.toLocaleString("en-US") + " bytes, assembled payload " + bytes.length.toLocaleString("en-US") + ") — not written. Wrong MAME set version, or build it with the core author's ROM Builder and put the ready .rom in your library.", "err");
             bytes = null;
           }
+        }
+        if (bytes && (romName || "").toLowerCase() === "brapboys.rom" && recipeInfo.legacySize && bytes.length === recipeInfo.legacySize && bytes.length < recipeInfo.size){
+          const fin = await finalizeBazsetCalc3Rom(bytes, recipeInfo, romName, L);
+          if (fin){
+            L("CALC3 runtime data appended (" + (fin.length - bytes.length).toLocaleString("en-US") + " bytes, SHA-256 verified) — " + fin.length.toLocaleString("en-US") + " bytes total.", "ok");
+            bytes = fin;
+          } else bytes = null;
         }
         if (bytes && recipeInfo.size && bytes.length !== recipeInfo.size){
           L("Assembled ROM size mismatch for " + romName + ": the core author's recipe expects " + recipeInfo.size.toLocaleString("en-US") + " bytes, got " + bytes.length.toLocaleString("en-US") + " — not written.", "err");
