@@ -3244,7 +3244,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-14 00:12";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-14 00:21";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
 function syncSiteVersion(){ const th = document.querySelector("#tablewrap th.c-snap"); if (th) th.innerHTML = IS_ADMIN ? `<span style="font-size:10px;font-weight:400;color:var(--muted);white-space:nowrap" title="Site version (admin only)">${SITE_VERSION}</span>` : ""; }
 let OVERRIDES = {};        // key -> {fields, updated_at}
 let OVERRIDE_NOTES = {};   // key -> note text carried by an override
@@ -5972,6 +5972,97 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     L("Assembled " + game + ".rom (" + img.length.toLocaleString("en-US") + " bytes, all " + cfg.chips.length + " chips CRC32 verified, SHA-256 verified).", "ok");
     return img;
   }
+
+  // --- Packing Capcom ZN-1 (EmDav) depuis les zips MAME ------------
+  // Port de Tools/CapcomZN1/pack.py : recette (codes CRC32 par jeu,
+  // SHA-256 final) lue dans le zip du core, puces identifiees par
+  // CRC32 + taille, BIOS coh1000c et dl-1425.bin requis, SHA-256
+  // auteur exige avant ecriture. Couvre les 5 jeux ZN-1.
+  async function packZn1(romName, coreFiles, L, prog){
+    const raw = coreFiles.get("Tools/CapcomZN1/pack.py");
+    if (!raw){ L("pack.py not found in the core release — cannot pack.", "err"); return null; }
+    const src = new TextDecoder().decode(raw);
+    const game = (romName || "").replace(/\.rom$/i, "").toLowerCase();
+    const setsPart = src.slice(src.indexOf("sets = {"), src.indexOf("platform ="));
+    const expPart = src.slice(src.indexOf("expected = {"));
+    const codesM = setsPart.match(new RegExp("'" + game + "': '([0-9a-f ]+)'"));
+    const expM = expPart.match(new RegExp("'" + game + "': '([0-9a-f]{64})'"));
+    if (!codesM || !expM){ L("No Capcom ZN-1 packing recipe for " + game + ".", "err"); return null; }
+    const codes = codesM[1].split(" ");
+    let sizes = [524288].concat(Array(6).fill(4194304), [131072, 131072, 4194304, 8]);
+    if (game === "ts2") sizes = [524288, 4194304].concat(Array(5).fill(2097152), [131072, 4194304, 8]);
+    if (game === "glpracr") sizes = [524288, 4194304, 4194304, 4194304, 8];
+    if (codes.length !== sizes.length){ L("Capcom ZN-1 recipe shape mismatch for " + game + " — not written.", "err"); return null; }
+    const need = new Map(codes.map((c, i) => [c, sizes[i]]));
+    const extraM = src.match(/need\.update\(\{([^}]+)\}\)/);
+    if (!extraM){ L("Capcom ZN-1 recipe shape mismatch for " + game + " — not written.", "err"); return null; }
+    const extras = [...extraM[1].matchAll(/'([0-9a-f]{8})':(\d+)/g)].map(m => m[1]);
+    for (const m of extraM[1].matchAll(/'([0-9a-f]{8})':(\d+)/g)) need.set(m[1], +m[2]);
+    if (extras.length !== 3){ L("Capcom ZN-1 recipe shape mismatch for " + game + " — not written.", "err"); return null; }
+    const zipNames = [game + ".zip"];
+    if (game === "sfexu") zipNames.push("sfex.zip");
+    zipNames.push("coh1000c.zip");
+    const sources = [];
+    for (const zn of zipNames.concat(["dl-1425.bin"])){
+      const fh = await findFile(LIB, zn, 0);
+      if (fh) sources.push([zn, fh]);
+    }
+    if (!sources.length){ L("MAME zip not found in your library (looked for: " + zipNames.join(", ") + ").", "err"); return null; }
+    L("Packing " + game + ".rom from " + sources.map(s => s[0]).join(" + ") + "…");
+    const found = new Map();
+    const wantedSizes = new Set(need.values());
+    const accept = (data) => {
+      if (!wantedSizes.has(data.length)) return;
+      const crc = crc32hex(data);
+      if (need.get(crc) === data.length && !found.has(crc)) found.set(crc, data);
+    };
+    const readArchive = async (bytes) => {
+      const entries = await unzip(bytes);
+      for (const [path, data] of entries){
+        const base = path.split("/").pop().toLowerCase();
+        if (zipNames.includes(base)) await readArchive(data.slice().buffer);
+        else accept(data);
+      }
+    };
+    for (const [zn, fh] of sources){
+      if (prog) prog.update(null, "Reading " + zn + "…");
+      const buf = await (await fh.getFile()).arrayBuffer();
+      if (zn.endsWith(".bin")) accept(new Uint8Array(buf));
+      else await readArchive(buf);
+    }
+    const missing = [...need.keys()].filter(c => !found.has(c));
+    if (missing.length){
+      L("Missing Capcom ZN-1 chip(s) in your zips (CRC32: " + missing.join(", ")
+        + ") — this core also needs coh1000c.zip (BIOS) and dl-1425.bin in your library; a merged set usually completes it.", "err");
+      return null;
+    }
+    if (prog) prog.update(null, "Assembling " + game + ".rom…");
+    const parts = codes.map(c => found.get(c));
+    const img = new Uint8Array(30679056);
+    let pos = 0;
+    const put = (data) => { img.set(data, pos); pos += data.length; };
+    const putPadded = (chunks, total, fill) => {
+      const start = pos;
+      if (fill) img.fill(fill, start, start + total);
+      for (const c of chunks) put(c);
+      pos = start + total;
+    };
+    put(found.get(extras[0]));
+    put(parts[0]);
+    putPadded(parts.slice(1, game === "glpracr" ? 4 : 7), 0x1800000, 0);
+    putPadded(parts.slice(7, -2), 0x40000, 0xff);
+    if (game === "glpracr") pos += 0x400000; else put(parts[parts.length - 2]);
+    put(found.get(extras[2]).slice(0, 8192));
+    put(found.get(extras[1]));
+    put(parts[parts.length - 1]);
+    const hash = await sha256hex(img);
+    if (pos !== img.length || hash !== expM[1]){
+      L("Packed Capcom ZN-1 image does not match the author's tested one (SHA-256 " + hash + ") — not written. Wrong MAME set version?", "err");
+      return null;
+    }
+    L("Assembled " + game + ".rom (" + img.length.toLocaleString("en-US") + " bytes, all " + need.size + " chips CRC32 verified, SHA-256 verified).", "ok");
+    return img;
+  }
   const coreInstallDecisions = new Map();
   function errCapture(logFn){
     const errs = [];
@@ -6259,6 +6350,20 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       else if (!found && core.coreId.startsWith("EmDav.") && files.has("Tools/SSV/ssv_sets.json")){
         L("Ready-made " + romName + " not in your library — trying SSV packing from your MAME zips…");
         const bytes = await packSsv(main.set, files, L, prog);
+        if (bytes){
+          if (prog) prog.update(null, "Writing " + romName + "…");
+          if (verifyRom(bytes, expect, romName, L)){
+            await writeFile(SD, destParts, bytes);
+            const back = await getFileH(await getDir(SD, destParts.slice(0, -1), false), destName);
+            const size = back ? (await back.getFile()).size : -1;
+            if (size === bytes.length){ L("Packed ROM written and verified (" + size + " bytes) → " + destParts.join("/") + ".", "ok"); romOk = true; }
+            else L("Write verification failed: " + size + " vs " + bytes.length + " bytes.", "err");
+          }
+        }
+      }
+      else if (!found && core.coreId.startsWith("EmDav.") && files.has("Tools/CapcomZN1/pack.py")){
+        L("Ready-made " + romName + " not in your library — trying Capcom ZN-1 packing from your MAME zips…");
+        const bytes = await packZn1(romName, files, L, prog);
         if (bytes){
           if (prog) prog.update(null, "Writing " + romName + "…");
           if (verifyRom(bytes, expect, romName, L)){
