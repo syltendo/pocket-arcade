@@ -225,6 +225,8 @@
   .set{color:var(--muted);font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;white-space:nowrap}
   td.c-players{font-size:12.5px;line-height:1.5}
   td.c-players .badge{margin-top:3px}
+  .picons{display:inline-flex;align-items:center;gap:1px;vertical-align:-2px;white-space:nowrap}
+  .picons svg{width:12px;height:12px;flex:none}
   .badge{display:inline-block;font-size:10px;font-weight:600;letter-spacing:.06em;padding:1px 5px;border-radius:4px;margin-left:6px;vertical-align:2px;white-space:nowrap}
   
   .pat-ico{color:var(--badge);margin-left:6px;cursor:help}
@@ -1548,6 +1550,14 @@ function coreGroupsHtml(r, wrap, sep){
     return wrap(`${esc(plat)}<div class="core-authors">${authors}</div>`);
   }).join(sep || "");
 }
+function playersHtml(r){
+  if (!r.players) return "";
+  const label = `${r.players} player${r.players > 1 ? "s" : ""}${r.players > 1 && !r.sim ? " (alternating)" : ""}` + (r.coop ? ", co-op" : "") + (r.comp ? ", versus" : "");
+  const ico = (r.players > 1 && !r.sim)
+    ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.8-3.6 3.4-5.5 7-5.5s6.2 1.9 7 5.5"/></svg>'
+    : '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.8-3.6 3.4-5.5 7-5.5s6.2 1.9 7 5.5z"/></svg>';
+  return `<span class="picons" role="img" aria-label="${esc(label)}" title="${esc(label)}">${ico.repeat(r.players)}</span>`;
+}
 function cardHtml(r){
   const ts = titleSet(r);
   const noteTxt = noteOf(r);
@@ -1562,7 +1572,7 @@ function cardHtml(r){
     : r.platforms.map(p => `<span class="flink" data-core="${esc(coreLabels().get(pidOfString(p)) || p)}">${esc(p)}</span>`).join("<br>");
   const vid = VIDEOS[r.set] ? `<span class="vidtag">▶ Video</span>` : "";
   const meta1 = [DISP.cols.year ? (r.year ? `<span class="flink" data-year="${r.year}" title="Show only ${r.year}">${r.year}</span>` : "—") : "", DISP.cols.pub ? (r.manufacturer ? `<span class="flink" data-pub="${esc(r.manufacturer)}" title="Show only this publisher">${esc(r.manufacturer)}</span>` : "—") : ""].filter(Boolean).join(" · ");
-  const playersPart = (r.players ? `${r.players} player${r.players > 1 ? "s" : ""}${r.players > 1 && !r.sim ? " (alternating)" : ""}` : "") + (r.coop ? ' <span class="badge b-coop">CO-OP</span>' : "") + (r.comp ? ' <span class="badge b-vs">VERSUS</span>' : "");
+  const playersPart = playersHtml(r) + (r.coop ? ' <span class="badge b-coop">CO-OP</span>' : "") + (r.comp ? ' <span class="badge b-vs">VERSUS</span>' : "");
   const meta2 = [DISP.cols.genre ? ((r.genres && r.genres.length ? r.genres : (r.genre ? [r.genre] : [])).map(g => `<span class="flink" data-genre="${esc(g)}" title="Show only this genre">${esc(g)}</span>`).join(", ") || "—") : "", DISP.cols.players ? playersPart.trim() : ""].filter(Boolean).join(" · ");
   const coreLineHtml = DISP.cols.core ? `<div class="card-meta">${coreLine}</div>` : "";
   return `<div class="card">
@@ -1680,7 +1690,7 @@ function apply(){
     <td class="c-year">${r.year ? `<span class="flink" data-year="${r.year}" title="Show only ${r.year}">${r.year}</span>` : "—"}</td>
     <td class="c-pub">${r.manufacturer ? `<span class="flink" data-pub="${esc(r.manufacturer)}" title="Show only this publisher">${esc(r.manufacturer)}</span>` : "—"}</td>
     <td class="c-genre">${(r.genres && r.genres.length ? r.genres : (r.genre ? [r.genre] : [])).map(g => `<span class="flink" data-genre="${esc(g)}" title="Show only this genre">${esc(g)}</span>`).join(", ") || "—"}</td>
-    <td class="c-players">${r.players ? `${r.players} player${r.players>1?"s":""}${r.players>1 && !r.sim ? " (alternating)" : ""}` : "—"}${r.coop?' <span class="badge b-coop">CO-OP</span>':""}${r.comp?' <span class="badge b-vs">VERSUS</span>':""}</td>
+    <td class="c-players">${playersHtml(r) || "—"}${r.coop?' <span class="badge b-coop">CO-OP</span>':""}${r.comp?' <span class="badge b-vs">VERSUS</span>':""}</td>
     <td class="ports c-core">${(r.core_authors && r.core_authors.length) ? coreGroupsHtml(r, s => `<div>${s}</div>`) : r.platforms.map(p => `<span class="flink" data-core="${esc(coreLabels().get(pidOfString(p)) || p)}">${esc(p)}</span>`).join(", ")}${r.versions.length ? `<div class="vcount" data-tiphtml="${esc(versionsTipHTML(r))}">${vcountText(r)}</div>` : ""}</td>
     <td class="ports c-ports">${(r.home_ports || []).length ? portsByYear(r).map(p => { const a = (r.ports_aka || {})[p]; const ab = (r.home_ports || []).length > 3 ? PORT_ABBREV[p] : null; const isNp = (r.ports_np || []).includes(p); const disp = ab ? `<span title="${esc(isNp ? "Unplayable on the Analogue Pocket" : p)}">${esc(ab)}</span>` : esc(p); const lab = isNp ? `<span class="portnp"${ab ? "" : ` title="Unplayable on the Analogue Pocket"`}>${disp}</span>` : disp; return `<span class="flink" data-port="${esc(canonPort(p))}" title="Show only games ported to ${esc(p)}">${lab}</span>` + (a ? ` <span class="aka">(${esc(a)})</span>` : ""); }).join(", ") : "—"}</td>
   </tr>`;
@@ -2031,7 +2041,7 @@ function renderLbInfo(r){
   row("Year", r.year ? String(r.year) : "");
   row("Publisher", r.manufacturer ? esc(r.manufacturer) : "");
   row("Genre", (r.genres && r.genres.length ? r.genres : (r.genre ? [r.genre] : [])).map(esc).join(", "));
-  row("Players", (r.players ? `${r.players} player${r.players > 1 ? "s" : ""}${r.players > 1 && !r.sim ? " (alternating)" : ""}` : "") + (r.coop ? ' <span class="badge b-coop">CO-OP</span>' : "") + (r.comp ? ' <span class="badge b-vs">VERSUS</span>' : ""));
+  row("Players", playersHtml(r) + (r.coop ? ' <span class="badge b-coop">CO-OP</span>' : "") + (r.comp ? ' <span class="badge b-vs">VERSUS</span>' : ""));
   row("Core", ((r.core_authors && r.core_authors.length) ? r.core_authors.map(pa => `${esc(pa.platform)} (${pa.authors.map(a => esc(a.name)).join(", ")})`).join("<br>") : (r.platforms || []).map(esc).join("<br>")) + (r.versions && r.versions.length ? `<div class="vcount" data-tiphtml="${esc(versionsTipHTML(r))}">${vcountText(r)}</div>` : ""));
   row("Ports", (r.home_ports || []).length ? portsByYear(r).map(p => { const a = (r.ports_aka || {})[p]; const np = (r.ports_np || []).includes(p); return (np ? `<span class="portnp">${esc(p)}</span>` : esc(p)) + (a ? ` <span class="aka">(${esc(a)})</span>` : ""); }).join(", ") : "");  $("lb2-meta").innerHTML = rows.join("");
   const nt = noteOf(r);
@@ -3246,7 +3256,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-14 08:47";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-14 08:50";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
 function syncSiteVersion(){ const th = document.querySelector("#tablewrap th.c-snap"); if (th) th.innerHTML = IS_ADMIN ? `<span style="font-size:10px;font-weight:400;color:var(--muted);white-space:nowrap" title="Site version (admin only)">${SITE_VERSION}</span>` : ""; }
 let OVERRIDES = {};        // key -> {fields, updated_at}
 let OVERRIDE_NOTES = {};   // key -> note text carried by an override
