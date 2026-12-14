@@ -310,7 +310,8 @@
   #admin-modal .af-card{max-width:980px}
   .af-card{background:var(--panel);border:1px solid var(--line);border-radius:12px;max-width:700px;width:100%;padding:16px 18px;color:var(--text)}
   .af-head{display:flex;justify-content:space-between;align-items:center;font-weight:600;font-size:15px;margin-bottom:10px}
-  .af-x{border:1px solid var(--line);background:none;color:var(--muted);border-radius:6px;cursor:pointer;padding:5px 7px;display:inline-flex;align-items:center}
+  .af-x{width:44px;height:44px;display:flex;align-items:center;justify-content:center;padding:0;background:rgba(255,255,255,.12);border:none;border-radius:50%;color:#fff;cursor:pointer;flex:none}
+  .af-x:hover{background:rgba(255,255,255,.25)}
   .af-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px}
   @media (min-width:900px){ .af-grid{grid-template-columns:1fr 1fr 1fr} }
   .af-lab{display:block;font-size:12px;color:var(--muted);margin:7px 0}
@@ -3304,7 +3305,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-14 13:54";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-14 15:11";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
 function syncSiteVersion(){ const th = document.querySelector("#tablewrap th.c-snap"); if (th) th.innerHTML = IS_ADMIN ? `<span style="font-size:10px;font-weight:400;color:var(--muted);white-space:nowrap" title="Site version (admin only)">${SITE_VERSION}</span>` : ""; }
 let OVERRIDES = {};        // key -> {fields, updated_at}
 let OVERRIDE_NOTES = {};   // key -> note text carried by an override
@@ -4535,9 +4536,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   .ask-actions button{font:inherit;font-size:14px;padding:9px 18px;border-radius:9px;border:1px solid var(--line);background:var(--panel2);color:var(--text);cursor:pointer}
   .ask-panel.pilot-imgpop{max-width:720px;max-height:88vh;overflow-y:auto}
   .pilot-imgpop h3{margin:0 0 6px;font-size:17px}
-  .pp-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
-  .pp-head .af-x{flex:none}
-  .pp-head .af-x:hover{color:var(--text);border-color:var(--muted)}
+  .pp-head{display:flex;justify-content:space-between;align-items:center;gap:12px}
   .pilot-shared-warn{color:#ffb02e}
   .pp-org-group{margin:10px 0}
   .pp-org-cols{column-count:2;column-gap:22px}
