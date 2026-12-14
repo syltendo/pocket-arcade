@@ -3246,7 +3246,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-14 00:49";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-14 00:55";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
 function syncSiteVersion(){ const th = document.querySelector("#tablewrap th.c-snap"); if (th) th.innerHTML = IS_ADMIN ? `<span style="font-size:10px;font-weight:400;color:var(--muted);white-space:nowrap" title="Site version (admin only)">${SITE_VERSION}</span>` : ""; }
 let OVERRIDES = {};        // key -> {fields, updated_at}
 let OVERRIDE_NOTES = {};   // key -> note text carried by an override
@@ -4461,12 +4461,12 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   .pilot-platedit:hover,.pilot-platedit.revealed{background:rgba(var(--accent-rgb),.14)}
   .pilot-platedit .mn-ico{color:var(--accent);margin-left:5px;font-size:11px;opacity:0;transition:opacity .15s}
   .pilot-platedit:hover .mn-ico,.pilot-platedit.revealed .mn-ico{opacity:1}
-  .pilot-platinfo .pilot-platreset{font:inherit;font-size:12px;line-height:1;color:var(--accent);background:none;border:none;padding:1px 3px;margin:0 0 0 2px;cursor:pointer;opacity:0;transition:opacity .15s;vertical-align:1px}
+  .pilot-platinfo .pilot-platreset{font:inherit;font-size:12.5px;font-weight:600;line-height:1.2;color:var(--text);background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:2px 8px;margin:0 0 0 6px;cursor:pointer;opacity:0;transition:opacity .15s,border-color .15s,color .15s;vertical-align:middle}
   .pilot-platedit:hover .pilot-platreset,.pilot-platedit.revealed .pilot-platreset,.pilot-plateditbox .pilot-platreset{opacity:1}
-  .pilot-platinfo .pilot-platreset:hover:not(:disabled){filter:brightness(1.25)}
-  .pilot-platinfo .pilot-platreset:disabled{opacity:.4;cursor:default}
+  .pilot-platinfo .pilot-platreset:hover:not(:disabled){border-color:var(--accent);color:var(--accent)}
+  .pilot-platinfo .pilot-platreset:disabled{opacity:.5;cursor:default}
   .pilot-plateditbox{display:inline-flex;align-items:center;gap:4px}
-  .pilot-plateditbox .pilot-platreset{margin-left:0;font-size:14px}
+  .pilot-plateditbox .pilot-platreset{margin-left:0}
   .pilot-platinfo .pilot-platsave{font:inherit;font-size:12.5px;font-weight:600;padding:2px 10px;margin:0;border-radius:6px;border:1px solid var(--accent);background:var(--accent);color:#fff;cursor:pointer}
   .pilot-platinfo .pilot-platsave:hover:not(:disabled){filter:brightness(1.08)}
   .pilot-platinfo .pilot-platsave:disabled{opacity:.5;cursor:default}
@@ -7978,13 +7978,35 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
           resetBtn.title = "Reset to the original value";
           resetBtn.setAttribute("aria-label", "Reset " + lab + " to the original value");
           val.append(ico, resetBtn);
-          // Edition par champ (Syl, 2026-12-14) : crayon + reset au
-          // survol (tap tactile = reveler), Save des que le champ est
-          // modifie, clic en dehors = Cancel. Reset prepare la valeur
-          // d'origine sans ecrire, Save ecrit.
+          // Edition par champ (Syl, 2026-12-14) : crayon au survol
+          // (tap tactile = reveler), reset seulement si la valeur
+          // differe de l'original release/Library, Save des que le
+          // champ est modifie, clic en dehors = Cancel. Reset
+          // prepare la valeur d'origine sans ecrire, Save ecrit.
+          // L'original n'est charge qu'au premier survol/tap/edition,
+          // pour ne pas telecharger la release a chaque page core.
+          const origCacheKey = core.coreId + "|" + pid;
+          let origState = platOrigCache.has(origCacheKey) ? platOrigCache.get(origCacheKey) : undefined;
+          let origLoading = null, editInput = null, editReset = null;
+          const normPlatVal = x => (x === undefined || x === null) ? "" : String(x).trim();
+          const resetDiffers = value => !!origState && normPlatVal(value) !== normPlatVal(origState[key]);
+          const syncReset = () => {
+            resetBtn.style.display = resetDiffers(v) ? "" : "none";
+            if (editReset && editInput) editReset.style.display = resetDiffers(editInput.value) ? "" : "none";
+          };
+          const loadOriginal = () => {
+            if (origState !== undefined) return Promise.resolve(origState);
+            if (!origLoading) origLoading = platOriginal(core, pid)
+              .then(orig => { origState = orig; syncReset(); return orig; })
+              .catch(() => { origState = null; syncReset(); return null; });
+            return origLoading;
+          };
+          syncReset();
+          val.addEventListener("pointerenter", loadOriginal);
           const startEdit = async (stageReset) => {
             if (val.dataset.editing) return;
             val.dataset.editing = "1";
+            loadOriginal();
             const box = document.createElement("span");
             box.className = "pilot-plateditbox";
             const inp = document.createElement("input");
@@ -8004,11 +8026,14 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
             reset2.type = "button"; reset2.className = "pilot-platreset"; reset2.textContent = "↺";
             reset2.title = "Reset to the original value";
             reset2.setAttribute("aria-label", "Reset " + lab + " to the original value");
+            reset2.style.display = "none";
+            editInput = inp; editReset = reset2;
             const saveBtn = document.createElement("button");
             saveBtn.type = "button"; saveBtn.className = "pilot-platsave"; saveBtn.textContent = "Save";
             saveBtn.style.display = "none";
             box.append(inp, reset2, saveBtn);
             val.replaceWith(box);
+            syncReset();
             inp.focus(); inp.select();
             let done = false, resetEmpty = false;
             const cur = String(v ?? "");
@@ -8019,13 +8044,15 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
               document.removeEventListener("pointerdown", onOutside, true);
               val.classList.remove("revealed");
               delete val.dataset.editing;
+              editInput = null; editReset = null;
               box.replaceWith(val);
+              syncReset();
             };
             document.addEventListener("pointerdown", onOutside, true);
             const doReset = async () => {
               reset2.disabled = true; inp.disabled = true;
               try {
-                const orig = await platOriginal(core, pid);
+                const orig = await loadOriginal();
                 if (done) return;
                 if (!orig){
                   batchLog("No original platform info found for " + pid + " (core release or Library).", "err");
@@ -8034,7 +8061,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
                 const ov = orig[key];
                 resetEmpty = (ov === undefined || ov === null || ov === "");
                 inp.value = resetEmpty ? "" : String(ov);
-                syncSave();
+                syncSave(); syncReset();
               } finally {
                 reset2.disabled = false; inp.disabled = false;
                 if (!done){ inp.focus(); inp.select(); }
@@ -8043,7 +8070,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
             reset2.addEventListener("click", doReset);
             inp.addEventListener("input", () => {
               if (inp.value.trim() !== "") resetEmpty = false;
-              syncSave();
+              syncSave(); syncReset();
             });
             saveBtn.addEventListener("click", async () => {
               if (done) return; done = true;
@@ -8077,6 +8104,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
           val.addEventListener("click", () => {
             // Tactile : premier tap = reveler crayon + reset.
             if (window.matchMedia && matchMedia("(hover: none)").matches && !val.classList.contains("revealed")){
+              loadOriginal();
               val.classList.add("revealed");
               const unreveal = e => {
                 if (!val.contains(e.target)){
