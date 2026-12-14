@@ -3242,7 +3242,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-13 18:44";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-13 19:03";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
 function syncSiteVersion(){ const th = document.querySelector("#tablewrap th.c-snap"); if (th) th.innerHTML = IS_ADMIN ? `<span style="font-size:10px;font-weight:400;color:var(--muted);white-space:nowrap" title="Site version (admin only)">${SITE_VERSION}</span>` : ""; }
 let OVERRIDES = {};        // key -> {fields, updated_at}
 let OVERRIDE_NOTES = {};   // key -> note text carried by an override
@@ -5846,6 +5846,74 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     L("Assembled " + game + ".rom (" + expected.toLocaleString("en-US") + " bytes, all " + cfg.chips.length + " chips SHA-1 verified).", "ok");
     return img;
   }
+
+  // --- Packing SSV (EmDav) depuis les zips MAME de la bibliotheque --
+  // Port de Tools/SSV/Pack-Ssv.ps1 : puces identifiees par CRC32
+  // contre ssv_sets.json (livre dans le zip du core), placement
+  // graphics (plans entrelaces) / lane, SHA-256 final de l'auteur
+  // exige avant ecriture. Couvre les 9 jeux SSV, meme schema.
+  async function packSsv(game, coreFiles, L, prog){
+    const cfgRaw = coreFiles.get("Tools/SSV/ssv_sets.json");
+    if (!cfgRaw){ L("ssv_sets.json not found in the core release — cannot pack.", "err"); return null; }
+    let cfg;
+    try { cfg = (JSON.parse(new TextDecoder().decode(cfgRaw)) || {}).games[game]; } catch (e) {}
+    if (!cfg){ L("No SSV packing recipe for " + game + ".", "err"); return null; }
+    const wanted = new Map(cfg.chips.map(c => [c.crc.toLowerCase(), c]));
+    const sizes = new Set(cfg.chips.map(c => c.size));
+    const zipNames = [game + ".zip", "st010.zip"];
+    const sources = [];
+    for (const zn of zipNames){
+      const fh = await findFile(LIB, zn, 0);
+      if (fh) sources.push([zn, fh]);
+    }
+    if (!sources.length){ L("MAME zip not found in your library (looked for: " + zipNames.join(", ") + ").", "err"); return null; }
+    L("Packing " + game + ".rom from " + sources.map(s => s[0]).join(" + ") + "…");
+    const found = new Map();
+    const readArchive = async (bytes) => {
+      const entries = await unzip(bytes);
+      for (const [path, data] of entries){
+        const base = path.split("/").pop().toLowerCase();
+        if (zipNames.includes(base)) await readArchive(data.slice().buffer);
+        else if (sizes.has(data.length)){
+          const crc = crc32hex(data);
+          if (wanted.has(crc) && !found.has(crc)) found.set(crc, data);
+        }
+      }
+    };
+    for (const [zn, fh] of sources){
+      if (prog) prog.update(null, "Reading " + zn + "…");
+      await readArchive(await (await fh.getFile()).arrayBuffer());
+    }
+    const missing = cfg.chips.filter(c => !found.has(c.crc.toLowerCase()));
+    if (missing.length){
+      L("Missing SSV chip(s) in your zips: " + missing.map(c => c.name + " (CRC32 " + c.crc + ")").join(", ")
+        + " — a merged set" + (missing.some(c => c.size === 69632) ? " plus st010.zip" : "") + " usually completes it.", "err");
+      return null;
+    }
+    if (prog) prog.update(null, "Assembling " + game + ".rom…");
+    const img = new Uint8Array(cfg.imageSize);
+    for (const chip of cfg.chips){
+      const data = found.get(chip.crc.toLowerCase());
+      for (const place of chip.place){
+        if (place.kind === "graphics"){
+          const quarter = cfg.quarterSize;
+          for (let i = 0; i < data.length; i++){
+            const p = place.at + i, q = Math.floor(p / quarter), w = p % quarter;
+            img[(w >> 2) * 16 + q * 4 + (w & 3)] = data[i];
+          }
+        } else {
+          for (let i = 0; i < data.length; i++) img[place.at + i * place.step] = data[i];
+        }
+      }
+    }
+    const hash = await sha256hex(img);
+    if (hash !== cfg.imageSha256.toLowerCase()){
+      L("Packed SSV image does not match the author's tested one (SHA-256 " + hash + ") — not written. Wrong MAME set version?", "err");
+      return null;
+    }
+    L("Assembled " + game + ".rom (" + img.length.toLocaleString("en-US") + " bytes, all " + cfg.chips.length + " chips CRC32 verified, SHA-256 verified).", "ok");
+    return img;
+  }
   const coreInstallDecisions = new Map();
   function errCapture(logFn){
     const errs = [];
@@ -6109,6 +6177,20 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       else if (!found && core.coreId.startsWith("EmDav.CPS3")){
         L("Ready-made " + romName + " not in your library — trying CPS-3 packing from your MAME zips…");
         const bytes = await packCps3(main.set, files, L, prog);
+        if (bytes){
+          if (prog) prog.update(null, "Writing " + romName + "…");
+          if (verifyRom(bytes, expect, romName, L)){
+            await writeFile(SD, destParts, bytes);
+            const back = await getFileH(await getDir(SD, destParts.slice(0, -1), false), destName);
+            const size = back ? (await back.getFile()).size : -1;
+            if (size === bytes.length){ L("Packed ROM written and verified (" + size + " bytes) → " + destParts.join("/") + ".", "ok"); romOk = true; }
+            else L("Write verification failed: " + size + " vs " + bytes.length + " bytes.", "err");
+          }
+        }
+      }
+      else if (!found && core.coreId.startsWith("EmDav.") && files.has("Tools/SSV/ssv_sets.json")){
+        L("Ready-made " + romName + " not in your library — trying SSV packing from your MAME zips…");
+        const bytes = await packSsv(main.set, files, L, prog);
         if (bytes){
           if (prog) prog.update(null, "Writing " + romName + "…");
           if (verifyRom(bytes, expect, romName, L)){
