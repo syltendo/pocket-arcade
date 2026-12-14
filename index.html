@@ -3246,7 +3246,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-14 02:35";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-14 08:47";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
 function syncSiteVersion(){ const th = document.querySelector("#tablewrap th.c-snap"); if (th) th.innerHTML = IS_ADMIN ? `<span style="font-size:10px;font-weight:400;color:var(--muted);white-space:nowrap" title="Site version (admin only)">${SITE_VERSION}</span>` : ""; }
 let OVERRIDES = {};        // key -> {fields, updated_at}
 let OVERRIDE_NOTES = {};   // key -> note text carried by an override
@@ -4483,6 +4483,9 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   .ask-actions button{font:inherit;font-size:14px;padding:9px 18px;border-radius:9px;border:1px solid var(--line);background:var(--panel2);color:var(--text);cursor:pointer}
   .ask-panel.pilot-imgpop{max-width:720px;max-height:88vh;overflow-y:auto}
   .pilot-imgpop h3{margin:0 0 6px;font-size:17px}
+  .pp-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+  .pp-head .af-x{flex:none}
+  .pp-head .af-x:hover{color:var(--text);border-color:var(--muted)}
   .pilot-shared-warn{color:#ffb02e}
   .pp-org-group{margin:10px 0}
   .pp-org-cols{column-count:2;column-gap:22px}
@@ -5481,7 +5484,20 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   // conversion non portee : obsidian.System1 (5 jeux, scripts
   // patch_*.sh + zip atarisy1 requis avant le MRA), superpac (seul
   // MRA a <patch>, que l'assembleur ignore), vindctr2 (chip
-  // descramble externe requis). L'assemblage verifie le md5 du MRA
+  // descramble externe requis). Vague 2 (2026-12-14) :
+  // Coin-OpCollection (coc/pram0d/atrac17, MRA/ de
+  // Distribution-OpenFPGA), boogermann/opengateware (arcade-*,
+  // pkg/rom-recipes/xml et pkg/meta) et les zips MRA du vault
+  // opengateware pour Sega System 1 / System C (forme {zip, files} :
+  // le zip auteur est telecharge et dezippe dans le navigateur).
+  // Exclus vague 2 : Double Dragon 3, Wrestlefest, Combatribes
+  // (technos_gfx_repack.py requis en plus du MRA), opengateware.deco32
+  // (builder HTML, transforms gfx custom), Heavy Metal (seul MRA a
+  // <patch>), DakkoChan House (aucun MRA dans le vault), Bloxeed
+  // system_c (version principale FD1094 d'un autre core, instance
+  // World C System sans correspondance), Print Club x5 / SegaSonic
+  // Popcorn / Anpanman Popcorn (dossier not_working du vault).
+  // L'assemblage verifie le md5 du MRA
   // quand il en declare un ; sinon la taille declaree par le core
   // (verifyRom) reste le garde-fou, et un ecart refuse l'ecriture.
   const REMOTE_MRA = {
@@ -5507,27 +5523,101 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     "ericlewis.LunarLander": { base: "https://raw.githubusercontent.com/ericlewis/openfpga-lunarlander/main/mra/", files: { llander: "Lunar Lander.mra" } },
     "ericlewis.QBert": { base: "https://raw.githubusercontent.com/ericlewis/openfpga-qbert/main/mra/", files: { qbert: "Q'bert (US, Set 1).mra" } },
     "ericlewis.RadarScope": { base: "https://raw.githubusercontent.com/ericlewis/openFPGA-RadarScope/main/mra/", files: { radarscp: "Radar Scope (rev. D).mra" } },
-    "ericlewis.SuperBreakout": { base: "https://raw.githubusercontent.com/ericlewis/openfpga-superbreakout/main/mra/", files: { sbrkout: "Super Breakout (Rev 04).mra" } }
+    "ericlewis.SuperBreakout": { base: "https://raw.githubusercontent.com/ericlewis/openfpga-superbreakout/main/mra/", files: { sbrkout: "Super Breakout (Rev 04).mra" } },
+    "atrac17.pipibibs": { base: "https://raw.githubusercontent.com/Coin-OpCollection/Distribution-OpenFPGA/develop/", files: { pipibibs: "MRA/Toaplan/Toaplan2/Pipi & Bibis - Whoopee!! (Z80 Based, Set 1).mra" } },
+    "atrac17.tekipaki": { base: "https://raw.githubusercontent.com/Coin-OpCollection/Distribution-OpenFPGA/develop/", files: { tekipaki: "MRA/Toaplan/Toaplan2/Teki Paki.mra" } },
+    "atrac17.truxton2": { base: "https://raw.githubusercontent.com/Coin-OpCollection/Distribution-OpenFPGA/develop/", files: { truxton2: "MRA/Toaplan/Toaplan2/Truxton II - Tatsujin Oh.mra" } },
+    "boogermann.bankpanic": { base: "https://raw.githubusercontent.com/opengateware/arcade-bankp/master/", files: { bankp: "pkg/rom-recipes/xml/Bank Panic.mra", combh: "pkg/rom-recipes/xml/Combat Hawk.mra" } },
+    "boogermann.congo": { base: "https://raw.githubusercontent.com/opengateware/arcade-congo/master/", files: { congo: "pkg/rom-recipes/xml/Congo Bongo (Rev C, 2 board stack).mra" } },
+    "boogermann.digdug": { base: "https://raw.githubusercontent.com/opengateware/arcade-digdug/master/", files: { digduat1: "pkg/rom-recipes/xml/Alternatives/Dig Dug (Atari, Rev 1).mra" } },
+    "boogermann.galaga": { base: "https://raw.githubusercontent.com/opengateware/arcade-galaga/master/", files: { galaga: "pkg/rom-recipes/xml/Galaga (Namco, Rev. B).mra", galagaef: "pkg/rom-recipes/xml/Homebrew/Galaga (Enduring Freedom) [HBMAME].mra", galagads: "pkg/rom-recipes/xml/Homebrew/Galaga (Fast shoot) [HBMAME].mra", galagost: "pkg/rom-recipes/xml/Homebrew/Galaga Ghost (Set 1) [HBMAME].mra", galagosb: "pkg/rom-recipes/xml/Homebrew/Galaga Ghost (Set 2 - 2002-11-28) [HBMAME].mra", galgaxin: "pkg/rom-recipes/xml/Homebrew/Galagalaxian [HBMAME].mra", galaped: "pkg/rom-recipes/xml/Homebrew/Galapede (Fast Shoot) [HBMAME].mra", vgalaga: "pkg/rom-recipes/xml/Homebrew/Vector Galaga [HBMAME].mra", vgalagaf: "pkg/rom-recipes/xml/Homebrew/Vector Galaga Fast Shoot [HBMAME].mra", vgalagam: "pkg/rom-recipes/xml/Homebrew/Vector Galaga Midway [HBMAME].mra" } },
+    "boogermann.gberet": { base: "https://raw.githubusercontent.com/opengateware/arcade-gberet/master/", files: { mrgoemon: "pkg/rom-recipes/xml/Mr. Goemon.mra", gberet: "pkg/rom-recipes/xml/Green Beret.mra" } },
+    "boogermann.irem_m72": { base: "https://raw.githubusercontent.com/opengateware/arcade-irem_m72/master/", files: { airdueljm72: "pkg/meta/Air Duel (Japan, M72 hardware).mra", mrheli: "pkg/meta/Mr. HELI no Daibouken (Japan).mra", gallop: "pkg/meta/Gallop - Armed Police Unit (Japan, M72 hardware).mra", dbreedjm72: "pkg/meta/Dragon Breed (Japan, M72 hardware).mra", dkgensan: "pkg/meta/Daiku no Gensan (Japan, M84 hardware).mra", imgfight: "pkg/meta/Image Fight (World).mra", lohtj: "pkg/meta/Legend of Hero Tonma (Japan).mra", nspiritj: "pkg/meta/Ninja Spirit (Japan).mra", rtype: "pkg/meta/R-Type (World).mra", rtype2: "pkg/meta/R-Type II (World).mra", xmultiplm72: "pkg/meta/X Multiply (Japan, M72 hardware).mra" } },
+    "boogermann.pooyan": { base: "https://raw.githubusercontent.com/opengateware/arcade-pooyan/master/", files: { pootan: "pkg/rom-recipes/xml/Alternatives/Pootan.mra", pooyaiag: "pkg/rom-recipes/xml/Alternatives/Pooyan Tester - HBMame.mra" } },
+    "boogermann.xevious": { base: "https://raw.githubusercontent.com/opengateware/arcade-xevious/master/", files: { gaous: "pkg/rom-recipes/xml/Homebrew/Gaous - HBMame.mra", sxevious: "pkg/rom-recipes/xml/Super Xevious.mra", battles2: "pkg/rom-recipes/xml/Bootleg/Battles (set 2).mra", xevioush: "pkg/rom-recipes/xml/Homebrew/Xevious 2002 - HBMame.mra", xevious3: "pkg/rom-recipes/xml/Homebrew/Xevious 2003 - HBMame.mra", xevious4: "pkg/rom-recipes/xml/Homebrew/Xevious 2004 - HBMame.mra", xevious5: "pkg/rom-recipes/xml/Homebrew/Xevious 2005 - HBMame.mra", xeviblk: "pkg/rom-recipes/xml/Homebrew/Xevious Black - HBMame.mra" } },
+    "coc.bublbobl": { base: "https://raw.githubusercontent.com/Coin-OpCollection/Distribution-OpenFPGA/develop/", files: { bublbobl: "MRA/Taito/A78 Hardware/Bubble Bobble (Japan, Ver 0.1).mra" } },
+    "coc.captaven": { base: "https://raw.githubusercontent.com/Coin-OpCollection/Distribution-OpenFPGA/develop/", files: { captaven: "MRA/Data East/DECO-32/_alternatives/_Captain America and The Avengers/Captain America and The Avengers (Asia, Rev 1.4).mra" } },
+    "coc.cbuster": { base: "https://raw.githubusercontent.com/Coin-OpCollection/Distribution-OpenFPGA/develop/", files: { cbuster: "MRA/Data East/DECO-16/Crude Buster (World, FX version).mra" } },
+    "coc.cninja": { base: "https://raw.githubusercontent.com/Coin-OpCollection/Distribution-OpenFPGA/develop/", files: { cninja: "MRA/Data East/DECO-16/Caveman Ninja (World, Ver. 4).mra" } },
+    "coc.darkmist": { base: "https://raw.githubusercontent.com/Coin-OpCollection/Distribution-OpenFPGA/develop/", files: { darkmist: "MRA/Taito/SEI-8608 Hardware/The Lost Castle In Darkmist.mra" } },
+    "coc.darkseal": { base: "https://raw.githubusercontent.com/Coin-OpCollection/Distribution-OpenFPGA/develop/", files: { darkseal: "MRA/Data East/DECO-16/Dark Seal (World, Rev. 3).mra" } },
+    "coc.dblewing": { base: "https://raw.githubusercontent.com/Coin-OpCollection/Distribution-OpenFPGA/develop/", files: { dblewing: "MRA/Data East/DECO-16/_alternatives/_Double Wings/Double Wings (World, Set 1).mra" } },
+    "coc.demonwld": { base: "https://raw.githubusercontent.com/Coin-OpCollection/Distribution-OpenFPGA/develop/", files: { demonwld: "MRA/Toaplan/Toaplan1/_alternatives/Demon's World - Horror Story (Set 1).mra" } },
+    "coc.dietgo": { base: "https://raw.githubusercontent.com/Coin-OpCollection/Distribution-OpenFPGA/develop/", files: { dietgo: "MRA/Data East/DECO-16/Diet Go Go (Europe, Set 1).mra" } },
+    "coc.edrandy": { base: "https://raw.githubusercontent.com/Coin-OpCollection/Distribution-OpenFPGA/develop/", files: { edrandy: "MRA/Data East/DECO-16/The Cliffhanger - Edward Randy (World, Ver. 3).mra" } },
+    "coc.fshark": { base: "https://raw.githubusercontent.com/Coin-OpCollection/Distribution-OpenFPGA/develop/", files: { fshark: "MRA/Toaplan/Twin Cobra Platform/_alternatives/_Flying Shark/Flying Shark (World).mra" } },
+    "coc.gijoe": { base: "https://raw.githubusercontent.com/Coin-OpCollection/Distribution-OpenFPGA/develop/", files: { gijoe: "MRA/Konami/G.I. Joe (World, EAB).mra" } },
+    "coc.kikikai": { base: "https://raw.githubusercontent.com/Coin-OpCollection/Distribution-OpenFPGA/develop/", files: { kikikai: "MRA/Taito/A85 Hardware/KiKi KaiKai (Japan).mra" } },
+    "coc.lkage": { base: "https://raw.githubusercontent.com/Coin-OpCollection/Distribution-OpenFPGA/develop/", files: { lkage: "MRA/Taito/A54 Hardware/The Legend of Kage (Rev 2).mra" } },
+    "coc.maniach": { base: "https://raw.githubusercontent.com/Coin-OpCollection/Distribution-OpenFPGA/develop/", files: { maniach: "MRA/Technos/MatMania/Mania Challenge (Set 1).mra" } },
+    "coc.matmania": { base: "https://raw.githubusercontent.com/Coin-OpCollection/Distribution-OpenFPGA/develop/", files: { matmania: "MRA/Technos/MatMania/Mat Mania.mra" } },
+    "coc.mutantf": { base: "https://raw.githubusercontent.com/Coin-OpCollection/Distribution-OpenFPGA/develop/", files: { mutantf: "MRA/Data East/DECO-16/Mutant Fighter (World, Ver. EM-5).mra" } },
+    "coc.nitrobal": { base: "https://raw.githubusercontent.com/Coin-OpCollection/Distribution-OpenFPGA/develop/", files: { nitrobal: "MRA/Data East/DECO-16/Nitro Ball (World, Set 1).mra" } },
+    "coc.oscar": { base: "https://raw.githubusercontent.com/Coin-OpCollection/Distribution-OpenFPGA/develop/", files: { oscar: "MRA/Data East/DECO-8/Psycho-Nics Oscar (World).mra" } },
+    "coc.robocop2": { base: "https://raw.githubusercontent.com/Coin-OpCollection/Distribution-OpenFPGA/develop/", files: { robocop2: "MRA/Data East/DECO-16/_alternatives/_Robocop 2/Robocop 2 (World, v0.10).mra" } },
+    "coc.rohga": { base: "https://raw.githubusercontent.com/Coin-OpCollection/Distribution-OpenFPGA/develop/", files: { rohga: "MRA/Data East/DECO-16/Rohga - Armor Force (World, v5.0).mra" } },
+    "coc.snowbros": { base: "https://raw.githubusercontent.com/Coin-OpCollection/Distribution-OpenFPGA/develop/", files: { snowbros: "MRA/Toaplan/Snow Bros. Platform/_alternatives/Snow Bros. - Nick & Tom (Set 1).mra" } },
+    "coc.supbtime": { base: "https://raw.githubusercontent.com/Coin-OpCollection/Distribution-OpenFPGA/develop/", files: { supbtime: "MRA/Data East/DECO-16/Super Burger Time (World, Set 1).mra" } },
+    "coc.thndzone": { base: "https://raw.githubusercontent.com/Coin-OpCollection/Distribution-OpenFPGA/develop/", files: { thndzone: "MRA/Data East/DECO-16/Thunder Zone (World, Rev 1).mra" } },
+    "coc.tumblep": { base: "https://raw.githubusercontent.com/Coin-OpCollection/Distribution-OpenFPGA/develop/", files: { tumblep: "MRA/Data East/DECO-16/Tumble Pop (World).mra" } },
+    "coc.twincobr": { base: "https://raw.githubusercontent.com/Coin-OpCollection/Distribution-OpenFPGA/develop/", files: { ktiger: "MRA/Toaplan/Twin Cobra Platform/_alternatives/_Twin Cobra/Kyukyoku Tiger (Japan, 2P Co-Op).mra" } },
+    "coc.vaportra": { base: "https://raw.githubusercontent.com/Coin-OpCollection/Distribution-OpenFPGA/develop/", files: { vaportra: "MRA/Data East/DECO-16/Vapor Trail - Hyper Offence Formation (World, Rev. 1).mra" } },
+    "coc.wardner": { base: "https://raw.githubusercontent.com/Coin-OpCollection/Distribution-OpenFPGA/develop/", files: { wardner: "MRA/Toaplan/Twin Cobra Platform/Wardner (World).mra" } },
+    "coc.wizdfire": { base: "https://raw.githubusercontent.com/Coin-OpCollection/Distribution-OpenFPGA/develop/", files: { wizdfire: "MRA/Data East/DECO-16/Wizard Fire (World, v2.1).mra" } },
+    "coc.zerowing": { base: "https://raw.githubusercontent.com/Coin-OpCollection/Distribution-OpenFPGA/develop/", files: { zerowing: "MRA/Toaplan/Toaplan1/Zero Wing (2P Set).mra" } },
+    "opengateware.irem_m92": { base: "https://raw.githubusercontent.com/opengateware/arcade-irem_m92/master/", files: { bmaster: "pkg/meta/Blade Master (World).mra", dsoccr94j: "pkg/meta/Dream Soccer '94 (Japan, M92 hardware).mra", gunforce: "pkg/meta/Gunforce - Battle Fire Engulfed Terror Island (World).mra", gunforc2: "pkg/meta/Gun Force II (US).mra", hook: "pkg/meta/Hook (World).mra", inthunt: "pkg/meta/In The Hunt (World).mra", lethalth: "pkg/meta/Lethal Thunder (World).mra", majtitl2: "pkg/meta/Major Title 2 (World, set 1).mra", mysticri: "pkg/meta/Mystic Riders (World).mra", nbbatman: "pkg/meta/Ninja Baseball Bat Man (World).mra", rtypeleo: "pkg/meta/R-Type Leo (World).mra", ssoldier: "pkg/meta/Superior Soldiers (US).mra", uccops: "pkg/meta/Undercover Cops (World).mra" } },
+    "opengateware.segasystem1": { zip: "https://raw.githubusercontent.com/opengateware/openFPGA-vault/main/mra/mra-segasystem1.zip", files: { "4dwarrio": "4-D Warriors (315-5162).mra", blockgal: "Block Gal (MC-8123B, 317-0029).mra", brain: "Brain.mra", bullfgt: "Bullfight (315-5065).mra", chopliftu: "Choplifter (unprotected).mra", flicky: "Flicky (128k Version, 315-5051).mra", gardia: "Gardia (317-0006).mra", imsorry: "I'm Sorry (315-5110, US).mra", mrviking: "Mister Viking (315-5041).mra", myhero: "My Hero (US, not encrypted).mra", pitfall2: "Pitfall II (315-5093).mra", raflesia: "Rafflesia (315-5162).mra", regulus: "Regulus (315-5033, Rev A).mra", ninja: "Sega Ninja (315-5102).mra", spatter: "Spatter (315-5096).mra", starjack: "Star Jacker (Sega).mra", swat: "Swat (315-5048).mra", teddybb: "TeddyBoy Blues (315-5115, New Ver).mra", tokisens: "Toki no Senshi - Chrono Soldier (MC-8123, 317-0040).mra", ufosensi: "UFO Senshi Yohko Chan (MC-8123, 317-0064).mra", upndown: "Up'n Down (315-5030).mra", wmatch: "Water Match (315-5064).mra", wbdeluxe: "Wonder Boy (Set 1, 315-5177).mra", wbml: "Wonder Boy in Monster Land (Japan New Ver., MC-8123, 317-0043).mra", nobb: "Noboranka (Japan, bootleg).mra" } },
+    "opengateware.system_c": { zip: "https://raw.githubusercontent.com/opengateware/openFPGA-vault/main/mra/mra-system_c.zip", files: { borench: "Borench.mra", columns: "Columns (World).mra", column2j: "alternative/Columns II (Japan).mra", headonch: "Head On Channel.mra", ooparts: "OOPArts.mra", potopoto: "Poto Poto (Japan).mra", puyo: "Puyo Puyo (World).mra", puyopuy2: "Puyo Puyo 2 (Japan).mra", ichir: "Ichidant-R (World).mra", tantr: "Tant-R (Japan).mra", ribbit: "Ribbit! (World).mra", ssonicbr: "SegaSonic Bros.mra", sonicfgt: "SegaSonic Cosmo Fighter.mra", stkclmns: "Stack Columns (World).mra", tfrceac: "Thunder Force AC (World).mra", twinsqua: "Twin Squash.mra", wwanpanm: "Waku Waku Anpanman.mra", wwjumbo: "Waku Waku Jumbo.mra", wwmarine: "Waku Waku Marine.mra", wwpajero: "Waku Waku Pajero.mra", soniccar: "Waku Waku Sonic Patrol Car.mra", zunkyou: "Zunzunkyou no Yabou (Japan).mra" } },
+    "pram0d.bakraid": { base: "https://raw.githubusercontent.com/Coin-OpCollection/Distribution-OpenFPGA/develop/", files: { bbakraid: "MRA/Raizing/Battle Bakraid - Unlimited Version (USA) (Tue Jun 8 1999).mra" } },
+    "pram0d.batrider": { base: "https://raw.githubusercontent.com/Coin-OpCollection/Distribution-OpenFPGA/develop/", files: { batrideru: "MRA/Raizing/Armed Police Batrider (USA) (Fri Feb 13 1998).mra" } },
+    "pram0d.garegga": { base: "https://raw.githubusercontent.com/Coin-OpCollection/Distribution-OpenFPGA/develop/", files: { bgaregga: "MRA/Raizing/Battle Garegga (Europe - USA - Japan - Asia) (Sat Feb 3 1996).mra" } },
+    "pram0d.hiimpact": { base: "https://raw.githubusercontent.com/Coin-OpCollection/Distribution-OpenFPGA/develop/", files: { hiimpact: "MRA/Williams-Midway/Y-Unit/High Impact Football (Rev LA5 02-15-91).mra" } },
+    "pram0d.kingdmgp": { base: "https://raw.githubusercontent.com/Coin-OpCollection/Distribution-OpenFPGA/develop/", files: { kingdmgp: "MRA/Raizing/Kingdom Grandprix.mra" } },
+    "pram0d.mortalkombat": { base: "https://raw.githubusercontent.com/Coin-OpCollection/Distribution-OpenFPGA/develop/", files: { mk: "MRA/Williams-Midway/Y-Unit/Mortal Kombat (Rev 4.0 09-28-92).mra" } },
+    "pram0d.narc": { base: "https://raw.githubusercontent.com/Coin-OpCollection/Distribution-OpenFPGA/develop/", files: { narc: "MRA/Williams-Midway/Z-Unit/NARC (Rev 7.00).mra" } },
+    "pram0d.smashtv": { base: "https://raw.githubusercontent.com/Coin-OpCollection/Distribution-OpenFPGA/develop/", files: { smashtv: "MRA/Williams-Midway/Y-Unit/Smash T.V. (Rev 8.00).mra" } },
+    "pram0d.snowbros2": { base: "https://raw.githubusercontent.com/Coin-OpCollection/Distribution-OpenFPGA/develop/", files: { snowbro2: "MRA/Toaplan/Toaplan2/Snow Bros. 2 - With New Elves - Otenki Paradise (Hanafram).mra" } },
+    "pram0d.sstriker": { base: "https://raw.githubusercontent.com/Coin-OpCollection/Distribution-OpenFPGA/develop/", files: { sstriker: "MRA/Raizing/Sorcer Striker.mra" } },
+    "pram0d.strikeforce": { base: "https://raw.githubusercontent.com/Coin-OpCollection/Distribution-OpenFPGA/develop/", files: { strkforc: "MRA/Williams-Midway/Y-Unit/Strike Force (Rev 1 02-25-91).mra" } },
+    "pram0d.superhiimpact": { base: "https://raw.githubusercontent.com/Coin-OpCollection/Distribution-OpenFPGA/develop/", files: { superhiimpact: "MRA/Williams-Midway/Y-Unit/Super High Impact (Rev LA1 09-30-91).mra" } },
+    "pram0d.terminator2": { base: "https://raw.githubusercontent.com/Coin-OpCollection/Distribution-OpenFPGA/develop/", files: { term2: "MRA/Williams-Midway/Y-Unit/Terminator 2 - Judgment Day (Rev LA4 08-03-92).mra" } },
+    "pram0d.tmnt2": { base: "https://raw.githubusercontent.com/Coin-OpCollection/Distribution-OpenFPGA/develop/", files: { tmnt2: "MRA/Konami/Teenage Mutant Ninja Turtles - Turtles in Time (4 Players Ver. UAA).mra" } },
+    "pram0d.totalcarnage": { base: "https://raw.githubusercontent.com/Coin-OpCollection/Distribution-OpenFPGA/develop/", files: { totcarn: "MRA/Williams-Midway/Y-Unit/Total Carnage (Rev LA1 03-10-92).mra" } },
+    "pram0d.trog": { base: "https://raw.githubusercontent.com/Coin-OpCollection/Distribution-OpenFPGA/develop/", files: { trog: "MRA/Williams-Midway/Y-Unit/Trog (Rev LA5 3-29-91).mra" } }
   };
   const REMOTE_MRA_CACHE = new Map();
   async function remoteMra(coreId, main, g){
     const entry = REMOTE_MRA[coreId];
     if (!entry) return null;
-    let url;
+    let url, file;
     if (typeof entry === "string") url = entry + encodeURIComponent(main.title + ".mra");
     else {
       const set = main.set || (g && g.set);
-      const file = set && entry.files[set];
+      file = set && entry.files[set];
       if (!file) return null;
       // Une valeur en URL complete = recette hebergee dans un autre
       // repo du meme auteur (Radar Scope dans le core Donkey Kong).
-      url = /^https?:\/\//.test(file) ? file : entry.base + encodeURIComponent(file);
+      url = /^https?:\/\//.test(file) ? file
+        : entry.zip ? entry.zip + "#" + file
+        : entry.base + file.split("/").map(encodeURIComponent).join("/");
     }
     if (REMOTE_MRA_CACHE.has(url)) return REMOTE_MRA_CACHE.get(url);
     let text = null;
     try {
-      const r = await fetch(url);
-      if (r.ok) text = await r.text();
+      if (entry && entry.zip){
+        // Recettes livrees en zip chez l'auteur (vault opengateware
+        // Sega) : telecharger le zip une fois, en extraire le MRA.
+        if (!REMOTE_MRA_CACHE.has(entry.zip)){
+          const r = await fetch(entry.zip);
+          REMOTE_MRA_CACHE.set(entry.zip, r.ok ? await unzip(await r.arrayBuffer()) : null);
+        }
+        const zipped = REMOTE_MRA_CACHE.get(entry.zip);
+        const data = zipped && zipped.get(file);
+        if (data) text = new TextDecoder().decode(data);
+      } else {
+        const r = await fetch(url);
+        if (r.ok) text = await r.text();
+      }
     } catch (e) { text = null; }
     // Un <patch> serait ignore par l'assembleur : si l'auteur en
     // ajoute un, refuser plutot qu'ecrire une ROM differente.
@@ -6215,6 +6305,33 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
             break;
           }
         } catch (e) {}
+      }
+      // Repli 2 : instance unique dont le nom normalise (fichier ou
+      // ROM sans suffixe _ap) egale le titre du jeu, le titre de la
+      // version principale (crochets retires) ou un set connu. Couvre
+      // les cores Coin-Op/Y-Unit et Sega dont l'instance ne porte ni
+      // le titre DB ni <set>.rom (Terminator 2, Total Carnage,
+      // TMNT2 _ap, Choplifter, Sega Ninja, Wonder Boy, Mortal Kombat).
+      if (!srcJson && candidates.length){
+        const norm = t => (t || "").toLowerCase().replace(/\[[^\]]*\]/g, "").replace(/[^a-z0-9]/g, "");
+        const wants = new Set([norm(g.title), norm(main.title), norm(main.set), norm(g.set)].filter(Boolean));
+        const hits = candidates.filter(k => {
+          const base = norm(k.split("/").pop().replace(/\.json$/i, ""));
+          let romBase = "";
+          try {
+            const inst = (JSON.parse(new TextDecoder().decode(files.get(k))) || {}).instance || {};
+            const slot = (inst.data_slots || []).find(sl => /\.rom$/i.test(sl.filename || ""));
+            if (slot) romBase = norm(slot.filename.split("/").pop().replace(/(_ap)?\.rom$/i, ""));
+          } catch (e) {}
+          return wants.has(base) || (romBase && wants.has(romBase));
+        });
+        if (hits.length === 1){
+          srcJson = files.get(hits[0]);
+          jsonName = hits[0].split("/").pop();
+          relKey = hits[0];
+          altKey = hits[0];
+          L("Instance JSON found by name: " + jsonName + ".");
+        }
       }
       // Core sans instance JSON (CPS3, plasticbugs...) : il charge la
       // ROM directement depuis common/, rien d'autre a installer.
@@ -8293,8 +8410,10 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     const back = document.createElement("div"); back.className = "ask-back";
     const panel = document.createElement("div"); panel.className = "ask-panel pilot-imgpop";
     panel.setAttribute("role", "dialog");
+    const head = document.createElement("div"); head.className = "pp-head";
     const h = document.createElement("h3"); h.textContent = title;
-    panel.appendChild(h);
+    head.appendChild(h);
+    panel.appendChild(head);
     const body = document.createElement("div");
     panel.appendChild(body);
     const status = document.createElement("div");
@@ -8310,6 +8429,11 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     const onKey = e => { if (e.key === "Escape") dismiss(); };
     document.addEventListener("keydown", onKey);
     back.addEventListener("click", e => { if (e.target === back) dismiss(); });
+    const x = document.createElement("button");
+    x.type = "button"; x.className = "af-x"; x.setAttribute("aria-label", "Close");
+    x.innerHTML = '<svg width="15" height="15" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M2 2 L10 10 M10 2 L2 10"/></svg>';
+    x.addEventListener("click", dismiss);
+    head.appendChild(x);
     for (const b of (buttons || [{ label: "Done", primary: true }])){
       const btn = document.createElement("button");
       btn.type = "button";
