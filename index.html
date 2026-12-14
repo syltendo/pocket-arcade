@@ -516,24 +516,23 @@
   body.lb2 #lightbox{padding:30px}
   body.lb2 #lb2-wrap{position:relative;display:flex;gap:28px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:26px 28px;max-width:1140px;max-height:calc(100vh - 60px);box-shadow:0 18px 60px rgba(0,0,0,.6);cursor:default;text-align:left}
   /* Fenetre unique (Syl, 2026-12-13) : pas de cartes, le media et la
-     fenetre restent fixes ; seules les infos glissent/fondent dans le
-     sens de navigation, avec un leger decalage en cascade. */
+     fenetre restent fixes ; seules les infos fondent (fade out / fade
+     in, sans deplacement), avec un leger decalage en cascade. */
   body.lb2 #lb2-wrap{overflow-x:clip;-webkit-touch-callout:none}
   /* pan-y sur la fenetre elle-meme (conteneur scrollable en portrait) :
      sinon le navigateur annule le geste des le premier move horizontal. */
   body.lb2 #lb2-wrap,body.lb2 #lb2-wrap *{touch-action:pan-y}
   #lightbox{overscroll-behavior:none}
   #lightbox img,#lightbox video{-webkit-touch-callout:none}
-  body.lb2 #lb2-info{will-change:transform,opacity}
-  body.lb2 #lb2-info.lb-info-anim{transition:transform .17s cubic-bezier(.22,.61,.36,1),opacity .17s ease}
-  body.lb2 #lb2-info>*{transition:transform .21s cubic-bezier(.22,.61,.36,1),opacity .21s ease}
+  body.lb2 #lb2-info{will-change:opacity}
+  body.lb2 #lb2-info.lb-info-anim{transition:opacity .17s ease}
+  body.lb2 #lb2-info>*{transition:opacity .21s ease}
   body.lb2 #lb2-info>*:nth-child(2){transition-delay:.018s}
   body.lb2 #lb2-info>*:nth-child(3){transition-delay:.036s}
   body.lb2 #lb2-info>*:nth-child(4){transition-delay:.054s}
   body.lb2 #lb2-info>*:nth-child(5){transition-delay:.072s}
   body.lb2 #lb2-info>*:nth-child(n+6){transition-delay:.09s}
-  body.lb2 #lb2-info.lb-info-enter-next>*{transform:translateX(14px);opacity:0}
-  body.lb2 #lb2-info.lb-info-enter-prev>*{transform:translateX(-14px);opacity:0}
+  body.lb2 #lb2-info.lb-info-enter>*{opacity:0}
   #lb-img{-webkit-user-drag:none;user-select:none}
   @media (prefers-reduced-motion:reduce){body.lb2 #lb2-info.lb-info-anim,body.lb2 #lb2-info>*{transition:none}}
   body.lb2 #lb2-media{display:flex;flex-direction:column;align-items:center;flex:none}
@@ -2241,9 +2240,9 @@ function navLB(d){
 }
 
 // ---- Transition des infos lightbox (Syl, 2026-12-13) : fenetre unique,
-// media fixe ; titre, regionaux, meta, blurb et note sortent dans le sens
-// de navigation puis les infos du jeu suivant entrent du cote oppose.
-// Pendant un swipe/drag/trackpad, les infos suivent le geste en amorti.
+// media fixe ; titre, regionaux, meta, blurb et note fondent en sortie
+// puis les infos du jeu suivant fondent en entree, sans deplacement.
+// Pendant un swipe/drag/trackpad, l'opacite suit le geste.
 function lbReduced(){ return !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches); }
 function lbNavTarget(d){
   if (!LB_LIST.length) return null;
@@ -2252,18 +2251,18 @@ function lbNavTarget(d){
   while (i >= 0 && i < LB_LIST.length && !VIDEOS[LB_LIST[i].set]) i += d;
   return (i < 0 || i >= LB_LIST.length) ? null : i;
 }
-function lbSetInfo(x, opacity, animate, dur){
+function lbSetInfo(opacity, animate, dur){
   const info = $("lb2-info");
   if (!info) return;
   info.classList.toggle("lb-info-anim", !!animate);
   info.style.transitionDuration = animate && dur ? dur + "ms" : "";
-  info.style.transform = x ? `translate3d(${x}px,0,0)` : "";
+  info.style.transform = "";
   info.style.opacity = opacity == null || opacity >= 1 ? "" : String(Math.max(0, opacity));
 }
 function lbResetInfo(){
   const info = $("lb2-info");
   if (!info) return;
-  info.classList.remove("lb-info-anim", "lb-info-enter-next", "lb-info-enter-prev");
+  info.classList.remove("lb-info-anim", "lb-info-enter");
   info.style.transform = ""; info.style.opacity = ""; info.style.transitionDuration = "";
 }
 function lbCancelInfoAnim(){
@@ -2284,10 +2283,9 @@ function lbSwapInfo(dir, target, animateEnter){
   if (info) info.scrollTop = 0;
   if (wrap) wrap.scrollTop = 0;
   if (!animateEnter || lbReduced() || $("lightbox").hidden) { lbResetInfo(); return; }
-  lbSetInfo(dir * 34, 0, false);
+  lbSetInfo(0, false);
   if (info) {
-    info.classList.remove("lb-info-enter-next", "lb-info-enter-prev");
-    info.classList.add(dir > 0 ? "lb-info-enter-next" : "lb-info-enter-prev");
+    info.classList.add("lb-info-enter");
     void info.offsetWidth;
   }
   const anim = { phase: "in", dir, target, timer: setTimeout(() => {
@@ -2296,13 +2294,13 @@ function lbSwapInfo(dir, target, animateEnter){
   LB_INFO_ANIM = anim;
   requestAnimationFrame(() => {
     if (LB_INFO_ANIM !== anim) return;
-    if (info) info.classList.remove("lb-info-enter-next", "lb-info-enter-prev");
-    lbSetInfo(0, 1, true, 190);
+    if (info) info.classList.remove("lb-info-enter");
+    lbSetInfo(1, true, 190);
   });
 }
-function lbAnimateInfoTo(dir, target, fromX, fromOpacity){
+function lbAnimateInfoTo(dir, target, fromOpacity){
   if (lbReduced() || $("lightbox").hidden) { openLB(target); anchorLB(); lbResetInfo(); return; }
-  lbSetInfo(fromX || 0, fromOpacity == null ? 1 : fromOpacity, false);
+  lbSetInfo(fromOpacity == null ? 1 : fromOpacity, false);
   const info = $("lb2-info");
   if (info) void info.offsetWidth;
   const anim = { phase: "out", dir, target, timer: setTimeout(() => {
@@ -2310,7 +2308,7 @@ function lbAnimateInfoTo(dir, target, fromX, fromOpacity){
   }, 150) };
   LB_INFO_ANIM = anim;
   requestAnimationFrame(() => {
-    if (LB_INFO_ANIM === anim) lbSetInfo(-dir * 42, 0, true, 130);
+    if (LB_INFO_ANIM === anim) lbSetInfo(0, true, 130);
   });
 }
 function lbDragMove(state, dx){
@@ -2318,16 +2316,17 @@ function lbDragMove(state, dx){
   state.dir = dx < 0 ? 1 : -1;
   state.target = lbNavTarget(state.dir);
   state.valid = state.target !== null && state.target !== LB_IDX;
-  const x = state.valid
-    ? Math.max(-72, Math.min(72, dx * 0.38))
-    : Math.max(-28, Math.min(28, dx * 0.18));   // elastique : pas de voisin (autoplay en bout de liste, jeu unique)
-  state.cur = x;
-  lbSetInfo(x, 1 - Math.min(0.32, Math.abs(x) / 220), false);
+  state.cur = dx;
+  // Fondu proportionnel au geste ; plus discret sans voisin (autoplay
+  // en bout de liste, jeu unique).
+  state.opacity = state.valid
+    ? 1 - Math.min(0.6, Math.abs(dx) / 160)
+    : 1 - Math.min(0.25, Math.abs(dx) / 320);
+  lbSetInfo(state.opacity, false);
 }
 function lbDragRelease(state, commit){
   if (commit && state.valid) {
-    lbAnimateInfoTo(state.dir, state.target, state.cur || 0,
-      1 - Math.min(0.32, Math.abs(state.cur || 0) / 220));
+    lbAnimateInfoTo(state.dir, state.target, state.opacity == null ? 1 : state.opacity);
     return;
   }
   if (lbReduced()) { lbResetInfo(); return; }
@@ -2336,7 +2335,7 @@ function lbDragRelease(state, commit){
   }, 210) };
   LB_INFO_ANIM = anim;
   requestAnimationFrame(() => {
-    if (LB_INFO_ANIM === anim) lbSetInfo(0, 1, true, 170);
+    if (LB_INFO_ANIM === anim) lbSetInfo(1, true, 170);
   });
 }
 function lbCancelGesture(){
@@ -3243,7 +3242,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-13 17:04";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-13 17:06";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
 function syncSiteVersion(){ const th = document.querySelector("#tablewrap th.c-snap"); if (th) th.innerHTML = IS_ADMIN ? `<span style="font-size:10px;font-weight:400;color:var(--muted);white-space:nowrap" title="Site version (admin only)">${SITE_VERSION}</span>` : ""; }
 let OVERRIDES = {};        // key -> {fields, updated_at}
 let OVERRIDE_NOTES = {};   // key -> note text carried by an override
@@ -4153,9 +4152,9 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   // Screenshot lightbox: click a snap to see it large, click anywhere
   // (or Esc) to close. (Syl, 2026-11-24)
   const LB = $("lightbox");
-  // Swipe (Syl, 2026-12-13) : fenetre unique, les infos suivent le
-  // doigt en amorti ; relacher au-dela du seuil ou avec de l'elan
-  // change de jeu, sinon retour elastique des infos.
+  // Swipe (Syl, 2026-12-13) : fenetre unique, les infos fondent en
+  // suivant le doigt ; relacher au-dela du seuil ou avec de l'elan
+  // change de jeu, sinon fondu inverse jusqu'a l'opacite pleine.
   // Tactile = Touch Events, pas Pointer Events : sur WebKit (Chrome /
   // Safari iOS) le scroll natif du conteneur portrait reprend le geste
   // et envoie pointercancel, ce qui snapait la carte a tous les coups
@@ -4251,8 +4250,8 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   };
   LB.addEventListener("touchend", e => lbTouchEnd(e, false), { passive: true });
   LB.addEventListener("touchcancel", e => lbTouchEnd(e, true), { passive: true });
-  // Trackpad / molette horizontale (desktop) : meme suivi, les doigts
-  // qui partent a gauche (deltaX positif) emmenent la carte a gauche.
+  // Trackpad / molette horizontale (desktop) : meme fondu, les doigts
+  // qui partent a gauche (deltaX positif) passent au jeu suivant.
   // Le scroll vertical des infos reste intact ; verrou apres commit
   // pour absorber l'inertie du trackpad.
   LB.addEventListener("wheel", e => {
