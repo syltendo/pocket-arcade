@@ -225,8 +225,8 @@
   .set{color:var(--muted);font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;white-space:nowrap}
   td.c-players{font-size:12.5px;line-height:1.5}
   td.c-players .badge{margin-top:3px}
-  .picons{display:inline-flex;align-items:center;gap:1px;vertical-align:-2px;white-space:nowrap}
-  .picons svg{width:12px;height:12px;flex:none}
+  .picons{display:inline-flex;align-items:center;gap:0;vertical-align:-2px;white-space:nowrap}
+  .picons svg{width:14px;height:14px;flex:none}
   .badge{display:inline-block;font-size:10px;font-weight:600;letter-spacing:.06em;padding:1px 5px;border-radius:4px;margin-left:6px;vertical-align:2px;white-space:nowrap}
   
   .pat-ico{color:var(--badge);margin-left:6px;cursor:help}
@@ -1553,10 +1553,10 @@ function coreGroupsHtml(r, wrap, sep){
 function playersHtml(r){
   if (!r.players) return "";
   const label = `${r.players} player${r.players > 1 ? "s" : ""}${r.players > 1 && !r.sim ? " (alternating)" : ""}` + (r.coop ? ", co-op" : "") + (r.comp ? ", versus" : "");
-  const ico = (r.players > 1 && !r.sim)
-    ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.8-3.6 3.4-5.5 7-5.5s6.2 1.9 7 5.5"/></svg>'
-    : '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.8-3.6 3.4-5.5 7-5.5s6.2 1.9 7 5.5z"/></svg>';
-  return `<span class="picons" role="img" aria-label="${esc(label)}" title="${esc(label)}">${ico.repeat(r.players)}</span>`;
+  const filled = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.8-3.6 3.4-5.5 7-5.5s6.2 1.9 7 5.5z"/></svg>';
+  const outline = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.8-3.6 3.4-5.5 7-5.5s6.2 1.9 7 5.5"/></svg>';
+  const icons = (r.players > 1 && !r.sim) ? filled + outline.repeat(r.players - 1) : filled.repeat(r.players);
+  return `<span class="picons" role="img" aria-label="${esc(label)}" title="${esc(label)}">${icons}</span>`;
 }
 function cardHtml(r){
   const ts = titleSet(r);
@@ -3256,7 +3256,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-14 08:50";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-14 08:52";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
 function syncSiteVersion(){ const th = document.querySelector("#tablewrap th.c-snap"); if (th) th.innerHTML = IS_ADMIN ? `<span style="font-size:10px;font-weight:400;color:var(--muted);white-space:nowrap" title="Site version (admin only)">${SITE_VERSION}</span>` : ""; }
 let OVERRIDES = {};        // key -> {fields, updated_at}
 let OVERRIDE_NOTES = {};   // key -> note text carried by an override
