@@ -3242,7 +3242,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-13 17:11";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-13 17:31";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
 function syncSiteVersion(){ const th = document.querySelector("#tablewrap th.c-snap"); if (th) th.innerHTML = IS_ADMIN ? `<span style="font-size:10px;font-weight:400;color:var(--muted);white-space:nowrap" title="Site version (admin only)">${SITE_VERSION}</span>` : ""; }
 let OVERRIDES = {};        // key -> {fields, updated_at}
 let OVERRIDE_NOTES = {};   // key -> note text carried by an override
@@ -5104,6 +5104,37 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
         // Builder Python (ex. Gorf) : MEMBERS = [(nom, crc), ...],
         // substitutions raw[0x..]=0x.. apres assemblage.
         const text = new TextDecoder().decode(data);
+        // Builder Python au format Chip() (ex. Diamond Run) :
+        // CHIPS = (Chip(nom, offset, taille, crc32, sha1), ...),
+        // PADDING = ((debut, fin, valeur), ...), ASSET_SIZE finale.
+        // Les chips sont places a leur offset, le padding remplit le
+        // reste ; l'ensemble doit paver [0, ASSET_SIZE) sans trou ni
+        // recouvrement, comme le validate_layout de l'auteur. Sans
+        // layout valide on saute le fichier : le parseur MEMBERS
+        // ci-dessous lirait les offsets comme des CRC.
+        if (/\bChip\(/.test(text)){
+          const pyInt = s => /^0x/i.test(s) ? parseInt(s, 16) : parseInt(s, 10);
+          const sizeM = text.match(/ASSET_SIZE\s*=\s*(0x[0-9a-fA-F]+|\d+)/);
+          const chips = [...text.matchAll(/Chip\(\s*"([^"]+)"\s*,\s*(0x[0-9a-fA-F]+|\d+)\s*,\s*(0x[0-9a-fA-F]+|\d+)\s*,\s*"([0-9a-fA-F]{8})"\s*,\s*"([0-9a-fA-F]{40})"\s*\)/g)]
+            .map(m => ({ name: m[1], offset: pyInt(m[2]), size: pyInt(m[3]), crc: m[4].toLowerCase(), sha1: m[5].toLowerCase() }));
+          const padM = text.match(/PADDING\s*=\s*\(([\s\S]*?)\)\s*\n/);
+          const padding = padM ? [...padM[1].matchAll(/\(\s*(0x[0-9a-fA-F]+|\d+)\s*,\s*(0x[0-9a-fA-F]+|\d+)\s*,\s*(0x[0-9a-fA-F]+|\d+)\s*\)/g)]
+            .map(m => [pyInt(m[1]), pyInt(m[2]), pyInt(m[3]) & 0xff]) : [];
+          const size = sizeM ? pyInt(sizeM[1]) : null;
+          let ok = !!(size && chips.length);
+          if (ok){
+            const spans = chips.map(c => [c.offset, c.offset + c.size]).concat(padding.map(p => [p[0], p[1]])).sort((a, b) => a[0] - b[0]);
+            let pos = 0;
+            for (const [start, end] of spans){ if (start !== pos || end <= start || end > size){ ok = false; break; } pos = end; }
+            if (pos !== size) ok = false;
+          }
+          if (!ok) continue;
+          const stemZip = romName.replace(/\.rom$/i, ".zip").toLowerCase();
+          const zipM = text.match(/([a-z0-9_]+\.zip)(?![a-z0-9_])/i);
+          const zipName = text.toLowerCase().includes(stemZip) ? stemZip : (zipM ? zipM[1].toLowerCase() : stemZip);
+          return { recipe: '<rom index="0" zip="' + zipName + '" md5="none"></rom>', patches: [],
+                   chipLayout: { size, chips, padding }, size };
+        }
         const mem = [...text.matchAll(/\("([^"]+)",\s*0x([0-9a-fA-F]+)\)/g)];
         if (!mem.length) continue;
         const zipM = text.match(/([a-z0-9_]+\.zip)(?![a-z0-9_])/i);
@@ -5427,6 +5458,26 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       return r.ok ? await r.text() : null;
     } catch (e) { return null; }
   }
+  // Assemblage au format Chip() de bazset (ex. Diamond Run) : chaque
+  // chip du zip MAME est verifie (taille, CRC32, SHA-1, membre racine
+  // unique, comme le builder auteur) puis place a son offset ; le
+  // padding declare remplit le reste. Pas de hash final chez l'auteur :
+  // la confirmation vient des CRC/SHA-1 par chip et de la taille exacte.
+  async function assembleChipLayout(layout, zipMaps){
+    const out = new Uint8Array(layout.size);
+    for (const [start, end, value] of layout.padding) out.fill(value, start, end);
+    for (const chip of layout.chips){
+      const matches = [];
+      for (const zm of zipMaps) for (const [name, data] of zm)
+        if (name.toLowerCase() === chip.name.toLowerCase()) matches.push(data);
+      if (matches.length !== 1) throw new Error(chip.name + ": expected precisely one root ZIP member, found " + matches.length);
+      const data = matches[0];
+      if (data.length !== chip.size || crc32hex(data) !== chip.crc || await sha1Hex(data) !== chip.sha1)
+        throw new Error(chip.name + ": size, CRC32 or SHA-1 mismatch — wrong MAME set version?");
+      out.set(data, chip.offset);
+    }
+    return { bytes: out, asmMd5: null };
+  }
   async function convertFromMame(main, L, givenRecipe){
     let mraText = givenRecipe && givenRecipe.recipe ? givenRecipe.recipe : givenRecipe;
     const patches = (givenRecipe && givenRecipe.patches) || [];
@@ -5452,7 +5503,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     const info = (givenRecipe && givenRecipe.recipe) ? givenRecipe : null;
     let res;
     try {
-      res = assembleMra(mraText, zipMaps);
+      res = info && info.chipLayout ? await assembleChipLayout(info.chipLayout, zipMaps) : assembleMra(mraText, zipMaps);
       // Builder Python bazset : MD5 du programme combine AVANT le
       // patch de substitution (ex. Gorf raw[0x33fb]=0x14).
       if (info && info.prePatchMd5 && md5hex(res.bytes) !== info.prePatchMd5){
@@ -5493,6 +5544,8 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       L("Assembled " + main.set + ".rom (" + res.bytes.length.toLocaleString("en-US") + " bytes, MD5 verified).", "ok");
     } else if (info && info.sha256){
       L("Assembled " + main.set + ".rom (" + res.bytes.length.toLocaleString("en-US") + " bytes; final SHA-256 checked after the core header).", "ok");
+    } else if (info && info.chipLayout){
+      L("Assembled " + main.set + ".rom (" + res.bytes.length.toLocaleString("en-US") + " bytes, every chip CRC32/SHA-1 verified).", "ok");
     } else if (res.asmMd5 && res.asmMd5 !== "None"){
       const actual = md5hex(res.bytes);
       if (actual !== res.asmMd5.toLowerCase()){
