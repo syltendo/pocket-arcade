@@ -223,8 +223,10 @@
   tbody tr:hover{background:#1a212e}
   .title{font-weight:600}
   .set{color:var(--muted);font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;white-space:nowrap}
-  td.c-players{font-size:12.5px;line-height:1.5}
+  th.c-players,td.c-players{width:1%;max-width:198px} /* shrink-to-fit cap: 8 icons (112px) + VERSUS badge + padding = 196px measured; plain max-width is ignored by auto table layout */
+  td.c-players{font-size:12.5px;line-height:1.5;white-space:nowrap}
   td.c-players .badge{margin-top:3px}
+  @media (max-width:860px){td.c-players{white-space:normal}} /* badge wraps under the icons on narrow screens */
   .picons{display:inline-flex;align-items:center;gap:0;vertical-align:-2px;white-space:nowrap}
   .picons svg{width:14px;height:14px;flex:none}
   .badge{display:inline-block;font-size:10px;font-weight:600;letter-spacing:.06em;padding:1px 5px;border-radius:4px;margin-left:6px;vertical-align:2px;white-space:nowrap}
@@ -3314,7 +3316,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-14 12:37";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-14 12:44";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
 function syncSiteVersion(){ const th = document.querySelector("#tablewrap th.c-snap"); if (th) th.innerHTML = IS_ADMIN ? `<span style="font-size:10px;font-weight:400;color:var(--muted);white-space:nowrap" title="Site version (admin only)">${SITE_VERSION}</span>` : ""; }
 let OVERRIDES = {};        // key -> {fields, updated_at}
 let OVERRIDE_NOTES = {};   // key -> note text carried by an override
