@@ -1182,7 +1182,9 @@ function renderCoreIndex(){
       renderCoreIndex();
     }));
   }
+  $("listhead").hidden = true;   // index des cores : pas d'en-tete de liste/core, le selecteur Games/Cores doit rester visible
   showCoreUI();
+  syncSecSwitch();
 }
 function renderCoreHead(){
   const e = coreInfoMap().get(COREVIEW.pid);
@@ -1370,7 +1372,7 @@ function routeHash(){
   if (h !== "#stats") closeStats();
   if (h.startsWith("#c=")) { const pid = decodeURIComponent(h.slice(3)).toLowerCase(); openCorePage(pid); }
   else if (h === "#stats") { COREVIEW = null; CVIEW = null; COREF = ""; openStats(); }
-  else if (h === "#cores") { if (COREVIEW) { COREVIEW = null; COREF = ""; $("f-core").value = ""; refreshListHead(); } ensureCores(renderCoreIndex); }
+  else if (h === "#cores") { COREVIEW = null; COREF = ""; $("f-core").value = ""; refreshListHead(); ensureCores(renderCoreIndex); }
   else if (h.startsWith("#list=")) {
     const id = decodeURIComponent(h.slice(6));
     const l = lists.find(x => x.id === id);
@@ -3242,7 +3244,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-13 19:30";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-13 23:28";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
 function syncSiteVersion(){ const th = document.querySelector("#tablewrap th.c-snap"); if (th) th.innerHTML = IS_ADMIN ? `<span style="font-size:10px;font-weight:400;color:var(--muted);white-space:nowrap" title="Site version (admin only)">${SITE_VERSION}</span>` : ""; }
 let OVERRIDES = {};        // key -> {fields, updated_at}
 let OVERRIDE_NOTES = {};   // key -> note text carried by an override
