@@ -3246,7 +3246,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-14 00:55";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-14 01:08";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
 function syncSiteVersion(){ const th = document.querySelector("#tablewrap th.c-snap"); if (th) th.innerHTML = IS_ADMIN ? `<span style="font-size:10px;font-weight:400;color:var(--muted);white-space:nowrap" title="Site version (admin only)">${SITE_VERSION}</span>` : ""; }
 let OVERRIDES = {};        // key -> {fields, updated_at}
 let OVERRIDE_NOTES = {};   // key -> note text carried by an override
@@ -6254,7 +6254,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     const destParts = instSlot && instSlot.filename
       ? ["Assets", pid, coreSpecific ? core.coreId : "common", ...instSlot.filename.split("/").filter(Boolean)]
       : ["Assets", pid, "common", romName];
-    const destName = destParts[destParts.length - 1];
+    let destName = destParts[destParts.length - 1];
     const commonDir = await getDir(SD, ["Assets", pid, "common"], true);
     const destDir = await getDir(SD, destParts.slice(0, -1), false);
     const destRom = destDir && romName ? await getFileH(destDir, destName) : null;
@@ -6414,30 +6414,75 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       }
       else if (!found && core.coreId.startsWith("bazset.") && bazsetRecipe(files, romName)){
         L("Ready-made " + romName + " not in your library — trying conversion from your MAME zips…");
-        const recipeInfo = bazsetRecipe(files, romName);
-        let bytes = await convertFromMame(main, L, recipeInfo);
-        if (bytes && recipeInfo.header && recipeInfo.size && bytes.length < recipeInfo.size){
-          const fin = await finalizeBazsetRom(bytes, recipeInfo, instSlot && instSlot.md5);
-          if (fin){
-            L("Core header added (" + (fin.length - bytes.length) + " bytes, checksum verified) — " + fin.length.toLocaleString("en-US") + " bytes total.", "ok");
-            bytes = fin;
-          } else {
-            L("This core's ROM header/trailer did not verify against the recipe checksum (expected " + recipeInfo.size.toLocaleString("en-US") + " bytes, assembled payload " + bytes.length.toLocaleString("en-US") + ") — not written. Wrong MAME set version, or build it with the core author's ROM Builder and put the ready .rom in your library.", "err");
-            bytes = null;
+        // Variantes fusionnees dans la base (versions[].roms) : si la
+        // version principale ne s'assemble pas depuis la bibliotheque
+        // (ex. Play Girls 2 Europe, dump recent absent d'un romset
+        // anterieur au renommage plgirls2 -> plgirls2j), on essaie la
+        // variante suivante du manifeste auteur, avec SON instance
+        // JSON et SON nom de ROM. Les erreurs des tentatives ratees
+        // ne sont rejouees que si aucune variante ne passe.
+        const candidates = [{ set: main.set, rom: romName, info: bazsetRecipe(files, romName), slot: instSlot, json: srcJson, jsonName, relKey, altKey }];
+        for (const stem of (main.roms || [])){
+          const altRom = stem + ".rom";
+          if (altRom.toLowerCase() === (romName || "").toLowerCase()) continue;
+          const info = bazsetRecipe(files, altRom);
+          if (!info) continue;
+          const prefix = "Assets/" + pid + "/" + core.coreId + "/";
+          for (const k of files.keys()){
+            if (!k.startsWith(prefix) || !k.endsWith(".json")) continue;
+            try {
+              const inst = (JSON.parse(new TextDecoder().decode(files.get(k))) || {}).instance || {};
+              const slot = (inst.data_slots || []).find(s => (s.filename || "").split("/").pop().toLowerCase() === altRom.toLowerCase());
+              const sameDir = slot && (slot.filename || "").split("/").slice(0, -1).join("/") === ((instSlot && instSlot.filename) || "").split("/").slice(0, -1).join("/");
+              if (sameDir){ candidates.push({ set: stem, rom: altRom, info, slot, json: files.get(k), jsonName: k.split("/").pop(), relKey: k, altKey: k }); break; }
+            } catch (e) {}
           }
         }
-        if (bytes && (romName || "").toLowerCase() === "brapboys.rom" && recipeInfo.legacySize && bytes.length === recipeInfo.legacySize && bytes.length < recipeInfo.size){
-          const fin = await finalizeBazsetCalc3Rom(bytes, recipeInfo, romName, L);
-          if (fin){
-            L("CALC3 runtime data appended (" + (fin.length - bytes.length).toLocaleString("en-US") + " bytes, SHA-256 verified) — " + fin.length.toLocaleString("en-US") + " bytes total.", "ok");
-            bytes = fin;
-          } else bytes = null;
+        let bytes = null, chosen = null;
+        const failedErrs = [];
+        for (const cand of candidates){
+          if (cand !== candidates[0]) L("Trying the " + cand.set + " variant instead, which your library may hold…");
+          const cap = errCapture(L);
+          let b = await convertFromMame({ ...main, set: cand.set }, cap.log, cand.info);
+          if (b && cand.info.header && cand.info.size && b.length < cand.info.size){
+            const fin = await finalizeBazsetRom(b, cand.info, cand.slot && cand.slot.md5);
+            if (fin){
+              L("Core header added (" + (fin.length - b.length) + " bytes, checksum verified) — " + fin.length.toLocaleString("en-US") + " bytes total.", "ok");
+              b = fin;
+            } else {
+              cap.log("This core's ROM header/trailer did not verify against the recipe checksum (expected " + cand.info.size.toLocaleString("en-US") + " bytes, assembled payload " + b.length.toLocaleString("en-US") + ") — not written. Wrong MAME set version, or build it with the core author's ROM Builder and put the ready .rom in your library.", "err");
+              b = null;
+            }
+          }
+          if (b && cand.rom.toLowerCase() === "brapboys.rom" && cand.info.legacySize && b.length === cand.info.legacySize && b.length < cand.info.size){
+            const fin = await finalizeBazsetCalc3Rom(b, cand.info, cand.rom, cap.log);
+            if (fin){
+              L("CALC3 runtime data appended (" + (fin.length - b.length).toLocaleString("en-US") + " bytes, SHA-256 verified) — " + fin.length.toLocaleString("en-US") + " bytes total.", "ok");
+              b = fin;
+            } else b = null;
+          }
+          if (b && cand.info.size && b.length !== cand.info.size){
+            cap.log("Assembled ROM size mismatch for " + cand.rom + ": the core author's recipe expects " + cand.info.size.toLocaleString("en-US") + " bytes, got " + b.length.toLocaleString("en-US") + " — not written.", "err");
+            b = null;
+          }
+          if (b){ bytes = b; chosen = cand; break; }
+          failedErrs.push(...cap.errs);
         }
-        if (bytes && recipeInfo.size && bytes.length !== recipeInfo.size){
-          L("Assembled ROM size mismatch for " + romName + ": the core author's recipe expects " + recipeInfo.size.toLocaleString("en-US") + " bytes, got " + bytes.length.toLocaleString("en-US") + " — not written.", "err");
-          bytes = null;
-        }
-        if (bytes){
+        if (!bytes) for (const e of failedErrs) L(e, "err");
+        if (bytes && chosen){
+          if (chosen !== candidates[0]){
+            main = { ...main, set: chosen.set };
+            romName = chosen.rom;
+            srcJson = chosen.json;
+            jsonName = chosen.jsonName;
+            relKey = chosen.relKey;
+            altKey = chosen.altKey;
+            destParts[destParts.length - 1] = chosen.rom;
+            destName = chosen.rom;
+            expect = { sizeExact: chosen.info.size || (chosen.slot && chosen.slot.size) || null,
+                       sizeMax: expect && expect.sizeMax, md5: (chosen.slot && chosen.slot.md5) || null };
+            L("Installing the " + chosen.set + " variant (" + jsonName + ").", "ok");
+          }
           if (prog) prog.update(null, "Writing " + romName + "…");
           if (verifyRom(bytes, expect, romName, L)){
             await writeFile(SD, destParts, bytes);
