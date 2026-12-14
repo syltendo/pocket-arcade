@@ -3246,7 +3246,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-14 01:08";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-14 02:28";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
 function syncSiteVersion(){ const th = document.querySelector("#tablewrap th.c-snap"); if (th) th.innerHTML = IS_ADMIN ? `<span style="font-size:10px;font-weight:400;color:var(--muted);white-space:nowrap" title="Site version (admin only)">${SITE_VERSION}</span>` : ""; }
 let OVERRIDES = {};        // key -> {fields, updated_at}
 let OVERRIDE_NOTES = {};   // key -> note text carried by an override
@@ -4596,10 +4596,13 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     if (inst) inst.hidden = true;
     syncBtn();
     if (!SD) return;
-    const pid = ppid((r.platforms || [])[0] || "");
-    const scan = await scanPlatform(pid);
-    if (CUR !== r) return;
-    if (inst && await gameInstalled(r, scan)){ inst.textContent = "\u2713 Installed"; inst.hidden = false; }
+    const scopePid = corePagePid(r);
+    const pids = scopePid ? [scopePid] : (r.platforms || []).map(ppid);
+    for (const pid of pids){
+      const scan = await scanPlatform(pid);
+      if (CUR !== r) return;
+      if (inst && await gameInstalled(r, scan, scopePid)){ inst.textContent = "\u2713 Installed"; inst.hidden = false; break; }
+    }
   };
   // --- Barre jaune : boutons SD / bibliotheque ---
   // --- Persistance des dossiers choisis (IndexedDB) : apres un reload,
@@ -6543,13 +6546,13 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   const SCANS = {};
   async function scanPlatform(pid){
     if (SCANS[pid]) return SCANS[pid];
-    const res = { jsons: new Set(), roms: new Set(), dirs: new Set(), jsonPaths: {}, romPaths: {}, neofiles: {} };
+    const res = { jsons: new Set(), roms: new Set(), dirs: new Set(), jsonPaths: {}, romPaths: {}, neofiles: {}, jsonPathList: [], romPathList: [], neoPathList: [] };
     SCANS[pid] = res;
     const core = await resolveCore(pid).catch(() => null);
     const rpid = core ? core.pid : pid;
     const platDir = await getDir(SD, ["Assets", rpid], false);
     if (platDir){
-      const walk = async (dir, depth, prefix) => { if (depth > 3) return; for await (const h of dir.values()){ if (h.kind === "file"){ if (h.name.endsWith(".json") && !h.name.startsWith("._")){ res.jsons.add(h.name); if (!res.jsonPaths[h.name]) res.jsonPaths[h.name] = prefix + h.name; } if (/\.(neo|mlz)$/i.test(h.name)) res.neofiles[h.name.toLowerCase()] = prefix + h.name; if (/\.rom$/i.test(h.name) && !h.name.startsWith("._")){ res.roms.add(h.name); if (!res.romPaths[h.name]) res.romPaths[h.name] = prefix + h.name; } } else if (h.kind === "directory") await walk(h, depth + 1, prefix + h.name + "/"); } };
+      const walk = async (dir, depth, prefix) => { if (depth > 3) return; for await (const h of dir.values()){ if (h.kind === "file"){ if (h.name.endsWith(".json") && !h.name.startsWith("._")){ res.jsons.add(h.name); if (!res.jsonPaths[h.name]) res.jsonPaths[h.name] = prefix + h.name; res.jsonPathList.push(prefix + h.name); } if (/\.(neo|mlz)$/i.test(h.name)){ res.neofiles[h.name.toLowerCase()] = prefix + h.name; res.neoPathList.push(prefix + h.name); } if (/\.rom$/i.test(h.name) && !h.name.startsWith("._")){ res.roms.add(h.name); if (!res.romPaths[h.name]) res.romPaths[h.name] = prefix + h.name; res.romPathList.push(prefix + h.name); } } else if (h.kind === "directory") await walk(h, depth + 1, prefix + h.name + "/"); } };
       await walk(platDir, 0, "");
       const commonDir = await getDir(SD, ["Assets", rpid, "common"], false);
       if (commonDir) for await (const h of commonDir.values()){
@@ -6589,36 +6592,82 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       return !!s && s.startsWith(t) && !/^[0-9x]/.test(s.slice(t.length));
     }));
   }
-  function isInstalled(g, scan){
+  // Sur une page core, l'etat d'un jeu ne concerne que ce core :
+  // CPS3Multi ne doit pas heriter de l'installation du core dedie
+  // Red Earth (ni SSV/ZN-1 de leurs dedies), sinon le bouton dit
+  // Remove et le clic installe en fait la copie manquante.
+  function corePagePid(g){
+    const pids = (g.platforms || []).map(ppid);
+    return (typeof COREVIEW !== "undefined" && COREVIEW && pids.includes(COREVIEW.pid)) ? COREVIEW.pid : null;
+  }
+  async function coreFolderIds(pid){
+    if (!pid) return null;
+    if ((typeof CORES === "undefined" || !CORES) && typeof ensureCores === "function"){
+      if (!coreFolderIds._p) coreFolderIds._p = new Promise(r => ensureCores(r));
+      await coreFolderIds._p;
+    }
+    const cs = (typeof CORES !== "undefined" && CORES && CORES[pid] && CORES[pid].cs) || [];
+    if (cs.length) return cs.map(c => c.i).filter(Boolean);
+    const core = await resolveCore(pid).catch(() => null);
+    return core ? [core.coreId] : [];
+  }
+  function pathInCoreFolders(path, coreIds){
+    if (!coreIds || !coreIds.length) return true;
+    const p = String(path || "").toLowerCase();
+    return coreIds.some(id => p.startsWith(String(id).toLowerCase() + "/"));
+  }
+  function scopedPaths(paths, coreIds, allowCommon){
+    const all = paths || [];
+    if (!coreIds) return all;
+    return all.filter(path => pathInCoreFolders(path, coreIds)
+      || (allowCommon && String(path).toLowerCase().startsWith("common/")));
+  }
+  function isInstalled(g, scan, coreIds){
     const main = (g.versions || [])[0] || { set: g.set, title: g.title };
     const sets = [main.set, ...(g.versions || []).flatMap(v => [v.set, ...(v.roms || [])])].filter(Boolean);
     // Instance JSON present + une ROM quelconque dans common/ sur une
     // plateforme mono-jeu : le jeu est installe (nom de ROM libre).
+    // En perimetre core, le JSON doit etre sous le dossier de ce core
+    // et la ROM sous ce dossier ou common/ de sa plateforme.
     const norm = s => String(s || "").toLowerCase().replace(/[^a-z0-9]/g, "");
-    const jsonNames = new Set([...scan.jsons].map(n => norm(n.replace(/\.json$/i, ""))));
+    const jsonPaths = scopedPaths(scan.jsonPathList || Object.values(scan.jsonPaths || {}), coreIds);
+    const romPaths = scopedPaths(scan.romPathList || Object.values(scan.romPaths || {}), coreIds, true);
+    const romNames = romPaths.map(p => p.split("/").pop());
+    const jsonNames = new Set(jsonPaths.map(p => norm(p.split("/").pop().replace(/\.json$/i, ""))));
     const titles = [g.title, main.title, ...(g.versions || []).map(v => v.title), ...(g.regional || []).map(r => r.t)];
     const jsonThere = titles.some(t => jsonNames.has(norm(t)));
-    if (jsonThere && scan.jsons.size === 1 && [...scan.roms].some(n => /\.rom$/i.test(n))) return true;
-    const romThere = sets.some(s => scan.roms.has(s + ".rom") || (scan.dirs && scan.dirs.has(s.toLowerCase()))) || [...scan.roms].some(n => sets.some(s => n.toLowerCase().startsWith(s.toLowerCase() + "-")) && /\.rom$/i.test(n));
+    if (jsonThere && jsonNames.size === 1 && romNames.some(n => /\.rom$/i.test(n))) return true;
+    const romThere = sets.some(s => romNames.includes(s + ".rom") || (scan.dirs && scan.dirs.has(s.toLowerCase()))) || romNames.some(n => sets.some(s => n.toLowerCase().startsWith(s.toLowerCase() + "-")) && /\.rom$/i.test(n));
     if (jsonThere && romThere) return true;
-    const neoThere = scan.neofiles && Object.keys(scan.neofiles).some(n => {
+    const neoPaths = scopedPaths(scan.neoPathList || Object.values(scan.neofiles || {}), coreIds);
+    const neoThere = neoPaths.some(path => {
+      const n = path.split("/").pop().toLowerCase();
       const stem = norm(n.replace(/\.(neo|mlz)$/i, ""));
       return sets.some(s => n === (s + ".neo").toLowerCase() || n === (s + ".mlz").toLowerCase()) || titles.some(t => stem.startsWith(norm(t)) && !/^[0-9x]/.test(stem.slice(norm(t).length)));
     });
     return !!neoThere;
   }
-  async function gameInstalled(g, scan){
-    if (isInstalled(g, scan)) return true;
-    // Core sans instance JSON : ROM dans common/ + core sur la carte.
+  async function gameInstalled(g, scan, scopePid){
+    const coreIds = scopePid ? await coreFolderIds(scopePid) : null;
+    if (isInstalled(g, scan, coreIds)) return true;
+    // Core sans instance JSON : ROM dans common/ + ce core sur la carte.
     const main = (g.versions || [])[0] || { set: g.set, title: g.title };
-    const romThere = scan.roms.has(main.set + ".rom") || [...scan.roms].some(n => n.toLowerCase().startsWith((main.set || "").toLowerCase() + "-") && /\.rom$/i.test(n));
-    if (!romThere || scan.jsons.size) return false;
-    const core = await resolveCore(ppid((g.platforms || [])[0] || "")).catch(() => null);
+    const romNames = scopedPaths(scan.romPathList || Object.values(scan.romPaths || {}), coreIds, true)
+      .map(p => p.split("/").pop());
+    const romThere = romNames.includes(main.set + ".rom") || romNames.some(n => n.toLowerCase().startsWith((main.set || "").toLowerCase() + "-") && /\.rom$/i.test(n));
+    const jsonCount = scopedPaths(scan.jsonPathList || Object.values(scan.jsonPaths || {}), coreIds).length;
+    if (!romThere || jsonCount) return false;
+    if (coreIds && coreIds.length){
+      for (const id of coreIds) if (await coreState(id)) return true;
+      return false;
+    }
+    const core = await resolveCore(scopePid || ppid((g.platforms || [])[0] || "")).catch(() => null);
     return !!(core && await coreState(core.coreId));
   }
-  async function uninstall(g, logFn){
+  async function uninstall(g, logFn, scopePid){
     const L = logFn || plog;
-    const dbPid = ppid((g.platforms || [])[0] || "");
+    const dbPid = scopePid || ppid((g.platforms || [])[0] || "");
+    const coreIds = scopePid ? await coreFolderIds(scopePid) : null;
     const core = await resolveCore(dbPid).catch(() => null);
     const pid = core ? core.pid : dbPid;
     const main = (g.versions || [])[0] || { set: g.set, title: g.title };
@@ -6626,7 +6675,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     const removed = [];
     const titles = new Set([g.title, main.title, ...(g.versions || []).map(v => v.title)].filter(Boolean).map(t => t.toLowerCase()));
     const seenPids = new Set();
-    for (const p2 of (g.platforms || [])){
+    for (const p2 of (scopePid ? [scopePid] : (g.platforms || []))){
       const c2 = await resolveCore(ppid(p2)).catch(() => null);
       const rpid2 = c2 ? c2.pid : ppid(p2);
       if (seenPids.has(rpid2)) continue;
@@ -6636,7 +6685,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       const walkRm = async (dir, rel, depth) => {
         if (depth > 4) return;
         for await (const h of dir.values()){
-          if (h.kind === "file" && ((h.name.endsWith(".json") && titles.has(h.name.replace(/\.json$/i, "").toLowerCase()))
+          if (h.kind === "file" && (!scopePid || pathInCoreFolders((rel ? rel + "/" : "") + h.name, coreIds)) && ((h.name.endsWith(".json") && titles.has(h.name.replace(/\.json$/i, "").toLowerCase()))
               || (romName && h.name.toLowerCase() === romName.toLowerCase()))){
             await dir.removeEntry(h.name);
             removed.push(rpid2 + "/" + (rel ? rel + "/" : "") + h.name);
@@ -6811,27 +6860,35 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   async function updateRowBtn(g, b){
     const pid = ppid((g.platforms || [])[0] || "");
     if (!pid || !SD) return;
+    const scopePid = corePagePid(g);
+    const token = (b._scopeToken = (b._scopeToken || 0) + 1);
     let inst = false, instPid = null, instScan = null;
-    for (const p of (g.platforms || [])){
-      const scan = await scanPlatform(ppid(p));
-      if (await gameInstalled(g, scan)){ inst = true; instPid = ppid(p); instScan = scan; break; }
+    for (const p of (scopePid ? [scopePid] : (g.platforms || []).map(ppid))){
+      const scan = await scanPlatform(p);
+      if (await gameInstalled(g, scan, scopePid)){ inst = true; instPid = p; instScan = scan; break; }
     }
+    if (b._scopeToken !== token || corePagePid(g) !== scopePid) return;
     if (inst && b._lab){
       const core = await resolveCore(instPid).catch(() => null);
       const rpid = core ? core.pid : instPid;
       const main2 = (g.versions || [])[0] || { set: g.set, title: g.title };
       const sets = [main2.set, ...(g.versions || []).flatMap(v => [v.set, ...(v.roms || [])])].filter(Boolean);
-      const rom = [...instScan.roms].find(n => sets.some(s => n.toLowerCase() === (s + ".rom").toLowerCase() || n.toLowerCase().startsWith(s.toLowerCase() + "-")));
+      const coreIds = scopePid ? await coreFolderIds(scopePid) : null;
+      if (b._scopeToken !== token || corePagePid(g) !== scopePid) return;
+      const romPath = scopedPaths(instScan.romPathList || Object.values(instScan.romPaths || {}), coreIds, true)
+        .find(path => sets.some(s => path.split("/").pop().toLowerCase() === (s + ".rom").toLowerCase() || path.split("/").pop().toLowerCase().startsWith(s.toLowerCase() + "-")));
       const dir = sets.map(s => s.toLowerCase()).find(s => instScan.dirs && instScan.dirs.has(s));
       const norm = s => String(s || "").toLowerCase().replace(/[^a-z0-9]/g, "");
       const titles = [g.title, main2.title, ...(g.versions || []).map(v => v.title)].map(norm);
-      const json = [...instScan.jsons].find(n => titles.includes(norm(n.replace(/\.json$/i, ""))));
+      const jsonPath = scopedPaths(instScan.jsonPathList || Object.values(instScan.jsonPaths || {}), coreIds)
+        .find(path => titles.includes(norm(path.split("/").pop().replace(/\.json$/i, ""))));
       const lines = [];
-      if (rom) lines.push("Assets/" + rpid + "/" + ((instScan.romPaths && instScan.romPaths[rom]) || ("common/" + rom)));
+      if (romPath) lines.push("Assets/" + rpid + "/" + romPath);
       if (dir) lines.push("Assets/" + rpid + "/common/" + dir + "/ (Darksoft)");
-      const neo = sets.flatMap(s => [s + ".neo", s + ".mlz"]).map(n => n.toLowerCase()).find(n => instScan.neofiles && instScan.neofiles[n]);
-      if (neo) lines.push("Assets/" + rpid + "/" + instScan.neofiles[neo] + " (" + neo.split(".").pop() + ")");
-      if (json) lines.push("Assets/" + rpid + "/" + ((instScan.jsonPaths && instScan.jsonPaths[json]) || ((core ? core.coreId + "/" : "") + json)));
+      const neoPath = scopedPaths(instScan.neoPathList || Object.values(instScan.neofiles || {}), coreIds)
+        .find(path => sets.some(s => path.split("/").pop().toLowerCase() === (s + ".neo").toLowerCase() || path.split("/").pop().toLowerCase() === (s + ".mlz").toLowerCase()));
+      if (neoPath) lines.push("Assets/" + rpid + "/" + neoPath + " (" + neoPath.split(".").pop() + ")");
+      if (jsonPath) lines.push("Assets/" + rpid + "/" + jsonPath);
       b._lab.title = lines.map(l => "• " + l).join("\n");
     }
     const main = (g.versions || [])[0] || { set: g.set };
@@ -6846,9 +6903,12 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     if (b._lab) b._lab.style.display = inst ? "" : "none";
     if (b._neo){
       const sets2 = [main.set, ...(g.versions || []).map(v => v.set)].filter(Boolean);
-      const hasNeo = instScan && instScan.neofiles && Object.keys(instScan.neofiles).some(n => sets2.some(s => n === (s + ".neo").toLowerCase() || n === (s + ".mlz").toLowerCase()) || neoNameMatches(g, n));
+      const neoCoreIds = scopePid ? await coreFolderIds(scopePid) : null;
+      if (b._scopeToken !== token || corePagePid(g) !== scopePid) return;
+      const hasNeo = instScan && scopedPaths(instScan.neoPathList || Object.values(instScan.neofiles || {}), neoCoreIds)
+        .some(path => { const n = path.split("/").pop(); return sets2.some(s => n.toLowerCase() === (s + ".neo").toLowerCase() || n.toLowerCase() === (s + ".mlz").toLowerCase()) || neoNameMatches(g, n); });
       const isNg = (g.platforms || []).map(ppid).some(x => x === "neogeo" || x === "neomillie" || x === "ng");
-      b._neo.style.display = isNg ? "" : "none";
+      b._neo.style.display = (isNg && (!scopePid || scopePid === "neomillie")) ? "" : "none";
       b._neo.dataset.mode = hasNeo ? "remove" : "install";
       b._neo.textContent = hasNeo ? "Remove .neo" : "⬇ Install .neo";
       b._neo.classList.toggle("pilot-remove", !!hasNeo);
@@ -6971,12 +7031,13 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     const g = recByKey(key);
     if (!g) return;
     if (!SD){ askAlert("Pick the SD card in the sidebar first."); return; }
-    const pid = ppid((g.platforms || [])[0] || "");
+    const scopePid = corePagePid(g);
+    const pid = scopePid || ppid((g.platforms || [])[0] || "");
     const scan = await scanPlatform(pid);
     b.disabled = true;
     showBar();
-    if (await gameInstalled(g, scan)){
-      if (await askConfirm("Remove " + g.title + " from the card?\n\nIts instance JSON and ROM — the core stays.", "Remove", true)) await uninstall(g, batchLog);
+    if (await gameInstalled(g, scan, scopePid)){
+      if (await askConfirm("Remove " + g.title + " from the card?\n\nIts instance JSON and ROM — the core stays.", "Remove", true)) await uninstall(g, batchLog, scopePid);
     } else {
       if (!LIB){ askAlert("Pick your ROM library in the sidebar first."); b.disabled = false; return; }
       const cap = errCapture(batchLog);
@@ -7636,7 +7697,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     const token = ++coreOptsToken;
     let wrap = document.getElementById("pilot-coreopts");
     const pid = (typeof COREVIEW !== "undefined" && COREVIEW) ? COREVIEW.pid : null;
-    if (!pid){ if (wrap) wrap.remove(); const ti = document.getElementById("pilot-plattop"); if (ti) ti.remove(); return; }
+    if (!pid){ if (wrap) wrap.remove(); document.querySelectorAll("#pilot-plattop").forEach(x => x.remove()); return; }
     const core = await resolveCore(pid);
     if (token !== coreOptsToken) return;
     if (!core){ if (wrap) wrap.remove(); return; }
@@ -7961,16 +8022,16 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     const myToken = ++platTopToken;
     const title = document.getElementById("listtitle");
     if (!title) return;
-    let wrapTop = document.getElementById("pilot-plattop");
-    if (!wrapTop){ wrapTop = document.createElement("div"); wrapTop.id = "pilot-plattop"; }
-    let box = document.getElementById("pilot-platimg-top");
-    if (!box){ box = document.createElement("div"); box.id = "pilot-platimg-top"; }
+    // Rendu detache puis remplacement atomique en fin de fonction :
+    // des rendus concurrents du meme core ajoutaient chacun leur
+    // image et leurs infos dans le conteneur partage (doublons de
+    // part et d'autre de l'image, parfois 2 images). Seul le
+    // dernier token commet, en retirant toute rangee existante.
+    const wrapTop = document.createElement("div"); wrapTop.id = "pilot-plattop";
+    const box = document.createElement("div"); box.id = "pilot-platimg-top";
     // Au-dessus du titre : avant la rangee flex, pas dedans.
     // Image a gauche, infos de plateforme a droite (Syl, 2026-12-10).
-    const row = title.closest(".listtitlerow") || title;
-    row.before(wrapTop);
     wrapTop.appendChild(box);
-    box.innerHTML = "";
     const coreInstalled = SD ? await coreState(core.coreId) : false;
     if (myToken !== platTopToken) return;
     if (typeof COREVIEW === "undefined" || !COREVIEW || COREVIEW.pid !== dbPid) return;
@@ -7980,6 +8041,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     let shown = false;
     if (SD){
       const bin = await readCardFile(["Platforms", "_images", pid + ".bin"]);
+      if (myToken !== platTopToken) return;
       if (typeof COREVIEW === "undefined" || !COREVIEW || COREVIEW.pid !== dbPid) return;
       if (bin && bin.size === 171930){ box.appendChild(decodePlatBin(new Uint8Array(await bin.arrayBuffer()))); shown = true; }
     }
@@ -7999,11 +8061,11 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       openPlatImgPopup(dbPid, core);
     };
     // Infos de plateforme en lecture seule, bouton Edit -> popup
-    let info = wrapTop.querySelector(".pilot-platinfo");
-    if (info) info.remove();
+    let info = null;
     if (SD){
       const coreInst = await coreState(core.coreId);
       const pj = (await readCardJSON(["Platforms", pid + ".json"])) || { platform: {} };
+      if (myToken !== platTopToken) return;
       if (typeof COREVIEW === "undefined" || !COREVIEW || COREVIEW.pid !== dbPid) return;
       const pf = pj.platform || {};
       info = document.createElement("div");
@@ -8199,6 +8261,12 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       }
       wrapTop.appendChild(info);
     }
+    if (myToken !== platTopToken) return;
+    if (typeof COREVIEW === "undefined" || !COREVIEW || COREVIEW.pid !== dbPid) return;
+    const titleNow = document.getElementById("listtitle");
+    if (!titleNow) return;
+    document.querySelectorAll("#pilot-plattop").forEach(x => x.remove());
+    (titleNow.closest(".listtitlerow") || titleNow).before(wrapTop);
   }
   function openPilotPopup(title, buttons){
     const back = document.createElement("div"); back.className = "ask-back";
