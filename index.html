@@ -1187,6 +1187,7 @@ function renderCoreIndex(){
   syncSecSwitch();
 }
 function renderCoreHead(){
+  if (!COREVIEW) return;
   const e = coreInfoMap().get(COREVIEW.pid);
   if (!e) return;
   if (!HIST){ const _hp = COREVIEW.pid; ensureHist().then(() => { if (COREVIEW && COREVIEW.pid === _hp) renderCoreHead(); }); }
@@ -3033,7 +3034,8 @@ function coreInstall(pid){
   const m = CORES && CORES[pid]; if (!m || !m.cs) return null;
   const inst = m.cs.filter(c => Object.prototype.hasOwnProperty.call(cc, c.i.toLowerCase()));
   if (!inst.length) return { installed: false };
-  const upd = inst.some(c => { const iv = cc[c.i.toLowerCase()]; return !!iv && !!c.v && iv !== c.v; });
+  const normV = v => String(v || "").replace(/^v/i, "");
+  const upd = inst.some(c => { const iv = cc[c.i.toLowerCase()]; return !!iv && !!c.v && normV(iv) !== normV(c.v); });
   const ivs = inst.map(c => cc[c.i.toLowerCase()]).filter(Boolean);
   return { installed: true, upd, iv: ivs[0] || "" };
 }
@@ -3244,7 +3246,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-14 00:37";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-14 00:42";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
 function syncSiteVersion(){ const th = document.querySelector("#tablewrap th.c-snap"); if (th) th.innerHTML = IS_ADMIN ? `<span style="font-size:10px;font-weight:400;color:var(--muted);white-space:nowrap" title="Site version (admin only)">${SITE_VERSION}</span>` : ""; }
 let OVERRIDES = {};        // key -> {fields, updated_at}
 let OVERRIDE_NOTES = {};   // key -> note text carried by an override
@@ -7161,11 +7163,26 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   }
 
   async function updateAllCores(){
-    if (!SD || typeof CORES === "undefined" || !CORES) return;
-    const ups = [];
+    if (!SD) return;
+    // CORES est charge paresseusement (page Cores) : depuis Games,
+    // le bouton ne doit pas etre un no-op silencieux.
+    if (!CORES) await new Promise(r => ensureCores(r));
+    const cc = cardCores() || {};
+    const normV = v => String(v || "").replace(/^v/i, "");
+    // Un core par ligne, pas une plateforme : plusieurs cores
+    // installes sur la meme plateforme (Syl les garde volontairement)
+    // doivent tous etre proposes, et un meme coreId liste sous
+    // plusieurs pids n'apparait qu'une fois.
+    const ups = [], seen = new Set();
     for (const pid of Object.keys(CORES)){
-      const ci = (typeof coreInstall === "function") ? coreInstall(pid) : null;
-      if (ci && ci.installed && ci.upd) ups.push({ pid, iv: ci.iv, v: CORES[pid].v, label: CORES[pid].label || pid });
+      for (const c of (CORES[pid].cs || [])){
+        const key = c.i.toLowerCase();
+        if (seen.has(key)) continue;
+        const iv = cc[key];
+        if (!iv || !c.v || normV(iv) === normV(c.v)) continue;
+        seen.add(key);
+        ups.push({ pid, coreId: c.i, iv, v: c.v, label: c.i });
+      }
     }
     if (!ups.length){ askAlert("All installed cores are up to date."); return; }
     const pop = openPilotPopup("Core updates", [{ label: "Cancel" }]);
@@ -7177,7 +7194,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     const boxes = ups.map(u => {
       const lab = document.createElement("label"); lab.className = "ask-check";
       const cb = document.createElement("input"); cb.type = "checkbox"; cb.checked = true;
-      lab.append(cb, document.createTextNode(" " + u.label + " — " + String(u.iv || "?").replace(/^v/, "") + " → " + String(u.v || "").replace(/^v/, "")));
+      lab.append(cb, document.createTextNode(" " + u.label + " — " + normV(u.iv) + " → " + normV(u.v)));
       list.appendChild(lab);
       return { u, cb };
     });
@@ -7186,18 +7203,34 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     pop.acts.appendChild(go);
     go.addEventListener("click", async () => {
       go.disabled = true;
-      const sel = boxes.filter(x => x.cb.checked).map(x => x.u);
+      const sel = boxes.filter(x => x.cb.checked);
       let ok = 0; const failed = [];
-      for (const u of sel){
-        const core = await resolveCore(u.pid);
-        const rel = core && core.releases && core.releases[0];
-        if (!rel){ failed.push(u.label); continue; }
-        pop.collect("Updating " + core.coreId + "…");
-        await installCoreVersion(u.pid, core, rel.v, rel.url, true);
-        const ci = coreInstall(u.pid);
-        if (ci && !ci.upd) ok++; else failed.push(u.label);
+      // Chaque selectionne est tente : une erreur sur un core
+      // (telechargement, ecriture, rendu) ne doit jamais terminer
+      // la boucle ni avaler les suivants (Syl, 2026-12-14 : seul le
+      // premier etait mis a jour, renderCoreHead levait hors page
+      // core et l'exception tuait le batch sans recap).
+      for (let i = 0; i < sel.length; i++){
+        const { u, cb } = sel[i];
+        try {
+          pop.collect("Updating " + u.coreId + " (" + (i + 1) + "/" + sel.length + ")…");
+          let core = await resolveCore(u.coreId.toLowerCase());
+          if (!core || core.coreId.toLowerCase() !== u.coreId.toLowerCase()) core = await resolveCore(u.pid);
+          if (!core || core.coreId.toLowerCase() !== u.coreId.toLowerCase()) throw new Error("not found in the Library");
+          const rel = core.releases && core.releases[0];
+          if (!rel) throw new Error("no downloadable release in the Library");
+          if (normV(rel.v) === normV(u.iv)) throw new Error("the Library still lists " + rel.v + " as latest");
+          const done = await installCoreVersion(u.pid, core, rel.v, rel.url, true, true);
+          const ivNow = CARD && CARD.cores && CARD.cores[u.coreId.toLowerCase()];
+          if (done && normV(ivNow) === normV(rel.v)){ ok++; cb.checked = false; cb.disabled = true; }
+          else failed.push(u.label + (done ? " (version not confirmed)" : ""));
+        } catch (e) {
+          failed.push(u.label + " (" + e.message + ")");
+          batchLog("✗ " + u.coreId + " was not updated: " + e.message, "err");
+        }
       }
-      pop.collect("✓ " + ok + " core(s) updated." + (failed.length ? " Failed: " + failed.join(", ") + "." : ""), failed.length ? "err" : "ok");
+      pop.collect("✓ " + ok + "/" + sel.length + " core(s) updated." + (failed.length ? " Failed: " + failed.join(", ") + "." : ""), failed.length ? "err" : "ok");
+      go.disabled = false;
       refreshCvBtns(); refreshRowStates();
       if (typeof renderCoreOpts === "function") renderCoreOpts();
     });
@@ -7410,28 +7443,36 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   // Installer une ancienne version depuis la release history
   // (Syl, 2026-12-10) : seuls les fichiers du core sont remplaces,
   // les jeux et JSONs sur la carte restent intacts.
-  async function installCoreVersion(pid, core, version, url, noConfirm){
+  async function installCoreVersion(pid, core, version, url, noConfirm, quiet){
     if (!noConfirm){
       const ans = await askConfirm("Install " + core.coreId + " version " + version + "?\n\nIt replaces the core files on the card. Your games stay as they are.", "Install " + version, false);
-      if (!ans) return;
+      if (!ans) return false;
     }
     showBar();
     let files;
     try { files = await unzip(await fetchZipBytes(url, (loaded, total) => barProg.update(total ? loaded / total : null, "Downloading " + core.coreId + " " + version + "… " + fmtMB(loaded) + (total ? " / " + fmtMB(total) : "")))); }
-    catch (e) { barProg.done(); batchLog("Download failed for " + core.coreId + " " + version + ": " + e.message, "err"); askAlert("Version " + version + " was not installed.\n\nDownload failed: " + e.message); return; }
+    catch (e) { barProg.done(); batchLog("Download failed for " + core.coreId + " " + version + ": " + e.message, "err"); if (!quiet) askAlert("Version " + version + " was not installed.\n\nDownload failed: " + e.message); return false; }
     const own = [...files].filter(([p]) => p.startsWith("Cores/" + core.coreId + "/"));
     const todo = own.length ? own : [...files].filter(([p]) => p.startsWith("Cores/"));
-    if (!todo.length){ barProg.done(); batchLog("No core files in the " + core.coreId + " " + version + " release.", "err"); askAlert("Version " + version + " was not installed.\n\nThe release contains no core files."); return; }
+    if (!todo.length){ barProg.done(); batchLog("No core files in the " + core.coreId + " " + version + " release.", "err"); if (!quiet) askAlert("Version " + version + " was not installed.\n\nThe release contains no core files."); return false; }
     let n = 0;
-    for (const [path, data] of todo){
-      await writeFile(SD, path.split("/"), data); n++;
-      barProg.update(n / todo.length, "Writing files " + n + "/" + todo.length + " — " + core.coreId);
+    try {
+      for (const [path, data] of todo){
+        await writeFile(SD, path.split("/"), data); n++;
+        barProg.update(n / todo.length, "Writing files " + n + "/" + todo.length + " — " + core.coreId);
+      }
+    } catch (e) {
+      barProg.done();
+      batchLog("Write failed for " + core.coreId + " " + version + ": " + e.message, "err");
+      if (!quiet) askAlert("Version " + version + " was not installed.\n\n" + e.message);
+      return false;
     }
     barProg.done();
     noteCoreVersion(core.coreId, version);
     batchLog("✓ " + core.coreId + " " + version + " installed (" + n + " files).", "ok");
     refreshCvBtns(); refreshRowStates();
     if (typeof renderCoreHead === "function") renderCoreHead();
+    return true;
   }
   // Reinstall (Syl, 2026-12-13) : reecrire les fichiers du core
   // (corrompus, manquants, mise a jour ratee) sans desinstaller —
