@@ -3242,7 +3242,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-13 17:42";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-13 18:44";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
 function syncSiteVersion(){ const th = document.querySelector("#tablewrap th.c-snap"); if (th) th.innerHTML = IS_ADMIN ? `<span style="font-size:10px;font-weight:400;color:var(--muted);white-space:nowrap" title="Site version (admin only)">${SITE_VERSION}</span>` : ""; }
 let OVERRIDES = {};        // key -> {fields, updated_at}
 let OVERRIDE_NOTES = {};   // key -> note text carried by an override
@@ -5478,6 +5478,106 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     }
     return { bytes: out, asmMd5: null };
   }
+
+  // bazset UPL Arcade : le builder de la release est un exe
+  // PyInstaller (manifeste compresse, illisible par bazsetRecipe).
+  // On porte son builder Python public : manifeste + table MC8123
+  // recuperes du repo de l'auteur (commit epingle de la release),
+  // assemblage depuis les zips MAME de l'utilisateur (set + parent),
+  // chaque load verifie CRC32 + SHA-1 comme chez l'auteur.
+  async function buildUplRom(main, L){
+    const base = "https://raw.githubusercontent.com/bazset/OpenFPGA_BAZSET/48d474aaa9348a619c64058e36d3b9e63c15bb69/UPL_Arcade_Collection/tools/";
+    let manifest, table;
+    try {
+      const [rm, rt] = await Promise.all([fetch(base + "rom_manifest.json"), fetch(base + "mc8123_table.bin")]);
+      if (!rm.ok || !rt.ok) throw new Error("HTTP " + rm.status + "/" + rt.status);
+      manifest = await rm.json();
+      table = new Uint8Array(await rt.arrayBuffer());
+    } catch (e){ L("Could not fetch the UPL builder manifest from the core author's repo (" + e.message + ").", "err"); return null; }
+    const item = manifest[main.set];
+    if (!item || table.length !== 131072){ L("No UPL builder recipe for " + main.set + ".", "err"); return null; }
+    const zipNames = [...new Set([main.set + ".zip", item.parent + ".zip"])];
+    const index = new Map(), foundZips = [];
+    for (const zn of zipNames){
+      const fh = await findFile(LIB, zn, 0);
+      if (!fh) continue;
+      foundZips.push(zn);
+      const entries = await unzip(await (await fh.getFile()).arrayBuffer());
+      for (const data of entries.values()){
+        const key = crc32hex(data) + ":" + data.length;
+        if (!index.has(key)) index.set(key, data);
+      }
+    }
+    if (!foundZips.length){ L("MAME zip not found in your library (looked for: " + zipNames.join(", ") + ").", "err"); return null; }
+    L("Assembling " + main.set + ".rom from " + foundZips.join(" + ") + "…");
+    try {
+      const regions = {};
+      for (const [region, desc] of Object.entries(item.regions)){
+        const b = new Uint8Array(desc.size);
+        for (const load of desc.loads){
+          const data = index.get(load.crc.toLowerCase() + ":" + load.length);
+          if (!data) throw new Error("Missing or incorrect ROM: " + load.name + " (" + load.crc + ")");
+          if (await sha1Hex(data) !== load.sha1.toLowerCase()) throw new Error("Hash mismatch: " + load.name);
+          for (const [offset, count, src] of load.copies){
+            if (offset + count > b.length || src + count > data.length) throw new Error("Invalid metadata");
+            b.set(data.subarray(src, src + count), offset);
+          }
+        }
+        regions[region] = b;
+      }
+      if (item.mode === 0){
+        let opcodes;
+        if (regions["soundcpu:key"]){
+          const data = regions["soundcpu"], key = regions["soundcpu:key"];
+          const decoded = new Uint8Array(data), opc = new Uint8Array(32768);
+          for (let a = 0; a < 32768; a++){
+            let k = 0;
+            for (const bit of [15,14,13,12,11,10,8,6,4,2,1,0]) k = (k << 1) | ((a >> bit) & 1);
+            decoded[a] = table[key[k | 4096] * 256 + data[a]];
+            opc[a] = table[65536 + key[k] * 256 + data[a]];
+          }
+          regions["soundcpu"] = decoded; opcodes = opc;
+        } else {
+          const full = regions["soundcpu"];
+          if (full.length !== 0x20000) throw new Error("Invalid decrypted sound image");
+          regions["soundcpu"] = full.subarray(0, 0x10000);
+          opcodes = full.subarray(0x10000, 0x18000);
+        }
+        const tiles2 = new Uint8Array(65536 + regions["pcm"].length);
+        tiles2.set(opcodes, 0); tiles2.set(regions["pcm"], 65536);
+        regions["tiles2"] = tiles2;
+      }
+      const permute = (data, bit) => {
+        const block = 1 << (bit + 1);
+        if (!data.length || data.length % block) throw new Error("region size must be a nonzero multiple of the address-line block");
+        const out = new Uint8Array(data.length);
+        for (let start = 0; start < data.length; start += block)
+          for (let i = 0; i < block; i++) out[start + ((i & ((block >> 1) - 1)) * 2) + (i >> bit)] = data[start + i];
+        return out;
+      };
+      const REGIONS = [["main",0,0x50000],["soundcpu",0x50000,0x10000],["tiles1",0x60000,0x80000],["tiles2",0xe0000,0x80000],["tiles3",0x160000,0x80000],["chars",0x1e0000,0x8000],["sprites",0x1e8000,0x40000]];
+      const packed = new Uint8Array(2260996);
+      let pos = 0;
+      for (const [region, baseOff, size] of REGIONS){
+        let b = regions[region === "main" ? "maincpu" : region] || new Uint8Array(0);
+        if ([0,1,5].includes(item.mode) && ["chars","sprites","tiles1"].includes(region)){
+          b = permute(b, region === "chars" ? 13 : 14);
+          if ((region === "sprites" || region === "tiles1") && b.length === 0x30000){
+            const grown = new Uint8Array(0x40000); grown.set(b, 0); grown.set(b.subarray(0, 0x10000), 0x30000); b = grown;
+          }
+        }
+        if (region === "sprites" && b.length === 0x20000){
+          const grown = new Uint8Array(0x40000); grown.set(b, 0); grown.set(b, 0x20000); b = grown;
+        }
+        if (b.length > size || pos !== baseOff) throw new Error("Invalid region layout");
+        packed.set(b, pos); pos += size;
+      }
+      packed.set([0x55, 0x50, 0x4c, item.mode], pos);
+      if (pos + 4 !== packed.length) throw new Error("Invalid image size");
+      L("Assembled " + main.set + ".rom (" + packed.length.toLocaleString("en-US") + " bytes, every load CRC32/SHA-1 verified).", "ok");
+      return packed;
+    } catch (e){ L("UPL conversion failed: " + e.message, "err"); return null; }
+  }
   async function convertFromMame(main, L, givenRecipe){
     let mraText = givenRecipe && givenRecipe.recipe ? givenRecipe.recipe : givenRecipe;
     const patches = (givenRecipe && givenRecipe.patches) || [];
@@ -6016,6 +6116,20 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
             const back = await getFileH(await getDir(SD, destParts.slice(0, -1), false), destName);
             const size = back ? (await back.getFile()).size : -1;
             if (size === bytes.length){ L("Packed ROM written and verified (" + size + " bytes) → " + destParts.join("/") + ".", "ok"); romOk = true; }
+            else L("Write verification failed: " + size + " vs " + bytes.length + " bytes.", "err");
+          }
+        }
+      }
+      else if (!found && core.coreId === "bazset.UPLArcade"){
+        L("Ready-made " + romName + " not in your library — trying conversion from your MAME zips…");
+        const bytes = await buildUplRom(main, L);
+        if (bytes){
+          if (prog) prog.update(null, "Writing " + romName + "…");
+          if (verifyRom(bytes, expect, romName, L)){
+            await writeFile(SD, destParts, bytes);
+            const back = await getFileH(await getDir(SD, destParts.slice(0, -1), false), destName);
+            const size = back ? (await back.getFile()).size : -1;
+            if (size === bytes.length){ L("Converted ROM written and verified (" + size + " bytes) → " + destParts.join("/") + ".", "ok"); romOk = true; }
             else L("Write verification failed: " + size + " vs " + bytes.length + " bytes.", "err");
           }
         }
