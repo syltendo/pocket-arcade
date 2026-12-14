@@ -3244,7 +3244,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-14 00:21";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-14 00:26";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
 function syncSiteVersion(){ const th = document.querySelector("#tablewrap th.c-snap"); if (th) th.innerHTML = IS_ADMIN ? `<span style="font-size:10px;font-weight:400;color:var(--muted);white-space:nowrap" title="Site version (admin only)">${SITE_VERSION}</span>` : ""; }
 let OVERRIDES = {};        // key -> {fields, updated_at}
 let OVERRIDE_NOTES = {};   // key -> note text carried by an override
@@ -6001,7 +6001,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     if (extras.length !== 3){ L("Capcom ZN-1 recipe shape mismatch for " + game + " — not written.", "err"); return null; }
     const zipNames = [game + ".zip"];
     if (game === "sfexu") zipNames.push("sfex.zip");
-    zipNames.push("coh1000c.zip");
+    zipNames.push("coh1000c.zip", "qsound.zip");   // dl-1425.bin (QSound DSP) vit dans qsound.zip, set device MAME
     const sources = [];
     for (const zn of zipNames.concat(["dl-1425.bin"])){
       const fh = await findFile(LIB, zn, 0);
@@ -6033,7 +6033,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     const missing = [...need.keys()].filter(c => !found.has(c));
     if (missing.length){
       L("Missing Capcom ZN-1 chip(s) in your zips (CRC32: " + missing.join(", ")
-        + ") — this core also needs coh1000c.zip (BIOS) and dl-1425.bin in your library; a merged set usually completes it.", "err");
+        + ") — this core also needs coh1000c.zip (BIOS) and qsound.zip (dl-1425.bin) in your library; a merged set usually completes it.", "err");
       return null;
     }
     if (prog) prog.update(null, "Assembling " + game + ".rom…");
