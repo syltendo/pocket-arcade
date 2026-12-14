@@ -233,10 +233,10 @@
   .pat-ico svg{vertical-align:-2px}
   .wiki{display:inline-block;color:var(--muted);margin-left:6px;vertical-align:-1px;text-decoration:none}
   .wiki:hover{color:var(--text)}
-  .favbtn{position:absolute;top:3px;right:3px;width:23px;height:23px;display:flex;align-items:center;justify-content:center;padding:0;border:none;border-radius:6px;background:none;color:rgba(255,255,255,.92);font-size:15px;line-height:1;cursor:pointer;z-index:3;text-shadow:0 1px 3px rgba(0,0,0,.7);opacity:0;pointer-events:none;transition:opacity .15s}
+  .favbtn{position:absolute;top:3px;left:3px;width:23px;height:23px;display:flex;align-items:center;justify-content:center;padding:0;border:none;border-radius:6px;background:none;color:rgba(255,255,255,.92);font-size:15px;line-height:1;cursor:pointer;z-index:3;text-shadow:0 1px 3px rgba(0,0,0,.7);opacity:0;pointer-events:none;transition:opacity .15s}
   .favbtn:hover{color:var(--hl)}
   .favbtn.on{color:var(--hl);opacity:1;pointer-events:auto}
-  tr:hover .favbtn,.card-snap:hover .favbtn,.favbtn:focus-visible{opacity:1;pointer-events:auto}
+  tr:hover .favbtn,.card:hover .favbtn,.favbtn:focus-visible{opacity:1;pointer-events:auto}
   .favbtn.favstatic{position:static;width:auto;height:auto;background:none;color:var(--muted);font-size:15px;border-radius:0;text-shadow:none;opacity:1;pointer-events:auto}
   .favbtn.favstatic:hover{color:var(--accent)}
   .favbtn.favstatic.on{color:var(--accent)}
@@ -565,18 +565,14 @@
   body.lb2 #lb2-star.on{background:var(--accent);color:#fff;border-color:var(--accent);box-shadow:none}
   body.lb2 #lb2-star:active{transform:none;box-shadow:none}
   body.lb2 #lb2-star:hover:not(.on){color:var(--hl)}
-  /* Etoile a gauche sur le media, son a droite sur la video (Syl, 2026-12-14) */
-  body.lb2 #lb2-media{position:relative}
-  body.lb2 #lb2-star{position:absolute;left:10px;right:auto;top:10px;z-index:4;background:rgba(10,14,20,.68);color:#fff;border-color:rgba(255,255,255,.35);backdrop-filter:blur(3px)}
-  body.lb2 #lb2-star:hover{background:rgba(10,14,20,.85);color:var(--hl)}
-  body.lb2 #lb2-star.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+  /* Lists reste dans la colonne infos ; seul le son est en surimpression
+     haut-droite de la video, au survol (Syl, 2026-12-14) */
   #lb2-sound{position:absolute;right:10px;top:10px;z-index:4;width:38px;height:38px;display:flex;align-items:center;justify-content:center;padding:0;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:rgba(10,14,20,.68);color:#fff;cursor:pointer;backdrop-filter:blur(3px);opacity:0;pointer-events:none;transition:opacity .15s ease}
   #lb2-sound:hover{background:rgba(10,14,20,.85);color:var(--hl)}
   body.lb2 #lb2-media:hover #lb2-sound,#lb2-sound:focus-visible{opacity:1;pointer-events:auto}
   @media (hover:none){#lb2-sound{opacity:1;pointer-events:auto}}
   #lb2-sound:focus-visible,#lb2-star:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
   #lb2-sound svg{width:20px;height:20px;display:block}
-  body.lb2 #lb2-actions{margin-top:0;border-top:none;padding-top:0}
   @media (max-width:860px) and (orientation:landscape){
     body.lb2 #lightbox{padding:10px}
     body.lb2 #lb2-wrap{gap:18px;padding:14px 16px;max-height:calc(100dvh - 20px)}
@@ -3313,7 +3309,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-14 11:47";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-14 11:52";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
 function syncSiteVersion(){ const th = document.querySelector("#tablewrap th.c-snap"); if (th) th.innerHTML = IS_ADMIN ? `<span style="font-size:10px;font-weight:400;color:var(--muted);white-space:nowrap" title="Site version (admin only)">${SITE_VERSION}</span>` : ""; }
 let OVERRIDES = {};        // key -> {fields, updated_at}
 let OVERRIDE_NOTES = {};   // key -> note text carried by an override
@@ -4490,7 +4486,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
 });
 </script>
 <div id="tip" role="tooltip"></div>
-<div id="lightbox" hidden><button id="lb-prev" class="lb-nav" type="button" aria-label="Previous game">‹</button><div id="lb2-wrap"><button id="lb-close" type="button" aria-label="Close"><svg width="15" height="15" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M2 2 L10 10 M10 2 L2 10"/></svg></button><div id="lb2-media"><button id="lb2-star" class="favbtn" type="button" title="Add to a list" aria-label="Add to a list" hidden>☆</button><span id="lb-imgwrap"><img id="lb-img" alt=""><span id="lb-crt-img"></span></span><span id="lb-vidwrap" hidden><video id="lb-vid" muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback x-webkit-airplay="deny"></video><span id="lb-crt"></span><span id="lb-noise" class="snapnoise" hidden></span><button id="lb2-sound" type="button" title="Mute (M)" aria-label="Mute (M)" aria-pressed="true"></button></span><div id="lb-media" role="group" aria-label="Media" hidden></div></div><div id="lb2-info"><div id="lb-cap"></div><div id="lb2-installed" hidden></div><div id="lb2-subs"></div><div id="lb2-meta"></div><div id="lb2-notes"></div><div id="lb2-actions"><button id="lb2-install" type="button" title="Install this game on the SD card">⬇ Install</button><div id="lb2-prog" hidden><div class="pbar"><div id="lb2-progfill"></div></div><span class="progtext" id="lb2-progtext"></span></div><div id="lb2-pilotlog"></div></div></div></div><button id="lb-next" class="lb-nav" type="button" aria-label="Next game">›</button></div>
+<div id="lightbox" hidden><button id="lb-prev" class="lb-nav" type="button" aria-label="Previous game">‹</button><div id="lb2-wrap"><button id="lb-close" type="button" aria-label="Close"><svg width="15" height="15" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M2 2 L10 10 M10 2 L2 10"/></svg></button><div id="lb2-media"><span id="lb-imgwrap"><img id="lb-img" alt=""><span id="lb-crt-img"></span></span><span id="lb-vidwrap" hidden><video id="lb-vid" muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback x-webkit-airplay="deny"></video><span id="lb-crt"></span><span id="lb-noise" class="snapnoise" hidden></span><button id="lb2-sound" type="button" title="Mute (M)" aria-label="Mute (M)" aria-pressed="true"></button></span><div id="lb-media" role="group" aria-label="Media" hidden></div></div><div id="lb2-info"><div id="lb-cap"></div><div id="lb2-installed" hidden></div><div id="lb2-subs"></div><div id="lb2-meta"></div><div id="lb2-notes"></div><div id="lb2-actions"><button id="lb2-star" class="favbtn" type="button" title="Add to a list" aria-label="Add to a list" hidden>☆ Lists</button><button id="lb2-install" type="button" title="Install this game on the SD card">⬇ Install</button><div id="lb2-prog" hidden><div class="pbar"><div id="lb2-progfill"></div></div><span class="progtext" id="lb2-progtext"></span></div><div id="lb2-pilotlog"></div></div></div></div><button id="lb-next" class="lb-nav" type="button" aria-label="Next game">›</button></div>
 <style>
   .pilot-side{display:flex;flex-direction:column;gap:8px;margin-top:12px}
   .pilot-side button{width:100%;padding:5px 8px;border-radius:7px;border:1px solid var(--accent);background:transparent;color:var(--accent);cursor:pointer;font:inherit;font-size:13.5px}
