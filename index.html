@@ -223,10 +223,10 @@
   tbody tr:hover{background:#1a212e}
   .title{font-weight:600}
   .set{color:var(--muted);font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;white-space:nowrap}
-  th.c-players,td.c-players{width:1%;max-width:198px} /* shrink-to-fit cap: 8 icons (112px) + VERSUS badge + padding = 196px measured; plain max-width is ignored by auto table layout */
-  td.c-players{font-size:12.5px;line-height:1.5;white-space:nowrap}
+  th.c-players,td.c-players{width:1%;max-width:120px} /* shrink-to-fit cap; plain max-width is ignored by auto table layout */
+  td.c-players{font-size:12.5px;line-height:1.5;white-space:normal}
   td.c-players .badge{margin-top:3px}
-  @media (max-width:860px){td.c-players{white-space:normal}} /* badge wraps under the icons on narrow screens */
+  td.c-players .picons{max-width:56px;flex-wrap:wrap;vertical-align:top} /* 4 icons per line in the table column */
   .picons{display:inline-flex;align-items:center;gap:0;vertical-align:-2px;white-space:nowrap}
   .picons svg{width:14px;height:14px;flex:none}
   .badge{display:inline-block;font-size:10px;font-weight:600;letter-spacing:.06em;padding:1px 5px;border-radius:4px;margin-left:6px;vertical-align:2px;white-space:nowrap}
@@ -3316,7 +3316,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-14 12:44";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-14 13:22";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
 function syncSiteVersion(){ const th = document.querySelector("#tablewrap th.c-snap"); if (th) th.innerHTML = IS_ADMIN ? `<span style="font-size:10px;font-weight:400;color:var(--muted);white-space:nowrap" title="Site version (admin only)">${SITE_VERSION}</span>` : ""; }
 let OVERRIDES = {};        // key -> {fields, updated_at}
 let OVERRIDE_NOTES = {};   // key -> note text carried by an override
@@ -5586,6 +5586,13 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   // system_c (version principale FD1094 d'un autre core, instance
   // World C System sans correspondance), Print Club x5 / SegaSonic
   // Popcorn / Anpanman Popcorn (dossier not_working du vault).
+  // Hack packs EmDav MK2/UMK3 (2026-12-14) : instances + MRA dans
+  // hacks/*.Hack.Pack.v1.zip des repos auteurs, hors release. Forme
+  // {zip, files, instances, expect} : le MRA et l'instance JSON sont
+  // extraits du pack, taille + SHA-256 attendus du README du pack
+  // (verifies avant ecriture). Aucun <patch> dans les 6 MRA ;
+  // umk3te42 suppose les chips deja patchees IPS par l'utilisateur
+  // dans umk3te42.zip (le pack ne contient pas les IPS).
   // L'assemblage verifie le md5 du MRA
   // quand il en declare un ; sinon la taille declaree par le core
   // (verifyRom) reste le garde-fou, et un ecart refuse l'ecriture.
@@ -5672,7 +5679,27 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     "pram0d.terminator2": { base: "https://raw.githubusercontent.com/Coin-OpCollection/Distribution-OpenFPGA/develop/", files: { term2: "MRA/Williams-Midway/Y-Unit/Terminator 2 - Judgment Day (Rev LA4 08-03-92).mra" } },
     "pram0d.tmnt2": { base: "https://raw.githubusercontent.com/Coin-OpCollection/Distribution-OpenFPGA/develop/", files: { tmnt2: "MRA/Konami/Teenage Mutant Ninja Turtles - Turtles in Time (4 Players Ver. UAA).mra" } },
     "pram0d.totalcarnage": { base: "https://raw.githubusercontent.com/Coin-OpCollection/Distribution-OpenFPGA/develop/", files: { totcarn: "MRA/Williams-Midway/Y-Unit/Total Carnage (Rev LA1 03-10-92).mra" } },
-    "pram0d.trog": { base: "https://raw.githubusercontent.com/Coin-OpCollection/Distribution-OpenFPGA/develop/", files: { trog: "MRA/Williams-Midway/Y-Unit/Trog (Rev LA5 3-29-91).mra" } }
+    "pram0d.trog": { base: "https://raw.githubusercontent.com/Coin-OpCollection/Distribution-OpenFPGA/develop/", files: { trog: "MRA/Williams-Midway/Y-Unit/Trog (Rev LA5 3-29-91).mra" } },
+    "EmDav.MK2": { zip: "https://raw.githubusercontent.com/emdavfpga-code/openFPGA-MortalKombat2/main/hacks/MK2.Hack.Pack.v1.zip",
+      files: { mk2p: "Assets/mk2/common/rom_builder/Mortal Kombat II Plus (Beta 2).mra",
+               mk2ute: "Assets/mk2/common/rom_builder/Ultimate Mortal Kombat II Tournament Edition (5.0.053).mra",
+               mk2chal: "Assets/mk2/common/rom_builder/Mortal Kombat II Challenger.mra" },
+      instances: { mk2p: "Assets/mk2/EmDav.MK2/Mortal Kombat II Plus (Beta 2).json",
+                   mk2ute: "Assets/mk2/EmDav.MK2/Ultimate Mortal Kombat II Tournament Edition (5.0.053).json",
+                   mk2chal: "Assets/mk2/EmDav.MK2/Mortal Kombat II Challenger.json" },
+      expect: { mk2p: [19922944, "ff8f8cfecec807d9496bbe6d12bd1116eb3d93ec6f4e88c885197bc7ad1a2eb6"],
+                mk2ute: [19922944, "88972477e2a4f364747be7ca5c24d0aa9cb1ff0efc575a4db8759ca1d2d2129e"],
+                mk2chal: [19922944, "b90250eb60a8e998ef4c6106a0b1b7b76ab7fa8d8770bf058df48d8fa87f5416"] } },
+    "EmDav.WolfUnit": { zip: "https://raw.githubusercontent.com/emdavfpga-code/openFPGA-MortalKombat3/main/hacks/UMK3.Hack.Pack.v1.zip",
+      files: { umk3pb1: "Assets/wolfunit/common/rom_builder/Ultimate Mortal Kombat 3 Plus (Beta 1).mra",
+               umk3te42: "Assets/wolfunit/common/rom_builder/Ultimate Mortal Kombat 3 Tournament Edition (2.0.042).mra",
+               umk3uc: "Assets/wolfunit/common/rom_builder/Ultimate Mortal Kombat 3 Ultimate Cup (2021-04-30).mra" },
+      instances: { umk3pb1: "Assets/wolfunit/EmDav.WolfUnit/Ultimate Mortal Kombat 3 Plus (Beta 1).json",
+                   umk3te42: "Assets/wolfunit/EmDav.WolfUnit/Ultimate Mortal Kombat 3 Tournament Edition (2.0.042).json",
+                   umk3uc: "Assets/wolfunit/EmDav.WolfUnit/Ultimate Mortal Kombat 3 Ultimate Cup (2021-04-30).json" },
+      expect: { umk3pb1: [32514048, "8171acfe7394d29d047bc8474e5197b1a1f4d6c8c998e58bd2822d21783a6883"],
+                umk3te42: [26222592, "c62de83fb0e1858348e936c4a7163afa1acbeff40531d6cbea520a81d8eac439"],
+                umk3uc: [30416896, "42648e00bba29f5ca8586e2297569f7d3bd0012d2658d3f81d9a6ec15bc9444c"] } }
   };
   const REMOTE_MRA_CACHE = new Map();
   async function remoteMra(coreId, main, g){
@@ -5713,6 +5740,35 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     if (text && /<patch[\s>]/.test(text)) text = null;
     REMOTE_MRA_CACHE.set(url, text);
     return text;
+  }
+  // Hack pack auteur (MK2/UMK3) : l'instance JSON du jeu n'est pas
+  // dans la release du core mais dans le pack ; on l'en extrait,
+  // avec la taille et le SHA-256 attendus publies par l'auteur.
+  async function remoteHackPack(coreId, main, g){
+    const entry = REMOTE_MRA[coreId];
+    if (!entry || typeof entry === "string" || !entry.zip || !entry.instances) return null;
+    const set = main.set || (g && g.set);
+    const instPath = set && entry.instances[set];
+    if (!instPath) return null;
+    try {
+      if (!REMOTE_MRA_CACHE.has(entry.zip)){
+        const r = await fetch(entry.zip);
+        REMOTE_MRA_CACHE.set(entry.zip, r.ok ? await unzip(await r.arrayBuffer()) : null);
+      }
+      const zipped = REMOTE_MRA_CACHE.get(entry.zip);
+      const instance = zipped && zipped.get(instPath);
+      if (!instance) return null;
+      const exp = entry.expect && entry.expect[set];
+      // SHA-256 attendu lu dans le README du pack quand il le publie
+      // (source auteur), table ci-dessus en repli.
+      let sha256 = exp && exp[1];
+      const readme = zipped.get(instPath.split("/").slice(0, 2).join("/") + "/common/README-hacks.txt");
+      if (readme){
+        const m = new TextDecoder().decode(readme).match(new RegExp(set + "\\.rom\\s+([0-9a-f]{64})", "i"));
+        if (m) sha256 = m[1].toLowerCase();
+      }
+      return { instance, instancePath: instPath, size: exp && exp[0], sha256 };
+    } catch (e) { return null; }
   }
   // Assemblage au format Chip() de bazset (ex. Diamond Run) : chaque
   // chip du zip MAME est verifie (taille, CRC32, SHA-1, membre racine
@@ -6358,6 +6414,63 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     L("Assembled " + game + ".rom (" + img.length.toLocaleString("en-US") + " bytes, all " + chips.length + " chips CRC32 verified, SHA-256 verified).", "ok");
     return img;
   }
+  // --- Packing Sega Y Board (EmDav) depuis les zips MAME ----------
+  // Le manifeste games.json a la racine de la release ne donne que
+  // titre, taille et SHA-256 par jeu (pas de recette chips comme le
+  // X Board) : la recette est le MRA du core MiSTer amont
+  // (rossops/Arcade-SegaYBoard_MiSTer, releases/<titre>.mra), dont
+  // le flux index 0 est exactement l'image packee EmDav (tailles
+  // verifiees contre le manifeste pour les 5 jeux). Assemblage par
+  // l'assembleur MRA commun, taille + SHA-256 du manifeste exiges
+  // avant ecriture. Couvre le multi et les 5 cores dedies.
+  async function packSegaY(romName, coreFiles, L, prog){
+    const manKey = [...coreFiles.keys()].find(k => k.toLowerCase() === "games.json");
+    if (!manKey){ L("games.json not found in the core release — cannot pack.", "err"); return null; }
+    const game = (romName || "").replace(/\.rom$/i, "").toLowerCase();
+    let cfg = null;
+    try { cfg = (JSON.parse(new TextDecoder().decode(coreFiles.get(manKey))) || {})[game]; } catch (e) {}
+    const shapeOk = Array.isArray(cfg) && typeof cfg[0] === "string" && cfg[0]
+      && Number.isInteger(cfg[1]) && cfg[1] > 0 && /^[0-9a-f]{64}$/i.test(cfg[2] || "");
+    if (!shapeOk){ L("No Sega Y Board packing recipe for " + game + ".", "err"); return null; }
+    const url = "https://raw.githubusercontent.com/rossops/Arcade-SegaYBoard_MiSTer/main/releases/"
+      + cfg[0].split("/").map(encodeURIComponent).join("/") + ".mra";
+    let mraText = null;
+    try {
+      const r = await fetch(url);
+      if (r.ok) mraText = await r.text();
+    } catch (e) {}
+    if (!mraText){ L("Could not fetch the Sega Y Board MRA recipe from the upstream MiSTer core repo.", "err"); return null; }
+    if (/<patch[\s>]/.test(mraText)){ L("The Sega Y Board MRA recipe now contains a <patch> this assembler does not apply — not written.", "err"); return null; }
+    const zipNames = [...new Set(mraZipNames(mraText, { set: game }).concat([game + ".zip"]))];
+    const sources = [], notFound = [];
+    for (const zn of zipNames){
+      const fh = await findFile(LIB, zn, 0);
+      if (fh) sources.push([zn, fh]); else notFound.push(zn);
+    }
+    if (!sources.length){ L("MAME zip not found in your library (looked for: " + zipNames.join(", ") + ").", "err"); return null; }
+    L("Packing " + game + ".rom from " + sources.map(s => s[0]).join(" + ") + "…");
+    const zipMaps = [];
+    for (const [zn, fh] of sources){
+      if (prog) prog.update(null, "Reading " + zn + "…");
+      zipMaps.push(await unzip(await (await fh.getFile()).arrayBuffer()));
+    }
+    if (prog) prog.update(null, "Assembling " + game + ".rom…");
+    let img;
+    try { img = assembleMra(mraText, zipMaps).bytes; }
+    catch (e){
+      L("Sega Y Board packing failed: " + e.message
+        + (notFound.length ? " — not found in your library: " + notFound.join(", ") + "." : " — a merged set usually completes it."), "err");
+      return null;
+    }
+    const hash = await sha256hex(img);
+    if (img.length !== cfg[1] || hash !== cfg[2].toLowerCase()){
+      L("Packed Sega Y Board image does not match the author's tested one ("
+        + img.length.toLocaleString("en-US") + " bytes, SHA-256 " + hash + ") — not written. Wrong MAME set version?", "err");
+      return null;
+    }
+    L("Assembled " + game + ".rom (" + img.length.toLocaleString("en-US") + " bytes, every chip CRC32 verified, SHA-256 verified).", "ok");
+    return img;
+  }
   const coreInstallDecisions = new Map();
   function errCapture(logFn){
     const errs = [];
@@ -6466,6 +6579,20 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       // (EmDav Sega X Board : Assets/segaxmulti/<titre>.json).
       const rootKey = "Assets/" + pid + "/" + jsonName;
       if (files.has(rootKey)){ srcJson = files.get(rootKey); relKey = rootKey; altKey = rootKey; }
+    }
+    let hackExpect = null;
+    if (!srcJson){
+      // Hacks MK2/UMK3 : instance JSON dans le hack pack de l'auteur,
+      // pas dans la release du core.
+      const pack = await remoteHackPack(core.coreId, main, g);
+      if (pack){
+        srcJson = pack.instance;
+        jsonName = pack.instancePath.split("/").pop();
+        relKey = pack.instancePath;
+        altKey = pack.instancePath;
+        hackExpect = pack;
+        L("Instance JSON from the author's hack pack: " + jsonName + ".");
+      }
     }
     let jsonless = false;
     if (!srcJson){
@@ -6582,6 +6709,18 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
           }, 0);
           expect = { ...(expect || {}), sizeExact: size, sizeMax: size };
         }
+      } catch (e) {}
+      // Hack pack MK : taille exacte publiee par l'auteur, pour
+      // repacker une ROM prete/carte de mauvaise taille.
+      if (hackExpect && hackExpect.size)
+        expect = { ...(expect || {}), sizeExact: hackExpect.size, sizeMax: hackExpect.size };
+      // Sega Y Board : taille exacte depuis le manifeste auteur
+      // (games.json racine, [titre, taille, sha256] par jeu).
+      const yManKey = [...files.keys()].find(k => k.toLowerCase() === "games.json");
+      if (core.coreId.startsWith("EmDav.SegaY") && yManKey) try {
+        const cfg = (JSON.parse(new TextDecoder().decode(files.get(yManKey))) || {})[(romName || "").replace(/\.rom$/i, "").toLowerCase()];
+        if (Array.isArray(cfg) && Number.isInteger(cfg[1]) && cfg[1] > 0)
+          expect = { ...(expect || {}), sizeExact: cfg[1], sizeMax: cfg[1] };
       } catch (e) {}
     }
     const slotParams = coreSlot ? (typeof coreSlot.parameters === "string" ? parseInt(coreSlot.parameters, 16) : coreSlot.parameters) : null;
@@ -6737,10 +6876,11 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
           }
         }
       }
-      else if ((!found || readyBad) && core.coreId.startsWith("EmDav.") && [...files.keys()].some(k => k.toLowerCase() === "tools/games.json")){
+      else if ((!found || readyBad) && core.coreId.startsWith("EmDav.") && [...files.keys()].some(k => k.toLowerCase() === "tools/games.json" || k.toLowerCase() === "games.json")){
+        const isY = core.coreId.startsWith("EmDav.SegaY");
         L(found ? "Ready-made " + romName + " has the wrong size (" + foundSize.toLocaleString("en-US") + " bytes, expected " + expect.sizeExact.toLocaleString("en-US") + ") — repacking from your MAME zips instead of reusing it…"
-                : "Ready-made " + romName + " not in your library — trying Sega X Board packing from your MAME zips…");
-        const bytes = await packSegaX(destName, files, L, prog);
+                : "Ready-made " + romName + " not in your library — trying Sega " + (isY ? "Y" : "X") + " Board packing from your MAME zips…");
+        const bytes = isY ? await packSegaY(destName, files, L, prog) : await packSegaX(destName, files, L, prog);
         if (bytes){
           if (prog) prog.update(null, "Writing " + romName + "…");
           if (verifyRom(bytes, expect, romName, L)){
@@ -6848,10 +6988,23 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
           }
         }
       }
-      else if (!found && (releaseMra(files, main) || await remoteMra(core.coreId, main, g))){
-        const recipe = releaseMra(files, main) || await remoteMra(core.coreId, main, g);
-        L("Ready-made " + romName + " not in your library — trying conversion from your MAME zips…");
-        const bytes = await convertFromMame(main, L, recipe);
+      else if ((!found || readyBad) && (releaseMra(files, main) || await remoteMra(core.coreId, main, g))){
+        // Hack pack : sa recette prime sur le MRA de la release
+        // (MK2 n'en embarque qu'un, celui du jeu de base).
+        const recipe = hackExpect ? await remoteMra(core.coreId, main, g)
+          : releaseMra(files, main) || await remoteMra(core.coreId, main, g);
+        L(found ? "Ready-made " + romName + " has the wrong size (" + foundSize.toLocaleString("en-US") + " bytes, expected " + expect.sizeExact.toLocaleString("en-US") + ") — converting from your MAME zips instead of reusing it…"
+                : "Ready-made " + romName + " not in your library — trying conversion from your MAME zips…");
+        if (main.set === "umk3te42")
+          L("Note: umk3te42.zip must contain the IPS-patched chips (apply UMK3TE_2-0-042_Patch to u54, u63, u118, u119, u120, u121 of your umk3 set, then zip the six patched files); umk3.zip supplies the rest.");
+        let bytes = await convertFromMame(main, L, recipe);
+        if (bytes && hackExpect && hackExpect.sha256){
+          const actual = await sha256hex(bytes);
+          if (actual !== hackExpect.sha256){
+            L("Assembled ROM does not match the hack pack author's tested one (SHA-256 " + actual + ") — not written. Wrong MAME set version?", "err");
+            bytes = null;
+          } else L("Hack pack SHA-256 verified.", "ok");
+        }
         if (bytes){
           if (prog) prog.update(null, "Writing " + romName + "…");
           if (verifyRom(bytes, expect, romName, L)){
