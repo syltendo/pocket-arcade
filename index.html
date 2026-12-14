@@ -3246,7 +3246,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-14 02:28";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-14 02:35";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
 function syncSiteVersion(){ const th = document.querySelector("#tablewrap th.c-snap"); if (th) th.innerHTML = IS_ADMIN ? `<span style="font-size:10px;font-weight:400;color:var(--muted);white-space:nowrap" title="Site version (admin only)">${SITE_VERSION}</span>` : ""; }
 let OVERRIDES = {};        // key -> {fields, updated_at}
 let OVERRIDE_NOTES = {};   // key -> note text carried by an override
@@ -5836,6 +5836,13 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     try { cfg = (JSON.parse(new TextDecoder().decode(cfgRaw)) || {}).games[game]; } catch (e) {}
     if (!cfg){ L("No CPS-3 packing recipe for " + game + ".", "err"); return null; }
     const bios = cfg.chips[0];
+    // Format auteur : seuls sfiii/redearth sont "small" (un seul slot
+    // programme) ; sfiii2, jojo, jojoba et sfiii3 sont "large" (SIMM1+2),
+    // avec padding zero jusqu'a la taille fixe commune.
+    const programSlots = cfg.chips.some(c => c.name.includes("-simm2.")) ? [1, 2] : [1];
+    const large = programSlots.length > 1;
+    const lastSlot = Math.max(...cfg.chips.map(c => { const m = c.name.match(/-simm(\d+)\./); return m ? +m[1] : 0; }));
+    const slot5Lanes = cfg.chips.filter(c => c.name.includes("-simm5.")).length;
     const wanted = new Map(cfg.chips.map(c => [c.sha1, c.name]));
     if (cfg.noCdAlternative) wanted.set(cfg.noCdAlternative.sha1, bios.name);
     const zipNames = [game + ".zip", cfg.noCdSet + ".zip"];
@@ -5858,7 +5865,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       }
     };
     const readCombined = async (data, name) => {
-      const expected = (name === "50" && game !== "sfiii3") ? 0x400000 : 0x800000;
+      const expected = (name === "50" && slot5Lanes === 2) ? 0x400000 : 0x800000;
       if (data.length !== expected) return;
       const stride = (name === "10" || name === "20") ? 4 : 2;
       for (let base = 0; base < data.length; base += 0x200000 * stride){
@@ -5888,9 +5895,8 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       return null;
     }
     if (prog) prog.update(null, "Assembling " + game + ".rom…");
-    const third = game === "sfiii3";
-    const banks = third ? [0, 0x100, 0x2100, 0x4100, 0x6100, 0x8100, 0xffff] : [0, 0x100, 0x1100, 0x3100, 0x5100, 0xffff, 0xffff];
-    const expected = third ? 0x5080020 : 0x2c80020;
+    const banks = large ? [0, 0x100, 0x2100, 0x4100, 0x6100, 0x8100, 0xffff] : [0, 0x100, 0x1100, 0x3100, 0x5100, 0xffff, 0xffff];
+    const expected = large ? 0x5080020 : 0x2c80020;
     const img = new Uint8Array(expected);
     let pos = 0;
     const header = new Uint8Array(32);
@@ -5899,7 +5905,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     for (let i = 0; i < 10; i++) header[16 + i] = parseInt(hc.slice(2 * i, 2 * i + 2), 16);
     img.set(header, pos); pos += 32;
     img.set(found.get(bios.name), pos); pos += 0x80000;
-    for (const slot of (third ? [1, 2] : [1])){
+    for (const slot of programSlots){
       const a = found.get(game + "-simm" + slot + ".0"), b = found.get(game + "-simm" + slot + ".1"),
             c = found.get(game + "-simm" + slot + ".2"), d = found.get(game + "-simm" + slot + ".3");
       for (let i = 0; i < a.length; i++){
@@ -5908,9 +5914,8 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       }
       pos += a.length * 4;
     }
-    const lastSlot = third ? 6 : 5;
     for (let slot = 3; slot <= lastSlot; slot++){
-      const lanes = (slot === 5 && !third) ? 2 : 8;
+      const lanes = slot === 5 ? slot5Lanes : 8;
       for (let lane = 0; lane < lanes; lane += 2){
         const even = found.get(game + "-simm" + slot + "." + lane), odd = found.get(game + "-simm" + slot + "." + (lane + 1));
         for (let i = 0; i < even.length; i++){
@@ -5919,7 +5924,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
         pos += even.length * 2;
       }
     }
-    if (pos !== expected){ L("Packed size mismatch: " + pos + " vs " + expected + ".", "err"); return null; }
+    if (pos > expected){ L("Packed size mismatch: " + pos + " vs " + expected + ".", "err"); return null; }
     L("Assembled " + game + ".rom (" + expected.toLocaleString("en-US") + " bytes, all " + cfg.chips.length + " chips SHA-1 verified).", "ok");
     return img;
   }
@@ -6250,6 +6255,19 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       } catch (e) {}
       if (instSlot && (instSlot.md5 || instSlot.size))
         expect = { ...(expect || {}), md5: instSlot.md5 || null, sizeExact: instSlot.size || (expect && expect.sizeExact) || null };
+      // CPS-3 : la taille exacte depend du jeu, pas du core cible.
+      // Le Multi ne declare qu'un maximum, les dedies large un exact
+      // commun ; sans ceci une ancienne image small (46 661 664) etait
+      // acceptee sur le Multi et bloquait le dedie sans repacking.
+      if (core.coreId.startsWith("EmDav.CPS3")){
+        let large = !["sfiii", "redearth"].includes(main.set);
+        try {
+          const cfg = (JSON.parse(new TextDecoder().decode(files.get("Tools/CPS3/cps3_sets.json"))) || {}).games[main.set];
+          if (cfg) large = cfg.chips.some(c => c.name.includes("-simm2."));
+        } catch (e) {}
+        const size = large ? 0x5080020 : 0x2c80020;
+        expect = { ...(expect || {}), sizeExact: size, sizeMax: size };
+      }
     }
     const slotParams = coreSlot ? (typeof coreSlot.parameters === "string" ? parseInt(coreSlot.parameters, 16) : coreSlot.parameters) : null;
     const coreSpecific = slotParams != null && !isNaN(slotParams) ? !!(slotParams & 2)
@@ -6345,6 +6363,8 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     else {
       L(pid === "ng" ? "Looking for the " + (main.set || main.title) + " game folder in your library…" : "Looking for " + (romName || "the game folder") + " in your library…");
       const found = await findFile(LIB, romName, 0);
+      const foundSize = found ? (await found.getFile()).size : null;
+      const readyBad = !!found && !!expect && ((expect.sizeExact && foundSize !== expect.sizeExact) || (expect.sizeMax && foundSize > expect.sizeMax));
       if (!found && core.coreId.startsWith("jotego.")){
         L("Ready-made " + romName + " not in your library — trying conversion from your MAME zips…");
         const bytes = await convertFromMame(main, L);
@@ -6359,8 +6379,9 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
           }
         }
       }
-      else if (!found && core.coreId.startsWith("EmDav.CPS3")){
-        L("Ready-made " + romName + " not in your library — trying CPS-3 packing from your MAME zips…");
+      else if ((!found || readyBad) && core.coreId.startsWith("EmDav.CPS3")){
+        L(found ? "Ready-made " + romName + " has the wrong size (" + foundSize.toLocaleString("en-US") + " bytes, expected " + expect.sizeExact.toLocaleString("en-US") + ") — repacking from your MAME zips instead of reusing it…"
+                : "Ready-made " + romName + " not in your library — trying CPS-3 packing from your MAME zips…");
         const bytes = await packCps3(main.set, files, L, prog);
         if (bytes){
           if (prog) prog.update(null, "Writing " + romName + "…");
