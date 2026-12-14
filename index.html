@@ -3244,7 +3244,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-13 23:32";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-14 00:12";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
 function syncSiteVersion(){ const th = document.querySelector("#tablewrap th.c-snap"); if (th) th.innerHTML = IS_ADMIN ? `<span style="font-size:10px;font-weight:400;color:var(--muted);white-space:nowrap" title="Site version (admin only)">${SITE_VERSION}</span>` : ""; }
 let OVERRIDES = {};        // key -> {fields, updated_at}
 let OVERRIDE_NOTES = {};   // key -> note text carried by an override
@@ -3586,7 +3586,15 @@ async function openAdminEditor(key){
   $("af-tip").value = rec.title_tip || "";
   $("af-wiki").value = rec.wiki || "";
   $("af-series").value = rec.series || "";
-  $("af-series-list").innerHTML = [...new Set(DATA.map(r => r.series).filter(Boolean))].sort().map(s => `<option value="${esc(s)}">`).join("");
+  // Base series are arrays, Admin overrides are strings: flatten both,
+  // then dedup on a normalized key (trim/case/spacing) — a Set over the
+  // raw values kept one option per array object, hence the duplicates.
+  const seriesOpts = new Map();
+  for (const r of DATA) for (const s of [].concat(r.series || [])) {
+    const v = String(s).trim().replace(/\s+/g, " ");
+    if (v && !seriesOpts.has(v.toLowerCase())) seriesOpts.set(v.toLowerCase(), v);
+  }
+  $("af-series-list").innerHTML = [...seriesOpts.values()].sort((a, b) => a.localeCompare(b)).map(s => `<option value="${esc(s)}">`).join("");
   $("af-genres").value = (rec.genres || []).join(", ");
   const curNote = OVERRIDE_NOTES[key] !== undefined ? OVERRIDE_NOTES[key] : noteOf(rec);
   $("af-note").value = curNote || "";
