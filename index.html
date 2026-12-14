@@ -1241,8 +1241,8 @@ function renderCoreHead(){
   else if (histHtml) parts.push(histHtml);
   // Package multi-cores (Syl, 2026-12-14) : famille derivee au
   // collect de l'URL de release partagee (cores.json "pkg").
-  // Multi : chips des cores dedies inclus ; dedie : ligne
-  // "Part of the X package" + freres ; variantes/dedies sans
+  // Multi : chips "Also available as dedicated cores" ; dedie :
+  // "Dedicated core of the X package" + freres ; variantes sans
   // multi (PGM, pram0d) : "Same package". Etat installe par
   // coreId quand la carte est scannee.
   const pkg = m.pkg;
@@ -1254,11 +1254,11 @@ function renderCoreHead(){
     };
     if (pkg.k === "multi") {
       const ded = pkg.c.filter(c => c[0] !== COREVIEW.pid);
-      if (ded.length) parts.push(`<span class="pkgcores"><span class="pkg-lab">Included cores:</span> ${ded.map(chip).join("")}</span>`);
+      if (ded.length) parts.push(`<span class="pkgcores"><span class="pkg-lab">Also available as dedicated cores:</span> ${ded.map(chip).join("")}</span>`);
     } else if (pkg.k === "ded" && pkg.m) {
       const multi = pkg.c.find(c => c[0] === pkg.m);
       const sibs = pkg.c.filter(c => c[0] !== COREVIEW.pid && c[0] !== pkg.m);
-      parts.push(`<span class="pkgcores"><span class="pkg-lab">Part of the</span> <a href="#c=${encodeURIComponent(pkg.m)}">${esc(multi ? multi[2] : pkg.m)}</a> <span class="pkg-lab">package</span>${sibs.length ? `<br><span class="pkg-lab">Also included:</span> ${sibs.map(chip).join("")}` : ""}</span>`);
+      parts.push(`<span class="pkgcores"><span class="pkg-lab">Dedicated core of the</span> <a href="#c=${encodeURIComponent(pkg.m)}">${esc(multi ? multi[2] : pkg.m)}</a> <span class="pkg-lab">package</span>${sibs.length ? `<br><span class="pkg-lab">Also available:</span> ${sibs.map(chip).join("")}` : ""}</span>`);
     } else {
       // Meme plateforme pour tous (PGM) : la page est celle de la
       // plateforme, on liste toutes les variantes ; sinon freres.
@@ -3340,7 +3340,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-14 15:31";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-14 15:58";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
 function syncSiteVersion(){ const th = document.querySelector("#tablewrap th.c-snap"); if (th) th.innerHTML = IS_ADMIN ? `<span style="font-size:10px;font-weight:400;color:var(--muted);white-space:nowrap" title="Site version (admin only)">${SITE_VERSION}</span>` : ""; }
 let OVERRIDES = {};        // key -> {fields, updated_at}
 let OVERRIDE_NOTES = {};   // key -> note text carried by an override
