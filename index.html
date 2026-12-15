@@ -3003,7 +3003,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const _st = $("lb2-star");
   if (_st) _st.addEventListener("click", e => { e.stopPropagation(); if (LB_INFO_ANIM) return; openFavMenu(e.currentTarget, e.currentTarget.dataset.key); if (e.detail) e.currentTarget.blur(); });
   const _gs = $("lb2-settings");
-  if (_gs) _gs.addEventListener("click", e => { e.stopPropagation(); if (LB_INFO_ANIM) return; const r = DATA.find(x => (x.opts_key || keyOf(x)) === (e.currentTarget.dataset.optsKey || e.currentTarget.dataset.key)); if (r) openGameOptions(r); if (e.detail) e.currentTarget.blur(); });
+  if (_gs) _gs.addEventListener("click", e => { e.stopPropagation(); if (LB_INFO_ANIM) return; const r = DATA.find(x => (x.opts_key || keyOf(x)) === (e.currentTarget.dataset.optsKey || e.currentTarget.dataset.key)); if (r){ closeLB(); openGameOptions(r); } if (e.detail) e.currentTarget.blur(); });
   document.addEventListener("click", e => {
     const b = e.target.closest(".gameopts-btn");
     if (!b) return;
@@ -4320,7 +4320,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-15 09:13";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-15 09:19";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
 function syncSiteVersion(){ const th = document.querySelector("#tablewrap th.c-snap"); if (th) th.innerHTML = IS_ADMIN ? `<span style="font-size:10px;font-weight:400;color:var(--muted);white-space:nowrap" title="Site version (admin only)">${SITE_VERSION}</span>` : ""; }
 let OVERRIDES = {};        // key -> {fields, updated_at}
 let OVERRIDE_NOTES = {};   // key -> note text carried by an override
