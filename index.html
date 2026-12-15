@@ -2775,7 +2775,7 @@ async function openGameOptions(r){
     if (cardDips && Object.keys(cardDips).length)
       draft.savedDips = { ...draft.defaultDips, ...cardDips };
     if (state.inputPersistExists)
-      notes.push("Pocket input_persist.json present (Save will ask to back it up and remove it before writing controls)");
+      notes.push("saved Pocket control mapping found");
     if (!state.coreInstalled) notes.push("core not installed on card");
     else if ((entry.input?.[1] === 2 || entry.interact?.[1] === 2) && !state.instanceExists)
       notes.push("this version is not installed on card");
@@ -2844,16 +2844,11 @@ async function openGameOptions(r){
   });
   let inputPersistConfirmOpen = false;
   const confirmInputPersistRemoval = async () => {
-    const path = "Settings/" + activeEntry.coreDir + "/Input/_core/input_persist.json";
     inputPersistConfirmOpen = true;
     try {
-      return await askConfirm(path + " exists on the card and would override the Input preset.\n\n"
-        + "Its format is not verified, so Pocket Arcade will not guess or overwrite it. "
-        + "Back it up as " + path + ".bak-pocket-arcade (an existing backup is kept, never overwritten), "
-        + "remove the original, then save these controls?\n\n"
-        + "This resets the Pocket's saved control mapping for the whole " + activeEntry.coreDir
-        + " core, like resetting it in the Pocket itself. The backup stays on the card.",
-        "Back up, remove and Save", true);
+      return await askConfirm("Replace the control mapping saved on the Pocket for this core?\n\n"
+        + "Your new controls will be saved instead.",
+        "Replace and Save", true);
     } finally { inputPersistConfirmOpen = false; }
   };
   saveBtn.addEventListener("click", async () => {
@@ -2865,7 +2860,7 @@ async function openGameOptions(r){
     let removeInputPersist = false;
     if (controlsDirty && activeEntry.input?.[1] && cardState?.inputPersistExists){
       if (!(await confirmInputPersistRemoval())){
-        renderControls("Save cancelled — input_persist.json left untouched and your draft kept.");
+        renderControls("Save cancelled — your draft is kept.");
         return;
       }
       removeInputPersist = true;
@@ -2893,7 +2888,7 @@ async function openGameOptions(r){
         renderControls("Confirmation needed before saving controls…");
         if (!(await confirmInputPersistRemoval())){
           saving = false; versionSel.disabled = false;
-          renderControls("Save cancelled — input_persist.json left untouched and your draft kept.");
+          renderControls("Save cancelled — your draft is kept.");
           return;
         }
         removeInputPersist = true; payload.removeInputPersist = true;
@@ -4289,7 +4284,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-15 02:04";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-15 02:07";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
 function syncSiteVersion(){ const th = document.querySelector("#tablewrap th.c-snap"); if (th) th.innerHTML = IS_ADMIN ? `<span style="font-size:10px;font-weight:400;color:var(--muted);white-space:nowrap" title="Site version (admin only)">${SITE_VERSION}</span>` : ""; }
 let OVERRIDES = {};        // key -> {fields, updated_at}
 let OVERRIDE_NOTES = {};   // key -> note text carried by an override
