@@ -3286,7 +3286,21 @@ async function scanCardInner(picked){
   const foundVers = {};
   const foundPaths = {};
   const notePath = (k, set, path) => { if (!k || !path) return; const d = foundPaths[k] || (foundPaths[k] = {}); const kk = set || ""; if (!d[kk]) d[kk] = path; };
-  const note = (s, path) => { const k = set2key[s]; if (!k) return; found.add(k); (foundVers[k] || (foundVers[k] = new Set())).add(s); notePath(k, s, path); };
+  // « On card » doit dire la même chose que le bouton de ligne du pilote
+  // (Syl, 2026-12-14 : genre + On card listait des jeux affichant un
+  // bouton Install). Une ROM seule, ou dans le dossier d'une autre
+  // plateforme, ne suffit donc plus : il faut, dans le dossier de la
+  // plateforme du jeu, la ROM ET un JSON d'instance au titre du jeu —
+  // ou un .neo/.mlz (NeoMillie lance directement), un dossier Darksoft,
+  // ou le cas jsonless (aucun JSON sur la plateforme, ROM présente et
+  // core installé, ex. bazset Asuka). Les preuves sont d'abord
+  // collectées par dossier de plateforme, puis résolues par jeu.
+  const squish = s => (s || "").toLowerCase().replace(/[^a-z0-9]+/g, "");
+  const platOf = path => { const seg = String(path).split("/"); return seg.length > 2 ? seg[1].toLowerCase() : ""; };
+  const romEv = {};   // key -> { dossierPlateforme: [{set, path, dir}] }
+  const neoEv = {};
+  const addEv = (map, k, set, path, dir) => { const p = platOf(path); if (!k || !p) return; const d = map[k] || (map[k] = {}); (d[p] || (d[p] = [])).push({ set: set || null, path, dir: !!dir }); };
+  const note = (s, path, dir) => { const k = set2key[s]; if (k) addEv(romEv, k, s, path, dir); };
   // Certains cores nomment leurs ROMs librement dans leurs instance
   // JSONs (RndMnkIII : xmultm72.rom pour X Multiply) : ni le set MAME
   // ni le titre. Index par nom de fichier declare (versions[].roms) ;
@@ -3305,16 +3319,12 @@ async function scanCardInner(picked){
   });
   const noteRom = (stem, path) => {
     const e = rom2ver[stem];
-    if (!e) return;
-    found.add(e.k);
-    if (e.set) (foundVers[e.k] || (foundVers[e.k] = new Set())).add(e.set);
-    notePath(e.k, e.set, path);
+    if (e) addEv(romEv, e.k, e.set, path);
   };
   // Certains cores nomment leurs ROMs par le titre du jeu plutôt que par
   // le set MAME (pram0d : mortalkombat.rom). Index secondaire par titre
   // écrasé (minuscules, alphanumérique seul) ; un titre partagé par
   // plusieurs jeux est ignoré pour éviter les faux positifs (Syl, 2026-12-05).
-  const squish = s => (s || "").toLowerCase().replace(/[^a-z0-9]+/g, "");
   const title2ver = {};
   const addTitle = (t, k, set) => { const q = squish(t); if (q.length < 4) return; const e = title2ver[q] || (title2ver[q] = { keys: new Set(), sets: {} }); e.keys.add(k); if (set) (e.sets[k] || (e.sets[k] = new Set())).add(set); };
   DATA.forEach(r => {
@@ -3323,27 +3333,88 @@ async function scanCardInner(picked){
     (r.regional || []).forEach(e => addTitle(e.t, k, r.set));
     (r.versions || []).forEach(v => addTitle(v.mtitle || v.title, k, v.set));
   });
-  const noteTitle = (name, path) => {
+  const noteTitle = (name, path, dir) => {
     const e = title2ver[squish(name)];
     if (!e || e.keys.size !== 1) return;
     const k = [...e.keys][0];
-    found.add(k);
     const ss = e.sets[k];
-    if (ss && ss.size === 1) (foundVers[k] || (foundVers[k] = new Set())).add([...ss][0]);
-    notePath(k, ss && ss.size === 1 ? [...ss][0] : null, path);
+    addEv(romEv, k, ss && ss.size === 1 ? [...ss][0] : null, path, dir);
   };
+  const jsonEv = {};   // dossierPlateforme -> {names, count} des JSON d'instance
+  const corePlat = {}; // coreId -> dossiers de plateforme où son dossier Assets apparaît
+  const neoGames = DATA
+    .filter(r => (r.platforms || []).some(p => ["neogeo", "neomillie"].includes(pidOfString(p))))
+    .map(r => ({ k: keyOf(r), titles: [r.title, ...(r.versions || []).map(v => v.title), ...(r.regional || []).map(e => e.t)].map(squish).filter(t => t.length >= 4) }));
   for (const [name, isFile, inCommon, path] of entries) {
+    const seg = path.split("/");
+    if (seg.length > 3 && seg[2].toLowerCase() !== "common") {
+      const cid = seg[2].toLowerCase();
+      (corePlat[cid] || (corePlat[cid] = new Set())).add(seg[1].toLowerCase());
+    }
     if (isFile) {
       // Un JSON d'instance seul ne prouve rien : l'installation d'un
-      // core depose les JSONs de TOUS ses jeux, ROM ou pas (Syl,
-      // 2026-12-10 — "On card" listait des jeux non installes).
-      // Seules les ROMs comptent (.rom/.zip, stems declares, titres).
+      // core dépose les JSONs de TOUS ses jeux, ROM ou pas (Syl,
+      // 2026-12-10). Il ne sert ici qu'à confirmer une ROM présente
+      // dans la même plateforme (dossier core, genre folders, ou
+      // racine plateforme type EmDav Sega X/Y ; jamais common/).
+      if (/\.json$/i.test(name) && !name.startsWith("._") && seg.length > 2 && seg[2].toLowerCase() !== "common") {
+        const p = seg[1].toLowerCase();
+        const e = jsonEv[p] || (jsonEv[p] = { names: new Set(), count: 0 });
+        e.names.add(squish(name.replace(/\.json$/i, ""))); e.count++;
+      }
+      const nm = name.match(/^(.+)\.(neo|mlz)$/i);
+      if (nm) {
+        // Même matcher que le pilote : titre en préfixe, pas de chiffre
+        // ni de x juste après (Metal Slug ≠ Metal Slug 2 / X) ; le
+        // titre le plus long gagne (Samurai Shodown V Special).
+        const stem = squish(nm[1]);
+        let best = null, bestLen = 0;
+        for (const g of neoGames) for (const t of g.titles)
+          if (t.length > bestLen && stem.startsWith(t) && !/^[0-9x]/.test(stem.slice(t.length))) { best = g.k; bestLen = t.length; }
+        if (best) addEv(neoEv, best, null, path);
+      }
       const m = name.match(/^(.+)\.(zip|rom)$/i);
       if (m) { if (set2key[m[1]]) note(m[1], path); else noteTitle(m[1], path); }
       const rm = name.match(/^(.+)\.[a-z0-9]+$/i);
-      if (rm) noteRom(rm[1].toLowerCase(), path);
-    } else if (inCommon) { if (set2key[name]) note(name, path); else noteTitle(name, path); }
+      if (rm && !/\.(json|neo|mlz)$/i.test(name)) noteRom(rm[1].toLowerCase(), path);
+    } else if (inCommon) { if (set2key[name]) note(name, path, true); else noteTitle(name, path, true); }
     scanTick();
+  }
+  // Résolution par jeu, plateforme par plateforme : le dossier réel
+  // peut différer du pid de la base (ng, cps3re…) — on le retrouve via
+  // le dossier du core (cores.json), comme le pilote via la Library.
+  if (!CORES) await new Promise(r => ensureCores(r));
+  const coresOn = new Set(Object.keys(coresFound || {}));
+  for (const r of DATA) {
+    const k = keyOf(r);
+    if (!romEv[k] && !neoEv[k]) continue;
+    const titles = [r.title, ...(r.versions || []).map(v => v.title), ...(r.regional || []).map(e => e.t)].map(squish);
+    let done = false;
+    for (const p of (r.platforms || [])) {
+      if (done) break;
+      const dbPid = pidOfString(p);
+      const cs = ((CORES && CORES[dbPid] && CORES[dbPid].cs) || []).map(c => c.i.toLowerCase());
+      const folders = new Set([dbPid]);
+      if (dbPid === "neogeo" || dbPid === "neomillie") folders.add("ng");
+      for (const cid of cs) for (const f of (corePlat[cid] || [])) folders.add(f);
+      for (const f of folders) {
+        const neo = neoEv[k] && neoEv[k][f];
+        if (neo) { found.add(k); notePath(k, null, neo[0].path); done = true; break; }
+        const roms = romEv[k] && romEv[k][f];
+        if (!roms) continue;
+        const je = jsonEv[f];
+        const jsonThere = !!(je && titles.some(t => je.names.has(t)));
+        const jsonless = (!je || !je.count) && cs.some(cid => coresOn.has(cid));
+        const darksoft = (dbPid === "neogeo" || dbPid === "neomillie") && roms.some(ev => ev.dir);
+        if (!jsonThere && !jsonless && !darksoft) continue;
+        found.add(k);
+        for (const ev of roms) {
+          if (ev.set) (foundVers[k] || (foundVers[k] = new Set())).add(ev.set);
+          notePath(k, ev.set, ev.path);
+        }
+        done = true; break;
+      }
+    }
   }
   if (!found.size) { st.textContent = `No arcade games found in "${root.name || "that folder"}" — pick the SD card itself.`; return; }
   const oldCores = CARD && CARD.cores, oldCts = CARD && CARD.cts;
@@ -3382,7 +3453,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-14 16:33";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-14 17:12";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
 function syncSiteVersion(){ const th = document.querySelector("#tablewrap th.c-snap"); if (th) th.innerHTML = IS_ADMIN ? `<span style="font-size:10px;font-weight:400;color:var(--muted);white-space:nowrap" title="Site version (admin only)">${SITE_VERSION}</span>` : ""; }
 let OVERRIDES = {};        // key -> {fields, updated_at}
 let OVERRIDE_NOTES = {};   // key -> note text carried by an override
