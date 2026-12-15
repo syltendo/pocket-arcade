@@ -454,7 +454,7 @@
   .viewswitch button.on,.titleswitch button.on{background:var(--accent);color:#fff;font-weight:600}
   .viewswitch button:not(.on):hover,.titleswitch button:not(.on):hover{color:var(--text)}
   .secswitch-toolbar{margin-left:0;flex:none}
-  .secswitch-toolbar button{height:29px;box-sizing:border-box;padding-top:0;padding-bottom:0}
+  .secswitch-toolbar button{height:29px;box-sizing:border-box;padding-top:0;padding-bottom:0;text-transform:uppercase}
   .secswitch-toolbar button.on{background:#fff;color:#000}
   #cardswitch button.on[data-card="on"],#cardswitch button.on[data-card="not"]{background:var(--hl);color:var(--hl-text)}
   .setwrap{position:relative;margin-left:8px}
@@ -4304,7 +4304,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-15 08:37";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-15 08:41";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
 function syncSiteVersion(){ const th = document.querySelector("#tablewrap th.c-snap"); if (th) th.innerHTML = IS_ADMIN ? `<span style="font-size:10px;font-weight:400;color:var(--muted);white-space:nowrap" title="Site version (admin only)">${SITE_VERSION}</span>` : ""; }
 let OVERRIDES = {};        // key -> {fields, updated_at}
 let OVERRIDE_NOTES = {};   // key -> note text carried by an override
