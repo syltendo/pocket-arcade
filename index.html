@@ -3453,7 +3453,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-14 19:13";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-14 19:26";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
 function syncSiteVersion(){ const th = document.querySelector("#tablewrap th.c-snap"); if (th) th.innerHTML = IS_ADMIN ? `<span style="font-size:10px;font-weight:400;color:var(--muted);white-space:nowrap" title="Site version (admin only)">${SITE_VERSION}</span>` : ""; }
 let OVERRIDES = {};        // key -> {fields, updated_at}
 let OVERRIDE_NOTES = {};   // key -> note text carried by an override
@@ -7865,11 +7865,12 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   }
 
   // --- Popup versions (Syl, 2026-12-14) ---------------------------
-  // Seulement quand plusieurs versions existent : principale cochee
-  // par defaut a l'installation, versions deja sur la carte marquees
-  // et cochees, region/revision (label) + setname affiches. Une seule
-  // version garde le comportement direct, Neo Geo aussi (formats
-  // Darksoft/.neo inchanges, boutons separes).
+  // Plusieurs versions : principale cochee par defaut a
+  // l'installation, versions deja sur la carte marquees et cochees,
+  // region/revision (label) + setname affiches. Une seule version :
+  // meme popup, juste pour info, sans coche (Syl, 2026-12-14).
+  // Neo Geo garde le comportement direct (formats Darksoft/.neo
+  // inchanges, boutons separes).
   function relevantVersions(g, scopePid){
     const vs = g.versions || [];
     if (!scopePid) return vs;
@@ -7908,6 +7909,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   function chooseVersions(g, states, initialMode){
     return new Promise(resolve => {
       let mode = initialMode, settled = false;
+      const single = states.length === 1;
       const finish = value => { if (!settled){ settled = true; resolve(value); } };
       const pop = openPilotPopup("Versions — " + g.title, [{ label: "Cancel" }], () => finish(null));
       const main = (g.versions || [])[0];
@@ -7922,16 +7924,19 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
         // conservees telles quelles, pas reinstallees : le compteur
         // ne porte que sur les nouvelles.
         const n = boxes.filter(x => x.cb.checked && (mode === "remove" || !x.installed)).length;
-        go.textContent = (mode === "install" ? "Install selected" : "Remove selected") + (n ? " (" + n + ")" : "");
+        go.textContent = single ? (mode === "install" ? "Install" : "Remove")
+          : (mode === "install" ? "Install selected" : "Remove selected") + (n ? " (" + n + ")" : "");
         go.classList.toggle("danger", mode === "remove");
         go.disabled = !n;
         swap.textContent = mode === "install" ? "Remove versions" : "Install more versions";
-        swap.style.display = states.some(x => x.installed) ? "" : "none";
+        swap.style.display = !single && states.some(x => x.installed) ? "" : "none";
       };
       const render = () => {
         pop.body.innerHTML = "";
         const intro = document.createElement("div"); intro.className = "pp-note";
-        intro.textContent = mode === "install"
+        intro.textContent = single
+          ? (mode === "install" ? "This game has one version." : "Remove this version from the card? The core stays.")
+          : mode === "install"
           ? "Check the versions to install. Versions already on the card stay unless you remove them."
           : "Check the versions to remove. The core and the other versions stay.";
         pop.body.appendChild(intro);
@@ -7939,13 +7944,14 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
         pop.body.appendChild(list);
         boxes = states.map(({ v, installed }) => {
           const lab = document.createElement("label"); lab.className = "ask-check";
+          if (single) lab.style.cursor = "default";
           const cb = document.createElement("input"); cb.type = "checkbox";
-          cb.checked = mode === "install" ? (installed || v === main) : installed;
+          cb.checked = single || (mode === "install" ? (installed || v === main) : installed);
           cb.dataset.set = v.set || "";
           const mainEl = document.createElement("span"); mainEl.className = "pp-vermain";
           const name = document.createElement("span"); name.className = "pp-vername";
           name.textContent = v.label || v.title || v.set || "Version";
-          if (v === main) name.textContent += " · main version";
+          if (!single && v === main) name.textContent += " · main version";
           const meta = document.createElement("div"); meta.className = "pp-vermeta";
           const bits = [];
           if (v.title && v.title !== v.label && v.title !== v.set) bits.push(v.title);
@@ -7960,7 +7966,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
           const state = document.createElement("span");
           state.className = "pp-verstate" + (installed ? " on" : "");
           state.textContent = installed ? "✓ Installed" : "Not installed";
-          lab.append(cb, mainEl, state);
+          if (single) lab.append(mainEl, state); else lab.append(cb, mainEl, state);
           list.appendChild(lab);
           cb.addEventListener("change", sync);
           return { v, installed, cb };
@@ -7984,10 +7990,11 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     const pid = scopePid || ppid((g.platforms || [])[0] || "");
     const scan = await scanPlatform(pid);
     const isNgGame = (g.platforms || []).map(ppid).some(x => x === "neogeo" || x === "neomillie" || x === "ng");
-    const versions = isNgGame ? [] : relevantVersions(g, scopePid);
+    let versions = isNgGame ? [] : relevantVersions(g, scopePid);
+    if (!isNgGame && !versions.length) versions = [{ set: g.set, title: g.title, cores: g.platforms || [] }];
     b.disabled = true;
     showBar();
-    if (versions.length > 1){
+    if (versions.length >= 1){
       const inst = await gameInstalled(g, scan, scopePid);
       if (!inst && !LIB){ askAlert("Pick your ROM library in the sidebar first."); b.disabled = false; return; }
       const states = await versionStates(g, versions, scopePid);
