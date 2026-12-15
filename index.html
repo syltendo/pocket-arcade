@@ -287,6 +287,7 @@
   .snapcell{width:1%;white-space:nowrap}
   .snap{object-fit:contain;border-radius:6px;background:#000;display:block}
   .snap.dar{object-fit:fill}
+  .snap.dar-crop{object-fit:cover}
   .snap-h{max-width:155px}
   .snap-v{max-width:155px}
   body.shot-s .snap-h,body.shot-s .snap-v{max-width:125px}
@@ -492,6 +493,7 @@
   .card-snap{position:relative;background:#000;aspect-ratio:4/3;display:flex;align-items:center;justify-content:center;flex:none;min-height:0}
   .card-snap img.snap{width:100%;height:100%;min-width:0;min-height:0;object-fit:contain;image-rendering:pixelated;cursor:zoom-in;border-radius:0}
   .card-snap img.snap.dar{object-fit:fill}
+  .card-snap img.snap.dar-crop{object-fit:cover}
   .card-snap .vidtag{position:absolute;left:6px;bottom:6px;background:rgba(0,0,0,.75);color:#fff;font-size:11px;padding:2px 8px;border-radius:10px;pointer-events:none}
 .rflag{display:inline-block;width:1.28em;height:.96em;border-radius:2px;vertical-align:-.13em;margin-right:.22em;box-shadow:inset 0 0 0 1px rgba(130,145,165,.4)}
   .card-nosnap{color:var(--muted);font-size:12px}
@@ -1859,7 +1861,7 @@ function cardHtml(r){
   const meta2 = [DISP.cols.genre ? ((r.genres && r.genres.length ? r.genres : (r.genre ? [r.genre] : [])).map(g => `<span class="flink" data-genre="${esc(g)}" title="Show only this genre">${esc(g)}</span>`).join(", ") || "—") : "", DISP.cols.players ? playersPart.trim() : ""].filter(Boolean).join(" · ");
   const coreLineHtml = DISP.cols.core ? `<div class="card-meta">${coreLine}</div>` : "";
   return `<div class="card">
-    ${DISP.cols.snap ? `<div class="card-snap"${r.dar?` style="aspect-ratio:${r.dar}"`:""}>${thumbOf(r) ? `<img class="snap${r.dar?" dar":""}" loading="lazy" src="${esc(snapUrl(thumbOf(r)))}" data-lbi="${r._lbi}" alt="" title="Click to enlarge">${vid}` : `<span class="card-nosnap">No screenshot</span>`}${thumbOf(r) ? favBtn : favBtnStatic}</div>` : ""}
+    ${DISP.cols.snap ? `<div class="card-snap"${r.dar?` style="aspect-ratio:${r.dar}"`:""}>${thumbOf(r) ? `<img class="snap${r.dar?" dar":""}${r.snap_crop?" dar-crop":""}" loading="lazy" src="${esc(snapUrl(thumbOf(r)))}" data-lbi="${r._lbi}" alt="" title="Click to enlarge">${vid}` : `<span class="card-nosnap">No screenshot</span>`}${thumbOf(r) ? favBtn : favBtnStatic}</div>` : ""}
     <div class="card-body">
       <div class="card-title">${ts.headHtml}${wikiHtml}${kindHtml}${cardPill(r)}${gameOptionsBtnHtml(r)}${adminBtnHtml(r)}</div>
       ${ts.subsHtml}
@@ -1966,7 +1968,7 @@ function apply(){
       : r.brew ? ' <span class="badge b-brew">HOMEBREW</span>' : "")
       + (r.proto ? ' <span class="badge b-proto">PROTO</span>' : "");
     return `<tr data-pkey="${esc(keyOf(r))}">
-    <td class="snapcell c-snap">${thumbOf(r)?`<span class="snapwrap"><img class="snap ${r.vertical?"snap-v":"snap-h"}${r.dar?" dar":""}"${r.dar?` style="aspect-ratio:${r.dar}"`:""} loading="lazy" src="${esc(snapUrl(thumbOf(r)))}" data-title="${esc(r.title)}" data-lbi="${r._lbi}" alt="" title="Click to enlarge">${favBtn}</span>`:`${favBtnStatic}`}</td>
+    <td class="snapcell c-snap">${thumbOf(r)?`<span class="snapwrap"><img class="snap ${r.vertical?"snap-v":"snap-h"}${r.dar?" dar":""}${r.snap_crop?" dar-crop":""}"${r.dar?` style="aspect-ratio:${r.dar}"`:""} loading="lazy" src="${esc(snapUrl(thumbOf(r)))}" data-title="${esc(r.title)}" data-lbi="${r._lbi}" alt="" title="Click to enlarge">${favBtn}</span>`:`${favBtnStatic}`}</td>
     <td class="title"><span class="gtitle">${ts.headHtml}</span>${wikiHtml}${kindHtml}${gameOptionsBtnHtml(r, true)}${ts.subsHtml}${noteHtml}${myNoteHtml(r)}${myNoteBtn(r)}${adminBtnHtml(r)}</td>
     <td class="c-year">${r.year ? `<span class="flink" data-year="${r.year}" title="Show only ${r.year}">${r.year}</span>` : "—"}</td>
     <td class="c-pub">${r.manufacturer ? `<span class="flink" data-pub="${esc(r.manufacturer)}" title="Show only this publisher">${esc(r.manufacturer)}</span>` : "—"}</td>
@@ -2447,7 +2449,7 @@ function pocketVisualSvg(r, c, mapOverride, selectedKey, renamedMap){
     + `<path class="go-body" d="M240 72h280q10 0 10 10v470q0 26-26 26H256q-26 0-26-26V82q0-10 10-10z"/>`
     + `<rect class="go-glass" x="237" y="79" width="286" height="267" rx="8"/>`
     + `<rect class="go-screen" x="266" y="106" width="228" height="205"/>`
-    + (shot ? `<image class="go-shot" href="${esc(shot)}" x="${shotX}" y="${shotY}" width="${shotW}" height="${shotH}" preserveAspectRatio="none" clip-path="url(#go-screen-clip)"/>`
+    + (shot ? `<image class="go-shot" href="${esc(shot)}" x="${shotX}" y="${shotY}" width="${shotW}" height="${shotH}" preserveAspectRatio="${r.snap_crop ? "xMidYMid slice" : "none"}" clip-path="url(#go-screen-clip)"/>`
       : `<text class="go-screentitle" x="380" y="216">${esc(title)}</text>`)
     + `<path class="go-divider" d="M230 346h300"/>`
     + `<path class="go-dpad" d="M281.5 373.5h25v25h25v25h-25v25h-25v-25h-25v-25h25z"/>`
@@ -2500,7 +2502,7 @@ function padVisualSvg(r, c, mapOverride, selectedKey, renamedMap){
     + `<defs><clipPath id="go-monitor-screen-clip"><rect x="166" y="54" width="428" height="240.75"/></clipPath></defs>`
     + `<rect class="go-monitor" x="150" y="38" width="460" height="276" rx="14"/>`
     + `<rect class="go-screen" x="166" y="54" width="428" height="240.75"/>`
-    + (shot ? `<image class="go-shot" href="${esc(shot)}" x="${shotX}" y="${shotY}" width="${shotW}" height="${shotH}" preserveAspectRatio="none" clip-path="url(#go-monitor-screen-clip)"/>`
+    + (shot ? `<image class="go-shot" href="${esc(shot)}" x="${shotX}" y="${shotY}" width="${shotW}" height="${shotH}" preserveAspectRatio="${r.snap_crop ? "xMidYMid slice" : "none"}" clip-path="url(#go-monitor-screen-clip)"/>`
       : `<text class="go-screentitle" x="380" y="180">${esc(title)}</text>`)
     + `<path class="go-monitor-stand" d="M350 314h60l14 32h-88z"/>`
     + `<rect class="go-monitor-stand" x="285" y="346" width="190" height="10" rx="5"/>`
@@ -3187,7 +3189,7 @@ function showLBMedia(){
     $("lb-imgwrap").hidden = false;
     $("lb-crt-img").hidden = !DISP.crtsnap;
     lb.style.aspectRatio = ""; lb.style.removeProperty("--lbrn");
-    lb.style.objectFit = r.dar ? "fill" : "";
+    lb.style.objectFit = r.snap_crop ? "cover" : (r.dar ? "fill" : "");
     if (r.dar) { const _dp = r.dar.split("/"); fitLB(lb, +_dp[0], +_dp[1]); lb.onload = null; }
     else lb.onload = () => fitLB(lb, lb.naturalWidth, lb.naturalHeight);
     lb.src = it.src;
@@ -4366,7 +4368,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-15 13:20";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-15 13:25";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
 function syncSiteVersion(){ const th = document.querySelector("#tablewrap th.c-snap"); if (th) th.innerHTML = IS_ADMIN ? `<span style="font-size:10px;font-weight:400;color:var(--muted);white-space:nowrap" title="Site version (admin only)">${SITE_VERSION}</span>` : ""; }
 let OVERRIDES = {};        // key -> {fields, updated_at}
 let OVERRIDE_NOTES = {};   // key -> note text carried by an override
