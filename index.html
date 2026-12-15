@@ -643,7 +643,9 @@
   .go-pocket .go-lab.fixed{fill:var(--muted);font-weight:500;cursor:default}
   .go-pocket .go-leader.fixed{stroke:var(--muted);stroke-width:1;stroke-dasharray:2 4;opacity:.55}
   .go-pocket .go-leader{stroke:var(--muted);stroke-width:1.1;stroke-dasharray:3 3}
-  .go-swapbar{margin-top:6px;min-height:76px;color:var(--muted);font-size:13px;line-height:1.45}
+  .go-swapbar{margin-top:6px;min-height:80px;color:var(--muted);font-size:13px;line-height:1.45}
+  .go-swapbar>[data-goswapstatus]{display:block;min-height:38px}
+  .go-updatenote{margin-top:4px;color:var(--accent);font-size:13px;line-height:1.45}
   /* Pocket / 6-button pad visual toggle (M30 blueprint, Syl 2026-12-15). */
   .go-visualtoggle{display:flex;justify-content:center;margin:0 auto 2px}
   .go-visualtoggle button{font:inherit;font-size:12.5px;font-weight:650;background:var(--panel2);color:var(--muted);border:1px solid var(--line);padding:5px 14px;cursor:pointer}
@@ -2628,8 +2630,9 @@ async function openGameOptions(r){
     + `<div class="go-sub">${esc(r.title)}</div>`
     + `<div class="go-layout"><div class="go-left"><div class="go-visualtoggle" role="group" aria-label="Controls visual"><button type="button" data-govisualmode="pocket" aria-pressed="${visualMode === "pocket"}">Analogue Pocket</button><button type="button" data-govisualmode="pad" aria-pressed="${visualMode === "pad"}" title="6-button pad (docked): face buttons match Pocket positions; L/R shoulders match">6-button pad</button></div><div data-govisual></div>`
     + `<div class="go-other" data-goother></div>`
-    + `<div class="go-swapbar"><span data-goswapstatus aria-live="polite">${swapHint}</span></div>`
-    + (entries.some(e => e.input) ? `<div class="go-src" data-goupdatenote>A core update may overwrite control remapping; DIP/options survive core updates.</div>` : "")
+    + `<div class="go-swapbar"><span data-goswapstatus aria-live="polite">${swapHint}</span>`
+    + (entries.some(e => e.input) ? `<div class="go-updatenote" data-goupdatenote>A core update may overwrite control remapping; DIP/options survive core updates.</div>` : "")
+    + `</div>`
     + `</div>`
     + `<div class="go-sec"><label class="go-version"><span>Version / core</span><select data-goversion aria-label="Version / core">${entries.map(e => `<option value="${e._id}"${e === activeEntry ? " selected" : ""}>${esc(entryLabel(e))}</option>`).join("")}</select></label>`
     + `<div class="go-dipscroll"><h4>DIP switches / core options <span class="go-secscope" data-godipscope></span></h4><div class="go-grid" data-godips></div>`
@@ -4383,7 +4386,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-15 15:15";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-15 15:39";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
 function syncSiteVersion(){ const th = document.querySelector("#tablewrap th.c-snap"); if (th) th.innerHTML = IS_ADMIN ? `<span style="font-size:10px;font-weight:400;color:var(--muted);white-space:nowrap" title="Site version (admin only)">${SITE_VERSION}</span>` : ""; }
 let OVERRIDES = {};        // key -> {fields, updated_at}
 let OVERRIDE_NOTES = {};   // key -> note text carried by an override
