@@ -3453,7 +3453,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-14 20:02";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-14 20:41";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
 function syncSiteVersion(){ const th = document.querySelector("#tablewrap th.c-snap"); if (th) th.innerHTML = IS_ADMIN ? `<span style="font-size:10px;font-weight:400;color:var(--muted);white-space:nowrap" title="Site version (admin only)">${SITE_VERSION}</span>` : ""; }
 let OVERRIDES = {};        // key -> {fields, updated_at}
 let OVERRIDE_NOTES = {};   // key -> note text carried by an override
@@ -5238,6 +5238,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     let romEl = null;
     for (const el of doc.getElementsByTagName("rom")) if (el.getAttribute("index") === "0"){ romEl = el; break; }
     if (!romEl) throw new Error("no rom index 0 in the MRA recipe");
+    const usedCrcs = new Set();
     const getPart = (el) => {
       const name = el.getAttribute("name");
       const crcAttr = (el.getAttribute("crc") || "").toLowerCase() || null;
@@ -5254,6 +5255,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
         throw new Error("part not found in the MAME zip: " + (name || "?") + (crcAttr ? " (crc " + crcAttr + ")" : ""));
       }
       if (crcAttr && crc32hex(data) !== crcAttr) throw new Error("CRC mismatch for " + name + " — the zip part does not match the recipe (wrong MAME set version?)");
+      usedCrcs.add(crc32hex(data));
       return data;
     };
     const slice = (el, data) => {
@@ -5309,20 +5311,59 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     for (const c of chunks){ out.set(c, o); o += c.length; }
     const md5Attr = romEl.getAttribute("md5");
     const hasPatch = [...romEl.children].some(c => c.tagName === "patch");
-    return { bytes: out, asmMd5: romEl.getAttribute("asm_md5") || (!hasPatch && md5Attr && /^[0-9a-f]{32}$/i.test(md5Attr) ? md5Attr : null) };
+    return { bytes: out, usedCrcs, asmMd5: romEl.getAttribute("asm_md5") || (!hasPatch && md5Attr && /^[0-9a-f]{32}$/i.test(md5Attr) ? md5Attr : null) };
   }
   const MRACACHE = new Map();
-  async function fetchMra(title){
-    if (MRACACHE.has(title)){
-      const v = MRACACHE.get(title);
+  async function fetchMra(title, parentTitle){
+    const cacheKey = title + "|" + (parentTitle || "");
+    if (MRACACHE.has(cacheKey)){
+      const v = MRACACHE.get(cacheKey);
       if (v) return v;
       throw new Error("HTTP 404");
     }
-    const r = await fetch("https://raw.githubusercontent.com/jotego/jtbin/master/mra/" + encodeURIComponent(title + ".mra"));
-    if (!r.ok){ MRACACHE.set(title, null); throw new Error("HTTP " + r.status); }
-    const text = await r.text();
-    MRACACHE.set(title, text);
-    return text;
+    // Jotego ne met que la version principale a la racine de mra/ ;
+    // les autres versions ont leur recette exacte dans
+    // mra/_alternatives/_<jeu>/ (audit CPS1/CPS2 2026-12-14 :
+    // 402 des 471 versions). Le dossier suit le titre principal,
+    // pas le titre regional (Tenchi wo Kurau -> _Dynasty Wars).
+    // Certaines recettes portent un x final que le titre
+    // d'instance n'a pas (Dynasty Wars ...89624B-x, SF2CE UPL
+    // bootlegx) : on essaie aussi cette variante.
+    const titles = [title];
+    if (title.endsWith(")")) titles.push(title.slice(0, -1) + "x)");
+    const bases = [];
+    for (const t of [parentTitle, title]){
+      if (!t) continue;
+      const base = t.split(" (")[0];
+      if (!bases.includes(base)) bases.push(base);
+    }
+    const folders = [];
+    for (const base of bases){
+      const words = base.split(" ");
+      const variants = [base,
+        words.length > 2 ? words[0] + words[1].charAt(0).toLowerCase() + words[1].slice(1) + " " + words.slice(2).join(" ") : base,
+        base.replace(/ /g, "")];
+      for (const v of variants) if (!folders.includes(v)) folders.push(v);
+    }
+    const candidates = [[titles[0] + ".mra"]];
+    for (const folder of folders) candidates.push(["_alternatives", "_" + folder, titles[0] + ".mra"]);
+    if (titles[1]){
+      candidates.push([titles[1] + ".mra"]);
+      for (const folder of folders) candidates.push(["_alternatives", "_" + folder, titles[1] + ".mra"]);
+    }
+    let lastStatus = 404;
+    for (const parts of candidates){
+      const url = "https://raw.githubusercontent.com/jotego/jtbin/master/mra/" + parts.map(encodeURIComponent).join("/");
+      const r = await fetch(url);
+      if (r.ok){
+        const text = await r.text();
+        MRACACHE.set(cacheKey, text);
+        return text;
+      }
+      lastStatus = r.status;
+    }
+    MRACACHE.set(cacheKey, null);
+    throw new Error("HTTP " + lastStatus);
   }
   function mraZipNames(mraText, main){
     const names = [];
@@ -6038,7 +6079,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     let derived = false;
     if (!mraText){
       L("Fetching the MRA recipe for " + main.title + "…");
-      try { mraText = await fetchMra(main.title); }
+      try { mraText = await fetchMra(main.title, main.parentTitle); }
       catch (e){
         // Jotego ne publie souvent la recette que pour la version
         // principale (ex. The Punisher World, pas USA/Hispanic) :
@@ -6047,7 +6088,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
         if (!main.parentTitle || main.parentTitle === main.title){
           L("MRA recipe not found for this game (" + e.message + ").", "err"); return null;
         }
-        try { mraText = await fetchMra(main.parentTitle); derived = true; }
+        try { mraText = await fetchMra(main.parentTitle, main.parentTitle); derived = true; }
         catch (e2){ L("MRA recipe not found for this game (" + e.message + ").", "err"); return null; }
         mraText = mraText.replace(/\sasm_md5="[^"]*"/, "");
         L("No recipe for this version — deriving it from " + main.parentTitle + " (same board layout).");
@@ -6080,6 +6121,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
           if (zipMapNames[i] === (main.set + ".zip").toLowerCase()) inMainZip.add(b);
         }
       });
+      let substitutions = 0;
       mraText = mraText.replace(/<part\b[^>]*>/g, tag => {
         const nm = (tag.match(/\bname="([^"]*)"/) || [])[1];
         if (!nm || !nm.includes(".")) return tag;
@@ -6091,14 +6133,43 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
         if (cand.length !== 1 && !inZips.has(nm.toLowerCase()))
           cand = [...inZips].filter(b => b.endsWith(suffix));
         if (cand.length !== 1) return tag;
+        substitutions++;
         return tag.replace(/\bname="[^"]*"/, 'name="' + cand[0] + '"').replace(/\scrc="[^"]*"/, "");
       });
+      main._mraSubstitutions = substitutions;
+      main._mraCloneZip = zipMapNames.includes((main.set + ".zip").toLowerCase());
     }
     L("Assembling " + main.set + ".rom from " + foundZips.join(" + ") + "…");
     const info = (givenRecipe && givenRecipe.recipe) ? givenRecipe : null;
     let res;
     try {
       res = info && info.chipLayout ? await assembleChipLayout(info.chipLayout, zipMaps) : assembleMra(mraText, zipMaps);
+      if (derived && res.usedCrcs){
+        // Derivation gardee (audit CPS1/CPS2) : sans substitution,
+        // ou avec des chips du zip clone restes inutilises, on
+        // assemblerait la ROM de l'autre region sous le nom du
+        // clone (ex. 19XX USA = programme Europe + cle USA).
+        // Refuser proprement plutot qu'ecrire une mauvaise ROM.
+        // Zip clone fusionne (contient presque toutes les parts
+        // de la recette) : controle inapplicable, on saute.
+        const cloneIdx = zipMapNames.indexOf((main.set + ".zip").toLowerCase());
+        if (cloneIdx < 0 && !main._mraSubstitutions){
+          L("No recipe for this version and no " + main.set + ".zip to derive it from — not written.", "err");
+          return null;
+        }
+        if (cloneIdx >= 0){
+          const recipeNames = new Set([...mraText.matchAll(/<part\b[^>]*\bname="([^"]*)"/g)].map(m => m[1].split("/").pop().toLowerCase()));
+          const cloneEntries = [...zipMaps[cloneIdx]].map(([n, d]) => [n.split("/").pop().toLowerCase(), d]);
+          const overlap = cloneEntries.filter(([n]) => recipeNames.has(n)).length;
+          if (recipeNames.size && overlap / recipeNames.size <= 0.5){
+            const unused = cloneEntries.filter(([, d]) => d.length >= 8192 && !res.usedCrcs.has(crc32hex(d))).map(([n]) => n);
+            if (unused.length){
+              L("Derived recipe does not use " + unused.slice(0, 4).join(", ") + " from " + main.set + ".zip — board layout differs, not written.", "err");
+              return null;
+            }
+          }
+        }
+      }
       // Builder Python bazset : MD5 du programme combine AVANT le
       // patch de substitution (ex. Gorf raw[0x33fb]=0x14).
       if (info && info.prePatchMd5 && md5hex(res.bytes) !== info.prePatchMd5){
