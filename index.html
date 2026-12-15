@@ -2413,7 +2413,7 @@ function pocketVisualSvg(r, c, mapOverride, selectedKey, renamedMap){
   const renamed = renamedMap || {};
   const lab = (key, x, y, anchor) => map[key] ? `<text class="go-lab rename${renamed[key] === map[key] ? " renamed" : ""}${selectedKey === key ? " selected" : ""}" data-go-key="${key}" tabindex="0" role="button" aria-label="Rename ${esc(map[key])}" x="${x}" y="${y}" text-anchor="${anchor}">${esc(map[key])}</text>` : "";
   const leader = (x1, y1, x2, y2, key) => `<line class="go-leader${key && selectedKey === key ? " selected" : ""}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`;
-  const btnPos = { X: "top", Y: "left", A: "right", B: "bottom",
+  const btnPos = { X: "left", Y: "top", A: "right", B: "bottom",
     L: "left shoulder", R: "right shoulder", Start: "Start", Select: "Select" };
   const btnAttrs = key => ` data-go-button="${key}" tabindex="0" role="button" aria-pressed="${selectedKey === key}" aria-label="${map[key] ? `Swap ${esc(map[key])} (${btnPos[key] || key} button)` : `Empty ${btnPos[key] || key} button — choose a control to move here`}"`;
   const btn = (key, cx, cy) => `<circle class="go-btn${map[key] ? " on" : " empty"} swap${selectedKey === key ? " selected" : ""}"${btnAttrs(key)} cx="${cx}" cy="${cy}" r="16"/>`;
@@ -2440,9 +2440,9 @@ function pocketVisualSvg(r, c, mapOverride, selectedKey, renamedMap){
     + `<path class="go-divider" d="M230 346h300"/>`
     + `<path class="go-dpad" d="M281.5 373.5h25v25h25v25h-25v25h-25v-25h-25v-25h25z"/>`
     + `<line class="go-leader fixed" x1="256.5" y1="411" x2="202" y2="411"/><text class="go-lab fixed" x="194" y="412" text-anchor="end">${esc((c.stick || "Joystick").replace(" joystick", ""))}</text>`
-    + btn("X", 459, 380) + btn("Y", 429, 410) + btn("A", 489, 410) + btn("B", 459, 440)
-    + (map.X ? leader(470, 369, 548, 352, "X") + lab("X", 556, 353, "start") : "")
-    + (map.Y ? leader(417, 421, 376, 462, "Y") + lab("Y", 368, 463, "end") : "")
+    + btn("Y", 459, 380) + btn("X", 429, 410) + btn("A", 489, 410) + btn("B", 459, 440)
+    + (map.Y ? leader(470, 369, 548, 352, "Y") + lab("Y", 556, 353, "start") : "")
+    + (map.X ? leader(417, 421, 376, 462, "X") + lab("X", 368, 463, "end") : "")
     + (map.A ? leader(505, 410, 548, 410, "A") + lab("A", 556, 411, "start") : "")
     + (map.B ? leader(459, 456, 459, 482, "B") + lab("B", 459, 497, "middle") : "")
     + small("Select", 353, 524)
@@ -2458,10 +2458,10 @@ function pocketVisualSvg(r, c, mapOverride, selectedKey, renamedMap){
 // shoulder caps peeking above the lobes, double-ring d-pad dish and
 // single-ring button dish, X/Y/Z smaller upper row, A/B/C larger
 // lower row, centre start pill and three small buttons below it.
-// Correspondence is by tested position, not button letters (Syl's
-// World Warrior hardware test, 2026-12-15): the Pocket has no printed
-// face-button labels. Pad upper-left/upper-middle/lower-left/
-// lower-middle positions send Pocket left/top/bottom/right, the pad
+// Correspondence is by APF key position, not printed button letters
+// (Syl's World Warrior hardware test, 2026-12-15): pad_btn_x/y/a/b
+// are Pocket left/top/right/bottom and pad upper-left/upper-middle/
+// lower-middle/lower-left. The pad
 // shoulders are the Pocket L/R triggers, and the pad upper-right/
 // lower-right positions are L2/R2 with no Pocket equivalent — they
 // are dock-only (APF keys pad_trig_l2/pad_trig_r2, already used by
@@ -2504,10 +2504,10 @@ function padVisualSvg(r, c, mapOverride, selectedKey, renamedMap){
     + `<circle class="go-btn unavailable" cx="333" cy="278" r="17"/><circle class="go-btn unavailable" cx="427" cy="278" r="17"/>`
     + `<circle class="go-btn${map.Select ? " on" : " empty"} swap${selectedKey === "Select" ? " selected" : ""}"${btnAttrs("Select", "select")} cx="380" cy="278" r="17"/>`
     + (map.Select ? lab("Select", 380, 324, "middle") : "")
-    + face("Y", "upper-left", 480, 194, 26) + face("X", "upper-middle", 533, 167, 26) + face("Z", "upper-right", 592, 150, 26)
+    + face("X", "upper-left", 480, 194, 26) + face("Y", "upper-middle", 533, 167, 26) + face("Z", "upper-right", 592, 150, 26)
     + face("B", "lower-left", 502, 273, 36) + face("A", "lower-middle", 568, 238, 36) + face("C", "lower-right", 634, 209, 36)
-    + (map.Y ? leader(462, 174, 436, 138, "Y") + lab("Y", 428, 124, "middle") : "")
-    + (map.X ? leader(533, 141, 533, 112, "X") + lab("X", 533, 98, "middle") : "")
+    + (map.X ? leader(462, 174, 436, 138, "X") + lab("X", 428, 124, "middle") : "")
+    + (map.Y ? leader(533, 141, 533, 112, "Y") + lab("Y", 533, 98, "middle") : "")
     + (map.L ? leader(150, 60, 105, 60, "L") + lab("L", 97, 61, "end") : "")
     + (map.B ? leader(488, 306, 470, 338, "B") + lab("B", 462, 356, "middle") : "")
     + (map.A ? leader(568, 274, 568, 308, "A") + lab("A", 568, 326, "middle") : "")
@@ -4337,7 +4337,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-15 10:13";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-15 10:16";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
 function syncSiteVersion(){ const th = document.querySelector("#tablewrap th.c-snap"); if (th) th.innerHTML = IS_ADMIN ? `<span style="font-size:10px;font-weight:400;color:var(--muted);white-space:nowrap" title="Site version (admin only)">${SITE_VERSION}</span>` : ""; }
 let OVERRIDES = {};        // key -> {fields, updated_at}
 let OVERRIDE_NOTES = {};   // key -> note text carried by an override
