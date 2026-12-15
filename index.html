@@ -2412,7 +2412,9 @@ function pocketVisualSvg(r, c, mapOverride, selectedKey, renamedMap){
   const renamed = renamedMap || {};
   const lab = (key, x, y, anchor) => map[key] ? `<text class="go-lab rename${renamed[key] === map[key] ? " renamed" : ""}${selectedKey === key ? " selected" : ""}" data-go-key="${key}" tabindex="0" role="button" aria-label="Rename ${esc(map[key])}" x="${x}" y="${y}" text-anchor="${anchor}">${esc(map[key])}</text>` : "";
   const leader = (x1, y1, x2, y2, key) => `<line class="go-leader${key && selectedKey === key ? " selected" : ""}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`;
-  const btnAttrs = key => ` data-go-button="${key}" tabindex="0" role="button" aria-pressed="${selectedKey === key}" aria-label="${map[key] ? `Swap ${esc(map[key])}` : `Empty ${key} button — choose a control to move here`}"`;
+  const btnPos = { X: "top", Y: "left", A: "right", B: "bottom",
+    L: "left shoulder", R: "right shoulder", Start: "Start", Select: "Select" };
+  const btnAttrs = key => ` data-go-button="${key}" tabindex="0" role="button" aria-pressed="${selectedKey === key}" aria-label="${map[key] ? `Swap ${esc(map[key])} (${btnPos[key] || key} button)` : `Empty ${btnPos[key] || key} button — choose a control to move here`}"`;
   const btn = (key, cx, cy) => `<circle class="go-btn${map[key] ? " on" : " empty"} swap${selectedKey === key ? " selected" : ""}"${btnAttrs(key)} cx="${cx}" cy="${cy}" r="16"/>`;
   const small = (key, cx, cy) => `<circle class="go-btn${map[key] ? " on" : " empty"} swap${selectedKey === key ? " selected" : ""}"${btnAttrs(key)} cx="${cx}" cy="${cy}" r="10"/>`;
   const title = r.title.length > 27 ? r.title.slice(0, 26) + "…" : r.title;
@@ -2455,9 +2457,12 @@ function pocketVisualSvg(r, c, mapOverride, selectedKey, renamedMap){
 // shoulder caps peeking above the lobes, double-ring d-pad dish and
 // single-ring button dish, X/Y/Z smaller upper row, A/B/C larger
 // lower row, centre start pill and three small buttons below it.
-// Correspondence with the Pocket keys (Syl's hardware test,
-// 2026-12-15): A/B/X/Y keep their letter, the pad shoulders are the
-// Pocket L/R triggers, and face Z/C have no Pocket equivalent — they
+// Correspondence is by tested position, not button letters (Syl's
+// World Warrior hardware test, 2026-12-15): the Pocket has no printed
+// face-button labels. Pad upper-left/upper-middle/lower-left/
+// lower-middle positions send Pocket left/top/bottom/right, the pad
+// shoulders are the Pocket L/R triggers, and the pad upper-right/
+// lower-right positions are L2/R2 with no Pocket equivalent — they
 // are dock-only (APF keys pad_trig_l2/pad_trig_r2, already used by
 // some author presets), selectable for remapping (Syl, 2026-12-15),
 // with no printed face letters and no label while empty.
@@ -2469,7 +2474,7 @@ function padVisualSvg(r, c, mapOverride, selectedKey, renamedMap){
   const renamed = renamedMap || {};
   const lab = (key, x, y, anchor) => map[key] ? `<text class="go-lab rename${renamed[key] === map[key] ? " renamed" : ""}${selectedKey === key ? " selected" : ""}" data-go-key="${key}" tabindex="0" role="button" aria-label="Rename ${esc(map[key])}" x="${x}" y="${y}" text-anchor="${anchor}">${esc(map[key])}</text>` : "";
   const leader = (x1, y1, x2, y2, key) => `<line class="go-leader${key && selectedKey === key ? " selected" : ""}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`;
-  const btnAttrs = (key, pad) => ` data-go-button="${key}" tabindex="0" role="button" aria-pressed="${selectedKey === key}" aria-label="${map[key] ? `Swap ${esc(map[key])} (pad ${pad})` : `Empty pad ${pad} button — choose a control to move here`}${key === "Z" || key === "C" ? " — dock only, no Pocket button" : ""}"`;
+  const btnAttrs = (key, pad) => ` data-go-button="${key}" tabindex="0" role="button" aria-pressed="${selectedKey === key}" aria-label="${map[key] ? `Swap ${esc(map[key])} (pad ${pad} button)` : `Empty pad ${pad} button — choose a control to move here`}${key === "Z" || key === "C" ? " — dock only, no Pocket button" : ""}"`;
   const face = (key, pad, cx, cy, rad) => `<circle class="go-btn${map[key] ? " on" : " empty"} swap${selectedKey === key ? " selected" : ""}"${btnAttrs(key, pad)} cx="${cx}" cy="${cy}" r="${rad - 3}"/>`;
   const shoulder = (key, d) => `<path class="go-shoulder${map[key] ? " on" : " empty"} swap${selectedKey === key ? " selected" : ""}"${btnAttrs(key, key + " shoulder")} d="${d}"/>`;
   const title = r.title.length > 27 ? r.title.slice(0, 26) + "…" : r.title;
@@ -2500,13 +2505,13 @@ function padVisualSvg(r, c, mapOverride, selectedKey, renamedMap){
     + `<text class="go-padsmall" x="333" y="306">star</text><text class="go-padsmall" x="427" y="306">home</text>`
     + `<circle class="go-btn${map.Select ? " on" : " empty"} swap${selectedKey === "Select" ? " selected" : ""}"${btnAttrs("Select", "select")} cx="380" cy="278" r="17"/>`
     + (map.Select ? lab("Select", 380, 324, "middle") : "")
-    + face("X", "X", 480, 194, 26) + face("Y", "Y", 533, 167, 26) + face("Z", "Z", 592, 150, 26)
-    + face("A", "A", 502, 273, 36) + face("B", "B", 568, 238, 36) + face("C", "C", 634, 209, 36)
-    + (map.X ? leader(462, 174, 436, 138, "X") + lab("X", 428, 124, "middle") : "")
-    + (map.Y ? leader(533, 141, 533, 112, "Y") + lab("Y", 533, 98, "middle") : "")
+    + face("Y", "upper-left", 480, 194, 26) + face("X", "upper-middle", 533, 167, 26) + face("Z", "upper-right", 592, 150, 26)
+    + face("B", "lower-left", 502, 273, 36) + face("A", "lower-middle", 568, 238, 36) + face("C", "lower-right", 634, 209, 36)
+    + (map.Y ? leader(462, 174, 436, 138, "Y") + lab("Y", 428, 124, "middle") : "")
+    + (map.X ? leader(533, 141, 533, 112, "X") + lab("X", 533, 98, "middle") : "")
     + (map.L ? leader(150, 60, 105, 60, "L") + lab("L", 97, 61, "end") : "")
-    + (map.A ? leader(488, 306, 470, 338, "A") + lab("A", 462, 356, "middle") : "")
-    + (map.B ? leader(568, 274, 568, 308, "B") + lab("B", 568, 326, "middle") : "")
+    + (map.B ? leader(488, 306, 470, 338, "B") + lab("B", 462, 356, "middle") : "")
+    + (map.A ? leader(568, 274, 568, 308, "A") + lab("A", 568, 326, "middle") : "")
     + (map.R ? leader(610, 60, 655, 60, "R") + lab("R", 663, 61, "start") : "")
     + (map.Z ? leader(592, 127, 592, 112, "Z") + lab("Z", 592, 98, "middle") : "")
     + (map.C ? leader(634, 242, 634, 268, "C") + lab("C", 634, 286, "middle") : "")
@@ -2611,7 +2616,7 @@ async function openGameOptions(r){
   const swapHint = "Click a button, then another button to swap or move its control. Click a control label to rename it.";
   panel.innerHTML = `<div class="go-head"><h3>Settings</h3><span class="go-scope" data-goscope></span></div>`
     + `<div class="go-sub">${esc(r.title)}</div>`
-    + `<div class="go-layout"><div class="go-left"><div class="go-visualtoggle" role="group" aria-label="Controls visual"><button type="button" data-govisualmode="pocket" aria-pressed="${visualMode === "pocket"}">Analogue Pocket</button><button type="button" data-govisualmode="pad" aria-pressed="${visualMode === "pad"}" title="6-button pad (docked): Analogue Pocket L/R on the shoulders">6-button pad</button></div><div data-govisual></div>`
+    + `<div class="go-layout"><div class="go-left"><div class="go-visualtoggle" role="group" aria-label="Controls visual"><button type="button" data-govisualmode="pocket" aria-pressed="${visualMode === "pocket"}">Analogue Pocket</button><button type="button" data-govisualmode="pad" aria-pressed="${visualMode === "pad"}" title="6-button pad (docked): face buttons match Pocket positions; L/R shoulders match">6-button pad</button></div><div data-govisual></div>`
     + `<div class="go-other" data-goother></div>`
     + `<div class="go-swapbar"><span data-goswapstatus aria-live="polite">${swapHint}</span></div>`
     + (entries.some(e => e.input) ? `<div class="go-src" data-goupdatenote>A core update may overwrite control remapping; DIP/options survive core updates.</div>` : "")
@@ -2696,7 +2701,7 @@ async function openGameOptions(r){
       && JSON.stringify(dipMap) === JSON.stringify(defaultDips)
       && !cardState?.hasPersist);
     const dockOnly = visualMode === "pocket"
-      ? ["Z", "C"].filter(k => controlMap[k]).map(k => `${controlMap[k]} (pad ${k}, dock only)`) : [];
+      ? ["Z", "C"].filter(k => controlMap[k]).map(k => `${controlMap[k]} (pad ${k === "Z" ? "upper-right" : "lower-right"}, dock only)`) : [];
     const otherShown = [...otherControls, ...dockOnly];
     otherBox.innerHTML = otherShown.length
       ? `<strong>Other controls:</strong> ${esc(otherShown.join(" · "))}` : "";
@@ -2722,7 +2727,7 @@ async function openGameOptions(r){
           selectedControl = null; stopCarry();
           const result = (firstName && targetName ? `Swapped ${targetName} and ${firstName}`
             : `Moved ${firstName || targetName} to the empty button`)
-            + (key === "Z" || key === "C" ? ` Pad ${key} has no Pocket button — dock only.` : "");
+            + (key === "Z" || key === "C" ? ` Pad ${key === "Z" ? "upper-right" : "lower-right"} button has no Pocket button — dock only.` : "");
           renderControls(`${result} for ${entryLabel(activeEntry)} (draft only — press Save to write it to the card).`, key, "button"); }
       };
       target.addEventListener("click", choose);
@@ -4333,7 +4338,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-15 09:53";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-15 10:09";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
 function syncSiteVersion(){ const th = document.querySelector("#tablewrap th.c-snap"); if (th) th.innerHTML = IS_ADMIN ? `<span style="font-size:10px;font-weight:400;color:var(--muted);white-space:nowrap" title="Site version (admin only)">${SITE_VERSION}</span>` : ""; }
 let OVERRIDES = {};        // key -> {fields, updated_at}
 let OVERRIDE_NOTES = {};   // key -> note text carried by an override
