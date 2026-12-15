@@ -2429,12 +2429,12 @@ function pocketVisualSvg(r, c, mapOverride, selectedKey, renamedMap){
     + (map.Start ? lab("Start", map.Start.length > 6 ? 420 : 407, 549, map.Start.length > 6 ? "start" : "middle") : "")
     + `</svg>`;
 }
-// 6-button pad blueprint traced from the 8BitDo M30 manual diagram
-// (Syl, 2026-12-15): wide, low shell (about 1.9:1) with two large
-// circular lobes, a shallow saddle between them and a concave lower
-// edge; X/Y/Z are the smaller upper row, A/B/C the larger lower row,
-// L/R only peek out as caps above the lobes, start is the centre pill
-// and star/select/home are the three small buttons below it.
+// 6-button pad blueprint traced from Syl's line drawing (2026-12-15):
+// wide shell (about 2:1) whose two large circular lobes nearly fill
+// the height, shallow saddle on top, deep concave lower edge, long
+// shoulder caps peeking above the lobes, triple-ring d-pad dish and
+// double-ring button dish, X/Y/Z smaller upper row, A/B/C larger
+// lower row, centre start pill and three small buttons below it.
 // Correspondence with the Pocket keys: A/B/X/Y keep their letter,
 // Pocket L sits on Z and Pocket R on C (the shoulders mirror L/R).
 // Same logical keys as the Pocket visual: swapping/renaming is shared.
@@ -2446,31 +2446,29 @@ function padVisualSvg(r, c, mapOverride, selectedKey, renamedMap){
   const btnAttrs = (key, pad) => ` data-go-button="${key}" tabindex="0" role="button" aria-pressed="${selectedKey === key}" aria-label="${map[key] ? `Swap ${esc(map[key])} (pad ${pad})` : `Empty pad ${pad} button — choose a control to move here`}"`;
   const face = (key, pad, cx, cy, rad) => `<circle class="go-btn${map[key] ? " on" : " empty"} swap${selectedKey === key ? " selected" : ""}"${btnAttrs(key, pad)} cx="${cx}" cy="${cy}" r="${rad}"/><circle class="go-ring" cx="${cx}" cy="${cy}" r="${rad - 3}" pointer-events="none"/><text class="go-padletter" x="${cx}" y="${cy + 1}">${pad}</text>`;
   const shoulder = (key, d) => `<path class="go-shoulder${map[key] ? " on" : " empty"} swap${selectedKey === key ? " selected" : ""}"${btnAttrs(key, key + " shoulder")} d="${d}"/>`;
-  return `<svg class="go-pocket go-pad" viewBox="0 0 760 430" role="img" aria-label="6-button pad controls for ${esc(r.title)}">`
-    + shoulder("L", "M145 94C178 66 268 57 318 70L314 84C262 72 190 79 152 102Z")
-    + shoulder("R", "M442 70C492 57 582 66 615 94L608 102C570 79 498 72 446 84Z")
-    + `<text class="go-padsmall" x="232" y="48">L</text><text class="go-padsmall" x="528" y="48">R</text>`
-    + `<path class="go-body" d="M145 94C190 75 282 75 336 91C362 98 398 98 424 91C478 75 570 75 615 94C656 111 676 163 666 232C656 312 610 374 534 376C474 378 434 341 380 339C326 341 286 378 226 376C150 374 104 312 94 232C84 163 104 111 145 94Z"/>`
-    + `<circle class="go-ring" cx="232" cy="205" r="104"/><circle class="go-ring" cx="232" cy="205" r="91"/>`
-    + `<circle class="go-ring" cx="528" cy="205" r="104"/><circle class="go-ring" cx="528" cy="205" r="91"/>`
-    + `<path class="go-dpad" d="M214 141h36v46h46v36h-46v46h-36v-46h-46v-36h46z"/>`
-    + `<circle class="go-ring" cx="232" cy="205" r="10"/>`
-    + `<path class="go-ring" d="M190 163l10 5-10 7zM274 163l-10 5 10 7zM190 247l10-5-10-7zM274 247l-10-5 10-7z"/>`
-    + `<line class="go-leader fixed" x1="128" y1="205" x2="100" y2="205"/><text class="go-lab fixed" x="92" y="206" text-anchor="end">${esc((c.stick || "Joystick").replace(" joystick", ""))}</text>`
-    + `<rect class="go-btn${map.Start ? " on" : " empty"} swap${selectedKey === "Start" ? " selected" : ""}"${btnAttrs("Start", "start")} x="342" y="197" width="50" height="16" rx="8"/>`
-    + (map.Start ? leader(367, 197, 367, 174, "Start") + lab("Start", 367, 160, "middle") : "")
-    + `<circle class="go-btn" cx="339" cy="270" r="13"/><circle class="go-btn" cx="395" cy="270" r="13"/>`
-    + `<text class="go-padsmall" x="339" y="296">star</text><text class="go-padsmall" x="395" y="296">home</text>`
-    + `<circle class="go-btn${map.Select ? " on" : " empty"} swap${selectedKey === "Select" ? " selected" : ""}"${btnAttrs("Select", "select")} cx="367" cy="270" r="13"/>`
-    + (map.Select ? lab("Select", 367, 314, "middle") : "")
-    + face("X", "X", 435, 190, 22) + face("Y", "Y", 489, 166, 22) + face("L", "Z", 543, 151, 22)
-    + face("A", "A", 461, 259, 30) + face("B", "B", 525, 231, 30) + face("R", "C", 595, 208, 30)
-    + (map.X ? leader(424, 171, 404, 139, "X") + lab("X", 398, 126, "middle") : "")
-    + (map.Y ? leader(489, 144, 489, 123, "Y") + lab("Y", 489, 110, "middle") : "")
-    + (map.L ? leader(558, 133, 584, 108, "L") + lab("L", 598, 96, "middle") : "")
-    + (map.A ? leader(450, 286, 438, 307, "A") + lab("A", 432, 322, "middle") : "")
-    + (map.B ? leader(525, 261, 525, 289, "B") + lab("B", 525, 304, "middle") : "")
-    + (map.R ? leader(622, 195, 646, 184, "R") + lab("R", 654, 182, "start") : "")
+  return `<svg class="go-pocket go-pad" viewBox="0 0 760 455" role="img" aria-label="6-button pad controls for ${esc(r.title)}">`
+    + shoulder("L", "M128 72C165 52 245 47 298 58L296 72C240 62 175 66 136 82Z")
+    + shoulder("R", "M462 58C515 47 595 52 632 72L624 82C585 66 520 62 464 72Z")
+    + `<text class="go-padsmall" x="213" y="40">L</text><text class="go-padsmall" x="547" y="40">R</text>`
+    + `<path class="go-body" d="M128 72C185 60 300 64 380 80C460 64 575 60 632 72C685 100 718 170 716 262C714 340 678 396 606 397C528 398 468 338 380 333C292 338 232 398 154 397C82 396 46 340 44 262C42 170 75 100 128 72Z"/>`
+    + `<circle class="go-ring" cx="202" cy="209" r="124"/><circle class="go-ring" cx="202" cy="209" r="107"/><circle class="go-ring" cx="202" cy="209" r="74"/>`
+    + `<circle class="go-ring" cx="558" cy="209" r="124"/><circle class="go-ring" cx="558" cy="209" r="107"/>`
+    + `<path class="go-dpad" d="M181 145h42v43h43v42h-43v43h-42v-43h-43v-42h43z"/>`
+    + `<line class="go-leader fixed" x1="202" y1="333" x2="202" y2="342"/><text class="go-lab fixed" x="202" y="360" text-anchor="middle">${esc((c.stick || "Joystick").replace(" joystick", ""))}</text>`
+    + `<rect class="go-btn${map.Start ? " on" : " empty"} swap${selectedKey === "Start" ? " selected" : ""}"${btnAttrs("Start", "start")} x="364" y="200" width="52" height="19" rx="9"/>`
+    + (map.Start ? leader(390, 200, 390, 178, "Start") + lab("Start", 390, 164, "middle") : "")
+    + `<circle class="go-btn" cx="343" cy="278" r="17"/><circle class="go-btn" cx="437" cy="278" r="17"/>`
+    + `<text class="go-padsmall" x="343" y="306">star</text><text class="go-padsmall" x="437" y="306">home</text>`
+    + `<circle class="go-btn${map.Select ? " on" : " empty"} swap${selectedKey === "Select" ? " selected" : ""}"${btnAttrs("Select", "select")} cx="390" cy="278" r="17"/>`
+    + (map.Select ? lab("Select", 390, 324, "middle") : "")
+    + face("X", "X", 480, 194, 26) + face("Y", "Y", 533, 167, 26) + face("L", "Z", 592, 150, 26)
+    + face("A", "A", 502, 273, 36) + face("B", "B", 568, 238, 36) + face("R", "C", 634, 209, 36)
+    + (map.X ? leader(462, 174, 436, 138, "X") + lab("X", 428, 124, "middle") : "")
+    + (map.Y ? leader(533, 141, 533, 112, "Y") + lab("Y", 533, 98, "middle") : "")
+    + (map.L ? leader(608, 127, 636, 98, "L") + lab("L", 650, 84, "middle") : "")
+    + (map.A ? leader(488, 306, 470, 338, "A") + lab("A", 462, 356, "middle") : "")
+    + (map.B ? leader(568, 274, 568, 308, "B") + lab("B", 568, 326, "middle") : "")
+    + (map.R ? leader(668, 196, 692, 186, "R") + lab("R", 700, 184, "start") : "")
     + `</svg>`;
 }
 async function openGameOptions(r){
@@ -4222,7 +4220,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-15 01:13";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-15 01:26";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
 function syncSiteVersion(){ const th = document.querySelector("#tablewrap th.c-snap"); if (th) th.innerHTML = IS_ADMIN ? `<span style="font-size:10px;font-weight:400;color:var(--muted);white-space:nowrap" title="Site version (admin only)">${SITE_VERSION}</span>` : ""; }
 let OVERRIDES = {};        // key -> {fields, updated_at}
 let OVERRIDE_NOTES = {};   // key -> note text carried by an override
