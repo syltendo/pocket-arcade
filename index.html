@@ -4364,7 +4364,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-15 14:08";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-15 14:17";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
 function syncSiteVersion(){ const th = document.querySelector("#tablewrap th.c-snap"); if (th) th.innerHTML = IS_ADMIN ? `<span style="font-size:10px;font-weight:400;color:var(--muted);white-space:nowrap" title="Site version (admin only)">${SITE_VERSION}</span>` : ""; }
 let OVERRIDES = {};        // key -> {fields, updated_at}
 let OVERRIDE_NOTES = {};   // key -> note text carried by an override
@@ -4840,6 +4840,10 @@ document.addEventListener("click", e => {
   const al = $("admin-list"); if (al) al.addEventListener("click", () => { const sp = $("authmenu"); if (sp) sp.hidden = true; openAdminList(); }); }
 
 fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
+  // Fiches preparees mais pas encore disponibles (hidden, ex.
+  // Monster Maulers avant son arrivee dans le core pre-GX) : exclues
+  // de tout le site, compteurs et pages cores compris.
+  d = d.filter(r => !r.hidden);
   OVERRIDES = await OV_PROMISE;
   for (const k in OVERRIDES) { const f = OVERRIDES[k].fields; if (f && f.note !== undefined) OVERRIDE_NOTES[k] = f.note; }
   { const byKey = new Map(d.map(r => [r.set || ("title:" + normTitle(r.title)), r]));
@@ -6727,10 +6731,13 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   // <titre>.mra, Gm0rk/ATetris), ou {base, files} avec le nom exact
   // du MRA par set (obsidian/ericlewis, vague du 2026-12-13 : MRA
   // verifies un par un dans les repos auteurs). Exclus de la table,
-  // conversion non portee : obsidian.System1 (5 jeux, scripts
-  // patch_*.sh + zip atarisy1 requis avant le MRA), superpac (seul
-  // MRA a <patch>, que l'assembleur ignore), vindctr2 (chip
-  // descramble externe requis). Vague 2 (2026-12-14) :
+  // conversion non portee : superpac (seul MRA a <patch>, que
+  // l'assembleur ignore), vindctr2 (chip descramble externe requis).
+  // Analogizer (2026-12-15) : les variantes RndMnkIII partagent les
+  // recettes du core de base (alias apres la table) ; Irem M72/M92,
+  // Gauntlet et Tecmo couvrent toutes leurs instances, et System1
+  // passe par la transformation patch_*.sh portee dans
+  // convertFromMame (zip du jeu + atarisy1.zip). Vague 2 (2026-12-14) :
   // Coin-OpCollection (coc/pram0d/atrac17, MRA/ de
   // Distribution-OpenFPGA), boogermann/opengateware (arcade-*,
   // pkg/rom-recipes/xml et pkg/meta) et les zips MRA du vault
@@ -6763,7 +6770,9 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     "obsidian.DonkeyKongJr": { base: "https://raw.githubusercontent.com/obsidian-dot-dev/openFPGA-DonkeyKongJunior/main/mra/", files: { dkongjr: "Donkey Kong Junior (US, Set F-2).mra" } },
     "obsidian.Druaga": { base: "https://raw.githubusercontent.com/obsidian-dot-dev/openFPGA-Druaga/main/mra/", files: { digdug2: "Dig Dug II (New Ver).mra", grobda: "Grobda (W, New Ver.).mra", mappy: "Mappy (US).mra", motos: "Motos.mra", pacnpal: "Pac & Pal.mra", pacnchmp: "Pac-Man & Chomp Chomp.mra", todruaga: "The Tower of Druaga.mra" } },
     "obsidian.Gaplus": { base: "https://raw.githubusercontent.com/obsidian-dot-dev/openFPGA-Gaplus/main/mra/", files: { gaplus: "Gaplus (GP2 Rev B).mra", galaga3: "Galaga 3 (GP3 Rev D).mra" } },
-    "obsidian.Gauntlet": { base: "https://raw.githubusercontent.com/obsidian-dot-dev/openFPGA-Gauntlet/main/mra/", files: { gauntlet: "Gauntlet (rev 14).mra", gauntt2p: "Gauntlet (2 Players, rev 6).mra", gaunt2: "Gauntlet II.mra", gaunt22p: "Gauntlet II (2 Players, rev 2).mra" } },
+    "obsidian.Gauntlet": { base: "https://raw.githubusercontent.com/obsidian-dot-dev/openFPGA-Gauntlet/main/mra/", files: { gauntlet: "Gauntlet (rev 14).mra", gauntt2p: "Gauntlet (2 Players, rev 6).mra", gauntlet2p: "Gauntlet (2 Players, rev 6).mra", gaunt2: "Gauntlet II.mra", gaunt22p: "Gauntlet II (2 Players, rev 2).mra" } },
+    "obsidian.System1": { base: "https://raw.githubusercontent.com/obsidian-dot-dev/openFPGA-AtariSystem1/main/mra/", files: { indytemp: "Indiana Jones (set 4).mra", indytemp4: "Indiana Jones (set 4).mra", marble5: "Marble Madness (set 5 - LSI).mra", peterpak: "Peter Pack Rat.mra", roadblst: "Road Blasters (upright, rev 4).mra", roadrunn: "Road Runner (rev 2).mra" } },
+    "nullobject.tecmo": { base: "https://raw.githubusercontent.com/nullobject/openfpga-tecmo/main/mra/", files: { gemini: "Gemini Wing (World).mra", geminij: "Gemini Wing (Japan).mra", rygar: "Rygar (US set 1).mra", rygar2: "Rygar (US set 2).mra", rygarj: "Rygar (Japan).mra", silkworm: "Silkworm (World).mra", silkwormj: "Silkworm (Japan).mra" } },
     "obsidian.Gyruss": { base: "https://raw.githubusercontent.com/obsidian-dot-dev/openFPGA-Gyruss/main/mra/", files: { gyruss: "Gyruss.mra" } },
     "obsidian.Joust2": { base: "https://raw.githubusercontent.com/obsidian-dot-dev/openFPGA-Joust2/main/mra/", files: { inferno: "Inferno (Williams).mra", joust2: "Joust 2 - Survival of the Fittest (revision 2).mra", mysticm: "Mystic Marathon.mra", tshoot: "Turkey Shoot - The Day They Took Over.mra" } },
     "obsidian.MarioBros": { base: "https://raw.githubusercontent.com/obsidian-dot-dev/openFPGA-MarioBros/main/mra/", files: { mario: "Mario Bros. (US, Rev G).mra" } },
@@ -6785,7 +6794,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     "boogermann.digdug": { base: "https://raw.githubusercontent.com/opengateware/arcade-digdug/master/", files: { digduat1: "pkg/rom-recipes/xml/Alternatives/Dig Dug (Atari, Rev 1).mra" } },
     "boogermann.galaga": { base: "https://raw.githubusercontent.com/opengateware/arcade-galaga/master/", files: { galaga: "pkg/rom-recipes/xml/Galaga (Namco, Rev. B).mra", galagaef: "pkg/rom-recipes/xml/Homebrew/Galaga (Enduring Freedom) [HBMAME].mra", galagads: "pkg/rom-recipes/xml/Homebrew/Galaga (Fast shoot) [HBMAME].mra", galagost: "pkg/rom-recipes/xml/Homebrew/Galaga Ghost (Set 1) [HBMAME].mra", galagosb: "pkg/rom-recipes/xml/Homebrew/Galaga Ghost (Set 2 - 2002-11-28) [HBMAME].mra", galgaxin: "pkg/rom-recipes/xml/Homebrew/Galagalaxian [HBMAME].mra", galaped: "pkg/rom-recipes/xml/Homebrew/Galapede (Fast Shoot) [HBMAME].mra", vgalaga: "pkg/rom-recipes/xml/Homebrew/Vector Galaga [HBMAME].mra", vgalagaf: "pkg/rom-recipes/xml/Homebrew/Vector Galaga Fast Shoot [HBMAME].mra", vgalagam: "pkg/rom-recipes/xml/Homebrew/Vector Galaga Midway [HBMAME].mra" } },
     "boogermann.gberet": { base: "https://raw.githubusercontent.com/opengateware/arcade-gberet/master/", files: { mrgoemon: "pkg/rom-recipes/xml/Mr. Goemon.mra", gberet: "pkg/rom-recipes/xml/Green Beret.mra" } },
-    "boogermann.irem_m72": { base: "https://raw.githubusercontent.com/opengateware/arcade-irem_m72/master/", files: { airdueljm72: "pkg/meta/Air Duel (Japan, M72 hardware).mra", mrheli: "pkg/meta/Mr. HELI no Daibouken (Japan).mra", gallop: "pkg/meta/Gallop - Armed Police Unit (Japan, M72 hardware).mra", dbreedjm72: "pkg/meta/Dragon Breed (Japan, M72 hardware).mra", dkgensan: "pkg/meta/Daiku no Gensan (Japan, M84 hardware).mra", imgfight: "pkg/meta/Image Fight (World).mra", lohtj: "pkg/meta/Legend of Hero Tonma (Japan).mra", nspiritj: "pkg/meta/Ninja Spirit (Japan).mra", rtype: "pkg/meta/R-Type (World).mra", rtype2: "pkg/meta/R-Type II (World).mra", xmultiplm72: "pkg/meta/X Multiply (Japan, M72 hardware).mra" } },
+    "boogermann.irem_m72": { base: "https://raw.githubusercontent.com/opengateware/arcade-irem_m72/master/", files: { airdueljm72: "pkg/meta/Air Duel (Japan, M72 hardware).mra", airduelm72: "pkg/meta/Air Duel (World, M72 hardware).mra", mrheli: "pkg/meta/Mr. HELI no Daibouken (Japan).mra", gallop: "pkg/meta/Gallop - Armed Police Unit (Japan, M72 hardware).mra", dbreedjm72: "pkg/meta/Dragon Breed (Japan, M72 hardware).mra", dkgensan: "pkg/meta/Daiku no Gensan (Japan, M84 hardware).mra", hharryu: "pkg/meta/Hammerin' Harry (US, M84 hardware).mra", imgfight: "pkg/meta/Image Fight (World).mra", imgfightj: "pkg/meta/Image Fight (Japan).mra", lohtj: "pkg/meta/Legend of Hero Tonma (Japan).mra", nspiritj: "pkg/meta/Ninja Spirit (Japan).mra", rtype: "pkg/meta/R-Type (World).mra", rtypej: "pkg/meta/R-Type (Japan).mra", rtype2: "pkg/meta/R-Type II (World).mra", rtype2j: "pkg/meta/R-Type II (Japan).mra", xmultiplm72: "pkg/meta/X Multiply (Japan, M72 hardware).mra" } },
     "boogermann.pooyan": { base: "https://raw.githubusercontent.com/opengateware/arcade-pooyan/master/", files: { pootan: "pkg/rom-recipes/xml/Alternatives/Pootan.mra", pooyaiag: "pkg/rom-recipes/xml/Alternatives/Pooyan Tester - HBMame.mra" } },
     "boogermann.xevious": { base: "https://raw.githubusercontent.com/opengateware/arcade-xevious/master/", files: { gaous: "pkg/rom-recipes/xml/Homebrew/Gaous - HBMame.mra", sxevious: "pkg/rom-recipes/xml/Super Xevious.mra", battles2: "pkg/rom-recipes/xml/Bootleg/Battles (set 2).mra", xevioush: "pkg/rom-recipes/xml/Homebrew/Xevious 2002 - HBMame.mra", xevious3: "pkg/rom-recipes/xml/Homebrew/Xevious 2003 - HBMame.mra", xevious4: "pkg/rom-recipes/xml/Homebrew/Xevious 2004 - HBMame.mra", xevious5: "pkg/rom-recipes/xml/Homebrew/Xevious 2005 - HBMame.mra", xeviblk: "pkg/rom-recipes/xml/Homebrew/Xevious Black - HBMame.mra" } },
     "coc.bublbobl": { base: "https://raw.githubusercontent.com/Coin-OpCollection/Distribution-OpenFPGA/develop/", files: { bublbobl: "MRA/Taito/A78 Hardware/Bubble Bobble (Japan, Ver 0.1).mra" } },
@@ -6818,7 +6827,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     "coc.wardner": { base: "https://raw.githubusercontent.com/Coin-OpCollection/Distribution-OpenFPGA/develop/", files: { wardner: "MRA/Toaplan/Twin Cobra Platform/Wardner (World).mra" } },
     "coc.wizdfire": { base: "https://raw.githubusercontent.com/Coin-OpCollection/Distribution-OpenFPGA/develop/", files: { wizdfire: "MRA/Data East/DECO-16/Wizard Fire (World, v2.1).mra" } },
     "coc.zerowing": { base: "https://raw.githubusercontent.com/Coin-OpCollection/Distribution-OpenFPGA/develop/", files: { zerowing: "MRA/Toaplan/Toaplan1/Zero Wing (2P Set).mra" } },
-    "opengateware.irem_m92": { base: "https://raw.githubusercontent.com/opengateware/arcade-irem_m92/master/", files: { bmaster: "pkg/meta/Blade Master (World).mra", dsoccr94j: "pkg/meta/Dream Soccer '94 (Japan, M92 hardware).mra", gunforce: "pkg/meta/Gunforce - Battle Fire Engulfed Terror Island (World).mra", gunforc2: "pkg/meta/Gun Force II (US).mra", hook: "pkg/meta/Hook (World).mra", inthunt: "pkg/meta/In The Hunt (World).mra", lethalth: "pkg/meta/Lethal Thunder (World).mra", majtitl2: "pkg/meta/Major Title 2 (World, set 1).mra", mysticri: "pkg/meta/Mystic Riders (World).mra", nbbatman: "pkg/meta/Ninja Baseball Bat Man (World).mra", rtypeleo: "pkg/meta/R-Type Leo (World).mra", ssoldier: "pkg/meta/Superior Soldiers (US).mra", uccops: "pkg/meta/Undercover Cops (World).mra" } },
+    "opengateware.irem_m92": { base: "https://raw.githubusercontent.com/opengateware/arcade-irem_m92/master/", files: { bmaster: "pkg/meta/Blade Master (World).mra", dsoccr94j: "pkg/meta/Dream Soccer '94 (Japan, M92 hardware).mra", gunforce: "pkg/meta/Gunforce - Battle Fire Engulfed Terror Island (World).mra", gunforc2: "pkg/meta/Gun Force II (US).mra", hook: "pkg/meta/Hook (World).mra", inthunt: "pkg/meta/In The Hunt (World).mra", lethalth: "pkg/meta/Lethal Thunder (World).mra", majtitl2: "pkg/meta/Major Title 2 (World, set 1).mra", mysticri: "pkg/meta/Mystic Riders (World).mra", nbbatman: "pkg/meta/Ninja Baseball Bat Man (World).mra", rtypeleo: "pkg/meta/R-Type Leo (World).mra", ssoldier: "pkg/meta/Superior Soldiers (US).mra", uccops: "pkg/meta/Undercover Cops (World).mra", uccopsar: "pkg/meta/Undercover Cops - Alpha Renewal Version (World).mra" } },
     "opengateware.segasystem1": { zip: "https://raw.githubusercontent.com/opengateware/openFPGA-vault/main/mra/mra-segasystem1.zip", files: { "4dwarrio": "4-D Warriors (315-5162).mra", blockgal: "Block Gal (MC-8123B, 317-0029).mra", brain: "Brain.mra", bullfgt: "Bullfight (315-5065).mra", chopliftu: "Choplifter (unprotected).mra", flicky: "Flicky (128k Version, 315-5051).mra", gardia: "Gardia (317-0006).mra", imsorry: "I'm Sorry (315-5110, US).mra", mrviking: "Mister Viking (315-5041).mra", myhero: "My Hero (US, not encrypted).mra", pitfall2: "Pitfall II (315-5093).mra", raflesia: "Rafflesia (315-5162).mra", regulus: "Regulus (315-5033, Rev A).mra", ninja: "Sega Ninja (315-5102).mra", spatter: "Spatter (315-5096).mra", starjack: "Star Jacker (Sega).mra", swat: "Swat (315-5048).mra", teddybb: "TeddyBoy Blues (315-5115, New Ver).mra", tokisens: "Toki no Senshi - Chrono Soldier (MC-8123, 317-0040).mra", ufosensi: "UFO Senshi Yohko Chan (MC-8123, 317-0064).mra", upndown: "Up'n Down (315-5030).mra", wmatch: "Water Match (315-5064).mra", wbdeluxe: "Wonder Boy (Set 1, 315-5177).mra", wbml: "Wonder Boy in Monster Land (Japan New Ver., MC-8123, 317-0043).mra", nobb: "Noboranka (Japan, bootleg).mra" } },
     "opengateware.system_c": { zip: "https://raw.githubusercontent.com/opengateware/openFPGA-vault/main/mra/mra-system_c.zip", files: { borench: "Borench.mra", columns: "Columns (World).mra", column2j: "alternative/Columns II (Japan).mra", headonch: "Head On Channel.mra", ooparts: "OOPArts.mra", potopoto: "Poto Poto (Japan).mra", puyo: "Puyo Puyo (World).mra", puyopuy2: "Puyo Puyo 2 (Japan).mra", ichir: "Ichidant-R (World).mra", tantr: "Tant-R (Japan).mra", ribbit: "Ribbit! (World).mra", ssonicbr: "SegaSonic Bros.mra", sonicfgt: "SegaSonic Cosmo Fighter.mra", stkclmns: "Stack Columns (World).mra", tfrceac: "Thunder Force AC (World).mra", twinsqua: "Twin Squash.mra", wwanpanm: "Waku Waku Anpanman.mra", wwjumbo: "Waku Waku Jumbo.mra", wwmarine: "Waku Waku Marine.mra", wwpajero: "Waku Waku Pajero.mra", soniccar: "Waku Waku Sonic Patrol Car.mra", zunkyou: "Zunzunkyou no Yabou (Japan).mra" } },
     "pram0d.bakraid": { base: "https://raw.githubusercontent.com/Coin-OpCollection/Distribution-OpenFPGA/develop/", files: { bbakraid: "MRA/Raizing/Battle Bakraid - Unlimited Version (USA) (Tue Jun 8 1999).mra" } },
@@ -6858,6 +6867,17 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
                 umk3te42: [26222592, "c62de83fb0e1858348e936c4a7163afa1acbeff40531d6cbea520a81d8eac439"],
                 umk3uc: [30416896, "42648e00bba29f5ca8586e2297569f7d3bd0012d2658d3f81d9a6ec15bc9444c"] } }
   };
+  // Variantes Analogizer : meme hardware, memes recettes MRA que
+  // le core de base, seul le coreId change (47 entrees collectees :
+  // Irem M72 16, Irem M92 14, Gauntlet 5 dont vindctr2 exclu,
+  // Tecmo 7, System1 5).
+  for (const [alias, base] of Object.entries({
+    "RndMnkIII.irem_m72_Analogizer": "boogermann.irem_m72",
+    "opengateware.irem_m92_Analogizer": "opengateware.irem_m92",
+    "obsidian.Gauntlet_Analogizer": "obsidian.Gauntlet",
+    "nullobject.tecmo_Analogizer": "nullobject.tecmo",
+    "obsidian.System1_Analogizer": "obsidian.System1",
+  })) REMOTE_MRA[alias] = REMOTE_MRA[base];
   const REMOTE_MRA_CACHE = new Map();
   async function remoteMra(coreId, main, g){
     const entry = REMOTE_MRA[coreId];
@@ -7047,6 +7067,58 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       return packed;
     } catch (e){ L("UPL conversion failed: " + e.message, "err"); return null; }
   }
+  // Atari System 1 (obsidian) : les MRA attendent un zip
+  // *_patched.zip produit par les scripts patch_*.sh de l'auteur
+  // (padding 0xFF et concatenations, rien d'autre). On synthetise
+  // ce zip en memoire depuis le zip du jeu + atarisy1.zip, puis
+  // l'assemblage MRA habituel verifie les CRC des parts patchees.
+  const SYSTEM1_PATCHES = {
+    indytemp: { sources: ["indytemp4.zip", "indytemp.zip"],
+      append32: ["136036.135", "136036.136", "136036.137", "136036.138", "136036.139", "136036.140", "136036.141", "136036.142", "136036.143", "136036.144", "136036.145", "136036.146", "136036.147", "136036.148", "136036.149", "136036.150"],
+      append16: ["136032.114.j11", "136032.115.j10", "136036.356", "136036.357"] },
+    marble5: { sources: ["marble5.zip"],
+      append32: ["136033.109", "136033.110", "136033.111", "136033.112", "136033.113"],
+      prepend16append32: ["136033.115", "136033.116", "136033.117"],
+      append16: ["136032.114.j11", "136032.115.j10"] },
+    peterpak: { sources: ["peterpak.zip"],
+      append32: ["136028.138", "136028.139", "136028.140", "136028.141", "136028.150", "136028.151", "136028.152", "136028.153"],
+      prepend16append32: ["136028.105", "136028.108", "136028.111", "136028.114"],
+      append16: ["136032.114.j11", "136032.115.j10", "136028.146", "136028.147"],
+      concat: [["136028.142", "136028.144"], ["136028.143", "136028.145"]] },
+    roadblst: { sources: ["roadblst.zip"], append16: ["136032.114.j11", "136032.115.j10"] },
+    roadrunn: { sources: ["roadrunn.zip"], append16: ["136032.114.j11", "136032.115.j10"] },
+  };
+  function system1PatchedMap(set, zipMaps){
+    const cfg = SYSTEM1_PATCHES[set];
+    if (!cfg) return null;
+    const byName = new Map();
+    for (const zm of zipMaps) for (const [name, data] of zm){
+      const base = name.split("/").pop().toLowerCase();
+      if (!byName.has(base)) byName.set(base, data);
+    }
+    const ones = n => new Uint8Array(n).fill(0xff);
+    const join = parts => {
+      const out = new Uint8Array(parts.reduce((a, p) => a + p.length, 0));
+      let o = 0;
+      for (const p of parts){ out.set(p, o); o += p.length; }
+      return out;
+    };
+    const out = new Map();
+    for (const [name, size] of [["8k_ones.bin", 0x2000], ["16k_ones.bin", 0x4000], ["32k_ones.bin", 0x8000], ["64k_ones.bin", 0x10000]])
+      out.set(name, ones(size));
+    const add = (name, parts) => {
+      const data = parts.map(p => typeof p === "number" ? ones(p) : byName.get(p.toLowerCase()));
+      if (data.every(Boolean)) out.set(name + "x", join(data));
+    };
+    for (const name of cfg.append32 || []) add(name, [name, 0x8000]);
+    for (const name of cfg.append16 || []) add(name, [name, 0x4000]);
+    for (const name of cfg.prepend16append32 || []) add(name, [0x4000, name, 0x8000]);
+    for (const [a, b] of cfg.concat || []){
+      const da = byName.get(a.toLowerCase()), db = byName.get(b.toLowerCase());
+      if (da && db) out.set(a + "." + b.split(".").pop() + "x", join([da, db]));
+    }
+    return out;
+  }
   async function convertFromMame(main, L, givenRecipe){
     let mraText = givenRecipe && givenRecipe.recipe ? givenRecipe.recipe : givenRecipe;
     const patches = (givenRecipe && givenRecipe.patches) || [];
@@ -7070,6 +7142,14 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     }
     const zipNames = new Set(mraZipNames(mraText, main));
     if (main.set) zipNames.add((main.set + ".zip").toLowerCase());
+    // System1 : la recette declare le zip patche de l'auteur ; a
+    // defaut on le synthetise depuis le zip du jeu + atarisy1.zip.
+    const system1 = SYSTEM1_PATCHES[main.set]
+      && [...zipNames].find(z => /_patched\.zip$/.test(z));
+    if (system1){
+      for (const zn of SYSTEM1_PATCHES[main.set].sources) zipNames.add(zn);
+      zipNames.add("atarisy1.zip");
+    }
     const zipMaps = [], foundZips = [], zipMapNames = [];
     for (const zn of zipNames){
       const fh = await findFile(LIB, zn, 0);
@@ -7081,6 +7161,18 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     if (!zipMaps.length){
       L("MAME zip not found in your library (looked for: " + [...zipNames].join(", ") + ").", "err");
       return null;
+    }
+    if (system1 && !foundZips.includes(system1)){
+      const missing = [];
+      if (!SYSTEM1_PATCHES[main.set].sources.some(z => foundZips.includes(z)))
+        missing.push(SYSTEM1_PATCHES[main.set].sources.join(" or "));
+      if (!foundZips.includes("atarisy1.zip")) missing.push("atarisy1.zip");
+      if (missing.length){
+        L("MAME zip not found in your library (looked for: " + missing.join(", ") + "; or the author's " + system1 + ").", "err");
+        return null;
+      }
+      zipMaps.push(system1PatchedMap(main.set, zipMaps));
+      L("Patched System 1 zip synthesized from " + foundZips.join(" + ") + " (author patch script).");
     }
     if (derived){
       // Chips absents tels quels (prefixe regional different, ex.
@@ -7969,6 +8061,235 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     L("Assembled " + set + ".rom (" + img.length.toLocaleString("en-US") + " bytes, all " + cfg.loads.length + " chips CRC32 + SHA-1 verified).", "ok");
     return img;
   }
+  // --- Packing spoonelli Atari Dual 68k + mmmax4 Asterix --------
+  // Ports des build_rom.py auteurs (spoonelli support/build_rom.py,
+  // release v0.3.0 ; mmmax4 scripts/build_rom.py, release 0.1.4) :
+  // chaque chip verifie taille + CRC32 (Asterix aussi SHA-1),
+  // entrelacements et repack planaire -> chunky 4bpp comme chez
+  // l'auteur. Aucun hash final publie : image deterministe depuis
+  // les chips verifies. Membres merged en trop ignores, chips
+  // partages retrouves par CRC (sets merged/split/parent).
+  const SPOONELLI_CRCS = {
+    "136069-3025.50a": "08888dec", "136069-3024.40a": "29cb1e97", "136069-4027.50b": "702241c9",
+    "136069-4026.40b": "fecbf9e2", "136069-4029.50d": "0f2f1502", "136069-4028.40d": "bc6f6ae8",
+    "136069-2033.40k": "130650f6", "136069-2032.50k": "1da21ed8", "136069-2035.10s": "deff6469",
+    "136069-2034.10u": "5d7afca2", "136069-1040.7b": "86e93695",
+    "136069-1020.47s": "0de9d98d", "136069-1013.43s": "8eb106ad", "136069-1018.38s": "bf3d0e18",
+    "136069-1023.32s": "48fb2e42", "136069-1016.76s": "602d939d", "136069-1011.70s": "f6c973af",
+    "136069-1017.64s": "9cd52e30", "136069-1022.57s": "4e2c2e7e", "136069-1012.47u": "e7edcced",
+    "136069-1010.43u": "9d3e144d", "136069-1015.38u": "23f40437", "136069-1021.32u": "2a47ff7b",
+    "136069-1008.76u": "b0cead58", "136069-1009.70u": "fbc3934b", "136069-1014.64u": "0e07493b",
+    "136069-1019.57u": "34f8f0ed", "136069-1007.125d": "409d818e",
+    "136069-1025.50a": "b0c9a476", "136069-1024.40a": "4cc2c50c", "136069-1027.50b": "84f533ea",
+    "136069-1026.40b": "506396ce", "136069-1029.50d": "99810b9b", "136069-1028.40d": "08ab41f2",
+    "136069-1033.40k": "395fc203", "136069-1032.50k": "a19c8acb", "136069-1037.50e": "ad39a3dd",
+    "136069-1036.40e": "34fc8895", "136069-1035.10s": "ffeb5647", "136069-1034.10u": "c68f58dd",
+    "136069.125d": "409d818e",
+    "klax_ft1.50a": "87ee72d1", "klax_ft1.40a": "ba139fdb", "klax_ft2.50a": "7d401937", "klax_ft2.40a": "c5ca33a9",
+    "klaxsnd.10c": "744734cb", "klaxprot.43s": "a523c966", "klaxprot.76s": "dbc678cd", "klaxprot.47u": "af184754",
+    "klaxprot.76u": "7a56ffab", "klax125d": "409d818e", "klaxadp0.1f": "ba1e864f", "klaxadp1.1e": "dec9a5ac",
+    "guts-hi0.50a": "3afca24a", "guts-lo0.40a": "ce86cf23", "guts-hi1.50b": "a231f65d", "guts-lo1.40b": "dbdd4910",
+    "guts-snd.10c": "9fe065d7", "guts-alpha.bin": "ee965058", "guts-adpcm0.1f": "92e9c35d", "guts-adpcm1.1e": "0afddd3a",
+    "guts-mo0.bin": "b8d8d8da", "guts-mo1.bin": "d01b5a7f", "guts-mo2.bin": "4577b807", "guts-mo3.bin": "4ab03c84",
+    "guts-mo4.bin": "04cae4fb", "guts-mo5.bin": "c65322ec", "guts-mo6.bin": "92602a5f", "guts-mo7.bin": "71a1911d",
+    "guts-mo8.bin": "aa273234", "guts-mo9.bin": "e85a12ef", "guts-moa.bin": "da1cc76f", "guts-mob.bin": "246e7955",
+    "guts-moc.bin": "1764c272", "guts-mod.bin": "8220f2f6", "guts-moe.bin": "ee372eac", "guts-mof.bin": "028ec56e",
+    "guts-pf0.bin": "1669fdb3", "guts-pf1.bin": "135c41bd", "guts-pf2.bin": "c0408d39", "guts-pf4.bin": "577f25a6",
+    "guts-pf5.bin": "43cbc0e3", "guts-pf6.bin": "03c096f4", "guts-pf8.bin": "2f078b09", "guts-pf9.bin": "7cb7302d",
+    "guts-pfa.bin": "a3919dae", "guts-pfc.bin": "7c571ee8", "guts-pfd.bin": "979af5b2", "guts-pfe.bin": "bf384e4d",
+  };
+  const SPOONELLI_ESCAPE_SPRITES = ["136069-1020.47s", "136069-1013.43s", "136069-1018.38s", "136069-1023.32s",
+    "136069-1016.76s", "136069-1011.70s", "136069-1017.64s", "136069-1022.57s",
+    "136069-1012.47u", "136069-1010.43u", "136069-1015.38u", "136069-1021.32u",
+    "136069-1008.76u", "136069-1009.70u", "136069-1014.64u", "136069-1019.57u"];
+  const SPOONELLI_PACKS = {
+    eprom: { title: "Escape from the Planet of the Robot Monsters (set 1)", rom: "atari_escape.rom", size: 0x220000,
+      zips: ["eprom.zip", "eprom2.zip"],
+      main: [["136069-3025.50a", "136069-3024.40a"], ["136069-4027.50b", "136069-4026.40b"],
+             ["136069-4029.50d", "136069-4028.40d"], ["136069-2033.40k", "136069-2032.50k"]],
+      mainHi: null, extraOwn: ["136069-2035.10s", "136069-2034.10u"],
+      shared: ["136069-2033.40k", "136069-2032.50k"],
+      jsa: "136069-1040.7b", chars: "136069-1007.125d", sprites: SPOONELLI_ESCAPE_SPRITES, oki: null, tiles: null },
+    eprom2: { title: "Escape from the Planet of the Robot Monsters (set 2)", rom: "atari_escape2.rom", size: 0x220000,
+      zips: ["eprom2.zip", "eprom.zip"],
+      main: [["136069-1025.50a", "136069-1024.40a"], ["136069-1027.50b", "136069-1026.40b"],
+             ["136069-1029.50d", "136069-1028.40d"], ["136069-1033.40k", "136069-1032.50k"]],
+      mainHi: ["136069-1037.50e", "136069-1036.40e"],
+      extraOwn: ["136069-1035.10s", "136069-1034.10u"],
+      shared: ["136069-1033.40k", "136069-1032.50k"],
+      jsa: "136069-1040.7b", chars: "136069.125d", sprites: SPOONELLI_ESCAPE_SPRITES, oki: null, tiles: null },
+    klaxp1: { title: "Klax (prototype set 1)", rom: "klaxp1.rom", size: 0x280000,
+      zips: ["klaxp1.zip", "klax.zip"],
+      main: [["klax_ft1.50a", "klax_ft1.40a"]], mainHi: null, extraOwn: null, shared: null,
+      jsa: "klaxsnd.10c", chars: "klax125d",
+      sprites: ["klaxprot.43s", "klaxprot.76s", "klaxprot.47u", "klaxprot.76u"],
+      oki: ["klaxadp0.1f", "klaxadp1.1e"], tiles: null },
+    klaxp2: { title: "Klax (prototype set 2)", rom: "klaxp2.rom", size: 0x280000,
+      zips: ["klaxp2.zip", "klax.zip"],
+      main: [["klax_ft2.50a", "klax_ft2.40a"]], mainHi: null, extraOwn: null, shared: null,
+      jsa: "klaxsnd.10c", chars: "klax125d",
+      sprites: ["klaxprot.43s", "klaxprot.76s", "klaxprot.47u", "klaxprot.76u"],
+      oki: ["klaxadp0.1f", "klaxadp1.1e"], tiles: null },
+    guts: { title: "Guts n' Glory (prototype)", rom: "guts.rom", size: 0x380000,
+      zips: ["guts.zip"],
+      main: [["guts-hi0.50a", "guts-lo0.40a"], ["guts-hi1.50b", "guts-lo1.40b"]],
+      mainHi: null, extraOwn: null, shared: null,
+      jsa: "guts-snd.10c", chars: "guts-alpha.bin",
+      sprites: Array.from({ length: 16 }, (_, i) => "guts-mo" + i.toString(16) + ".bin"),
+      oki: ["guts-adpcm0.1f", "guts-adpcm1.1e"],
+      tiles: ["guts-pf0.bin", "guts-pf1.bin", "guts-pf2.bin", null,
+              "guts-pf4.bin", "guts-pf5.bin", "guts-pf6.bin", null,
+              "guts-pf8.bin", "guts-pf9.bin", "guts-pfa.bin", null,
+              "guts-pfc.bin", "guts-pfd.bin", "guts-pfe.bin", null] },
+  };
+  async function packSpoonelli(set, L, prog){
+    const cfg = SPOONELLI_PACKS[set];
+    const sources = [];
+    for (const zn of cfg.zips){
+      const fh = await findFile(LIB, zn, 0);
+      if (fh) sources.push([zn, fh]);
+    }
+    if (!sources.length){
+      L("MAME zip not found in your library (looked for: " + cfg.zips.join(", ") + ").", "err");
+      return null;
+    }
+    L("Packing " + cfg.rom + " from " + sources.map(s => s[0]).join(" + ") + "…");
+    const entries = [];
+    for (const [zn, fh] of sources){
+      if (prog) prog.update(null, "Reading " + zn + "…");
+      const map = await unzip(await (await fh.getFile()).arrayBuffer());
+      for (const [path, data] of map) entries.push([path.split("/").pop().toLowerCase(), data]);
+    }
+    // Le meme chip chars porte trois noms MAME (meme CRC) ; les
+    // chips partages d'un set merged vivent dans le sous-dossier
+    // d'un clone : repli par taille + CRC, comme chez l'auteur.
+    const charsNames = ["136069-1007.125d", "136069.125d", "klax125d"];
+    const chip = name => {
+      const size = name === cfg.chars ? 0x4000 : 0x10000;
+      const crc = SPOONELLI_CRCS[name];
+      const names = charsNames.includes(name) ? charsNames : [name];
+      return entries.find(([n, d]) => names.includes(n) && d.length === size && crc32hex(d) === crc)?.[1]
+        || entries.find(([, d]) => d.length === size && crc32hex(d) === crc)?.[1]
+        || null;
+    };
+    const needed = [...new Set([
+      ...cfg.main.flat(), ...(cfg.mainHi || []), ...(cfg.extraOwn || []), ...(cfg.shared || []),
+      cfg.jsa, cfg.chars, ...cfg.sprites, ...(cfg.oki || []), ...(cfg.tiles || []).filter(Boolean),
+    ])];
+    const found = new Map(needed.map(name => [name, chip(name)]));
+    const missing = needed.filter(name => !found.get(name));
+    if (missing.length){
+      L("Missing " + cfg.title + " chip(s) in " + sources.map(s => s[0]).join(" + ") + ": "
+        + missing.map(name => name + " (CRC32 " + SPOONELLI_CRCS[name] + ")").join(", ")
+        + " — a merged set usually completes it.", "err");
+      return null;
+    }
+    if (prog) prog.update(null, "Assembling " + cfg.rom + "…");
+    const interleave = (hi, lo) => {
+      const out = new Uint8Array(hi.length * 2);
+      for (let i = 0; i < hi.length; i++){ out[i * 2] = hi[i]; out[i * 2 + 1] = lo[i]; }
+      return out;
+    };
+    const repackPlanar = names => {
+      const planar = new Uint8Array(names.length * 0x10000);
+      names.forEach((name, i) => {
+        if (!name) return;
+        const data = found.get(name);
+        for (let j = 0; j < data.length; j++) planar[i * 0x10000 + j] = data[j] ^ 0xff;
+      });
+      const plane = planar.length / 4, chunky = new Uint8Array(planar.length);
+      for (let i = 0; i < plane; i++){
+        const b = [planar[i], planar[plane + i], planar[2 * plane + i], planar[3 * plane + i]];
+        for (let half = 0; half < 4; half++){
+          let byte = 0;
+          for (let px = 0; px < 2; px++){
+            const bit = 7 - (half * 2 + px);
+            byte = (byte << 4) | (((b[0] >> bit) & 1) << 3) | (((b[1] >> bit) & 1) << 2)
+              | (((b[2] >> bit) & 1) << 1) | ((b[3] >> bit) & 1);
+          }
+          chunky[i * 4 + half] = byte;
+        }
+      }
+      return chunky;
+    };
+    const img = new Uint8Array(cfg.size);
+    let off = 0;
+    for (const [hi, lo] of cfg.main){
+      const seg = interleave(found.get(hi), found.get(lo));
+      img.set(seg, off); off += seg.length;
+    }
+    if (cfg.mainHi) img.set(interleave(found.get(cfg.mainHi[0]), found.get(cfg.mainHi[1])), 0x0a0000);
+    if (cfg.extraOwn){
+      img.set(interleave(found.get(cfg.extraOwn[0]), found.get(cfg.extraOwn[1])), 0x080000);
+      img.set(interleave(found.get(cfg.shared[0]), found.get(cfg.shared[1])), 0x0e0000);
+    }
+    img.set(found.get(cfg.jsa), 0x100000);
+    img.set(found.get(cfg.chars), 0x110000);
+    img.set(repackPlanar(cfg.sprites), 0x120000);
+    if (cfg.oki) cfg.oki.forEach((name, i) => img.set(found.get(name), 0x240000 + i * 0x10000));
+    if (cfg.tiles) img.set(repackPlanar(cfg.tiles), 0x280000);
+    L("Assembled " + cfg.rom + " (" + img.length.toLocaleString("en-US") + " bytes, all " + needed.length + " chips CRC32 verified).", "ok");
+    return img;
+  }
+  const ASTERIX_PARTS = {
+    "068_ea_d01.8c": [0x20000, "61d6621d", "908a344e9bbce0c7544bd049494258d1d3ad073b"],
+    "068_ea_d02.8d": [0x20000, "53aac057", "7401ca5b70f384688c3353fc1ac9ef0b27814c66"],
+    "068a03.7c": [0x20000, "8223ebdc", "e4aa39e4bc1d210bdda5b0cb41d6c8006c48dd24"],
+    "068a04.7d": [0x20000, "9f351828", "e03842418f08e6267eeea03362450da249af73be"],
+    "068_a05.5f": [0x10000, "d3d0d77b", "bfa77a8bf651dc27f481e96a2d63242084cc214c"],
+    "068a12.16k": [0x80000, "b9da8e9c", "a46878916833923e421da0667e37620ae0b77744"],
+    "068a11.12k": [0x80000, "7eb07a81", "672c0c60834df7816d33d88643e4575b8ca9bcc1"],
+    "068a08.7k": [0x200000, "c41278fe", "58e5f67a67ae97e0b264489828cd7e74662c5ed5"],
+    "068a07.3k": [0x200000, "32efdbc4", "b7e8610aa22249176d82b750e2549d1eea6abe4f"],
+    "068a06.1e": [0x200000, "6df9ec0e", "cee60312e9813bd6579f3ac7c3c2521a8e633eca"],
+    "asterix.nv": [0x80, "490085c8", "2a79e7c79db4b4fb0e6a7249cfd6a57e74b170e3"],
+  };
+  async function packAsterix(L, prog){
+    const fh = await findFile(LIB, "asterix.zip", 0);
+    if (!fh){ L("MAME zip not found in your library (looked for: asterix.zip).", "err"); return null; }
+    L("Packing asterix.rom from asterix.zip…");
+    if (prog) prog.update(null, "Reading asterix.zip…");
+    const entries = [...await unzip(await (await fh.getFile()).arrayBuffer())]
+      .map(([path, data]) => [path.split("/").pop().toLowerCase(), data]);
+    const found = new Map();
+    for (const [name, [size, crc, sha1]] of Object.entries(ASTERIX_PARTS)){
+      for (const [base, data] of entries){
+        if (base !== name || data.length !== size || crc32hex(data) !== crc) continue;
+        if (await sha1Hex(data) === sha1){ found.set(name, data); break; }
+      }
+    }
+    const missing = Object.keys(ASTERIX_PARTS).filter(name => !found.has(name));
+    if (missing.length){
+      L("Missing Asterix (World EAD) chip(s) in asterix.zip: "
+        + missing.map(name => name + " (CRC32 " + ASTERIX_PARTS[name][1] + ")").join(", ")
+        + " — the World EAD set including its factory EEPROM (asterix.nv) is required; a merged set usually completes it.", "err");
+      return null;
+    }
+    if (prog) prog.update(null, "Assembling asterix.rom…");
+    const graphics = (high, low) => {
+      const out = new Uint8Array(high.length + low.length);
+      for (let i = 0; i < high.length / 2; i++){
+        out[i * 4] = high[i * 2 + 1]; out[i * 4 + 1] = high[i * 2];
+        out[i * 4 + 2] = low[i * 2 + 1]; out[i * 4 + 3] = low[i * 2];
+      }
+      return out;
+    };
+    const maincpu = new Uint8Array(0x100000).fill(0xff);
+    for (const [offset, even, odd] of [[0, "068_ea_d01.8c", "068_ea_d02.8d"],
+                                       [0x80000, "068a03.7c", "068a04.7d"]]){
+      const e = found.get(even), o = found.get(odd);
+      for (let i = 0; i < e.length; i++){ maincpu[offset + i * 2] = e[i]; maincpu[offset + i * 2 + 1] = o[i]; }
+    }
+    const img = new Uint8Array(0x910080).fill(0xff);
+    img.set(graphics(found.get("068a07.3k"), found.get("068a08.7k")), 0x000000);
+    img.set(graphics(found.get("068a11.12k"), found.get("068a12.16k")), 0x400000);
+    img.set(found.get("068a06.1e"), 0x600000);
+    img.set(maincpu, 0x800000);
+    img.set(found.get("068_a05.5f"), 0x900000);
+    img.set(found.get("asterix.nv"), 0x910000);
+    L("Assembled asterix.rom (" + img.length.toLocaleString("en-US") + " bytes, all " + Object.keys(ASTERIX_PARTS).length + " chips CRC32 + SHA-1 verified).", "ok");
+    return img;
+  }
   const coreInstallDecisions = new Map();
   function errCapture(logFn){
     const errs = [];
@@ -8226,6 +8547,11 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
         const pregxSize = main.set === "mtlchamp" ? 0x12c0080 : PREGX_PACKS[main.set].size;
         expect = { ...(expect || {}), sizeExact: pregxSize, sizeMax: pregxSize };
       }
+      // spoonelli / Asterix : meme garde-fou de taille exacte.
+      if (core.coreId.startsWith("spoonelli.") && SPOONELLI_PACKS[main.set])
+        expect = { ...(expect || {}), sizeExact: SPOONELLI_PACKS[main.set].size, sizeMax: SPOONELLI_PACKS[main.set].size };
+      if (core.coreId === "mmmax4.asterix")
+        expect = { ...(expect || {}), sizeExact: 0x910080, sizeMax: 0x910080 };
       // Sega Y Board : taille exacte depuis le manifeste auteur
       // (games.json racine, [titre, taille, sha256] par jeu).
       const yManKey = [...files.keys()].find(k => k.toLowerCase() === "games.json");
@@ -8409,6 +8735,25 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
         L(found ? "Ready-made " + romName + " has the wrong size (" + foundSize.toLocaleString("en-US") + " bytes, expected " + expect.sizeExact.toLocaleString("en-US") + ") — repacking from your MAME zip instead of reusing it…"
                 : "Ready-made " + romName + " not in your library — trying Konami pre-GX packing from your MAME zip…");
         const bytes = main.set === "mtlchamp" ? await packPregxMtlchamp(L, prog) : await packPregx(main.set, L, prog);
+        if (bytes){
+          if (prog) prog.update(null, "Writing " + romName + "…");
+          if (verifyRom(bytes, expect, romName, L)){
+            await writeFile(SD, destParts, bytes);
+            const back = await getFileH(await getDir(SD, destParts.slice(0, -1), false), destName);
+            const size = back ? (await back.getFile()).size : -1;
+            if (size === bytes.length){ L("Packed ROM written and verified (" + size + " bytes) → " + destParts.join("/") + ".", "ok"); romOk = true; }
+            else L("Write verification failed: " + size + " vs " + bytes.length + " bytes.", "err");
+          }
+        }
+      }
+      else if ((!found || readyBad)
+        && ((core.coreId.startsWith("spoonelli.") && SPOONELLI_PACKS[main.set])
+          || core.coreId === "mmmax4.asterix")){
+        const label = core.coreId === "mmmax4.asterix" ? "Asterix" : "Atari Dual 68k";
+        L(found ? "Ready-made " + romName + " has the wrong size (" + foundSize.toLocaleString("en-US") + " bytes, expected " + expect.sizeExact.toLocaleString("en-US") + ") — repacking from your MAME zip instead of reusing it…"
+                : "Ready-made " + romName + " not in your library — trying " + label + " packing from your MAME zip…");
+        const bytes = core.coreId === "mmmax4.asterix"
+          ? await packAsterix(L, prog) : await packSpoonelli(main.set, L, prog);
         if (bytes){
           if (prog) prog.update(null, "Writing " + romName + "…");
           if (verifyRom(bytes, expect, romName, L)){
