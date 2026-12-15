@@ -646,6 +646,9 @@
   .go-panel.carrying .go-pocket .go-lab.swap:hover,.go-panel.carrying .go-pocket .go-lab.swap:focus{fill:var(--hl);text-decoration:none}
   .go-panel.carrying .go-pocket .go-btn.swap:hover,.go-panel.carrying .go-pocket .go-btn.swap:focus,.go-panel.carrying .go-pocket .go-shoulder.swap:hover,.go-panel.carrying .go-pocket .go-shoulder.swap:focus{stroke:var(--hl);stroke-width:2.6}
   .go-carry{position:fixed;z-index:10001;pointer-events:none;transform:translate(14px,16px) rotate(-3deg);background:var(--hl);color:var(--hl-text);font-size:13px;font-weight:750;line-height:1;padding:7px 10px;border-radius:999px;box-shadow:0 8px 24px rgba(0,0,0,.35);white-space:nowrap}
+  .go-pocket .go-lab.renamed{fill:var(--accent)}
+  .go-rename{position:fixed;z-index:10002;transform:translate(-50%,-50%)}
+  .go-rename input{box-sizing:border-box;width:100%;font:inherit;font-size:14px;font-weight:650;text-align:center;background:var(--panel2);color:var(--text);border:1px solid var(--accent);border-radius:8px;padding:6px 9px;outline:none;box-shadow:0 8px 24px rgba(0,0,0,.35)}
   .go-pocket .go-leader.selected{stroke:var(--hl);stroke-width:2}
   .go-pocket .go-btn.selected,.go-pocket .go-shoulder.selected{stroke:var(--hl);stroke-width:2.6}
   .go-sec{order:1;margin-top:27px;border-right:1px solid var(--line);padding-right:22px;min-width:0}
@@ -663,6 +666,16 @@
   .go-actions .go-reset:hover:not(:disabled){border-color:var(--accent);color:var(--accent)}
   .go-actions .go-reset:disabled,.go-actions .go-save:disabled{opacity:.45;cursor:default}
   .go-actions .go-cancel{background:transparent;border-color:var(--line);color:var(--text)}
+  /* Left column (Version + DIP) scrolls on its own; the Pocket column
+     and the actions stay put (Syl, 2026-12-15). Desktop only: on
+     mobile the stacked panel keeps scrolling as a whole. */
+  @media (min-width:721px){
+    .ask-panel.go-panel{display:flex;flex-direction:column;overflow:hidden}
+    .go-layout{flex:1;min-height:0;align-items:stretch}
+    .go-sec{overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable;min-height:0;padding-bottom:6px}
+    .go-left{min-height:0;overflow:hidden}
+    .go-pocket{max-height:calc(92dvh - 210px)}
+  }
   @media (max-width:720px){.go-layout{grid-template-columns:1fr;gap:8px}.go-left{order:1;margin-top:-24px}.go-sec{order:2;margin-top:6px;border-right:0;border-top:1px solid var(--line);padding:14px 0 0}}
   @media (max-width:560px){.ask-panel.go-panel{padding:16px}.go-pocket .go-lab{font-size:15px}}
   body.lb2 #lb2-actions{display:flex;flex-direction:column;align-items:flex-start;gap:10px;margin-top:18px;border-top:1px solid var(--line);padding-top:14px}
@@ -2349,9 +2362,10 @@ function goNormInteractDoc(doc){
   }
   return out.length ? out : null;
 }
-function pocketVisualSvg(r, c, mapOverride, selectedKey){
+function pocketVisualSvg(r, c, mapOverride, selectedKey, renamedMap){
   const map = mapOverride || Object.fromEntries(c.buttons);
-  const lab = (key, x, y, anchor) => map[key] ? `<text class="go-lab swap${selectedKey === key ? " selected" : ""}" data-go-key="${key}" tabindex="0" role="button" aria-pressed="${selectedKey === key}" aria-label="Swap ${esc(map[key])}" x="${x}" y="${y}" text-anchor="${anchor}">${esc(map[key])}</text>` : "";
+  const renamed = renamedMap || {};
+  const lab = (key, x, y, anchor) => map[key] ? `<text class="go-lab swap${renamed[key] === map[key] ? " renamed" : ""}${selectedKey === key ? " selected" : ""}" data-go-key="${key}" tabindex="0" role="button" aria-pressed="${selectedKey === key}" aria-label="Swap ${esc(map[key])}. Double-click to rename." x="${x}" y="${y}" text-anchor="${anchor}">${esc(map[key])}</text>` : "";
   const leader = (x1, y1, x2, y2, key) => `<line class="go-leader${key && selectedKey === key ? " selected" : ""}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`;
   const btnAttrs = key => map[key] ? ` data-go-button="${key}" tabindex="0" role="button" aria-pressed="${selectedKey === key}" aria-label="Swap ${esc(map[key])}"` : "";
   const btn = (key, cx, cy) => `<circle class="go-btn${map[key] ? " on swap" : ""}${selectedKey === key ? " selected" : ""}"${btnAttrs(key)} cx="${cx}" cy="${cy}" r="16"/>`;
@@ -2399,11 +2413,11 @@ async function openGameOptions(r){
   panel.setAttribute("role", "dialog"); panel.setAttribute("aria-modal", "true");
   panel.setAttribute("aria-label", `Settings: ${r.title}`);
   panel.innerHTML = `<div class="go-head"><h3>Settings</h3></div><div class="go-sub">${esc(r.title)}</div><div class="go-empty">Loading settings…</div>`;
-  let carryEl = null, selectedControl = null, onKey = null;
+  let carryEl = null, selectedControl = null, onKey = null, renameEditor = null;
   const stopCarry = () => { carryEl?.remove(); carryEl = null; panel.classList.remove("carrying"); document.removeEventListener("pointermove", moveCarry, true); };
   const moveCarry = e => { if (carryEl){ carryEl.style.left = e.clientX + "px"; carryEl.style.top = e.clientY + "px"; } };
   const startCarry = (text, e) => { stopCarry(); carryEl = document.createElement("div"); carryEl.className = "go-carry"; carryEl.textContent = text; document.body.appendChild(carryEl); panel.classList.add("carrying"); if (e && e.clientX) moveCarry(e); else { const b = panel.getBoundingClientRect(); carryEl.style.left = (b.left + b.width / 2) + "px"; carryEl.style.top = (b.top + 90) + "px"; } document.addEventListener("pointermove", moveCarry, true); };
-  const done = () => { stopCarry(); if (onKey) document.removeEventListener("keydown", onKey, true); back.remove(); syncScrollLock(); };
+  const done = () => { stopCarry(); renameEditor?.wrap.remove(); renameEditor = null; if (onKey) document.removeEventListener("keydown", onKey, true); back.remove(); syncScrollLock(); };
   closeBtn.addEventListener("click", done);
   back.addEventListener("click", e => { if (e.target === back) done(); });
   back.append(closeBtn, panel); document.body.appendChild(back); syncScrollLock();
@@ -2424,7 +2438,7 @@ async function openGameOptions(r){
   const drafts = new Map();
   let activeC = { stick: "Joystick" }, defaultControls = {}, defaultDips = {},
       savedControls = {}, savedDips = {}, controlMap = {}, dipMap = {},
-      otherControls = [], controllerCount = 0, cardNote = "";
+      otherControls = [], controllerCount = 0, cardNote = "", renamedControls = {};
   const makeDraft = entry => {
     const input = defOf(entry.input), interact = defOf(entry.interact) || [];
     controllerCount = input ? input[0] : 0;
@@ -2440,7 +2454,7 @@ async function openGameOptions(r){
              defaultControls: dc, defaultDips: dd,
              savedControls: { ...dc }, savedDips: { ...dd },
              controlMap: { ...dc }, dipMap: { ...dd },
-             otherControls: other, controllerCount, cardNote: "" };
+             otherControls: other, controllerCount, cardNote: "", renamedControls: {} };
   };
   const dipsHtml = () => {
     if (!activeC.vars.length)
@@ -2453,7 +2467,7 @@ async function openGameOptions(r){
       return `<label class="go-dip"><span>${esc(v[1])}${ro ? " <em class=\"go-ro\">read-only</em>" : ""}</span>${control}</label>`;
     }).join("");
   };
-  const swapHint = "Click a control label or button, then another, to swap them. Edits are a draft in this popup only — writing to the card (Settings persist) is not enabled yet, so Save stays disabled.";
+  const swapHint = "Click a control label or button, then another, to swap them. Double-click a label to rename it. Edits are a draft in this popup only — Save is required and nothing is saved automatically, but writing to the card (Settings persist) is not enabled yet, so Save stays disabled.";
   panel.innerHTML = `<div class="go-head"><h3>Settings</h3><span class="go-scope" data-goscope></span></div>`
     + `<div class="go-sub">${esc(r.title)}</div>`
     + `<div class="go-layout"><div class="go-left"><div data-govisual></div>`
@@ -2468,24 +2482,74 @@ async function openGameOptions(r){
         versionSel = panel.querySelector("[data-goversion]"), srcBox = panel.querySelector("[data-gosrc]"),
         cardBox = panel.querySelector("[data-gocard]"), scopeBox = panel.querySelector("[data-goscope]"),
         dipScopeBox = panel.querySelector("[data-godipscope]"), otherBox = panel.querySelector("[data-goother]");
+  const closeRename = (commit = true) => {
+    if (!renameEditor) return;
+    const { key, oldName, input, wrap } = renameEditor;
+    renameEditor = null; wrap.remove();
+    if (!commit){ renderControls(swapHint, key, "label"); return; }
+    const newName = input.value.trim().replace(/\s+/g, " ").slice(0, 32);
+    if (!newName){ renderControls("Control name cannot be empty — rename cancelled.", key, "label"); return; }
+    if (newName === oldName){ renderControls(swapHint, key, "label"); return; }
+    controlMap[key] = newName; renamedControls[key] = newName;
+    renderControls(`Renamed ${oldName} to ${newName} for ${entryLabel(activeEntry)} (draft only — Save is required, but card writing is not enabled yet).`, key, "label");
+  };
+  const openRename = key => {
+    if (!controlMap[key]) return;
+    closeRename(false);
+    selectedControl = null; stopCarry();
+    renderControls();
+    const rect = visual.querySelector(`[data-go-key="${key}"]`)?.getBoundingClientRect();
+    const wrap = document.createElement("div"); wrap.className = "go-rename";
+    const input = document.createElement("input");
+    input.type = "text"; input.value = controlMap[key]; input.maxLength = 32;
+    input.setAttribute("aria-label", `Rename ${controlMap[key]}`);
+    wrap.appendChild(input);
+    const width = Math.min(220, Math.max(120, (rect?.width || 90) + 44));
+    const cx = rect ? rect.left + rect.width / 2 : innerWidth / 2;
+    const cy = rect ? rect.top + rect.height / 2 : innerHeight / 2;
+    wrap.style.width = width + "px";
+    wrap.style.left = Math.min(innerWidth - width / 2 - 8, Math.max(width / 2 + 8, cx)) + "px";
+    wrap.style.top = Math.min(innerHeight - 30, Math.max(30, cy)) + "px";
+    document.body.appendChild(wrap);
+    renameEditor = { key, oldName: controlMap[key], input, wrap };
+    input.addEventListener("keydown", e => {
+      e.stopPropagation();
+      if (e.key === "Enter"){ e.preventDefault(); closeRename(true); }
+      else if (e.key === "Escape"){ e.preventDefault(); closeRename(false); }
+    });
+    input.addEventListener("blur", () => closeRename(true));
+    input.focus(); input.select();
+    swapStatus.textContent = `Rename ${controlMap[key]} — Enter to keep it as a draft, Escape to cancel. Save is required; nothing is saved automatically.`;
+  };
   const renderControls = (status, focusKey, focusKind) => {
-    visual.innerHTML = pocketVisualSvg(r, activeC, controlMap, selectedControl);
+    visual.innerHTML = pocketVisualSvg(r, activeC, controlMap, selectedControl, renamedControls);
     if (status) swapStatus.textContent = status;
     resetBtn.disabled = selectedControl === null
+      && !Object.keys(renamedControls).length
       && JSON.stringify(controlMap) === JSON.stringify(defaultControls)
       && JSON.stringify(dipMap) === JSON.stringify(defaultDips);
     otherBox.innerHTML = otherControls.length
       ? `<strong>Other controls:</strong> ${esc(otherControls.join(" · "))}` : "";
     visual.querySelectorAll("[data-go-key],[data-go-button]").forEach(target => {
       const choose = e => {
+        if (e.detail > 1) return;
         const key = target.dataset.goKey || target.dataset.goButton;
         const kind = target.dataset.goButton ? "button" : "label";
         if (selectedControl === null){ selectedControl = key; renderControls(`${controlMap[key]} selected — choose another label or button to swap.`, key, kind); startCarry(controlMap[key], e); }
         else if (selectedControl === key){ selectedControl = null; stopCarry(); renderControls(swapHint, key, kind); }
-        else { const first = selectedControl; [controlMap[first], controlMap[key]] = [controlMap[key], controlMap[first]]; selectedControl = null; stopCarry(); renderControls(`Swapped ${controlMap[first]} and ${controlMap[key]} for ${entryLabel(activeEntry)} (draft only — Save writing is not enabled yet).`, key, kind); }
+        else { const first = selectedControl; [controlMap[first], controlMap[key]] = [controlMap[key], controlMap[first]];
+          const rf = renamedControls[first], rk = renamedControls[key];
+          delete renamedControls[first]; delete renamedControls[key];
+          if (rf) renamedControls[key] = rf;
+          if (rk) renamedControls[first] = rk;
+          selectedControl = null; stopCarry(); renderControls(`Swapped ${controlMap[first]} and ${controlMap[key]} for ${entryLabel(activeEntry)} (draft only — Save writing is not enabled yet).`, key, kind); }
       };
       target.addEventListener("click", choose);
-      target.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " "){ e.preventDefault(); choose(e); } });
+      if (target.dataset.goKey) target.addEventListener("dblclick", e => { e.preventDefault(); openRename(target.dataset.goKey); });
+      target.addEventListener("keydown", e => {
+        if (e.key === "F2" && target.dataset.goKey){ e.preventDefault(); openRename(target.dataset.goKey); }
+        else if (e.key === "Enter" || e.key === " "){ e.preventDefault(); choose(e); }
+      });
     });
     if (focusKey) visual.querySelector(focusKind === "button" ? `[data-go-button="${focusKey}"]` : `[data-go-key="${focusKey}"]`)?.focus();
   };
@@ -2585,11 +2649,12 @@ async function openGameOptions(r){
   };
   let loadToken = 0;
   const loadEntry = (entry, status) => {
+    closeRename(false);
     if (activeEntry && Object.keys(controlMap).length)
-      drafts.set(activeEntry._id, { activeC, defaultControls, defaultDips, savedControls, savedDips, controlMap, dipMap, otherControls, controllerCount, cardNote });
+      drafts.set(activeEntry._id, { activeC, defaultControls, defaultDips, savedControls, savedDips, controlMap, dipMap, otherControls, controllerCount, cardNote, renamedControls });
     activeEntry = entry;
     const draft = drafts.get(entry._id) || makeDraft(entry);
-    ({ activeC, defaultControls, defaultDips, savedControls, savedDips, controlMap, dipMap, otherControls, controllerCount, cardNote } = draft);
+    ({ activeC, defaultControls, defaultDips, savedControls, savedDips, controlMap, dipMap, otherControls, controllerCount, cardNote, renamedControls } = draft);
     selectedControl = null; stopCarry();
     versionSel.value = entry._id;
     dipBox.innerHTML = dipsHtml(); wireDips();
@@ -2623,7 +2688,7 @@ async function openGameOptions(r){
       loadEntry(entry, `Settings for ${entryLabel(entry)}. Draft edits stay in this popup until Cancel; Save writing is not enabled yet.`);
   });
   resetBtn.addEventListener("click", () => {
-    controlMap = { ...defaultControls }; dipMap = { ...defaultDips };
+    controlMap = { ...defaultControls }; dipMap = { ...defaultDips }; renamedControls = {};
     dipBox.innerHTML = dipsHtml(); wireDips(); selectedControl = null; stopCarry();
     renderControls(`Options reset to author defaults for ${entryLabel(activeEntry)} (draft only).`);
   });
@@ -2631,7 +2696,8 @@ async function openGameOptions(r){
   onKey = e => {
     if (e.key === "Escape"){
       e.preventDefault(); e.stopPropagation();
-      if (selectedControl !== null){ selectedControl = null; stopCarry(); renderControls(swapHint); }
+      if (renameEditor) closeRename(false);
+      else if (selectedControl !== null){ selectedControl = null; stopCarry(); renderControls(swapHint); }
       else done();
     }
   };
@@ -3981,7 +4047,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-15 00:02";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-15 00:07";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
 function syncSiteVersion(){ const th = document.querySelector("#tablewrap th.c-snap"); if (th) th.innerHTML = IS_ADMIN ? `<span style="font-size:10px;font-weight:400;color:var(--muted);white-space:nowrap" title="Site version (admin only)">${SITE_VERSION}</span>` : ""; }
 let OVERRIDES = {};        // key -> {fields, updated_at}
 let OVERRIDE_NOTES = {};   // key -> note text carried by an override
