@@ -639,6 +639,8 @@
   .go-pocket .go-leader{stroke:var(--muted);stroke-width:1.1;stroke-dasharray:3 3}
   .go-swapbar{margin-top:6px;color:var(--muted);font-size:13px;line-height:1.45}
   .go-pocket .go-lab.swap{cursor:pointer}.go-pocket .go-btn.swap,.go-pocket .go-shoulder.swap{cursor:pointer;pointer-events:all}
+  .go-pocket .go-btn.empty,.go-pocket .go-shoulder.empty{stroke-dasharray:3 3}
+  .go-pocket .go-btn.empty.selected,.go-pocket .go-shoulder.empty.selected{stroke-dasharray:none}
   .go-pocket .go-lab.swap:hover,.go-pocket .go-lab.swap:focus{fill:var(--accent);text-decoration:none;outline:none}
   .go-pocket .go-btn.swap:hover,.go-pocket .go-btn.swap:focus,.go-pocket .go-shoulder.swap:hover,.go-pocket .go-shoulder.swap:focus{stroke:var(--accent);stroke-width:2.2;outline:none}
   .go-pocket .go-lab.swap.selected{fill:var(--hl);font-weight:800;text-decoration:none;opacity:.35}
@@ -2367,9 +2369,9 @@ function pocketVisualSvg(r, c, mapOverride, selectedKey, renamedMap){
   const renamed = renamedMap || {};
   const lab = (key, x, y, anchor) => map[key] ? `<text class="go-lab swap${renamed[key] === map[key] ? " renamed" : ""}${selectedKey === key ? " selected" : ""}" data-go-key="${key}" tabindex="0" role="button" aria-pressed="${selectedKey === key}" aria-label="Swap ${esc(map[key])}. Double-click to rename." x="${x}" y="${y}" text-anchor="${anchor}">${esc(map[key])}</text>` : "";
   const leader = (x1, y1, x2, y2, key) => `<line class="go-leader${key && selectedKey === key ? " selected" : ""}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`;
-  const btnAttrs = key => map[key] ? ` data-go-button="${key}" tabindex="0" role="button" aria-pressed="${selectedKey === key}" aria-label="Swap ${esc(map[key])}"` : "";
-  const btn = (key, cx, cy) => `<circle class="go-btn${map[key] ? " on swap" : ""}${selectedKey === key ? " selected" : ""}"${btnAttrs(key)} cx="${cx}" cy="${cy}" r="16"/>`;
-  const small = (key, cx, cy) => `<circle class="go-btn${map[key] ? " on swap" : ""}${selectedKey === key ? " selected" : ""}"${btnAttrs(key)} cx="${cx}" cy="${cy}" r="10"/>`;
+  const btnAttrs = key => ` data-go-button="${key}" tabindex="0" role="button" aria-pressed="${selectedKey === key}" aria-label="${map[key] ? `Swap ${esc(map[key])}` : `Empty ${key} button — choose a control to move here`}"`;
+  const btn = (key, cx, cy) => `<circle class="go-btn${map[key] ? " on" : " empty"} swap${selectedKey === key ? " selected" : ""}"${btnAttrs(key)} cx="${cx}" cy="${cy}" r="16"/>`;
+  const small = (key, cx, cy) => `<circle class="go-btn${map[key] ? " on" : " empty"} swap${selectedKey === key ? " selected" : ""}"${btnAttrs(key)} cx="${cx}" cy="${cy}" r="10"/>`;
   const title = r.title.length > 27 ? r.title.slice(0, 26) + "…" : r.title;
   const shot = (r.snap || r.tsnap) ? snapUrl(r.snap || r.tsnap) : "";
   const darParts = String(r.dar || "4/3").split("/").map(Number);
@@ -2381,7 +2383,7 @@ function pocketVisualSvg(r, c, mapOverride, selectedKey, renamedMap){
   // active screen. Button centres are the measured front-view positions.
   return `<svg class="go-pocket" viewBox="0 0 760 625" role="img" aria-label="Analogue Pocket controls for ${esc(r.title)}">`
     + `<defs><clipPath id="go-screen-clip"><rect x="266" y="106" width="228" height="205"/></clipPath></defs>`
-    + `<rect class="go-shoulder${map.L ? " on swap" : ""}${selectedKey === "L" ? " selected" : ""}"${btnAttrs("L")} x="198" y="230" width="44" height="30" rx="9"/><rect class="go-shoulder${map.R ? " on swap" : ""}${selectedKey === "R" ? " selected" : ""}"${btnAttrs("R")} x="518" y="230" width="44" height="30" rx="9"/>`
+    + `<rect class="go-shoulder${map.L ? " on" : " empty"} swap${selectedKey === "L" ? " selected" : ""}"${btnAttrs("L")} x="198" y="230" width="44" height="30" rx="9"/><rect class="go-shoulder${map.R ? " on" : " empty"} swap${selectedKey === "R" ? " selected" : ""}"${btnAttrs("R")} x="518" y="230" width="44" height="30" rx="9"/>`
     + (map.L ? leader(198, 245, 176, 245, "L") + lab("L", 168, 246, "end") : "")
     + (map.R ? leader(562, 245, 584, 245, "R") + lab("R", 592, 246, "start") : "")
     + `<path class="go-body" d="M240 72h280q10 0 10 10v470q0 26-26 26H256q-26 0-26-26V82q0-10 10-10z"/>`
@@ -2467,7 +2469,7 @@ async function openGameOptions(r){
       return `<label class="go-dip"><span>${esc(v[1])}${ro ? " <em class=\"go-ro\">read-only</em>" : ""}</span>${control}</label>`;
     }).join("");
   };
-  const swapHint = "Click a control label or button, then another, to swap them. Double-click a label to rename it. Edits are a draft in this popup only — Save is required and nothing is saved automatically, but writing to the card (Settings persist) is not enabled yet, so Save stays disabled.";
+  const swapHint = "Click a control label or button, then another label or button — including an empty button — to swap or move it. Double-click a label to rename it. Edits are a draft in this popup only — Save is required and nothing is saved automatically, but writing to the card (Settings persist) is not enabled yet, so Save stays disabled.";
   panel.innerHTML = `<div class="go-head"><h3>Settings</h3><span class="go-scope" data-goscope></span></div>`
     + `<div class="go-sub">${esc(r.title)}</div>`
     + `<div class="go-layout"><div class="go-left"><div data-govisual></div>`
@@ -2535,14 +2537,21 @@ async function openGameOptions(r){
         if (e.detail > 1) return;
         const key = target.dataset.goKey || target.dataset.goButton;
         const kind = target.dataset.goButton ? "button" : "label";
-        if (selectedControl === null){ selectedControl = key; renderControls(`${controlMap[key]} selected — choose another label or button to swap.`, key, kind); startCarry(controlMap[key], e); }
+        if (selectedControl === null){ selectedControl = key;
+          if (controlMap[key]){ renderControls(`${controlMap[key]} selected — choose another label or button, including an empty button, to swap or move it.`, key, kind); startCarry(controlMap[key], e); }
+          else renderControls("Empty button selected — choose a control label or button to move it here.", key, "button"); }
         else if (selectedControl === key){ selectedControl = null; stopCarry(); renderControls(swapHint, key, kind); }
-        else { const first = selectedControl; [controlMap[first], controlMap[key]] = [controlMap[key], controlMap[first]];
+        else { const first = selectedControl, firstName = controlMap[first], targetName = controlMap[key];
+          if (firstName) controlMap[key] = firstName; else delete controlMap[key];
+          if (targetName) controlMap[first] = targetName; else delete controlMap[first];
           const rf = renamedControls[first], rk = renamedControls[key];
           delete renamedControls[first]; delete renamedControls[key];
           if (rf) renamedControls[key] = rf;
           if (rk) renamedControls[first] = rk;
-          selectedControl = null; stopCarry(); renderControls(`Swapped ${controlMap[first]} and ${controlMap[key]} for ${entryLabel(activeEntry)} (draft only — Save writing is not enabled yet).`, key, kind); }
+          selectedControl = null; stopCarry();
+          const result = firstName && targetName ? `Swapped ${targetName} and ${firstName}`
+            : `Moved ${firstName || targetName} to the empty button`;
+          renderControls(`${result} for ${entryLabel(activeEntry)} (draft only — Save writing is not enabled yet).`, key, controlMap[key] ? kind : "button"); }
       };
       target.addEventListener("click", choose);
       if (target.dataset.goKey) target.addEventListener("dblclick", e => { e.preventDefault(); openRename(target.dataset.goKey); });
@@ -4047,7 +4056,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-15 00:07";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-15 00:10";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
 function syncSiteVersion(){ const th = document.querySelector("#tablewrap th.c-snap"); if (th) th.innerHTML = IS_ADMIN ? `<span style="font-size:10px;font-weight:400;color:var(--muted);white-space:nowrap" title="Site version (admin only)">${SITE_VERSION}</span>` : ""; }
 let OVERRIDES = {};        // key -> {fields, updated_at}
 let OVERRIDE_NOTES = {};   // key -> note text carried by an override
