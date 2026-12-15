@@ -605,9 +605,9 @@
   .go-layout{display:grid;grid-template-columns:minmax(230px,.75fr) minmax(0,1.45fr);gap:26px;align-items:start;margin-top:8px}
   .go-left{min-width:0;order:2}
   .go-head{display:flex;align-items:center;gap:10px}
-  .go-head h3{margin:0;font-size:19px;line-height:1.25;flex:1;min-width:0}
+  .go-head h3{margin:0;font-family:"Chakra Petch",-apple-system,"Segoe UI",Roboto,sans-serif;font-size:30px;font-weight:600;line-height:1.15;flex:1;min-width:0}
   .go-proto{font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--hl-text);background:var(--hl);border-radius:4px;padding:2px 6px;white-space:nowrap}
-  .go-sub{margin-top:5px;color:var(--muted);font-size:13.5px}
+  .go-sub{margin-top:2px;color:var(--text);font-size:16px;font-weight:600}
   /* Front elevation in the line style of Syl's blueprint: 88.5 x 149.5 mm
      body, glass to 52.8% height, 10:9 active screen, measured controls.
      No printed button labels, as on the Pocket itself. */
@@ -624,7 +624,7 @@
   .go-pocket .go-lab.fixed{fill:var(--muted);font-size:12px;font-weight:500;font-style:italic;letter-spacing:.08em;cursor:default}
   .go-pocket .go-leader.fixed{stroke:var(--muted);stroke-width:1;stroke-dasharray:2 4;opacity:.55}
   .go-pocket .go-leader{stroke:var(--muted);stroke-width:1.1;stroke-dasharray:3 3}
-  .go-swapbar{margin-top:9px;color:var(--muted);font-size:13px}
+  .go-swapbar{margin-top:6px;color:var(--muted);font-size:13px;line-height:1.45}
   .go-pocket .go-lab.swap{cursor:pointer}
   .go-pocket .go-lab.swap:hover,.go-pocket .go-lab.swap:focus{fill:var(--accent);text-decoration:underline;outline:none}
   .go-pocket .go-lab.swap.selected{fill:var(--accent);font-weight:800;text-decoration:underline;opacity:.35}
@@ -2346,7 +2346,7 @@ function openGameOptions(r){
   const back = document.createElement("div"); back.className = "ask-back go-back";
   const panel = document.createElement("div"); panel.className = "ask-panel go-panel";
   panel.setAttribute("role", "dialog"); panel.setAttribute("aria-modal", "true");
-  panel.setAttribute("aria-label", `Game / Core Options: ${r.title}`);
+  panel.setAttribute("aria-label", `Settings: ${r.title}`);
   const defaultControls = Object.fromEntries(c.buttons);
   const defaultDips = Object.fromEntries(c.dips.map(d => [d[0], d[1]]));
   let savedControls = { ...defaultControls }, savedDips = { ...defaultDips };
@@ -2357,11 +2357,11 @@ function openGameOptions(r){
   let controlMap = { ...savedControls }, dipMap = { ...savedDips }, selectedControl = null, carryEl = null;
   const dipsHtml = () => c.dips.map(d => `<label class="go-dip"><span>${esc(d[0])}</span><select data-godip="${esc(d[0])}" aria-label="${esc(d[0])}">${(d[2] || [d[1]]).map(v => `<option value="${esc(v)}"${dipMap[d[0]] === v ? " selected" : ""}>${esc(v)}</option>`).join("")}</select></label>`).join("");
   const swapHint = "Click a control label, then another, to swap them. Nothing is saved until you press Save. Prototype only \u2014 Save stores locally in this browser, nothing is written to the card.";
-  panel.innerHTML = `<div class="go-head"><h3>${esc(r.title)}</h3><span class="go-proto">Prototype</span>`
+  panel.innerHTML = `<div class="go-head"><h3>Settings</h3><span class="go-proto">Prototype</span>`
     + `<button type="button" class="af-x" data-goclose aria-label="Close"><svg width="15" height="15" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M2 2 L10 10 M10 2 L2 10"/></svg></button></div>`
-    + `<div class="go-sub">Game / Core Options · ${esc(c.stick)}</div>`
-    + `<div class="go-layout"><div class="go-left"><div class="go-swapbar"><span data-goswapstatus aria-live="polite">${swapHint}</span></div>`
-    + `<div data-govisual>${pocketVisualSvg(r, c, controlMap, selectedControl)}</div></div>`
+    + `<div class="go-sub">${esc(r.title)}</div>`
+    + `<div class="go-layout"><div class="go-left"><div data-govisual>${pocketVisualSvg(r, c, controlMap, selectedControl)}</div>`
+    + `<div class="go-swapbar"><span data-goswapstatus aria-live="polite">${swapHint}</span></div></div>`
     + `<div class="go-sec"><h4>DIP switches / core options</h4><div class="go-grid" data-godips>${dipsHtml()}</div>`
     + `<div class="go-src">Source: ${esc(c.source)}</div></div></div>`
     + `<div class="go-actions"><button type="button" class="go-reset" data-goreset disabled>Reset options</button><span class="go-actions-right"><button type="button" class="go-cancel" data-goclose>Cancel</button><button type="button" class="go-save" data-gosave disabled>Save</button></span></div>`;
@@ -3744,7 +3744,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-14 23:32";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-14 23:37";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
 function syncSiteVersion(){ const th = document.querySelector("#tablewrap th.c-snap"); if (th) th.innerHTML = IS_ADMIN ? `<span style="font-size:10px;font-weight:400;color:var(--muted);white-space:nowrap" title="Site version (admin only)">${SITE_VERSION}</span>` : ""; }
 let OVERRIDES = {};        // key -> {fields, updated_at}
 let OVERRIDE_NOTES = {};   // key -> note text carried by an override
