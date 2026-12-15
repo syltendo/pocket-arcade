@@ -652,7 +652,6 @@
      wide and the pad group is scaled 0.85, so compensate both
      (15.5 / 0.85 / 0.85) instead of shrinking with the pad. */
   .go-pocket.go-pad .go-lab{font-size:21.45px}
-  .go-pocket .go-padletter{fill:var(--muted);font-size:15px;font-weight:700;text-anchor:middle;dominant-baseline:central;pointer-events:none}
   .go-pocket .go-padsmall{fill:var(--muted);font-size:11px;font-weight:600;text-anchor:middle;dominant-baseline:central;pointer-events:none}
   .go-pocket .go-lab.rename{cursor:pointer}.go-pocket .go-btn.swap,.go-pocket .go-shoulder.swap{cursor:pointer;pointer-events:all}
   .go-pocket .go-btn.empty,.go-pocket .go-shoulder.empty{stroke-dasharray:3 3}
@@ -2458,7 +2457,8 @@ function pocketVisualSvg(r, c, mapOverride, selectedKey, renamedMap){
 // Correspondence with the Pocket keys (Syl's hardware test,
 // 2026-12-15): A/B/X/Y keep their letter, the pad shoulders are the
 // Pocket L/R triggers, and face Z/C have no Pocket equivalent — they
-// are dock-only L2/R2, shown fixed and not swappable.
+// are dock-only, shown as plain fixed circles with no label
+// and no printed face letters (Syl, 2026-12-15).
 // Same logical keys as the Pocket visual: swapping/renaming is shared.
 // A blueprint 16:9 monitor sits above the pad (docked play), with the
 // gameplay screenshot centred on its screen at the game's DAR.
@@ -2468,8 +2468,8 @@ function padVisualSvg(r, c, mapOverride, selectedKey, renamedMap){
   const lab = (key, x, y, anchor) => map[key] ? `<text class="go-lab rename${renamed[key] === map[key] ? " renamed" : ""}${selectedKey === key ? " selected" : ""}" data-go-key="${key}" tabindex="0" role="button" aria-label="Rename ${esc(map[key])}" x="${x}" y="${y}" text-anchor="${anchor}">${esc(map[key])}</text>` : "";
   const leader = (x1, y1, x2, y2, key) => `<line class="go-leader${key && selectedKey === key ? " selected" : ""}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`;
   const btnAttrs = (key, pad) => ` data-go-button="${key}" tabindex="0" role="button" aria-pressed="${selectedKey === key}" aria-label="${map[key] ? `Swap ${esc(map[key])} (pad ${pad})` : `Empty pad ${pad} button — choose a control to move here`}"`;
-  const face = (key, pad, cx, cy, rad) => `<circle class="go-btn${map[key] ? " on" : " empty"} swap${selectedKey === key ? " selected" : ""}"${btnAttrs(key, pad)} cx="${cx}" cy="${cy}" r="${rad - 3}"/><text class="go-padletter" x="${cx}" y="${cy + 1}">${pad}</text>`;
-  const faceFixed = (pad, fixed, cx, cy, rad, lx, ly, anchor, x1, y1, x2, y2) => `<circle class="go-btn" cx="${cx}" cy="${cy}" r="${rad - 3}"/><text class="go-padletter" x="${cx}" y="${cy + 1}">${pad}</text><line class="go-leader fixed" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/><text class="go-lab fixed" x="${lx}" y="${ly}" text-anchor="${anchor}">${fixed}</text>`;
+  const face = (key, pad, cx, cy, rad) => `<circle class="go-btn${map[key] ? " on" : " empty"} swap${selectedKey === key ? " selected" : ""}"${btnAttrs(key, pad)} cx="${cx}" cy="${cy}" r="${rad - 3}"/>`;
+  const faceFixed = (cx, cy, rad) => `<circle class="go-btn" cx="${cx}" cy="${cy}" r="${rad - 3}"/>`;
   const shoulder = (key, d) => `<path class="go-shoulder${map[key] ? " on" : " empty"} swap${selectedKey === key ? " selected" : ""}"${btnAttrs(key, key + " shoulder")} d="${d}"/>`;
   const title = r.title.length > 27 ? r.title.slice(0, 26) + "…" : r.title;
   const shot = (r.snap || r.tsnap) ? snapUrl(r.snap || r.tsnap) : "";
@@ -2499,8 +2499,8 @@ function padVisualSvg(r, c, mapOverride, selectedKey, renamedMap){
     + `<text class="go-padsmall" x="333" y="306">star</text><text class="go-padsmall" x="427" y="306">home</text>`
     + `<circle class="go-btn${map.Select ? " on" : " empty"} swap${selectedKey === "Select" ? " selected" : ""}"${btnAttrs("Select", "select")} cx="380" cy="278" r="17"/>`
     + (map.Select ? lab("Select", 380, 324, "middle") : "")
-    + face("X", "X", 480, 194, 26) + face("Y", "Y", 533, 167, 26) + faceFixed("Z", "L2", 592, 150, 26, 592, 104, "middle", 592, 124, 592, 116)
-    + face("A", "A", 502, 273, 36) + face("B", "B", 568, 238, 36) + faceFixed("C", "R2", 634, 209, 36, 700, 184, "start", 668, 196, 692, 186)
+    + face("X", "X", 480, 194, 26) + face("Y", "Y", 533, 167, 26) + faceFixed(592, 150, 26)
+    + face("A", "A", 502, 273, 36) + face("B", "B", 568, 238, 36) + faceFixed(634, 209, 36)
     + (map.X ? leader(462, 174, 436, 138, "X") + lab("X", 428, 124, "middle") : "")
     + (map.Y ? leader(533, 141, 533, 112, "Y") + lab("Y", 533, 98, "middle") : "")
     + (map.L ? leader(150, 60, 105, 60, "L") + lab("L", 97, 61, "end") : "")
@@ -2608,7 +2608,7 @@ async function openGameOptions(r){
   const swapHint = "Click a button, then another button to swap or move its control. Click a control label to rename it.";
   panel.innerHTML = `<div class="go-head"><h3>Settings</h3><span class="go-scope" data-goscope></span></div>`
     + `<div class="go-sub">${esc(r.title)}</div>`
-    + `<div class="go-layout"><div class="go-left"><div class="go-visualtoggle" role="group" aria-label="Controls visual"><button type="button" data-govisualmode="pocket" aria-pressed="${visualMode === "pocket"}">Analogue Pocket</button><button type="button" data-govisualmode="pad" aria-pressed="${visualMode === "pad"}" title="6-button pad (docked): Analogue Pocket L/R on the shoulders, Z/C are L2/R2">6-button pad</button></div><div data-govisual></div>`
+    + `<div class="go-layout"><div class="go-left"><div class="go-visualtoggle" role="group" aria-label="Controls visual"><button type="button" data-govisualmode="pocket" aria-pressed="${visualMode === "pocket"}">Analogue Pocket</button><button type="button" data-govisualmode="pad" aria-pressed="${visualMode === "pad"}" title="6-button pad (docked): Analogue Pocket L/R on the shoulders">6-button pad</button></div><div data-govisual></div>`
     + `<div class="go-other" data-goother></div>`
     + `<div class="go-swapbar"><span data-goswapstatus aria-live="polite">${swapHint}</span></div>`
     + (entries.some(e => e.input) ? `<div class="go-src" data-goupdatenote>A core update may overwrite control remapping; DIP/options survive core updates.</div>` : "")
@@ -4326,7 +4326,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-15 09:46";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-15 09:52";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
 function syncSiteVersion(){ const th = document.querySelector("#tablewrap th.c-snap"); if (th) th.innerHTML = IS_ADMIN ? `<span style="font-size:10px;font-weight:400;color:var(--muted);white-space:nowrap" title="Site version (admin only)">${SITE_VERSION}</span>` : ""; }
 let OVERRIDES = {};        // key -> {fields, updated_at}
 let OVERRIDE_NOTES = {};   // key -> note text carried by an override
