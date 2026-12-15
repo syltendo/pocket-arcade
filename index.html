@@ -703,7 +703,11 @@
        before the divider. Classic scrollbars sit in the same lane. */
     .go-dipscroll{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:0 14px 6px 0;margin-right:-14px}
     .go-left{min-height:0;overflow:hidden}
-    .go-pocket{max-height:calc(92dvh - 190px)}
+    .go-actions{flex:none}
+    /* Reserve room under the visual for the swap hint, the core-update
+       note and the Cancel/Save footer: with only 190px reserved the
+       note slid under the footer on shorter windows (Syl, 2026-12-15). */
+    .go-pocket{max-height:calc(92dvh - 320px)}
   }
   @media (max-width:720px){.go-layout{grid-template-columns:1fr;gap:8px}.go-left{order:1;margin-top:2px}.go-sec{order:2;margin-top:6px;border-right:0;border-top:1px solid var(--line);padding:14px 0 0}}
   @media (max-width:560px){.ask-panel.go-panel{padding:16px}.go-pocket .go-lab{font-size:16.5px}.go-pocket.go-pad .go-lab{font-size:22.84px}}
@@ -4320,7 +4324,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-15 09:19";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-15 09:21";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
 function syncSiteVersion(){ const th = document.querySelector("#tablewrap th.c-snap"); if (th) th.innerHTML = IS_ADMIN ? `<span style="font-size:10px;font-weight:400;color:var(--muted);white-space:nowrap" title="Site version (admin only)">${SITE_VERSION}</span>` : ""; }
 let OVERRIDES = {};        // key -> {fields, updated_at}
 let OVERRIDE_NOTES = {};   // key -> note text carried by an override
