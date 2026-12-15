@@ -2366,7 +2366,8 @@ function gameOptionsBtnHtml(r, inTable){
 }
 const GO_KEYMAP = { pad_btn_a: "A", pad_btn_b: "B", pad_btn_x: "X", pad_btn_y: "Y",
   pad_trig_l: "L", pad_trig_r: "R", pad_btn_l1: "L", pad_btn_r1: "R",
-  pad_trig_l1: "L", pad_trig_r1: "R", pad_btn_start: "Start",
+  pad_trig_l1: "L", pad_trig_r1: "R", pad_trig_l2: "Z", pad_trig_r2: "C",
+  pad_btn_start: "Start",
   pad_btn_select: "Select", pad_face_start: "Start", pad_face_select: "Select" };
 function goNum(v){
   if (typeof v === "number") return Math.trunc(v);
@@ -2457,8 +2458,9 @@ function pocketVisualSvg(r, c, mapOverride, selectedKey, renamedMap){
 // Correspondence with the Pocket keys (Syl's hardware test,
 // 2026-12-15): A/B/X/Y keep their letter, the pad shoulders are the
 // Pocket L/R triggers, and face Z/C have no Pocket equivalent — they
-// are dock-only, shown as plain fixed circles with no label
-// and no printed face letters (Syl, 2026-12-15).
+// are dock-only (APF keys pad_trig_l2/pad_trig_r2, already used by
+// some author presets), selectable for remapping (Syl, 2026-12-15),
+// with no printed face letters and no label while empty.
 // Same logical keys as the Pocket visual: swapping/renaming is shared.
 // A blueprint 16:9 monitor sits above the pad (docked play), with the
 // gameplay screenshot centred on its screen at the game's DAR.
@@ -2467,9 +2469,8 @@ function padVisualSvg(r, c, mapOverride, selectedKey, renamedMap){
   const renamed = renamedMap || {};
   const lab = (key, x, y, anchor) => map[key] ? `<text class="go-lab rename${renamed[key] === map[key] ? " renamed" : ""}${selectedKey === key ? " selected" : ""}" data-go-key="${key}" tabindex="0" role="button" aria-label="Rename ${esc(map[key])}" x="${x}" y="${y}" text-anchor="${anchor}">${esc(map[key])}</text>` : "";
   const leader = (x1, y1, x2, y2, key) => `<line class="go-leader${key && selectedKey === key ? " selected" : ""}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`;
-  const btnAttrs = (key, pad) => ` data-go-button="${key}" tabindex="0" role="button" aria-pressed="${selectedKey === key}" aria-label="${map[key] ? `Swap ${esc(map[key])} (pad ${pad})` : `Empty pad ${pad} button — choose a control to move here`}"`;
+  const btnAttrs = (key, pad) => ` data-go-button="${key}" tabindex="0" role="button" aria-pressed="${selectedKey === key}" aria-label="${map[key] ? `Swap ${esc(map[key])} (pad ${pad})` : `Empty pad ${pad} button — choose a control to move here`}${key === "Z" || key === "C" ? " — dock only, no Pocket button" : ""}"`;
   const face = (key, pad, cx, cy, rad) => `<circle class="go-btn${map[key] ? " on" : " empty"} swap${selectedKey === key ? " selected" : ""}"${btnAttrs(key, pad)} cx="${cx}" cy="${cy}" r="${rad - 3}"/>`;
-  const faceFixed = (cx, cy, rad) => `<circle class="go-btn" cx="${cx}" cy="${cy}" r="${rad - 3}"/>`;
   const shoulder = (key, d) => `<path class="go-shoulder${map[key] ? " on" : " empty"} swap${selectedKey === key ? " selected" : ""}"${btnAttrs(key, key + " shoulder")} d="${d}"/>`;
   const title = r.title.length > 27 ? r.title.slice(0, 26) + "…" : r.title;
   const shot = (r.snap || r.tsnap) ? snapUrl(r.snap || r.tsnap) : "";
@@ -2499,14 +2500,16 @@ function padVisualSvg(r, c, mapOverride, selectedKey, renamedMap){
     + `<text class="go-padsmall" x="333" y="306">star</text><text class="go-padsmall" x="427" y="306">home</text>`
     + `<circle class="go-btn${map.Select ? " on" : " empty"} swap${selectedKey === "Select" ? " selected" : ""}"${btnAttrs("Select", "select")} cx="380" cy="278" r="17"/>`
     + (map.Select ? lab("Select", 380, 324, "middle") : "")
-    + face("X", "X", 480, 194, 26) + face("Y", "Y", 533, 167, 26) + faceFixed(592, 150, 26)
-    + face("A", "A", 502, 273, 36) + face("B", "B", 568, 238, 36) + faceFixed(634, 209, 36)
+    + face("X", "X", 480, 194, 26) + face("Y", "Y", 533, 167, 26) + face("Z", "Z", 592, 150, 26)
+    + face("A", "A", 502, 273, 36) + face("B", "B", 568, 238, 36) + face("C", "C", 634, 209, 36)
     + (map.X ? leader(462, 174, 436, 138, "X") + lab("X", 428, 124, "middle") : "")
     + (map.Y ? leader(533, 141, 533, 112, "Y") + lab("Y", 533, 98, "middle") : "")
     + (map.L ? leader(150, 60, 105, 60, "L") + lab("L", 97, 61, "end") : "")
     + (map.A ? leader(488, 306, 470, 338, "A") + lab("A", 462, 356, "middle") : "")
     + (map.B ? leader(568, 274, 568, 308, "B") + lab("B", 568, 326, "middle") : "")
     + (map.R ? leader(610, 60, 655, 60, "R") + lab("R", 663, 61, "start") : "")
+    + (map.Z ? leader(592, 127, 592, 112, "Z") + lab("Z", 592, 98, "middle") : "")
+    + (map.C ? leader(634, 242, 634, 268, "C") + lab("C", 634, 286, "middle") : "")
     + `</g></svg>`;
 }
 async function openGameOptions(r){
@@ -2692,8 +2695,11 @@ async function openGameOptions(r){
       && JSON.stringify(controlNames) === JSON.stringify(defaultNames)
       && JSON.stringify(dipMap) === JSON.stringify(defaultDips)
       && !cardState?.hasPersist);
-    otherBox.innerHTML = otherControls.length
-      ? `<strong>Other controls:</strong> ${esc(otherControls.join(" · "))}` : "";
+    const dockOnly = visualMode === "pocket"
+      ? ["Z", "C"].filter(k => controlMap[k]).map(k => `${controlMap[k]} (pad ${k}, dock only)`) : [];
+    const otherShown = [...otherControls, ...dockOnly];
+    otherBox.innerHTML = otherShown.length
+      ? `<strong>Other controls:</strong> ${esc(otherShown.join(" · "))}` : "";
     visual.querySelectorAll("[data-go-key]").forEach(target => {
       const rename = e => { e.preventDefault(); openRename(target.dataset.goKey); };
       target.addEventListener("click", rename);
@@ -2714,8 +2720,9 @@ async function openGameOptions(r){
           if (firstAssign.length) controlAssign[key] = [...firstAssign]; else delete controlAssign[key];
           syncControlMap();
           selectedControl = null; stopCarry();
-          const result = firstName && targetName ? `Swapped ${targetName} and ${firstName}`
-            : `Moved ${firstName || targetName} to the empty button`;
+          const result = (firstName && targetName ? `Swapped ${targetName} and ${firstName}`
+            : `Moved ${firstName || targetName} to the empty button`)
+            + (key === "Z" || key === "C" ? ` Pad ${key} has no Pocket button — dock only.` : "");
           renderControls(`${result} for ${entryLabel(activeEntry)} (draft only — press Save to write it to the card).`, key, "button"); }
       };
       target.addEventListener("click", choose);
@@ -4326,7 +4333,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-15 09:52";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-15 09:53";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
 function syncSiteVersion(){ const th = document.querySelector("#tablewrap th.c-snap"); if (th) th.innerHTML = IS_ADMIN ? `<span style="font-size:10px;font-weight:400;color:var(--muted);white-space:nowrap" title="Site version (admin only)">${SITE_VERSION}</span>` : ""; }
 let OVERRIDES = {};        // key -> {fields, updated_at}
 let OVERRIDE_NOTES = {};   // key -> note text carried by an override
@@ -10061,7 +10068,8 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   // backed up (.bak-pocket-arcade, never overwritten) and removed,
   // then the controls are saved. DIP-only saves never touch it.
   const SETTINGS_CANON_KEY = { A: "pad_btn_a", B: "pad_btn_b", X: "pad_btn_x", Y: "pad_btn_y",
-    L: "pad_trig_l", R: "pad_trig_r", Start: "pad_btn_start", Select: "pad_btn_select" };
+    L: "pad_trig_l", R: "pad_trig_r", Z: "pad_trig_l2", C: "pad_trig_r2",
+    Start: "pad_btn_start", Select: "pad_btn_select" };
   function settingsTargetKey(item, target){
     if (!target || target === item.visual) return item.key;
     const k = item.key;
