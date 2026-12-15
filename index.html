@@ -52,8 +52,6 @@
   html[data-mode="light"][data-theme="har"]{--bg:#f0ecf8;--panel:#fcfaff;--panel2:#e1d8f1;--line:#c7b9e2;--text:#24163d;--muted:#63557e;--accent2:#1e7a45;--ok:#1e7a45}
   html[data-mode="light"] #aboutbtn,html[data-mode="light"] #statsbtn{color:var(--text)}
   html[data-mode="light"] tbody tr:hover{background:color-mix(in srgb,var(--accent) 8%,var(--panel))}
-  html[data-mode="light"] .scanbar{border-color:var(--muted)}
-  html[data-mode="light"] .scanfill{background:var(--accent)}
   html[data-mode="light"] .adminbtn{color:#b85c00}
   html[data-mode="light"] .af-x{background:rgba(21,34,56,.08);color:var(--text)}
   html[data-mode="light"] .af-x:hover{background:rgba(21,34,56,.16)}
@@ -319,8 +317,10 @@
   #scanbtn:disabled{border-color:var(--line);color:var(--muted);cursor:default}
   .scanstatus{font-size:12px;color:var(--muted);margin-top:7px;line-height:1.5}
   .scanstatus button{background:none;border:none;color:var(--accent);cursor:pointer;font:inherit;padding:0;text-decoration:underline}
-  .scanbar{height:8px;border:1px solid #fff;background:transparent;border-radius:2px;overflow:hidden}
-  .scanfill{height:100%;width:0;background:#fff;transition:width .12s linear}
+  .scanbar{height:8px;border:1px solid rgba(var(--hl-rgb),.55);background:transparent;border-radius:2px;overflow:hidden}
+  .scanfill{height:100%;width:0;background:repeating-linear-gradient(45deg,var(--hl) 0 10px,var(--hl-deep) 10px 20px);background-size:28.28px 100%;animation:scanpole .7s linear infinite;transition:width .12s linear}
+  @keyframes scanpole{from{background-position:0 0}to{background-position:28.28px 0}}
+  @media (prefers-reduced-motion:reduce){.scanfill{animation:none}}
   .ver{font-size:13px;margin:1px 0}
   .ver .set{margin-left:4px}
   .ports{color:var(--muted);font-size:13px}
@@ -4290,7 +4290,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-15 08:23";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-15 08:33";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
 function syncSiteVersion(){ const th = document.querySelector("#tablewrap th.c-snap"); if (th) th.innerHTML = IS_ADMIN ? `<span style="font-size:10px;font-weight:400;color:var(--muted);white-space:nowrap" title="Site version (admin only)">${SITE_VERSION}</span>` : ""; }
 let OVERRIDES = {};        // key -> {fields, updated_at}
 let OVERRIDE_NOTES = {};   // key -> note text carried by an override
