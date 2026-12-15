@@ -627,7 +627,6 @@
   .go-pocket{display:block;width:100%;height:auto;margin:4px auto 0;--go-line:var(--muted);--go-line-strong:var(--text)}
   .go-pocket .go-body,.go-pocket .go-glass,.go-pocket .go-divider,.go-pocket .go-ring,.go-pocket .go-shoulder,.go-pocket .go-dpad,.go-pocket .go-btn,.go-pocket .go-monitor,.go-pocket .go-monitor-stand{fill:none;stroke:var(--go-line);stroke-width:1.25}
   .go-pocket .go-body,.go-pocket .go-monitor{stroke:var(--go-line-strong);stroke-width:1.5}
-  .go-pocket .go-monitor-led{fill:var(--muted);stroke:none}
   .go-pocket .go-screen{fill:#000;stroke:var(--go-line);stroke-width:1}
   .go-pocket .go-shot{image-rendering:pixelated}
   .go-pocket .go-screentitle{fill:#fff;font-size:17px;font-weight:700;text-anchor:middle}
@@ -2473,16 +2472,15 @@ function padVisualSvg(r, c, mapOverride, selectedKey, renamedMap){
   const darParts = String(r.dar || "4/3").split("/").map(Number);
   const dar = darParts.length === 2 && darParts[1] ? darParts[0] / darParts[1] : 4 / 3;
   const shotW = Math.min(428, 240.75 * dar), shotH = Math.min(240.75, 428 / dar);
-  const shotX = 166 + (428 - shotW) / 2, shotY = 30 + (240.75 - shotH) / 2;
+  const shotX = 166 + (428 - shotW) / 2, shotY = 54 + (240.75 - shotH) / 2;
   return `<svg class="go-pocket go-pad" viewBox="0 0 760 736" role="img" aria-label="16:9 monitor and 6-button pad controls for ${esc(r.title)}">`
-    + `<defs><clipPath id="go-monitor-screen-clip"><rect x="166" y="30" width="428" height="240.75"/></clipPath></defs>`
-    + `<rect class="go-monitor" x="150" y="14" width="460" height="276" rx="14"/>`
-    + `<rect class="go-screen" x="166" y="30" width="428" height="240.75"/>`
+    + `<defs><clipPath id="go-monitor-screen-clip"><rect x="166" y="54" width="428" height="240.75"/></clipPath></defs>`
+    + `<rect class="go-monitor" x="150" y="38" width="460" height="276" rx="14"/>`
+    + `<rect class="go-screen" x="166" y="54" width="428" height="240.75"/>`
     + (shot ? `<image class="go-shot" href="${esc(shot)}" x="${shotX}" y="${shotY}" width="${shotW}" height="${shotH}" preserveAspectRatio="none" clip-path="url(#go-monitor-screen-clip)"/>`
-      : `<text class="go-screentitle" x="380" y="156">${esc(title)}</text>`)
-    + `<circle class="go-monitor-led" cx="592" cy="280" r="3"/>`
-    + `<path class="go-monitor-stand" d="M350 290h60l14 32h-88z"/>`
-    + `<rect class="go-monitor-stand" x="285" y="322" width="190" height="10" rx="5"/>`
+      : `<text class="go-screentitle" x="380" y="180">${esc(title)}</text>`)
+    + `<path class="go-monitor-stand" d="M350 314h60l14 32h-88z"/>`
+    + `<rect class="go-monitor-stand" x="285" y="346" width="190" height="10" rx="5"/>`
     + `<g transform="translate(0 335) translate(380 40) scale(0.85) translate(-380 -40)">`
     + shoulder("L", "M128 72C165 52 245 47 298 58L298 70C241 66 174 63 128 72Z")
     + shoulder("R", "M462 58C515 47 595 52 632 72C586 63 519 66 462 70Z")
@@ -4324,7 +4322,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-15 09:21";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-15 09:22";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
 function syncSiteVersion(){ const th = document.querySelector("#tablewrap th.c-snap"); if (th) th.innerHTML = IS_ADMIN ? `<span style="font-size:10px;font-weight:400;color:var(--muted);white-space:nowrap" title="Site version (admin only)">${SITE_VERSION}</span>` : ""; }
 let OVERRIDES = {};        // key -> {fields, updated_at}
 let OVERRIDE_NOTES = {};   // key -> note text carried by an override
