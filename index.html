@@ -597,21 +597,45 @@
   .lb2-lab{flex:none;width:92px;color:var(--muted);font-size:11px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;padding-top:2px}
   body.lb2 #lb2-notes{margin-top:14px}
   body.lb2 #lb2-notes .gnote,body.lb2 #lb2-notes .mynote{font-size:13.5px}
-  /* Controls prototype (Syl, 2026-12-14): static data for a few games only */
-  body.lb2 #lb2-controls{margin-top:16px;border-top:1px solid var(--line);padding-top:12px;font-size:13px;line-height:1.45}
-  body.lb2 #lb2-controls[hidden]{display:none}
-  .lb2-ctrl-head{display:flex;align-items:baseline;gap:8px}
-  .lb2-ctrl-head b{font-size:11px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
-  .lb2-ctrl-proto{font-size:10px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--hl-text);background:var(--hl);border-radius:4px;padding:1px 5px}
-  .lb2-ctrl-sub{margin-top:7px;color:var(--muted)}
-  .lb2-ctrl-btns{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
-  .lb2-ctrl-btn{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);border-radius:999px;padding:2px 8px 2px 3px;background:var(--panel2)}
-  .lb2-ctrl-key{display:inline-flex;align-items:center;justify-content:center;min-width:19px;height:19px;border-radius:50%;background:var(--accent);color:#fff;font-size:10.5px;font-weight:700;padding:0 4px}
-  .lb2-ctrl-grid{display:grid;grid-template-columns:1fr 1fr;gap:3px 12px;margin-top:10px}
-  .lb2-ctrl-dip{display:flex;justify-content:space-between;gap:8px;border-bottom:1px dotted var(--line);padding-bottom:2px}
-  .lb2-ctrl-dip span:first-child{color:var(--muted)}
-  .lb2-ctrl-dip b{font-weight:600;text-align:right}
-  .lb2-ctrl-src{margin-top:9px;color:var(--muted);font-size:11.5px}
+  /* Game/Core Options prototype (Syl, 2026-12-14): popup, not lightbox.
+     Static data for a few games only; controls drawn on a Pocket visual. */
+  .gameopts-btn{font:inherit;font-size:11.5px;font-weight:600;line-height:1.2;margin-left:7px;padding:3px 8px;border-radius:999px;border:1px solid var(--line);background:var(--panel2);color:var(--muted);cursor:pointer;vertical-align:2px;white-space:nowrap}
+  .gameopts-btn:hover{border-color:var(--accent);color:var(--accent)}
+  body.lb2 #lb2-gameopts{width:auto;height:auto;border-radius:8px;padding:7px 14px;font-size:13px;line-height:normal;display:flex;align-items:center;gap:7px;background:transparent;border:1px solid rgba(255,255,255,.35);box-shadow:none;color:var(--muted);cursor:pointer}
+  body.lb2 #lb2-gameopts:hover{border-color:rgba(255,255,255,.7);color:var(--text)}
+  body.lb2 #lb2-gameopts[hidden]{display:none}
+  html[data-mode="light"] body.lb2 #lb2-gameopts{border-color:var(--line)}
+  html[data-mode="light"] body.lb2 #lb2-gameopts:hover{border-color:var(--muted)}
+  .ask-panel.go-panel{max-width:780px;max-height:92dvh;overflow-y:auto;padding:20px 24px 22px}
+  .go-head{display:flex;align-items:center;gap:10px}
+  .go-head h3{margin:0;font-size:19px;line-height:1.25;flex:1;min-width:0}
+  .go-proto{font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--hl-text);background:var(--hl);border-radius:4px;padding:2px 6px;white-space:nowrap}
+  .go-sub{margin-top:5px;color:var(--muted);font-size:13.5px}
+  .go-pocket{display:block;width:min(640px,100%);height:auto;margin:8px auto 2px}
+  .go-pocket .go-body{fill:var(--panel2);stroke:var(--line);stroke-width:2}
+  .go-pocket .go-screen{fill:#0b0f14;stroke:var(--line);stroke-width:2}
+  .go-pocket .go-screentitle{fill:#fff;font-size:17px;font-weight:700;text-anchor:middle}
+  .go-pocket .go-screenmeta{fill:#aeb9c6;font-size:12.5px;text-anchor:middle}
+  .go-pocket .go-shoulder{fill:var(--panel);stroke:var(--line);stroke-width:2}
+  .go-pocket .go-shoulder.on{fill:var(--accent);stroke:var(--accent)}
+  .go-pocket .go-dpad{fill:var(--panel);stroke:var(--muted);stroke-width:1.6}
+  .go-pocket .go-btn{fill:var(--panel);stroke:var(--muted);stroke-width:1.6}
+  .go-pocket .go-btn.on{fill:var(--accent);stroke:var(--accent)}
+  .go-pocket .go-key{fill:var(--muted);font-size:14px;font-weight:800;text-anchor:middle;dominant-baseline:central}
+  .go-pocket .go-btn.on + .go-key,.go-pocket .go-key.on{fill:#fff}
+  .go-pocket .go-lab{fill:var(--text);font-size:14px;font-weight:650;dominant-baseline:central}
+  .go-pocket .go-lab.dim{fill:var(--muted);font-weight:500}
+  .go-pocket .go-leader{stroke:var(--muted);stroke-width:1.2;stroke-dasharray:3 3}
+  .go-sec{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
+  .go-sec h4{margin:0 0 9px;font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+  .go-grid{display:grid;grid-template-columns:1fr 1fr;gap:4px 22px;font-size:13.5px}
+  .go-dip{display:flex;justify-content:space-between;gap:12px;border-bottom:1px dotted var(--line);padding-bottom:3px}
+  .go-dip span:first-child{color:var(--muted)}
+  .go-dip b{font-weight:600;text-align:right}
+  .go-src{margin-top:11px;color:var(--muted);font-size:12px}
+  .go-actions{display:flex;justify-content:flex-end;margin-top:16px}
+  .go-actions button{font:inherit;font-size:14px;font-weight:600;padding:9px 18px;border-radius:9px;border:1px solid var(--accent);background:var(--accent);color:#fff;cursor:pointer}
+  @media (max-width:560px){.ask-panel.go-panel{padding:16px}.go-grid{grid-template-columns:1fr}.go-pocket .go-lab{font-size:15px}}
   body.lb2 #lb2-actions{display:flex;flex-direction:column;align-items:flex-start;gap:10px;margin-top:18px;border-top:1px solid var(--line);padding-top:14px}
   body.lb2 #lb2-star{position:static;opacity:1;pointer-events:auto;width:34px;height:30px;font-size:17px;background:var(--panel2);border:1px solid var(--line);border-radius:14px;text-shadow:none;color:var(--muted)}
   body.lb2 #lb2-star{width:auto;height:auto;border-radius:8px;padding:7px 14px;font-size:13px;line-height:normal;display:flex;align-items:center;gap:7px;background:transparent;border:1px solid rgba(255,255,255,.35);box-shadow:none;color:var(--muted)}
@@ -1755,7 +1779,7 @@ function cardHtml(r){
   return `<div class="card">
     ${DISP.cols.snap ? `<div class="card-snap"${r.dar?` style="aspect-ratio:${r.dar}"`:""}>${thumbOf(r) ? `<img class="snap${r.dar?" dar":""}" loading="lazy" src="${esc(snapUrl(thumbOf(r)))}" data-lbi="${r._lbi}" alt="" title="Click to enlarge">${vid}` : `<span class="card-nosnap">No screenshot</span>`}${thumbOf(r) ? favBtn : favBtnStatic}</div>` : ""}
     <div class="card-body">
-      <div class="card-title">${ts.headHtml}${wikiHtml}${kindHtml}${cardPill(r)}${adminBtnHtml(r)}</div>
+      <div class="card-title">${ts.headHtml}${wikiHtml}${kindHtml}${cardPill(r)}${gameOptionsBtnHtml(r)}${adminBtnHtml(r)}</div>
       ${ts.subsHtml}
       ${meta1 ? `<div class="card-meta">${meta1}</div>` : ""}
       ${meta2 ? `<div class="card-meta">${meta2}</div>` : ""}
@@ -1861,7 +1885,7 @@ function apply(){
       + (r.proto ? ' <span class="badge b-proto">PROTO</span>' : "");
     return `<tr data-pkey="${esc(keyOf(r))}">
     <td class="snapcell c-snap">${thumbOf(r)?`<span class="snapwrap"><img class="snap ${r.vertical?"snap-v":"snap-h"}${r.dar?" dar":""}"${r.dar?` style="aspect-ratio:${r.dar}"`:""} loading="lazy" src="${esc(snapUrl(thumbOf(r)))}" data-title="${esc(r.title)}" data-lbi="${r._lbi}" alt="" title="Click to enlarge">${favBtn}</span>`:`${favBtnStatic}`}</td>
-    <td class="title"><span class="gtitle">${ts.headHtml}</span>${wikiHtml}${kindHtml}${ts.subsHtml}${noteHtml}${myNoteHtml(r)}${myNoteBtn(r)}${adminBtnHtml(r)}</td>
+    <td class="title"><span class="gtitle">${ts.headHtml}</span>${wikiHtml}${kindHtml}${gameOptionsBtnHtml(r)}${ts.subsHtml}${noteHtml}${myNoteHtml(r)}${myNoteBtn(r)}${adminBtnHtml(r)}</td>
     <td class="c-year">${r.year ? `<span class="flink" data-year="${r.year}" title="Show only ${r.year}">${r.year}</span>` : "—"}</td>
     <td class="c-pub">${r.manufacturer ? `<span class="flink" data-pub="${esc(r.manufacturer)}" title="Show only this publisher">${esc(r.manufacturer)}</span>` : "—"}</td>
     <td class="c-genre">${(r.genres && r.genres.length ? r.genres : (r.genre ? [r.genre] : [])).map(g => `<span class="flink" data-genre="${esc(g)}" title="Show only this genre">${esc(g)}</span>`).join(", ") || "—"}</td>
@@ -2259,16 +2283,60 @@ const CONTROLS_PROTO = {
     dips: [["Lives","3"],["Bonus Life","7000"],["Coinage","1 Coin/1 Credit"],["Cabinet","Upright"]],
     source: "ericlewis MRA, US Set 1" }
 };
-function controlsProtoHtml(r){
-  const c = CONTROLS_PROTO[r.set];
-  if (!c) return "";
-  const btns = c.buttons.map(b => `<span class="lb2-ctrl-btn"><span class="lb2-ctrl-key">${esc(b[0])}</span>${esc(b[1])}</span>`).join("");
-  const dips = c.dips.map(d => `<div class="lb2-ctrl-dip"><span>${esc(d[0])}</span><b>${esc(d[1])}</b></div>`).join("");
-  return `<div class="lb2-ctrl-head"><b>Controls</b><span class="lb2-ctrl-proto">Prototype</span></div>`
-    + `<div class="lb2-ctrl-sub">${esc(c.stick)} · ${esc(c.players)} · ${esc(c.screen)}</div>`
-    + `<div class="lb2-ctrl-btns">${btns}</div>`
-    + `<div class="lb2-ctrl-sub">DIP switches, defaults</div><div class="lb2-ctrl-grid">${dips}</div>`
-    + `<div class="lb2-ctrl-src">Source: ${esc(c.source)}</div>`;
+function gameOptionsBtnHtml(r){
+  return CONTROLS_PROTO[r.set] ? `<button class="gameopts-btn" type="button" data-key="${esc(keyOf(r))}" title="Game / Core Options (prototype)">Game Options</button>` : "";
+}
+function pocketVisualSvg(r, c){
+  const map = Object.fromEntries(c.buttons);
+  const lab = (key, x, y, anchor) => map[key] ? `<text class="go-lab" x="${x}" y="${y}" text-anchor="${anchor}">${esc(map[key])}</text>` : "";
+  const leader = (x1, y1, x2, y2) => `<line class="go-leader" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`;
+  const btn = (key, cx, cy) => `<circle class="go-btn${map[key] ? " on" : ""}" cx="${cx}" cy="${cy}" r="24"/><text class="go-key${map[key] ? " on" : ""}" x="${cx}" y="${cy + 1}">${key}</text>`;
+  const pill = (key, cx, cy) => `<rect class="go-btn${map[key] ? " on" : ""}" x="${cx - 31}" y="${cy - 11}" width="62" height="22" rx="11"/><text class="go-key${map[key] ? " on" : ""}" x="${cx}" y="${cy + 1}" font-size="10">${key}</text>`;
+  const title = r.title.length > 27 ? r.title.slice(0, 26) + "…" : r.title;
+  return `<svg class="go-pocket" viewBox="0 0 640 620" role="img" aria-label="Analogue Pocket controls for ${esc(r.title)}">`
+    + `<rect class="go-shoulder${map.L ? " on" : ""}" x="205" y="24" width="82" height="34" rx="14"/><rect class="go-shoulder${map.R ? " on" : ""}" x="353" y="24" width="82" height="34" rx="14"/>`
+    + `<text class="go-key${map.L ? " on" : ""}" x="246" y="42">L</text><text class="go-key${map.R ? " on" : ""}" x="394" y="42">R</text>`
+    + (map.L ? leader(205, 41, 178, 41) + lab("L", 170, 42, "end") : "")
+    + (map.R ? leader(435, 41, 462, 41) + lab("R", 470, 42, "start") : "")
+    + `<rect class="go-body" x="190" y="48" width="260" height="540" rx="38"/>`
+    + `<rect class="go-screen" x="216" y="76" width="208" height="190" rx="9"/>`
+    + `<text class="go-screentitle" x="320" y="151">${esc(title)}</text>`
+    + `<text class="go-screenmeta" x="320" y="181">${esc(c.screen)}</text><text class="go-screenmeta" x="320" y="204">${esc(c.players)}</text>`
+    + `<path class="go-dpad" d="M232 326h24v24h24v24h-24v24h-24v-24h-24v-24h24z"/><circle cx="244" cy="362" r="7" fill="var(--muted)"/>`
+    + leader(208, 362, 178, 362) + `<text class="go-lab" x="170" y="363" text-anchor="end">${esc(c.stick.replace(" joystick", ""))}</text>`
+    + btn("X", 392, 326) + btn("Y", 350, 368) + btn("A", 434, 368) + btn("B", 392, 410)
+    + (map.X ? leader(392, 302, 392, 282) + lab("X", 392, 270, "middle") : "")
+    + (map.Y ? leader(336, 384, 306, 404) + lab("Y", 298, 405, "end") : "")
+    + (map.A ? leader(458, 368, 486, 368) + lab("A", 494, 369, "start") : "")
+    + (map.B ? leader(392, 434, 392, 454) + lab("B", 392, 468, "middle") : "")
+    + pill("Select", 278, 526) + pill("Start", 362, 526)
+    + (map.Select ? lab("Select", 278, 552, "middle") : "")
+    + (map.Start ? lab("Start", 362, 552, "middle") : "")
+    + `</svg>`;
+}
+function openGameOptions(r){
+  const c = r && CONTROLS_PROTO[r.set];
+  if (!c) return;
+  document.querySelector(".go-back")?.remove();
+  const back = document.createElement("div"); back.className = "ask-back go-back";
+  const panel = document.createElement("div"); panel.className = "ask-panel go-panel";
+  panel.setAttribute("role", "dialog"); panel.setAttribute("aria-modal", "true");
+  panel.setAttribute("aria-label", `Game / Core Options: ${r.title}`);
+  const dips = c.dips.map(d => `<div class="go-dip"><span>${esc(d[0])}</span><b>${esc(d[1])}</b></div>`).join("");
+  panel.innerHTML = `<div class="go-head"><h3>${esc(r.title)}</h3><span class="go-proto">Prototype</span>`
+    + `<button type="button" class="af-x" data-goclose aria-label="Close"><svg width="15" height="15" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M2 2 L10 10 M10 2 L2 10"/></svg></button></div>`
+    + `<div class="go-sub">Game / Core Options · ${esc(c.stick)} · ${esc(c.players)} · ${esc(c.screen)}</div>`
+    + pocketVisualSvg(r, c)
+    + `<div class="go-sec"><h4>DIP switches / core options, defaults</h4><div class="go-grid">${dips}</div>`
+    + `<div class="go-src">Source: ${esc(c.source)}</div></div>`
+    + `<div class="go-actions"><button type="button" data-goclose>Done</button></div>`;
+  const done = () => { document.removeEventListener("keydown", onKey, true); back.remove(); syncScrollLock(); };
+  const onKey = e => { if (e.key === "Escape"){ e.preventDefault(); e.stopPropagation(); done(); } };
+  panel.querySelectorAll("[data-goclose]").forEach(b => b.addEventListener("click", done));
+  back.addEventListener("click", e => { if (e.target === back) done(); });
+  document.addEventListener("keydown", onKey, true);
+  back.appendChild(panel); document.body.appendChild(back); syncScrollLock();
+  panel.querySelector(".af-x").focus();
 }
 function renderLbInfo(r){
   const ts = titleSet(r);
@@ -2284,7 +2352,7 @@ function renderLbInfo(r){
   row("Players", playersHtml(r) + (r.coop ? ' <span class="badge b-coop">CO-OP</span>' : "") + (r.comp ? ' <span class="badge b-vs">VERSUS</span>' : ""));
   row("Core", ((r.core_authors && r.core_authors.length) ? r.core_authors.map(pa => `${esc(pa.platform)} (${pa.authors.map(a => esc(a.name)).join(", ")})`).join("<br>") : (r.platforms || []).map(esc).join("<br>")) + (r.versions && r.versions.length ? `<div class="vcount" data-tiphtml="${esc(versionsTipHTML(r))}">${vcountText(r)}</div>` : ""));
   row("Ports", (r.home_ports || []).length ? portsByYear(r).map(p => { const a = (r.ports_aka || {})[p]; const np = (r.ports_np || []).includes(p); return (np ? `<span class="portnp">${esc(p)}</span>` : esc(p)) + (a ? ` <span class="aka">(${esc(a)})</span>` : ""); }).join(", ") : "");  $("lb2-meta").innerHTML = rows.join("");
-  const _ctrl = $("lb2-controls"); if (_ctrl) { _ctrl.innerHTML = controlsProtoHtml(r); _ctrl.hidden = !_ctrl.innerHTML; }
+  const _go = $("lb2-gameopts"); if (_go) { _go.hidden = !CONTROLS_PROTO[r.set]; _go.dataset.key = keyOf(r); }
   const nt = noteOf(r);
   $("lb2-notes").innerHTML = ((nt && DISP.notes) ? `<div class="gnote">${esc(nt)}</div>` : "") + myNoteHtml(r); // pas de bouton "Add a note" dans la lightbox (Syl, 2026-12-09) : la note existante reste affichee
   const st = $("lb2-star"), inL = inAnyList(keyOf(r));
@@ -2298,6 +2366,16 @@ document.addEventListener("DOMContentLoaded", () => {
   if (_cl) _cl.addEventListener("click", e => { e.stopPropagation(); closeLB(); });
   const _st = $("lb2-star");
   if (_st) _st.addEventListener("click", e => { e.stopPropagation(); if (LB_INFO_ANIM) return; openFavMenu(e.currentTarget, e.currentTarget.dataset.key); if (e.detail) e.currentTarget.blur(); });
+  const _go = $("lb2-gameopts");
+  if (_go) _go.addEventListener("click", e => { e.stopPropagation(); const r = DATA.find(x => keyOf(x) === e.currentTarget.dataset.key); if (r) openGameOptions(r); if (e.detail) e.currentTarget.blur(); });
+  document.addEventListener("click", e => {
+    const b = e.target.closest(".gameopts-btn");
+    if (!b) return;
+    e.stopPropagation();
+    const r = DATA.find(x => keyOf(x) === b.dataset.key);
+    if (r) openGameOptions(r);
+    if (e.detail) b.blur();
+  });
   const _snd = $("lb2-sound");
   if (_snd) _snd.addEventListener("click", e => { e.stopPropagation(); setLbSound(!SND); if (e.detail) e.currentTarget.blur(); });
   syncLbSound();
@@ -3606,7 +3684,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-14 22:23";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-14 22:41";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
 function syncSiteVersion(){ const th = document.querySelector("#tablewrap th.c-snap"); if (th) th.innerHTML = IS_ADMIN ? `<span style="font-size:10px;font-weight:400;color:var(--muted);white-space:nowrap" title="Site version (admin only)">${SITE_VERSION}</span>` : ""; }
 let OVERRIDES = {};        // key -> {fields, updated_at}
 let OVERRIDE_NOTES = {};   // key -> note text carried by an override
@@ -4801,7 +4879,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
 });
 </script>
 <div id="tip" role="tooltip"></div>
-<div id="lightbox" hidden><button id="lb-prev" class="lb-nav" type="button" aria-label="Previous game">‹</button><div id="lb2-wrap"><button id="lb-close" type="button" aria-label="Close"><svg width="15" height="15" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M2 2 L10 10 M10 2 L2 10"/></svg></button><div id="lb2-media"><span id="lb-imgwrap"><img id="lb-img" alt=""><span id="lb-crt-img"></span></span><span id="lb-vidwrap" hidden><video id="lb-vid" muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback x-webkit-airplay="deny"></video><span id="lb-crt"></span><span id="lb-noise" class="snapnoise" hidden></span><button id="lb2-sound" type="button" title="Mute (M)" aria-label="Mute (M)" aria-pressed="true"></button></span><div id="lb-media" role="group" aria-label="Media" hidden></div></div><div id="lb2-info"><div id="lb-cap"></div><div id="lb2-installed" hidden></div><div id="lb2-subs"></div><div id="lb2-meta"></div><div id="lb2-notes"></div><div id="lb2-controls" hidden></div><div id="lb2-actions"><button id="lb2-star" class="favbtn" type="button" title="Add to a list" aria-label="Add to a list" hidden>☆ Lists</button><button id="lb2-install" type="button" title="Install this game on the SD card">⬇ Install</button><div id="lb2-prog" hidden><div class="pbar"><div id="lb2-progfill"></div></div><span class="progtext" id="lb2-progtext"></span></div><div id="lb2-pilotlog"></div></div></div></div><button id="lb-next" class="lb-nav" type="button" aria-label="Next game">›</button></div>
+<div id="lightbox" hidden><button id="lb-prev" class="lb-nav" type="button" aria-label="Previous game">‹</button><div id="lb2-wrap"><button id="lb-close" type="button" aria-label="Close"><svg width="15" height="15" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M2 2 L10 10 M10 2 L2 10"/></svg></button><div id="lb2-media"><span id="lb-imgwrap"><img id="lb-img" alt=""><span id="lb-crt-img"></span></span><span id="lb-vidwrap" hidden><video id="lb-vid" muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback x-webkit-airplay="deny"></video><span id="lb-crt"></span><span id="lb-noise" class="snapnoise" hidden></span><button id="lb2-sound" type="button" title="Mute (M)" aria-label="Mute (M)" aria-pressed="true"></button></span><div id="lb-media" role="group" aria-label="Media" hidden></div></div><div id="lb2-info"><div id="lb-cap"></div><div id="lb2-installed" hidden></div><div id="lb2-subs"></div><div id="lb2-meta"></div><div id="lb2-notes"></div><div id="lb2-actions"><button id="lb2-star" class="favbtn" type="button" title="Add to a list" aria-label="Add to a list" hidden>☆ Lists</button><button id="lb2-gameopts" type="button" title="Game / Core Options (prototype)" hidden>Game Options</button><button id="lb2-install" type="button" title="Install this game on the SD card">⬇ Install</button><div id="lb2-prog" hidden><div class="pbar"><div id="lb2-progfill"></div></div><span class="progtext" id="lb2-progtext"></span></div><div id="lb2-pilotlog"></div></div></div></div><button id="lb-next" class="lb-nav" type="button" aria-label="Next game">›</button></div>
 <style>
   .pilot-side{display:flex;flex-direction:column;gap:8px;margin-top:12px}
   .pilot-side button{width:100%;padding:5px 8px;border-radius:7px;border:1px solid var(--accent);background:transparent;color:var(--accent);cursor:pointer;font:inherit;font-size:13.5px}
