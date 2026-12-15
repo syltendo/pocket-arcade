@@ -2458,7 +2458,7 @@ function padVisualSvg(r, c, mapOverride, selectedKey, renamedMap){
   const dar = darParts.length === 2 && darParts[1] ? darParts[0] / darParts[1] : 4 / 3;
   const shotW = Math.min(428, 240.75 * dar), shotH = Math.min(240.75, 428 / dar);
   const shotX = 166 + (428 - shotW) / 2, shotY = 30 + (240.75 - shotH) / 2;
-  return `<svg class="go-pocket go-pad" viewBox="0 0 760 790" role="img" aria-label="16:9 monitor and 6-button pad controls for ${esc(r.title)}">`
+  return `<svg class="go-pocket go-pad" viewBox="0 0 760 736" role="img" aria-label="16:9 monitor and 6-button pad controls for ${esc(r.title)}">`
     + `<defs><clipPath id="go-monitor-screen-clip"><rect x="166" y="30" width="428" height="240.75"/></clipPath></defs>`
     + `<rect class="go-monitor" x="150" y="14" width="460" height="276" rx="14"/>`
     + `<rect class="go-screen" x="166" y="30" width="428" height="240.75"/>`
@@ -2467,7 +2467,7 @@ function padVisualSvg(r, c, mapOverride, selectedKey, renamedMap){
     + `<circle class="go-monitor-led" cx="592" cy="280" r="3"/>`
     + `<path class="go-monitor-stand" d="M350 290h60l14 32h-88z"/>`
     + `<rect class="go-monitor-stand" x="285" y="322" width="190" height="10" rx="5"/>`
-    + `<g transform="translate(0 335)">`
+    + `<g transform="translate(0 335) translate(380 40) scale(0.85) translate(-380 -40)">`
     + shoulder("L", "M128 72C165 52 245 47 298 58L298 70C241 66 174 63 128 72Z")
     + shoulder("R", "M462 58C515 47 595 52 632 72C586 63 519 66 462 70Z")
     + `<text class="go-padsmall" x="213" y="40">L</text><text class="go-padsmall" x="547" y="40">R</text>`
@@ -4289,7 +4289,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-15 01:59";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-15 02:04";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
 function syncSiteVersion(){ const th = document.querySelector("#tablewrap th.c-snap"); if (th) th.innerHTML = IS_ADMIN ? `<span style="font-size:10px;font-weight:400;color:var(--muted);white-space:nowrap" title="Site version (admin only)">${SITE_VERSION}</span>` : ""; }
 let OVERRIDES = {};        // key -> {fields, updated_at}
 let OVERRIDE_NOTES = {};   // key -> note text carried by an override
