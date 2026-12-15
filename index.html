@@ -2308,9 +2308,9 @@ function pocketVisualSvg(r, c){
   // active screen. Button centres are the measured front-view positions.
   return `<svg class="go-pocket" viewBox="0 0 760 625" role="img" aria-label="Analogue Pocket controls for ${esc(r.title)}">`
     + `<defs><clipPath id="go-screen-clip"><rect x="266" y="106" width="228" height="205"/></clipPath></defs>`
-    + `<rect class="go-shoulder${map.L ? " on" : ""}" x="210" y="58" width="64" height="38" rx="11"/><rect class="go-bodyline" x="216" y="64" width="52" height="26" rx="8"/><rect class="go-shoulder${map.R ? " on" : ""}" x="486" y="58" width="64" height="38" rx="11"/><rect class="go-bodyline" x="492" y="64" width="52" height="26" rx="8"/>`
-    + (map.L ? leader(210, 77, 176, 77) + lab("L", 168, 78, "end") : "")
-    + (map.R ? leader(550, 77, 584, 77) + lab("R", 592, 78, "start") : "")
+    + `<rect class="go-shoulder${map.L ? " on" : ""}" x="198" y="230" width="44" height="30" rx="9"/><rect class="go-bodyline" x="204" y="236" width="32" height="18" rx="6"/><rect class="go-shoulder${map.R ? " on" : ""}" x="518" y="230" width="44" height="30" rx="9"/><rect class="go-bodyline" x="524" y="236" width="32" height="18" rx="6"/>`
+    + (map.L ? leader(198, 245, 176, 245) + lab("L", 168, 246, "end") : "")
+    + (map.R ? leader(562, 245, 584, 245) + lab("R", 592, 246, "start") : "")
     + `<path class="go-body" d="M240 72h280q10 0 10 10v470q0 26-26 26H256q-26 0-26-26V82q0-10 10-10z"/>`
     + `<rect class="go-bodyline" x="237" y="79" width="286" height="492" rx="17"/>`
     + `<rect class="go-glass" x="237" y="79" width="286" height="267" rx="8"/><rect class="go-bodyline" x="243" y="85" width="274" height="255" rx="5"/>`
@@ -3704,7 +3704,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-14 23:05";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-14 23:08";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
 function syncSiteVersion(){ const th = document.querySelector("#tablewrap th.c-snap"); if (th) th.innerHTML = IS_ADMIN ? `<span style="font-size:10px;font-weight:400;color:var(--muted);white-space:nowrap" title="Site version (admin only)">${SITE_VERSION}</span>` : ""; }
 let OVERRIDES = {};        // key -> {fields, updated_at}
 let OVERRIDE_NOTES = {};   // key -> note text carried by an override
