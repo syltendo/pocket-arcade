@@ -611,21 +611,32 @@
   .go-head h3{margin:0;font-size:19px;line-height:1.25;flex:1;min-width:0}
   .go-proto{font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--hl-text);background:var(--hl);border-radius:4px;padding:2px 6px;white-space:nowrap}
   .go-sub{margin-top:5px;color:var(--muted);font-size:13.5px}
-  .go-pocket{display:block;width:min(640px,100%);height:auto;margin:8px auto 2px}
-  .go-pocket .go-body{fill:var(--panel2);stroke:var(--line);stroke-width:2}
-  .go-pocket .go-screen{fill:#0b0f14;stroke:var(--line);stroke-width:2}
+  /* Front elevation traced from Syl's blueprint/render references:
+     88.5 x 149.5 mm body, glass to 52.8% height, 10:9 active screen,
+     control centres measured from the front drawing. */
+  .go-pocket{display:block;width:min(680px,100%);height:auto;margin:4px auto 0;--go-shell:#17191d;--go-shell2:#22252b;--go-edge:#3b4048;--go-glass:#070809;--go-control:#202329;--go-control-edge:#484e58;--go-print:#929aa3}
+  html[data-mode="light"] .go-pocket{--go-shell:#f1f1ee;--go-shell2:#fff;--go-edge:#c7c9c5;--go-glass:#e9e9e6;--go-control:#f8f8f5;--go-control-edge:#c2c4c0;--go-print:#7b7f7c}
+  .go-pocket .go-body{fill:var(--go-shell);stroke:var(--go-edge);stroke-width:1.6}
+  .go-pocket .go-bodyline{fill:none;stroke:var(--go-edge);stroke-width:1;opacity:.75}
+  .go-pocket .go-glass{fill:var(--go-glass);stroke:var(--go-edge);stroke-width:1.2}
+  .go-pocket .go-screen{fill:#000;stroke:rgba(127,127,127,.45);stroke-width:1}
+  .go-pocket .go-shot{image-rendering:pixelated}
   .go-pocket .go-screentitle{fill:#fff;font-size:17px;font-weight:700;text-anchor:middle}
   .go-pocket .go-screenmeta{fill:#aeb9c6;font-size:12.5px;text-anchor:middle}
-  .go-pocket .go-shoulder{fill:var(--panel);stroke:var(--line);stroke-width:2}
+  .go-pocket .go-brand{fill:var(--go-print);font-size:10px;font-weight:600;letter-spacing:.01em}
+  .go-pocket .go-brand b{font-weight:800}
+  .go-pocket .go-fpga{fill:none;stroke:var(--go-print);stroke-width:1;opacity:.65}
+  .go-pocket .go-shoulder{fill:var(--go-shell2);stroke:var(--go-edge);stroke-width:1.6}
   .go-pocket .go-shoulder.on{fill:var(--accent);stroke:var(--accent)}
-  .go-pocket .go-dpad{fill:var(--panel);stroke:var(--muted);stroke-width:1.6}
-  .go-pocket .go-btn{fill:var(--panel);stroke:var(--muted);stroke-width:1.6}
+  .go-pocket .go-dpad{fill:var(--go-control);stroke:var(--accent);stroke-width:2;stroke-linejoin:round;filter:drop-shadow(0 2px 2px rgba(0,0,0,.28))}
+  .go-pocket .go-dpad-dot{fill:var(--go-control-edge)}
+  .go-pocket .go-btn{fill:var(--go-control);stroke:var(--go-control-edge);stroke-width:1.4;filter:drop-shadow(0 2px 2px rgba(0,0,0,.28))}
   .go-pocket .go-btn.on{fill:var(--accent);stroke:var(--accent)}
-  .go-pocket .go-key{fill:var(--muted);font-size:14px;font-weight:800;text-anchor:middle;dominant-baseline:central}
+  .go-pocket .go-key{fill:var(--go-print);font-size:13px;font-weight:800;text-anchor:middle;dominant-baseline:central}
   .go-pocket .go-btn.on + .go-key,.go-pocket .go-key.on{fill:#fff}
   .go-pocket .go-lab{fill:var(--text);font-size:14px;font-weight:650;dominant-baseline:central}
   .go-pocket .go-lab.dim{fill:var(--muted);font-weight:500}
-  .go-pocket .go-leader{stroke:var(--muted);stroke-width:1.2;stroke-dasharray:3 3}
+  .go-pocket .go-leader{stroke:var(--muted);stroke-width:1.1;stroke-dasharray:3 3}
   .go-sec{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
   .go-sec h4{margin:0 0 9px;font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
   .go-grid{display:grid;grid-template-columns:1fr 1fr;gap:4px 22px;font-size:13.5px}
@@ -2290,28 +2301,43 @@ function pocketVisualSvg(r, c){
   const map = Object.fromEntries(c.buttons);
   const lab = (key, x, y, anchor) => map[key] ? `<text class="go-lab" x="${x}" y="${y}" text-anchor="${anchor}">${esc(map[key])}</text>` : "";
   const leader = (x1, y1, x2, y2) => `<line class="go-leader" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`;
-  const btn = (key, cx, cy) => `<circle class="go-btn${map[key] ? " on" : ""}" cx="${cx}" cy="${cy}" r="24"/><text class="go-key${map[key] ? " on" : ""}" x="${cx}" y="${cy + 1}">${key}</text>`;
-  const pill = (key, cx, cy) => `<rect class="go-btn${map[key] ? " on" : ""}" x="${cx - 31}" y="${cy - 11}" width="62" height="22" rx="11"/><text class="go-key${map[key] ? " on" : ""}" x="${cx}" y="${cy + 1}" font-size="10">${key}</text>`;
+  const btn = (key, cx, cy) => `<circle class="go-btn${map[key] ? " on" : ""}" cx="${cx}" cy="${cy}" r="16"/><text class="go-key${map[key] ? " on" : ""}" x="${cx}" y="${cy + 1}">${key}</text>`;
+  const small = (key, cx, cy) => `<circle class="go-btn${map[key] ? " on" : ""}" cx="${cx}" cy="${cy}" r="10"/>`;
   const title = r.title.length > 27 ? r.title.slice(0, 26) + "…" : r.title;
-  return `<svg class="go-pocket" viewBox="0 0 640 620" role="img" aria-label="Analogue Pocket controls for ${esc(r.title)}">`
-    + `<rect class="go-shoulder${map.L ? " on" : ""}" x="205" y="24" width="82" height="34" rx="14"/><rect class="go-shoulder${map.R ? " on" : ""}" x="353" y="24" width="82" height="34" rx="14"/>`
-    + `<text class="go-key${map.L ? " on" : ""}" x="246" y="42">L</text><text class="go-key${map.R ? " on" : ""}" x="394" y="42">R</text>`
-    + (map.L ? leader(205, 41, 178, 41) + lab("L", 170, 42, "end") : "")
-    + (map.R ? leader(435, 41, 462, 41) + lab("R", 470, 42, "start") : "")
-    + `<rect class="go-body" x="190" y="48" width="260" height="540" rx="38"/>`
-    + `<rect class="go-screen" x="216" y="76" width="208" height="190" rx="9"/>`
-    + `<text class="go-screentitle" x="320" y="151">${esc(title)}</text>`
-    + `<text class="go-screenmeta" x="320" y="181">${esc(c.screen)}</text><text class="go-screenmeta" x="320" y="204">${esc(c.players)}</text>`
-    + `<path class="go-dpad" d="M232 326h24v24h24v24h-24v24h-24v-24h-24v-24h24z"/><circle cx="244" cy="362" r="7" fill="var(--muted)"/>`
-    + leader(208, 362, 178, 362) + `<text class="go-lab" x="170" y="363" text-anchor="end">${esc(c.stick.replace(" joystick", ""))}</text>`
-    + btn("X", 392, 326) + btn("Y", 350, 368) + btn("A", 434, 368) + btn("B", 392, 410)
-    + (map.X ? leader(392, 302, 392, 282) + lab("X", 392, 270, "middle") : "")
-    + (map.Y ? leader(336, 384, 306, 404) + lab("Y", 298, 405, "end") : "")
-    + (map.A ? leader(458, 368, 486, 368) + lab("A", 494, 369, "start") : "")
-    + (map.B ? leader(392, 434, 392, 454) + lab("B", 392, 468, "middle") : "")
-    + pill("Select", 278, 526) + pill("Start", 362, 526)
-    + (map.Select ? lab("Select", 278, 552, "middle") : "")
-    + (map.Start ? lab("Start", 362, 552, "middle") : "")
+  const shot = (r.snap || r.tsnap) ? snapUrl(r.snap || r.tsnap) : "";
+  const darParts = String(r.dar || "4/3").split("/").map(Number);
+  const dar = darParts.length === 2 && darParts[1] ? darParts[0] / darParts[1] : 4 / 3;
+  const shotW = dar >= 228 / 205 ? 228 : 205 * dar, shotH = dar >= 228 / 205 ? 228 / dar : 205;
+  const shotX = 266 + (228 - shotW) / 2, shotY = 106 + (205 - shotH) / 2;
+  // Geometry follows the front blueprint: 300 x 506 body (88.5 x 149.5 mm),
+  // glass ending at 52.8% of the height and a centred 228 x 205 (10:9)
+  // active screen. Button centres are the measured front-view positions.
+  return `<svg class="go-pocket" viewBox="0 0 760 625" role="img" aria-label="Analogue Pocket controls for ${esc(r.title)}">`
+    + `<defs><clipPath id="go-screen-clip"><rect x="266" y="106" width="228" height="205"/></clipPath></defs>`
+    + `<rect class="go-shoulder${map.L ? " on" : ""}" x="210" y="58" width="64" height="38" rx="11"/><rect class="go-shoulder${map.R ? " on" : ""}" x="486" y="58" width="64" height="38" rx="11"/>`
+    + `<text class="go-key${map.L ? " on" : ""}" x="220" y="78">L</text><text class="go-key${map.R ? " on" : ""}" x="540" y="78">R</text>`
+    + (map.L ? leader(210, 77, 176, 77) + lab("L", 168, 78, "end") : "")
+    + (map.R ? leader(550, 77, 584, 77) + lab("R", 592, 78, "start") : "")
+    + `<path class="go-body" d="M240 72h280q10 0 10 10v470q0 26-26 26H256q-26 0-26-26V82q0-10 10-10z"/>`
+    + `<rect class="go-glass" x="237" y="79" width="286" height="267" rx="8"/>`
+    + `<rect class="go-screen" x="266" y="106" width="228" height="205"/>`
+    + (shot ? `<image class="go-shot" href="${esc(shot)}" x="${shotX}" y="${shotY}" width="${shotW}" height="${shotH}" preserveAspectRatio="none" clip-path="url(#go-screen-clip)"/>`
+      : `<text class="go-screentitle" x="380" y="196">${esc(title)}</text><text class="go-screenmeta" x="380" y="224">${esc(c.screen)}</text><text class="go-screenmeta" x="380" y="246">${esc(c.players)}</text>`)
+    + `<text class="go-brand" x="246" y="337">Analogue <tspan font-weight="400">Pocket</tspan></text>`
+    + `<path class="go-bodyline" d="M230 346h300"/>`
+    + `<path class="go-dpad" d="M281.5 373.5h25v25h25v25h-25v25h-25v-25h-25v-25h25z"/><circle class="go-dpad-dot" cx="294" cy="411" r="4.5"/>`
+    + leader(256.5, 411, 202, 411) + `<text class="go-lab" x="194" y="412" text-anchor="end">${esc(c.stick.replace(" joystick", ""))}</text>`
+    + btn("X", 459, 380) + btn("Y", 429, 410) + btn("A", 489, 410) + btn("B", 459, 440)
+    + (map.X ? leader(470, 369, 548, 352) + lab("X", 556, 353, "start") : "")
+    + (map.Y ? leader(417, 421, 376, 462) + lab("Y", 368, 463, "end") : "")
+    + (map.A ? leader(505, 410, 548, 410) + lab("A", 556, 411, "start") : "")
+    + (map.B ? leader(459, 456, 459, 482) + lab("B", 459, 497, "middle") : "")
+    + small("Select", 353, 524)
+    + `<circle class="go-btn" cx="380" cy="524" r="10"/><circle cx="376.5" cy="527" r="2.4" fill="var(--go-print)"/><rect x="380" y="518" width="5" height="11" rx="2.5" transform="rotate(28 382.5 523.5)" fill="var(--go-print)"/>`
+    + small("Start", 407, 524)
+    + (map.Select ? lab("Select", 353, 549, "middle") : "")
+    + (map.Start ? lab("Start", 407, 549, "middle") : "")
+    + `<g class="go-fpga"><rect x="252" y="536" width="17" height="17"/><rect x="269" y="536" width="17" height="17"/><path d="M269 536v-5M252 544.5h-5M286 544.5h5"/></g>`
     + `</svg>`;
 }
 function openGameOptions(r){
@@ -3684,7 +3710,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-14 22:41";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-14 22:58";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
 function syncSiteVersion(){ const th = document.querySelector("#tablewrap th.c-snap"); if (th) th.innerHTML = IS_ADMIN ? `<span style="font-size:10px;font-weight:400;color:var(--muted);white-space:nowrap" title="Site version (admin only)">${SITE_VERSION}</span>` : ""; }
 let OVERRIDES = {};        // key -> {fields, updated_at}
 let OVERRIDE_NOTES = {};   // key -> note text carried by an override
