@@ -615,6 +615,10 @@
   .go-empty{color:var(--muted);font-size:13.5px;line-height:1.5;padding:8px 0}
   .go-other{margin-top:8px;color:var(--muted);font-size:12.5px;line-height:1.45}
   .go-other:empty{display:none}
+  .go-other-btn{font:inherit;font-weight:650;background:var(--panel2);color:var(--text);border:1px solid var(--accent);border-radius:999px;padding:3px 9px;margin:2px 0;cursor:pointer}
+  .go-other-btn:hover,.go-other-btn:focus-visible{color:var(--accent);outline:none}
+  .go-other-btn.selected{background:var(--hl);border-color:var(--hl);color:var(--hl-text)}
+  .go-panel.carrying .go-other-btn{cursor:grabbing}
   .go-ro{font-style:normal;font-size:10px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;opacity:.75}
   .go-rovalue{font-size:13px;font-weight:600}
   .go-dip select:disabled{opacity:.65;cursor:default}
@@ -2707,11 +2711,17 @@ async function openGameOptions(r){
       && JSON.stringify(controlNames) === JSON.stringify(defaultNames)
       && JSON.stringify(dipMap) === JSON.stringify(defaultDips)
       && !cardState?.hasPersist);
+    // Dock-only controls (pad upper/lower-right, L2/R2) have no
+    // Pocket button to draw, but they must stay reachable from the
+    // Pocket visual: selectable Other-controls chips, then click a
+    // Pocket button to swap/move them back (Syl, 2026-12-15).
     const dockOnly = visualMode === "pocket"
-      ? ["Z", "C"].filter(k => controlMap[k]).map(k => `${controlMap[k]} (pad ${k === "Z" ? "upper-right" : "lower-right"}, dock only)`) : [];
-    const otherShown = [...otherControls, ...dockOnly];
-    otherBox.innerHTML = otherShown.length
-      ? `<strong>Other controls:</strong> ${esc(otherShown.join(" · "))}` : "";
+      ? ["Z", "C"].filter(k => controlMap[k]) : [];
+    const otherParts = [
+      ...dockOnly.map(k => `<button type="button" class="go-other-btn${selectedControl === k ? " selected" : ""}" data-go-other="${k}" aria-pressed="${selectedControl === k}" aria-label="Select ${esc(controlMap[k])} (pad ${k === "Z" ? "upper-right" : "lower-right"}, dock only), then choose a Pocket button" title="Select, then click a Pocket button to swap or move it there">${esc(controlMap[k])} (pad ${k === "Z" ? "upper-right" : "lower-right"}, dock only)</button>`),
+      ...otherControls.map(esc)];
+    otherBox.innerHTML = otherParts.length
+      ? `<strong>Other controls:</strong> ${otherParts.join(" · ")}` : "";
     visual.querySelectorAll("[data-go-key]").forEach(target => {
       const rename = e => { e.preventDefault(); openRename(target.dataset.goKey); };
       target.addEventListener("click", rename);
@@ -2719,30 +2729,34 @@ async function openGameOptions(r){
         if (e.key === "F2" || e.key === "Enter" || e.key === " ") rename(e);
       });
     });
-    visual.querySelectorAll("[data-go-button]").forEach(target => {
-      const choose = e => {
-        const key = target.dataset.goButton;
-        if (selectedControl === null){ selectedControl = key;
-          if (controlMap[key]){ renderControls(`${controlMap[key]} selected — choose another button, including an empty button, to swap or move it.`, key, "button"); startCarry(controlMap[key], e); }
-          else renderControls("Empty button selected — choose a control button to move it here.", key, "button"); }
-        else if (selectedControl === key){ selectedControl = null; stopCarry(); renderControls(swapHint, key, "button"); }
-        else { const first = selectedControl, firstName = controlMap[first], targetName = controlMap[key];
-          const firstAssign = controlAssign[first] || [], targetAssign = controlAssign[key] || [];
-          if (targetAssign.length) controlAssign[first] = [...targetAssign]; else delete controlAssign[first];
-          if (firstAssign.length) controlAssign[key] = [...firstAssign]; else delete controlAssign[key];
-          syncControlMap();
-          selectedControl = null; stopCarry();
-          const result = (firstName && targetName ? `Swapped ${targetName} and ${firstName}`
+    const chooseButton = (key, e, focusKind) => {
+      if (selectedControl === null){ selectedControl = key;
+        if (controlMap[key]){ renderControls((key === "Z" || key === "C") && visualMode === "pocket"
+            ? `${controlMap[key]} selected — choose a Pocket button to swap or move it there.`
+            : `${controlMap[key]} selected — choose another button, including an empty button, to swap or move it.`, key, focusKind); startCarry(controlMap[key], e); }
+        else renderControls("Empty button selected — choose a control button to move it here.", key, focusKind); }
+      else if (selectedControl === key){ selectedControl = null; stopCarry(); renderControls(swapHint, key, focusKind); }
+      else { const first = selectedControl, firstName = controlMap[first], targetName = controlMap[key];
+        const firstAssign = controlAssign[first] || [], targetAssign = controlAssign[key] || [];
+        if (targetAssign.length) controlAssign[first] = [...targetAssign]; else delete controlAssign[first];
+        if (firstAssign.length) controlAssign[key] = [...firstAssign]; else delete controlAssign[key];
+        syncControlMap();
+        selectedControl = null; stopCarry();
+        const result = (firstName && targetName ? `Swapped ${targetName} and ${firstName}`
             : `Moved ${firstName || targetName} to the empty button`)
             + (key === "Z" || key === "C" ? ` Pad ${key === "Z" ? "upper-right" : "lower-right"} button has no Pocket button — dock only.` : "");
-          renderControls(`${result} for ${entryLabel(activeEntry)} (draft only — press Save to write it to the card).`, key, "button"); }
-      };
-      target.addEventListener("click", choose);
+        renderControls(`${result} for ${entryLabel(activeEntry)} (draft only — press Save to write it to the card).`, key, focusKind); }
+    };
+    visual.querySelectorAll("[data-go-button]").forEach(target => {
+      target.addEventListener("click", e => chooseButton(target.dataset.goButton, e, "button"));
       target.addEventListener("keydown", e => {
-        if (e.key === "Enter" || e.key === " "){ e.preventDefault(); choose(e); }
+        if (e.key === "Enter" || e.key === " "){ e.preventDefault(); chooseButton(target.dataset.goButton, e, "button"); }
       });
     });
-    if (focusKey) visual.querySelector(focusKind === "button" ? `[data-go-button="${focusKey}"]` : `[data-go-key="${focusKey}"]`)?.focus();
+    otherBox.querySelectorAll("[data-go-other]").forEach(target =>
+      target.addEventListener("click", e => chooseButton(target.dataset.goOther, e, "other")));
+    if (focusKey) (focusKind === "other" ? otherBox.querySelector(`[data-go-other="${focusKey}"]`)
+      : visual.querySelector(focusKind === "button" ? `[data-go-button="${focusKey}"]` : `[data-go-key="${focusKey}"]`))?.focus();
   };
   const wireDips = () => dipBox.querySelectorAll("[data-godip]").forEach(sel => {
     const v = activeC.vars[Number(sel.dataset.godip)];
@@ -4334,7 +4348,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-15 10:34";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-15 10:43";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
 function syncSiteVersion(){ const th = document.querySelector("#tablewrap th.c-snap"); if (th) th.innerHTML = IS_ADMIN ? `<span style="font-size:10px;font-weight:400;color:var(--muted);white-space:nowrap" title="Site version (admin only)">${SITE_VERSION}</span>` : ""; }
 let OVERRIDES = {};        // key -> {fields, updated_at}
 let OVERRIDE_NOTES = {};   // key -> note text carried by an override
