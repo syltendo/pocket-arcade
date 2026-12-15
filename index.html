@@ -3453,7 +3453,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-14 21:23";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-14 21:34";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
 function syncSiteVersion(){ const th = document.querySelector("#tablewrap th.c-snap"); if (th) th.innerHTML = IS_ADMIN ? `<span style="font-size:10px;font-weight:400;color:var(--muted);white-space:nowrap" title="Site version (admin only)">${SITE_VERSION}</span>` : ""; }
 let OVERRIDES = {};        // key -> {fields, updated_at}
 let OVERRIDE_NOTES = {};   // key -> note text carried by an override
@@ -8958,7 +8958,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       const h = await getFileH(platDirC, name);
       if (h) await consider(platDirC, h, name);
     }
-    if (!orphans.length){ collect("No orphan game JSONs — every JSON on the card has its ROM present.", "ok"); return; }
+    if (!orphans.length){ askAlert("No orphan game JSONs — every JSON on the card has its ROM present."); return; }
     const sample = orphans.slice(0, 5).map(o => o.name.replace(/\.json$/, "")).join(", ");
     const yes = await askConfirm(
       orphans.length + " game JSON(s) on the card have no ROM in Assets/" + realPid + "/ — those games cannot run, but the Pocket lists them anyway.\n\n" +
