@@ -2743,14 +2743,28 @@ async function openGameOptions(r){
       const mappings = inputDoc.input?.controllers?.[0]?.mappings || [];
       const assign = {}, names = { ...draft.defaultNames };
       let unknown = 0;
+      const matched = new Set();
       for (const m of mappings){
         let idx = draft.authorItems.findIndex(item => String(item.id) === String(m.id));
         if (idx < 0) idx = draft.authorItems.findIndex(item => item.key === m.key && item.name === m.name);
-        if (idx < 0){ unknown++; continue; }
+        if (idx < 0 || matched.has(idx)){ unknown++; continue; }
+        matched.add(idx);
         names[idx] = String(m.name || draft.authorItems[idx].name);
-        const visual = GO_KEYMAP[m.key] || "__other";
+        // Unknown key spelling in the card preset: keep the author
+        // button rather than banishing the control to Other.
+        const visual = GO_KEYMAP[m.key] || draft.authorItems[idx].visual || "__other";
         (assign[visual] = assign[visual] || []).push(idx);
       }
+      // A card preset that does not match the author definition
+      // (stale ids after a core update, partial file) must never
+      // wipe the controls off the visual: unmatched controls keep
+      // their author button unless another control took it.
+      draft.authorItems.forEach((item, idx) => {
+        if (matched.has(idx)) return;
+        unknown++;
+        const visual = item.visual && !assign[item.visual] ? item.visual : "__other";
+        (assign[visual] = assign[visual] || []).push(idx);
+      });
       draft.savedAssign = assign; draft.savedNames = names;
       draft.savedControls = deriveControls(assign, names, draft.authorItems).map;
       state.unknownInputMappings = unknown;
@@ -4290,7 +4304,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-15 08:33";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-15 08:37";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
 function syncSiteVersion(){ const th = document.querySelector("#tablewrap th.c-snap"); if (th) th.innerHTML = IS_ADMIN ? `<span style="font-size:10px;font-weight:400;color:var(--muted);white-space:nowrap" title="Site version (admin only)">${SITE_VERSION}</span>` : ""; }
 let OVERRIDES = {};        // key -> {fields, updated_at}
 let OVERRIDE_NOTES = {};   // key -> note text carried by an override
