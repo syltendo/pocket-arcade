@@ -2518,14 +2518,14 @@ function padVisualSvg(r, c, mapOverride, selectedKey, renamedMap){
     + (map.Select ? lab("Select", 380, 324, "middle") : "")
     + face("X", "upper-left", 480, 194, 26) + face("Y", "upper-middle", 533, 167, 26) + face("Z", "upper-right", 592, 150, 26)
     + face("B", "lower-left", 502, 273, 36) + face("A", "lower-middle", 568, 238, 36) + face("C", "lower-right", 634, 209, 36)
-    + (map.X ? leader(462, 174, 436, 138, "X") + lab("X", 428, 124, "middle") : "")
-    + (map.Y ? leader(533, 141, 533, 112, "Y") + lab("Y", 533, 98, "middle") : "")
-    + (map.L ? leader(150, 60, 105, 60, "L") + lab("L", 97, 61, "end") : "")
-    + (map.B ? leader(488, 306, 470, 338, "B") + lab("B", 462, 356, "middle") : "")
-    + (map.A ? leader(568, 274, 568, 308, "A") + lab("A", 568, 326, "middle") : "")
-    + (map.R ? leader(610, 60, 655, 60, "R") + lab("R", 663, 61, "start") : "")
-    + (map.Z ? leader(592, 127, 592, 112, "Z") + lab("Z", 592, 98, "middle") : "")
-    + (map.C ? leader(634, 242, 634, 268, "C") + lab("C", 634, 286, "middle") : "")
+    + (map.X ? leader(462, 174, 440, 148, "X") + lab("X", 436, 134, "end") : "")
+    + (map.Y ? leader(533, 141, 533, 116, "Y") + lab("Y", 533, 102, "middle") : "")
+    + (map.L ? leader(150, 60, 105, map.L.length > 6 ? 42 : 60, "L") + lab("L", map.L.length > 6 ? 10 : 97, map.L.length > 6 ? 36 : 61, map.L.length > 6 ? "start" : "end") : "")
+    + (map.B ? leader(488, 306, 468, 354, "B") + lab("B", 460, 372, "middle") : "")
+    + (map.A ? leader(568, 274, 568, 316, "A") + lab("A", 568, 334, "middle") : "")
+    + (map.R ? leader(610, 56, 652, 40, "R") + lab("R", map.R.length > 6 ? 752 : 660, 36, map.R.length > 6 ? "end" : "start") : "")
+    + (map.Z ? leader(592, 127, 600, 84, "Z") + lab("Z", 604, 70, "middle") : "")
+    + (map.C ? leader(634, 242, 634, 278, "C") + lab("C", 634, 296, "middle") : "")
     + `</g></svg>`;
 }
 async function openGameOptions(r){
@@ -4348,7 +4348,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-15 10:47";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-15 11:05";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
 function syncSiteVersion(){ const th = document.querySelector("#tablewrap th.c-snap"); if (th) th.innerHTML = IS_ADMIN ? `<span style="font-size:10px;font-weight:400;color:var(--muted);white-space:nowrap" title="Site version (admin only)">${SITE_VERSION}</span>` : ""; }
 let OVERRIDES = {};        // key -> {fields, updated_at}
 let OVERRIDE_NOTES = {};   // key -> note text carried by an override
