@@ -4364,7 +4364,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-15 14:17";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-15 14:35";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
 function syncSiteVersion(){ const th = document.querySelector("#tablewrap th.c-snap"); if (th) th.innerHTML = IS_ADMIN ? `<span style="font-size:10px;font-weight:400;color:var(--muted);white-space:nowrap" title="Site version (admin only)">${SITE_VERSION}</span>` : ""; }
 let OVERRIDES = {};        // key -> {fields, updated_at}
 let OVERRIDE_NOTES = {};   // key -> note text carried by an override
@@ -8290,6 +8290,233 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     L("Assembled asterix.rom (" + img.length.toLocaleString("en-US") + " bytes, all " + Object.keys(ASTERIX_PARTS).length + " chips CRC32 + SHA-1 verified).", "ok");
     return img;
   }
+  // --- Packing frazilpop (Cave 68000, Toaplan V2, World Rally 1/2,
+  // Great 1000 Miles Rally, Snow Board Championship) --------------
+  // Ports des tools/pocket/build_rom.py auteurs (releases Cave 1.2.0,
+  // Toaplan V2 1.0.2, World Rally 1.0.0, World Rally 2 1.0.0,
+  // Great 1000 Miles Rally 1.1.3, Snow Board 1.0.0) : tables
+  // generees depuis les builders (chips taille + CRC32, + SHA-1
+  // quand l'auteur le declare), regions MAME reconstruites op par
+  // op (L copie, B stride 2, W swap paires, I paire entrelacee,
+  // P tranche, S split pair/impair, F fill), puis layout image de
+  // l'auteur (fetch lines Gaelco, header TPV2, 6bpp + decrypt
+  // sprites Sailor Moon). Aucun hash final publie : image
+  // deterministe depuis les chips verifies. Chips cherches par
+  // taille + CRC dans <set>.zip puis <parent>.zip (split, merged
+  // et non-merged couverts, chemins des membres ignores).
+  const FRAZIL_TABLES = {"cave":{"chips":[["b1.u27",524288,"b5cdc8d3"],["b2.u26",524288,"6bbb063a"],["eeprom-ddonpach.bin",128,"315fb546"],["u6.bin",2097152,"9dfdafaf"],["u7.bin",2097152,"795b17d5"],["u60.bin",2097152,"903096a7"],["u61.bin",2097152,"d89b7631"],["u62.bin",2097152,"292bfb6b"],["u50.bin",2097152,"14b260ec"],["u51.bin",2097152,"e7ba8cce"],["u52.bin",2097152,"02492ee0"],["u53.bin",2097152,"cb4c10f0"],["u27.bin",524288,"2432ff9b"],["u26.bin",524288,"4f3a914a"],["u42.int",524288,"3b510a73"],["u41.int",524288,"97c1b649"],["esp_u19.u19",4194304,"f54b1cab"],["esp_u54.u54",4194304,"e7ca6936"],["esp_u55.u55",4194304,"f53bd94f"],["esp_u52.u52",4194304,"e7abe7b4"],["esp_u53.u53",4194304,"51a0f391"],["esp_u51.u51",4194304,"0b9b875c"],["esp_u63.u63",4194304,"2f2fe92c"],["esp_u64.u64",4194304,"491a3da4"],["esp_u65.u65",4194304,"06563efe"],["esp_u66.u66",4194304,"7bbe4cfc"],["u42_ver.2",524288,"75d03c42"],["u41_ver.2",524288,"734b3ef0"],["u42.bin",524288,"0718c7e5"],["u41.bin",524288,"def30539"],["gu-u0127.bin",524288,"f86b5293"],["gu-u0129.bin",524288,"6c0e3b93"],["eeprom-guwange.bin",128,"c3174959"],["u0462.bin",4194304,"b3d75691"],["u101.bin",8388608,"0369491f"],["u10102.bin",4194304,"e28d6855"],["u10103.bin",4194304,"0fe91b8e"],["u083.bin",8388608,"adc4b9c4"],["u082.bin",8388608,"3d75876c"],["u086.bin",4194304,"188e4f81"],["u085.bin",4194304,"a7d5659e"],["gu-u0127b.bin",524288,"64667d2e"],["gu-u0129b.bin",524288,"a99c6b6c"],["cv01-u34.sos",524288,"24ef3ce6"],["cv01-u33.sos",524288,"64ff73fd"],["eeprom-feversos.bin",128,"d80303aa"],["cv01-u19.bin",4194304,"5f5514da"],["cv01-u50.bin",2097152,"7a344417"],["cv01-u49.bin",2097152,"d21cdda7"],["cv01-u25.bin",4194304,"a6f6a95d"],["cv01-u26.bin",4194304,"32edb62a"],["cv01-u34.bin",524288,"be87f19d"],["cv01-u33.bin",524288,"e53a7db3"],["u26.u26",524288,"b445c9ac"],["u25.u25",524288,"a1258482"],["eeprom-uopoko.bin",128,"f4a24b95"],["cave_cv-02_u4.u4",2097152,"a2d0d755"],["cave_cv-02_u49.u49",4194304,"12fb11bb"],["cave_cv-02_u33.u33",4194304,"5d142ad2"],["u26j.u26",524288,"e7eec050"],["u25j.u25",524288,"68cb6211"],["prg1.127",524288,"47b904b2"],["prg2.128",524288,"469b7794"],["snd1.447",4194304,"92770a52"],["snd2.454",4194304,"329ae1cf"],["snd3.455",4194304,"4048d64e"],["bg1.989",4194304,"013a693d"],["bg2.995",4194304,"783cc62f"],["bg3.998",4194304,"bcd61d1c"],["obj1.736",4194304,"f4f84e5d"],["obj2.738",4194304,"15c2a9ce"],["t-hero-epm1.u0127",524288,"09db7195"],["t-hero-epm0.u0129",524288,"2d4e3310"],["t-hero-snd3.u0455",4194304,"52b0b2c0"],["t-hero-bg1.u0999",4194304,"47b0fb40"],["t-hero-bg2.u0995",4194304,"b16237a1"],["t-hero-bg3.u0998",4194304,"08eb5604"],["t-hero-obj1.u0736",4194304,"35090f7c"],["t-hero-obj2.u0738",4194304,"71605108"],["u0127",524288,"a2c599a7"],["u0129",524288,"f205a715"],["prgu.u29",524288,"89c36802"],["atdp.u33",2097152,"d749de00"],["atdp.u32",1048576,"0d89fcca"],["atdp.u54",1048576,"6bda6b66"],["atdp.u57",1048576,"0a0e72b9"],["text.u58",262144,"5dba06e7"],["atdp.u44",2097152,"7189e953"],["atdp.u45",2097152,"6984173f"],["prg.u29",524288,"6be14af6"],["u58.bin",262144,"285379ff"],["prg.u29",524288,"810dbd42"],["prgk.u26",524288,"bbaf4c8b"],["37.u29",524288,"71f39f30"],["bp962a.u45",524288,"24815046"],["agallet_europe.nv",128,"ec38bf65"],["bp962a.u9",524288,"06caddbe"],["bp962a.u48",2097152,"ae00a1ce"],["bp962a.u47",2097152,"6d4e9737"],["bp962a.u53",2097152,"fcd9a107"],["bp962a.u54",2097152,"0cfa3409"],["bp962a.u57",2097152,"6d608957"],["bp962a.u65",2097152,"135fcf9a"],["bp962a.u76",2097152,"858da439"],["bp962a.u77",2097152,"ea2ba35e"],["agallet_usa.nv",128,"72e65056"],["agallet_japan.nv",128,"0753f547"],["agallet_korea.nv",128,"7f41c253"],["agallet_taiwan.nv",128,"0af46742"],["agallet_hongkong.nv",128,"998d1a74"],["u45",524288,"2cab18b0"],["bpsm945a.u45",524288,"898c9515"],["bpsm.u46",2097152,"32084e80"],["sailormn_japan.nv",128,"ea03c30a"],["bpsm945a.u9",524288,"438de548"],["bpsm.u48",2097152,"498e4ed1"],["bpsm.u47",524288,"0f2901b9"],["bpsm.u53",2097152,"b9b15f83"],["bpsm.u54",2097152,"8f00679d"],["bpsm.u57",2097152,"86be7b63"],["bpsm.u58",2097152,"e0bba83b"],["bpsm.u62",2097152,"a1e3bfac"],["bpsm.u61",2097152,"6a014b52"],["bpsm.u60",2097152,"992468c0"],["bpsm.u65",2097152,"f60fb7b5"],["bpsm.u64",2097152,"6559d31c"],["bpsm.u63",2097152,"d57a56b4"],["bpsm.u76",2097152,"a243a5ba"],["bpsm.u77",2097152,"5179a4ac"],["sailormn_europe.nv",128,"59a7dc50"],["sailormn_usa.nv",128,"3915abe3"],["sailormn_korea.nv",128,"0e7de398"],["sailormn_taiwan.nv",128,"6c7e8c2a"],["sailormn_hongkong.nv",128,"4d24c874"],["smprg.u45",524288,"234f1152"],["smprg.u45",524288,"97837ab4"]],"tpl":[["prog",1048576,0,[["B",0,0],["B",1,1]]],["eeprom",128,0,[["L",2,0]]],["ymz",4194304,0,[["L",3,0],["L",4,2097152]]],["layer0",2097152,0,[["L",5,0]]],["layer1",2097152,0,[["L",6,0]]],["layer2",2097152,0,[["L",7,0]]],["sprites",8388608,0,[["L",8,0],["L",9,2097152],["L",10,4194304],["L",11,6291456]]],["prog",1048576,0,[["B",12,0],["B",13,1]]],["prog",1048576,0,[["B",14,0],["B",15,1]]],["ymz",4194304,0,[["L",16,0]]],["layer0",8388608,0,[["L",17,0],["L",18,4194304]]],["layer1",8388608,0,[["L",19,0],["L",20,4194304]]],["layer2",4194304,0,[["L",21,0]]],["sprites",16777216,0,[["I",22,23,0],["I",24,25,8388608]]],["prog",1048576,0,[["B",26,0],["B",27,1]]],["prog",1048576,0,[["B",28,0],["B",29,1]]],["prog",1048576,0,[["B",30,0],["B",31,1]]],["eeprom",128,0,[["L",32,0]]],["ymz",4194304,0,[["L",33,0]]],["layer0",8388608,0,[["L",34,0]]],["layer1",4194304,0,[["L",35,0]]],["layer2",4194304,0,[["L",36,0]]],["sprites",33554432,0,[["I",37,38,0],["I",39,40,16777216],["I",39,40,25165824]]],["prog",1048576,0,[["B",41,0],["B",42,1]]],["prog",1048576,0,[["B",43,0],["B",44,1]]],["eeprom",128,0,[["L",45,0]]],["ymz",4194304,0,[["L",46,0]]],["layer0",2097152,0,[["L",47,0]]],["layer1",2097152,0,[["L",48,0]]],["sprites",8388608,0,[["L",49,0],["L",50,4194304]]],["prog",1048576,0,[["B",51,0],["B",52,1]]],["prog",1048576,0,[["B",53,0],["B",54,1]]],["eeprom",128,0,[["L",55,0]]],["ymz",2097152,0,[["L",56,0]]],["layer0",4194304,0,[["L",57,0]]],["sprites",4194304,0,[["L",58,0]]],["prog",1048576,0,[["B",59,0],["B",60,1]]],["prog",1048576,0,[["B",61,0],["B",62,1]]],["ymz",12582912,0,[["L",63,0],["L",64,4194304],["L",65,8388608]]],["layer0",4194304,0,[["L",66,0]]],["layer1",4194304,0,[["L",67,0]]],["layer2",4194304,0,[["L",68,0]]],["sprites",8388608,0,[["L",69,0],["L",70,4194304]]],["prog",1048576,0,[["B",71,0],["B",72,1]]],["ymz",12582912,0,[["L",63,0],["L",64,4194304],["L",73,8388608]]],["layer0",4194304,0,[["L",74,0]]],["layer1",4194304,0,[["L",75,0]]],["layer2",4194304,0,[["L",76,0]]],["sprites",8388608,0,[["L",77,0],["L",78,4194304]]],["prog",1048576,0,[["B",79,0],["B",80,1]]],["prog",524288,0,[["W",81,0]]],["oki0",2097152,0,[["L",82,0]]],["oki1",4194304,0,[["L",83,0],["L",82,1048576],["P",82,3145728,1048576,1048576]]],["layer0",1048576,0,[["L",84,0]]],["layer1",1048576,0,[["L",85,0]]],["layer2",262144,0,[["L",86,0]]],["sprites",4194304,0,[["L",87,0],["L",88,2097152]]],["prog",524288,0,[["W",89,0]]],["layer2",262144,0,[["L",90,0]]],["prog",524288,0,[["W",91,0]]],["prog",524288,0,[["W",92,0]]],["prog",524288,0,[["W",93,0]]],["prog",4194304,0,[["W",94,0]]],["eeprom",128,0,[["L",95,0]]],["z80",524288,0,[["L",96,0]]],["oki0",2097152,0,[["L",97,0]]],["oki1",2097152,0,[["L",98,0]]],["layer0",1048576,0,[["P",99,0,1048576,1048576]]],["layer1",2097152,0,[["L",100,0]]],["layer2",4194304,0,[["L",101,0],["P",102,2097152,1048576,1048576]]],["sprites",4194304,0,[["L",103,0],["L",104,2097152]]],["eeprom",128,0,[["L",105,0]]],["eeprom",128,0,[["L",106,0]]],["eeprom",128,0,[["L",107,0]]],["eeprom",128,0,[["L",108,0]]],["eeprom",128,0,[["L",109,0]]],["prog",4194304,0,[["W",110,0]]],["prog",4194304,0,[["W",111,0],["W",112,2097152]]],["eeprom",128,0,[["L",113,0]]],["z80",524288,0,[["L",114,0]]],["oki0",2097152,0,[["L",115,0]]],["oki1",2097152,0,[["L",116,0],["L",116,524288],["L",116,1048576],["L",116,1572864]]],["layer0",2097152,0,[["L",117,0]]],["layer1",2097152,0,[["L",118,0]]],["layer2",20971520,0,[["L",119,0],["L",120,2097152],["L",121,4194304],["L",122,6291456],["L",123,8388608],["L",124,10485760],["L",125,12582912],["P",126,14680064,1048576,1048576]]],["sprites",4194304,0,[["L",127,0],["L",128,2097152]]],["eeprom",128,0,[["L",129,0]]],["eeprom",128,0,[["L",130,0]]],["eeprom",128,0,[["L",131,0]]],["eeprom",128,0,[["L",132,0]]],["eeprom",128,0,[["L",133,0]]],["prog",4194304,0,[["W",134,0],["W",112,2097152]]],["prog",4194304,0,[["W",135,0],["W",112,2097152]]]],"sets":{"ddonpach":[null,1,[0,1,2,3,4,5,6]],"ddonpachj":["ddonpach",1,[7,1,2,3,4,5,6]],"esprade":[null,3,[8,1,9,10,11,12,13]],"espradej":["esprade",3,[14,1,9,10,11,12,13]],"espradejo":["esprade",3,[15,1,9,10,11,12,13]],"guwange":[null,5,[16,17,18,19,20,21,22]],"guwanges":["guwange",5,[23,17,18,19,20,21,22]],"feversos":[null,0,[24,25,26,27,28,29]],"dfeveron":["feversos",0,[30,17,26,27,28,29]],"uopoko":[null,4,[31,32,33,34,35]],"uopokoj":["uopoko",4,[36,32,33,34,35]],"gaia":[null,6,[37,38,39,40,41,42]],"theroes":[null,6,[43,44,45,46,47,48]],"theroesa":["theroes",6,[49,44,45,46,47,48]],"donpachi":[null,2,[50,1,51,52,53,54,55,56]],"donpachij":["donpachi",2,[57,1,51,52,53,54,58,56]],"donpachijs":["donpachi",2,[59,1,51,52,53,54,58,56]],"donpachikr":["donpachi",2,[60,1,51,52,53,54,55,56]],"donpachihk":["donpachi",2,[61,1,51,52,53,54,58,56]],"agallet":[null,9,[62,63,64,65,66,67,68,69,70]],"agalletu":["agallet",9,[62,71,64,65,66,67,68,69,70]],"agalletj":["agallet",9,[62,72,64,65,66,67,68,69,70]],"agalletk":["agallet",9,[62,73,64,65,66,67,68,69,70]],"agallett":["agallet",9,[62,74,64,65,66,67,68,69,70]],"agalleth":["agallet",9,[62,75,64,65,66,67,68,69,70]],"agalleta":["agallet",9,[76,63,64,65,66,67,68,69,70]],"agalletau":["agallet",9,[76,71,64,65,66,67,68,69,70]],"agalletaj":["agallet",9,[76,72,64,65,66,67,68,69,70]],"agalletak":["agallet",9,[76,73,64,65,66,67,68,69,70]],"agalletat":["agallet",9,[76,74,64,65,66,67,68,69,70]],"agalletah":["agallet",9,[76,75,64,65,66,67,68,69,70]],"sailormn":[null,10,[77,78,79,80,81,82,83,84,85]],"sailormne":["sailormn",10,[77,86,79,80,81,82,83,84,85]],"sailormnu":["sailormn",10,[77,87,79,80,81,82,83,84,85]],"sailormnk":["sailormn",10,[77,88,79,80,81,82,83,84,85]],"sailormnt":["sailormn",10,[77,89,79,80,81,82,83,84,85]],"sailormnh":["sailormn",10,[77,90,79,80,81,82,83,84,85]],"sailormnnj":["sailormn",10,[91,78,79,80,81,82,83,84,85]],"sailormnne":["sailormn",10,[91,86,79,80,81,82,83,84,85]],"sailormnnu":["sailormn",10,[91,87,79,80,81,82,83,84,85]],"sailormnnk":["sailormn",10,[91,88,79,80,81,82,83,84,85]],"sailormnnt":["sailormn",10,[91,89,79,80,81,82,83,84,85]],"sailormnnh":["sailormn",10,[91,90,79,80,81,82,83,84,85]],"sailormnoj":["sailormn",10,[92,78,79,80,81,82,83,84,85]],"sailormnoe":["sailormn",10,[92,86,79,80,81,82,83,84,85]],"sailormnou":["sailormn",10,[92,87,79,80,81,82,83,84,85]],"sailormnok":["sailormn",10,[92,88,79,80,81,82,83,84,85]],"sailormnot":["sailormn",10,[92,89,79,80,81,82,83,84,85]],"sailormnoh":["sailormn",10,[92,90,79,80,81,82,83,84,85]]}},"toaplan":{"chips":[["tp030_1a.bin",524288,"cb1d4554"],["tp030_3l.bin",1048576,"3024b793"],["tp030_3h.bin",1048576,"ed75730b"],["tp030_4l.bin",1048576,"fedb9861"],["tp030_4h.bin",1048576,"d482948b"],["tp030_5.bin",1048576,"bcf5ba05"],["tp030_6.bin",1048576,"0666fecd"],["tp030_2.bin",262144,"276146f5"],["tp030_01.bin",524288,"3873d7dd"],["tp-030_01.u69",524288,"545305c4"],["large_rom1.bin",524288,"c9de8ed8"],["rom12.bin",524288,"d25affc6"],["rom6.bin",524288,"ddd6df60"],["rom11.bin",524288,"ed72fe3e"],["rom5.bin",524288,"fd44b33b"],["rom10.bin",524288,"86b2c6a9"],["rom4.bin",524288,"e7c1c623"],["rom9.bin",524288,"fda8ee00"],["rom3.bin",524288,"a7c4dee8"],["rom8.bin",524288,"a2c6a170"],["rom2.bin",524288,"a457e202"],["rom7.bin",524288,"8644518f"],["rom1.bin",524288,"8e339897"],["tp-030sp.u69",524288,"8072a0cd"],["tp022_01.r16",524288,"79eb2429"],["tp022_3.w92",1048576,"191b595f"],["tp022_4.w93",1048576,"d58d29ca"],["tp022_5.w16",2097152,"d4c1db45"],["tp022_6.w17",2097152,"d48dc74f"],["tp022_2.w30",262144,"043271b3"],["01.u64",524288,"fe5bd7f4"],["mr.u64",524288,"4dc258dc"],["sample10.9.u64.bin",524288,"585f5016"],["tp023_01.bin",524288,"2965f81d"],["tp023_02.bin",32768,"4cd882a1"],["tp023_3.bin",2097152,"32ad508b"],["tp023_5.bin",2097152,"b84c90eb"],["tp023_4.bin",2097152,"e493c077"],["tp023_6.bin",2097152,"9084b50a"],["tp023_7.bin",262144,"3732318f"],["tp023_01.u52",524288,"099aefbc"],["01.bin",524288,"4923f790"],["tp027_02.bin",1048576,"877b45e8"],["tp027_03.bin",1048576,"b1fc6362"],["tp027-01.rom",524288,"8d8c0392"],["tp027_01.bin",524288,"731d50f4"],["tp-026-1",524288,"f7b1746a"],["tp-026-3",2097152,"e5578d98"],["tp-026-4",2097152,"b760cb53"],["tp-026-2",262144,"85063f1f"],["fixeight.nv",128,"02e925d0"],["fixeightk.nv",128,"cac91c6f"],["fixeighth.nv",128,"95dec584"],["fixeighttw.nv",128,"74e6afb9"],["fixeighta.nv",128,"2bf17652"],["fixeightu.nv",128,"5dfefc3b"],["fixeightj.nv",128,"21e22038"],["fixeightt.nv",128,"c0da4a05"],["fixeightkt.nv",128,"08fa73ba"],["fixeightht.nv",128,"57edaa51"],["fixeighttwt.nv",128,"b6d5c06c"],["fixeightat.nv",128,"e9c21987"],["fixeightut.nv",128,"9fcd93ee"],["fixeightjt.nv",128,"e3d14fed"]],"tpl":[["maincpu",524288,0,[["W",0,0]]],["gp9001_0",4194304,0,[["L",1,0],["L",2,1048576],["L",3,2097152],["L",4,3145728]]],["gp9001_1",2097152,0,[["L",5,0],["L",6,1048576]]],["oki",262144,0,[["L",7,0]]],["maincpu",524288,0,[["W",8,0]]],["maincpu",524288,0,[["W",9,0]]],["maincpu",524288,0,[["W",10,0]]],["gp9001_0",4194304,0,[["B",11,0],["B",12,1],["B",13,1048576],["B",14,1048577],["B",15,2097152],["B",16,2097153],["B",17,3145728],["B",18,3145729]]],["gp9001_1",2097152,0,[["B",19,0],["B",20,1],["B",21,1048576],["B",22,1048577]]],["maincpu",524288,0,[["W",23,0]]],["maincpu",524288,0,[["W",24,0]]],["gp9001_0",2097152,0,[["W",25,0],["W",26,1048576]]],["gp9001_1",4194304,0,[["W",27,0],["W",28,2097152]]],["oki",262144,0,[["L",29,0]]],["maincpu",524288,0,[["W",30,0]]],["maincpu",524288,0,[["W",31,0]]],["maincpu",524288,0,[["W",32,0]]],["maincpu",524288,0,[["W",33,0]]],["audiocpu",32768,0,[["L",34,0]]],["gp9001_0",8388608,0,[["L",35,0],["L",36,2097152],["L",37,4194304],["L",38,6291456]]],["oki",262144,0,[["L",39,0]]],["maincpu",524288,0,[["W",40,0]]],["maincpu",524288,0,[["W",41,0]]],["gp9001_0",2097152,0,[["L",42,0],["L",43,1048576]]],["maincpu",524288,0,[["W",44,0]]],["maincpu",524288,0,[["W",45,0]]],["maincpu",524288,0,[["W",46,0]]],["gp9001_0",4194304,0,[["L",47,0],["L",48,2097152]]],["oki",262144,0,[["L",49,0]]],["eeprom",128,0,[["L",50,0]]],["eeprom",128,0,[["L",51,0]]],["eeprom",128,0,[["L",52,0]]],["eeprom",128,0,[["L",53,0]]],["eeprom",128,0,[["L",54,0]]],["eeprom",128,0,[["L",55,0]]],["eeprom",128,0,[["L",56,0]]],["eeprom",128,0,[["L",57,0]]],["eeprom",128,0,[["L",58,0]]],["eeprom",128,0,[["L",59,0]]],["eeprom",128,0,[["L",60,0]]],["eeprom",128,0,[["L",61,0]]],["eeprom",128,0,[["L",62,0]]],["eeprom",128,0,[["L",63,0]]]],"sets":{"batsugun":[null,["TP-030",[0,0,144]],[0,1,2,3]],"batsuguna":["batsugun",["TP-030",[0,0,144]],[4,1,2,3]],"batsugunc":["batsugun",["TP-030",[0,0,144]],[5,1,2,3]],"batsugunb":["batsugun",["TP-030",[0,0,144]],[6,7,8,3]],"batsugunsp":["batsugun",["TP-030",[0,0,144]],[9,1,2,3]],"dogyuun":[null,["TP-022",[0,0,48]],[10,11,12,13]],"dogyuuna":["dogyuun",["TP-022",[0,0,48]],[14,11,12,13]],"dogyuunb":["dogyuun",["TP-022",[0,0,32]],[15,11,12,13]],"dogyuunt":["dogyuun",["TP-022",[0,0,32]],[16,11,12,13]],"kbash":[null,["TP-023",[0,0,32]],[17,18,19,20]],"kbashk":["kbash",["TP-023",[0,0,0]],[21,18,19,20]],"grindstm":[null,["TP-027",[0,0,144]],[22,23]],"grindstma":["grindstm",["TP-027",[0,0,144]],[24,23]],"vfive":["grindstm",["TP-027",[0,0,0]],[25,23]],"fixeight":[null,["TP-026",null],[26,27,28,29]],"fixeightk":["fixeight",["TP-026",null],[26,27,28,30]],"fixeighth":["fixeight",["TP-026",null],[26,27,28,31]],"fixeighttw":["fixeight",["TP-026",null],[26,27,28,32]],"fixeighta":["fixeight",["TP-026",null],[26,27,28,33]],"fixeightu":["fixeight",["TP-026",null],[26,27,28,34]],"fixeightj":["fixeight",["TP-026",null],[26,27,28,35]],"fixeightt":["fixeight",["TP-026",null],[26,27,28,36]],"fixeightkt":["fixeight",["TP-026",null],[26,27,28,37]],"fixeightht":["fixeight",["TP-026",null],[26,27,28,38]],"fixeighttwt":["fixeight",["TP-026",null],[26,27,28,39]],"fixeightat":["fixeight",["TP-026",null],[26,27,28,40]],"fixeightut":["fixeight",["TP-026",null],[26,27,28,41]],"fixeightjt":["fixeight",["TP-026",null],[26,27,28,42]]},"v25":{"nitro":"1b5675888c0658728386361a5fd38ce9220f032aeb2af90fa4bd75f34f538efe87e8b18d36b543732a5bf902248a0380868bd13e8d3e58fbc379bdb78ae80f81b7d08bebffb8908b5ea290c1abb480598772b5bdb088500ffed2c3908a90f9751ab3740a6824bb907547fe2cbec388d23ec18c330f4f8b90b91effa23e22be57813af688ebb1898a32800fb148c368725302c002e8b474bc90580af375c690e82650fc8c06b1c3d1eb83a4bf264b46fee289b38803560f38bb0c900f078a8a33fef9b1a04536225e8abec6ea3cb21ee890eb55f68ab05dc0bb8df6d0d1884d90515174bd32d1c6d253c7ab3650e933b32e0588597474228e8a8a36080f45902e","ts001turbo":"9005575ffe4fbd36808b8a0a899047802290905d813cb58368ff75758d5b8a388bebd20ab4c746d10a53bd7722ff1f03fb45c302900fa3020fb79024c6eb1b328db9fe0888908a8a758abd58fe511e8b0f22f690c336038dbb16bc900f5ef92e90905990bb1a0c8d897283a4c3b38be98143a02c0f55f336b059e80326e922b0908e248ad03ec33a907957168886247433c353b8ab7590908eb1e95df9023c9080d389e890902a74905ff6884f568c0347a1889003fe90fc2a903307b1500f3ebd4df3bf59d2eac62a7472e23e2e902e2e738872455dc1b9323888c1a006459090864b87908a3bab33be9032bdc7b2800f75c0b907743ea28a483e8deb90fe90"},"boards":{"TP-030":{"id":0,"gp":2,"cpu":16000000,"v25":16000000,"oki":4000000,"pin7":0,"workram":64,"table":"identity","rot":3,"players":2},"TP-022":{"id":1,"gp":2,"cpu":12500000,"v25":12500000,"oki":1041667,"pin7":1,"workram":16,"table":"nitro","rot":3,"players":2},"TP-023":{"id":2,"gp":1,"cpu":16000000,"v25":16000000,"oki":1000000,"pin7":1,"workram":16,"table":"nitro","rot":0,"players":2},"TP-026":{"id":3,"gp":1,"cpu":16000000,"v25":16000000,"oki":1000000,"pin7":1,"workram":16,"table":"ts001turbo","rot":3,"players":3},"TP-027":{"id":4,"gp":1,"cpu":10000000,"v25":10000000,"oki":0,"pin7":null,"workram":16,"table":"nitro","rot":3,"players":2}},"layout":{"TP-030":[["maincpu",4096,524288],["gp9001_0",528384,4194304],["gp9001_1",4722688,2097152],["oki",6819840,262144]],"TP-022":[["maincpu",4096,524288],["gp9001_0",528384,2097152],["gp9001_1",2625536,4194304],["oki",6819840,262144]],"TP-023":[["maincpu",4096,524288],["audiocpu",528384,32768],["gp9001_0",561152,8388608],["oki",8949760,262144]],"TP-026":[["maincpu",4096,524288],["gp9001_0",528384,4194304],["oki",4722688,262144],["eeprom",4984832,128]],"TP-027":[["maincpu",4096,524288],["gp9001_0",528384,2097152]]}},"wrally":{"chips":[["invers_taula_c23_coche_8-11-93_e.bin",524288,"593189bf","27d33d30d6cefdb55d2ff977784b93f6e410f0f0"],["invers_taula_c22_coche_8-11-93_o.bin",524288,"af91579b","5593868104e65d5a3c30be9b66d5a6ebf7d4a89d"],["wrdallas.bin",32768,"547d1768","c58d1edd072d796be0663fb265f4739ec006b688"],["worldr14.c01",524288,"e931c2ee","ea1cf8ad52713e5136a370e289567eea9e6403d6"],["worldr15.c03",524288,"11f0fe2c","96c2a04874fa036576b7cfc5559bb0e33582ffd2"],["worldr21.i13",524288,"b7fddb12","619a75daac8cbba7e85c97ca19733e2196d66d5c"],["worldr20.i11",524288,"58b2809a","8741ec544c54e2a2f5d17ac2f8400ee2ce382e83"],["worldr19.i09",524288,"018b35bb","ca789e23d18cc7d7e48b6858e6b61e03bf88b475"],["worldr18.i07",524288,"b37c807e","9e6155a2b5206c0d4dca669d24d9fe9830027651"],["rally c23.c23",524288,"fbd57c94","05036f076e6d8e765c04515e9d822c6006c1a378"],["rally c22.c22",524288,"db73e0af","6c1a6ee3d5dda76c3491159087ab9f7d49fa7dad"],["rally_c23.c23",524288,"ddd6f833","f12f82c412fa93f46020d50c2620974ae2fb502b"],["rally_c22.c22",524288,"59a0d35c","7c6f376a53c1e6d793cbfb16861ee3298ee013a1"],["sound c-1.c1",1048576,"2d69c9b8","328cb3c928dc6921c0c3f0277f59bca6c747c504"],["rally h-12.h12",1048576,"3353dc00","db3b1686751dcaa231d66c08b5be81fcfe299ad9"],["rally h-8.h8",1048576,"58dcd024","384ff296d3c7c8e0c4469231d1940de3cea89fc2"],["c23.bin",524288,"8b7d93c3","ce4163eebc5d4a0c1266d650523b1ffc702d1b87"],["c22.bin",524288,"56da43b6","02db8f969ed5e7f5e5356c45c0312faf5f000335"],["worldr17.c23",524288,"050f5629","74fc2cd5114f3bc4b2429f1d8d7eeb1658f9f179"],["worldr16.c22",524288,"9e0d126c","369360b7ec2c3497af3bf62b4eba24c3d9f94675"],["c23_2-4_27c040.bin",524288,"2ccac665","5026d688a04858ed53d9306dd7ff4a9fd61b2332"],["c22_2-4_27c040.bin",524288,"b76ac11f","2d625d312af7d53200527f3d92449326d8f95030"],["17_27c4001.c23",524288,"ad823c0e","a7ac5e2143fe56dc48a6a212b74f6699e3003607"],["16_27c4001.c22",524288,"13921708","1746f66167dfc8be3047963564adc317782a4f69"],["rally.c23",524288,"366595ad","e16341ed9eacf9b729c28184268150ea9b62f185"],["rally.c22",524288,"0ad4ec6f","991557cf25fe960b1c586e990e6019befe5a11d0"],["rally_c23.c23",524288,"291b3995","92f9a84e3d3de762d0127e56590b8fd0a6e6a0eb"],["rally_c22.c22",524288,"25f0ee88","60af7d7b7fb67fba0ed22d192e3369ea6afaf58a"]],"tpl":[["maincpu",1048576,0,[["B",0,0],["B",1,1]]],["ds5002",32768,0,[["L",2,0]]],["oki",1048576,0,[["L",3,0],["L",4,524288]]],["gfx",2097152,0,[["B",5,0],["B",6,1],["B",7,1048576],["B",8,1048577]]],["maincpu",1048576,0,[["B",9,0],["B",10,1]]],["maincpu",1048576,0,[["B",11,0],["B",12,1]]],["oki",1048576,0,[["L",13,0]]],["gfx",2097152,0,[["L",14,0],["L",15,1048576]]],["maincpu",1048576,0,[["B",16,0],["B",17,1]]],["maincpu",1048576,0,[["B",18,0],["B",19,1]]],["maincpu",1048576,0,[["B",20,0],["B",21,1]]],["maincpu",1048576,0,[["B",22,0],["B",23,1]]],["maincpu",1048576,0,[["B",24,0],["B",25,1]]],["maincpu",1048576,0,[["B",26,0],["B",27,1]]]],"sets":{"wrally":[null,null,[0,1,2,3]],"wrallya":["wrally",null,[4,1,2,3]],"wrallyb":["wrally",null,[5,1,6,7]],"wrallyc":["wrally",null,[8,1,2,3]],"wrallyd":["wrally",null,[9,1,2,3]],"wrallye":["wrally",null,[10,1,2,3]],"wrallyac":["wrally",null,[11,1,2,3]],"wrallyat":["wrally",null,[12,1,6,7]],"wrallyata":["wrally",null,[13,1,6,7]]}},"wrally2":{"chips":[["dallas_usa_wr-2_2_64_usa_e47e_31-7.bin",524288,"5e6a364a","c1124f40c71f663ddac07c3d55a188692e8b65dc"],["dallas_usa_wr-2_1_63_usa_c584_31-7.bin",524288,"5c106494","a8b93fad5b2e6d88b9a671ac44d7278abc8ea872"],["wrally2_ds5002fp_sram_new.bin",32768,"bcf47f69","8d2d5df2b2ed5ebc5c96241381ba687101dea834"],["wr2.16d",524288,"ad26086b","487ffaaca57c9d030fc486b8cae6735ee40a0ac3"],["wr2.17d",524288,"c1ec0745","a6c3ce9c889e6a53f4155f54d6655825af34a35b"],["wr2.18d",524288,"e3617814","9f9514052bb07d7e243f33b11bae409a444b7d9f"],["wr2.19d",524288,"2dae988c","a585e10b0e1519b828738b0b90698f8600082250"],["wr2.09d",524288,"372d70c8","a6d8419765eab1fa20c6d3ddff9d026adaab5cd9"],["wr2.10d",524288,"5db67eb3","faa58dafa26befb3291e5185ee04c39ce3b45b3f"],["wr2.11d",524288,"ae66b97c","bd0eba0b1c77864e06a9e136cfd834b35f200683"],["wr2.12d",524288,"6dbdaa95","f23df65e3df92d79f7b1e99d611c067a79fc849a"],["wr2.01d",524288,"753a138d","b05348af6d25e95208fc39007eb2082b759384e8"],["wr2.02d",524288,"9c2a723c","5259c8fa1ad73518e89a8df6e76a565b8f8799e3"],["wr2.20d",524288,"4f7ade84","c8efcd4bcb1f2ad6ab8104ec0daea8324cefd3fd"],["wr2.13d",524288,"a4cd32f8","bc4cc73b7a58aecd735bf55bb5062baa6dd22f83"],["wr2.21d",524288,"899b0583","a313e679980cc4da22bc70f2c7c9685af4f3d6df"],["wr2.14d",524288,"6eb781d5","d5c13db88e6de606b34805391cef9f3fbf09fac4"],["wr2_64.ic64",524288,"4cdf4e1e","a3b3ff4a70336b61c7bba5d518527bf4bd901867"],["wr2_63.ic63",524288,"94887c9f","ad09f1fbeff4c3ba47f72346d261b22fa6a51457"],["wrally2_ds5002fp_sram_old.bin",32768,"b0e25571","9afc51d9366ee0ae0bc0818516fe1c5ac5c390b0"],["wr2_ic68.ic68",1048576,"4a75ffaa","ffae561ad4fa100398ab6b94d8dcb13e9fae4272"],["wr2_ic69.ic69",4194304,"a174d196","4a7da1cd288e73518143a027782f3140e6582cf4"],["wr2_ic70.ic70",2097152,"8d1e43ba","79eed51788c6c55a4347be70a3be4eb14a0d1747"],["wrally2_ds5002fp_sram.bin",32768,"4c532e9e","d0aad72b204d4abd3b8d7d5bbaf8d2d2f78edaa6"],["wr2_e_ab01_12-6_27c040.bin",524288,"c1c5ab6a","9a49aa9bbf22dc069b540eaf981d300d95dfacf1"],["wr2_o_7f46_12-6_27c040.bin",524288,"ddbcc45b","c903451099d36a26336d65a54850530dc9bc912a"],["wr2_16_00_c846_4-6_27c040.bin",524288,"76b9e7a4","164b68a15b0e23b2a14e4b9763ca2f9fc517aa95"],["wr2_9_10_3334_4-6_27c040.bin",524288,"abf2c077","3b505f2b6a008d96e7a10f1641d3d51802bedadd"],["wr2_1_20_b950_4-6_27c040.bin",524288,"0e089410","b2ad3b8be486017ec7bfc96c7a79974cfd9ea42f"],["wr2_20_30_452c_4-6_27c040.bin",524288,"f8108c1a","915876ceebb6ea4eac26754341b6524c68808ffe"],["wr2_21_40_b704_4-6_27c040.bin",524288,"2214c465","3a119ffb9ecf4e9bcd34888e9fd025a9a9d716ae"],["wr2_e_f1d9_9-6_27c040.bin",524288,"3de4dbfe","2e278ba06ded2de7880703220d3c87ae4b3b17d9"],["wr2_o_080e_9-6_27c040.bin",524288,"6652ebd9","0714cfdaa0b50c74eae4eb863994e2053f1799c8"]],"tpl":[["maincpu",1048576,0,[["B",0,0],["B",1,1]]],["ds5002",32768,0,[["L",2,0]]],["gfx",10485760,0,[["L",3,0],["L",4,524288],["L",5,1048576],["L",6,1572864],["L",7,2097152],["L",8,2621440],["L",9,3145728],["L",10,3670016],["L",11,4194304],["L",12,4718592],["F",5242880,1048576,0],["L",13,6291456],["L",14,6815744],["F",7340032,1048576,0],["L",15,8388608],["L",16,8912896],["F",9437184,1048576,0]]],["maincpu",1048576,0,[["B",17,0],["B",18,1]]],["ds5002",32768,0,[["L",19,0]]],["gfx",10485760,0,[["L",20,8388608],["S",21,0,2097152],["S",22,4194304,6291456]]],["ds5002",32768,0,[["L",23,0]]],["maincpu",1048576,0,[["B",24,0],["B",25,1]]],["gfx",10485760,0,[["L",26,0],["L",4,524288],["L",5,1048576],["L",6,1572864],["L",27,2097152],["L",8,2621440],["L",9,3145728],["L",10,3670016],["L",28,4194304],["L",12,4718592],["F",5242880,1048576,0],["L",29,6291456],["L",14,6815744],["F",7340032,1048576,0],["L",30,8388608],["L",16,8912896],["F",9437184,1048576,0]]],["maincpu",1048576,0,[["B",31,0],["B",32,1]]]],"sets":{"wrally2":[null,null,[0,1,2]],"wrally2a":["wrally2",null,[3,4,5]],"wrally2b":["wrally2",null,[3,6,2]],"wrally2c":["wrally2",null,[7,6,8]],"wrally2d":["wrally2",null,[9,6,8]]}},"gtmr":{"chips":[["u2.bin",524288,"031799f7"],["u1.bin",524288,"6238790a"],["mmd0x2.u124.bin",131072,"3d7cb329"],["mm-200-402-s0.bin",2097152,"c0ab3efc"],["mm-201-403-s1.bin",2097152,"cf6b23dc"],["mm-202-404-s2.bin",2097152,"8f27f5d3"],["mm-203-405-s3.bin",524288,"e9747c8c"],["mms1x2.u30.bin",131072,"b42b426f"],["mms0x2.u29.bin",131072,"bd22b7d2"],["mm-300-406-a0.bin",2097152,"b15f6b7f"],["mm-100-401-e0.bin",1048576,"b9cbfbee"],["gmmu2.bin",524288,"36dc4aa9"],["gmmu1.bin",524288,"8653c144"],["gtmrusa.u12",131072,"2e1a06ff"],["gmmu64.bin",1048576,"57d77b33"],["gmmu65.bin",1048576,"05b8bdca"],["gmmu24.bin",1048576,"380cdc7c"],["mmp0x3.u2",524288,"5be615c4"],["mmp1x3.u1",524288,"ae853e4e"],["m2p0x1a.u8",524288,"c29039fb"],["m2p1x1a.u7",524288,"8ef392c4"],["m2-200-0.u49",4194304,"93aafc53"],["m2-201-0.u50",2097152,"39b60a83"],["m2-202-0.u51",2097152,"fd06b339"],["m2s0x1a.u32",524288,"a485eec6"],["m2s1x1a.u33",524288,"c5b71bb2"],["m2-300-0.u89",2097152,"4dc42fbb"],["m2-301-0.u90",2097152,"f4e894f2"],["m2b0x0.u93",131072,"e023d51b"],["m2b1x0.u94",131072,"03c48bdb"],["m2-100-0.u48",1048576,"5250fa45"],["m2w1x0.u47",262144,"1b0513c5"],["m2p0a2.u8",524288,"1a008ea4"],["m2p1a2.u7",524288,"bbf8b43e"],["m2s0a1.u32",524288,"98977171"],["m2s1a1.u33",524288,"c69a732e"],["m2w1a1.u47",524288,"15f25342"]],"tpl":[["maincpu",1048576,0,[["B",0,0],["B",1,1]]],["mcudata",131072,0,[["W",2,0]]],["kan_spr",8650752,0,[["L",3,0],["L",4,2097152],["L",5,4194304],["L",6,6291456],["B",7,8388609],["B",8,8388608]]],["view2_0",2097152,0,[["L",9,0]]],["oki1",1048576,0,[["L",10,0]]],["oki2",1048576,0,[]],["maincpu",1048576,0,[["B",11,0],["B",12,1]]],["mcudata",131072,0,[["W",13,0]]],["kan_spr",8388608,0,[["B",14,6291456],["B",15,6291457],["L",3,0],["L",4,2097152],["L",5,4194304],["L",6,6291456]]],["oki2",1048576,0,[["L",16,0]]],["maincpu",1048576,0,[["B",17,0],["B",18,1]]],["maincpu",1048576,0,[["B",19,0],["B",20,1]]],["kan_spr",8388608,0,[["L",21,0],["L",22,4194304],["L",23,6291456],["B",24,7340032],["B",25,7340033]]],["view2_0",4456448,0,[["L",26,0],["L",27,2097152],["B",28,4194304],["B",29,4194305]]],["oki1",1048576,0,[["L",30,0]]],["oki2",524288,0,[["L",31,262144]]],["maincpu",1048576,0,[["B",32,0],["B",33,1]]],["kan_spr",8388608,0,[["L",21,0],["L",22,4194304],["L",23,6291456],["B",34,7340032],["B",35,7340033]]],["oki2",524288,0,[["L",36,0]]]],"sets":{"gtmr":[null,null,[0,1,2,3,4,5]],"gtmre":["gtmr",null,[6,7,8,3,4,9]],"gtmrusa":["gtmr",null,[10,7,8,3,4,9]],"gtmr2":[null,null,[11,7,12,13,14,15]],"gtmr2u":["gtmr2",null,[16,7,17,13,14,18]]}},"snow":{"chips":[["sb.53",524288,"4742749e","933e39893ab74895ae4a99a932f8245a03ea0b5d"],["sb.55",524288,"6ddc431f","8801c0cf1711bb956447ba1e631db28bd075caea"],["sb.a0",524288,"aa476e44","2b87689489b9619e9e5ca32c3e3d2aec8ef31c88"],["sb.a1",524288,"6bc99195","276e9383fac9cb5141b23ffdf381b0d7e60a6861"],["sb.a2",524288,"fae2ebba","653a12846abe4de36f5565c3bf849fce7c2893b6"],["sb.a3",524288,"17ed9cf8","c6cab61bbba3b2b1d06b64a68313946299205cc5"],["sb.a4",524288,"2ba3a5c8","93de0382cbb41806ae3349ce7cfecdc1404bfb88"],["sb.a5",524288,"ae011eb3","17223404640c55637364fa6e51cf07d8e64df085"],["sb.b0",524288,"96c714cd","c6225c43b88531a70436cc8a631b8ba401903e45"],["sb.b1",524288,"39a4c30c","4598a68ef41483ba372aa3a40383de8eb70d706e"],["sb.b2",524288,"b58fcdd6","21a8c00778be77165f89421fb2e3123244cf02c6"],["sb.b3",524288,"96afdebf","880cfb365efa93bbee882aeb483ad6d75d8b7430"],["sb.b4",524288,"e62cf8df","8df8df45d99967e52dcec5b589246799f7a39601"],["sb.b5",524288,"caa90856","a8f18a878b211366faaf66911c09d0452770cc3f"],["sb.c0",524288,"c9d57a71","4e8b7d821e31afc0750db283470f9c76bceb54da"],["sb.c1",524288,"1d14a3d4","eb89cadfe331f77dbc0463151574ba801c248238"],["sb.c2",524288,"55026352","7b92f45624dbd122c29e44f82c3c2ffded190efa"],["sb.c3",524288,"d9b62dee","409ab4d9a6f9341cf59510c130c705d1ec42d1b3"],["sb.d0",524288,"7434c1ae","8e0e6567a461c694a8ba2de5d4cf9ad73e0c83c8"],["sb.d1",524288,"f00cc6c8","b4835e2187e1a985993471d09495cbc1f5cd9417"],["sb.d2",524288,"019f9aec","1a97b84ebbf57e860792ef7a7dc6f51553ae3e26"],["sb.d3",524288,"d05bd286","9eff6f5a4755375b7a16b9d4967a0df933e1b9c4"],["sb.e0",524288,"e6195323","5ba1cb750dd8cfd0721905174bda6cfbf8c8e694"],["sb.e1",524288,"9f38910b","0243c19c7b1bdd3361fc6e177c64528bacafcc33"],["sb.e2",524288,"f5948c6c","91bba817ced194b02885ce84b7a8132ef5ca631a"],["sb.e3",524288,"4baa678f","a7fbbd687e2d8d7e96207c8ace0799a3cc9c3272"],["sb_53.ic53",524288,"e4eaefd4","c7de2ae3a4a919fbe16d4997e3f9e2303b8c96b1"],["sb_55.ic55",524288,"e2476994","2ad18652a1fc6ac058c8399373fb77e7a81d5bbd"],["sb_ic43.ic43",2097152,"afce54ed","1d2933d64790612918adbaabcd2a82dad79953c9"],["sb_ic44.ic44",4194304,"1bbe88bc","15bce9ada2b742ba4d537fa8efc0f29f661bff00"],["sb_ic45.ic45",4194304,"373983d9","05e35a8b27cab469885f0ec2a5df200a366b50a1"],["sb_ic46.ic46",4194304,"22e7c648","baddb9bc13accd83bea61533d7286cf61cd89279"]],"tpl":[["maincpu",1048576,0,[["B",0,0],["B",1,1]]],["gfx",20971520,0,[["L",2,0],["L",3,524288],["L",4,1048576],["L",5,1572864],["L",6,2097152],["L",7,2621440],["F",3145728,1048576,0],["L",8,4194304],["L",9,4718592],["L",10,5242880],["L",11,5767168],["L",12,6291456],["L",13,6815744],["F",7340032,1048576,0],["L",14,8388608],["L",15,8912896],["L",16,9437184],["L",17,9961472],["F",10485760,2097152,0],["L",18,12582912],["L",19,13107200],["L",20,13631488],["L",21,14155776],["F",14680064,2097152,0],["L",22,16777216],["L",23,17301504],["L",24,17825792],["L",25,18350080],["F",18874368,2097152,0]]],["maincpu",1048576,0,[["B",26,0],["B",27,1]]],["gfx",20971520,0,[["L",28,16777216],["F",18874368,2097152,0],["S",29,0,4194304],["S",30,2097152,6291456],["S",31,8388608,12582912]]]],"sets":{"snowboar":[null,null,[0,1]],"snowboara":["snowboar",null,[2,3]]}}};
+  const FRAZIL_CORES = {
+    "frazilpop.Cave 68000": "cave",
+    "frazilpop.Toaplan V2": "toaplan",
+    "frazilpop.World Rally": "wrally",
+    "frazilpop.World Rally 2": "wrally2",
+    "frazilpop.Great 1000 Miles Rally": "gtmr",
+    "frazilpop.Snow Board Championship": "snow",
+  };
+  function frazilSize(coreId, set){
+    const key = FRAZIL_CORES[coreId], T = key && FRAZIL_TABLES[key];
+    const spec = T && T.sets[set];
+    if (!spec) return 0;
+    if (key === "wrally") return 0x500000;
+    if (key === "wrally2" || key === "gtmr" || key === "snow") return 0x1200000;
+    if (key === "toaplan")
+      return Math.max(...T.layout[spec[1][0]].map(([, off, size]) => off + size));
+    return spec[2].reduce((n, ti) => n + T.tpl[ti][1], 0);   // cave: regions concatenees
+  }
+  async function packFrazil(coreId, set, L, prog){
+    const key = FRAZIL_CORES[coreId], T = FRAZIL_TABLES[key];
+    const spec = T.sets[set], parent = spec[0];
+    const zipNames = [set + ".zip", ...(parent && parent !== set ? [parent + ".zip"] : [])];
+    const needed = new Set();
+    for (const ti of spec[2]) for (const op of T.tpl[ti][3]){
+      if (op[0] === "I"){ needed.add(op[1]); needed.add(op[2]); }
+      else if (op[0] !== "F" && op[0] !== "C") needed.add(op[1]);
+    }
+    const wanted = new Map([...needed].map(ci => {
+      const c = T.chips[ci];
+      return [c[1] + ":" + c[2], ci];
+    }));
+    const sizes = new Set([...needed].map(ci => T.chips[ci][1]));
+    const found = new Map(), sources = [];
+    const readArchive = async (bytes, nested) => {
+      const entries = await unzip(bytes);
+      for (const [path, data] of entries){
+        const base = path.split("/").pop().toLowerCase();
+        if (nested && zipNames.includes(base)) await readArchive(data.slice().buffer, false);
+        else if (sizes.has(data.length)){
+          const ci = wanted.get(data.length + ":" + crc32hex(data));
+          if (ci != null && !found.has(ci)){
+            const sha1 = T.chips[ci][3];
+            if (!sha1 || await sha1Hex(data) === sha1) found.set(ci, data);
+          }
+        }
+      }
+    };
+    for (const zn of zipNames){
+      const fh = await findFile(LIB, zn, 0);
+      if (!fh) continue;
+      sources.push(zn);
+      if (prog) prog.update(null, "Reading " + zn + "…");
+      await readArchive(await (await fh.getFile()).arrayBuffer(), true);
+    }
+    if (!sources.length){
+      L("MAME zip not found in your library (looked for: " + zipNames.join(", ") + ").", "err");
+      return null;
+    }
+    const missing = [...needed].filter(ci => !found.has(ci));
+    if (missing.length){
+      L("Missing " + set + " chip(s) in " + sources.join(" + ") + ": "
+        + missing.map(ci => T.chips[ci][0] + " (CRC32 " + T.chips[ci][2] + ")").join(", ")
+        + " — a merged set, or the parent set zip, usually completes it.", "err");
+      return null;
+    }
+    if (prog) prog.update(null, "Assembling " + set + ".rom…");
+    // Regions MAME reconstruites (ordre auteur, recouvrements voulus).
+    const regions = {};
+    for (const ti of spec[2]){
+      const [rname, size, erase, ops] = T.tpl[ti];
+      const buf = new Uint8Array(size);
+      if (erase) buf.fill(erase);
+      for (const op of ops){
+        const kind = op[0];
+        if (kind === "F"){ buf.fill(op[3], op[1], op[1] + op[2]); continue; }
+        if (kind === "C"){ buf.set(regions[op[1]].subarray(op[2], op[2] + op[4]), op[3]); continue; }
+        if (kind === "I"){
+          const a = found.get(op[1]), b = found.get(op[2]), off = op[3];
+          for (let i = 0; i < a.length; i++){ buf[off + 2 * i] = a[i]; buf[off + 2 * i + 1] = b[i]; }
+          continue;
+        }
+        const data = found.get(op[1]);
+        if (kind === "L") buf.set(data, op[2]);
+        else if (kind === "B"){ for (let i = 0; i < data.length; i++) buf[op[2] + 2 * i] = data[i]; }
+        else if (kind === "W"){ for (let i = 0; i < data.length; i++) buf[op[2] + (i ^ 1)] = data[i]; }
+        else if (kind === "P") buf.set(data.subarray(op[3], op[3] + op[4]), op[2]);
+        else if (kind === "S"){
+          const half = data.length / 2;
+          for (let i = 0; i < half; i++){ buf[op[2] + i] = data[2 * i]; buf[op[3] + i] = data[2 * i + 1]; }
+        }
+      }
+      regions[rname] = buf;
+    }
+    const img = new Uint8Array(frazilSize(coreId, set));
+    if (key === "cave"){
+      const game = spec[1];
+      if (game === 9 || game === 10){
+        // 6bpp : unpack MAME (3e quart -> 2e moitie) puis forme board 8bpp.
+        const rgn = regions.layer2, n = rgn.length, half = n / 2, quarter = n / 4;
+        const src = rgn.slice(half, half + quarter), out = new Uint8Array(n);
+        for (let i = 0; i < quarter; i++){
+          const d = src[i];
+          out[half + 2 * i] = ((d & 3) << 4) | ((d & 0x0c) >> 2);
+          out[half + 2 * i + 1] = (d & 0x30) | ((d & 0xc0) >> 6);
+        }
+        out.set(rgn.subarray(0, half));
+        const board = new Uint8Array(n);
+        for (let i = 0; i < half; i++){
+          board[2 * i] = out[i];
+          board[2 * i + 1] = ((out[half + i] & 0x33) << 2) & 0xff;
+        }
+        regions.layer2 = board;
+      }
+      if (game === 10){
+        const BITS = [15, 10, 12, 6, 11, 1, 13, 3, 16, 17, 2, 5, 14, 7, 18, 8, 4, 19, 9, 0];
+        const table = shift => Array.from({ length: 1024 }, (_, v) => {
+          let a = 0;
+          BITS.forEach((b, k) => { if (((v << shift) >> b) & 1) a |= 1 << (19 - k); });
+          return a;
+        });
+        const tLo = table(0), tHi = table(10), src = regions.sprites;
+        const out = new Uint8Array(src.length);
+        for (let i = 0; i < src.length; i++)
+          out[i ^ 0x950c4] = src[(i & ~0xfffff) | tHi[(i >> 10) & 0x3ff] | tLo[i & 0x3ff]];
+        regions.sprites = out;
+      }
+      let at = 0;
+      for (const ti of spec[2]){
+        const rname = T.tpl[ti][0];
+        img.set(regions[rname], at);
+        at += regions[rname].length;
+      }
+    } else if (key === "toaplan"){
+      const [boardName, dips] = spec[1], board = T.boards[boardName];
+      const swap16 = data => {
+        const out = new Uint8Array(data.length);
+        for (let i = 0; i < data.length; i++) out[i ^ 1] = data[i];
+        return out;
+      };
+      for (const [slot, off, size] of T.layout[boardName]){
+        const data = regions[slot];
+        if (slot === "maincpu") img.set(swap16(data), off);
+        else if (slot.startsWith("gp9001")){
+          const half = size / 2, lo = swap16(data.subarray(0, half)), hi = swap16(data.subarray(half));
+          const out = new Uint8Array(size);
+          for (let i = 0; i < half / 2; i++){
+            out[4 * i] = lo[2 * i]; out[4 * i + 1] = lo[2 * i + 1];
+            out[4 * i + 2] = hi[2 * i]; out[4 * i + 3] = hi[2 * i + 1];
+          }
+          img.set(out, off);
+        } else img.set(data, off);
+      }
+      const dv = new DataView(img.buffer);
+      img.set([0x54, 0x50, 0x56, 0x32], 0);   // TPV2
+      img[4] = 1; img[5] = board.id; img[6] = board.gp;
+      img[7] = { identity: 0, nitro: 1, ts001turbo: 2 }[board.table];
+      img[8] = board.rot; img[9] = board.players;
+      img[0x0a] = board.pin7 == null ? 0xff : board.pin7;
+      img[0x0b] = board.workram;
+      dv.setUint32(0x0c, board.cpu, true);
+      dv.setUint32(0x10, board.v25, true);
+      dv.setUint32(0x14, board.oki, true);
+      if (dips){ img.set(dips, 0x18); img[0x1b] = 0x07; }
+      dv.setUint32(0x1c, img.length, true);
+      const place = Object.fromEntries(T.layout[boardName].map(([slot, off, size]) => [slot, [off, size]]));
+      ["maincpu", "audiocpu", "gp9001_0", "gp9001_1", "oki", "eeprom"].forEach((slot, i) => {
+        const [off, size] = place[slot] || [0, 0];
+        dv.setUint32(0x20 + 8 * i, off, true);
+        dv.setUint32(0x24 + 8 * i, size, true);
+      });
+      img.set(new TextEncoder().encode(set), 0x50);
+      if (board.table === "identity") for (let i = 0; i < 256; i++) img[0x100 + i] = i;
+      else {
+        const hex = T.v25[board.table];
+        for (let i = 0; i < 256; i++) img[0x100 + i] = parseInt(hex.substr(2 * i, 2), 16);
+      }
+    } else {
+      // Layouts a bases fixes ; gfx Gaelco reecrite en fetch lines.
+      const LAYOUTS = {
+        wrally: [["maincpu", 0], ["ds5002", 0x100000], ["oki", 0x200000], ["gfx", 0x300000]],
+        wrally2: [["maincpu", 0], ["ds5002", 0x100000], ["gfx", 0x200000]],
+        snow: [["maincpu", 0], ["gfx", 0x200000]],
+        gtmr: [["maincpu", 0], ["mcudata", 0x100000], ["view2_0", 0x200000],
+               ["kan_spr", 0x700000], ["oki1", 0x1000000], ["oki2", 0x1100000]],
+      };
+      for (const [rname, base] of LAYOUTS[key]){
+        const data = regions[rname];
+        if (!data) continue;
+        if (rname !== "gfx" || key === "gtmr"){ img.set(data, base); continue; }
+        if (key === "wrally"){
+          // img[base+8*(16t+r)+4h+p] = gfx[(p>=2?0x100000:0)+64t+32h+2r+(p&1)]
+          for (let t = 0; t < 0x4000; t++) for (let r = 0; r < 16; r++)
+            for (let h = 0; h < 2; h++) for (let p = 0; p < 4; p++)
+              img[base + 8 * (16 * t + r) + 4 * h + p] =
+                data[(p >= 2 ? 0x100000 : 0) + 64 * t + 32 * h + 2 * r + (p & 1)];
+        } else if (key === "wrally2"){
+          // 5 plans de 2 Mo -> lignes de 8 octets, lanes 5-7 a zero.
+          for (let p = 0; p < 5; p++)
+            for (let i = 0; i < 0x200000; i++) img[base + 8 * i + p] = data[p * 0x200000 + i];
+        } else {   // snow : 5 plans de 4 Mo, moitie basse + samples en lanes 5/6
+          for (let p = 0; p < 5; p++)
+            for (let i = 0; i < 0x200000; i++) img[base + 8 * i + p] = data[p * 0x400000 + i];
+          for (const [lane, p] of [[5, 0], [6, 1]])
+            for (let i = 0; i < 0x200000; i++)
+              img[base + 8 * i + lane] = data[p * 0x400000 + 0x200000 + i];
+        }
+      }
+    }
+    L("Assembled " + set + ".rom (" + img.length.toLocaleString("en-US") + " bytes, all "
+      + needed.size + " chips CRC32 verified).", "ok");
+    return img;
+  }
   const coreInstallDecisions = new Map();
   function errCapture(logFn){
     const errs = [];
@@ -8552,6 +8779,11 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
         expect = { ...(expect || {}), sizeExact: SPOONELLI_PACKS[main.set].size, sizeMax: SPOONELLI_PACKS[main.set].size };
       if (core.coreId === "mmmax4.asterix")
         expect = { ...(expect || {}), sizeExact: 0x910080, sizeMax: 0x910080 };
+      // frazilpop : meme garde-fou, taille exacte de l'image auteur.
+      if (FRAZIL_CORES[core.coreId] && FRAZIL_TABLES[FRAZIL_CORES[core.coreId]].sets[main.set]){
+        const frazilSz = frazilSize(core.coreId, main.set);
+        expect = { ...(expect || {}), sizeExact: frazilSz, sizeMax: frazilSz };
+      }
       // Sega Y Board : taille exacte depuis le manifeste auteur
       // (games.json racine, [titre, taille, sha256] par jeu).
       const yManKey = [...files.keys()].find(k => k.toLowerCase() === "games.json");
@@ -8754,6 +8986,22 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
                 : "Ready-made " + romName + " not in your library — trying " + label + " packing from your MAME zip…");
         const bytes = core.coreId === "mmmax4.asterix"
           ? await packAsterix(L, prog) : await packSpoonelli(main.set, L, prog);
+        if (bytes){
+          if (prog) prog.update(null, "Writing " + romName + "…");
+          if (verifyRom(bytes, expect, romName, L)){
+            await writeFile(SD, destParts, bytes);
+            const back = await getFileH(await getDir(SD, destParts.slice(0, -1), false), destName);
+            const size = back ? (await back.getFile()).size : -1;
+            if (size === bytes.length){ L("Packed ROM written and verified (" + size + " bytes) → " + destParts.join("/") + ".", "ok"); romOk = true; }
+            else L("Write verification failed: " + size + " vs " + bytes.length + " bytes.", "err");
+          }
+        }
+      }
+      else if ((!found || readyBad) && FRAZIL_CORES[core.coreId]
+        && FRAZIL_TABLES[FRAZIL_CORES[core.coreId]].sets[main.set]){
+        L(found ? "Ready-made " + romName + " has the wrong size (" + foundSize.toLocaleString("en-US") + " bytes, expected " + expect.sizeExact.toLocaleString("en-US") + ") — repacking from your MAME zips instead of reusing it…"
+                : "Ready-made " + romName + " not in your library — trying frazilpop packing from your MAME zips…");
+        const bytes = await packFrazil(core.coreId, main.set, L, prog);
         if (bytes){
           if (prog) prog.update(null, "Writing " + romName + "…");
           if (verifyRom(bytes, expect, romName, L)){
