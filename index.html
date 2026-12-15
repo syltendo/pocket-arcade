@@ -3453,7 +3453,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-14 20:52";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-14 20:56";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
 function syncSiteVersion(){ const th = document.querySelector("#tablewrap th.c-snap"); if (th) th.innerHTML = IS_ADMIN ? `<span style="font-size:10px;font-weight:400;color:var(--muted);white-space:nowrap" title="Site version (admin only)">${SITE_VERSION}</span>` : ""; }
 let OVERRIDES = {};        // key -> {fields, updated_at}
 let OVERRIDE_NOTES = {};   // key -> note text carried by an override
@@ -7994,31 +7994,39 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   }
   async function versionStates(g, versions, scopePid){
     const gamePids = [...new Set(scopePid ? [scopePid] : (g.platforms || []).map(ppid))];
-    const scans = new Map(), coreIdsByPid = new Map();
+    const scans = new Map(), coreIdsByPid = new Map(), realPids = new Map();
     for (const p of gamePids){
       scans.set(p, await scanPlatform(p));
       coreIdsByPid.set(p, scopePid ? await coreFolderIds(scopePid) : null);
+      const core = await resolveCore(p).catch(() => null);
+      realPids.set(p, core ? core.pid : p);
     }
     const norm = s => String(s || "").toLowerCase().replace(/[^a-z0-9]/g, "");
     return versions.map(v => {
       const vpids = (v.cores || []).map(ppid).filter(p => gamePids.includes(p));
       const sets = [v.set, ...(v.roms || [])].filter(Boolean);
-      let installed = false;
+      let installed = false, path = null;
       for (const p of (vpids.length ? vpids : gamePids)){
         const scan = scans.get(p), coreIds = coreIdsByPid.get(p);
-        const romNames = scopedPaths(scan.romPathList || Object.values(scan.romPaths || {}), coreIds, true)
-          .map(x => x.split("/").pop().toLowerCase());
+        const romPaths = scopedPaths(scan.romPathList || Object.values(scan.romPaths || {}), coreIds, true);
+        const romNames = romPaths.map(x => x.split("/").pop().toLowerCase());
         const jsonNames = new Set(scopedPaths(scan.jsonPathList || Object.values(scan.jsonPaths || {}), coreIds, false, true)
           .map(x => norm(x.split("/").pop().replace(/\.json$/i, ""))));
-        const romThere = sets.some(s => romNames.includes(String(s).toLowerCase() + ".rom")
-          || romNames.some(n => n.startsWith(String(s).toLowerCase() + "-") && /\.rom$/i.test(n)));
-        const dirThere = sets.some(s => scan.dirs && scan.dirs.has(String(s).toLowerCase()));
+        const romPath = romPaths.find(x => sets.some(s => x.split("/").pop().toLowerCase() === String(s).toLowerCase() + ".rom"
+          || (x.split("/").pop().toLowerCase().startsWith(String(s).toLowerCase() + "-") && /\.rom$/i.test(x))));
+        const romThere = !!romPath;
+        const dirSet = sets.map(s => String(s).toLowerCase()).find(s => scan.dirs && scan.dirs.has(s));
         const jsonThere = [v.title, v.mtitle].filter(Boolean).some(t => jsonNames.has(norm(t)));
         // JSON + ROM de cette version, dossier Darksoft, ou ROM seule
         // sur une plateforme sans aucun JSON (core jsonless).
-        if (dirThere || (romThere && (jsonThere || !jsonNames.size))) { installed = true; break; }
+        if (dirSet || (romThere && (jsonThere || !jsonNames.size))) {
+          installed = true;
+          path = romPath ? "Assets/" + realPids.get(p) + "/" + romPath
+            : "Assets/" + realPids.get(p) + "/common/" + dirSet + "/";
+          break;
+        }
       }
-      return { v, installed };
+      return { v, installed, path };
     });
   }
   function chooseVersions(g, states, initialMode){
@@ -8100,6 +8108,41 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       render();
     });
   }
+  // Apres install/remove, l'etat du scan (CARD.vers/paths, compteur
+  // et tooltip "N versions" de la colonne Cores) doit suivre tout de
+  // suite, sans attendre un rescan complet (Syl, 2026-12-14 :
+  // 1944.rom encore liste apres remove, correct seulement plus tard).
+  async function syncCardGameState(g, key){
+    const versions = (g.versions && g.versions.length) ? g.versions
+      : [{ set: g.set, title: g.title, cores: g.platforms || [] }];
+    const states = await versionStates(g, versions, null);
+    let nowInst = states.some(x => x.installed);
+    if (!nowInst) for (const p2 of (g.platforms || []))
+      if (await gameInstalled(g, await scanPlatform(ppid(p2)))) { nowInst = true; break; }
+    if (typeof CARD !== "undefined" && CARD){
+      CARD.v2 = true;
+      CARD.games = CARD.games || [];
+      CARD.games = CARD.games.filter(k => k !== key);
+      if (nowInst) CARD.games.push(key);
+      CARD.vers = CARD.vers || {}; CARD.paths = CARD.paths || {};
+      CARD.vers[key] = states.filter(x => x.installed && x.v.set).map(x => x.v.set);
+      const paths = {};
+      for (const x of states) if (x.installed && x.path) paths[x.v.set || ""] = x.path;
+      if (Object.keys(paths).length) CARD.paths[key] = paths; else delete CARD.paths[key];
+      try { localStorage.setItem("padb_card", JSON.stringify(CARD)); } catch (e) {}
+    }
+    if (typeof CARDSET !== "undefined"){
+      if (nowInst) CARDSET.add(key); else CARDSET.delete(key);
+    }
+    // Le tooltip/compteur sont figes dans le HTML de la ligne :
+    // les reecrire sur place, la ligne n'est pas re-rendue.
+    if (typeof versionsTipHTML === "function" && typeof vcountText === "function")
+      document.querySelectorAll('tr[data-pkey="' + key + '"] .vcount').forEach(el => {
+        el.textContent = vcountText(g);
+        el.dataset.tiphtml = versionsTipHTML(g);
+      });
+    if (typeof CARDF !== "undefined" && CARDF !== "all" && typeof apply === "function") apply();
+  }
   async function rowAction(key, b){
     const g = recByKey(key);
     if (!g) return;
@@ -8146,15 +8189,8 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     }
     for (const p2 of (g.platforms || [])) invalidateScan(ppid(p2));
     invalidateScan(pid);
-    // Mettre a jour le filtre On card / Not on card sans rescan complet
-    try {
-      let nowInst = false;
-      for (const p2 of (g.platforms || [])) if (await gameInstalled(g, await scanPlatform(ppid(p2)))) { nowInst = true; break; }
-      if (typeof CARDSET !== "undefined"){
-        if (nowInst) CARDSET.add(key); else CARDSET.delete(key);
-        if (typeof CARDF !== "undefined" && CARDF !== "all" && typeof apply === "function") apply();
-      }
-    } catch (e) {}
+    // Mettre a jour filtre On card et liste des versions sans rescan
+    try { await syncCardGameState(g, key); } catch (e) {}
     updateRowBtn(g, b);
     b.disabled = false;
     if (typeof COREVIEW !== "undefined" && COREVIEW && COREVIEW.pid === pid) renderCoreOpts();
