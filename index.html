@@ -83,6 +83,7 @@
   h1{margin:0 0 4px;font-size:44px;letter-spacing:.2px;font-weight:600}
   h1,#coreview h2,#listtitle,.side-h,#setpanel h4,#cv-setpanel h4,.af-head,.af-sec,#aboutmodal h3{font-family:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
   h1{font-family:'Chakra Petch',sans-serif}
+  h1 .title-accent{color:var(--accent)}
   .titlerow{display:flex;align-items:center;gap:8px}
   #aboutbtn,#statsbtn{background:none;border:none;color:#fff;opacity:.6;cursor:pointer;padding:5px;display:inline-flex;border-radius:50%}
   #aboutbtn:hover,#statsbtn:hover{opacity:1}
@@ -915,7 +916,7 @@
   <div class="head">
 <header>
   <div class="headmain">
-    <div class="titlerow"><h1><svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><rect x="13" y="3" width="38" height="58" rx="3" fill="#262c38" stroke="#4a5468" stroke-width="1.5"/><rect x="17" y="7" width="30" height="9" rx="2" fill="var(--accent)"/><rect x="17" y="20" width="30" height="17" rx="2" fill="#10131a"/><rect x="19.5" y="22.5" width="25" height="12" rx="1" fill="color-mix(in srgb,var(--accent) 72%,#fff)"/><polygon points="15,41 49,41 51,47 13,47" fill="#39404d"/><line x1="23" y1="44" x2="23" y2="39" stroke="#c6cfd9" stroke-width="2"/><circle cx="23" cy="37.5" r="2.6" fill="#d9534f"/><circle cx="36" cy="43.5" r="2.2" fill="var(--ok)"/><circle cx="43" cy="43.5" r="2.2" fill="#f5a623"/><rect x="24" y="51" width="16" height="7" rx="1" fill="#171b23"/></svg>Pocket Arcade</h1><button id="aboutbtn" type="button" title="About Pocket Arcade" aria-label="About Pocket Arcade"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="8.6"/><line x1="12" y1="11" x2="12" y2="16" stroke-linecap="round"/><circle cx="12" cy="7.7" r="1.2" fill="currentColor" stroke="none"/></svg></button><button id="statsbtn" type="button" title="Statistics" aria-label="Statistics"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="5" y1="20" x2="5" y2="13" stroke-linecap="round"/><line x1="12" y1="20" x2="12" y2="5" stroke-linecap="round"/><line x1="19" y1="20" x2="19" y2="9" stroke-linecap="round"/></svg></button></div>
+    <div class="titlerow"><h1><svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><rect x="13" y="3" width="38" height="58" rx="3" fill="#262c38" stroke="#4a5468" stroke-width="1.5"/><rect x="17" y="7" width="30" height="9" rx="2" fill="var(--accent)"/><rect x="17" y="20" width="30" height="17" rx="2" fill="#10131a"/><rect x="19.5" y="22.5" width="25" height="12" rx="1" fill="color-mix(in srgb,var(--accent) 72%,#fff)"/><polygon points="15,41 49,41 51,47 13,47" fill="#39404d"/><line x1="23" y1="44" x2="23" y2="39" stroke="#c6cfd9" stroke-width="2"/><circle cx="23" cy="37.5" r="2.6" fill="#d9534f"/><circle cx="36" cy="43.5" r="2.2" fill="var(--ok)"/><circle cx="43" cy="43.5" r="2.2" fill="#f5a623"/><rect x="24" y="51" width="16" height="7" rx="1" fill="#171b23"/></svg>Pocket <span class="title-accent">Arcade</span></h1><button id="aboutbtn" type="button" title="About Pocket Arcade" aria-label="About Pocket Arcade"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="8.6"/><line x1="12" y1="11" x2="12" y2="16" stroke-linecap="round"/><circle cx="12" cy="7.7" r="1.2" fill="currentColor" stroke="none"/></svg></button><button id="statsbtn" type="button" title="Statistics" aria-label="Statistics"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="5" y1="20" x2="5" y2="13" stroke-linecap="round"/><line x1="12" y1="20" x2="12" y2="5" stroke-linecap="round"/><line x1="19" y1="20" x2="19" y2="9" stroke-linecap="round"/></svg></button></div>
     <p class="sub">Every arcade game your Analogue Pocket can play through openFPGA – one entry per game, with all of its versions and every core that run it.</p>
   </div>
   <div id="authbox" hidden>
@@ -2454,8 +2455,10 @@ function pocketVisualSvg(r, c, mapOverride, selectedKey, renamedMap){
 // shoulder caps peeking above the lobes, double-ring d-pad dish and
 // single-ring button dish, X/Y/Z smaller upper row, A/B/C larger
 // lower row, centre start pill and three small buttons below it.
-// Correspondence with the Pocket keys: A/B/X/Y keep their letter,
-// Pocket L sits on Z and Pocket R on C (the shoulders mirror L/R).
+// Correspondence with the Pocket keys (Syl's hardware test,
+// 2026-12-15): A/B/X/Y keep their letter, the pad shoulders are the
+// Pocket L/R triggers, and face Z/C have no Pocket equivalent — they
+// are dock-only L2/R2, shown fixed and not swappable.
 // Same logical keys as the Pocket visual: swapping/renaming is shared.
 // A blueprint 16:9 monitor sits above the pad (docked play), with the
 // gameplay screenshot centred on its screen at the game's DAR.
@@ -2466,6 +2469,7 @@ function padVisualSvg(r, c, mapOverride, selectedKey, renamedMap){
   const leader = (x1, y1, x2, y2, key) => `<line class="go-leader${key && selectedKey === key ? " selected" : ""}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`;
   const btnAttrs = (key, pad) => ` data-go-button="${key}" tabindex="0" role="button" aria-pressed="${selectedKey === key}" aria-label="${map[key] ? `Swap ${esc(map[key])} (pad ${pad})` : `Empty pad ${pad} button — choose a control to move here`}"`;
   const face = (key, pad, cx, cy, rad) => `<circle class="go-btn${map[key] ? " on" : " empty"} swap${selectedKey === key ? " selected" : ""}"${btnAttrs(key, pad)} cx="${cx}" cy="${cy}" r="${rad - 3}"/><text class="go-padletter" x="${cx}" y="${cy + 1}">${pad}</text>`;
+  const faceFixed = (pad, fixed, cx, cy, rad, lx, ly, anchor, x1, y1, x2, y2) => `<circle class="go-btn" cx="${cx}" cy="${cy}" r="${rad - 3}"/><text class="go-padletter" x="${cx}" y="${cy + 1}">${pad}</text><line class="go-leader fixed" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/><text class="go-lab fixed" x="${lx}" y="${ly}" text-anchor="${anchor}">${fixed}</text>`;
   const shoulder = (key, d) => `<path class="go-shoulder${map[key] ? " on" : " empty"} swap${selectedKey === key ? " selected" : ""}"${btnAttrs(key, key + " shoulder")} d="${d}"/>`;
   const title = r.title.length > 27 ? r.title.slice(0, 26) + "…" : r.title;
   const shot = (r.snap || r.tsnap) ? snapUrl(r.snap || r.tsnap) : "";
@@ -2495,14 +2499,14 @@ function padVisualSvg(r, c, mapOverride, selectedKey, renamedMap){
     + `<text class="go-padsmall" x="333" y="306">star</text><text class="go-padsmall" x="427" y="306">home</text>`
     + `<circle class="go-btn${map.Select ? " on" : " empty"} swap${selectedKey === "Select" ? " selected" : ""}"${btnAttrs("Select", "select")} cx="380" cy="278" r="17"/>`
     + (map.Select ? lab("Select", 380, 324, "middle") : "")
-    + face("X", "X", 480, 194, 26) + face("Y", "Y", 533, 167, 26) + face("L", "Z", 592, 150, 26)
-    + face("A", "A", 502, 273, 36) + face("B", "B", 568, 238, 36) + face("R", "C", 634, 209, 36)
+    + face("X", "X", 480, 194, 26) + face("Y", "Y", 533, 167, 26) + faceFixed("Z", "L2", 592, 150, 26, 592, 104, "middle", 592, 124, 592, 116)
+    + face("A", "A", 502, 273, 36) + face("B", "B", 568, 238, 36) + faceFixed("C", "R2", 634, 209, 36, 700, 184, "start", 668, 196, 692, 186)
     + (map.X ? leader(462, 174, 436, 138, "X") + lab("X", 428, 124, "middle") : "")
     + (map.Y ? leader(533, 141, 533, 112, "Y") + lab("Y", 533, 98, "middle") : "")
-    + (map.L ? leader(608, 127, 636, 98, "L") + lab("L", 650, 84, "middle") : "")
+    + (map.L ? leader(150, 60, 105, 60, "L") + lab("L", 97, 61, "end") : "")
     + (map.A ? leader(488, 306, 470, 338, "A") + lab("A", 462, 356, "middle") : "")
     + (map.B ? leader(568, 274, 568, 308, "B") + lab("B", 568, 326, "middle") : "")
-    + (map.R ? leader(668, 196, 692, 186, "R") + lab("R", 700, 184, "start") : "")
+    + (map.R ? leader(610, 60, 655, 60, "R") + lab("R", 663, 61, "start") : "")
     + `</g></svg>`;
 }
 async function openGameOptions(r){
@@ -2604,7 +2608,7 @@ async function openGameOptions(r){
   const swapHint = "Click a button, then another button to swap or move its control. Click a control label to rename it.";
   panel.innerHTML = `<div class="go-head"><h3>Settings</h3><span class="go-scope" data-goscope></span></div>`
     + `<div class="go-sub">${esc(r.title)}</div>`
-    + `<div class="go-layout"><div class="go-left"><div class="go-visualtoggle" role="group" aria-label="Controls visual"><button type="button" data-govisualmode="pocket" aria-pressed="${visualMode === "pocket"}">Analogue Pocket</button><button type="button" data-govisualmode="pad" aria-pressed="${visualMode === "pad"}" title="6-button pad (docked): Analogue Pocket L/R on Z/C">6-button pad</button></div><div data-govisual></div>`
+    + `<div class="go-layout"><div class="go-left"><div class="go-visualtoggle" role="group" aria-label="Controls visual"><button type="button" data-govisualmode="pocket" aria-pressed="${visualMode === "pocket"}">Analogue Pocket</button><button type="button" data-govisualmode="pad" aria-pressed="${visualMode === "pad"}" title="6-button pad (docked): Analogue Pocket L/R on the shoulders, Z/C are L2/R2">6-button pad</button></div><div data-govisual></div>`
     + `<div class="go-other" data-goother></div>`
     + `<div class="go-swapbar"><span data-goswapstatus aria-live="polite">${swapHint}</span></div>`
     + (entries.some(e => e.input) ? `<div class="go-src" data-goupdatenote>A core update may overwrite control remapping; DIP/options survive core updates.</div>` : "")
@@ -4322,7 +4326,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-15 09:37";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-15 09:46";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
 function syncSiteVersion(){ const th = document.querySelector("#tablewrap th.c-snap"); if (th) th.innerHTML = IS_ADMIN ? `<span style="font-size:10px;font-weight:400;color:var(--muted);white-space:nowrap" title="Site version (admin only)">${SITE_VERSION}</span>` : ""; }
 let OVERRIDES = {};        // key -> {fields, updated_at}
 let OVERRIDE_NOTES = {};   // key -> note text carried by an override
