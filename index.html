@@ -1064,6 +1064,22 @@ function coreInfoMap(){
     const e = m.get(pid);
     if (e) { e.platform = pa.platform; if (!e.authors.length && pa.authors && pa.authors.length) e.authors = pa.authors; }
   }
+  // Board != core (CPS Changer Street Fighter Zero : board CPS-1.5,
+  // livre dans le core CPS-1, pid jtcps1 — Syl, 2026-12-14) : le jeu
+  // compte aussi sur l'entree unique portant ce nom de plateforme
+  // (jtcps15), sinon il manque a la liste CPS-1.5 alors que ses
+  // versions y sont. Le pid d'installation reste jtcps1.
+  const byPlatName = new Map();
+  for (const e of m.values()) byPlatName.set(e.platform, byPlatName.has(e.platform) ? null : e);
+  for (const r of DATA) for (const p of r.platforms || []) {
+    const name = p.split(" \u00b7 ")[0], pid = pidOfString(p);
+    const e2 = byPlatName.get(name);
+    if (!e2 || e2.pid === pid || (e2.keys && e2.keys.has(keyOf(r)))) continue;
+    const vs = (r.versions || []).filter(v => (v.cores || []).some(c => c.split(" \u00b7 ")[0] === name));
+    e2.games++; e2.versions += vs.length;
+    (e2.keys || (e2.keys = new Set())).add(keyOf(r));
+    if (vs.length && vs.every(v => (v.patreon_cores || []).includes(pid))) e2._patGames = (e2._patGames || 0) + 1;
+  }
   for (const e of m.values()) e.patreon = e.games > 0 && (e._patGames || 0) === e.games;
   // Libellés : quand un même nom d'affichage couvre plusieurs cores
   // d'auteurs différents, on qualifie par l'auteur (Syl, 2026-12-01).
@@ -1084,7 +1100,14 @@ function coreLabels(){
   return _coreLabels;
 }
 function paPid(r, pa){ return pa.pid || pidOfString(platStringFor(r, pa.platform) || pa.platform); }
-function paLabel(r, pa){ return coreLabels().get(paPid(r, pa)) || pa.platform; }
+function paLabel(r, pa){
+  const label = coreLabels().get(paPid(r, pa)) || pa.platform;
+  // Board != core (CPS Changer Street Fighter Zero, board CPS-1.5
+  // livre dans le core CPS-1) : la ligne affichee "Capcom CPS-1.5"
+  // doit filtrer/ouvrir la page CPS-1.5, pas CPS-1 (Syl, 2026-12-14).
+  if (pa.platform && pa.platform !== label && [...coreLabels().values()].includes(pa.platform)) return pa.platform;
+  return label;
+}
 function verLabel(v){ return (v && /^v?\d+\.\d+/.test(v)) ? v.replace(/^v/, "") : "\u2014"; }
 function ensureCores(cb){ if (CORES) return cb(); fetch("cores.json", { cache: "no-cache" }).then(r => r.ok ? r.json() : {}).catch(() => ({})).then(c => { CORES = c; cb(); }); }
 // Historique des releases : hist.json separe de cores.json
@@ -3453,7 +3476,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-14 21:43";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-14 21:49";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
 function syncSiteVersion(){ const th = document.querySelector("#tablewrap th.c-snap"); if (th) th.innerHTML = IS_ADMIN ? `<span style="font-size:10px;font-weight:400;color:var(--muted);white-space:nowrap" title="Site version (admin only)">${SITE_VERSION}</span>` : ""; }
 let OVERRIDES = {};        // key -> {fields, updated_at}
 let OVERRIDE_NOTES = {};   // key -> note text carried by an override
