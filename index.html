@@ -648,6 +648,10 @@
   .go-visualtoggle button:hover:not([aria-pressed="true"]){color:var(--accent);border-color:var(--accent)}
   .go-visualtoggle button:focus-visible{position:relative;z-index:1;outline:2px solid var(--accent);outline-offset:2px}
   .go-pocket.go-pad{width:85%}
+  /* Control names keep the Pocket rendered size: the pad SVG is 85%
+     wide and the pad group is scaled 0.85, so compensate both
+     (15.5 / 0.85 / 0.85) instead of shrinking with the pad. */
+  .go-pocket.go-pad .go-lab{font-size:21.45px}
   .go-pocket .go-padletter{fill:var(--muted);font-size:15px;font-weight:700;text-anchor:middle;dominant-baseline:central;pointer-events:none}
   .go-pocket .go-padsmall{fill:var(--muted);font-size:11px;font-weight:600;text-anchor:middle;dominant-baseline:central;pointer-events:none}
   .go-pocket .go-lab.swap{cursor:pointer}.go-pocket .go-btn.swap,.go-pocket .go-shoulder.swap{cursor:pointer;pointer-events:all}
@@ -703,7 +707,7 @@
     .go-pocket{max-height:calc(92dvh - 190px)}
   }
   @media (max-width:720px){.go-layout{grid-template-columns:1fr;gap:8px}.go-left{order:1;margin-top:2px}.go-sec{order:2;margin-top:6px;border-right:0;border-top:1px solid var(--line);padding:14px 0 0}}
-  @media (max-width:560px){.ask-panel.go-panel{padding:16px}.go-pocket .go-lab{font-size:16.5px}}
+  @media (max-width:560px){.ask-panel.go-panel{padding:16px}.go-pocket .go-lab{font-size:16.5px}.go-pocket.go-pad .go-lab{font-size:22.84px}}
   body.lb2 #lb2-actions{display:flex;flex-direction:column;align-items:flex-start;gap:10px;margin-top:18px;border-top:1px solid var(--line);padding-top:14px}
   body.lb2 #lb2-star{position:static;opacity:1;pointer-events:auto;width:34px;height:30px;font-size:17px;background:var(--panel2);border:1px solid var(--line);border-radius:14px;text-shadow:none;color:var(--muted)}
   body.lb2 #lb2-star{width:auto;height:auto;border-radius:8px;padding:7px 14px;font-size:13px;line-height:normal;display:flex;align-items:center;gap:7px;background:transparent;border:1px solid rgba(255,255,255,.35);box-shadow:none;color:var(--muted)}
@@ -4284,7 +4288,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-15 02:07";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-15 02:09";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
 function syncSiteVersion(){ const th = document.querySelector("#tablewrap th.c-snap"); if (th) th.innerHTML = IS_ADMIN ? `<span style="font-size:10px;font-weight:400;color:var(--muted);white-space:nowrap" title="Site version (admin only)">${SITE_VERSION}</span>` : ""; }
 let OVERRIDES = {};        // key -> {fields, updated_at}
 let OVERRIDE_NOTES = {};   // key -> note text carried by an override
