@@ -625,7 +625,7 @@
      body, glass to 52.8% height, 10:9 active screen, measured controls.
      No printed button labels, as on the Pocket itself. */
   .go-pocket{display:block;width:100%;height:auto;margin:4px auto 0;--go-line:var(--muted);--go-line-strong:var(--text)}
-  .go-pocket .go-body,.go-pocket .go-glass,.go-pocket .go-divider,.go-pocket .go-shoulder,.go-pocket .go-dpad,.go-pocket .go-btn{fill:none;stroke:var(--go-line);stroke-width:1.25}
+  .go-pocket .go-body,.go-pocket .go-glass,.go-pocket .go-divider,.go-pocket .go-ring,.go-pocket .go-shoulder,.go-pocket .go-dpad,.go-pocket .go-btn{fill:none;stroke:var(--go-line);stroke-width:1.25}
   .go-pocket .go-body{stroke:var(--go-line-strong);stroke-width:1.5}
   .go-pocket .go-screen{fill:#000;stroke:var(--go-line);stroke-width:1}
   .go-pocket .go-shot{image-rendering:pixelated}
@@ -637,7 +637,16 @@
   .go-pocket .go-lab.fixed{fill:var(--muted);font-weight:500;cursor:default}
   .go-pocket .go-leader.fixed{stroke:var(--muted);stroke-width:1;stroke-dasharray:2 4;opacity:.55}
   .go-pocket .go-leader{stroke:var(--muted);stroke-width:1.1;stroke-dasharray:3 3}
-  .go-swapbar{margin-top:6px;color:var(--muted);font-size:13px;line-height:1.45}
+  .go-swapbar{margin-top:6px;min-height:76px;color:var(--muted);font-size:13px;line-height:1.45}
+  /* Pocket / 6-button pad visual toggle (M30 blueprint, Syl 2026-12-15). */
+  .go-visualtoggle{display:flex;justify-content:center;margin:0 auto 2px}
+  .go-visualtoggle button{font:inherit;font-size:12.5px;font-weight:650;background:var(--panel2);color:var(--muted);border:1px solid var(--line);padding:5px 14px;cursor:pointer}
+  .go-visualtoggle button:first-child{border-radius:8px 0 0 8px}
+  .go-visualtoggle button:last-child{border-radius:0 8px 8px 0;border-left:0}
+  .go-visualtoggle button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+  .go-visualtoggle button:hover:not([aria-pressed="true"]){color:var(--accent);border-color:var(--accent)}
+  .go-pocket .go-padletter{fill:var(--muted);font-size:15px;font-weight:700;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+  .go-pocket .go-padsmall{fill:var(--muted);font-size:11px;font-weight:600;text-anchor:middle;dominant-baseline:central;pointer-events:none}
   .go-pocket .go-lab.swap{cursor:pointer}.go-pocket .go-btn.swap,.go-pocket .go-shoulder.swap{cursor:pointer;pointer-events:all}
   .go-pocket .go-btn.empty,.go-pocket .go-shoulder.empty{stroke-dasharray:3 3}
   .go-pocket .go-btn.empty.selected,.go-pocket .go-shoulder.empty.selected{stroke-dasharray:none}
@@ -690,7 +699,7 @@
     .go-left{min-height:0;overflow:hidden}
     .go-pocket{max-height:calc(92dvh - 190px)}
   }
-  @media (max-width:720px){.go-layout{grid-template-columns:1fr;gap:8px}.go-left{order:1;margin-top:-24px}.go-sec{order:2;margin-top:6px;border-right:0;border-top:1px solid var(--line);padding:14px 0 0}}
+  @media (max-width:720px){.go-layout{grid-template-columns:1fr;gap:8px}.go-left{order:1;margin-top:2px}.go-sec{order:2;margin-top:6px;border-right:0;border-top:1px solid var(--line);padding:14px 0 0}}
   @media (max-width:560px){.ask-panel.go-panel{padding:16px}.go-pocket .go-lab{font-size:16.5px}}
   body.lb2 #lb2-actions{display:flex;flex-direction:column;align-items:flex-start;gap:10px;margin-top:18px;border-top:1px solid var(--line);padding-top:14px}
   body.lb2 #lb2-star{position:static;opacity:1;pointer-events:auto;width:34px;height:30px;font-size:17px;background:var(--panel2);border:1px solid var(--line);border-radius:14px;text-shadow:none;color:var(--muted)}
@@ -2420,6 +2429,47 @@ function pocketVisualSvg(r, c, mapOverride, selectedKey, renamedMap){
     + (map.Start ? lab("Start", map.Start.length > 6 ? 420 : 407, 549, map.Start.length > 6 ? "start" : "middle") : "")
     + `</svg>`;
 }
+// 6-button pad blueprint after the 8BitDo M30 manual diagram (Syl,
+// 2026-12-15): same line style as the Pocket, printed face letters
+// X/Y/Z over A/B/C, L/R shoulders, star/select/home and the start
+// pill. Correspondence with the Pocket keys: A/B/X/Y keep their
+// letter, Pocket L sits on Z and Pocket R on C (the shoulders mirror
+// L/R). Same logical
+// keys as the Pocket visual: swapping/renaming is shared.
+function padVisualSvg(r, c, mapOverride, selectedKey, renamedMap){
+  const map = mapOverride || Object.fromEntries(c.buttons);
+  const renamed = renamedMap || {};
+  const lab = (key, x, y, anchor) => map[key] ? `<text class="go-lab swap${renamed[key] === map[key] ? " renamed" : ""}${selectedKey === key ? " selected" : ""}" data-go-key="${key}" tabindex="0" role="button" aria-pressed="${selectedKey === key}" aria-label="Swap ${esc(map[key])}. Double-click to rename." x="${x}" y="${y}" text-anchor="${anchor}">${esc(map[key])}</text>` : "";
+  const leader = (x1, y1, x2, y2, key) => `<line class="go-leader${key && selectedKey === key ? " selected" : ""}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`;
+  const btnAttrs = (key, pad) => ` data-go-button="${key}" tabindex="0" role="button" aria-pressed="${selectedKey === key}" aria-label="${map[key] ? `Swap ${esc(map[key])} (pad ${pad})` : `Empty pad ${pad} button — choose a control to move here`}"`;
+  const face = (key, pad, cx, cy, rad) => `<circle class="go-btn${map[key] ? " on" : " empty"} swap${selectedKey === key ? " selected" : ""}"${btnAttrs(key, pad)} cx="${cx}" cy="${cy}" r="${rad}"/><text class="go-padletter" x="${cx}" y="${cy + 1}">${pad}</text>`;
+  const shoulder = (key, d) => `<path class="go-shoulder${map[key] ? " on" : " empty"} swap${selectedKey === key ? " selected" : ""}"${btnAttrs(key, key + " shoulder")} d="${d}"/>`;
+  return `<svg class="go-pocket go-pad" viewBox="0 0 760 520" role="img" aria-label="6-button pad controls for ${esc(r.title)}">`
+    + shoulder("L", "M205 132C235 112 300 108 335 120L330 142C290 132 240 136 212 148Z")
+    + shoulder("R", "M425 120C460 108 525 112 555 132L548 148C520 136 470 132 430 142Z")
+    + `<text class="go-padsmall" x="270" y="102">L</text><text class="go-padsmall" x="490" y="102">R</text>`
+    + `<path class="go-body" d="M150 160C180 125 255 112 330 132C355 139 405 139 430 132C505 112 580 125 610 160C650 210 655 300 610 365C575 415 500 420 445 395C410 378 350 378 315 395C260 420 185 415 150 365C105 300 110 210 150 160Z"/>`
+    + `<circle class="go-ring" cx="245" cy="275" r="100"/><circle class="go-ring" cx="245" cy="275" r="79"/>`
+    + `<circle class="go-ring" cx="515" cy="275" r="100"/><circle class="go-ring" cx="515" cy="275" r="79"/>`
+    + `<path class="go-dpad" d="M226 217h38v39h39v38h-39v39h-38v-39h-39v-38h39z"/>`
+    + `<line class="go-leader fixed" x1="145" y1="275" x2="108" y2="275"/><text class="go-lab fixed" x="100" y="276" text-anchor="end">${esc((c.stick || "Joystick").replace(" joystick", ""))}</text>`
+    + `<rect class="go-btn${map.Start ? " on" : " empty"} swap${selectedKey === "Start" ? " selected" : ""}"${btnAttrs("Start", "start")} x="355" y="243" width="50" height="18" rx="9"/>`
+    + (map.Start ? leader(380, 243, 380, 227, "Start") + lab("Start", 380, 213, "middle") : "")
+    + `<circle class="go-btn" cx="335" cy="360" r="13"/><circle class="go-btn" cx="425" cy="360" r="13"/>`
+    + `<text class="go-padsmall" x="335" y="387">star</text><text class="go-padsmall" x="425" y="387">home</text>`
+    + `<circle class="go-btn${map.Select ? " on" : " empty"} swap${selectedKey === "Select" ? " selected" : ""}"${btnAttrs("Select", "select")} cx="380" cy="360" r="13"/>`
+    + (map.Select ? lab("Select", 380, 407, "middle") : "")
+    + face("X", "X", 455, 255, 28) + face("Y", "Y", 505, 220, 28) + face("L", "Z", 560, 200, 28)
+    + face("A", "A", 475, 330, 34) + face("B", "B", 535, 295, 34) + face("R", "C", 600, 270, 34)
+    + (map.X ? leader(445, 230, 432, 175, "X") + lab("X", 425, 160, "middle") : "")
+    + (map.Y ? leader(505, 192, 505, 160, "Y") + lab("Y", 505, 145, "middle") : "")
+    + (map.L ? leader(578, 183, 608, 150, "L") + lab("L", 625, 135, "middle") : "")
+    + (map.A ? leader(462, 360, 438, 400, "A") + lab("A", 425, 415, "middle") : "")
+    + (map.B ? leader(535, 329, 535, 395, "B") + lab("B", 535, 410, "middle") : "")
+    + (map.R ? leader(632, 277, 664, 307, "R") + lab("R", 672, 320, "start") : "")
+    + `</svg>`;
+}
+
 async function openGameOptions(r){
   if (!r || !r.opts) return;
   document.querySelector(".go-back")?.remove();
@@ -2448,6 +2498,8 @@ async function openGameOptions(r){
   }
   entries.forEach((e, i) => { e._id = String(i); });
   let activeEntry = entries.find(e => e.main) || entries[0];
+  let visualMode = "pocket";
+  try { if (localStorage.getItem("padb_settings_visual") === "pad") visualMode = "pad"; } catch (e) {}
   const entryLabel = e => `${e.label || e.title} · ${e.core}${e.main ? " (main)" : ""}`;
   const scopeName = s => s === 2 ? "this version" : s === 1 ? "whole core" : "not exposed";
   const defOf = sec => sec ? settings.defs[sec[0]]?.[1] : null;
@@ -2517,7 +2569,7 @@ async function openGameOptions(r){
   const swapHint = "Click a control label or button, then another label or button — including an empty button — to swap or move it. Double-click a label to rename it. Edits are a draft until Save; nothing is saved automatically. Save writes to the mounted SD card (DIP/options to Settings persist, controls to the Input preset).";
   panel.innerHTML = `<div class="go-head"><h3>Settings</h3><span class="go-scope" data-goscope></span></div>`
     + `<div class="go-sub">${esc(r.title)}</div>`
-    + `<div class="go-layout"><div class="go-left"><div data-govisual></div>`
+    + `<div class="go-layout"><div class="go-left"><div class="go-visualtoggle" role="group" aria-label="Controls visual"><button type="button" data-govisualmode="pocket" aria-pressed="${visualMode === "pocket"}">Pocket</button><button type="button" data-govisualmode="pad" aria-pressed="${visualMode === "pad"}" title="6-button pad (docked): Pocket L/R on Z/C">M30 pad</button></div><div data-govisual></div>`
     + `<div class="go-other" data-goother></div>`
     + `<div class="go-swapbar"><span data-goswapstatus aria-live="polite">${swapHint}</span></div></div>`
     + `<div class="go-sec"><label class="go-version"><span>Version / core</span><select data-goversion aria-label="Version / core">${entries.map(e => `<option value="${e._id}"${e === activeEntry ? " selected" : ""}>${esc(entryLabel(e))}</option>`).join("")}</select></label>`
@@ -2575,7 +2627,11 @@ async function openGameOptions(r){
     swapStatus.textContent = `Rename ${controlMap[key]} — Enter to keep it as a draft, Escape to cancel. Save is required; nothing is saved automatically.`;
   };
   const renderControls = (status, focusKey, focusKind) => {
-    visual.innerHTML = pocketVisualSvg(r, activeC, controlMap, selectedControl, renamedControls);
+    visual.innerHTML = visualMode === "pad"
+      ? padVisualSvg(r, activeC, controlMap, selectedControl, renamedControls)
+      : pocketVisualSvg(r, activeC, controlMap, selectedControl, renamedControls);
+    panel.querySelectorAll("[data-govisualmode]").forEach(b =>
+      b.setAttribute("aria-pressed", String(b.dataset.govisualmode === visualMode)));
     if (status) swapStatus.textContent = status;
     const controlsDirty = JSON.stringify(controlAssign) !== JSON.stringify(savedAssign)
       || JSON.stringify(controlNames) !== JSON.stringify(savedNames);
@@ -2811,6 +2867,13 @@ async function openGameOptions(r){
     }
   };
   document.addEventListener("keydown", onKey, true);
+  panel.querySelectorAll("[data-govisualmode]").forEach(b => b.addEventListener("click", () => {
+    if (visualMode === b.dataset.govisualmode) return;
+    visualMode = b.dataset.govisualmode;
+    try { localStorage.setItem("padb_settings_visual", visualMode); } catch (e) {}
+    renderControls();
+    if (b.blur) b.blur();
+  }));
   loadEntry(activeEntry, swapHint);
 }
 function renderLbInfo(r){
@@ -4156,7 +4219,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-15 00:55";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-15 01:03";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
 function syncSiteVersion(){ const th = document.querySelector("#tablewrap th.c-snap"); if (th) th.innerHTML = IS_ADMIN ? `<span style="font-size:10px;font-weight:400;color:var(--muted);white-space:nowrap" title="Site version (admin only)">${SITE_VERSION}</span>` : ""; }
 let OVERRIDES = {};        // key -> {fields, updated_at}
 let OVERRIDE_NOTES = {};   // key -> note text carried by an override
