@@ -2451,8 +2451,7 @@ function padVisualSvg(r, c, mapOverride, selectedKey, renamedMap){
     + shoulder("R", "M462 58C515 47 595 52 632 72L624 82C585 66 520 62 464 72Z")
     + `<text class="go-padsmall" x="213" y="40">L</text><text class="go-padsmall" x="547" y="40">R</text>`
     + `<path class="go-body" d="M128 72C185 60 300 64 380 80C460 64 575 60 632 72C685 100 718 170 716 262C714 340 678 396 606 397C528 398 468 338 380 333C292 338 232 398 154 397C82 396 46 340 44 262C42 170 75 100 128 72Z"/>`
-    + `<circle class="go-ring" cx="202" cy="209" r="107"/><circle class="go-ring" cx="202" cy="209" r="74"/>`
-    + `<circle class="go-ring" cx="558" cy="209" r="107"/>`
+    + `<circle class="go-ring" cx="202" cy="209" r="74"/>`
     + `<path class="go-dpad" d="M181 145h42v43h43v42h-43v43h-42v-43h-43v-42h43z"/>`
     + `<line class="go-leader fixed" x1="202" y1="333" x2="202" y2="342"/><text class="go-lab fixed" x="202" y="360" text-anchor="middle">${esc((c.stick || "Joystick").replace(" joystick", ""))}</text>`
     + `<rect class="go-btn${map.Start ? " on" : " empty"} swap${selectedKey === "Start" ? " selected" : ""}"${btnAttrs("Start", "start")} x="364" y="200" width="52" height="19" rx="9"/>`
@@ -4220,7 +4219,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-15 01:31";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-15 01:35";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
 function syncSiteVersion(){ const th = document.querySelector("#tablewrap th.c-snap"); if (th) th.innerHTML = IS_ADMIN ? `<span style="font-size:10px;font-weight:400;color:var(--muted);white-space:nowrap" title="Site version (admin only)">${SITE_VERSION}</span>` : ""; }
 let OVERRIDES = {};        // key -> {fields, updated_at}
 let OVERRIDE_NOTES = {};   // key -> note text carried by an override
