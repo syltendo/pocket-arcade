@@ -2421,7 +2421,33 @@ function goNormInteractDoc(doc){
   }
   return out.length ? out : null;
 }
-function pocketVisualSvg(r, c, mapOverride, selectedKey, renamedMap){
+// Aspect-ratio / screen-shape core options (After Burner: "4:3
+// Arcade", "Square Pixels", "Fill Pocket") are reflected on the
+// Pocket screen and on the docked monitor: an explicit ratio is
+// fitted inside the display, square pixels use the screenshot's
+// native pixel ratio once loaded, and fill/full stretches to the
+// whole display (10:9 Pocket, 16:9 monitor).
+function goDisplayRatio(r, vars, dipMap){
+  const i = (vars || []).findIndex(v => /^(aspect ratio|screen shape|aspect \/ crt)$/i.test(String(v[1]).trim()));
+  if (i < 0) return null;
+  const label = String(vars[i][4]?.[Number(dipMap?.[i])] || "");
+  const explicit = label.match(/(\d+(?:\.\d+)?)\s*[:x]\s*(\d+(?:\.\d+)?)/i);
+  if (explicit && Number(explicit[2])) return Number(explicit[1]) / Number(explicit[2]);
+  if (/\bsquare\b/i.test(label)) return "square";
+  if (/\b(fill|full)\b/i.test(label)) return "fill";
+  if (/arcade/i.test(label)){
+    const p = String(r.dar || "4/3").split("/").map(Number);
+    return p.length === 2 && p[1] ? p[0] / p[1] : 4 / 3;
+  }
+  return null;
+}
+function goShotGeometry(screenX, screenY, screenW, screenH, fallbackDar, displayRatio){
+  const ratio = displayRatio === "fill" ? screenW / screenH
+    : typeof displayRatio === "number" && displayRatio > 0 ? displayRatio : fallbackDar;
+  const w = Math.min(screenW, screenH * ratio), h = Math.min(screenH, screenW / ratio);
+  return { x: screenX + (screenW - w) / 2, y: screenY + (screenH - h) / 2, w, h, ratio };
+}
+function pocketVisualSvg(r, c, mapOverride, selectedKey, renamedMap, displayRatio){
   const map = mapOverride || Object.fromEntries(c.buttons);
   const renamed = renamedMap || {};
   const lab = (key, x, y, anchor) => map[key] ? `<text class="go-lab rename${renamed[key] === map[key] ? " renamed" : ""}${selectedKey === key ? " selected" : ""}" data-go-key="${key}" tabindex="0" role="button" aria-label="Rename ${esc(map[key])}" x="${x}" y="${y}" text-anchor="${anchor}">${esc(map[key])}</text>` : "";
@@ -2435,8 +2461,8 @@ function pocketVisualSvg(r, c, mapOverride, selectedKey, renamedMap){
   const shot = (r.snap || r.tsnap) ? snapUrl(r.snap || r.tsnap) : "";
   const darParts = String(r.dar || "4/3").split("/").map(Number);
   const dar = darParts.length === 2 && darParts[1] ? darParts[0] / darParts[1] : 4 / 3;
-  const shotW = dar >= 228 / 205 ? 228 : 205 * dar, shotH = dar >= 228 / 205 ? 228 / dar : 205;
-  const shotX = 266 + (228 - shotW) / 2, shotY = 106 + (205 - shotH) / 2;
+  const shotGeo = goShotGeometry(266, 106, 228, 205, dar, displayRatio);
+  const shotW = shotGeo.w, shotH = shotGeo.h, shotX = shotGeo.x, shotY = shotGeo.y;
   // Geometry follows the front blueprint: 300 x 506 body (88.5 x 149.5 mm),
   // glass ending at 52.8% of the height and a centred 228 x 205 (10:9)
   // active screen. Button centres are the measured front-view positions.
@@ -2448,7 +2474,7 @@ function pocketVisualSvg(r, c, mapOverride, selectedKey, renamedMap){
     + `<path class="go-body" d="M240 72h280q10 0 10 10v470q0 26-26 26H256q-26 0-26-26V82q0-10 10-10z"/>`
     + `<rect class="go-glass" x="237" y="79" width="286" height="267" rx="8"/>`
     + `<rect class="go-screen" x="266" y="106" width="228" height="205"/>`
-    + (shot ? `<image class="go-shot" href="${esc(shot)}" x="${shotX}" y="${shotY}" width="${shotW}" height="${shotH}" preserveAspectRatio="none"${r.snap_crop ? ` onload="snapCropSvg(this,${dar})"` : ""} clip-path="url(#go-screen-clip)"/>`
+    + (shot ? `<image class="go-shot" href="${esc(shot)}" x="${shotX}" y="${shotY}" width="${shotW}" height="${shotH}" preserveAspectRatio="none" data-go-display-ratio="${displayRatio ?? ""}" data-go-screen="266 106 228 205"${displayRatio === "square" && !r.snap_crop ? ` onload="goFitSquareShot(this)"` : r.snap_crop ? ` onload="snapCropSvg(this,${shotGeo.ratio})"` : ""} clip-path="url(#go-screen-clip)"/>`
       : `<text class="go-screentitle" x="380" y="216">${esc(title)}</text>`)
     + `<path class="go-divider" d="M230 346h300"/>`
     + `<path class="go-dpad" d="M281.5 373.5h25v25h25v25h-25v25h-25v-25h-25v-25h25z"/>`
@@ -2483,7 +2509,7 @@ function pocketVisualSvg(r, c, mapOverride, selectedKey, renamedMap){
 // Same logical keys as the Pocket visual: swapping/renaming is shared.
 // A blueprint 16:9 monitor sits above the pad (docked play), with the
 // gameplay screenshot centred on its screen at the game's DAR.
-function padVisualSvg(r, c, mapOverride, selectedKey, renamedMap){
+function padVisualSvg(r, c, mapOverride, selectedKey, renamedMap, displayRatio){
   const map = mapOverride || Object.fromEntries(c.buttons);
   const renamed = renamedMap || {};
   const lab = (key, x, y, anchor) => map[key] ? `<text class="go-lab rename${renamed[key] === map[key] ? " renamed" : ""}${selectedKey === key ? " selected" : ""}" data-go-key="${key}" tabindex="0" role="button" aria-label="Rename ${esc(map[key])}" x="${x}" y="${y}" text-anchor="${anchor}">${esc(map[key])}</text>` : "";
@@ -2495,13 +2521,13 @@ function padVisualSvg(r, c, mapOverride, selectedKey, renamedMap){
   const shot = (r.snap || r.tsnap) ? snapUrl(r.snap || r.tsnap) : "";
   const darParts = String(r.dar || "4/3").split("/").map(Number);
   const dar = darParts.length === 2 && darParts[1] ? darParts[0] / darParts[1] : 4 / 3;
-  const shotW = Math.min(428, 240.75 * dar), shotH = Math.min(240.75, 428 / dar);
-  const shotX = 166 + (428 - shotW) / 2, shotY = 54 + (240.75 - shotH) / 2;
+  const shotGeo = goShotGeometry(166, 54, 428, 240.75, dar, displayRatio);
+  const shotW = shotGeo.w, shotH = shotGeo.h, shotX = shotGeo.x, shotY = shotGeo.y;
   return `<svg class="go-pocket go-pad" viewBox="0 0 760 736" role="img" aria-label="16:9 monitor and 6-button pad controls for ${esc(r.title)}">`
     + `<defs><clipPath id="go-monitor-screen-clip"><rect x="166" y="54" width="428" height="240.75"/></clipPath></defs>`
     + `<rect class="go-monitor" x="150" y="38" width="460" height="276" rx="14"/>`
     + `<rect class="go-screen" x="166" y="54" width="428" height="240.75"/>`
-    + (shot ? `<image class="go-shot" href="${esc(shot)}" x="${shotX}" y="${shotY}" width="${shotW}" height="${shotH}" preserveAspectRatio="none"${r.snap_crop ? ` onload="snapCropSvg(this,${dar})"` : ""} clip-path="url(#go-monitor-screen-clip)"/>`
+    + (shot ? `<image class="go-shot" href="${esc(shot)}" x="${shotX}" y="${shotY}" width="${shotW}" height="${shotH}" preserveAspectRatio="none" data-go-display-ratio="${displayRatio ?? ""}" data-go-screen="166 54 428 240.75"${displayRatio === "square" && !r.snap_crop ? ` onload="goFitSquareShot(this)"` : r.snap_crop ? ` onload="snapCropSvg(this,${shotGeo.ratio})"` : ""} clip-path="url(#go-monitor-screen-clip)"/>`
       : `<text class="go-screentitle" x="380" y="180">${esc(title)}</text>`)
     + `<path class="go-monitor-stand" d="M350 314h60l14 32h-88z"/>`
     + `<rect class="go-monitor-stand" x="285" y="346" width="190" height="10" rx="5"/>`
@@ -2689,9 +2715,10 @@ async function openGameOptions(r){
     swapStatus.textContent = `Rename ${controlMap[key]} — Enter to keep it as a draft, Escape to cancel. Save is required; nothing is saved automatically.`;
   };
   const renderControls = (status, focusKey, focusKind) => {
+    const displayRatio = goDisplayRatio(r, activeC.vars, dipMap);
     visual.innerHTML = visualMode === "pad"
-      ? padVisualSvg(r, activeC, controlMap, selectedControl, renamedControls)
-      : pocketVisualSvg(r, activeC, controlMap, selectedControl, renamedControls);
+      ? padVisualSvg(r, activeC, controlMap, selectedControl, renamedControls, displayRatio)
+      : pocketVisualSvg(r, activeC, controlMap, selectedControl, renamedControls, displayRatio);
     panel.querySelectorAll("[data-govisualmode]").forEach(b =>
       b.setAttribute("aria-pressed", String(b.dataset.govisualmode === visualMode)));
     if (status) swapStatus.textContent = status;
@@ -3494,6 +3521,22 @@ function snapWideCrop(img, dar){
 function snapCropSvg(el, dar){
   const im = new Image();
   im.onload = () => { if (im.naturalWidth / im.naturalHeight > dar * 1.5) el.setAttribute("preserveAspectRatio", "xMidYMid slice"); };
+  im.src = el.getAttribute("href");
+}
+// Square-pixels display option: refit the Settings screenshot to
+// the image's native pixel ratio inside its Pocket/monitor screen.
+function goFitSquareShot(el){
+  const im = new Image();
+  im.onload = () => {
+    if (!el.isConnected || !im.naturalWidth || !im.naturalHeight) return;
+    const [sx, sy, sw, sh] = String(el.dataset.goScreen || "").split(" ").map(Number);
+    if (![sx, sy, sw, sh].every(Number.isFinite)) return;
+    const ratio = im.naturalWidth / im.naturalHeight;
+    const w = Math.min(sw, sh * ratio), h = Math.min(sh, sw / ratio);
+    el.setAttribute("x", sx + (sw - w) / 2); el.setAttribute("y", sy + (sh - h) / 2);
+    el.setAttribute("width", w); el.setAttribute("height", h);
+    el.dataset.goRatio = String(ratio);
+  };
   im.src = el.getAttribute("href");
 }
 document.addEventListener("load", e => {
@@ -4392,7 +4435,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-15 15:44";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-15 15:52";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
 function syncSiteVersion(){ const th = document.querySelector("#tablewrap th.c-snap"); if (th) th.innerHTML = IS_ADMIN ? `<span style="font-size:10px;font-weight:400;color:var(--muted);white-space:nowrap" title="Site version (admin only)">${SITE_VERSION}</span>` : ""; }
 let OVERRIDES = {};        // key -> {fields, updated_at}
 let OVERRIDE_NOTES = {};   // key -> note text carried by an override
