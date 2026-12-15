@@ -3453,7 +3453,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-14 17:12";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-14 19:13";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
 function syncSiteVersion(){ const th = document.querySelector("#tablewrap th.c-snap"); if (th) th.innerHTML = IS_ADMIN ? `<span style="font-size:10px;font-weight:400;color:var(--muted);white-space:nowrap" title="Site version (admin only)">${SITE_VERSION}</span>` : ""; }
 let OVERRIDES = {};        // key -> {fields, updated_at}
 let OVERRIDE_NOTES = {};   // key -> note text carried by an override
@@ -4724,6 +4724,16 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   .ask-actions .pp-updgo:disabled{opacity:.45;cursor:default}
   .pp-updlist{max-height:min(46vh,380px);overflow-y:auto;margin:10px 0 4px;padding:6px 10px;border:1px solid var(--line);border-radius:9px;background:var(--panel2)}
   .pp-updlist .ask-check{margin:0;padding:5px 0}
+  .pp-verlist .ask-check{align-items:center}
+  .pp-vermain{flex:1;min-width:0}
+  .pp-vername{font-weight:600}
+  .pp-vermeta{color:var(--muted);font-size:12px;margin-top:1px;overflow-wrap:anywhere}
+  .pp-vermeta code{font-family:ui-monospace,Menlo,Consolas,monospace}
+  .pp-verstate{color:var(--muted);font-size:12px;white-space:nowrap}
+  .pp-verstate.on{color:var(--ok);font-weight:600}
+  .ask-actions .pp-vergo{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+  .ask-actions .pp-vergo.danger{background:#c0392b;border-color:#c0392b}
+  .ask-actions .pp-vergo:disabled{opacity:.45;cursor:default}
   .pp-recentnote{color:var(--muted);font-size:13px;line-height:1.5;margin:8px 0 0}
   .pp-recentrow{padding:5px 0;font-size:13.5px}
   .pp-recentsub{color:var(--muted);font-size:12px;overflow-wrap:anywhere}
@@ -6613,9 +6623,16 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     if (!lines.length) return;
     askAlert(title + " was not installed.\n\n" + lines.join("\n"));
   }
-  async function install(g, logFn, prog){
+  async function install(g, logFn, prog, version){
     const L = logFn || plog;
-    const pids = (g.platforms || []).map(ppid);
+    const gamePids = (g.platforms || []).map(ppid);
+    // Version choisie dans le popup : ne proposer que les plateformes
+    // qui la portent. Repli sur les plateformes du jeu quand le core
+    // de la version est une variante de la meme plateforme (PGM :
+    // PGMCave etc. sous igspgm), le choix du core se faisant ensuite
+    // par l'instance JSON comme avant.
+    const verPids = version ? (version.cores || []).map(ppid).filter(p => gamePids.includes(p)) : [];
+    const pids = verPids.length ? verPids : gamePids;
     let dbPid = pids[0] || "";
     if (typeof COREVIEW !== "undefined" && COREVIEW && pids.includes(COREVIEW.pid)) dbPid = COREVIEW.pid;
     else {
@@ -6624,10 +6641,10 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
         if (c && await coreState(c.coreId)){ dbPid = cand; break; }
       }
     }
-    let main = (g.versions || [])[0] || { set: g.set, title: g.title };
+    let main = version || (g.versions || [])[0] || { set: g.set, title: g.title };
     if (!main.set && g.set) main = { ...main, set: g.set };
     let romName = main.set ? main.set + ".rom" : null;
-    L("— Installing " + g.title + " (" + dbPid + ") —");
+    L("— Installing " + g.title + (version && version.label ? " — " + version.label : "") + (version && version.set ? " (" + version.set + ")" : "") + " (" + dbPid + ") —");
     let core = await resolveCore(dbPid);
     if (!core){ L("No downloadable core in the openFPGA Library for platform " + dbPid + ".", "err"); return false; }
     const pid = core.pid;
@@ -7306,16 +7323,26 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     const core = await resolveCore(scopePid || ppid((g.platforms || [])[0] || "")).catch(() => null);
     return !!(core && await coreState(core.coreId));
   }
-  async function uninstall(g, logFn, scopePid){
+  async function uninstall(g, logFn, scopePid, selectedVersions){
     const L = logFn || plog;
     const dbPid = scopePid || ppid((g.platforms || [])[0] || "");
     const coreIds = scopePid ? await coreFolderIds(scopePid) : null;
     const core = await resolveCore(dbPid).catch(() => null);
     const pid = core ? core.pid : dbPid;
     const main = (g.versions || [])[0] || { set: g.set, title: g.title };
-    const romNames = [...new Set([main.set, ...(g.versions || []).flatMap(v => [v.set, ...(v.roms || [])])].filter(Boolean).map(s => s + ".rom"))];
+    // Sans selection (une seule version, Neo Geo) : comportement
+    // historique, tout le jeu. Avec selection du popup : seules les
+    // ROM et instances des versions cochees partent, les autres
+    // versions installees restent jouables.
+    const sel = Array.isArray(selectedVersions) && selectedVersions.length ? selectedVersions : null;
+    const romNames = [...new Set((sel ? sel.flatMap(v => [v.set, ...(v.roms || [])])
+      : [main.set, ...(g.versions || []).flatMap(v => [v.set, ...(v.roms || [])])]).filter(Boolean).map(s => s + ".rom"))];
     const removed = [];
-    const titles = new Set([g.title, main.title, ...(g.versions || []).map(v => v.title)].filter(Boolean).map(t => t.toLowerCase()));
+    const titles = new Set((sel
+      ? [...sel.map(v => v.title), ...(sel.includes(main) ? [g.title] : [])]
+      : [g.title, main.title, ...(g.versions || []).map(v => v.title)]).filter(Boolean).map(t => t.toLowerCase()));
+    const dirSets = sel ? [...new Set(sel.flatMap(v => [v.set, ...(v.roms || [])]).filter(Boolean).map(x => String(x).toLowerCase()))]
+      : (main.set ? [String(main.set).toLowerCase()] : []);
     const seenPids = new Set();
     for (const p2 of (scopePid ? [scopePid] : (g.platforms || []))){
       const c2 = await resolveCore(ppid(p2)).catch(() => null);
@@ -7350,18 +7377,16 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
           if (h.kind === "file" && romNames.some(n => h.name.toLowerCase() === n.toLowerCase())){
             await dir.removeEntry(h.name);
             removed.push(rpid3 + "/common/" + (rel ? rel + "/" : "") + h.name);
-          } else if (h.kind === "directory" && !(main.set && h.name.toLowerCase() === String(main.set).toLowerCase())){
+          } else if (h.kind === "directory" && !dirSets.includes(h.name.toLowerCase())){
             await walkCommonRm(h, rel ? rel + "/" + h.name : h.name, depth + 1);
           }
         }
       };
       await walkCommonRm(commonDir, "", 0);
-      if (main.set){
-        for await (const h of commonDir.values()){
-          if (h.kind === "directory" && h.name.toLowerCase() === String(main.set).toLowerCase()){
-            await removeTree(commonDir, h.name);
-            removed.push(rpid3 + "/common/" + h.name + "/");
-          }
+      for await (const h of commonDir.values()){
+        if (h.kind === "directory" && dirSets.includes(h.name.toLowerCase())){
+          await removeTree(commonDir, h.name);
+          removed.push(rpid3 + "/common/" + h.name + "/");
         }
       }
     }
@@ -7838,6 +7863,119 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       refreshRowStates();
     } finally { btn.disabled = false; }
   }
+
+  // --- Popup versions (Syl, 2026-12-14) ---------------------------
+  // Seulement quand plusieurs versions existent : principale cochee
+  // par defaut a l'installation, versions deja sur la carte marquees
+  // et cochees, region/revision (label) + setname affiches. Une seule
+  // version garde le comportement direct, Neo Geo aussi (formats
+  // Darksoft/.neo inchanges, boutons separes).
+  function relevantVersions(g, scopePid){
+    const vs = g.versions || [];
+    if (!scopePid) return vs;
+    const scoped = vs.filter(v => (v.cores || []).map(ppid).includes(scopePid));
+    return scoped.length ? scoped : vs;
+  }
+  async function versionStates(g, versions, scopePid){
+    const gamePids = [...new Set(scopePid ? [scopePid] : (g.platforms || []).map(ppid))];
+    const scans = new Map(), coreIdsByPid = new Map();
+    for (const p of gamePids){
+      scans.set(p, await scanPlatform(p));
+      coreIdsByPid.set(p, scopePid ? await coreFolderIds(scopePid) : null);
+    }
+    const norm = s => String(s || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+    return versions.map(v => {
+      const vpids = (v.cores || []).map(ppid).filter(p => gamePids.includes(p));
+      const sets = [v.set, ...(v.roms || [])].filter(Boolean);
+      let installed = false;
+      for (const p of (vpids.length ? vpids : gamePids)){
+        const scan = scans.get(p), coreIds = coreIdsByPid.get(p);
+        const romNames = scopedPaths(scan.romPathList || Object.values(scan.romPaths || {}), coreIds, true)
+          .map(x => x.split("/").pop().toLowerCase());
+        const jsonNames = new Set(scopedPaths(scan.jsonPathList || Object.values(scan.jsonPaths || {}), coreIds, false, true)
+          .map(x => norm(x.split("/").pop().replace(/\.json$/i, ""))));
+        const romThere = sets.some(s => romNames.includes(String(s).toLowerCase() + ".rom")
+          || romNames.some(n => n.startsWith(String(s).toLowerCase() + "-") && /\.rom$/i.test(n)));
+        const dirThere = sets.some(s => scan.dirs && scan.dirs.has(String(s).toLowerCase()));
+        const jsonThere = [v.title, v.mtitle].filter(Boolean).some(t => jsonNames.has(norm(t)));
+        // JSON + ROM de cette version, dossier Darksoft, ou ROM seule
+        // sur une plateforme sans aucun JSON (core jsonless).
+        if (dirThere || (romThere && (jsonThere || !jsonNames.size))) { installed = true; break; }
+      }
+      return { v, installed };
+    });
+  }
+  function chooseVersions(g, states, initialMode){
+    return new Promise(resolve => {
+      let mode = initialMode, settled = false;
+      const finish = value => { if (!settled){ settled = true; resolve(value); } };
+      const pop = openPilotPopup("Versions — " + g.title, [{ label: "Cancel" }], () => finish(null));
+      const main = (g.versions || [])[0];
+      const go = document.createElement("button");
+      go.type = "button"; go.className = "pp-vergo";
+      const swap = document.createElement("button");
+      swap.type = "button"; swap.className = "ask-cancel";
+      pop.acts.append(swap, go);
+      let boxes = [];
+      const sync = () => {
+        // En mode Install, les versions deja installees cochees sont
+        // conservees telles quelles, pas reinstallees : le compteur
+        // ne porte que sur les nouvelles.
+        const n = boxes.filter(x => x.cb.checked && (mode === "remove" || !x.installed)).length;
+        go.textContent = (mode === "install" ? "Install selected" : "Remove selected") + (n ? " (" + n + ")" : "");
+        go.classList.toggle("danger", mode === "remove");
+        go.disabled = !n;
+        swap.textContent = mode === "install" ? "Remove versions" : "Install more versions";
+        swap.style.display = states.some(x => x.installed) ? "" : "none";
+      };
+      const render = () => {
+        pop.body.innerHTML = "";
+        const intro = document.createElement("div"); intro.className = "pp-note";
+        intro.textContent = mode === "install"
+          ? "Check the versions to install. Versions already on the card stay unless you remove them."
+          : "Check the versions to remove. The core and the other versions stay.";
+        pop.body.appendChild(intro);
+        const list = document.createElement("div"); list.className = "pp-updlist pp-verlist";
+        pop.body.appendChild(list);
+        boxes = states.map(({ v, installed }) => {
+          const lab = document.createElement("label"); lab.className = "ask-check";
+          const cb = document.createElement("input"); cb.type = "checkbox";
+          cb.checked = mode === "install" ? (installed || v === main) : installed;
+          cb.dataset.set = v.set || "";
+          const mainEl = document.createElement("span"); mainEl.className = "pp-vermain";
+          const name = document.createElement("span"); name.className = "pp-vername";
+          name.textContent = v.label || v.title || v.set || "Version";
+          if (v === main) name.textContent += " · main version";
+          const meta = document.createElement("div"); meta.className = "pp-vermeta";
+          const bits = [];
+          if (v.title && v.title !== v.label && v.title !== v.set) bits.push(v.title);
+          if ((v.cores || []).length) bits.push(v.cores.join(", "));
+          meta.textContent = bits.join(" · ");
+          if (v.set){
+            if (bits.length) meta.appendChild(document.createTextNode(" · "));
+            const code = document.createElement("code"); code.textContent = v.set;
+            meta.appendChild(code);
+          }
+          mainEl.append(name, meta);
+          const state = document.createElement("span");
+          state.className = "pp-verstate" + (installed ? " on" : "");
+          state.textContent = installed ? "✓ Installed" : "Not installed";
+          lab.append(cb, mainEl, state);
+          list.appendChild(lab);
+          cb.addEventListener("change", sync);
+          return { v, installed, cb };
+        });
+        sync();
+      };
+      swap.addEventListener("click", () => { mode = mode === "install" ? "remove" : "install"; render(); });
+      go.addEventListener("click", () => {
+        const selected = boxes.filter(x => x.cb.checked).map(x => x.v);
+        finish({ mode, selected });
+        pop.dismiss();
+      });
+      render();
+    });
+  }
   async function rowAction(key, b){
     const g = recByKey(key);
     if (!g) return;
@@ -7845,9 +7983,36 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     const scopePid = corePagePid(g);
     const pid = scopePid || ppid((g.platforms || [])[0] || "");
     const scan = await scanPlatform(pid);
+    const isNgGame = (g.platforms || []).map(ppid).some(x => x === "neogeo" || x === "neomillie" || x === "ng");
+    const versions = isNgGame ? [] : relevantVersions(g, scopePid);
     b.disabled = true;
     showBar();
-    if (await gameInstalled(g, scan, scopePid)){
+    if (versions.length > 1){
+      const inst = await gameInstalled(g, scan, scopePid);
+      if (!inst && !LIB){ askAlert("Pick your ROM library in the sidebar first."); b.disabled = false; return; }
+      const states = await versionStates(g, versions, scopePid);
+      // Jeu installe mais aucune version reconnue (nom de ROM libre) :
+      // la principale represente l'installation existante.
+      if (inst && !states.some(x => x.installed)){
+        const mainState = states.find(x => x.v === (g.versions || [])[0]) || states[0];
+        if (mainState) mainState.installed = true;
+      }
+      const choice = await chooseVersions(g, states, inst ? "remove" : "install");
+      if (choice && choice.selected.length){
+        if (choice.mode === "remove") await uninstall(g, batchLog, scopePid, choice.selected);
+        else if (!LIB) askAlert("Pick your ROM library in the sidebar first.");
+        else {
+          const failed = [];
+          const already = new Set(states.filter(x => x.installed).map(x => x.v));
+          for (const v of choice.selected.filter(v => !already.has(v))){
+            const cap = errCapture(batchLog);
+            if (!(await install(g, cap.log, barProg, v))) failed.push({ v, errs: cap.errs });
+            for (const p2 of (g.platforms || [])) invalidateScan(ppid(p2));
+          }
+          for (const f of failed) installFailedPopup(g.title + (f.v.label ? " — " + f.v.label : ""), f.errs);
+        }
+      }
+    } else if (await gameInstalled(g, scan, scopePid)){
       if (await askConfirm("Remove " + g.title + " from the card?\n\nIts instance JSON and ROM — the core stays.", "Remove", true)) await uninstall(g, batchLog, scopePid);
     } else {
       if (!LIB){ askAlert("Pick your ROM library in the sidebar first."); b.disabled = false; return; }
@@ -9215,7 +9380,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     document.querySelectorAll("#pilot-plattop").forEach(x => x.remove());
     (titleNow.closest(".listtitlerow") || titleNow).before(wrapTop);
   }
-  function openPilotPopup(title, buttons){
+  function openPilotPopup(title, buttons, onDismiss){
     const back = document.createElement("div"); back.className = "ask-back";
     const panel = document.createElement("div"); panel.className = "ask-panel pilot-imgpop";
     panel.setAttribute("role", "dialog");
@@ -9234,7 +9399,8 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     back.appendChild(panel);
     document.body.appendChild(back);
     syncScrollLock();
-    const dismiss = () => { back.remove(); document.removeEventListener("keydown", onKey); syncScrollLock(); };
+    let dismissed = false;
+    const dismiss = () => { if (dismissed) return; dismissed = true; back.remove(); document.removeEventListener("keydown", onKey); syncScrollLock(); if (onDismiss) onDismiss(); };
     const onKey = e => { if (e.key === "Escape") dismiss(); };
     document.addEventListener("keydown", onKey);
     back.addEventListener("click", e => { if (e.target === back) dismiss(); });
