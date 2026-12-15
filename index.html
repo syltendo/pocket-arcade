@@ -601,11 +601,6 @@
      Static data for a few games only; controls drawn on a Pocket visual. */
   .gameopts-btn{font:inherit;font-size:11.5px;font-weight:600;line-height:1.2;margin-left:7px;padding:3px 8px;border-radius:999px;border:1px solid var(--line);background:var(--panel2);color:var(--muted);cursor:pointer;vertical-align:2px;white-space:nowrap}
   .gameopts-btn:hover{border-color:var(--accent);color:var(--accent)}
-  body.lb2 #lb2-gameopts{width:auto;height:auto;border-radius:8px;padding:7px 14px;font-size:13px;line-height:normal;display:flex;align-items:center;gap:7px;background:transparent;border:1px solid rgba(255,255,255,.35);box-shadow:none;color:var(--muted);cursor:pointer}
-  body.lb2 #lb2-gameopts:hover{border-color:rgba(255,255,255,.7);color:var(--text)}
-  body.lb2 #lb2-gameopts[hidden]{display:none}
-  html[data-mode="light"] body.lb2 #lb2-gameopts{border-color:var(--line)}
-  html[data-mode="light"] body.lb2 #lb2-gameopts:hover{border-color:var(--muted)}
   .ask-panel.go-panel{max-width:780px;max-height:92dvh;overflow-y:auto;padding:20px 24px 22px}
   .go-head{display:flex;align-items:center;gap:10px}
   .go-head h3{margin:0;font-size:19px;line-height:1.25;flex:1;min-width:0}
@@ -629,7 +624,9 @@
   .go-swapbar{margin-top:9px;color:var(--muted);font-size:13px}
   .go-pocket .go-lab.swap{cursor:pointer}
   .go-pocket .go-lab.swap:hover,.go-pocket .go-lab.swap:focus{fill:var(--accent);text-decoration:underline;outline:none}
-  .go-pocket .go-lab.swap.selected{fill:var(--accent);font-weight:800;text-decoration:underline}
+  .go-pocket .go-lab.swap.selected{fill:var(--accent);font-weight:800;text-decoration:underline;opacity:.35}
+  .go-panel.carrying,.go-panel.carrying .go-lab.swap{cursor:grabbing}
+  .go-carry{position:fixed;z-index:10001;pointer-events:none;transform:translate(14px,16px) rotate(-3deg);background:var(--accent);color:#fff;font-size:13px;font-weight:750;line-height:1;padding:7px 10px;border-radius:999px;box-shadow:0 8px 24px rgba(0,0,0,.35);white-space:nowrap}
   .go-pocket .go-leader.selected{stroke:var(--accent);stroke-width:2}
   .go-pocket .go-btn.selected,.go-pocket .go-shoulder.selected{stroke:var(--hl);stroke-width:2.6}
   .go-sec{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
@@ -639,11 +636,12 @@
   .go-dip span:first-child{color:var(--muted)}
   .go-dip b{font-weight:600;text-align:right}
   .go-src{margin-top:11px;color:var(--muted);font-size:12px}
-  .go-actions{display:flex;justify-content:space-between;gap:12px;margin-top:16px}
+  .go-actions{display:flex;justify-content:space-between;gap:12px;margin-top:16px}.go-actions-right{display:flex;gap:10px}
   .go-actions button{font:inherit;font-size:14px;font-weight:600;padding:9px 18px;border-radius:9px;border:1px solid var(--accent);background:var(--accent);color:#fff;cursor:pointer}
   .go-actions .go-reset{background:transparent;border-color:var(--line);color:var(--text)}
   .go-actions .go-reset:hover:not(:disabled){border-color:var(--accent);color:var(--accent)}
-  .go-actions .go-reset:disabled{opacity:.45;cursor:default}
+  .go-actions .go-reset:disabled,.go-actions .go-save:disabled{opacity:.45;cursor:default}
+  .go-actions .go-cancel{background:transparent;border-color:var(--line);color:var(--text)}
   @media (max-width:560px){.ask-panel.go-panel{padding:16px}.go-grid{grid-template-columns:1fr}.go-pocket .go-lab{font-size:15px}}
   body.lb2 #lb2-actions{display:flex;flex-direction:column;align-items:flex-start;gap:10px;margin-top:18px;border-top:1px solid var(--line);padding-top:14px}
   body.lb2 #lb2-star{position:static;opacity:1;pointer-events:auto;width:34px;height:30px;font-size:17px;background:var(--panel2);border:1px solid var(--line);border-radius:14px;text-shadow:none;color:var(--muted)}
@@ -2344,9 +2342,12 @@ function openGameOptions(r){
   panel.setAttribute("role", "dialog"); panel.setAttribute("aria-modal", "true");
   panel.setAttribute("aria-label", `Game / Core Options: ${r.title}`);
   const dips = c.dips.map(d => `<div class="go-dip"><span>${esc(d[0])}</span><b>${esc(d[1])}</b></div>`).join("");
-  const originalControls = Object.fromEntries(c.buttons);
-  let controlMap = { ...originalControls }, selectedControl = null;
-  const swapHint = "Click a control label, then another, to swap them. Prototype only \u2014 nothing is written to the card.";
+  const defaultControls = Object.fromEntries(c.buttons);
+  let savedControls = { ...defaultControls };
+  try { const all = JSON.parse(localStorage.getItem("padb_gameopts_proto") || "{}"), saved = all[r.set];
+    if (saved && Object.keys(defaultControls).every(k => Object.values(defaultControls).includes(saved[k])) && new Set(Object.values(saved)).size === Object.keys(defaultControls).length) savedControls = { ...saved }; } catch (e) {}
+  let controlMap = { ...savedControls }, selectedControl = null, carryEl = null;
+  const swapHint = "Click a control label, then another, to swap them. Nothing is saved until you press Save. Prototype only \u2014 Save stores locally in this browser, nothing is written to the card.";
   panel.innerHTML = `<div class="go-head"><h3>${esc(r.title)}</h3><span class="go-proto">Prototype</span>`
     + `<button type="button" class="af-x" data-goclose aria-label="Close"><svg width="15" height="15" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M2 2 L10 10 M10 2 L2 10"/></svg></button></div>`
     + `<div class="go-sub">Game / Core Options · ${esc(c.stick)} · ${esc(c.players)} · ${esc(c.screen)}</div>`
@@ -2354,28 +2355,33 @@ function openGameOptions(r){
     + `<div data-govisual>${pocketVisualSvg(r, c, controlMap, selectedControl)}</div>`
     + `<div class="go-sec"><h4>DIP switches / core options, defaults</h4><div class="go-grid">${dips}</div>`
     + `<div class="go-src">Source: ${esc(c.source)}</div></div>`
-    + `<div class="go-actions"><button type="button" class="go-reset" data-goreset disabled>Reset controls</button><button type="button" data-goclose>Done</button></div>`;
-  const visual = panel.querySelector("[data-govisual]"), swapStatus = panel.querySelector("[data-goswapstatus]"), resetBtn = panel.querySelector("[data-goreset]");
+    + `<div class="go-actions"><button type="button" class="go-reset" data-goreset disabled>Reset controls</button><span class="go-actions-right"><button type="button" class="go-cancel" data-goclose>Cancel</button><button type="button" class="go-save" data-gosave disabled>Save</button></span></div>`;
+  const visual = panel.querySelector("[data-govisual]"), swapStatus = panel.querySelector("[data-goswapstatus]"), resetBtn = panel.querySelector("[data-goreset]"), saveBtn = panel.querySelector("[data-gosave]");
+  const stopCarry = () => { carryEl?.remove(); carryEl = null; panel.classList.remove("carrying"); document.removeEventListener("pointermove", moveCarry, true); };
+  const moveCarry = e => { if (carryEl){ carryEl.style.left = e.clientX + "px"; carryEl.style.top = e.clientY + "px"; } };
+  const startCarry = (text, e) => { stopCarry(); carryEl = document.createElement("div"); carryEl.className = "go-carry"; carryEl.textContent = text; document.body.appendChild(carryEl); panel.classList.add("carrying"); if (e && e.clientX) moveCarry(e); else { const b = panel.getBoundingClientRect(); carryEl.style.left = (b.left + b.width / 2) + "px"; carryEl.style.top = (b.top + 90) + "px"; } document.addEventListener("pointermove", moveCarry, true); };
   const renderControls = (status, focusKey) => {
     visual.innerHTML = pocketVisualSvg(r, c, controlMap, selectedControl);
     if (status) swapStatus.textContent = status;
-    resetBtn.disabled = selectedControl === null && JSON.stringify(controlMap) === JSON.stringify(originalControls);
+    resetBtn.disabled = selectedControl === null && JSON.stringify(controlMap) === JSON.stringify(defaultControls);
+    saveBtn.disabled = JSON.stringify(controlMap) === JSON.stringify(savedControls);
     visual.querySelectorAll("[data-go-key]").forEach(label => {
-      const choose = () => {
+      const choose = e => {
         const key = label.dataset.goKey;
-        if (selectedControl === null){ selectedControl = key; renderControls(`${controlMap[key]} selected \u2014 choose another label to swap.`, key); }
-        else if (selectedControl === key){ selectedControl = null; renderControls(swapHint, key); }
-        else { const first = selectedControl; [controlMap[first], controlMap[key]] = [controlMap[key], controlMap[first]]; selectedControl = null; renderControls(`Swapped ${controlMap[first]} and ${controlMap[key]}. Prototype only \u2014 nothing is written to the card.`, key); }
+        if (selectedControl === null){ selectedControl = key; renderControls(`${controlMap[key]} selected \u2014 choose another label to swap.`, key); startCarry(controlMap[key], e); }
+        else if (selectedControl === key){ selectedControl = null; stopCarry(); renderControls(swapHint, key); }
+        else { const first = selectedControl; [controlMap[first], controlMap[key]] = [controlMap[key], controlMap[first]]; selectedControl = null; stopCarry(); renderControls(`Swapped ${controlMap[first]} and ${controlMap[key]}. Press Save to keep this change.`, key); }
       };
       label.addEventListener("click", choose);
-      label.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " "){ e.preventDefault(); choose(); } });
+      label.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " "){ e.preventDefault(); choose(e); } });
     });
     if (focusKey) visual.querySelector(`[data-go-key="${focusKey}"]`)?.focus();
   };
-  resetBtn.addEventListener("click", () => { controlMap = { ...originalControls }; selectedControl = null; renderControls("Controls reset. " + swapHint); panel.querySelector("[data-goclose]")?.focus(); });
+  resetBtn.addEventListener("click", () => { controlMap = { ...defaultControls }; selectedControl = null; stopCarry(); renderControls("Controls reset. Press Save to keep this change."); saveBtn.focus(); });
+  saveBtn.addEventListener("click", () => { try { const all = JSON.parse(localStorage.getItem("padb_gameopts_proto") || "{}"); all[r.set] = { ...controlMap }; localStorage.setItem("padb_gameopts_proto", JSON.stringify(all)); } catch (e) {} savedControls = { ...controlMap }; selectedControl = null; stopCarry(); renderControls("Saved locally in this browser (prototype). Nothing was written to the card."); });
   renderControls();
-  const done = () => { document.removeEventListener("keydown", onKey, true); back.remove(); syncScrollLock(); };
-  const onKey = e => { if (e.key === "Escape"){ e.preventDefault(); e.stopPropagation(); if (selectedControl !== null){ selectedControl = null; renderControls(swapHint); } else done(); } };
+  const done = () => { stopCarry(); document.removeEventListener("keydown", onKey, true); back.remove(); syncScrollLock(); };
+  const onKey = e => { if (e.key === "Escape"){ e.preventDefault(); e.stopPropagation(); if (selectedControl !== null){ selectedControl = null; stopCarry(); renderControls(swapHint); } else done(); } };
   panel.querySelectorAll("[data-goclose]").forEach(b => b.addEventListener("click", done));
   back.addEventListener("click", e => { if (e.target === back) done(); });
   document.addEventListener("keydown", onKey, true);
@@ -2396,7 +2402,6 @@ function renderLbInfo(r){
   row("Players", playersHtml(r) + (r.coop ? ' <span class="badge b-coop">CO-OP</span>' : "") + (r.comp ? ' <span class="badge b-vs">VERSUS</span>' : ""));
   row("Core", ((r.core_authors && r.core_authors.length) ? r.core_authors.map(pa => `${esc(pa.platform)} (${pa.authors.map(a => esc(a.name)).join(", ")})`).join("<br>") : (r.platforms || []).map(esc).join("<br>")) + (r.versions && r.versions.length ? `<div class="vcount" data-tiphtml="${esc(versionsTipHTML(r))}">${vcountText(r)}</div>` : ""));
   row("Ports", (r.home_ports || []).length ? portsByYear(r).map(p => { const a = (r.ports_aka || {})[p]; const np = (r.ports_np || []).includes(p); return (np ? `<span class="portnp">${esc(p)}</span>` : esc(p)) + (a ? ` <span class="aka">(${esc(a)})</span>` : ""); }).join(", ") : "");  $("lb2-meta").innerHTML = rows.join("");
-  const _go = $("lb2-gameopts"); if (_go) { _go.hidden = !CONTROLS_PROTO[r.set]; _go.dataset.key = keyOf(r); }
   const nt = noteOf(r);
   $("lb2-notes").innerHTML = ((nt && DISP.notes) ? `<div class="gnote">${esc(nt)}</div>` : "") + myNoteHtml(r); // pas de bouton "Add a note" dans la lightbox (Syl, 2026-12-09) : la note existante reste affichee
   const st = $("lb2-star"), inL = inAnyList(keyOf(r));
@@ -2410,8 +2415,6 @@ document.addEventListener("DOMContentLoaded", () => {
   if (_cl) _cl.addEventListener("click", e => { e.stopPropagation(); closeLB(); });
   const _st = $("lb2-star");
   if (_st) _st.addEventListener("click", e => { e.stopPropagation(); if (LB_INFO_ANIM) return; openFavMenu(e.currentTarget, e.currentTarget.dataset.key); if (e.detail) e.currentTarget.blur(); });
-  const _go = $("lb2-gameopts");
-  if (_go) _go.addEventListener("click", e => { e.stopPropagation(); const r = DATA.find(x => keyOf(x) === e.currentTarget.dataset.key); if (r) openGameOptions(r); if (e.detail) e.currentTarget.blur(); });
   document.addEventListener("click", e => {
     const b = e.target.closest(".gameopts-btn");
     if (!b) return;
@@ -3728,7 +3731,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-14 23:19";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-14 23:26";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
 function syncSiteVersion(){ const th = document.querySelector("#tablewrap th.c-snap"); if (th) th.innerHTML = IS_ADMIN ? `<span style="font-size:10px;font-weight:400;color:var(--muted);white-space:nowrap" title="Site version (admin only)">${SITE_VERSION}</span>` : ""; }
 let OVERRIDES = {};        // key -> {fields, updated_at}
 let OVERRIDE_NOTES = {};   // key -> note text carried by an override
@@ -4923,7 +4926,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
 });
 </script>
 <div id="tip" role="tooltip"></div>
-<div id="lightbox" hidden><button id="lb-prev" class="lb-nav" type="button" aria-label="Previous game">‹</button><div id="lb2-wrap"><button id="lb-close" type="button" aria-label="Close"><svg width="15" height="15" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M2 2 L10 10 M10 2 L2 10"/></svg></button><div id="lb2-media"><span id="lb-imgwrap"><img id="lb-img" alt=""><span id="lb-crt-img"></span></span><span id="lb-vidwrap" hidden><video id="lb-vid" muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback x-webkit-airplay="deny"></video><span id="lb-crt"></span><span id="lb-noise" class="snapnoise" hidden></span><button id="lb2-sound" type="button" title="Mute (M)" aria-label="Mute (M)" aria-pressed="true"></button></span><div id="lb-media" role="group" aria-label="Media" hidden></div></div><div id="lb2-info"><div id="lb-cap"></div><div id="lb2-installed" hidden></div><div id="lb2-subs"></div><div id="lb2-meta"></div><div id="lb2-notes"></div><div id="lb2-actions"><button id="lb2-star" class="favbtn" type="button" title="Add to a list" aria-label="Add to a list" hidden>☆ Lists</button><button id="lb2-gameopts" type="button" title="Game / Core Options (prototype)" hidden>Game Options</button><button id="lb2-install" type="button" title="Install this game on the SD card">⬇ Install</button><div id="lb2-prog" hidden><div class="pbar"><div id="lb2-progfill"></div></div><span class="progtext" id="lb2-progtext"></span></div><div id="lb2-pilotlog"></div></div></div></div><button id="lb-next" class="lb-nav" type="button" aria-label="Next game">›</button></div>
+<div id="lightbox" hidden><button id="lb-prev" class="lb-nav" type="button" aria-label="Previous game">‹</button><div id="lb2-wrap"><button id="lb-close" type="button" aria-label="Close"><svg width="15" height="15" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M2 2 L10 10 M10 2 L2 10"/></svg></button><div id="lb2-media"><span id="lb-imgwrap"><img id="lb-img" alt=""><span id="lb-crt-img"></span></span><span id="lb-vidwrap" hidden><video id="lb-vid" muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback x-webkit-airplay="deny"></video><span id="lb-crt"></span><span id="lb-noise" class="snapnoise" hidden></span><button id="lb2-sound" type="button" title="Mute (M)" aria-label="Mute (M)" aria-pressed="true"></button></span><div id="lb-media" role="group" aria-label="Media" hidden></div></div><div id="lb2-info"><div id="lb-cap"></div><div id="lb2-installed" hidden></div><div id="lb2-subs"></div><div id="lb2-meta"></div><div id="lb2-notes"></div><div id="lb2-actions"><button id="lb2-star" class="favbtn" type="button" title="Add to a list" aria-label="Add to a list" hidden>☆ Lists</button><button id="lb2-install" type="button" title="Install this game on the SD card">⬇ Install</button><div id="lb2-prog" hidden><div class="pbar"><div id="lb2-progfill"></div></div><span class="progtext" id="lb2-progtext"></span></div><div id="lb2-pilotlog"></div></div></div></div><button id="lb-next" class="lb-nav" type="button" aria-label="Next game">›</button></div>
 <style>
   .pilot-side{display:flex;flex-direction:column;gap:8px;margin-top:12px}
   .pilot-side button{width:100%;padding:5px 8px;border-radius:7px;border:1px solid var(--accent);background:transparent;color:var(--accent);cursor:pointer;font:inherit;font-size:13.5px}
