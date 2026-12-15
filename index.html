@@ -1862,7 +1862,7 @@ function cardHtml(r){
   const meta2 = [DISP.cols.genre ? ((r.genres && r.genres.length ? r.genres : (r.genre ? [r.genre] : [])).map(g => `<span class="flink" data-genre="${esc(g)}" title="Show only this genre">${esc(g)}</span>`).join(", ") || "—") : "", DISP.cols.players ? playersPart.trim() : ""].filter(Boolean).join(" · ");
   const coreLineHtml = DISP.cols.core ? `<div class="card-meta">${coreLine}</div>` : "";
   return `<div class="card" data-pkey="${esc(keyOf(r))}">
-    ${DISP.cols.snap ? `<div class="card-snap"${r.dar?` style="aspect-ratio:${r.dar}"`:""}>${thumbOf(r) ? `<img class="snap${r.dar?" dar":""}${r.snap_crop?" dar-crop":""}"${r.dar?` data-dar="${r.dar}"`:""} loading="lazy" src="${esc(snapUrl(thumbOf(r)))}" data-lbi="${r._lbi}" alt="" title="Click to enlarge">${vid}` : `<span class="card-nosnap">No screenshot</span>`}${thumbOf(r) ? favBtn : favBtnStatic}</div>` : ""}
+    ${DISP.cols.snap ? `<div class="card-snap"${r.dar?` style="aspect-ratio:${r.dar}"`:""}>${thumbOf(r) ? `<img class="snap${r.dar?" dar":""}"${r.dar?` data-dar="${r.dar}"`:""}${r.snap_crop?` data-snap-crop="1"`:""} loading="lazy" src="${esc(snapUrl(thumbOf(r)))}" data-lbi="${r._lbi}" alt="" title="Click to enlarge">${vid}` : `<span class="card-nosnap">No screenshot</span>`}${thumbOf(r) ? favBtn : favBtnStatic}</div>` : ""}
     <div class="card-body">
       <div class="card-title">${ts.headHtml}${wikiHtml}${kindHtml}${gameOptionsBtnHtml(r)}${adminBtnHtml(r)}</div>
       ${ts.subsHtml}
@@ -1969,7 +1969,7 @@ function apply(){
       : r.brew ? ' <span class="badge b-brew">HOMEBREW</span>' : "")
       + (r.proto ? ' <span class="badge b-proto">PROTO</span>' : "");
     return `<tr data-pkey="${esc(keyOf(r))}">
-    <td class="snapcell c-snap">${thumbOf(r)?`<span class="snapwrap"><img class="snap ${r.vertical?"snap-v":"snap-h"}${r.dar?" dar":""}${r.snap_crop?" dar-crop":""}"${r.dar?` data-dar="${r.dar}" style="aspect-ratio:${r.dar}"`:""} loading="lazy" src="${esc(snapUrl(thumbOf(r)))}" data-title="${esc(r.title)}" data-lbi="${r._lbi}" alt="" title="Click to enlarge">${favBtn}</span>`:`${favBtnStatic}`}</td>
+    <td class="snapcell c-snap">${thumbOf(r)?`<span class="snapwrap"><img class="snap ${r.vertical?"snap-v":"snap-h"}${r.dar?" dar":""}"${r.dar?` data-dar="${r.dar}" style="aspect-ratio:${r.dar}"`:""}${r.snap_crop?` data-snap-crop="1"`:""} loading="lazy" src="${esc(snapUrl(thumbOf(r)))}" data-title="${esc(r.title)}" data-lbi="${r._lbi}" alt="" title="Click to enlarge">${favBtn}</span>`:`${favBtnStatic}`}</td>
     <td class="title"><span class="gtitle">${ts.headHtml}</span>${wikiHtml}${kindHtml}${gameOptionsBtnHtml(r)}${ts.subsHtml}${noteHtml}${myNoteHtml(r)}${myNoteBtn(r)}${adminBtnHtml(r)}</td>
     <td class="c-year">${r.year ? `<span class="flink" data-year="${r.year}" title="Show only ${r.year}">${r.year}</span>` : "—"}</td>
     <td class="c-pub">${r.manufacturer ? `<span class="flink" data-pub="${esc(r.manufacturer)}" title="Show only this publisher">${esc(r.manufacturer)}</span>` : "—"}</td>
@@ -2448,7 +2448,7 @@ function pocketVisualSvg(r, c, mapOverride, selectedKey, renamedMap){
     + `<path class="go-body" d="M240 72h280q10 0 10 10v470q0 26-26 26H256q-26 0-26-26V82q0-10 10-10z"/>`
     + `<rect class="go-glass" x="237" y="79" width="286" height="267" rx="8"/>`
     + `<rect class="go-screen" x="266" y="106" width="228" height="205"/>`
-    + (shot ? `<image class="go-shot" href="${esc(shot)}" x="${shotX}" y="${shotY}" width="${shotW}" height="${shotH}" preserveAspectRatio="${r.snap_crop ? "xMidYMid slice" : "none"}" clip-path="url(#go-screen-clip)"/>`
+    + (shot ? `<image class="go-shot" href="${esc(shot)}" x="${shotX}" y="${shotY}" width="${shotW}" height="${shotH}" preserveAspectRatio="none"${r.snap_crop ? ` onload="snapCropSvg(this,${dar})"` : ""} clip-path="url(#go-screen-clip)"/>`
       : `<text class="go-screentitle" x="380" y="216">${esc(title)}</text>`)
     + `<path class="go-divider" d="M230 346h300"/>`
     + `<path class="go-dpad" d="M281.5 373.5h25v25h25v25h-25v25h-25v-25h-25v-25h25z"/>`
@@ -2501,7 +2501,7 @@ function padVisualSvg(r, c, mapOverride, selectedKey, renamedMap){
     + `<defs><clipPath id="go-monitor-screen-clip"><rect x="166" y="54" width="428" height="240.75"/></clipPath></defs>`
     + `<rect class="go-monitor" x="150" y="38" width="460" height="276" rx="14"/>`
     + `<rect class="go-screen" x="166" y="54" width="428" height="240.75"/>`
-    + (shot ? `<image class="go-shot" href="${esc(shot)}" x="${shotX}" y="${shotY}" width="${shotW}" height="${shotH}" preserveAspectRatio="${r.snap_crop ? "xMidYMid slice" : "none"}" clip-path="url(#go-monitor-screen-clip)"/>`
+    + (shot ? `<image class="go-shot" href="${esc(shot)}" x="${shotX}" y="${shotY}" width="${shotW}" height="${shotH}" preserveAspectRatio="none"${r.snap_crop ? ` onload="snapCropSvg(this,${dar})"` : ""} clip-path="url(#go-monitor-screen-clip)"/>`
       : `<text class="go-screentitle" x="380" y="180">${esc(title)}</text>`)
     + `<path class="go-monitor-stand" d="M350 314h60l14 32h-88z"/>`
     + `<rect class="go-monitor-stand" x="285" y="346" width="190" height="10" rx="5"/>`
@@ -3189,10 +3189,10 @@ function showLBMedia(){
     $("lb-imgwrap").hidden = false;
     $("lb-crt-img").hidden = !DISP.crtsnap;
     lb.style.aspectRatio = ""; lb.style.removeProperty("--lbrn");
-    lb.style.objectFit = r.snap_crop ? "cover" : (r.dar ? "fill" : "");
+    lb.style.objectFit = r.dar ? "fill" : "";
     if (r.dar) { const _dp = r.dar.split("/"); fitLB(lb, +_dp[0], +_dp[1]);
       lb.onload = () => { const d = darRatio(r.dar);
-        if (d && lb.naturalWidth / lb.naturalHeight > d * 1.2) lb.style.objectFit = "cover"; }; }
+        if (r.snap_crop && d && lb.naturalWidth / lb.naturalHeight > d * 1.5) lb.style.objectFit = "cover"; }; }
     else lb.onload = () => fitLB(lb, lb.naturalWidth, lb.naturalHeight);
     lb.src = it.src;
     if (!r.dar && lb.complete && lb.naturalWidth) fitLB(lb, lb.naturalWidth, lb.naturalHeight);
@@ -3480,19 +3480,25 @@ function mixTitleVariant(r){
 }
 function snapUrl(v){ return !v ? v : (String(v).startsWith("http") ? v : "snaps/" + v); }
 function darRatio(dar){ const p = String(dar || "").split("/"); const v = p.length === 2 ? (+p[0]) / (+p[1]) : +dar; return v > 0 ? v : null; }
-// Stored dual-cabinet canvas (World Rally 2 771x240, GP Rider
-// 642x224) with the single screen centred and black sides: crop
-// the sides at display time instead of squashing the whole canvas
-// into the DAR frame. A native single-screen upload is near the
-// DAR, stays fill, and loses nothing (Syl, 2026-12-15).
+// Only explicit dual-cabinet candidates (snap_crop in games.json:
+// World Rally 2, GP Rider) may crop, and only when the stored image
+// is the old padded canvas (~2x the DAR, single screen centred with
+// black sides). Native non-square-pixel snaps are wider than their
+// DAR by design (CPS1/2/3 384x224 in a 4/3 frame = 1.29x) and must
+// stretch (fill), never crop (Syl, 2026-12-15).
 function snapWideCrop(img, dar){
   const d = darRatio(dar);
-  if (d && img.naturalWidth && img.naturalWidth / img.naturalHeight > d * 1.2)
+  if (d && img.naturalWidth && img.naturalWidth / img.naturalHeight > d * 1.5)
     img.classList.add("dar-crop");
+}
+function snapCropSvg(el, dar){
+  const im = new Image();
+  im.onload = () => { if (im.naturalWidth / im.naturalHeight > dar * 1.5) el.setAttribute("preserveAspectRatio", "xMidYMid slice"); };
+  im.src = el.getAttribute("href");
 }
 document.addEventListener("load", e => {
   const img = e.target;
-  if (img && img.tagName === "IMG" && img.classList.contains("snap") && img.dataset.dar)
+  if (img && img.tagName === "IMG" && img.classList.contains("snap") && img.dataset.dar && img.dataset.snapCrop)
     snapWideCrop(img, img.dataset.dar);
 }, true);
 function thumbOf(r){ return DISP.thumb === "title" ? (titleSnapOf(r) || r.snap) : (r.snap || titleSnapOf(r)); }
@@ -4386,7 +4392,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-15 15:39";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-15 15:44";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
 function syncSiteVersion(){ const th = document.querySelector("#tablewrap th.c-snap"); if (th) th.innerHTML = IS_ADMIN ? `<span style="font-size:10px;font-weight:400;color:var(--muted);white-space:nowrap" title="Site version (admin only)">${SITE_VERSION}</span>` : ""; }
 let OVERRIDES = {};        // key -> {fields, updated_at}
 let OVERRIDE_NOTES = {};   // key -> note text carried by an override
@@ -4602,7 +4608,8 @@ async function afProcessImage(file, field){
   // back into the old frame (Syl, 2026-12-15).
   const pad = tw && Math.abs(bmp.width / bmp.height - tw / th) / (tw / th) <= 0.02;
   const dar = darRatio(EDIT.base.dar || (EDIT.rec && EDIT.rec.dar));
-  if (pad && dar && tw / th > dar * 1.2) {
+  const cropCandidate = EDIT.base.snap_crop || (EDIT.rec && EDIT.rec.snap_crop);
+  if (pad && cropCandidate && dar && tw / th > dar * 1.5) {
     // Upload is the old dual-cabinet canvas itself (single screen
     // centred, black sides): store only the centred DAR crop, so
     // the preview and the site stop showing the black padding.
@@ -4627,7 +4634,8 @@ function afSetPreview(prev, src){
   img.alt = "";
   img.onload = () => {
     const dar = darRatio(EDIT && (EDIT.base.dar || (EDIT.rec && EDIT.rec.dar)));
-    if (dar && img.naturalWidth / img.naturalHeight > dar * 1.2) {
+    const cropCandidate = EDIT && (EDIT.base.snap_crop || (EDIT.rec && EDIT.rec.snap_crop));
+    if (cropCandidate && dar && img.naturalWidth / img.naturalHeight > dar * 1.5) {
       img.style.aspectRatio = String(dar);
       img.style.objectFit = "cover";
     }
