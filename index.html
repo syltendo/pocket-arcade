@@ -3453,7 +3453,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-14 19:26";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-14 20:02";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
 function syncSiteVersion(){ const th = document.querySelector("#tablewrap th.c-snap"); if (th) th.innerHTML = IS_ADMIN ? `<span style="font-size:10px;font-weight:400;color:var(--muted);white-space:nowrap" title="Site version (admin only)">${SITE_VERSION}</span>` : ""; }
 let OVERRIDES = {};        // key -> {fields, updated_at}
 let OVERRIDE_NOTES = {};   // key -> note text carried by an override
@@ -6035,23 +6035,64 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   async function convertFromMame(main, L, givenRecipe){
     let mraText = givenRecipe && givenRecipe.recipe ? givenRecipe.recipe : givenRecipe;
     const patches = (givenRecipe && givenRecipe.patches) || [];
+    let derived = false;
     if (!mraText){
       L("Fetching the MRA recipe for " + main.title + "…");
       try { mraText = await fetchMra(main.title); }
-      catch (e){ L("MRA recipe not found for this game (" + e.message + ").", "err"); return null; }
+      catch (e){
+        // Jotego ne publie souvent la recette que pour la version
+        // principale (ex. The Punisher World, pas USA/Hispanic) :
+        // on derive celle de la version choisie depuis la principale,
+        // memes sockets, chips regionaux substitues plus bas.
+        if (!main.parentTitle || main.parentTitle === main.title){
+          L("MRA recipe not found for this game (" + e.message + ").", "err"); return null;
+        }
+        try { mraText = await fetchMra(main.parentTitle); derived = true; }
+        catch (e2){ L("MRA recipe not found for this game (" + e.message + ").", "err"); return null; }
+        mraText = mraText.replace(/\sasm_md5="[^"]*"/, "");
+        L("No recipe for this version — deriving it from " + main.parentTitle + " (same board layout).");
+      }
     }
     const zipNames = new Set(mraZipNames(mraText, main));
     if (main.set) zipNames.add((main.set + ".zip").toLowerCase());
-    const zipMaps = [], foundZips = [];
+    const zipMaps = [], foundZips = [], zipMapNames = [];
     for (const zn of zipNames){
       const fh = await findFile(LIB, zn, 0);
       if (!fh) continue;
       foundZips.push(zn);
+      zipMapNames.push(zn);
       zipMaps.push(await unzip(await (await fh.getFile()).arrayBuffer()));
     }
     if (!zipMaps.length){
       L("MAME zip not found in your library (looked for: " + [...zipNames].join(", ") + ").", "err");
       return null;
+    }
+    if (derived){
+      // Chips absents tels quels (prefixe regional different, ex.
+      // pse_26.11e -> psu_26.11e) : substitues par le seul fichier
+      // des zips portant le meme suffixe de socket (.11e) ; leur
+      // crc de recette, celui de l'autre region, est retire.
+      const inZips = new Set(), inMainZip = new Set();
+      zipMaps.forEach((zm, i) => {
+        for (const n of zm.keys()){
+          const b = n.split("/").pop().toLowerCase();
+          inZips.add(b);
+          if (zipMapNames[i] === (main.set + ".zip").toLowerCase()) inMainZip.add(b);
+        }
+      });
+      mraText = mraText.replace(/<part\b[^>]*>/g, tag => {
+        const nm = (tag.match(/\bname="([^"]*)"/) || [])[1];
+        if (!nm || !nm.includes(".")) return tag;
+        const suffix = nm.slice(nm.lastIndexOf(".")).toLowerCase();
+        // Le zip de la version choisie prime : meme si le zip parent
+        // contient le chip d'origine (pse_26.11e), c'est le chip
+        // regional du clone (psu_26.11e) qui doit etre assemble.
+        let cand = [...inMainZip].filter(b => b.endsWith(suffix) && b !== nm.toLowerCase());
+        if (cand.length !== 1 && !inZips.has(nm.toLowerCase()))
+          cand = [...inZips].filter(b => b.endsWith(suffix));
+        if (cand.length !== 1) return tag;
+        return tag.replace(/\bname="[^"]*"/, 'name="' + cand[0] + '"').replace(/\scrc="[^"]*"/, "");
+      });
     }
     L("Assembling " + main.set + ".rom from " + foundZips.join(" + ") + "…");
     const info = (givenRecipe && givenRecipe.recipe) ? givenRecipe : null;
@@ -6970,7 +7011,8 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       const readyBad = !!found && !!expect && ((expect.sizeExact && foundSize !== expect.sizeExact) || (expect.sizeMax && foundSize > expect.sizeMax));
       if (!found && core.coreId.startsWith("jotego.")){
         L("Ready-made " + romName + " not in your library — trying conversion from your MAME zips…");
-        const bytes = await convertFromMame(main, L);
+        const pv = (g.versions || []).find(v => !v.alt) || (g.versions || [])[0];
+        const bytes = await convertFromMame(pv && pv.set !== main.set ? { ...main, parentTitle: pv.title, parentSet: pv.set } : main, L);
         if (bytes){
           if (prog) prog.update(null, "Writing " + romName + "…");
           if (verifyRom(bytes, expect, romName, L)){
@@ -7929,7 +7971,9 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
         go.classList.toggle("danger", mode === "remove");
         go.disabled = !n;
         swap.textContent = mode === "install" ? "Remove versions" : "Install more versions";
-        swap.style.display = !single && states.some(x => x.installed) ? "" : "none";
+        // "Install more versions" seulement s'il reste une version a installer,
+        // "Remove versions" seulement si une version est installee.
+        swap.style.display = !single && (mode === "install" ? states.some(x => x.installed) : states.some(x => !x.installed)) ? "" : "none";
       };
       const render = () => {
         pop.body.innerHTML = "";
