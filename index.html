@@ -2335,7 +2335,8 @@ const LB2 = true;
 // Save writes DIP/core options to Settings persist. Control remap and
 // rename edit the per-version Input preset (or core input.json): the
 // Pocket's own input_persist.json format is not verified, so an existing
-// one blocks control writes instead of being guessed at.
+// one is never guessed at: Save asks for explicit confirmation, backs it
+// up as .bak-pocket-arcade, removes it, then writes the controls.
 let SETTINGS = null, SETTINGS_PROMISE = null;
 function ensureSettings(){
   if (SETTINGS) return Promise.resolve(SETTINGS);
@@ -2756,7 +2757,7 @@ async function openGameOptions(r){
     if (cardDips && Object.keys(cardDips).length)
       draft.savedDips = { ...draft.defaultDips, ...cardDips };
     if (state.inputPersistExists)
-      notes.push("Pocket input_persist.json present (control writes blocked until it is reset in the Pocket)");
+      notes.push("Pocket input_persist.json present (Save will ask to back it up and remove it before writing controls)");
     if (!state.coreInstalled) notes.push("core not installed on card");
     else if ((entry.input?.[1] === 2 || entry.interact?.[1] === 2) && !state.instanceExists)
       notes.push("this version is not installed on card");
@@ -2823,9 +2824,34 @@ async function openGameOptions(r){
     dipBox.innerHTML = dipsHtml(); wireDips(); selectedControl = null; stopCarry();
     renderControls(`Options reset to author defaults for ${entryLabel(activeEntry)} (draft only — press Save to remove saved persist values and restore the author preset).`);
   });
+  let inputPersistConfirmOpen = false;
+  const confirmInputPersistRemoval = async () => {
+    const path = "Settings/" + activeEntry.coreDir + "/Input/_core/input_persist.json";
+    inputPersistConfirmOpen = true;
+    try {
+      return await askConfirm(path + " exists on the card and would override the Input preset.\n\n"
+        + "Its format is not verified, so Pocket Arcade will not guess or overwrite it. "
+        + "Back it up as " + path + ".bak-pocket-arcade (an existing backup is kept, never overwritten), "
+        + "remove the original, then save these controls?\n\n"
+        + "This resets the Pocket's saved control mapping for the whole " + activeEntry.coreDir
+        + " core, like resetting it in the Pocket itself. The backup stays on the card.",
+        "Back up, remove and Save", true);
+    } finally { inputPersistConfirmOpen = false; }
+  };
   saveBtn.addEventListener("click", async () => {
     if (saving || saveBtn.disabled) return;
     closeRename(true);
+    const controlsDirty = resetRequested
+      || JSON.stringify(controlAssign) !== JSON.stringify(savedAssign)
+      || JSON.stringify(controlNames) !== JSON.stringify(savedNames);
+    let removeInputPersist = false;
+    if (controlsDirty && activeEntry.input?.[1] && cardState?.inputPersistExists){
+      if (!(await confirmInputPersistRemoval())){
+        renderControls("Save cancelled — input_persist.json left untouched and your draft kept.");
+        return;
+      }
+      removeInputPersist = true;
+    }
     saving = true; versionSel.disabled = true; renderControls("Saving settings to the SD card…");
     try {
       const targetOf = idx => Object.keys(controlAssign).find(k => k !== "__other" && controlAssign[k].includes(idx)) || null;
@@ -2835,14 +2861,27 @@ async function openGameOptions(r){
         candidates: candidatePaths(activeEntry),
         inputScope: activeEntry.input?.[1] || 0,
         interactScope: activeEntry.interact?.[1] || 0,
-        reset: resetRequested,
+        reset: resetRequested, removeInputPersist,
         controls: authorItems.map((item, idx) => ({ ...item, authorName: item.name, name: controlNames[idx],
           target: targetOf(idx), savedName: savedNames[idx], savedTarget: savedTargetOf(idx) })),
         dips: activeC.vars.map((v, i) => ({ id: v[0], name: v[1], type: v[2],
           val: Number(dipMap[i]), savedVal: Number(savedDips[i]),
           defaultVal: Number(defaultDips[i]), persist: !!v[5], options: v[4].length })),
       };
-      const result = await window.pilotSaveSettings(payload);
+      let result = await window.pilotSaveSettings(payload);
+      if (!result?.ok && result?.needsInputPersistConfirmation && !removeInputPersist){
+        // The file appeared (or was missed) after card state was read:
+        // ask now, then retry the same Save once.
+        renderControls("Confirmation needed before saving controls…");
+        if (!(await confirmInputPersistRemoval())){
+          saving = false; versionSel.disabled = false;
+          renderControls("Save cancelled — input_persist.json left untouched and your draft kept.");
+          return;
+        }
+        removeInputPersist = true; payload.removeInputPersist = true;
+        renderControls("Saving settings to the SD card…");
+        result = await window.pilotSaveSettings(payload);
+      }
       if (!result?.ok) throw new Error(result?.message || "Save failed.");
       savedAssign = cloneAssign(controlAssign); savedNames = { ...controlNames };
       savedControls = { ...controlMap }; savedDips = { ...dipMap };
@@ -2852,6 +2891,7 @@ async function openGameOptions(r){
       if (draft) Object.assign(draft, snapshotDraft());
       dipBox.innerHTML = dipsHtml(); wireDips();
       if (cardState && typeof result.hasPersist === "boolean") cardState.hasPersist = result.hasPersist;
+      if (cardState && result.inputPersistRemoved) cardState.inputPersistExists = false;
       saving = false; versionSel.disabled = false;
       renderControls(result.message);
     } catch (e) {
@@ -2868,6 +2908,7 @@ async function openGameOptions(r){
     if (focusSegment) panel.querySelector(`[data-govisualmode="${mode}"]`)?.focus();
   };
   onKey = e => {
+    if (inputPersistConfirmOpen) return; // the confirmation modal owns the keyboard
     if (e.key === "Escape"){
       e.preventDefault(); e.stopPropagation();
       if (renameEditor) closeRename(false);
@@ -4230,7 +4271,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-15 01:52";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-15 01:56";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
 function syncSiteVersion(){ const th = document.querySelector("#tablewrap th.c-snap"); if (th) th.innerHTML = IS_ADMIN ? `<span style="font-size:10px;font-weight:400;color:var(--muted);white-space:nowrap" title="Site version (admin only)">${SITE_VERSION}</span>` : ""; }
 let OVERRIDES = {};        // key -> {fields, updated_at}
 let OVERRIDE_NOTES = {};   // key -> note text carried by an override
@@ -9625,8 +9666,9 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   // definition the Pocket reads — Presets/<core>/Input/<asset>.json
   // per version, Cores/<core>/input.json whole-core — with a one-time
   // .bak-pocket-arcade backup. If input_persist.json exists it would
-  // override that definition, so control writes are refused (DIP-only
-  // saves still work) until it is reset in the Pocket itself.
+  // override that definition: after explicit user confirmation it is
+  // backed up (.bak-pocket-arcade, never overwritten) and removed,
+  // then the controls are saved. DIP-only saves never touch it.
   const SETTINGS_CANON_KEY = { A: "pad_btn_a", B: "pad_btn_b", X: "pad_btn_x", Y: "pad_btn_y",
     L: "pad_trig_l", R: "pad_trig_r", Start: "pad_btn_start", Select: "pad_btn_select" };
   function settingsTargetKey(item, target){
@@ -9737,8 +9779,31 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     report.written.push(parts.join("/") + " (author preset installed)");
     return { parts, doc: await readCardJSON(parts), installed: true };
   }
+  // Remove input_persist.json only with its exact current content in
+  // the .bak-pocket-arcade backup: an existing backup with different
+  // content is never overwritten, and nothing is deleted then.
+  async function settingsRemoveInputPersist(parts, report){
+    const text = await readCardText(parts);
+    if (text === null) return;
+    const bak = [...parts.slice(0, -1), parts[parts.length - 1] + ".bak-pocket-arcade"];
+    const bakText = await readCardText(bak);
+    if (bakText !== null && bakText !== text)
+      throw new Error("Backup " + bak.join("/") + " already exists with different content — refusing to overwrite it or delete "
+        + parts.join("/") + ". Rename or remove that backup first, then Save again.");
+    if (bakText === null){
+      await writeFile(SD, bak, new TextEncoder().encode(text));
+      if (await readCardText(bak) !== text) throw new Error("Backup verification failed for " + parts.join("/"));
+      report.backups.push(bak.join("/"));
+    }
+    const dir = await getDir(SD, parts.slice(0, -1), false);
+    const fh = dir && await getFileH(dir, parts[parts.length - 1]);
+    if (fh) await dir.removeEntry(fh.name);
+    if (await readCardFile(parts)) throw new Error("Could not delete " + parts.join("/"));
+    report.deleted.push(parts.join("/"));
+    report.inputPersistRemoved = true;
+  }
   async function pilotSaveSettings(payload){
-    const report = { written: [], deleted: [], backups: [] };
+    const report = { written: [], deleted: [], backups: [], inputPersistRemoved: false };
     try {
       if (!SD) return { ok: false, message: "Mount your SD card first." };
       const { entry, candidates, inputScope, interactScope, reset } = payload;
@@ -9752,11 +9817,13 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       const controlsDirty = reset || payload.controls.some(c =>
         c.target !== c.savedTarget || c.name !== c.savedName);
       const dipsDirty = reset || payload.dips.some(d => d.persist && d.options && d.val !== d.savedVal);
-      if (controlsDirty && inputScope && state.inputPersistExists)
-        return { ok: false, message: "Control changes were not saved: Settings/" + coreDir
-          + "/Input/_core/input_persist.json exists on the card and would override the Input preset. "
-          + "Its format is not verified, so Pocket Arcade will not guess or overwrite it — reset the "
-          + "control mapping in the Pocket itself first. DIP/option changes can still be saved on their own." };
+      const inputPersistParts = ["Settings", coreDir, "Input", "_core", "input_persist.json"];
+      if (controlsDirty && inputScope && state.inputPersistExists && !payload.removeInputPersist)
+        return { ok: false, needsInputPersistConfirmation: true, inputPersistPath: inputPersistParts.join("/"),
+          message: "Control changes were not saved yet: " + inputPersistParts.join("/")
+          + " exists on the card and would override the Input preset. Confirm backing it up as "
+          + inputPersistParts.join("/") + ".bak-pocket-arcade and removing it, then Save again. "
+          + "DIP/option changes can still be saved on their own." };
       const releaseRef = { files: null };
       // --- Controls: edit Input preset / core input.json ---
       if (inputScope && controlsDirty){
@@ -9787,6 +9854,12 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
             + (report.written.length ? " Already written: " + report.written.join(", ") + "." : "") };
           if (reset){ m.name = c.authorName || m.name; m.key = c.key; }
           else { m.name = String(c.name).slice(0, 19); if (c.target) m.key = settingsTargetKey(c, c.target); }
+        }
+        // Confirmed removal happens only now, after the Input
+        // definition was found and validated, just before writing it.
+        if (state.inputPersistExists){
+          await settingsRemoveInputPersist(inputPersistParts, report);
+          state.inputPersistExists = false;
         }
         if (!(reset && inputScope === 2 && report.written.some(w => w.startsWith(parts.join("/")))))
           await settingsWriteJSON(parts, doc, report);
