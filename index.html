@@ -4322,7 +4322,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-15 09:23";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-15 09:37";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
 function syncSiteVersion(){ const th = document.querySelector("#tablewrap th.c-snap"); if (th) th.innerHTML = IS_ADMIN ? `<span style="font-size:10px;font-weight:400;color:var(--muted);white-space:nowrap" title="Site version (admin only)">${SITE_VERSION}</span>` : ""; }
 let OVERRIDES = {};        // key -> {fields, updated_at}
 let OVERRIDE_NOTES = {};   // key -> note text carried by an override
@@ -9444,6 +9444,36 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   function sameBytes(a, b){
     return !!a && !!b && a.length === b.length && a.every((v, i) => v === b[i]);
   }
+  // A preset file can exist at the mirror path yet be unusable on
+  // the Pocket: empty mappings (core-level template) or an Interact
+  // whose variables are all disabled (Jotego CPS2 ships such a dummy
+  // DIP preset -- no DIP menu there is author design, not a filing
+  // bug). Such a destination must not block Repair forever just
+  // because it exists (CPS2 Controls still inert after Repair,
+  // Syl 2026-12-15): a usable source replaces it, after a one-time
+  // .bak-pocket-arcade backup. Unparseable files are kept as-is --
+  // they may be user-edited in a form we cannot judge.
+  function presetUsable(kind, bytes){
+    if (!kind || !bytes || !bytes.length) return !!bytes && bytes.length > 0;
+    let doc;
+    try { doc = JSON.parse(new TextDecoder().decode(bytes)); } catch (e) { return true; }
+    if (kind === "Input"){
+      const ctrls = (doc.input && doc.input.controllers) || [];
+      return ctrls.some(c => ((c && c.mappings) || []).length > 0);
+    }
+    const vars = (doc.interact && doc.interact.variables) || [];
+    return vars.some(v => v && v.enabled !== false);
+  }
+  async function writeMirrorDest(destParts, bytes, replaced){
+    if (replaced){
+      const bak = [...destParts.slice(0, -1), destParts[destParts.length - 1] + ".bak-pocket-arcade"];
+      if (!(await cardFileBytes(bak))) await writeFile(SD, bak, replaced);
+    }
+    await writeFile(SD, destParts, bytes);
+    const back = await cardFileBytes(destParts);
+    if (!sameBytes(back, bytes))
+      throw new Error("Write verification failed for " + destParts.join("/"));
+  }
   // Align the mirror files for one game onto destAsset, taking the
   // first existing source candidate per file. A source is removed
   // only when its instance JSON no longer lives at that source path
@@ -9467,24 +9497,29 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
         const bytes = await cardFileBytes(parts);
         if (bytes) found.push({ asset, parts, bytes });
       }
-      if (dest){
+      if (dest && presetUsable(mirror.kind, dest)){
         stats.kept++;
         for (const f of found)
           if (sameBytes(dest, f.bytes) && !(await cardFileBytes(["Assets", ...f.asset])))
             await removeCardFile(f.parts);
         continue;
       }
-      if (!found.length){
+      const usable = found.filter(f => presetUsable(mirror.kind, f.bytes));
+      if (dest && !usable.length){
+        // Only dummy/empty copies exist (author design, e.g. CPS2
+        // DIP): nothing usable to align, do not report missing.
+        if (found.length || !mirror.kind) stats.kept++;
+        else { stats.missing++; stats.missingKinds.push(mirror.kind); }
+        continue;
+      }
+      if (!usable.length){
         // No Settings persist file is normal (no saved DIP values);
         // only missing author presets are worth reporting/fetching.
         if (mirror.kind){ stats.missing++; stats.missingKinds.push(mirror.kind); }
         continue;
       }
-      const src = found[0];
-      await writeFile(SD, destParts, src.bytes);
-      const back = await cardFileBytes(destParts);
-      if (!sameBytes(back, src.bytes))
-        throw new Error("Write verification failed for " + destParts.join("/"));
+      const src = usable[0];
+      await writeMirrorDest(destParts, src.bytes, dest);
       if (!(await cardFileBytes(["Assets", ...src.asset]))) await removeCardFile(src.parts);
       stats.repaired++;
     }
@@ -9549,11 +9584,34 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   // destination that already exists is never overwritten.
   async function repairFiledMirrors(dbPid, core, L){
     const pid = core.pid || dbPid, coreId = core.coreId;
-    const entries = await filedGameEntries(dbPid, core);
-    if (!entries.length){ L("No filed games found for " + coreId + " — nothing to repair.", "err"); return; }
+    const genreOf = genreResolver(dbPid);
+    // Every instance location, not only genre-filed games: a root or
+    // _alternatives JSON whose preset was filed away (or cleaned as
+    // an orphan) is just as inert on the Pocket (CPS2, 2026-12-15).
+    const entries = [...(await filedGameEntries(dbPid, core))];
+    const seenAsset = new Set(entries.map(e => e.asset.join("/").toLowerCase()));
+    const addEntry = (name, asset, alt) => {
+      const key = asset.join("/").toLowerCase();
+      if (seenAsset.has(key)) return;
+      seenAsset.add(key);
+      entries.push({ name, genre: genreOf(name), alt: !!alt, asset });
+    };
+    for (const name of await listJsons(["Assets", pid, coreId]))
+      addEntry(name, [pid, coreId, name], false);
+    for (const name of await listJsons(["Assets", pid, coreId, "_alternatives"]))
+      addEntry(name, [pid, coreId, "_alternatives", name], true);
+    for (const name of await platformRootJsons(dbPid, pid, coreId))
+      addEntry(name, [pid, name], false);
+    if (!entries.length){ L("No games found for " + coreId + " — nothing to repair.", "err"); return; }
     const stats = { repaired: 0, kept: 0, missing: 0, failed: 0 }, needs = [];
     for (const entry of entries){
-      const sources = mirrorSourceAssets(pid, coreId, entry.name, entry.genre, entry.alt);
+      const g = entry.genre;
+      const sources = [
+        [pid, coreId, entry.name], [pid, entry.name],
+        ...(g ? [[pid, coreId, g, entry.name], [pid, g, entry.name]] : []),
+        [pid, coreId, "_alternatives", entry.name],
+        ...(g ? [[pid, coreId, g, "_alternatives", entry.name], [pid, g, "_alternatives", entry.name]] : []),
+      ];
       try {
         const part = await alignMirrorCandidates(coreId, sources, entry.asset);
         addMirrorStats(stats, part);
@@ -9567,22 +9625,22 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
         const files = await unzip(await fetchZipBytes(core.url, null));
         for (const need of needs) for (const kind of need.kinds){
           const data = releasePresetData(files, coreId, kind, need.sources, need.entry.name);
-          // The author ships no such preset: nothing is missing.
-          if (!data){ stats.missing--; continue; }
+          // The author ships no usable preset (absent, or a dummy
+          // like CPS2 DIP): nothing is missing.
+          if (!data || !presetUsable(kind, data)){ stats.missing--; continue; }
           const destParts = ["Presets", coreId, kind, ...need.entry.asset];
-          if (await cardFileBytes(destParts)){ stats.kept++; stats.missing--; continue; }
-          await writeFile(SD, destParts, data);
-          const back = await cardFileBytes(destParts);
-          if (!sameBytes(back, data)) throw new Error("Write verification failed for " + destParts.join("/"));
+          const dest = await cardFileBytes(destParts);
+          if (dest && presetUsable(kind, dest)){ stats.kept++; stats.missing--; continue; }
+          await writeMirrorDest(destParts, data, dest);
           stats.repaired++; stats.missing--;
         }
       } catch (e) { unresolved = e.message; }
     }
     L("Repair Controls/DIP presets: " + stats.repaired + " file(s) aligned for " + entries.length
-      + " filed game(s), " + stats.kept + " already in place"
+      + " game(s), " + stats.kept + " already in place"
       + (stats.missing ? ", " + stats.missing + " preset(s) not found" + (unresolved ? " (" + unresolved + ")" : "") : "")
       + (stats.failed ? ", " + stats.failed + " alignment failure(s)" : "")
-      + ". Existing files were never overwritten.", stats.missing || stats.failed ? "err" : "ok");
+      + ". Existing usable files were never overwritten.", stats.missing || stats.failed ? "err" : "ok");
   }
   function baseGenreMap(gmap){
     const m = {};
@@ -9905,7 +9963,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       repairBtn.type = "button"; repairBtn.className = "pp-orgbtn";
       repairBtn.textContent = "Repair Controls/DIP presets";
       repairBtn.title = "Align Controls and DIP files with filed games; existing files are never overwritten";
-      repairBtn.disabled = !filed;
+      repairBtn.disabled = !(filed || root.length || alts);
       repairBtn.addEventListener("click", async () => { repairBtn.disabled = true; await repairFiledMirrors(dbPid, core, pop.collect); await render(); });
       row.append(fileBtn, backBtn, repairBtn);
       pop.body.appendChild(row);
