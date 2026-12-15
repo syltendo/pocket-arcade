@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&display=swap" rel="stylesheet">
 <meta name="description" content="Pocket Arcade: a searchable catalog of arcade games playable on the Analogue Pocket via openFPGA cores. One entry per game, with all its versions and every platform/core that runs it. Filter by genre, players, publisher, year, core and screen orientation.">
-<script>try{var _t=localStorage.getItem("padb_theme");if(_t==="konami")_t="sf2";if(_t==="don")_t="kon";if(_t==="pit")_t="mak";if(_t==="inv")_t="capcom";if(_t&&_t!=="capcom")document.documentElement.dataset.theme=_t;var _m=localStorage.getItem("padb_mode");if(_m!=="day"&&_m!=="night")_m="auto";document.documentElement.dataset.modePref=_m;document.documentElement.dataset.mode=(_m==="day"||(_m==="auto"&&matchMedia("(prefers-color-scheme: light)").matches))?"light":"dark";}catch(e){}</script>
+<script>try{var _t=localStorage.getItem("padb_theme");if(_t==="konami")_t="sf2";if(_t==="don")_t="kon";if(_t==="pit")_t="mak";if(_t==="inv")_t="capcom";if(_t&&_t!=="capcom")document.documentElement.dataset.theme=_t;var _m=localStorage.getItem("padb_mode");if(_m!=="auto"&&_m!=="day"&&_m!=="night")_m="night";document.documentElement.dataset.modePref=_m;document.documentElement.dataset.mode=(_m==="day"||(_m==="auto"&&matchMedia("(prefers-color-scheme: light)").matches))?"light":"dark";}catch(e){}</script>
 <style>
   :root{
     --bg:#0d1117; --panel:#161b22; --panel2:#1c2330; --line:#2a3242;
@@ -948,7 +948,7 @@
         <label>Theme <span style="text-transform:none;letter-spacing:0">(because black &amp; white is boring)</span></label>
         <div class="titleswitch themeswitch" role="group" aria-label="Theme"><button type="button" data-theme-v="capcom" class="on">CAP</button><button type="button" data-theme-v="outrun">OUT</button><button type="button" data-theme-v="sf2">SF2</button><button type="button" data-theme-v="pacman">PAC</button><button type="button" data-theme-v="kon">KON</button><button type="button" data-theme-v="mak">MAK</button><button type="button" data-theme-v="dig">DIG</button><button type="button" data-theme-v="har">HAR</button><button type="button" data-theme-v="neogeo">NEO</button></div>
         <label style="margin-top:12px">Appearance</label>
-        <div class="titleswitch modeswitch" role="group" aria-label="Appearance"><button type="button" data-mode-v="auto" class="on">Auto</button><button type="button" data-mode-v="day" title="Day" aria-label="Day"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></button><button type="button" data-mode-v="night" title="Night" aria-label="Night"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button></div>
+        <div class="titleswitch modeswitch" role="group" aria-label="Appearance"><button type="button" data-mode-v="auto">Auto</button><button type="button" data-mode-v="day" title="Day" aria-label="Day"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></button><button type="button" data-mode-v="night" class="on" title="Night" aria-label="Night"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button></div>
       </div>
     </div>
   </div>
@@ -4364,7 +4364,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-15 14:35";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-15 14:48";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
 function syncSiteVersion(){ const th = document.querySelector("#tablewrap th.c-snap"); if (th) th.innerHTML = IS_ADMIN ? `<span style="font-size:10px;font-weight:400;color:var(--muted);white-space:nowrap" title="Site version (admin only)">${SITE_VERSION}</span>` : ""; }
 let OVERRIDES = {};        // key -> {fields, updated_at}
 let OVERRIDE_NOTES = {};   // key -> note text carried by an override
@@ -5493,8 +5493,9 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   // Appearance Auto/Day/Night lives under the themes in the user
   // menu; the preference is stored apart from the theme, Auto follows
   // the system and reacts live to prefers-color-scheme changes.
-  let MODE = "auto";
-  try { MODE = localStorage.getItem("padb_mode") || "auto"; if (!["auto", "day", "night"].includes(MODE)) MODE = "auto"; } catch(e) {}
+  // Default is Night; a stored preference (auto/day/night) is kept.
+  let MODE = "night";
+  try { MODE = localStorage.getItem("padb_mode") || "night"; if (!["auto", "day", "night"].includes(MODE)) MODE = "night"; } catch(e) {}
   const MODE_MQ = window.matchMedia ? matchMedia("(prefers-color-scheme: light)") : null;
   function applyMode(){
     const light = MODE === "day" || (MODE === "auto" && MODE_MQ && MODE_MQ.matches);
@@ -6204,7 +6205,8 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     }
     return [chars, mapIndex];
   }
-  function assembleMra(mraText, zipMaps){
+  function assembleMra(mraText, zipMaps, opts){
+    const applyPatch = !!(opts && opts.applyPatch);
     const byName = new Map(), byCrc = new Map();
     for (const zm of zipMaps) for (const [name, data] of zm){
       const base = name.split("/").pop().toLowerCase();
@@ -6277,18 +6279,39 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       const repeat = el.getAttribute("repeat") ? mraInt(el.getAttribute("repeat")) : 1;
       for (let i = 0; i < repeat; i++) chunks.push(buf);
     };
+    const patches = [];
     for (const child of romEl.children){
       if (child.tagName === "part") emitPart(child);
       else if (child.tagName === "interleave" || child.tagName === "group") emitInterleave(child);
-      else if (child.tagName === "patch") { /* MiSTer only: the Pocket asm_md5 is the unpatched assembly */ }
+      else if (child.tagName === "patch"){
+        // Jotego : MiSTer only, le asm_md5 Pocket est celui de
+        // l'assemblage NON patche. finn2k1 (Block Gal) : le patch
+        // xor fait partie de la recette Pocket de l'auteur, on
+        // l'applique seulement sur demande explicite (applyPatch).
+        if (applyPatch) patches.push(child);
+      }
       else throw new Error("unsupported element <" + child.tagName + "> in the recipe");
     }
     const total = chunks.reduce((a, c) => a + c.length, 0);
     const out = new Uint8Array(total);
     let o = 0;
     for (const c of chunks){ out.set(c, o); o += c.length; }
+    for (const p of patches){
+      const offset = p.getAttribute("offset") ? mraInt(p.getAttribute("offset")) : 0;
+      const txt = (p.textContent || "").replace(/[^0-9a-fA-F]/g, "");
+      const xor = (p.getAttribute("operation") || "").toLowerCase() === "xor";
+      if (offset + txt.length / 2 > out.length) throw new Error("patch out of bounds at offset " + offset);
+      for (let i = 0; i < txt.length / 2; i++){
+        const v = parseInt(txt.substr(i * 2, 2), 16);
+        out[offset + i] = xor ? out[offset + i] ^ v : v;
+      }
+    }
     const md5Attr = romEl.getAttribute("md5");
     const hasPatch = [...romEl.children].some(c => c.tagName === "patch");
+    // Le md5 du MRA est celui de l'assemblage AVANT patch (semantique
+    // MiSTer / mra-tools-c, qui le calcule avant d'appliquer les
+    // patches) : avec un patch applique (Block Gal) il ne peut pas
+    // verifier les octets finaux, les CRC des chips suffisent.
     return { bytes: out, usedCrcs, asmMd5: romEl.getAttribute("asm_md5") || (!hasPatch && md5Attr && /^[0-9a-f]{32}$/i.test(md5Attr) ? md5Attr : null) };
   }
   const MRACACHE = new Map();
@@ -6865,7 +6888,28 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
                    umk3uc: "Assets/wolfunit/EmDav.WolfUnit/Ultimate Mortal Kombat 3 Ultimate Cup (2021-04-30).json" },
       expect: { umk3pb1: [32514048, "8171acfe7394d29d047bc8474e5197b1a1f4d6c8c998e58bd2822d21783a6883"],
                 umk3te42: [26222592, "c62de83fb0e1858348e936c4a7163afa1acbeff40531d6cbea520a81d8eac439"],
-                umk3uc: [30416896, "42648e00bba29f5ca8586e2297569f7d3bd0012d2658d3f81d9a6ec15bc9444c"] } }
+                umk3uc: [30416896, "42648e00bba29f5ca8586e2297569f7d3bd0012d2658d3f81d9a6ec15bc9444c"] } },
+    // finn2k1 (2026-12-15) : MRA auteurs de ses repos, applyPatch
+    // pour le xor Block Gal (recette Pocket, pas MiSTer).
+    "finn2k1.SEGASYS1": { base: "https://raw.githubusercontent.com/finner/openFPGA-SEGASYS1/main/mra/", applyPatch: true, files: {
+      "4dwarrio": "4D Warriors (315-5162).mra", blockgal: "Block Gal.mra", brain: "Brain.mra",
+      bullfgt: "Bull Fight (315-5056).mra", chopliftu: "Choplifter (unprotected).mra",
+      dakkochn: "Dakkochan House (MC-8123).mra", flicky: "Flicky (128k Version, 315-5051).mra",
+      gardia: "Gardia (317-0006).mra", hvymetal: "Heavy Metal (315-5135).mra",
+      imsorry: "I'm Sorry (US, 315-5110).mra", mrviking: "Mister Viking (315-5041).mra",
+      myhero: "My Hero (US, not Encrypted).mra", nobb: "Noboranka (bootleg).mra",
+      pitfall2: "Pitfall II.mra", raflesia: "Rafflesia (315-5162).mra",
+      regulus: "Regulus (315-5033, Rev A).mra", seganinj: "Sega Ninja (315-5102).mra",
+      spatter: "Spatter (315-5xxx).mra", starjack: "Star Jacker.mra", starjacks: "Star Jacker (alt).mra",
+      swat: "Swat (315-5048).mra", teddybb: "TeddyBoy Blues (315-5115, New Ver).mra",
+      tokisens: "Toki no Senshi (MC-8123).mra", ufosensi: "UFO Senshi Yohko Chan (MC-8123).mra",
+      upndown: "Up'n Down.mra", wmatch: "Water Match (315-5064).mra",
+      wboy: "Wonder Boy (Set 1, 315-5177).mra", wboysys2: "Wonder Boy (System 2, 315-5177).mra",
+      wbml: "Wonder Boy in Monster Land (MC-8123).mra",
+      wbmlb: "Wonder Boy in Monster Land (English bootleg).mra",
+      wbmlvcd: "Wonder Boy in Monster Land (English VC decrypted).mra" } },
+    "finn2k1.RallyBike": { base: "https://raw.githubusercontent.com/finner/openFPGA-RallyBike/main/mra/", applyPatch: true, files: {
+      rallybik: "Rally Bike - Dash Yarou.mra" } }
   };
   // Variantes Analogizer : meme hardware, memes recettes MRA que
   // le core de base, seul le coreId change (47 entrees collectees :
@@ -6914,7 +6958,8 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     } catch (e) { text = null; }
     // Un <patch> serait ignore par l'assembleur : si l'auteur en
     // ajoute un, refuser plutot qu'ecrire une ROM differente.
-    if (text && /<patch[\s>]/.test(text)) text = null;
+    // Exception applyPatch (finn2k1) : le patch est applique.
+    if (text && /<patch[\s>]/.test(text) && !(entry && entry.applyPatch)) text = null;
     REMOTE_MRA_CACHE.set(url, text);
     return text;
   }
@@ -7209,7 +7254,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     const info = (givenRecipe && givenRecipe.recipe) ? givenRecipe : null;
     let res;
     try {
-      res = info && info.chipLayout ? await assembleChipLayout(info.chipLayout, zipMaps) : assembleMra(mraText, zipMaps);
+      res = info && info.chipLayout ? await assembleChipLayout(info.chipLayout, zipMaps) : assembleMra(mraText, zipMaps, { applyPatch: !!(givenRecipe && givenRecipe.applyPatch) });
       if (derived && res.usedCrcs){
         // Derivation gardee (audit CPS1/CPS2) : sans substitution,
         // ou avec des chips du zip clone restes inutilises, on
@@ -8517,6 +8562,125 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       + needed.size + " chips CRC32 verified).", "ok");
     return img;
   }
+  // --- Packing finn2k1 (Sega System C/C2, Magical Cat Adventure) --
+  // Ports des builders auteurs (scripts/build_rom.py de
+  // openFPGA-SEGASYSC v0.20, scripts/build_mcatadv_roms.py de
+  // openFPGA-Wintechno 0.3.0-beta.27) : tables generees depuis les
+  // builders, chips verifies taille + CRC32 (CRC des declarations
+  // MAME ; le builder C2 ne les declare pas, celui MCatAdv si).
+  // SEGASYS1 et RallyBike passent par leurs MRA auteurs distants
+  // (REMOTE_MRA, applyPatch : le <patch> xor de Block Gal fait
+  // partie de la recette Pocket, contrairement a Jotego).
+  // Chips cherches par nom + taille + CRC, repli taille + CRC
+  // (sets merged/clones), dans <set>.zip puis <parent>.zip.
+  // Aucun hash final publie : image deterministe, taille exacte.
+  const FINN_C2_CHIPS = {"1.bin": [131072, "4e85b2a3"], "1.f10": [524288, "af0dd811"], "1.u28": [524288, "3304556d"], "2.bin": [131072, "72918c58"], "2.e3": [524288, "fc7b0da5"], "2.f11": [524288, "b8201c2e"], "2.u29": [524288, "faecb7b1"], "3.bin": [262144, "3e5dc542"], "3.f9": [524288, "bc3bbf25"], "3.u30": [524288, "36a88bd4"], "4.bin": [262144, "eba059d3"], "4.f8": [524288, "85d73722"], "4.u31": [524288, "17b80202"], "a.bin": [524288, "25cafec2"], "b.bin": [524288, "8cf5ffd5"], "c.bin": [524288, "36a88bd4"], "d.bin": [524288, "17b80202"], "epr-12907.ic31": [131072, "e5fcbac6"], "epr-12908.ic32": [131072, "fc77cb91"], "epr-12923.ic4": [131072, "774557a9"], "epr-12924.ic31": [131072, "69a5df3a"], "epr-12925.ic32": [131072, "47a814a1"], "epr-12992.ic33": [131072, "19b0084c"], "epr-12993.ic34": [131072, "487bc8fc"], "epr-12996a.ic31": [131072, "83c83f0c"], "epr-12997a.ic32": [131072, "23655bc9"], "epr-13111.ic31": [131072, "aa5ccd6d"], "epr-13112.ic32": [131072, "bae6e53e"], "epr-13113.ic31": [131072, "9a426d9b"], "epr-13114.ic32": [131072, "ff78f740"], "epr-13115a.ic31": [131072, "e37496f3"], "epr-13116a.ic32": [131072, "a0284b16"], "epr-13124.ic33": [131072, "edf17b0d"], "epr-13125.ic34": [131072, "a1ee9e69"], "epr-13472.ic4": [131072, "e0c677fc"], "epr-13473a.ic31": [131072, "860a29cb"], "epr-13474a.ic32": [131072, "a9373fe0"], "epr-13655.ic4": [262144, "e09961f6"], "epr-13658.ic33": [262144, "9e23734f"], "epr-13659.ic34": [262144, "29f23461"], "epr-14121.ic4": [262144, "69adf3a1"], "epr-14122.ic31": [262144, "20c0db3b"], "epr-14122a.ic31": [262144, "01b8fe20"], "epr-14123.ic32": [262144, "0e4f38c6"], "epr-14123a.ic32": [262144, "0e4f38c6"], "epr-14369.ic32": [262144, "2ea4c9a3"], "epr-14394.ic4": [262144, "476e30dd"], "epr-14395.ic31": [262144, "39622e18"], "epr-15095.ic4": [262144, "df13755b"], "epr-15096.ic31": [262144, "1b833932"], "epr-15097.ic32": [262144, "1223a77a"], "epr-15613.ic31": [524288, "14bbb235"], "epr-15614.ic32": [524288, "557782bc"], "epr-15617.ic4": [262144, "338324a1"], "epr-16000.ic31": [262144, "1440caec"], "epr-16001.ic32": [262144, "8ed1dc11"], "epr-16002.ic33": [262144, "0ae979cd"], "epr-16003.ic34": [262144, "8933e91c"], "epr-16004.ic4": [262144, "e87e8433"], "epr-16887.ic33": [524288, "bc3bbf25"], "epr-16888.ic34": [524288, "85d73722"], "epr-17176.ic4": [262144, "4211745d"], "epr-17177.ic31": [262144, "7c2ec4eb"], "epr-17178.ic32": [262144, "e05b7388"], "epr-17179.ic33": [262144, "0ae979cd"], "epr-17180.ic34": [262144, "8933e91c"], "headonch.ic31": [524288, "91f3b5f1"], "headonch.ic32": [524288, "091cf538"], "headonch.ic33": [524288, "3268e38b"], "headonch.ic34": [524288, "d8dc6323"], "headonch.ic4": [262144, "90af7301"], "mpr-15615.ic33": [524288, "36a88bd4"], "mpr-15616.ic34": [524288, "17b80202"], "ooparts.ic31": [524288, "35381899"], "ooparts.ic32": [524288, "8dcf2940"], "ooparts.ic33": [524288, "42755dc2"], "ooparts.ic34": [524288, "7192ac29"], "pa2_02.bin": [524288, "fc7b0da5"], "pa2_31.bin": [524288, "5f86e5cc"], "pa2_32.bin": [524288, "7ba0c025"], "pa_e02.bin": [131072, "4e85b2a3"], "pa_e03.bin": [131072, "72918c58"], "pa_e10.bin": [524288, "6c3f711f"], "pa_f10.bin": [524288, "75526786"], "ssonicbr.ic31": [262144, "03709746"], "ssonicbr.ic32": [262144, "cf254ecd"], "ssonicbr.ic4": [131072, "78e56a51"], "trb2_1.31": [524288, "c318d00d"], "trb2_2.32": [524288, "8fc99c48"]};
+  const FINN_C2_PACKS = {"bloxeedc": {"parent": "bloxeed", "prog": [["epr-12908.ic32", "epr-12907.ic31", 0], ["epr-12993.ic34", "epr-12992.ic33", 262144]], "reload": [], "upd": []}, "bloxeedu": {"parent": "bloxeed", "prog": [["epr-12997a.ic32", "epr-12996a.ic31", 0], ["epr-12993.ic34", "epr-12992.ic33", 262144]], "reload": [], "upd": []}, "columns": {"parent": null, "prog": [["epr-13114.ic32", "epr-13113.ic31", 0]], "reload": [], "upd": []}, "columnsj": {"parent": "columns", "prog": [["epr-13112.ic32", "epr-13111.ic31", 0]], "reload": [], "upd": []}, "columnsu": {"parent": "columns", "prog": [["epr-13116a.ic32", "epr-13115a.ic31", 0]], "reload": [], "upd": []}, "headonch": {"parent": null, "prog": [["headonch.ic32", "headonch.ic31", 0], ["headonch.ic34", "headonch.ic33", 1048576]], "reload": [], "upd": [["headonch.ic4", 0]]}, "ichir": {"parent": null, "prog": [["pa2_32.bin", "pa2_31.bin", 0], ["epr-16888.ic34", "epr-16887.ic33", 1048576]], "reload": [], "upd": [["pa2_02.bin", 0]]}, "ichirbl": {"parent": "ichir", "prog": [["2.f11", "1.f10", 0], ["4.f8", "3.f9", 1048576]], "reload": [], "upd": [["2.e3", 0]]}, "ooparts": {"parent": null, "prog": [["ooparts.ic32", "ooparts.ic31", 0], ["ooparts.ic34", "ooparts.ic33", 1048576]], "reload": [], "upd": [["epr-13655.ic4", 0]]}, "soniccar": {"parent": null, "prog": [["epr-14369.ic32", "epr-14395.ic31", 0]], "reload": [], "upd": [["epr-14394.ic4", 0]]}, "sonicfgt": {"parent": null, "prog": [["epr-17178.ic32", "epr-17177.ic31", 0], ["epr-17180.ic34", "epr-17179.ic33", 1048576]], "reload": [], "upd": [["epr-17176.ic4", 0]]}, "sonicfgtj": {"parent": "sonicfgt", "prog": [["epr-16001.ic32", "epr-16000.ic31", 0], ["epr-16003.ic34", "epr-16002.ic33", 1048576]], "reload": [], "upd": [["epr-16004.ic4", 0]]}, "ssonicbr": {"parent": null, "prog": [["ssonicbr.ic32", "ssonicbr.ic31", 0]], "reload": [], "upd": [["ssonicbr.ic4", 0]]}, "tantr": {"parent": null, "prog": [["epr-15614.ic32", "epr-15613.ic31", 0], ["mpr-15616.ic34", "mpr-15615.ic33", 1048576]], "reload": [], "upd": [["epr-15617.ic4", 0]]}, "tantrbl": {"parent": "tantr", "prog": [["pa_e10.bin", "pa_f10.bin", 0], ["mpr-15616.ic34", "mpr-15615.ic33", 1048576]], "reload": [], "upd": [["pa_e03.bin", 0], ["pa_e02.bin", 131072]]}, "tantrbl2": {"parent": "tantr", "prog": [["trb2_2.32", "trb2_1.31", 0], ["mpr-15616.ic34", "mpr-15615.ic33", 1048576]], "reload": [], "upd": []}, "tantrbl3": {"parent": "tantr", "prog": [["2.u29", "1.u28", 0], ["4.u31", "3.u30", 1048576]], "reload": [], "upd": []}, "tantrbl4": {"parent": "tantr", "prog": [["a.bin", "b.bin", 0], ["d.bin", "c.bin", 1048576]], "reload": [], "upd": [["2.bin", 0], ["1.bin", 131072]]}, "tfrceacb": {"parent": "tfrceac", "prog": [["4.bin", "3.bin", 0], ["epr-13659.ic34", "epr-13658.ic33", 1048576]], "reload": [], "upd": [["epr-13655.ic4", 0]]}, "wwanpanm": {"parent": null, "prog": [["epr-14123a.ic32", "epr-14122a.ic31", 0]], "reload": [], "upd": [["epr-14121.ic4", 0]]}, "wwanpanmo": {"parent": "wwanpanm", "prog": [["epr-14123.ic32", "epr-14122.ic31", 0]], "reload": [], "upd": [["epr-14121.ic4", 0]]}, "wwjumbo": {"parent": null, "prog": [["epr-13474a.ic32", "epr-13473a.ic31", 0]], "reload": [], "upd": [["epr-13472.ic4", 0]]}, "wwmarine": {"parent": null, "prog": [["epr-15097.ic32", "epr-15096.ic31", 0]], "reload": [], "upd": [["epr-15095.ic4", 0]]}, "wwpajero": {"parent": null, "prog": [["epr-12925.ic32", "epr-12924.ic31", 0], ["epr-13125.ic34", "epr-13124.ic33", 262144]], "reload": [[262144, 524288, 262144]], "upd": [["epr-12923.ic4", 0]]}};
+  const FINN_MCAT_PACKS = {"catt": {"adpcm": [["u53.bin", "99f2a624", 1048576]], "bg0": [["u58.bin", "73c9343a", 1048576]], "bg1": [["mca-u60.bin", "c8942614", 1048576], ["mca-u61.bin", "51af66c9", 1048576], ["mca-u100", "b273f1b0", 524288]], "gapAfter": null, "gapSize": 0, "parent": "mcatadv", "prog": [["catt-u30.bin", "8c921e1e", 524288], ["catt-u29.bin", "e725af6d", 524288]], "rom": "catt.rom", "spr": [[["mca-u82.bin", "5f01d746", 1048576], ["mca-u83.bin", "4e1be5a6", 1048576]], [["u84.bin", "843fd624", 1048576], ["u85.bin", "5ee7b628", 1048576]], [["mca-u86e", "017bf1da", 524288], ["mca-u87e", "bc9dc9b9", 524288]]], "z80": [["u9.bin", "fda05171", 131072]]}, "mcatadv": {"adpcm": [["mca-u53.bin", "64c76e05", 524288]], "bg0": [["mca-u58.bin", "3a8186e2", 524288]], "bg1": [["mca-u60.bin", "c8942614", 1048576], ["mca-u61.bin", "51af66c9", 1048576], ["mca-u100", "b273f1b0", 524288]], "gapAfter": 1, "gapSize": 1048576, "parent": null, "prog": [["mca-u30e", "c62fbb65", 524288], ["mca-u29e", "cf21227c", 524288]], "rom": "game.rom", "spr": [[["mca-u82.bin", "5f01d746", 1048576], ["mca-u83.bin", "4e1be5a6", 1048576]], [["mca-u84.bin", "df202790", 524288], ["mca-u85.bin", "a85771d2", 524288]], [["mca-u86e", "017bf1da", 524288], ["mca-u87e", "bc9dc9b9", 524288]]], "z80": [["u9.bin", "fda05171", 131072]]}, "mcatadvj": {"adpcm": [["mca-u53.bin", "64c76e05", 524288]], "bg0": [["mca-u58.bin", "3a8186e2", 524288]], "bg1": [["mca-u60.bin", "c8942614", 1048576], ["mca-u61.bin", "51af66c9", 1048576], ["u100.bin", "e2c311da", 524288]], "gapAfter": 1, "gapSize": 1048576, "parent": "mcatadv", "prog": [["u30.bin", "05762f42", 524288], ["u29.bin", "4c59d648", 524288]], "rom": "mcatadvj.rom", "spr": [[["mca-u82.bin", "5f01d746", 1048576], ["mca-u83.bin", "4e1be5a6", 1048576]], [["mca-u84.bin", "df202790", 524288], ["mca-u85.bin", "a85771d2", 524288]], [["u86.bin", "2d3725ed", 524288], ["u87.bin", "4ddefe08", 524288]]], "z80": [["u9.bin", "fda05171", 131072]]}};
+  const FINN_SYS1_SIZES = { "4dwarrio": 0x58500, blockgal: 0x68000, brain: 0x58500, bullfgt: 0x58480,
+    chopliftu: 0x58500, dakkochn: 0x5c000, flicky: 0x58480, gardia: 0x58500, hvymetal: 0x58480,
+    imsorry: 0x58480, mrviking: 0x58480, myhero: 0x58500, nobb: 0x58500, pitfall2: 0x58480,
+    raflesia: 0x58500, regulus: 0x58480, seganinj: 0x58480, spatter: 0x58480, starjack: 0x58500,
+    starjacks: 0x58500, swat: 0x58480, teddybb: 0x58480, tokisens: 0x5c000, ufosensi: 0x5c000,
+    upndown: 0x58480, wmatch: 0x58480, wboy: 0x58500, wboysys2: 0x58500, wbml: 0x5c000,
+    wbmlb: 0x78000, wbmlvcd: 0x58500 };
+  // Octets .sys (rom index=1 des MRA auteurs) : slot SYSMODE
+  // optionnel de l'instance, ecrit s'il manque sur la carte.
+  const FINN_SYS1_SYS = { "4dwarrio": "04", blockgal: "32", brain: "00", bullfgt: "80",
+    chopliftu: "41", dakkochn: "0104015f", flicky: "00", gardia: "02", hvymetal: "80",
+    imsorry: "04", mrviking: "86", myhero: "80", nobb: "8201", pitfall2: "00", raflesia: "02",
+    regulus: "02", seganinj: "00", spatter: "04", starjack: "06", starjacks: "06", swat: "02",
+    teddybb: "c0", tokisens: "13", ufosensi: "41", upndown: "06", wmatch: "0e", wboy: "84",
+    wboysys2: "01", wbml: "01", wbmlb: "01", wbmlvcd: "01" };
+  function finnSize(coreId, set){
+    if (coreId === "finn2k1.SEGASYSC") return FINN_C2_PACKS[set] ? 0x280000 : null;
+    if (coreId === "finn2k1.MCatAdv") return FINN_MCAT_PACKS[set] ? 0xaa0000 : null;
+    if (coreId === "finn2k1.RallyBike") return set === "rallybik" ? 0x204000 : null;
+    if (coreId === "finn2k1.SEGASYS1") return FINN_SYS1_SIZES[set] || null;
+    return null;
+  }
+  async function packFinn(coreId, set, romName, L, prog){
+    const isC2 = coreId === "finn2k1.SEGASYSC";
+    const cfg = isC2 ? FINN_C2_PACKS[set] : FINN_MCAT_PACKS[set];
+    if (!cfg) return null;
+    const zipNames = [set + ".zip", ...(cfg.parent ? [cfg.parent + ".zip"] : [])];
+    const sources = [];
+    for (const zn of zipNames){
+      const fh = await findFile(LIB, zn, 0);
+      if (fh) sources.push([zn, fh]);
+    }
+    if (!sources.length){
+      L("MAME zip not found in your library (looked for: " + zipNames.join(", ") + ").", "err");
+      return null;
+    }
+    L("Packing " + romName + " from " + sources.map(s => s[0]).join(" + ") + "…");
+    const entries = [];
+    for (const [zn, fh] of sources){
+      if (prog) prog.update(null, "Reading " + zn + "…");
+      const map = await unzip(await (await fh.getFile()).arrayBuffer());
+      for (const [path, data] of map) entries.push([path.split("/").pop().toLowerCase(), data]);
+    }
+    const chip = (name, size, crc) =>
+      entries.find(([n, d]) => n === name.toLowerCase() && d.length === size && crc32hex(d) === crc)?.[1]
+      || entries.find(([, d]) => d.length === size && crc32hex(d) === crc)?.[1]
+      || null;
+    if (prog) prog.update(null, "Assembling " + romName + "…");
+    if (isC2){
+      const needed = [...new Set([...cfg.prog.flatMap(p => [p[0], p[1]]), ...cfg.upd.map(u => u[0])])];
+      const found = new Map(needed.map(name => [name, chip(name, ...FINN_C2_CHIPS[name])]));
+      const missing = needed.filter(name => !found.get(name));
+      if (missing.length){
+        L("Missing " + set + " chip(s) in " + sources.map(s => s[0]).join(" + ") + ": "
+          + missing.map(name => name + " (CRC32 " + FINN_C2_CHIPS[name][1] + ")").join(", ")
+          + " — a merged set usually completes it.", "err");
+        return null;
+      }
+      const img = new Uint8Array(0x280000);
+      img.fill(0xff, 0, 0x200000);
+      for (const [even, odd, off] of cfg.prog){
+        const e = found.get(even), o = found.get(odd), n = Math.max(e.length, o.length);
+        for (let i = 0; i < n; i++){
+          img[off + i * 2] = i < e.length ? e[i] : 0xff;
+          img[off + i * 2 + 1] = i < o.length ? o[i] : 0xff;
+        }
+      }
+      for (const [src, dst, len] of cfg.reload) img.copyWithin(dst, src, src + len);
+      for (const [name, off] of cfg.upd) img.set(found.get(name), 0x200000 + off);
+      L("Assembled " + romName + " (" + img.length.toLocaleString("en-US") + " bytes, all "
+        + needed.length + " chips CRC32 verified).", "ok");
+      return img;
+    }
+    const specs = [...cfg.prog, ...cfg.z80, ...cfg.spr.flat(), ...cfg.bg0, ...cfg.bg1, ...cfg.adpcm];
+    const found = new Map(specs.map(([name, crc, size]) => [name, chip(name, size, crc)]));
+    const missing = [...new Set(specs.filter(([name]) => !found.get(name)).map(([name, crc]) => name + " (CRC32 " + crc + ")"))];
+    if (missing.length){
+      L("Missing " + set + " chip(s) in " + sources.map(s => s[0]).join(" + ") + ": "
+        + missing.join(", ") + " — a merged set usually completes it.", "err");
+      return null;
+    }
+    const interleave = (msb, lsb) => {
+      const out = new Uint8Array(msb.length * 2);
+      for (let i = 0; i < msb.length; i++){ out[i * 2] = msb[i]; out[i * 2 + 1] = lsb[i]; }
+      return out;
+    };
+    const img = new Uint8Array(0xaa0000).fill(0xff);
+    img.set(interleave(found.get(cfg.prog[0][0]), found.get(cfg.prog[1][0])), 0);
+    img.set(found.get(cfg.z80[0][0]), 0x100000);
+    let off = 0x120000;
+    cfg.spr.forEach((pair, i) => {
+      const seg = interleave(found.get(pair[0][0]), found.get(pair[1][0]));
+      img.set(seg, off); off += seg.length;
+      if (cfg.gapAfter === i) off += cfg.gapSize;
+    });
+    img.set(found.get(cfg.bg0[0][0]), 0x620000);
+    off = 0x720000;
+    for (const [name] of cfg.bg1){ const d = found.get(name); img.set(d, off); off += d.length; }
+    img.set(found.get(cfg.adpcm[0][0]), 0x9a0000);
+    L("Assembled " + romName + " (" + img.length.toLocaleString("en-US") + " bytes, all "
+      + found.size + " chips CRC32 verified).", "ok");
+    return img;
+  }
+
   const coreInstallDecisions = new Map();
   function errCapture(logFn){
     const errs = [];
@@ -8717,7 +8881,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       const inst = (JSON.parse(new TextDecoder().decode(srcJson)) || {}).instance || {};
       const slots = inst.data_slots || [];
       instSlot = slots.find(sl => sl.filename && sl.filename.split("/").pop().toLowerCase() === (romName || "").toLowerCase())
-        || slots.find(sl => /\.rom$/i.test(sl.filename || "")) || null;
+        || slots.find(sl => /\.(rom|c2)$/i.test(sl.filename || "")) || null;
     } catch (e) {}
     if (instSlot && instSlot.filename) romName = instSlot.filename.split("/").pop();
     // Slot du core + taille/MD5 attendus : data.json (size_exact du
@@ -8783,6 +8947,11 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       if (FRAZIL_CORES[core.coreId] && FRAZIL_TABLES[FRAZIL_CORES[core.coreId]].sets[main.set]){
         const frazilSz = frazilSize(core.coreId, main.set);
         expect = { ...(expect || {}), sizeExact: frazilSz, sizeMax: frazilSz };
+      }
+      // finn2k1 : meme garde-fou, taille exacte de l'image auteur.
+      if (core.coreId.startsWith("finn2k1.") && finnSize(core.coreId, main.set)){
+        const finnSz = finnSize(core.coreId, main.set);
+        expect = { ...(expect || {}), sizeExact: finnSz, sizeMax: finnSz };
       }
       // Sega Y Board : taille exacte depuis le manifeste auteur
       // (games.json racine, [titre, taille, sha256] par jeu).
@@ -9013,6 +9182,23 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
           }
         }
       }
+      else if ((!found || readyBad)
+        && ((core.coreId === "finn2k1.SEGASYSC" && FINN_C2_PACKS[main.set])
+          || (core.coreId === "finn2k1.MCatAdv" && FINN_MCAT_PACKS[main.set]))){
+        L(found ? "Ready-made " + romName + " has the wrong size (" + foundSize.toLocaleString("en-US") + " bytes, expected " + expect.sizeExact.toLocaleString("en-US") + ") — repacking from your MAME zips instead of reusing it…"
+                : "Ready-made " + romName + " not in your library — trying finn2k1 packing from your MAME zips…");
+        const bytes = await packFinn(core.coreId, main.set, romName, L, prog);
+        if (bytes){
+          if (prog) prog.update(null, "Writing " + romName + "…");
+          if (verifyRom(bytes, expect, romName, L)){
+            await writeFile(SD, destParts, bytes);
+            const back = await getFileH(await getDir(SD, destParts.slice(0, -1), false), destName);
+            const size = back ? (await back.getFile()).size : -1;
+            if (size === bytes.length){ L("Packed ROM written and verified (" + size + " bytes) → " + destParts.join("/") + ".", "ok"); romOk = true; }
+            else L("Write verification failed: " + size + " vs " + bytes.length + " bytes.", "err");
+          }
+        }
+      }
       else if (!found && core.coreId === "bazset.UPLArcade"){
         L("Ready-made " + romName + " not in your library — trying conversion from your MAME zips…");
         const bytes = await buildUplRom(main, L);
@@ -9118,7 +9304,9 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
                 : "Ready-made " + romName + " not in your library — trying conversion from your MAME zips…");
         if (main.set === "umk3te42")
           L("Note: umk3te42.zip must contain the IPS-patched chips (apply UMK3TE_2-0-042_Patch to u54, u63, u118, u119, u120, u121 of your umk3 set, then zip the six patched files); umk3.zip supplies the rest.");
-        let bytes = await convertFromMame(main, L, recipe);
+        const remoteEntry = REMOTE_MRA[core.coreId];
+        let bytes = await convertFromMame(main, L,
+          remoteEntry && remoteEntry.applyPatch && !hackExpect ? { recipe, applyPatch: true } : recipe);
         if (bytes && hackExpect && hackExpect.sha256){
           const actual = await sha256hex(bytes);
           if (actual !== hackExpect.sha256){
@@ -9180,6 +9368,21 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
         else { await writeFile(SD, presetParts, data); L(kind + " preset → " + key, "ok"); }
       }
     }
+    // finn2k1 SEGASYS1 : slot SYSMODE optionnel, octets .sys du
+    // MRA auteur, ecrit seulement s'il manque (jamais ecrase).
+    if (romOk && core.coreId === "finn2k1.SEGASYS1" && FINN_SYS1_SYS[main.set]){
+      const sysName = destName.replace(/\.rom$/i, ".sys");
+      const sysDir = await getDir(SD, destParts.slice(0, -1), false);
+      if (sysDir && await getFileH(sysDir, sysName))
+        L(sysName + " already on the card — left as is.");
+      else {
+        const hex = FINN_SYS1_SYS[main.set];
+        const sysBytes = new Uint8Array(hex.length / 2);
+        for (let i = 0; i < sysBytes.length; i++) sysBytes[i] = parseInt(hex.substr(i * 2, 2), 16);
+        await writeFile(SD, [...destParts.slice(0, -1), sysName], sysBytes);
+        L("SYSMODE " + sysName + " → " + destParts.slice(0, -1).join("/") + "/" + sysName, "ok");
+      }
+    }
     if ((srcJson || jsonless) && romOk) L("✓ " + g.title + " installed and verified.", "ok");
     else L("Install incomplete for " + g.title + " — see above.", "err");
     if (prog) prog.done();
@@ -9197,7 +9400,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     const rpid = core ? core.pid : pid;
     const platDir = await getDir(SD, ["Assets", rpid], false);
     if (platDir){
-      const walk = async (dir, depth, prefix) => { if (depth > 3) return; for await (const h of dir.values()){ if (h.kind === "file"){ if (h.name.endsWith(".json") && !h.name.startsWith("._")){ res.jsons.add(h.name); if (!res.jsonPaths[h.name]) res.jsonPaths[h.name] = prefix + h.name; res.jsonPathList.push(prefix + h.name); } if (/\.(neo|mlz)$/i.test(h.name)){ res.neofiles[h.name.toLowerCase()] = prefix + h.name; res.neoPathList.push(prefix + h.name); } if (/\.rom$/i.test(h.name) && !h.name.startsWith("._")){ res.roms.add(h.name); if (!res.romPaths[h.name]) res.romPaths[h.name] = prefix + h.name; res.romPathList.push(prefix + h.name); } } else if (h.kind === "directory") await walk(h, depth + 1, prefix + h.name + "/"); } };
+      const walk = async (dir, depth, prefix) => { if (depth > 3) return; for await (const h of dir.values()){ if (h.kind === "file"){ if (h.name.endsWith(".json") && !h.name.startsWith("._")){ res.jsons.add(h.name); if (!res.jsonPaths[h.name]) res.jsonPaths[h.name] = prefix + h.name; res.jsonPathList.push(prefix + h.name); } if (/\.(neo|mlz)$/i.test(h.name)){ res.neofiles[h.name.toLowerCase()] = prefix + h.name; res.neoPathList.push(prefix + h.name); } if (/\.(rom|c2)$/i.test(h.name) && !h.name.startsWith("._")){ res.roms.add(h.name); if (!res.romPaths[h.name]) res.romPaths[h.name] = prefix + h.name; res.romPathList.push(prefix + h.name); } } else if (h.kind === "directory") await walk(h, depth + 1, prefix + h.name + "/"); } };
       await walk(platDir, 0, "");
       const commonDir = await getDir(SD, ["Assets", rpid, "common"], false);
       if (commonDir) for await (const h of commonDir.values()){
@@ -9303,8 +9506,8 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     const jsonNames = new Set(jsonPaths.map(p => norm(p.split("/").pop().replace(/\.json$/i, ""))));
     const titles = [g.title, main.title, ...(g.versions || []).map(v => v.title), ...(g.regional || []).map(r => r.t)];
     const jsonThere = titles.some(t => jsonNames.has(norm(t)));
-    if (jsonThere && jsonNames.size === 1 && romNames.some(n => /\.rom$/i.test(n))) return true;
-    const romThere = sets.some(s => romNames.includes(s + ".rom") || (scan.dirs && scan.dirs.has(s.toLowerCase()))) || romNames.some(n => sets.some(s => n.toLowerCase().startsWith(s.toLowerCase() + "-")) && /\.rom$/i.test(n));
+    if (jsonThere && jsonNames.size === 1 && romNames.some(n => /\.(rom|c2)$/i.test(n))) return true;
+    const romThere = sets.some(s => romNames.includes(s + ".rom") || romNames.includes(s + ".c2") || (scan.dirs && scan.dirs.has(s.toLowerCase()))) || romNames.some(n => sets.some(s => n.toLowerCase().startsWith(s.toLowerCase() + "-")) && /\.(rom|c2)$/i.test(n));
     if (jsonThere && romThere) return true;
     const neoPaths = scopedPaths(scan.neoPathList || Object.values(scan.neofiles || {}), coreIds);
     const neoThere = neoPaths.some(path => {
@@ -9322,7 +9525,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     const romNames = scopedPaths(scan.romPathList || Object.values(scan.romPaths || {}), coreIds, true)
       .map(p => p.split("/").pop());
     const sets = [main.set, ...(g.versions || []).flatMap(v => [v.set, ...(v.roms || [])])].filter(Boolean);
-    const romThere = sets.some(s => romNames.includes(s + ".rom"))
+    const romThere = sets.some(s => romNames.includes(s + ".rom") || romNames.includes(s + ".c2"))
       || romNames.some(n => sets.some(s => n.toLowerCase().startsWith(s.toLowerCase() + "-")) && /\.rom$/i.test(n));
     const jsonCount = scopedPaths(scan.jsonPathList || Object.values(scan.jsonPaths || {}), coreIds, false, true).length;
     if (!romThere || jsonCount) return false;
