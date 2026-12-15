@@ -311,7 +311,6 @@
   .snapnoise{position:absolute;inset:0;pointer-events:none;background-size:170px 170px;image-rendering:pixelated;opacity:.9;animation:nzflick .3s steps(3) infinite;transition:opacity .13s linear}
   .snapnoise.off{opacity:0}
   @keyframes nzflick{0%{background-position:0 0}33%{background-position:-70px 40px}66%{background-position:50px -55px}100%{background-position:0 0}}
-  .cardpill{display:inline-block;font-size:11px;line-height:1.5;padding:0 7px;border:1px solid var(--accent2);color:var(--accent2);border-radius:10px;white-space:nowrap;vertical-align:2px}
   #setpanel #tmodeswitch{margin:2px 0 6px}
   #tm-h{display:block}
   #scanbtn{margin-top:12px;width:100%;padding:8px;border-radius:7px;border:1px solid var(--accent);background:transparent;color:var(--accent);cursor:pointer}
@@ -1860,10 +1859,10 @@ function cardHtml(r){
   const playersPart = playersHtml(r) + (r.coop ? ' <span class="badge b-coop">CO-OP</span>' : "") + (r.comp ? ' <span class="badge b-vs">VERSUS</span>' : "");
   const meta2 = [DISP.cols.genre ? ((r.genres && r.genres.length ? r.genres : (r.genre ? [r.genre] : [])).map(g => `<span class="flink" data-genre="${esc(g)}" title="Show only this genre">${esc(g)}</span>`).join(", ") || "—") : "", DISP.cols.players ? playersPart.trim() : ""].filter(Boolean).join(" · ");
   const coreLineHtml = DISP.cols.core ? `<div class="card-meta">${coreLine}</div>` : "";
-  return `<div class="card">
+  return `<div class="card" data-pkey="${esc(keyOf(r))}">
     ${DISP.cols.snap ? `<div class="card-snap"${r.dar?` style="aspect-ratio:${r.dar}"`:""}>${thumbOf(r) ? `<img class="snap${r.dar?" dar":""}${r.snap_crop?" dar-crop":""}" loading="lazy" src="${esc(snapUrl(thumbOf(r)))}" data-lbi="${r._lbi}" alt="" title="Click to enlarge">${vid}` : `<span class="card-nosnap">No screenshot</span>`}${thumbOf(r) ? favBtn : favBtnStatic}</div>` : ""}
     <div class="card-body">
-      <div class="card-title">${ts.headHtml}${wikiHtml}${kindHtml}${cardPill(r)}${gameOptionsBtnHtml(r)}${adminBtnHtml(r)}</div>
+      <div class="card-title">${ts.headHtml}${wikiHtml}${kindHtml}${gameOptionsBtnHtml(r)}${adminBtnHtml(r)}</div>
       ${ts.subsHtml}
       ${meta1 ? `<div class="card-meta">${meta1}</div>` : ""}
       ${meta2 ? `<div class="card-meta">${meta2}</div>` : ""}
@@ -1969,7 +1968,7 @@ function apply(){
       + (r.proto ? ' <span class="badge b-proto">PROTO</span>' : "");
     return `<tr data-pkey="${esc(keyOf(r))}">
     <td class="snapcell c-snap">${thumbOf(r)?`<span class="snapwrap"><img class="snap ${r.vertical?"snap-v":"snap-h"}${r.dar?" dar":""}${r.snap_crop?" dar-crop":""}"${r.dar?` style="aspect-ratio:${r.dar}"`:""} loading="lazy" src="${esc(snapUrl(thumbOf(r)))}" data-title="${esc(r.title)}" data-lbi="${r._lbi}" alt="" title="Click to enlarge">${favBtn}</span>`:`${favBtnStatic}`}</td>
-    <td class="title"><span class="gtitle">${ts.headHtml}</span>${wikiHtml}${kindHtml}${gameOptionsBtnHtml(r, true)}${ts.subsHtml}${noteHtml}${myNoteHtml(r)}${myNoteBtn(r)}${adminBtnHtml(r)}</td>
+    <td class="title"><span class="gtitle">${ts.headHtml}</span>${wikiHtml}${kindHtml}${gameOptionsBtnHtml(r)}${ts.subsHtml}${noteHtml}${myNoteHtml(r)}${myNoteBtn(r)}${adminBtnHtml(r)}</td>
     <td class="c-year">${r.year ? `<span class="flink" data-year="${r.year}" title="Show only ${r.year}">${r.year}</span>` : "—"}</td>
     <td class="c-pub">${r.manufacturer ? `<span class="flink" data-pub="${esc(r.manufacturer)}" title="Show only this publisher">${esc(r.manufacturer)}</span>` : "—"}</td>
     <td class="c-genre">${(r.genres && r.genres.length ? r.genres : (r.genre ? [r.genre] : [])).map(g => `<span class="flink" data-genre="${esc(g)}" title="Show only this genre">${esc(g)}</span>`).join(", ") || "—"}</td>
@@ -2364,14 +2363,12 @@ function ensureSettings(){
     .then(s => { SETTINGS = s; if (!s) SETTINGS_PROMISE = null; return s; });
   return SETTINGS_PROMISE;
 }
-function gameOptionsBtnHtml(r, inTable){
+function gameOptionsBtnHtml(r){
   if (!r.opts) return "";
-  // Table (Syl, 2026-12-15): "Settings", shown only once the game is
-  // installed on the mounted card (updateRowBtn unhides it); grid
-  // cards keep the always-visible "Options" button.
-  return inTable
-    ? `<button class="gameopts-btn gameopts-table" type="button" data-key="${esc(keyOf(r))}" data-opts-key="${esc(r.opts_key || keyOf(r))}" title="Settings" hidden>Settings</button>`
-    : `<button class="gameopts-btn" type="button" data-key="${esc(keyOf(r))}" data-opts-key="${esc(r.opts_key || keyOf(r))}" title="Settings">Options</button>`;
+  // Table and grid (Syl, 2026-12-15): "Settings", shown only once
+  // the game is installed on the mounted card (updateRowBtn
+  // unhides it next to Remove, in both views).
+  return `<button class="gameopts-btn gameopts-installed" type="button" data-key="${esc(keyOf(r))}" data-opts-key="${esc(r.opts_key || keyOf(r))}" title="Settings" hidden>Settings</button>`;
 }
 const GO_KEYMAP = { pad_btn_a: "A", pad_btn_b: "B", pad_btn_x: "X", pad_btn_y: "Y",
   pad_trig_l: "L", pad_trig_r: "R", pad_btn_l1: "L", pad_btn_r1: "R",
@@ -4014,7 +4011,6 @@ function markCardDirty(){
   try { localStorage.setItem("padb_card", JSON.stringify(CARD)); } catch (e) {}
   if (typeof refreshCardUI === "function") refreshCardUI();
 }
-function cardPill(r){ return cardHas(r) ? ` <span class="cardpill">On card</span>` : ""; }
 // Tooltip of the "N versions" line (Syl, 2026-12-03): the game's versions
 // on hover — base version(s) first, alternatives below, separated by a
 // blank line. Each line is the version's distinguishing label (region,
@@ -4368,7 +4364,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-15 14:06";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-15 14:08";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
 function syncSiteVersion(){ const th = document.querySelector("#tablewrap th.c-snap"); if (th) th.innerHTML = IS_ADMIN ? `<span style="font-size:10px;font-weight:400;color:var(--muted);white-space:nowrap" title="Site version (admin only)">${SITE_VERSION}</span>` : ""; }
 let OVERRIDES = {};        // key -> {fields, updated_at}
 let OVERRIDE_NOTES = {};   // key -> note text carried by an override
@@ -5722,7 +5718,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   .pp-btnrow button:hover:not(:disabled){border-color:var(--accent)}
   .pp-btnrow button:disabled{opacity:.45}
   .pilot-rowact{display:flex;flex-direction:column;gap:6px;margin-top:6px}
-  .pilot-rowline{display:flex;align-items:center;gap:8px}
+  .pilot-rowline{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
   .pilot-hidecol{display:none!important}
   #cv-body td.title .pilot-cvbox{flex-direction:row;align-items:center;margin-top:6px}
   #pilot-bar{position:fixed;left:0;right:0;bottom:0;z-index:80;background:var(--panel);border-top:2px solid var(--accent);padding:10px 16px;box-shadow:0 -6px 24px rgba(0,0,0,.5)}
@@ -5888,7 +5884,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       libB.title = LIB ? "ROM library: " + LIB.name + (LIBINDEX ? " (" + LIBINDEX.size.toLocaleString("en-US") + " files)" : "") + " — click to pick another folder" : "Pick your ROM library folder";
     };
     setStatus();
-    const activateSD = (h, force) => { SD = h; setTimeout(() => probeFolders(), 0); setStatus(); if (typeof renderCoreOpts === "function") renderCoreOpts(); if (CUR) window.pilotOnShow(CUR); decorateRows(); refreshRowStates(); refreshCvBtns();
+    const activateSD = (h, force) => { SD = h; setTimeout(() => probeFolders(), 0); setStatus(); if (typeof renderCoreOpts === "function") renderCoreOpts(); if (CUR) window.pilotOnShow(CUR); decorateRows(); decorateCards(); refreshRowStates(); refreshCvBtns();
       // Reload / reconnect : le cache du dernier scan s'affiche tel
       // quel, pas de rescan complet (Syl, 2026-12-15). Un choix
       // explicite dans le selecteur (force) rescane toujours : ce
@@ -5905,7 +5901,8 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       for (const k of Object.keys(SCANS)) delete SCANS[k];
       document.querySelectorAll(".pilot-rowbtn[data-key]").forEach(b => {
         b.textContent = "⬇ Install";
-        b.classList.remove("on", "srcmiss");
+        b.classList.remove("on", "srcmiss", "pilot-remove");
+        if (b._neo){ b._neo.style.display = "none"; b._neo.classList.remove("pilot-remove"); }
         if (b._lab) b._lab.style.display = "none";
         if (b._opts) b._opts.hidden = true;
         b.disabled = true;
@@ -9059,22 +9056,23 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   }
   // Les actions vivent dans la cellule du titre (Syl, 2026-12-10 :
   // gagner les colonnes selection + actions).
-  // Delegation d'evenements sur le tbody (persistant, seul son innerHTML
-  // est reconstruit par apply()) : 4 listeners au total au lieu de 5 par
-  // ligne recrees a chaque rendu. La cle vient de tr[data-pkey] (le
-  // bouton .neo n'a pas de data-key, refreshRowStates s'en sert pour le
-  // bouton principal uniquement).
-  function wireRowEvents(tbody){
-    if (tbody.dataset.pilotDelegated) return;
-    tbody.dataset.pilotDelegated = "1";
+  // Delegation d'evenements sur le conteneur persistant (tbody ou
+  // grille, seul son innerHTML est reconstruit par apply()) : 4
+  // listeners au total au lieu de 5 par ligne/carte recrees a chaque
+  // rendu. La cle vient de [data-pkey] (le bouton .neo n'a pas de
+  // data-key, refreshRowStates s'en sert pour le bouton principal
+  // uniquement).
+  function wireGameEvents(container, itemSel){
+    if (!container || container.dataset.pilotDelegated) return;
+    container.dataset.pilotDelegated = "1";
     let outlineRow = null;
     const clearOutline = () => { if (outlineRow){ outlineRow.style.outline = ""; outlineRow = null; } };
-    tbody.addEventListener("click", async e => {
+    container.addEventListener("click", async e => {
       if (!e.target.closest) return;
       const nb = e.target.closest(".pilot-neobtn");
       if (nb){
         e.stopPropagation();
-        const tr = nb.closest("tr[data-pkey]");
+        const tr = nb.closest(itemSel);
         const g2 = tr && recByKey(tr.dataset.pkey);
         if (!g2) return;
         if (nb.dataset.mode === "remove") await removeNeoOnly(g2, nb); else await installNeoOnly(g2, nb);
@@ -9083,20 +9081,20 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       const b = e.target.closest(".pilot-rowbtn[data-key]");
       if (b){ e.stopPropagation(); rowAction(b.dataset.key, b); }
     });
-    tbody.addEventListener("dragover", e => {
-      const tr = e.target.closest && e.target.closest("tr[data-pkey]");
+    container.addEventListener("dragover", e => {
+      const tr = e.target.closest && e.target.closest(itemSel);
       if (!tr) return;
       e.preventDefault();
       if (outlineRow && outlineRow !== tr) clearOutline();
       outlineRow = tr;
       tr.style.outline = "2px dashed var(--accent)";
     });
-    tbody.addEventListener("dragleave", e => {
-      const tr = e.target.closest && e.target.closest("tr[data-pkey]");
+    container.addEventListener("dragleave", e => {
+      const tr = e.target.closest && e.target.closest(itemSel);
       if (tr && outlineRow === tr && !(e.relatedTarget && tr.contains(e.relatedTarget))) clearOutline();
     });
-    tbody.addEventListener("drop", async e => {
-      const tr = e.target.closest && e.target.closest("tr[data-pkey]");
+    container.addEventListener("drop", async e => {
+      const tr = e.target.closest && e.target.closest(itemSel);
       if (!tr) return;
       e.preventDefault(); clearOutline();
       const g3 = recByKey(tr.dataset.pkey); if (!g3 || !SD) return;
@@ -9136,14 +9134,15 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     b.classList.add("on", "pilot-remove");
     if (b._opts) b._opts.hidden = false;
   }
-  function decorateRows(){
-    const tbody = document.getElementById("rows");
-    if (!tbody) return;
-    wireRowEvents(tbody);
-    for (const tr of tbody.querySelectorAll("tr[data-pkey]:not([data-pilot])")){
+  // Meme bloc d'actions en tableau et en grille (Syl, 2026-12-15) :
+  // ✓ Installed, puis Settings (installe seulement) + Install/Remove.
+  function decorateGameItems(container, itemSel, hostSel){
+    if (!container) return;
+    wireGameEvents(container, itemSel);
+    for (const tr of container.querySelectorAll(itemSel + ":not([data-pilot])")){
       tr.dataset.pilot = "1";
       const key = tr.dataset.pkey;
-      const tdTitle = tr.querySelector("td.title");
+      const tdTitle = tr.querySelector(hostSel);
       if (!tdTitle) continue;
       const act = document.createElement("div"); act.className = "pilot-rowact";
       const lab = document.createElement("span"); lab.className = "pilot-installed"; lab.textContent = "✓ Installed"; lab.style.display = "none";
@@ -9162,12 +9161,16 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       line.appendChild(b);
       act.appendChild(lab);
       act.appendChild(line);
-      tdTitle.appendChild(act);
+      // Grid: actions right under the title, like the table title cell.
+      const cardTitle = hostSel === ".card-body" ? tdTitle.querySelector(".card-title") : null;
+      if (cardTitle) cardTitle.after(act); else tdTitle.appendChild(act);
       const g = recByKey(key);
       if (g && SD){ prefillRowBtn(g, b); updateRowBtn(g, b); }
       else if (!SD) b.disabled = true;
     }
   }
+  function decorateRows(){ decorateGameItems(document.getElementById("rows"), "tr[data-pkey]", "td.title"); }
+  function decorateCards(){ decorateGameItems(document.getElementById("grid"), ".card[data-pkey]", ".card-body"); }
   async function updateRowBtn(g, b){
     const pid = ppid((g.platforms || [])[0] || "");
     if (!pid || !SD) return;
@@ -9235,8 +9238,8 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   }
   window.pilotScanState = () => {
     document.body.classList.toggle("pilot-scanning", !!window.PADB_SCANNING);
-    document.querySelectorAll(".pilot-rowbtn[data-key], .pilot-rowbtn[data-pid], .pilot-neobtn, .pilot-rowline .gameopts-table").forEach(b => {
-      if (!b.classList.contains("gameopts-table")) b.disabled = !SD;
+    document.querySelectorAll(".pilot-rowbtn[data-key], .pilot-rowbtn[data-pid], .pilot-neobtn, .pilot-rowline .gameopts-installed").forEach(b => {
+      if (!b.classList.contains("gameopts-installed")) b.disabled = !SD;
       b.style.visibility = window.PADB_SCANNING ? "hidden" : "";
     });
     if (!window.PADB_SCANNING && SD){ refreshRowStates(); refreshCvBtns(); }
@@ -12189,10 +12192,10 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   let decoTimer = null;
   const decoObs = new MutationObserver(() => {
     clearTimeout(decoTimer);
-    decoTimer = setTimeout(() => { decorateRows(); decorateCvRows(); }, 200);
+    decoTimer = setTimeout(() => { decorateRows(); decorateCards(); decorateCvRows(); }, 200);
   });
   decoObs.observe(document.body, { childList: true, subtree: true });
-  decorateRows();
+  decorateRows(); decorateCards();
 })();
 </script>
 <script data-goatcounter="https://pocket-arcade.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
