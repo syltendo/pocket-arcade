@@ -3340,7 +3340,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-14 16:04";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-14 16:07";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
 function syncSiteVersion(){ const th = document.querySelector("#tablewrap th.c-snap"); if (th) th.innerHTML = IS_ADMIN ? `<span style="font-size:10px;font-weight:400;color:var(--muted);white-space:nowrap" title="Site version (admin only)">${SITE_VERSION}</span>` : ""; }
 let OVERRIDES = {};        // key -> {fields, updated_at}
 let OVERRIDE_NOTES = {};   // key -> note text carried by an override
@@ -4555,9 +4555,8 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   .pilot-platinfo .pilot-platreset:disabled{opacity:.5;cursor:default}
   .pilot-plateditbox{display:inline-flex;align-items:center;gap:4px}
   .pilot-plateditbox .pilot-platreset{margin-left:0}
-  .pilot-platinfo .pilot-platsave{font:inherit;font-size:12.5px;font-weight:600;padding:2px 10px;margin:0;border-radius:6px;border:1px solid var(--accent);background:var(--accent);color:#fff;cursor:pointer}
-  .pilot-platinfo .pilot-platsave:hover:not(:disabled){filter:brightness(1.08)}
-  .pilot-platinfo .pilot-platsave:disabled{opacity:.5;cursor:default}
+  .pilot-platinfo .pilot-platsaved{color:var(--ok);font-size:12.5px;font-weight:600;margin-left:6px;opacity:0;transition:opacity .3s;vertical-align:middle}
+  .pilot-platinfo .pilot-platsaved.show{opacity:1}
   .pilot-platinput{font:inherit;font-size:14px;background:var(--panel2);color:var(--text);border:1px solid var(--accent);border-radius:5px;padding:1px 6px;width:240px}
   .pilot-platwarn{border:1px solid #e8a13a;background:rgba(232,161,58,.12);color:var(--text);border-radius:8px;padding:8px 12px;max-width:420px;line-height:1.45}
   #pilot-platimg-top{position:relative;width:342px;max-width:72vw;margin:0;flex:none;border-radius:9px;overflow:hidden;border:1px solid var(--line);background:#0a0a0a}
@@ -8755,7 +8754,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   // 2026-12-10) ; survol = indication, clic = popup d'edition (SD montee).
   // Valeur d'origine des infos platform : fichier Platforms/<pid>.json
   // de la release du core, sinon la Library. Rien n'est ecrit ici, le
-  // reset ne fait que preparer le champ, Save ecrit (Syl, 2026-12-14).
+  // reset ecrit directement la valeur d'origine (sauvegarde auto).
   const platOrigCache = new Map();
   let platLibPromise = null;
   async function platOriginal(core, pid){
@@ -8858,7 +8857,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       const rows = [["Name", "name", pf.name], ["Category", "category", pf.category], ["Manufacturer", "manufacturer", pf.manufacturer], ["Year", "year", pf.year]];
       const hasPlatInfo = rows.some(([, , v]) => v !== undefined && v !== null && v !== "");
       if (rows.length){
-        for (const [lab, key, v] of rows){
+        for (const [lab, key, initV] of rows){ let v = initV;
           const line = document.createElement("div");
           const k = document.createElement("span"); k.className = "pp-ik"; k.textContent = lab;
           const val = document.createElement("span");
@@ -8878,11 +8877,14 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
           resetBtn.title = "Reset to the original value";
           resetBtn.setAttribute("aria-label", "Reset " + lab + " to the original value");
           val.append(ico, resetBtn);
+          const savedMark = document.createElement("span");
+          savedMark.className = "pilot-platsaved"; savedMark.textContent = "✓ Saved";
+          let savedTimer = null;
           // Edition par champ (Syl, 2026-12-14) : crayon au survol
           // (tap tactile = reveler), reset seulement si la valeur
-          // differe de l'original release/Library, Save des que le
-          // champ est modifie, clic en dehors = Cancel. Reset
-          // prepare la valeur d'origine sans ecrire, Save ecrit.
+          // differe de l'original release/Library. Sauvegarde auto :
+          // blur, clic en dehors, Entree ou reset ecrivent ; Echap
+          // annule sans ecrire. Feedback discret "✓ Saved".
           // L'original n'est charge qu'au premier survol/tap/edition,
           // pour ne pas telecharger la release a chaque page core.
           const origCacheKey = core.coreId + "|" + pid;
@@ -8904,7 +8906,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
           syncReset();
           val.addEventListener("pointerenter", loadOriginal);
           const startEdit = async (stageReset) => {
-            if (val.dataset.editing) return;
+            if (val.dataset.editing || info.querySelector(".pilot-plateditbox")) return;
             val.dataset.editing = "1";
             loadOriginal();
             const box = document.createElement("span");
@@ -8928,28 +8930,67 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
             reset2.setAttribute("aria-label", "Reset " + lab + " to the original value");
             reset2.style.display = "none";
             editInput = inp; editReset = reset2;
-            const saveBtn = document.createElement("button");
-            saveBtn.type = "button"; saveBtn.className = "pilot-platsave"; saveBtn.textContent = "Save";
-            saveBtn.style.display = "none";
-            box.append(inp, reset2, saveBtn);
+            box.append(inp, reset2);
             val.replaceWith(box);
             syncReset();
             inp.focus(); inp.select();
-            let done = false, resetEmpty = false;
-            const cur = String(v ?? "");
-            const syncSave = () => { saveBtn.style.display = inp.value.trim() !== cur ? "" : "none"; };
-            const onOutside = e => { if (!box.contains(e.target)) cancel(); };
-            const cancel = () => {
-              if (done) return; done = true;
-              document.removeEventListener("pointerdown", onOutside, true);
+            let done = false, saving = false, resetEmpty = false;
+            const close = () => {
               val.classList.remove("revealed");
               delete val.dataset.editing;
               editInput = null; editReset = null;
               box.replaceWith(val);
               syncReset();
             };
+            const cancel = () => {
+              if (done || saving) return; done = true;
+              document.removeEventListener("pointerdown", onOutside, true);
+              close();
+            };
+            const commit = async () => {
+              if (done || saving) return;
+              if (inp.value.trim() === String(v ?? "").trim() && !(resetEmpty && key in pf)){
+                done = true;
+                document.removeEventListener("pointerdown", onOutside, true);
+                close();
+                return;
+              }
+              saving = true;
+              reset2.disabled = true; inp.disabled = true;
+              try {
+                const np = { ...pf };
+                if (key === "year"){
+                  const y = parseInt(inp.value, 10);
+                  if (Number.isFinite(y)) np.year = y; else delete np.year;
+                } else if (resetEmpty && inp.value.trim() === "") delete np[key];
+                else np[key] = inp.value.trim();
+                pj.platform = np;
+                await writeFile(SD, ["Platforms", pid + ".json"], new TextEncoder().encode(JSON.stringify(pj, null, 2)));
+                if (key in np) pf[key] = np[key]; else delete pf[key];
+                v = pf[key];
+                val.childNodes[0].textContent = (v === undefined || v === null || v === "") ? "—" : String(v);
+                platValsCache = null;
+                done = true;
+                document.removeEventListener("pointerdown", onOutside, true);
+                close();
+                savedMark.classList.add("show");
+                clearTimeout(savedTimer);
+                savedTimer = setTimeout(() => savedMark.classList.remove("show"), 1600);
+                batchLog("✓ Platform info saved to Platforms/" + pid + ".json.", "ok");
+                const warn = info.querySelector(".pilot-platwarn");
+                if (warn && rows.some(([, k2]) => pf[k2] !== undefined && pf[k2] !== null && pf[k2] !== "")) warn.remove();
+              } catch (e) {
+                saving = false;
+                reset2.disabled = false; inp.disabled = false;
+                batchLog("Could not save platform info: " + e.message, "err");
+                askAlert("Platform info was not saved.\n\n" + e.message);
+                inp.focus(); inp.select();
+              }
+            };
+            const onOutside = e => { if (!box.contains(e.target)) commit(); };
             document.addEventListener("pointerdown", onOutside, true);
             const doReset = async () => {
+              if (done || saving) return;
               reset2.disabled = true; inp.disabled = true;
               try {
                 const orig = await loadOriginal();
@@ -8961,43 +9002,22 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
                 const ov = orig[key];
                 resetEmpty = (ov === undefined || ov === null || ov === "");
                 inp.value = resetEmpty ? "" : String(ov);
-                syncSave(); syncReset();
+                syncReset();
               } finally {
-                reset2.disabled = false; inp.disabled = false;
-                if (!done){ inp.focus(); inp.select(); }
+                if (!done && !saving){ reset2.disabled = false; inp.disabled = false; }
               }
+              if (!done) await commit();
             };
             reset2.addEventListener("click", doReset);
             inp.addEventListener("input", () => {
               if (inp.value.trim() !== "") resetEmpty = false;
-              syncSave(); syncReset();
+              syncReset();
             });
-            saveBtn.addEventListener("click", async () => {
-              if (done) return; done = true;
-              document.removeEventListener("pointerdown", onOutside, true);
-              saveBtn.disabled = true; reset2.disabled = true; inp.disabled = true;
-              try {
-                const np = { ...pf };
-                if (key === "year"){
-                  const y = parseInt(inp.value, 10);
-                  if (Number.isFinite(y)) np.year = y; else delete np.year;
-                } else if (resetEmpty && inp.value.trim() === "") delete np[key];
-                else np[key] = inp.value.trim();
-                pj.platform = np;
-                await writeFile(SD, ["Platforms", pid + ".json"], new TextEncoder().encode(JSON.stringify(pj, null, 2)));
-                platValsCache = null;
-                batchLog("✓ Platform info saved to Platforms/" + pid + ".json.", "ok");
-              } catch (e) {
-                batchLog("Could not save platform info: " + e.message, "err");
-                askAlert("Platform info was not saved.\n\n" + e.message);
-              }
-              renderTopPlatImg(dbPid, core);
-            });
+            inp.addEventListener("blur", e => { if (!box.contains(e.relatedTarget)) setTimeout(commit, 120); });
             inp.addEventListener("keydown", e => {
-              if (e.key === "Enter"){ if (inp.value.trim() !== cur) saveBtn.click(); else cancel(); }
+              if (e.key === "Enter") commit();
               else if (e.key === "Escape") cancel();
             });
-            syncSave();
             if (stageReset) await doReset();
           };
           resetBtn.addEventListener("click", e => { e.stopPropagation(); startEdit(true); });
@@ -9017,7 +9037,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
             }
             startEdit(false);
           });
-          line.append(k, document.createTextNode(" "), val);
+          line.append(k, document.createTextNode(" "), val, savedMark);
           info.appendChild(line);
         }
       }
