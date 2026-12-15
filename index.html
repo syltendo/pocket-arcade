@@ -1102,7 +1102,11 @@ function coreInfoMap(){
       const vs = (r.versions || []).filter(v => (v.cores || []).some(c => t.direct
         ? pidOfString(c) === pid
         : pidOfString(c) === t.assoc.pid && platNorm(c.split(" \u00b7 ")[0]) === platNorm(t.assoc.platform)));
-      e.versions += t.direct ? (r.versions || []).length : vs.length;
+      // Versions de CE core seulement : un jeu partage entre
+      // plateformes (Shinobi 16A/16B) ne compte pas toutes ses
+      // versions sur chaque page (Syl, 2026-12-14). Repli toutes
+      // versions quand aucune ne nomme ce pid (variantes PGM).
+      e.versions += vs.length || (r.versions || []).length;
       if (vs.length && vs.every(v => (v.patreon_cores || []).includes(t.assoc.pid))) e._patGames = (e._patGames || 0) + 1;
     }
   }
@@ -3212,6 +3216,31 @@ function cardVersOf(r){
   return new Set((CARD.vers && CARD.vers[keyOf(r)]) || []);
 }
 function vOnCard(r, v, cv){ return cv.has(v.set) || (!v.set && cardHas(r)); }
+// Versions du perimetre affiche : sur la page d'un core, compteur,
+// tooltip et popup install doivent raconter la meme chose. Shinobi
+// a 7 versions au total, mais 2 sur System 16A et 5 sur System 16B :
+// la colonne Core disait 7 sur la page 16B, le popup 5 (Syl,
+// 2026-12-14). Meme garde exacte que le pilote (corePagePid /
+// relevantVersions) : nom de plateforme + pid. Sans correspondance
+// exacte (page board CPS-1.5, sets CPS Changer livres dans le core
+// CPS-1), toutes les versions restent affichees, comme le popup.
+function versionsForView(r){
+  const vs = r.versions || [];
+  if (!COREVIEW) return vs;
+  const label = COREVIEW.platform || "";
+  const exact = (r.platforms || []).some(p => {
+    if (pidOfString(p) !== COREVIEW.pid) return false;
+    const name = String(p).split(" \u00b7 ")[0];
+    return !label || name === label || label.startsWith(name + " (");
+  });
+  if (!exact) return vs;
+  const scoped = vs.filter(v => (v.cores || []).some(c => {
+    if (pidOfString(c) !== COREVIEW.pid) return false;
+    const name = String(c).split(" \u00b7 ")[0];
+    return !label || name === label || label.startsWith(name + " (");
+  }));
+  return scoped.length ? scoped : vs;
+}
 function versionsTipHTML(r){
   const strip = t => String(t || "").replace(/\s*\([^()]*\)\s*$/, "");
   const parentBase = strip((r.versions.find(v => !v.alt) || r.versions[0] || {}).title);
@@ -3224,17 +3253,19 @@ function versionsTipHTML(r){
     const p = cp && v.set && cp[v.set] ? `<div class="tip-path">${esc(cp[v.set])}</div>` : "";
     return `<div${off ? ' class="tip-off"' : ""}>• ${esc(v.set ? `${name} (${v.set})` : name)}</div>` + p;
   };
-  const mains = r.versions.filter(v => !v.alt).map(line);
-  const alts = r.versions.filter(v => v.alt).map(line);
+  const vs = versionsForView(r);
+  const mains = vs.filter(v => !v.alt).map(line);
+  const alts = vs.filter(v => v.alt).map(line);
   const body = mains.length && alts.length ? mains.join("") + '<div class="tip-sep"></div>' + alts.join("") : mains.concat(alts).join("");
-  return body + (cp && cp[""] ? `<div class="tip-path">${esc(cp[""])}</div>` : "");
+  return body + (vs === r.versions && cp && cp[""] ? `<div class="tip-path">${esc(cp[""])}</div>` : "");
 }
 function vcountText(r){
-  const n = r.versions.length;
+  const vs = versionsForView(r);
+  const n = vs.length;
   if (n === 1) return "1 version";
   const cv = cardVersOf(r);
   if (!cv) return `${n} versions`;
-  return `${r.versions.filter(v => vOnCard(r, v, cv)).length}/${n} versions`;
+  return `${vs.filter(v => vOnCard(r, v, cv)).length}/${n} versions`;
 }
 function cardCores(){ return (CARD && CARD.cores && Object.keys(CARD.cores).length) ? CARD.cores : null; }
 function coreInstall(pid){
@@ -3525,7 +3556,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-14 21:53";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-14 22:05";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
 function syncSiteVersion(){ const th = document.querySelector("#tablewrap th.c-snap"); if (th) th.innerHTML = IS_ADMIN ? `<span style="font-size:10px;font-weight:400;color:var(--muted);white-space:nowrap" title="Site version (admin only)">${SITE_VERSION}</span>` : ""; }
 let OVERRIDES = {};        // key -> {fields, updated_at}
 let OVERRIDE_NOTES = {};   // key -> note text carried by an override
