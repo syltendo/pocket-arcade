@@ -3453,7 +3453,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-14 21:34";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-14 21:43";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
 function syncSiteVersion(){ const th = document.querySelector("#tablewrap th.c-snap"); if (th) th.innerHTML = IS_ADMIN ? `<span style="font-size:10px;font-weight:400;color:var(--muted);white-space:nowrap" title="Site version (admin only)">${SITE_VERSION}</span>` : ""; }
 let OVERRIDES = {};        // key -> {fields, updated_at}
 let OVERRIDE_NOTES = {};   // key -> note text carried by an override
@@ -7387,8 +7387,20 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   // Red Earth (ni SSV/ZN-1 de leurs dedies), sinon le bouton dit
   // Remove et le clic installe en fait la copie manquante.
   function corePagePid(g){
-    const pids = (g.platforms || []).map(ppid);
-    return (typeof COREVIEW !== "undefined" && COREVIEW && pids.includes(COREVIEW.pid)) ? COREVIEW.pid : null;
+    if (typeof COREVIEW === "undefined" || !COREVIEW) return null;
+    // Le pid seul ne suffit pas : les sets CPS Changer de SFA sont
+    // livres dans le core CPS-1 (pid jtcps1) mais leur plateforme est
+    // CPS-1.5. Sur la page CPS-1, scoper au pid ne proposait que ces
+    // versions CPS-1.5 au retrait (Syl, 2026-12-14) : le nom de
+    // plateforme doit aussi correspondre a la page (label eventuel
+    // suffixe de l'auteur quand plusieurs cores partagent un nom).
+    const label = COREVIEW.platform || "";
+    const mine = (g.platforms || []).some(p => {
+      if (ppid(p) !== COREVIEW.pid) return false;
+      const name = String(p).split(" \u00b7 ")[0];
+      return !label || name === label || label.startsWith(name + " (");
+    });
+    return mine ? COREVIEW.pid : null;
   }
   async function coreFolderIds(pid){
     if (!pid) return null;
@@ -8052,7 +8064,14 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   function relevantVersions(g, scopePid){
     const vs = g.versions || [];
     if (!scopePid) return vs;
-    const scoped = vs.filter(v => (v.cores || []).map(ppid).includes(scopePid));
+    // Meme garde que corePagePid : plateforme exacte (nom + pid),
+    // pas le pid seul (CPS Changer / CPS-1, Syl 2026-12-14).
+    const label = (typeof COREVIEW !== "undefined" && COREVIEW && COREVIEW.pid === scopePid) ? (COREVIEW.platform || "") : "";
+    const scoped = vs.filter(v => (v.cores || []).some(c => {
+      if (ppid(c) !== scopePid) return false;
+      const name = String(c).split(" \u00b7 ")[0];
+      return !label || name === label || label.startsWith(name + " (");
+    }));
     return scoped.length ? scoped : vs;
   }
   async function versionStates(g, versions, scopePid){
