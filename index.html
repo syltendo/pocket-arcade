@@ -675,6 +675,9 @@
     .ask-panel.go-panel{display:flex;flex-direction:column;overflow:hidden}
     .go-layout{flex:1;min-height:0;align-items:stretch}
     .go-sec{overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable;min-height:0;padding-bottom:6px}
+    /* Version / core stays put at the top of the left column; only the
+       DIP switches below it scroll (Syl, 2026-12-15). */
+    .go-version{position:sticky;top:0;z-index:2;background:var(--panel);margin-bottom:0;padding-bottom:20px}
     .go-left{min-height:0;overflow:hidden}
     .go-pocket{max-height:calc(92dvh - 210px)}
   }
@@ -4056,7 +4059,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-15 00:28";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-15 00:30";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
 function syncSiteVersion(){ const th = document.querySelector("#tablewrap th.c-snap"); if (th) th.innerHTML = IS_ADMIN ? `<span style="font-size:10px;font-weight:400;color:var(--muted);white-space:nowrap" title="Site version (admin only)">${SITE_VERSION}</span>` : ""; }
 let OVERRIDES = {};        // key -> {fields, updated_at}
 let OVERRIDE_NOTES = {};   // key -> note text carried by an override
