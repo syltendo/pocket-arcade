@@ -2447,8 +2447,8 @@ function padVisualSvg(r, c, mapOverride, selectedKey, renamedMap){
   const face = (key, pad, cx, cy, rad) => `<circle class="go-btn${map[key] ? " on" : " empty"} swap${selectedKey === key ? " selected" : ""}"${btnAttrs(key, pad)} cx="${cx}" cy="${cy}" r="${rad - 3}"/><text class="go-padletter" x="${cx}" y="${cy + 1}">${pad}</text>`;
   const shoulder = (key, d) => `<path class="go-shoulder${map[key] ? " on" : " empty"} swap${selectedKey === key ? " selected" : ""}"${btnAttrs(key, key + " shoulder")} d="${d}"/>`;
   return `<svg class="go-pocket go-pad" viewBox="0 0 760 455" role="img" aria-label="6-button pad controls for ${esc(r.title)}">`
-    + shoulder("L", "M128 72C165 52 245 47 298 58L296 72C240 62 175 66 136 82Z")
-    + shoulder("R", "M462 58C515 47 595 52 632 72L624 82C585 66 520 62 464 72Z")
+    + shoulder("L", "M128 72C165 52 245 47 298 58L298 70C241 66 174 63 128 72Z")
+    + shoulder("R", "M462 58C515 47 595 52 632 72C586 63 519 66 462 70Z")
     + `<text class="go-padsmall" x="213" y="40">L</text><text class="go-padsmall" x="547" y="40">R</text>`
     + `<path class="go-body" d="M128 72C200 58 320 74 380 74C440 74 560 58 632 72C685 100 718 170 716 262C714 340 678 396 606 397C528 398 468 338 380 333C292 338 232 398 154 397C82 396 46 340 44 262C42 170 75 100 128 72Z"/>`
     + `<circle class="go-ring" cx="202" cy="209" r="74"/>`
@@ -4219,7 +4219,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-15 01:39";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-15 01:42";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
 function syncSiteVersion(){ const th = document.querySelector("#tablewrap th.c-snap"); if (th) th.innerHTML = IS_ADMIN ? `<span style="font-size:10px;font-weight:400;color:var(--muted);white-space:nowrap" title="Site version (admin only)">${SITE_VERSION}</span>` : ""; }
 let OVERRIDES = {};        // key -> {fields, updated_at}
 let OVERRIDE_NOTES = {};   // key -> note text carried by an override
