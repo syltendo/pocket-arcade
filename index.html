@@ -4366,7 +4366,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-15 13:14";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-15 13:20";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
 function syncSiteVersion(){ const th = document.querySelector("#tablewrap th.c-snap"); if (th) th.innerHTML = IS_ADMIN ? `<span style="font-size:10px;font-weight:400;color:var(--muted);white-space:nowrap" title="Site version (admin only)">${SITE_VERSION}</span>` : ""; }
 let OVERRIDES = {};        // key -> {fields, updated_at}
 let OVERRIDE_NOTES = {};   // key -> note text carried by an override
@@ -5590,6 +5590,14 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   .pilot-rowbtn:disabled,.pilot-optbtn:disabled{opacity:.45;cursor:default}
   .pilot-cvbox{display:flex;flex-direction:column;gap:4px;align-items:flex-start}
   .pilot-installed{color:var(--ok);font-size:12.5px;padding:4px 2px;white-space:nowrap}
+  /* Pendant un rescan, chaque mention Installed deja connue devient
+     une mini-barre barber-pole (pas de pourcentage par jeu/core). */
+  body.pilot-scanning .pilot-installed,body.pilot-scanning .pilot-corepill-inst,body.pilot-scanning .pilot-iv,body.pilot-scanning #lb2-installed{box-sizing:border-box;width:96px;height:8px;padding:0;color:transparent;overflow:hidden;border:1px solid rgba(var(--hl-rgb),.55);border-radius:2px;background:repeating-linear-gradient(45deg,var(--hl) 0 10px,var(--hl-deep) 10px 20px);background-size:28.28px 100%;animation:scanpole .7s linear infinite}
+  body.pilot-scanning .pilot-installed{margin:7px 0 8px}
+  body.pilot-scanning .pilot-corepill-inst{margin-top:4px;margin-bottom:4px}
+  body.pilot-scanning .pilot-iv{display:inline-block;margin:4px 0}
+  body.pilot-scanning #lb2-installed{margin-top:8px;margin-bottom:4px}
+  @media (prefers-reduced-motion:reduce){body.pilot-scanning .pilot-installed,body.pilot-scanning .pilot-corepill-inst,body.pilot-scanning .pilot-iv,body.pilot-scanning #lb2-installed{animation:none}}
   .pilot-auth{font-size:12px;color:var(--muted);margin-top:2px;font-weight:normal}
   .pilot-auth a{color:var(--muted)}
   #pilot-coreopts{margin:6px 0 4px}
@@ -8926,6 +8934,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     if (b._opts) b._opts.style.visibility = window.PADB_SCANNING ? "hidden" : "";
   }
   window.pilotScanState = () => {
+    document.body.classList.toggle("pilot-scanning", !!window.PADB_SCANNING);
     document.querySelectorAll(".pilot-rowbtn[data-key], .pilot-rowbtn[data-pid], .pilot-neobtn, .pilot-rowline .gameopts-table").forEach(b => {
       if (!b.classList.contains("gameopts-table")) b.disabled = !SD;
       b.style.visibility = window.PADB_SCANNING ? "hidden" : "";
