@@ -602,8 +602,8 @@
   .gameopts-btn{font:inherit;font-size:11.5px;font-weight:600;line-height:1.2;margin-left:7px;padding:3px 8px;border-radius:999px;border:1px solid var(--line);background:var(--panel2);color:var(--muted);cursor:pointer;vertical-align:2px;white-space:nowrap}
   .gameopts-btn:hover{border-color:var(--accent);color:var(--accent)}
   .ask-panel.go-panel{max-width:980px;max-height:92dvh;overflow-y:auto;padding:20px 24px 22px}
-  .go-layout{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(230px,.75fr);gap:26px;align-items:start;margin-top:8px}
-  .go-left{min-width:0}
+  .go-layout{display:grid;grid-template-columns:minmax(230px,.75fr) minmax(0,1.45fr);gap:26px;align-items:start;margin-top:8px}
+  .go-left{min-width:0;order:2}
   .go-head{display:flex;align-items:center;gap:10px}
   .go-head h3{margin:0;font-size:19px;line-height:1.25;flex:1;min-width:0}
   .go-proto{font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--hl-text);background:var(--hl);border-radius:4px;padding:2px 6px;white-space:nowrap}
@@ -617,10 +617,12 @@
   .go-pocket .go-screen{fill:#000;stroke:var(--go-line);stroke-width:1}
   .go-pocket .go-shot{image-rendering:pixelated}
   .go-pocket .go-screentitle{fill:#fff;font-size:17px;font-weight:700;text-anchor:middle}
-  .go-pocket .go-shoulder.on,.go-pocket .go-dpad,.go-pocket .go-btn.on{stroke:var(--accent);stroke-width:1.8}
-  .go-pocket .go-dpad{stroke-linejoin:round}
+  .go-pocket .go-shoulder.on,.go-pocket .go-btn.on{stroke:var(--accent);stroke-width:1.8}
+  .go-pocket .go-dpad{stroke:var(--go-line-strong);stroke-width:1.4;stroke-linejoin:round}
   .go-pocket .go-lab{fill:var(--text);font-size:14px;font-weight:650;dominant-baseline:central}
   .go-pocket .go-lab.dim{fill:var(--muted);font-weight:500}
+  .go-pocket .go-lab.fixed{fill:var(--muted);font-size:12px;font-weight:500;font-style:italic;letter-spacing:.08em;cursor:default}
+  .go-pocket .go-leader.fixed{stroke:var(--muted);stroke-width:1;stroke-dasharray:2 4;opacity:.55}
   .go-pocket .go-leader{stroke:var(--muted);stroke-width:1.1;stroke-dasharray:3 3}
   .go-swapbar{margin-top:9px;color:var(--muted);font-size:13px}
   .go-pocket .go-lab.swap{cursor:pointer}
@@ -630,7 +632,7 @@
   .go-carry{position:fixed;z-index:10001;pointer-events:none;transform:translate(14px,16px) rotate(-3deg);background:var(--accent);color:#fff;font-size:13px;font-weight:750;line-height:1;padding:7px 10px;border-radius:999px;box-shadow:0 8px 24px rgba(0,0,0,.35);white-space:nowrap}
   .go-pocket .go-leader.selected{stroke:var(--accent);stroke-width:2}
   .go-pocket .go-btn.selected,.go-pocket .go-shoulder.selected{stroke:var(--hl);stroke-width:2.6}
-  .go-sec{margin-top:9px;border-left:1px solid var(--line);padding-left:22px;min-width:0}
+  .go-sec{order:1;margin-top:9px;border-right:1px solid var(--line);padding-right:22px;min-width:0}
   .go-sec h4{margin:0 0 9px;font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
   .go-grid{display:grid;grid-template-columns:1fr;gap:7px;font-size:13.5px}
   .go-dip{display:flex;justify-content:space-between;gap:12px;border-bottom:1px dotted var(--line);padding-bottom:3px}
@@ -645,8 +647,8 @@
   .go-actions .go-reset:hover:not(:disabled){border-color:var(--accent);color:var(--accent)}
   .go-actions .go-reset:disabled,.go-actions .go-save:disabled{opacity:.45;cursor:default}
   .go-actions .go-cancel{background:transparent;border-color:var(--line);color:var(--text)}
-  @media (max-width:720px){.go-layout{grid-template-columns:1fr;gap:8px}.go-sec{margin-top:6px;border-left:0;border-top:1px solid var(--line);padding:14px 0 0}}
-  @media (max-width:560px){.ask-panel.go-panel{padding:16px}.go-pocket .go-lab{font-size:15px}}
+  @media (max-width:720px){.go-layout{grid-template-columns:1fr;gap:8px}.go-left{order:1}.go-sec{order:2;margin-top:6px;border-right:0;border-top:1px solid var(--line);padding:14px 0 0}}
+  @media (max-width:560px){.ask-panel.go-panel{padding:16px}.go-pocket .go-lab{font-size:15px}.go-pocket .go-lab.fixed{font-size:13px}}
   body.lb2 #lb2-actions{display:flex;flex-direction:column;align-items:flex-start;gap:10px;margin-top:18px;border-top:1px solid var(--line);padding-top:14px}
   body.lb2 #lb2-star{position:static;opacity:1;pointer-events:auto;width:34px;height:30px;font-size:17px;background:var(--panel2);border:1px solid var(--line);border-radius:14px;text-shadow:none;color:var(--muted)}
   body.lb2 #lb2-star{width:auto;height:auto;border-radius:8px;padding:7px 14px;font-size:13px;line-height:normal;display:flex;align-items:center;gap:7px;background:transparent;border:1px solid rgba(255,255,255,.35);box-shadow:none;color:var(--muted)}
@@ -2324,7 +2326,7 @@ function pocketVisualSvg(r, c, mapOverride, selectedKey){
       : `<text class="go-screentitle" x="380" y="216">${esc(title)}</text>`)
     + `<path class="go-divider" d="M230 346h300"/>`
     + `<path class="go-dpad" d="M281.5 373.5h25v25h25v25h-25v25h-25v-25h-25v-25h25z"/>`
-    + leader(256.5, 411, 202, 411) + `<text class="go-lab" x="194" y="412" text-anchor="end">${esc(c.stick.replace(" joystick", ""))}</text>`
+    + `<line class="go-leader fixed" x1="256.5" y1="411" x2="202" y2="411"/><text class="go-lab fixed" x="194" y="412" text-anchor="end">${esc(c.stick.replace(" joystick", ""))}</text>`
     + btn("X", 459, 380) + btn("Y", 429, 410) + btn("A", 489, 410) + btn("B", 459, 440)
     + (map.X ? leader(470, 369, 548, 352, "X") + lab("X", 556, 353, "start") : "")
     + (map.Y ? leader(417, 421, 376, 462, "Y") + lab("Y", 368, 463, "end") : "")
@@ -3742,7 +3744,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-14 23:30";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-14 23:32";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
 function syncSiteVersion(){ const th = document.querySelector("#tablewrap th.c-snap"); if (th) th.innerHTML = IS_ADMIN ? `<span style="font-size:10px;font-weight:400;color:var(--muted);white-space:nowrap" title="Site version (admin only)">${SITE_VERSION}</span>` : ""; }
 let OVERRIDES = {};        // key -> {fields, updated_at}
 let OVERRIDE_NOTES = {};   // key -> note text carried by an override
