@@ -615,22 +615,23 @@
      body, glass to 52.8% height, 10:9 active screen, measured controls.
      No printed button labels, as on the Pocket itself. */
   .go-pocket{display:block;width:min(680px,100%);height:auto;margin:4px auto 0;--go-line:var(--muted);--go-line-strong:var(--text)}
-  .go-pocket .go-body,.go-pocket .go-bodyline,.go-pocket .go-glass,.go-pocket .go-shoulder,.go-pocket .go-dpad,.go-pocket .go-btn,.go-pocket .go-btnline{fill:none;stroke:var(--go-line);stroke-width:1.25}
+  .go-pocket .go-body,.go-pocket .go-glass,.go-pocket .go-divider,.go-pocket .go-shoulder,.go-pocket .go-dpad,.go-pocket .go-btn{fill:none;stroke:var(--go-line);stroke-width:1.25}
   .go-pocket .go-body{stroke:var(--go-line-strong);stroke-width:1.5}
-  .go-pocket .go-bodyline,.go-pocket .go-btnline{stroke-width:.8;opacity:.72}
   .go-pocket .go-screen{fill:#000;stroke:var(--go-line);stroke-width:1}
   .go-pocket .go-shot{image-rendering:pixelated}
   .go-pocket .go-screentitle{fill:#fff;font-size:17px;font-weight:700;text-anchor:middle}
   .go-pocket .go-screenmeta{fill:#aeb9c6;font-size:12.5px;text-anchor:middle}
-  .go-pocket .go-brand{fill:var(--go-line);font-size:10px;font-weight:600;letter-spacing:.01em}
-  .go-pocket .go-brand b{font-weight:800}
-  .go-pocket .go-fpga{fill:none;stroke:var(--go-line);stroke-width:1;opacity:.65}
   .go-pocket .go-shoulder.on,.go-pocket .go-dpad,.go-pocket .go-btn.on{stroke:var(--accent);stroke-width:1.8}
   .go-pocket .go-dpad{stroke-linejoin:round}
-  .go-pocket .go-dpad-dot{fill:none;stroke:var(--go-line);stroke-width:.8}
   .go-pocket .go-lab{fill:var(--text);font-size:14px;font-weight:650;dominant-baseline:central}
   .go-pocket .go-lab.dim{fill:var(--muted);font-weight:500}
   .go-pocket .go-leader{stroke:var(--muted);stroke-width:1.1;stroke-dasharray:3 3}
+  .go-swapbar{margin-top:9px;color:var(--muted);font-size:13px}
+  .go-pocket .go-lab.swap{cursor:pointer}
+  .go-pocket .go-lab.swap:hover,.go-pocket .go-lab.swap:focus{fill:var(--accent);text-decoration:underline;outline:none}
+  .go-pocket .go-lab.swap.selected{fill:var(--accent);font-weight:800;text-decoration:underline}
+  .go-pocket .go-leader.selected{stroke:var(--accent);stroke-width:2}
+  .go-pocket .go-btn.selected,.go-pocket .go-shoulder.selected{stroke:var(--hl);stroke-width:2.6}
   .go-sec{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
   .go-sec h4{margin:0 0 9px;font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
   .go-grid{display:grid;grid-template-columns:1fr 1fr;gap:4px 22px;font-size:13.5px}
@@ -638,8 +639,11 @@
   .go-dip span:first-child{color:var(--muted)}
   .go-dip b{font-weight:600;text-align:right}
   .go-src{margin-top:11px;color:var(--muted);font-size:12px}
-  .go-actions{display:flex;justify-content:flex-end;margin-top:16px}
+  .go-actions{display:flex;justify-content:space-between;gap:12px;margin-top:16px}
   .go-actions button{font:inherit;font-size:14px;font-weight:600;padding:9px 18px;border-radius:9px;border:1px solid var(--accent);background:var(--accent);color:#fff;cursor:pointer}
+  .go-actions .go-reset{background:transparent;border-color:var(--line);color:var(--text)}
+  .go-actions .go-reset:hover:not(:disabled){border-color:var(--accent);color:var(--accent)}
+  .go-actions .go-reset:disabled{opacity:.45;cursor:default}
   @media (max-width:560px){.ask-panel.go-panel{padding:16px}.go-grid{grid-template-columns:1fr}.go-pocket .go-lab{font-size:15px}}
   body.lb2 #lb2-actions{display:flex;flex-direction:column;align-items:flex-start;gap:10px;margin-top:18px;border-top:1px solid var(--line);padding-top:14px}
   body.lb2 #lb2-star{position:static;opacity:1;pointer-events:auto;width:34px;height:30px;font-size:17px;background:var(--panel2);border:1px solid var(--line);border-radius:14px;text-shadow:none;color:var(--muted)}
@@ -2291,12 +2295,12 @@ const CONTROLS_PROTO = {
 function gameOptionsBtnHtml(r){
   return CONTROLS_PROTO[r.set] ? `<button class="gameopts-btn" type="button" data-key="${esc(keyOf(r))}" title="Game / Core Options (prototype)">Game Options</button>` : "";
 }
-function pocketVisualSvg(r, c){
-  const map = Object.fromEntries(c.buttons);
-  const lab = (key, x, y, anchor) => map[key] ? `<text class="go-lab" x="${x}" y="${y}" text-anchor="${anchor}">${esc(map[key])}</text>` : "";
-  const leader = (x1, y1, x2, y2) => `<line class="go-leader" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`;
-  const btn = (key, cx, cy) => `<circle class="go-btn${map[key] ? " on" : ""}" cx="${cx}" cy="${cy}" r="16"/><circle class="go-btnline" cx="${cx}" cy="${cy}" r="13.5"/>`;
-  const small = (key, cx, cy) => `<circle class="go-btn${map[key] ? " on" : ""}" cx="${cx}" cy="${cy}" r="10"/><circle class="go-btnline" cx="${cx}" cy="${cy}" r="8"/>`;
+function pocketVisualSvg(r, c, mapOverride, selectedKey){
+  const map = mapOverride || Object.fromEntries(c.buttons);
+  const lab = (key, x, y, anchor) => map[key] ? `<text class="go-lab swap${selectedKey === key ? " selected" : ""}" data-go-key="${key}" tabindex="0" role="button" aria-pressed="${selectedKey === key}" aria-label="Swap ${esc(map[key])}" x="${x}" y="${y}" text-anchor="${anchor}">${esc(map[key])}</text>` : "";
+  const leader = (x1, y1, x2, y2, key) => `<line class="go-leader${key && selectedKey === key ? " selected" : ""}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`;
+  const btn = (key, cx, cy) => `<circle class="go-btn${map[key] ? " on" : ""}${selectedKey === key ? " selected" : ""}" cx="${cx}" cy="${cy}" r="16"/>`;
+  const small = (key, cx, cy) => `<circle class="go-btn${map[key] ? " on" : ""}${selectedKey === key ? " selected" : ""}" cx="${cx}" cy="${cy}" r="10"/>`;
   const title = r.title.length > 27 ? r.title.slice(0, 26) + "…" : r.title;
   const shot = (r.snap || r.tsnap) ? snapUrl(r.snap || r.tsnap) : "";
   const darParts = String(r.dar || "4/3").split("/").map(Number);
@@ -2308,30 +2312,27 @@ function pocketVisualSvg(r, c){
   // active screen. Button centres are the measured front-view positions.
   return `<svg class="go-pocket" viewBox="0 0 760 625" role="img" aria-label="Analogue Pocket controls for ${esc(r.title)}">`
     + `<defs><clipPath id="go-screen-clip"><rect x="266" y="106" width="228" height="205"/></clipPath></defs>`
-    + `<rect class="go-shoulder${map.L ? " on" : ""}" x="198" y="230" width="44" height="30" rx="9"/><rect class="go-bodyline" x="204" y="236" width="32" height="18" rx="6"/><rect class="go-shoulder${map.R ? " on" : ""}" x="518" y="230" width="44" height="30" rx="9"/><rect class="go-bodyline" x="524" y="236" width="32" height="18" rx="6"/>`
-    + (map.L ? leader(198, 245, 176, 245) + lab("L", 168, 246, "end") : "")
-    + (map.R ? leader(562, 245, 584, 245) + lab("R", 592, 246, "start") : "")
+    + `<rect class="go-shoulder${map.L ? " on" : ""}${selectedKey === "L" ? " selected" : ""}" x="198" y="230" width="44" height="30" rx="9"/><rect class="go-shoulder${map.R ? " on" : ""}${selectedKey === "R" ? " selected" : ""}" x="518" y="230" width="44" height="30" rx="9"/>`
+    + (map.L ? leader(198, 245, 176, 245, "L") + lab("L", 168, 246, "end") : "")
+    + (map.R ? leader(562, 245, 584, 245, "R") + lab("R", 592, 246, "start") : "")
     + `<path class="go-body" d="M240 72h280q10 0 10 10v470q0 26-26 26H256q-26 0-26-26V82q0-10 10-10z"/>`
-    + `<rect class="go-bodyline" x="237" y="79" width="286" height="492" rx="17"/>`
-    + `<rect class="go-glass" x="237" y="79" width="286" height="267" rx="8"/><rect class="go-bodyline" x="243" y="85" width="274" height="255" rx="5"/>`
+    + `<rect class="go-glass" x="237" y="79" width="286" height="267" rx="8"/>`
     + `<rect class="go-screen" x="266" y="106" width="228" height="205"/>`
     + (shot ? `<image class="go-shot" href="${esc(shot)}" x="${shotX}" y="${shotY}" width="${shotW}" height="${shotH}" preserveAspectRatio="none" clip-path="url(#go-screen-clip)"/>`
       : `<text class="go-screentitle" x="380" y="196">${esc(title)}</text><text class="go-screenmeta" x="380" y="224">${esc(c.screen)}</text><text class="go-screenmeta" x="380" y="246">${esc(c.players)}</text>`)
-    + `<text class="go-brand" x="246" y="337">Analogue <tspan font-weight="400">Pocket</tspan></text>`
-    + `<path class="go-bodyline" d="M230 346h300"/>`
-    + `<path class="go-dpad" d="M281.5 373.5h25v25h25v25h-25v25h-25v-25h-25v-25h25z"/><path class="go-bodyline" d="M286 378h16v25h25v16h-25v25h-16v-25h-25v-16h25z"/><circle class="go-dpad-dot" cx="294" cy="411" r="4.5"/>`
+    + `<path class="go-divider" d="M230 346h300"/>`
+    + `<path class="go-dpad" d="M281.5 373.5h25v25h25v25h-25v25h-25v-25h-25v-25h25z"/>`
     + leader(256.5, 411, 202, 411) + `<text class="go-lab" x="194" y="412" text-anchor="end">${esc(c.stick.replace(" joystick", ""))}</text>`
     + btn("X", 459, 380) + btn("Y", 429, 410) + btn("A", 489, 410) + btn("B", 459, 440)
-    + (map.X ? leader(470, 369, 548, 352) + lab("X", 556, 353, "start") : "")
-    + (map.Y ? leader(417, 421, 376, 462) + lab("Y", 368, 463, "end") : "")
-    + (map.A ? leader(505, 410, 548, 410) + lab("A", 556, 411, "start") : "")
-    + (map.B ? leader(459, 456, 459, 482) + lab("B", 459, 497, "middle") : "")
+    + (map.X ? leader(470, 369, 548, 352, "X") + lab("X", 556, 353, "start") : "")
+    + (map.Y ? leader(417, 421, 376, 462, "Y") + lab("Y", 368, 463, "end") : "")
+    + (map.A ? leader(505, 410, 548, 410, "A") + lab("A", 556, 411, "start") : "")
+    + (map.B ? leader(459, 456, 459, 482, "B") + lab("B", 459, 497, "middle") : "")
     + small("Select", 353, 524)
-    + `<circle class="go-btn" cx="380" cy="524" r="10"/><circle class="go-btnline" cx="380" cy="524" r="8"/><circle cx="376.5" cy="527" r="2.4" fill="none" stroke="var(--go-line)"/><rect x="380" y="518" width="5" height="11" rx="2.5" transform="rotate(28 382.5 523.5)" fill="none" stroke="var(--go-line)"/>`
+    + `<circle class="go-btn" cx="380" cy="524" r="10"/>`
     + small("Start", 407, 524)
     + (map.Select ? lab("Select", 353, 549, "middle") : "")
     + (map.Start ? lab("Start", 407, 549, "middle") : "")
-    + `<g class="go-fpga"><rect x="252" y="536" width="17" height="17"/><rect x="269" y="536" width="17" height="17"/><path d="M269 536v-5M252 544.5h-5M286 544.5h5"/></g>`
     + `</svg>`;
 }
 function openGameOptions(r){
@@ -2343,15 +2344,38 @@ function openGameOptions(r){
   panel.setAttribute("role", "dialog"); panel.setAttribute("aria-modal", "true");
   panel.setAttribute("aria-label", `Game / Core Options: ${r.title}`);
   const dips = c.dips.map(d => `<div class="go-dip"><span>${esc(d[0])}</span><b>${esc(d[1])}</b></div>`).join("");
+  const originalControls = Object.fromEntries(c.buttons);
+  let controlMap = { ...originalControls }, selectedControl = null;
+  const swapHint = "Click a control label, then another, to swap them. Prototype only \u2014 nothing is written to the card.";
   panel.innerHTML = `<div class="go-head"><h3>${esc(r.title)}</h3><span class="go-proto">Prototype</span>`
     + `<button type="button" class="af-x" data-goclose aria-label="Close"><svg width="15" height="15" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M2 2 L10 10 M10 2 L2 10"/></svg></button></div>`
     + `<div class="go-sub">Game / Core Options · ${esc(c.stick)} · ${esc(c.players)} · ${esc(c.screen)}</div>`
-    + pocketVisualSvg(r, c)
+    + `<div class="go-swapbar"><span data-goswapstatus aria-live="polite">${swapHint}</span></div>`
+    + `<div data-govisual>${pocketVisualSvg(r, c, controlMap, selectedControl)}</div>`
     + `<div class="go-sec"><h4>DIP switches / core options, defaults</h4><div class="go-grid">${dips}</div>`
     + `<div class="go-src">Source: ${esc(c.source)}</div></div>`
-    + `<div class="go-actions"><button type="button" data-goclose>Done</button></div>`;
+    + `<div class="go-actions"><button type="button" class="go-reset" data-goreset disabled>Reset controls</button><button type="button" data-goclose>Done</button></div>`;
+  const visual = panel.querySelector("[data-govisual]"), swapStatus = panel.querySelector("[data-goswapstatus]"), resetBtn = panel.querySelector("[data-goreset]");
+  const renderControls = (status, focusKey) => {
+    visual.innerHTML = pocketVisualSvg(r, c, controlMap, selectedControl);
+    if (status) swapStatus.textContent = status;
+    resetBtn.disabled = selectedControl === null && JSON.stringify(controlMap) === JSON.stringify(originalControls);
+    visual.querySelectorAll("[data-go-key]").forEach(label => {
+      const choose = () => {
+        const key = label.dataset.goKey;
+        if (selectedControl === null){ selectedControl = key; renderControls(`${controlMap[key]} selected \u2014 choose another label to swap.`, key); }
+        else if (selectedControl === key){ selectedControl = null; renderControls(swapHint, key); }
+        else { const first = selectedControl; [controlMap[first], controlMap[key]] = [controlMap[key], controlMap[first]]; selectedControl = null; renderControls(`Swapped ${controlMap[first]} and ${controlMap[key]}. Prototype only \u2014 nothing is written to the card.`, key); }
+      };
+      label.addEventListener("click", choose);
+      label.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " "){ e.preventDefault(); choose(); } });
+    });
+    if (focusKey) visual.querySelector(`[data-go-key="${focusKey}"]`)?.focus();
+  };
+  resetBtn.addEventListener("click", () => { controlMap = { ...originalControls }; selectedControl = null; renderControls("Controls reset. " + swapHint); panel.querySelector("[data-goclose]")?.focus(); });
+  renderControls();
   const done = () => { document.removeEventListener("keydown", onKey, true); back.remove(); syncScrollLock(); };
-  const onKey = e => { if (e.key === "Escape"){ e.preventDefault(); e.stopPropagation(); done(); } };
+  const onKey = e => { if (e.key === "Escape"){ e.preventDefault(); e.stopPropagation(); if (selectedControl !== null){ selectedControl = null; renderControls(swapHint); } else done(); } };
   panel.querySelectorAll("[data-goclose]").forEach(b => b.addEventListener("click", done));
   back.addEventListener("click", e => { if (e.target === back) done(); });
   document.addEventListener("keydown", onKey, true);
@@ -3704,7 +3728,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-14 23:08";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-14 23:19";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
 function syncSiteVersion(){ const th = document.querySelector("#tablewrap th.c-snap"); if (th) th.innerHTML = IS_ADMIN ? `<span style="font-size:10px;font-weight:400;color:var(--muted);white-space:nowrap" title="Site version (admin only)">${SITE_VERSION}</span>` : ""; }
 let OVERRIDES = {};        // key -> {fields, updated_at}
 let OVERRIDE_NOTES = {};   // key -> note text carried by an override
