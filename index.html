@@ -4056,7 +4056,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-15 00:10";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-15 00:22";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
 function syncSiteVersion(){ const th = document.querySelector("#tablewrap th.c-snap"); if (th) th.innerHTML = IS_ADMIN ? `<span style="font-size:10px;font-weight:400;color:var(--muted);white-space:nowrap" title="Site version (admin only)">${SITE_VERSION}</span>` : ""; }
 let OVERRIDES = {};        // key -> {fields, updated_at}
 let OVERRIDE_NOTES = {};   // key -> note text carried by an override
@@ -8472,13 +8472,13 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       nb.type = "button"; nb.className = "pilot-rowbtn pilot-neobtn"; nb.textContent = "⬇ Install .neo"; nb.style.display = "none";
       nb.title = ".neo/.mlz file, for NeoMillie";
       b._neo = nb;
-      const line1 = document.createElement("div"); line1.className = "pilot-rowline";
-      line1.appendChild(lab);
+      const line = document.createElement("div"); line.className = "pilot-rowline";
       const optBtn = tdTitle.querySelector(".gameopts-btn");
-      if (optBtn && !document.body.classList.contains("no-fsa")) line1.appendChild(optBtn);
-      line1.appendChild(nb);
-      line1.appendChild(b);
-      act.appendChild(line1);
+      if (optBtn && !document.body.classList.contains("no-fsa")) line.appendChild(optBtn);
+      line.appendChild(nb);
+      line.appendChild(b);
+      act.appendChild(lab);
+      act.appendChild(line);
       tdTitle.appendChild(act);
       const g = recByKey(key);
       if (g && SD) updateRowBtn(g, b);
