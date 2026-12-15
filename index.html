@@ -680,7 +680,13 @@
        the scroll on the inner DIP container only. */
     .go-sec{display:flex;flex-direction:column;overflow:hidden;min-height:0}
     .go-version{flex:none}
-    .go-dipscroll{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable;padding-bottom:6px}
+    /* Mac overlay scrollbars draw over the DIP selects (a reserved
+       scrollbar-gutter does not help there): give the scroll box a
+       14px right padding lane for the bar, pulled back with a negative
+       margin into the column padding so the selects keep their
+       alignment with Version / core and the bar sits clear of them,
+       before the divider. Classic scrollbars sit in the same lane. */
+    .go-dipscroll{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:0 14px 6px 0;margin-right:-14px}
     .go-left{min-height:0;overflow:hidden}
     .go-pocket{max-height:calc(92dvh - 190px)}
   }
@@ -2315,8 +2321,10 @@ const LB2 = true;
 // release's Presets Input/Interact, falling back to core-level
 // input.json/interact.json. collect.py extracts them, join.py emits
 // the lazy-loaded settings.json; games.json only carries "opts".
-// Display + card-state reading first: Save writing to Settings persist
-// is deliberately not enabled yet, so edits are a local draft only.
+// Save writes DIP/core options to Settings persist. Control remap and
+// rename edit the per-version Input preset (or core input.json): the
+// Pocket's own input_persist.json format is not verified, so an existing
+// one blocks control writes instead of being guessed at.
 let SETTINGS = null, SETTINGS_PROMISE = null;
 function ensureSettings(){
   if (SETTINGS) return Promise.resolve(SETTINGS);
@@ -2446,23 +2454,54 @@ async function openGameOptions(r){
   const drafts = new Map();
   let activeC = { stick: "Joystick" }, defaultControls = {}, defaultDips = {},
       savedControls = {}, savedDips = {}, controlMap = {}, dipMap = {},
-      otherControls = [], controllerCount = 0, cardNote = "", renamedControls = {};
+      otherControls = [], controllerCount = 0, cardNote = "", renamedControls = {},
+      authorItems = [], controlAssign = {}, controlNames = {},
+      defaultAssign = {}, defaultNames = {}, savedAssign = {}, savedNames = {},
+      cardState = null, resetRequested = false, saving = false;
+  const cloneAssign = a => Object.fromEntries(Object.entries(a || {}).map(([k, v]) => [k, [...v]]));
+  const deriveControls = (assign, names, items) => {
+    const map = {}, other = [];
+    for (const [visual, idxs] of Object.entries(assign || {})){
+      for (const idx of idxs){
+        const item = items[idx]; if (!item) continue;
+        const name = names[idx] ?? item.name;
+        if (visual === "__other") other.push(`${name} (${item.key.replace(/^pad_/, "").replace(/_/g, " ")})`);
+        else map[visual] = map[visual] ? map[visual] + " / " + name : name;
+      }
+    }
+    return { map, other };
+  };
+  const syncControlMap = () => {
+    const d = deriveControls(controlAssign, controlNames, authorItems);
+    controlMap = d.map; otherControls = d.other;
+    renamedControls = {};
+    for (const [visual, idxs] of Object.entries(controlAssign))
+      if (visual !== "__other" && idxs.length === 1 && controlNames[idxs[0]] !== authorItems[idxs[0]]?.name)
+        renamedControls[visual] = controlNames[idxs[0]];
+  };
   const makeDraft = entry => {
     const input = defOf(entry.input), interact = defOf(entry.interact) || [];
     controllerCount = input ? input[0] : 0;
-    const dc = {}, other = [];
-    for (const [, name, key] of input ? input[1] : []){
-      const visual = GO_KEYMAP[key];
-      if (visual) dc[visual] = dc[visual] ? dc[visual] + " / " + name : name;
-      else other.push(`${name} (${key.replace(/^pad_/, "").replace(/_/g, " ")})`);
-    }
+    const items = (input ? input[1] : []).map(([id, name, key]) =>
+      ({ id, name, key, visual: GO_KEYMAP[key] || null }));
+    const assign = {}, names = {};
+    items.forEach((item, idx) => {
+      names[idx] = item.name;
+      const visual = item.visual || "__other";
+      (assign[visual] = assign[visual] || []).push(idx);
+    });
+    const dc = deriveControls(assign, names, items);
     const dd = {};
     interact.forEach((v, i) => { dd[i] = v[3]; });
     return { activeC: { stick: "Joystick", vars: interact },
-             defaultControls: dc, defaultDips: dd,
-             savedControls: { ...dc }, savedDips: { ...dd },
-             controlMap: { ...dc }, dipMap: { ...dd },
-             otherControls: other, controllerCount, cardNote: "", renamedControls: {} };
+             defaultControls: dc.map, defaultDips: dd,
+             savedControls: { ...dc.map }, savedDips: { ...dd },
+             controlMap: { ...dc.map }, dipMap: { ...dd },
+             otherControls: dc.other, controllerCount, cardNote: "", renamedControls: {},
+             authorItems: items, controlAssign: cloneAssign(assign), controlNames: { ...names },
+             defaultAssign: cloneAssign(assign), defaultNames: { ...names },
+             savedAssign: cloneAssign(assign), savedNames: { ...names },
+             cardState: null, resetRequested: false };
   };
   const dipsHtml = () => {
     if (!activeC.vars.length)
@@ -2475,7 +2514,7 @@ async function openGameOptions(r){
       return `<label class="go-dip"><span>${esc(v[1])}${ro ? " <em class=\"go-ro\">read-only</em>" : ""}</span>${control}</label>`;
     }).join("");
   };
-  const swapHint = "Click a control label or button, then another label or button — including an empty button — to swap or move it. Double-click a label to rename it. Edits are a draft in this popup only — Save is required and nothing is saved automatically, but writing to the card (Settings persist) is not enabled yet, so Save stays disabled.";
+  const swapHint = "Click a control label or button, then another label or button — including an empty button — to swap or move it. Double-click a label to rename it. Edits are a draft until Save; nothing is saved automatically. Save writes to the mounted SD card (DIP/options to Settings persist, controls to the Input preset).";
   panel.innerHTML = `<div class="go-head"><h3>Settings</h3><span class="go-scope" data-goscope></span></div>`
     + `<div class="go-sub">${esc(r.title)}</div>`
     + `<div class="go-layout"><div class="go-left"><div data-govisual></div>`
@@ -2484,32 +2523,38 @@ async function openGameOptions(r){
     + `<div class="go-sec"><label class="go-version"><span>Version / core</span><select data-goversion aria-label="Version / core">${entries.map(e => `<option value="${e._id}"${e === activeEntry ? " selected" : ""}>${esc(entryLabel(e))}</option>`).join("")}</select></label>`
     + `<div class="go-dipscroll"><h4>DIP switches / core options <span class="go-secscope" data-godipscope></span></h4><div class="go-grid" data-godips></div>`
     + `<div class="go-src" data-gosrc></div><div class="go-src" data-gocard></div></div></div></div>`
-    + `<div class="go-actions"><button type="button" class="go-reset" data-goreset disabled>Reset options</button><span class="go-actions-right"><button type="button" class="go-cancel" data-goclose>Cancel</button><button type="button" class="go-save" data-gosave disabled title="Writing to the card is not enabled yet">Save</button></span></div>`;
+    + `<div class="go-actions"><button type="button" class="go-reset" data-goreset disabled>Reset options</button><span class="go-actions-right"><button type="button" class="go-cancel" data-goclose>Cancel</button><button type="button" class="go-save" data-gosave disabled title="Mount your SD card and install this game/core to save">Save</button></span></div>`;
   const visual = panel.querySelector("[data-govisual]"), dipBox = panel.querySelector("[data-godips]"),
         swapStatus = panel.querySelector("[data-goswapstatus]"), resetBtn = panel.querySelector("[data-goreset]"),
         versionSel = panel.querySelector("[data-goversion]"), srcBox = panel.querySelector("[data-gosrc]"),
         cardBox = panel.querySelector("[data-gocard]"), scopeBox = panel.querySelector("[data-goscope]"),
-        dipScopeBox = panel.querySelector("[data-godipscope]"), otherBox = panel.querySelector("[data-goother]");
+        dipScopeBox = panel.querySelector("[data-godipscope]"), otherBox = panel.querySelector("[data-goother]"),
+        saveBtn = panel.querySelector("[data-gosave]");
   const closeRename = (commit = true) => {
     if (!renameEditor) return;
     const { key, oldName, input, wrap } = renameEditor;
     renameEditor = null; wrap.remove();
     if (!commit){ renderControls(swapHint, key, "label"); return; }
-    const newName = input.value.trim().replace(/\s+/g, " ").slice(0, 32);
+    const newName = input.value.trim().replace(/\s+/g, " ").slice(0, 19);
     if (!newName){ renderControls("Control name cannot be empty — rename cancelled.", key, "label"); return; }
     if (newName === oldName){ renderControls(swapHint, key, "label"); return; }
-    controlMap[key] = newName; renamedControls[key] = newName;
-    renderControls(`Renamed ${oldName} to ${newName} for ${entryLabel(activeEntry)} (draft only — Save is required, but card writing is not enabled yet).`, key, "label");
+    const idxs = controlAssign[key] || [];
+    if (idxs.length !== 1){ renderControls("This label combines several controls and cannot be renamed as one.", key, "label"); return; }
+    controlNames[idxs[0]] = newName; syncControlMap();
+    renderControls(`Renamed ${oldName} to ${newName} for ${entryLabel(activeEntry)} (draft only — press Save to write it to the card).`, key, "label");
   };
   const openRename = key => {
     if (!controlMap[key]) return;
+    if ((controlAssign[key] || []).length !== 1){
+      renderControls("This label combines several controls and cannot be renamed as one.", key, "label"); return;
+    }
     closeRename(false);
     selectedControl = null; stopCarry();
     renderControls();
     const rect = visual.querySelector(`[data-go-key="${key}"]`)?.getBoundingClientRect();
     const wrap = document.createElement("div"); wrap.className = "go-rename";
     const input = document.createElement("input");
-    input.type = "text"; input.value = controlMap[key]; input.maxLength = 32;
+    input.type = "text"; input.value = controlMap[key]; input.maxLength = 19;
     input.setAttribute("aria-label", `Rename ${controlMap[key]}`);
     wrap.appendChild(input);
     const width = Math.min(220, Math.max(120, (rect?.width || 90) + 44));
@@ -2532,10 +2577,24 @@ async function openGameOptions(r){
   const renderControls = (status, focusKey, focusKind) => {
     visual.innerHTML = pocketVisualSvg(r, activeC, controlMap, selectedControl, renamedControls);
     if (status) swapStatus.textContent = status;
-    resetBtn.disabled = selectedControl === null
-      && !Object.keys(renamedControls).length
-      && JSON.stringify(controlMap) === JSON.stringify(defaultControls)
-      && JSON.stringify(dipMap) === JSON.stringify(defaultDips);
+    const controlsDirty = JSON.stringify(controlAssign) !== JSON.stringify(savedAssign)
+      || JSON.stringify(controlNames) !== JSON.stringify(savedNames);
+    const dipsDirty = JSON.stringify(dipMap) !== JSON.stringify(savedDips);
+    const dirty = controlsDirty || dipsDirty || resetRequested;
+    const needsInstance = (activeEntry.input?.[1] === 2 || activeEntry.interact?.[1] === 2);
+    const canWrite = !!(cardState && cardState.mounted && !cardState.legacy
+      && (needsInstance ? cardState.instanceExists : cardState.coreInstalled));
+    saveBtn.disabled = saving || !dirty || !canWrite;
+    saveBtn.title = saving ? "Saving…"
+      : !cardState?.mounted ? "Mount your SD card to save"
+      : needsInstance && !cardState.instanceExists ? "Install this version on the SD card to save its settings"
+      : !cardState.coreInstalled ? "Install this core on the SD card to save its settings"
+      : dirty ? "Write these settings to the SD card" : "No changes to save";
+    resetBtn.disabled = saving || (selectedControl === null && !resetRequested
+      && JSON.stringify(controlAssign) === JSON.stringify(defaultAssign)
+      && JSON.stringify(controlNames) === JSON.stringify(defaultNames)
+      && JSON.stringify(dipMap) === JSON.stringify(defaultDips)
+      && !cardState?.hasPersist);
     otherBox.innerHTML = otherControls.length
       ? `<strong>Other controls:</strong> ${esc(otherControls.join(" · "))}` : "";
     visual.querySelectorAll("[data-go-key],[data-go-button]").forEach(target => {
@@ -2548,16 +2607,14 @@ async function openGameOptions(r){
           else renderControls("Empty button selected — choose a control label or button to move it here.", key, "button"); }
         else if (selectedControl === key){ selectedControl = null; stopCarry(); renderControls(swapHint, key, kind); }
         else { const first = selectedControl, firstName = controlMap[first], targetName = controlMap[key];
-          if (firstName) controlMap[key] = firstName; else delete controlMap[key];
-          if (targetName) controlMap[first] = targetName; else delete controlMap[first];
-          const rf = renamedControls[first], rk = renamedControls[key];
-          delete renamedControls[first]; delete renamedControls[key];
-          if (rf) renamedControls[key] = rf;
-          if (rk) renamedControls[first] = rk;
+          const firstAssign = controlAssign[first] || [], targetAssign = controlAssign[key] || [];
+          if (targetAssign.length) controlAssign[first] = [...targetAssign]; else delete controlAssign[first];
+          if (firstAssign.length) controlAssign[key] = [...firstAssign]; else delete controlAssign[key];
+          syncControlMap();
           selectedControl = null; stopCarry();
           const result = firstName && targetName ? `Swapped ${targetName} and ${firstName}`
             : `Moved ${firstName || targetName} to the empty button`;
-          renderControls(`${result} for ${entryLabel(activeEntry)} (draft only — Save writing is not enabled yet).`, key, controlMap[key] ? kind : "button"); }
+          renderControls(`${result} for ${entryLabel(activeEntry)} (draft only — press Save to write it to the card).`, key, controlMap[key] ? kind : "button"); }
       };
       target.addEventListener("click", choose);
       if (target.dataset.goKey) target.addEventListener("dblclick", e => { e.preventDefault(); openRename(target.dataset.goKey); });
@@ -2574,7 +2631,7 @@ async function openGameOptions(r){
     sel.addEventListener("change", () => {
       dipMap[sel.dataset.godip] = Number(sel.value);
       sel.classList.toggle("changed", Number(sel.value) !== Number(savedDips[sel.dataset.godip]));
-      renderControls(`${v[1]} set to ${v[4][Number(sel.value)]} for ${entryLabel(activeEntry)} (draft only — Save writing is not enabled yet).`);
+      renderControls(`${v[1]} set to ${v[4][Number(sel.value)]} for ${entryLabel(activeEntry)} (draft only — press Save to write it to the card).`);
     });
   });
   const candidatePaths = entry => {
@@ -2590,86 +2647,79 @@ async function openGameOptions(r){
     return [...new Set(out)];
   };
   const readCardState = async (entry, draft) => {
-    if (typeof window.pilotReadCardJSON !== "function" || !window.pilotSdMounted?.())
-      return "Author defaults shown. Mount your SD card to read its current Presets/Settings state.";
+    if (typeof window.pilotSettingsState !== "function" || !window.pilotSdMounted?.()){
+      draft.cardState = { mounted: false };
+      return "Author defaults shown. Mount your SD card to read and save its Presets/Settings state.";
+    }
+    const state = await window.pilotSettingsState(entry, candidatePaths(entry));
+    draft.cardState = state;
+    if (!state?.mounted) return "Author defaults shown. Mount your SD card to read and save its Presets/Settings state.";
     const notes = [];
-    let cardControls = null, cardDips = null;
-    for (const rel of candidatePaths(entry)){
-      const pin = await window.pilotReadCardJSON(["Presets", entry.coreDir, "Input", ...rel.split("/")]);
-      const pint = await window.pilotReadCardJSON(["Presets", entry.coreDir, "Interact", ...rel.split("/")]);
-      const normIn = pin && goNormInputDoc(pin), normInt = pint && goNormInteractDoc(pint);
-      if (normIn){
-        cardControls = {};
-        for (const [, name, key] of normIn[1]){
-          const visual = GO_KEYMAP[key];
-          if (visual) cardControls[visual] = cardControls[visual] ? cardControls[visual] + " / " + name : name;
-        }
-        notes.push("controls preset on card");
-      }
-      if (normInt){
-        cardDips = {};
-        draft.activeC.vars.forEach((v, i) => {
-          const hit = normInt.find(x => String(x[0]) === String(v[0]) && x[1] === v[1]);
-          if (hit) cardDips[i] = hit[3];
-        });
-        if (Object.keys(cardDips).length) notes.push("options preset on card");
-      }
-      const persist = await window.pilotReadCardJSON(["Settings", entry.coreDir, "Interact", ...rel.split("/")]);
-      const vars = persist?.interact_persist?.variables || persist?.interact?.variables;
-      if (Array.isArray(vars)){
-        cardDips = cardDips || {};
-        draft.activeC.vars.forEach((v, i) => {
-          const hit = vars.find(x => String(x.id) === String(v[0]));
-          const val = hit && goNum(hit.val ?? hit.value ?? hit.defaultval);
-          if (val !== null && val !== undefined && v[4].length && val >= 0 && val < v[4].length) cardDips[i] = val;
-        });
-        notes.push("saved options on card");
-      }
-      if (notes.length) break;
-    }
-    if (!cardDips && entry.interact?.[1] === 1){
-      const persist = await window.pilotReadCardJSON(["Settings", entry.coreDir, "Interact", "interact_persist.json"]);
-      const vars = persist?.interact_persist?.variables || persist?.interact?.variables;
-      if (Array.isArray(vars)){
-        cardDips = {};
-        draft.activeC.vars.forEach((v, i) => {
-          const hit = vars.find(x => String(x.id) === String(v[0]));
-          const val = hit && goNum(hit.val ?? hit.value ?? hit.defaultval);
-          if (val !== null && val !== undefined && v[4].length && val >= 0 && val < v[4].length) cardDips[i] = val;
-        });
-        if (Object.keys(cardDips).length) notes.push("saved core options on card");
-      }
-    }
-    const inputPersist = await window.pilotReadCardJSON(["Settings", entry.coreDir, "Input", "_core", "input_persist.json"]);
-    const mappings = inputPersist?.input?.controllers?.[0]?.mappings
-      || inputPersist?.input_persist?.mappings || inputPersist?.mappings;
-    if (Array.isArray(mappings) && mappings.length){
-      const byId = {};
-      for (const [, name] of (defOf(entry.input)?.[1] || [])) byId[name] = name;
-      const remapped = {};
+    const inputDoc = entry.input?.[1] === 2 ? state.presetInputDoc : state.coreInputDoc;
+    if (inputDoc){
+      const mappings = inputDoc.input?.controllers?.[0]?.mappings || [];
+      const assign = {}, names = { ...draft.defaultNames };
+      let unknown = 0;
       for (const m of mappings){
-        const visual = GO_KEYMAP[m.key];
-        const name = m.name || byId[m.id];
-        if (visual && name) remapped[visual] = remapped[visual] ? remapped[visual] + " / " + name : name;
+        let idx = draft.authorItems.findIndex(item => String(item.id) === String(m.id));
+        if (idx < 0) idx = draft.authorItems.findIndex(item => item.key === m.key && item.name === m.name);
+        if (idx < 0){ unknown++; continue; }
+        names[idx] = String(m.name || draft.authorItems[idx].name);
+        const visual = GO_KEYMAP[m.key] || "__other";
+        (assign[visual] = assign[visual] || []).push(idx);
       }
-      if (Object.keys(remapped).length){ cardControls = { ...draft.defaultControls, ...remapped }; notes.push("saved control mapping on card"); }
+      draft.savedAssign = assign; draft.savedNames = names;
+      draft.savedControls = deriveControls(assign, names, draft.authorItems).map;
+      state.unknownInputMappings = unknown;
+      notes.push(entry.input?.[1] === 2 ? "controls preset on card" : "core controls on card");
     }
-    if (cardControls && Object.keys(cardControls).length)
-      draft.savedControls = { ...draft.defaultControls, ...cardControls };
+    let cardDips = null;
+    const interactDoc = entry.interact?.[1] === 2 ? state.presetInteractDoc : null;
+    const normInt = interactDoc && goNormInteractDoc(interactDoc);
+    if (normInt){
+      cardDips = {};
+      draft.activeC.vars.forEach((v, i) => {
+        const hit = normInt.find(x => String(x[0]) === String(v[0]) && x[1] === v[1]);
+        if (hit) cardDips[i] = hit[3];
+      });
+      if (Object.keys(cardDips).length) notes.push("options preset on card");
+    }
+    const persistDoc = entry.interact?.[1] === 2 ? state.interactPersistDoc : state.coreInteractPersistDoc;
+    const vars = persistDoc?.interact_persist?.variables || persistDoc?.interact?.variables;
+    if (Array.isArray(vars)){
+      cardDips = cardDips || {};
+      draft.activeC.vars.forEach((v, i) => {
+        const hit = vars.find(x => String(x.id) === String(v[0]));
+        const val = hit && goNum(hit.val ?? hit.value ?? hit.defaultval);
+        if (val !== null && val !== undefined && v[4].length && val >= 0 && val < v[4].length) cardDips[i] = val;
+      });
+      notes.push(entry.interact?.[1] === 2 ? "saved options on card" : "saved core options on card");
+    }
     if (cardDips && Object.keys(cardDips).length)
       draft.savedDips = { ...draft.defaultDips, ...cardDips };
+    if (state.inputPersistExists)
+      notes.push("Pocket input_persist.json present (control writes blocked until it is reset in the Pocket)");
+    if (!state.coreInstalled) notes.push("core not installed on card");
+    else if ((entry.input?.[1] === 2 || entry.interact?.[1] === 2) && !state.instanceExists)
+      notes.push("this version is not installed on card");
     return notes.length
       ? `Card state read: ${[...new Set(notes)].join(", ")}.`
       : "SD mounted; no saved Presets/Settings state found for this entry — author defaults shown.";
   };
   let loadToken = 0;
+  const snapshotDraft = () => ({ activeC, defaultControls, defaultDips, savedControls, savedDips,
+    controlMap, dipMap, otherControls, controllerCount, cardNote, renamedControls,
+    authorItems, controlAssign, controlNames, defaultAssign, defaultNames,
+    savedAssign, savedNames, cardState, resetRequested });
   const loadEntry = (entry, status) => {
     closeRename(false);
-    if (activeEntry && Object.keys(controlMap).length)
-      drafts.set(activeEntry._id, { activeC, defaultControls, defaultDips, savedControls, savedDips, controlMap, dipMap, otherControls, controllerCount, cardNote, renamedControls });
+    if (activeEntry && authorItems.length) drafts.set(activeEntry._id, snapshotDraft());
     activeEntry = entry;
     const draft = drafts.get(entry._id) || makeDraft(entry);
-    ({ activeC, defaultControls, defaultDips, savedControls, savedDips, controlMap, dipMap, otherControls, controllerCount, cardNote, renamedControls } = draft);
+    ({ activeC, defaultControls, defaultDips, savedControls, savedDips, controlMap, dipMap,
+       otherControls, controllerCount, cardNote, renamedControls, authorItems, controlAssign,
+       controlNames, defaultAssign, defaultNames, savedAssign, savedNames, cardState,
+       resetRequested } = draft);
     selectedControl = null; stopCarry();
     versionSel.value = entry._id;
     dipBox.innerHTML = dipsHtml(); wireDips();
@@ -2682,17 +2732,24 @@ async function openGameOptions(r){
       + (controllerCount > 1 ? ` · player 1 of ${controllerCount} controllers` : "")
       + ` · Source: ${entry.core} release ${inScope === 2 || dipScope === 2 ? "Presets" : "core definitions"}${entry.path ? " · " + entry.path : ""}`;
     cardBox.textContent = cardNote || "Reading card state…";
+    syncControlMap();
     renderControls(status);
     const token = ++loadToken;
-    const beforeControls = JSON.stringify(controlMap), beforeDips = JSON.stringify(dipMap);
+    const beforeAssign = JSON.stringify(controlAssign), beforeNames = JSON.stringify(controlNames),
+          beforeDips = JSON.stringify(dipMap);
     readCardState(entry, draft).then(note => {
       draft.cardNote = note;
       if (token !== loadToken || activeEntry !== entry || !back.isConnected) return;
-      cardNote = note; cardBox.textContent = note;
-      const untouched = JSON.stringify(controlMap) === beforeControls
+      cardNote = note; cardBox.textContent = note; cardState = draft.cardState;
+      const untouched = JSON.stringify(controlAssign) === beforeAssign
+        && JSON.stringify(controlNames) === beforeNames
         && JSON.stringify(dipMap) === beforeDips;
       savedControls = draft.savedControls; savedDips = draft.savedDips;
-      if (untouched){ controlMap = { ...savedControls }; dipMap = { ...savedDips }; }
+      savedAssign = draft.savedAssign; savedNames = draft.savedNames;
+      if (untouched){
+        controlAssign = cloneAssign(savedAssign); controlNames = { ...savedNames };
+        dipMap = { ...savedDips }; syncControlMap();
+      }
       dipBox.innerHTML = dipsHtml(); wireDips();
       renderControls();
     }).catch(() => { if (token === loadToken) cardBox.textContent = "Author defaults shown; card state could not be read."; });
@@ -2700,12 +2757,49 @@ async function openGameOptions(r){
   versionSel.addEventListener("change", () => {
     const entry = entries.find(e => e._id === versionSel.value);
     if (entry && entry !== activeEntry)
-      loadEntry(entry, `Settings for ${entryLabel(entry)}. Draft edits stay in this popup until Cancel; Save writing is not enabled yet.`);
+      loadEntry(entry, `Settings for ${entryLabel(entry)}. Draft edits stay in this popup until Save or Cancel.`);
   });
   resetBtn.addEventListener("click", () => {
-    controlMap = { ...defaultControls }; dipMap = { ...defaultDips }; renamedControls = {};
+    controlAssign = cloneAssign(defaultAssign); controlNames = { ...defaultNames };
+    dipMap = { ...defaultDips }; resetRequested = true; syncControlMap();
     dipBox.innerHTML = dipsHtml(); wireDips(); selectedControl = null; stopCarry();
-    renderControls(`Options reset to author defaults for ${entryLabel(activeEntry)} (draft only).`);
+    renderControls(`Options reset to author defaults for ${entryLabel(activeEntry)} (draft only — press Save to remove saved persist values and restore the author preset).`);
+  });
+  saveBtn.addEventListener("click", async () => {
+    if (saving || saveBtn.disabled) return;
+    closeRename(true);
+    saving = true; versionSel.disabled = true; renderControls("Saving settings to the SD card…");
+    try {
+      const targetOf = idx => Object.keys(controlAssign).find(k => k !== "__other" && controlAssign[k].includes(idx)) || null;
+      const savedTargetOf = idx => Object.keys(savedAssign).find(k => k !== "__other" && savedAssign[k].includes(idx)) || null;
+      const payload = {
+        entry: { core: activeEntry.core, coreDir: activeEntry.coreDir, path: activeEntry.path },
+        candidates: candidatePaths(activeEntry),
+        inputScope: activeEntry.input?.[1] || 0,
+        interactScope: activeEntry.interact?.[1] || 0,
+        reset: resetRequested,
+        controls: authorItems.map((item, idx) => ({ ...item, authorName: item.name, name: controlNames[idx],
+          target: targetOf(idx), savedName: savedNames[idx], savedTarget: savedTargetOf(idx) })),
+        dips: activeC.vars.map((v, i) => ({ id: v[0], name: v[1], type: v[2],
+          val: Number(dipMap[i]), savedVal: Number(savedDips[i]),
+          defaultVal: Number(defaultDips[i]), persist: !!v[5], options: v[4].length })),
+      };
+      const result = await window.pilotSaveSettings(payload);
+      if (!result?.ok) throw new Error(result?.message || "Save failed.");
+      savedAssign = cloneAssign(controlAssign); savedNames = { ...controlNames };
+      savedControls = { ...controlMap }; savedDips = { ...dipMap };
+      resetRequested = false; syncControlMap();
+      cardNote = result.message; cardBox.textContent = result.message;
+      const draft = drafts.get(activeEntry._id);
+      if (draft) Object.assign(draft, snapshotDraft());
+      dipBox.innerHTML = dipsHtml(); wireDips();
+      if (cardState && typeof result.hasPersist === "boolean") cardState.hasPersist = result.hasPersist;
+      saving = false; versionSel.disabled = false;
+      renderControls(result.message);
+    } catch (e) {
+      saving = false; versionSel.disabled = false;
+      renderControls("Save failed: " + (e.message || e));
+    }
   });
   panel.querySelectorAll("[data-goclose]").forEach(b => b.addEventListener("click", done));
   onKey = e => {
@@ -4062,7 +4156,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-15 00:40";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-15 00:55";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
 function syncSiteVersion(){ const th = document.querySelector("#tablewrap th.c-snap"); if (th) th.innerHTML = IS_ADMIN ? `<span style="font-size:10px;font-weight:400;color:var(--muted);white-space:nowrap" title="Site version (admin only)">${SITE_VERSION}</span>` : ""; }
 let OVERRIDES = {};        // key -> {fields, updated_at}
 let OVERRIDE_NOTES = {};   // key -> note text carried by an override
@@ -7933,6 +8027,25 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       const ex = await getFileH(await getDir(SD, parts.slice(0, -1), false), jsonName);
       if (ex && (await ex.getFile()).size === srcJson.length) L("Instance JSON already at " + parts.slice(0, -1).join("/") + "/ — left as is.");
       else { await writeFile(SD, parts, srcJson); L("Instance JSON → " + parts.join("/"), "ok"); }
+      // Presets for THIS installed game only (Syl, 2026-12-15): the
+      // Pocket reads Presets/<core>/Input|Interact/<asset path>.json
+      // for per-version controls/DIP. Never bulk-drop presets for
+      // games that are not installed, never overwrite an existing
+      // preset (it may carry the user's renames/remaps).
+      const assetRel = parts.slice(1).join("/");
+      for (const kind of ["Input", "Interact"]){
+        const presetParts = ["Presets", core.coreId, kind, ...assetRel.split("/")];
+        const key = presetParts.join("/");
+        const data = files.get(key) || (() => {
+          const hits = [...files.keys()].filter(k => k.endsWith("/" + key)).sort((a, b) => a.length - b.length);
+          return hits.length ? files.get(hits[0]) : null;
+        })();
+        if (!data) continue;
+        const pdir = await getDir(SD, presetParts.slice(0, -1), false);
+        if (pdir && await getFileH(pdir, presetParts[presetParts.length - 1]))
+          L(kind + " preset already on the card — left as is.");
+        else { await writeFile(SD, presetParts, data); L(kind + " preset → " + key, "ok"); }
+      }
     }
     if ((srcJson || jsonless) && romOk) L("✓ " + g.title + " installed and verified.", "ok");
     else L("Install incomplete for " + g.title + " — see above.", "err");
@@ -9425,9 +9538,255 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     return platValsCache;
   }
   async function readCardJSON(parts){ const t = await readCardText(parts); if (!t) return null; try { return JSON.parse(t); } catch (e) { return null; } }
-  // Settings popup (outside the pilot closure) reads card state only.
+
+  // --- Settings Save (voie Settings persist, Syl 2026-12-15) ---
+  // DIP/core options: Settings/<core>/Interact/<slot-0 asset path>.json
+  // (per version) or interact_persist.json (whole core), format
+  // {interact_persist:{magic:"APF_VER_1",variables:[{id,type,val}]}} —
+  // verified against real Pocket-written files. Unknown variable ids
+  // are merged/preserved, never dropped.
+  // Controls: the Pocket's own Settings/<core>/Input/_core/
+  // input_persist.json format is NOT verified (no real sample), so it
+  // is never guessed or written. Remap/rename instead edit the
+  // definition the Pocket reads — Presets/<core>/Input/<asset>.json
+  // per version, Cores/<core>/input.json whole-core — with a one-time
+  // .bak-pocket-arcade backup. If input_persist.json exists it would
+  // override that definition, so control writes are refused (DIP-only
+  // saves still work) until it is reset in the Pocket itself.
+  const SETTINGS_CANON_KEY = { A: "pad_btn_a", B: "pad_btn_b", X: "pad_btn_x", Y: "pad_btn_y",
+    L: "pad_trig_l", R: "pad_trig_r", Start: "pad_btn_start", Select: "pad_btn_select" };
+  function settingsTargetKey(item, target){
+    if (!target || target === item.visual) return item.key;
+    const k = item.key;
+    if ((target === "L" || target === "R") && (item.visual === "L" || item.visual === "R"))
+      return k.replace(/_(l|r)(1?)$/, "_" + target.toLowerCase() + "$2");
+    if ((target === "Start" || target === "Select") && (item.visual === "Start" || item.visual === "Select"))
+      return k.replace(/_(start|select)$/, "_" + target.toLowerCase());
+    return SETTINGS_CANON_KEY[target] || k;
+  }
+  async function settingsState(entry, candidates){
+    if (!SD) return { mounted: false };
+    const coreDir = entry.coreDir;
+    const coreInstalled = !!(await readCardFile(["Cores", coreDir, "core.json"]));
+    let actualRel = null;
+    for (const rel of candidates || [])
+      if (await readCardFile(["Assets", ...rel.split("/")])){ actualRel = rel; break; }
+    const rels = actualRel ? [actualRel, ...(candidates || []).filter(r => r !== actualRel)]
+      : [...(candidates || [])];
+    const findPreset = async kind => {
+      for (const rel of rels){
+        const parts = ["Presets", coreDir, kind, ...rel.split("/")];
+        const file = await readCardFile(parts);
+        if (file) return { parts, rel, doc: await readCardJSON(parts), exists: true };
+      }
+      return { parts: null, rel: null, doc: null, exists: false };
+    };
+    const presetInput = await findPreset("Input");
+    const presetInteract = await findPreset("Interact");
+    const persistDocs = [];
+    for (const rel of rels){
+      const parts = ["Settings", coreDir, "Interact", ...rel.split("/")];
+      const doc = await readCardJSON(parts);
+      if (doc) persistDocs.push({ rel, parts, doc });
+    }
+    const coreInputParts = ["Cores", coreDir, "input.json"];
+    const coreInteractPersistParts = ["Settings", coreDir, "Interact", "interact_persist.json"];
+    const coreInteractPersistDoc = await readCardJSON(coreInteractPersistParts);
+    return { mounted: true, coreInstalled, actualRel,
+      instanceExists: !!actualRel,
+      presetInputDoc: presetInput.doc, presetInputRel: presetInput.rel, presetInputExists: presetInput.exists,
+      presetInteractDoc: presetInteract.doc, presetInteractRel: presetInteract.rel, presetInteractExists: presetInteract.exists,
+      interactPersistDoc: persistDocs[0]?.doc || null, persistDocs,
+      coreInputDoc: await readCardJSON(coreInputParts),
+      coreInputExists: !!(await readCardFile(coreInputParts)),
+      coreInteractPersistDoc,
+      hasPersist: persistDocs.length > 0 || !!coreInteractPersistDoc,
+      inputPersistExists: !!(await readCardFile(["Settings", coreDir, "Input", "_core", "input_persist.json"])) };
+  }
+  async function settingsReleaseFiles(coreDir){
+    const map = await loadPlat2Core();
+    let core = map[coreDir.toLowerCase()];
+    if (!core) core = Object.values(EXTRA_CORES).find(c => c.coreId === coreDir);
+    if (!core?.url) throw new Error("No downloadable release found for " + coreDir + " to install its Presets.");
+    return unzip(await fetchZipBytes(core.url));
+  }
+  function settingsReleaseFile(files, parts){
+    const want = parts.join("/");
+    if (files.has(want)) return files.get(want);
+    const suffix = "/" + want;
+    const hits = [...files.keys()].filter(k => k.endsWith(suffix)).sort((a, b) => a.length - b.length);
+    return hits.length ? files.get(hits[0]) : null;
+  }
+  async function settingsBackupOnce(parts, report){
+    const text = await readCardText(parts);
+    if (text === null) return;
+    const bak = [...parts.slice(0, -1), parts[parts.length - 1] + ".bak-pocket-arcade"];
+    if (await readCardFile(bak)) return; // first backup wins, never overwritten
+    await writeFile(SD, bak, new TextEncoder().encode(text));
+    if (await readCardText(bak) !== text) throw new Error("Backup verification failed for " + parts.join("/"));
+    report.backups.push(bak.join("/"));
+  }
+  async function settingsWriteJSON(parts, doc, report){
+    await settingsBackupOnce(parts, report);
+    const text = JSON.stringify(doc, null, 2) + "\n";
+    await writeFile(SD, parts, new TextEncoder().encode(text));
+    const back = await readCardJSON(parts);
+    if (JSON.stringify(back) !== JSON.stringify(doc))
+      throw new Error("Write verification failed for " + parts.join("/"));
+    report.written.push(parts.join("/"));
+  }
+  async function settingsDeleteFile(parts, report){
+    if (!(await readCardFile(parts))) return;
+    await settingsBackupOnce(parts, report);
+    const dir = await getDir(SD, parts.slice(0, -1), false);
+    const fh = dir && await getFileH(dir, parts[parts.length - 1]);
+    if (fh) await dir.removeEntry(fh.name);
+    if (await readCardFile(parts)) throw new Error("Could not delete " + parts.join("/"));
+    report.deleted.push(parts.join("/"));
+  }
+  // Install the author Preset for one installed game if absent; an
+  // existing preset (possibly user-edited) is never overwritten here.
+  async function settingsEnsurePreset(kind, coreDir, rel, sourceRel, releaseRef, report){
+    const parts = ["Presets", coreDir, kind, ...rel.split("/")];
+    const existing = await readCardFile(parts);
+    if (existing) return { parts, doc: await readCardJSON(parts), installed: false };
+    if (!releaseRef.files) releaseRef.files = await settingsReleaseFiles(coreDir);
+    // The instance may sit in a genre folder on the card while the
+    // release preset mirrors the release layout: read from the
+    // release path, write beside the actual instance path.
+    const data = settingsReleaseFile(releaseRef.files,
+      ["Presets", coreDir, kind, ...(sourceRel || rel).split("/")]);
+    if (!data) return { parts, doc: null, installed: false, missing: true };
+    await writeFile(SD, parts, data);
+    const back = await readCardFile(parts);
+    if (!back || back.size !== data.length) throw new Error("Preset write verification failed for " + parts.join("/"));
+    report.written.push(parts.join("/") + " (author preset installed)");
+    return { parts, doc: await readCardJSON(parts), installed: true };
+  }
+  async function pilotSaveSettings(payload){
+    const report = { written: [], deleted: [], backups: [] };
+    try {
+      if (!SD) return { ok: false, message: "Mount your SD card first." };
+      const { entry, candidates, inputScope, interactScope, reset } = payload;
+      const coreDir = entry.coreDir;
+      const state = await settingsState(entry, candidates);
+      if (!state.coreInstalled) return { ok: false, message: "Core " + coreDir + " is not installed on this card." };
+      const needsInstance = inputScope === 2 || interactScope === 2;
+      if (needsInstance && !state.instanceExists)
+        return { ok: false, message: "This version is not installed on this card — install it first, then save its settings." };
+      const rel = state.actualRel || entry.path;
+      const controlsDirty = reset || payload.controls.some(c =>
+        c.target !== c.savedTarget || c.name !== c.savedName);
+      const dipsDirty = reset || payload.dips.some(d => d.persist && d.options && d.val !== d.savedVal);
+      if (controlsDirty && inputScope && state.inputPersistExists)
+        return { ok: false, message: "Control changes were not saved: Settings/" + coreDir
+          + "/Input/_core/input_persist.json exists on the card and would override the Input preset. "
+          + "Its format is not verified, so Pocket Arcade will not guess or overwrite it — reset the "
+          + "control mapping in the Pocket itself first. DIP/option changes can still be saved on their own." };
+      const releaseRef = { files: null };
+      // --- Controls: edit Input preset / core input.json ---
+      if (inputScope && controlsDirty){
+        let parts, doc;
+        if (inputScope === 2){
+          const ensured = await settingsEnsurePreset("Input", coreDir, rel, entry.path, releaseRef, report);
+          parts = ensured.parts; doc = ensured.doc;
+          if (!doc){
+            if (ensured.missing) return { ok: false, message: "The author release has no Input preset for this version, so controls cannot be saved safely." + (report.written.length ? " Already written: " + report.written.join(", ") + "." : "") };
+            return { ok: false, message: "The Input preset on the card is not valid JSON — left untouched: " + parts.join("/") };
+          }
+        } else {
+          parts = ["Cores", coreDir, "input.json"];
+          doc = state.coreInputDoc;
+          if (!doc) return { ok: false, message: "Cores/" + coreDir + "/input.json is missing or not valid JSON — controls cannot be saved." };
+        }
+        const mappings = doc.input?.controllers?.[0]?.mappings;
+        if (!Array.isArray(mappings)) return { ok: false, message: "No control mappings found in " + parts.join("/") + " — left untouched." };
+        const byId = new Map();
+        for (const m of mappings){
+          const k = String(m.id);
+          if (byId.has(k)) return { ok: false, message: "Duplicate control id " + k + " in " + parts.join("/") + " — left untouched." };
+          byId.set(k, m);
+        }
+        for (const c of payload.controls){
+          const m = byId.get(String(c.id));
+          if (!m) return { ok: false, message: "Control id " + c.id + " (" + c.name + ") is not in " + parts.join("/") + " — controls not written."
+            + (report.written.length ? " Already written: " + report.written.join(", ") + "." : "") };
+          if (reset){ m.name = c.authorName || m.name; m.key = c.key; }
+          else { m.name = String(c.name).slice(0, 19); if (c.target) m.key = settingsTargetKey(c, c.target); }
+        }
+        if (!(reset && inputScope === 2 && report.written.some(w => w.startsWith(parts.join("/")))))
+          await settingsWriteJSON(parts, doc, report);
+      }
+      // --- DIP/options: Interact persist, unknown ids preserved ---
+      if (interactScope && (dipsDirty || reset)){
+        const known = new Map(payload.dips.filter(d => d.persist && d.options)
+          .map(d => [String(d.id), d]));
+        if (interactScope === 2){
+          const ensured = await settingsEnsurePreset("Interact", coreDir, rel, entry.path, releaseRef, report);
+          if (!ensured.doc && !ensured.missing)
+            return { ok: false, message: "The Interact preset on the card is not valid JSON — left untouched: " + ensured.parts.join("/")
+              + (report.written.length ? " Already written: " + report.written.join(", ") + "." : "") };
+          if (ensured.missing)
+            return { ok: false, message: "The author release has no Interact preset for this version, so DIP/options cannot be saved safely."
+              + (report.written.length ? " Already written: " + report.written.join(", ") + "." : "") };
+        }
+        const targets = interactScope === 2
+          ? [...new Set([rel, ...state.persistDocs.map(d => d.rel)])]
+            .map(r => ["Settings", coreDir, "Interact", ...r.split("/")])
+          : [["Settings", coreDir, "Interact", "interact_persist.json"]];
+        for (const parts of targets){
+          const existing = await readCardJSON(parts);
+          const isMain = interactScope !== 2 || parts.join("/") === ["Settings", coreDir, "Interact", ...rel.split("/")].join("/");
+          if (reset){
+            if (!existing) continue;
+            const vars = existing.interact_persist?.variables;
+            if (!Array.isArray(vars)) continue;
+            const kept = vars.filter(v => !known.has(String(v.id)));
+            if (kept.length === vars.length) continue;
+            if (!kept.length){ await settingsDeleteFile(parts, report); continue; }
+            existing.interact_persist.variables = kept;
+            await settingsWriteJSON(parts, existing, report);
+            continue;
+          }
+          if (!isMain) continue; // stale-path persist only cleaned on Reset
+          const doc = existing && existing.interact_persist ? existing
+            : { interact_persist: { magic: "APF_VER_1", variables: [] } };
+          if (!Array.isArray(doc.interact_persist.variables)) doc.interact_persist.variables = [];
+          if (!doc.interact_persist.magic) doc.interact_persist.magic = "APF_VER_1";
+          const vars = doc.interact_persist.variables;
+          // Unknown ids from a stale-path persist (instance moved to a
+          // genre folder) are carried into the effective file.
+          for (const other of state.persistDocs)
+            for (const v of other.doc.interact_persist?.variables || [])
+              if (!known.has(String(v.id)) && !vars.some(x => String(x.id) === String(v.id)))
+                vars.push({ ...v });
+          for (const d of known.values()){
+            const hit = vars.find(v => String(v.id) === String(d.id));
+            if (hit){ hit.type = d.type; hit.val = d.val; }
+            else vars.push({ id: d.id, type: d.type, val: d.val });
+          }
+          await settingsWriteJSON(parts, doc, report);
+        }
+      }
+      const bits = [];
+      if (report.written.length) bits.push("Wrote " + report.written.join(", "));
+      if (report.deleted.length) bits.push("Deleted " + report.deleted.join(", "));
+      if (report.backups.length) bits.push("Backup: " + report.backups.join(", "));
+      const after = await settingsState(entry, candidates).catch(() => null);
+      return { ok: true, ...report, hasPersist: after ? after.hasPersist : undefined,
+        message: "Saved to SD card. " + (bits.length ? bits.join(". ") + "." : "Nothing needed writing.") };
+    } catch (e) {
+      const partial = [...report.written, ...report.deleted];
+      return { ok: false, ...report,
+        message: (e.message || String(e)) + (partial.length ? " Already written before the failure: " + partial.join(", ") + "." : "") };
+    }
+  }
+  // Settings popup (outside the pilot closure) reads/saves card state
+  // only through these bridges.
   window.pilotSdMounted = () => !!SD;
   window.pilotReadCardJSON = async parts => SD ? readCardJSON(parts) : null;
+  window.pilotSettingsState = async (entry, candidates) => settingsState(entry, candidates);
+  window.pilotSaveSettings = async payload => pilotSaveSettings(payload);
   // --- Image plateforme : 521x165, 16-bit monochrome tourne 90 CCW,
   // luminosite inversee dans l'octet fort (verifie contre des .bin reels).
   function encodePlatBin(canvas){
