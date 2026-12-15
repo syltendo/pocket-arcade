@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="google-site-verification" content="yixHopVSdy4sBTYM6VI54Yh61LDrJlZ8LAGW6lrbSIg">
 <link rel="canonical" href="https://syltendo.github.io/pocket-arcade/">
-<title>Pocket Arcade Database — every arcade game playable on the Analogue Pocket</title>
+<title>Pocket Arcade — every arcade game playable on the Analogue Pocket</title>
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="alternate icon" type="image/png" sizes="64x64" href="favicon.png">
 <link rel="preconnect" href="https://epxzqmdgkylnztrltjlk.supabase.co">
@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&display=swap" rel="stylesheet">
-<meta name="description" content="Searchable database of arcade games playable on the Analogue Pocket via openFPGA cores. One entry per game, with all its versions and every platform/core that runs it. Filter by genre, players, publisher, year, core and screen orientation.">
+<meta name="description" content="Pocket Arcade: a searchable catalog of arcade games playable on the Analogue Pocket via openFPGA cores. One entry per game, with all its versions and every platform/core that runs it. Filter by genre, players, publisher, year, core and screen orientation.">
 <script>try{var _t=localStorage.getItem("padb_theme");if(_t==="konami")_t="sf2";if(_t==="don")_t="kon";if(_t==="pit")_t="mak";if(_t==="inv")_t="capcom";if(_t&&_t!=="capcom")document.documentElement.dataset.theme=_t;var _m=localStorage.getItem("padb_mode");if(_m!=="day"&&_m!=="night")_m="auto";document.documentElement.dataset.modePref=_m;document.documentElement.dataset.mode=(_m==="day"||(_m==="auto"&&matchMedia("(prefers-color-scheme: light)").matches))?"light":"dark";}catch(e){}</script>
 <style>
   :root{
@@ -109,7 +109,6 @@
   .stat-track{flex:1;height:10px;background:var(--panel2);border-radius:2px;overflow:hidden}
   .stat-bar{display:block;height:100%;background:var(--accent);border-radius:2px}
   .stat-n{flex:0 0 36px}
-  h1 .db{color:var(--accent)}
   .sub{color:var(--muted);margin:0 0 6px}
   h1 .logo{height:30px;width:30px;vertical-align:-5px;margin-right:9px}
   h1{cursor:pointer}
@@ -597,19 +596,29 @@
   .lb2-lab{flex:none;width:92px;color:var(--muted);font-size:11px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;padding-top:2px}
   body.lb2 #lb2-notes{margin-top:14px}
   body.lb2 #lb2-notes .gnote,body.lb2 #lb2-notes .mynote{font-size:13.5px}
-  /* Game/Core Options prototype (Syl, 2026-12-14): popup, not lightbox.
-     Static data for a few games only; controls drawn on a Pocket visual. */
+  /* Settings (Syl, 2026-12-14): popup, not lightbox. Real release
+     Presets/core definitions, controls on a Pocket visual. */
   .gameopts-btn{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:7px;padding:4px 10px;font-size:12.5px;cursor:pointer;white-space:nowrap;margin-left:7px;vertical-align:baseline}
   .gameopts-btn:hover:not(:disabled){border-color:var(--accent);color:var(--accent)}
   .pilot-rowline .gameopts-btn{margin-left:0;vertical-align:baseline}
   .ask-panel.go-panel{max-width:980px;max-height:92dvh;overflow-y:auto;padding:20px 24px 22px}
+  /* Detached close, same floating X as the lightbox (Syl, 2026-12-14). */
+  .go-x{position:fixed;top:14px;right:14px;z-index:401;width:44px;height:44px;display:flex;align-items:center;justify-content:center;padding:0;background:rgba(255,255,255,.12);border:none;border-radius:50%;color:#fff;cursor:pointer}
+  .go-x:hover{background:rgba(255,255,255,.25)}
   .go-layout{display:grid;grid-template-columns:minmax(230px,.75fr) minmax(0,1.45fr);gap:26px;align-items:start;margin-top:8px}
   .go-left{min-width:0;order:2;margin-top:-36px}
   .go-head{display:flex;align-items:center;gap:10px}
   .go-head h3{margin:0;font-family:"Chakra Petch",-apple-system,"Segoe UI",Roboto,sans-serif;font-size:30px;font-weight:600;line-height:1.15;flex:1;min-width:0}
-  .go-proto{font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--hl-text);background:var(--hl);border-radius:4px;padding:2px 6px;white-space:nowrap}
+  .go-scope{font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--hl-text);background:var(--hl);border-radius:4px;padding:2px 6px;white-space:nowrap}
+  .go-secscope{letter-spacing:0;text-transform:none;font-weight:600}
+  .go-empty{color:var(--muted);font-size:13.5px;line-height:1.5;padding:8px 0}
+  .go-other{margin-top:8px;color:var(--muted);font-size:12.5px;line-height:1.45}
+  .go-other:empty{display:none}
+  .go-ro{font-style:normal;font-size:10px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;opacity:.75}
+  .go-rovalue{font-size:13px;font-weight:600}
+  .go-dip select:disabled{opacity:.65;cursor:default}
   .go-sub{margin-top:2px;color:var(--text);font-size:16px;font-weight:600}
-  .go-version{display:flex;align-items:center;gap:10px;margin-top:12px;color:var(--muted);font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+  .go-version{display:flex;flex-direction:column;align-items:stretch;gap:6px;margin:0 0 20px;color:var(--muted);font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
   .go-version select{flex:1;min-width:0;font:inherit;font-size:13.5px;font-weight:600;letter-spacing:normal;text-transform:none;background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:7px 9px;cursor:pointer}
   .go-version select:hover,.go-version select:focus{border-color:var(--accent);outline:none}
   /* Front elevation in the line style of Syl's blueprint: 88.5 x 149.5 mm
@@ -629,12 +638,15 @@
   .go-pocket .go-leader.fixed{stroke:var(--muted);stroke-width:1;stroke-dasharray:2 4;opacity:.55}
   .go-pocket .go-leader{stroke:var(--muted);stroke-width:1.1;stroke-dasharray:3 3}
   .go-swapbar{margin-top:6px;color:var(--muted);font-size:13px;line-height:1.45}
-  .go-pocket .go-lab.swap{cursor:pointer}
-  .go-pocket .go-lab.swap:hover,.go-pocket .go-lab.swap:focus{fill:var(--accent);text-decoration:underline;outline:none}
-  .go-pocket .go-lab.swap.selected{fill:var(--accent);font-weight:800;text-decoration:underline;opacity:.35}
-  .go-panel.carrying,.go-panel.carrying .go-lab.swap{cursor:grabbing}
-  .go-carry{position:fixed;z-index:10001;pointer-events:none;transform:translate(14px,16px) rotate(-3deg);background:var(--accent);color:#fff;font-size:13px;font-weight:750;line-height:1;padding:7px 10px;border-radius:999px;box-shadow:0 8px 24px rgba(0,0,0,.35);white-space:nowrap}
-  .go-pocket .go-leader.selected{stroke:var(--accent);stroke-width:2}
+  .go-pocket .go-lab.swap{cursor:pointer}.go-pocket .go-btn.swap,.go-pocket .go-shoulder.swap{cursor:pointer;pointer-events:all}
+  .go-pocket .go-lab.swap:hover,.go-pocket .go-lab.swap:focus{fill:var(--accent);text-decoration:none;outline:none}
+  .go-pocket .go-btn.swap:hover,.go-pocket .go-btn.swap:focus,.go-pocket .go-shoulder.swap:hover,.go-pocket .go-shoulder.swap:focus{stroke:var(--accent);stroke-width:2.2;outline:none}
+  .go-pocket .go-lab.swap.selected{fill:var(--hl);font-weight:800;text-decoration:none;opacity:.35}
+  .go-panel.carrying,.go-panel.carrying .go-lab.swap,.go-panel.carrying .go-btn.swap,.go-panel.carrying .go-shoulder.swap{cursor:grabbing}
+  .go-panel.carrying .go-pocket .go-lab.swap:hover,.go-panel.carrying .go-pocket .go-lab.swap:focus{fill:var(--hl);text-decoration:none}
+  .go-panel.carrying .go-pocket .go-btn.swap:hover,.go-panel.carrying .go-pocket .go-btn.swap:focus,.go-panel.carrying .go-pocket .go-shoulder.swap:hover,.go-panel.carrying .go-pocket .go-shoulder.swap:focus{stroke:var(--hl);stroke-width:2.6}
+  .go-carry{position:fixed;z-index:10001;pointer-events:none;transform:translate(14px,16px) rotate(-3deg);background:var(--hl);color:var(--hl-text);font-size:13px;font-weight:750;line-height:1;padding:7px 10px;border-radius:999px;box-shadow:0 8px 24px rgba(0,0,0,.35);white-space:nowrap}
+  .go-pocket .go-leader.selected{stroke:var(--hl);stroke-width:2}
   .go-pocket .go-btn.selected,.go-pocket .go-shoulder.selected{stroke:var(--hl);stroke-width:2.6}
   .go-sec{order:1;margin-top:27px;border-right:1px solid var(--line);padding-right:22px;min-width:0}
   .go-sec h4{margin:0 0 9px;font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
@@ -855,7 +867,7 @@
   <div class="head">
 <header>
   <div class="headmain">
-    <div class="titlerow"><h1><svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><rect x="13" y="3" width="38" height="58" rx="3" fill="#262c38" stroke="#4a5468" stroke-width="1.5"/><rect x="17" y="7" width="30" height="9" rx="2" fill="var(--accent)"/><rect x="17" y="20" width="30" height="17" rx="2" fill="#10131a"/><rect x="19.5" y="22.5" width="25" height="12" rx="1" fill="color-mix(in srgb,var(--accent) 72%,#fff)"/><polygon points="15,41 49,41 51,47 13,47" fill="#39404d"/><line x1="23" y1="44" x2="23" y2="39" stroke="#c6cfd9" stroke-width="2"/><circle cx="23" cy="37.5" r="2.6" fill="#d9534f"/><circle cx="36" cy="43.5" r="2.2" fill="var(--ok)"/><circle cx="43" cy="43.5" r="2.2" fill="#f5a623"/><rect x="24" y="51" width="16" height="7" rx="1" fill="#171b23"/></svg>Pocket Arcade <span class="db">Database</span></h1><button id="aboutbtn" type="button" title="About this database" aria-label="About this database"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="8.6"/><line x1="12" y1="11" x2="12" y2="16" stroke-linecap="round"/><circle cx="12" cy="7.7" r="1.2" fill="currentColor" stroke="none"/></svg></button><button id="statsbtn" type="button" title="Statistics" aria-label="Statistics"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="5" y1="20" x2="5" y2="13" stroke-linecap="round"/><line x1="12" y1="20" x2="12" y2="5" stroke-linecap="round"/><line x1="19" y1="20" x2="19" y2="9" stroke-linecap="round"/></svg></button></div>
+    <div class="titlerow"><h1><svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><rect x="13" y="3" width="38" height="58" rx="3" fill="#262c38" stroke="#4a5468" stroke-width="1.5"/><rect x="17" y="7" width="30" height="9" rx="2" fill="var(--accent)"/><rect x="17" y="20" width="30" height="17" rx="2" fill="#10131a"/><rect x="19.5" y="22.5" width="25" height="12" rx="1" fill="color-mix(in srgb,var(--accent) 72%,#fff)"/><polygon points="15,41 49,41 51,47 13,47" fill="#39404d"/><line x1="23" y1="44" x2="23" y2="39" stroke="#c6cfd9" stroke-width="2"/><circle cx="23" cy="37.5" r="2.6" fill="#d9534f"/><circle cx="36" cy="43.5" r="2.2" fill="var(--ok)"/><circle cx="43" cy="43.5" r="2.2" fill="#f5a623"/><rect x="24" y="51" width="16" height="7" rx="1" fill="#171b23"/></svg>Pocket Arcade</h1><button id="aboutbtn" type="button" title="About Pocket Arcade" aria-label="About Pocket Arcade"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="8.6"/><line x1="12" y1="11" x2="12" y2="16" stroke-linecap="round"/><circle cx="12" cy="7.7" r="1.2" fill="currentColor" stroke="none"/></svg></button><button id="statsbtn" type="button" title="Statistics" aria-label="Statistics"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="5" y1="20" x2="5" y2="13" stroke-linecap="round"/><line x1="12" y1="20" x2="12" y2="5" stroke-linecap="round"/><line x1="19" y1="20" x2="19" y2="9" stroke-linecap="round"/></svg></button></div>
     <p class="sub">Every arcade game your Analogue Pocket can play through openFPGA – one entry per game, with all of its versions and every core that run it.</p>
   </div>
   <div id="authbox" hidden>
@@ -900,7 +912,7 @@
       <p id="listdesc" hidden></p>
     </div>
     <div id="toolbar"><button id="sbtoggle" type="button" title="Hide filters" aria-label="Hide filters" aria-expanded="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="9.5" y1="4" x2="9.5" y2="20"/></svg></button><div class="titleswitch secswitch-toolbar" role="group" aria-label="Site section"><button type="button" data-sec="games" class="on">Games</button><button type="button" data-sec="cores">Cores</button></div><select id="sortsel" title="Sort by"><option value="" disabled>Sort by…</option><option value="added">Added</option><option value="updated">Updated</option><option value="title">Name</option><option value="year">Year</option><option value="installed" id="sort-installed" hidden>Installed</option></select><span id="countbar" class="count"></span><span class="listmenuwrap"><button id="listmenu-btn" type="button" title="Lists" aria-label="Lists">Lists ▾</button><div id="listmenu" hidden></div></span><button id="coresbtn" type="button" title="Browse all cores" hidden>Cores</button><span id="qwrap"><button id="qbtn" type="button" title="Search" aria-label="Search" aria-expanded="false"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="21" y2="21"/></svg></button><span id="qpop"><input type="search" id="q" placeholder="Title or MAME set (e.g. sf2ce)…" aria-label="Search"></span></span><div class="viewswitch" role="group" aria-label="View mode"><button type="button" data-view="table" class="on" title="Table view" aria-label="Table view"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="3" y1="9.5" x2="21" y2="9.5"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="9" y1="9.5" x2="9" y2="20"/></svg></button><button type="button" data-view="grid" title="Grid view" aria-label="Grid view"><svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg></button></div>
-      <button id="apbtn" type="button" title="Play every video in the current list, one after another">▶ <span class="aplab">Autoplay</span></button><span class="setwrap"><button id="setbtn" type="button" title="Display settings" aria-label="Display settings"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button><div id="setpanel" hidden><h4 id="tm-h">Title names</h4><div class="titleswitch" id="tmodeswitch" role="group" aria-label="Title names"><button type="button" data-tmode="mix" class="on" title="Best-known title for each game, regional variants below">Auto</button><button type="button" data-tmode="us" title="US title first, strictly"><svg class="rflag" viewBox="0 0 24 18" aria-hidden="true"><rect width="24" height="18" fill="#fff"/><path fill="#B22234" d="M0 0h24v1.39H0zM0 2.77h24v1.39H0zM0 5.54h24v1.39H0zM0 8.31h24v1.39H0zM0 11.08h24v1.39H0zM0 13.85h24v1.39H0zM0 16.62h24v1.38H0z"/><rect width="11" height="9.7" fill="#3C3B6E"/></svg> <span class="tmlab">US</span></button><button type="button" data-tmode="jp" title="Japanese title first"><svg class="rflag" viewBox="0 0 24 18" aria-hidden="true"><rect width="24" height="18" fill="#fff"/><circle cx="12" cy="9" r="4.3" fill="#BC002D"/></svg> <span class="tmlab">JP</span></button></div><h4>Columns</h4><label><input type="checkbox" data-col="snap" checked> Screenshot:</label><div class="titleswitch" id="shotswitch" role="group" aria-label="Screenshot size" style="margin:2px 0 8px"><button type="button" data-shot="s">Small</button><button type="button" data-shot="m" class="on">Medium</button><button type="button" data-shot="l">Large</button></div><div class="titleswitch" id="thumbswitch" role="group" aria-label="Table screenshots" style="margin:2px 0 8px"><button type="button" data-thumb="title" class="on">Title screen</button><button type="button" data-thumb="snap">Gameplay</button></div><label><input type="checkbox" data-col="year" checked> Year</label><label><input type="checkbox" data-col="pub" checked> Publisher</label><label><input type="checkbox" data-col="genre" checked> Genre</label><label><input type="checkbox" data-col="players" checked> Players</label><label><input type="checkbox" data-col="core" checked> Core</label><label><input type="checkbox" data-col="ports" checked> Ports</label><h4>Notes</h4><label><input type="checkbox" id="dc-notes" checked> Database notes</label><label><input type="checkbox" id="dc-mynotes" checked> Private notes</label><h4>Lightbox</h4><div class="crtrow">CRT filter:<div class="titleswitch crtsep" id="crtswitch" role="group" aria-label="CRT filter in lightbox" style="margin:2px 0 8px"><button type="button" data-crt="snap">Screenshot</button><button type="button" data-crt="vid">Videos</button></div></div><div id="admin-sec" hidden><h4>Admin</h4><label style="color:#ff922e"><input type="checkbox" id="admin-mode" style="accent-color:#ff922e"> Admin mode</label><button id="admin-list" type="button">My corrections…</button></div><button id="setreset" type="button">Reset to defaults</button></div></span></div>
+      <button id="apbtn" type="button" title="Play every video in the current list, one after another">▶ <span class="aplab">Autoplay</span></button><span class="setwrap"><button id="setbtn" type="button" title="Display settings" aria-label="Display settings"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button><div id="setpanel" hidden><h4 id="tm-h">Title names</h4><div class="titleswitch" id="tmodeswitch" role="group" aria-label="Title names"><button type="button" data-tmode="mix" class="on" title="Best-known title for each game, regional variants below">Auto</button><button type="button" data-tmode="us" title="US title first, strictly"><svg class="rflag" viewBox="0 0 24 18" aria-hidden="true"><rect width="24" height="18" fill="#fff"/><path fill="#B22234" d="M0 0h24v1.39H0zM0 2.77h24v1.39H0zM0 5.54h24v1.39H0zM0 8.31h24v1.39H0zM0 11.08h24v1.39H0zM0 13.85h24v1.39H0zM0 16.62h24v1.38H0z"/><rect width="11" height="9.7" fill="#3C3B6E"/></svg> <span class="tmlab">US</span></button><button type="button" data-tmode="jp" title="Japanese title first"><svg class="rflag" viewBox="0 0 24 18" aria-hidden="true"><rect width="24" height="18" fill="#fff"/><circle cx="12" cy="9" r="4.3" fill="#BC002D"/></svg> <span class="tmlab">JP</span></button></div><h4>Columns</h4><label><input type="checkbox" data-col="snap" checked> Screenshot:</label><div class="titleswitch" id="shotswitch" role="group" aria-label="Screenshot size" style="margin:2px 0 8px"><button type="button" data-shot="s">Small</button><button type="button" data-shot="m" class="on">Medium</button><button type="button" data-shot="l">Large</button></div><div class="titleswitch" id="thumbswitch" role="group" aria-label="Table screenshots" style="margin:2px 0 8px"><button type="button" data-thumb="title" class="on">Title screen</button><button type="button" data-thumb="snap">Gameplay</button></div><label><input type="checkbox" data-col="year" checked> Year</label><label><input type="checkbox" data-col="pub" checked> Publisher</label><label><input type="checkbox" data-col="genre" checked> Genre</label><label><input type="checkbox" data-col="players" checked> Players</label><label><input type="checkbox" data-col="core" checked> Core</label><label><input type="checkbox" data-col="ports" checked> Ports</label><h4>Notes</h4><label><input type="checkbox" id="dc-notes" checked> Public notes</label><label><input type="checkbox" id="dc-mynotes" checked> Private notes</label><h4>Lightbox</h4><div class="crtrow">CRT filter:<div class="titleswitch crtsep" id="crtswitch" role="group" aria-label="CRT filter in lightbox" style="margin:2px 0 8px"><button type="button" data-crt="snap">Screenshot</button><button type="button" data-crt="vid">Videos</button></div></div><div id="admin-sec" hidden><h4>Admin</h4><label style="color:#ff922e"><input type="checkbox" id="admin-mode" style="accent-color:#ff922e"> Admin mode</label><button id="admin-list" type="button">My corrections…</button></div><button id="setreset" type="button">Reset to defaults</button></div></span></div>
     <div class="tablewrap" id="tablewrap"><table>
       <thead><tr>
         <th class="c-snap"></th><th class="sortable" data-sort="title">Game</th><th class="sortable c-year" data-sort="year">Year</th><th class="sortable c-pub" data-sort="pub">Publisher</th><th class="sortable c-genre" data-sort="genre">Genre</th>
@@ -1543,13 +1555,13 @@ function ensureAbout(){
   document.body.insertAdjacentHTML("beforeend", `
   <div id="aboutmodal" hidden>
     <div class="af-card">
-      <div class="af-head"><span>About this database</span><button type="button" id="aboutclose" aria-label="Close"><svg width="15" height="15" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M2 2 L10 10 M10 2 L2 10"/></svg></button></div>
-      <p>Pocket Arcade Database lists every arcade game playable on the Analogue Pocket through openFPGA \u2013 one entry per game, with all of its versions and every core that can run it. It currently covers <b id="ab-games"></b> games across <b id="ab-cores"></b> cores.</p>
-      <p>It is built for two things. <strong>Discovery</strong>: hundreds of arcade games are available on the Pocket, many of them tucked inside multi-game cores, and new cores are released all the time \u2013 browsing by genre, publisher, year or core surfaces games you didn't know you could play. <strong>Finding</strong>: when a game you want is one of dozens carried by a single core, the database tells you exactly which core runs it, and in which versions.</p>
+      <div class="af-head"><span>About Pocket Arcade</span><button type="button" id="aboutclose" aria-label="Close"><svg width="15" height="15" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M2 2 L10 10 M10 2 L2 10"/></svg></button></div>
+      <p>Pocket Arcade lists every arcade game playable on the Analogue Pocket through openFPGA \u2013 one entry per game, with all of its versions and every core that can run it. It currently covers <b id="ab-games"></b> games across <b id="ab-cores"></b> cores.</p>
+      <p>It is built for two things. <strong>Discovery</strong>: hundreds of arcade games are available on the Pocket, many of them tucked inside multi-game cores, and new cores are released all the time \u2013 browsing by genre, publisher, year or core surfaces games you didn't know you could play. <strong>Finding</strong>: when a game you want is one of dozens carried by a single core, Pocket Arcade tells you exactly which core runs it, and in which versions.</p>
       <p>Sign in to build your own lists and sync them across devices.</p>
       <h3>Managing your SD card</h3>
       <p>In Chrome or Edge, you can also manage your card right from this site: pick your SD card in the sidebar to see what is already on it, then install or remove cores and games, update cores, organize games into genre folders, and change platform images. Games install from your own ROM library \u2013 no ROMs are provided, but your MAME sets are converted for you, locally in your browser. This feature is experimental: keep a backup of your card.</p>
-      <p>Game data comes from the openFPGA Library and MAME; the database is refreshed as new cores are released.</p>
+      <p>Game data comes from the openFPGA Library and MAME; Pocket Arcade is refreshed as new cores are released.</p>
       <p class="about-suggest"><a href="https://github.com/syltendo/pocket-arcade/issues/new?template=suggestion.yml" target="_blank" rel="noopener">Suggest an improvement</a> \u2013 a missing game, wrong data, or an idea for the site.</p>
     </div>
   </div>`);
@@ -1566,7 +1578,7 @@ function openAbout(){
 function closeAbout(){ const m = $("aboutmodal"); if (m) m.hidden = true; syncScrollLock(); }
 function openStats(){
   const sv = $("statsview");
-  sv.innerHTML = `<div class="af-card"><h2>Statistics</h2><p class="stats-sub">The database in numbers \u2014 computed live from the current data.</p>` + statsHtml() + `</div><button type="button" id="statsclose" aria-label="Close"><svg width="15" height="15" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M2 2 L10 10 M10 2 L2 10"/></svg></button>`;
+  sv.innerHTML = `<div class="af-card"><h2>Statistics</h2><p class="stats-sub">Pocket Arcade in numbers \u2014 computed live from the current data.</p>` + statsHtml() + `</div><button type="button" id="statsclose" aria-label="Close"><svg width="15" height="15" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M2 2 L10 10 M10 2 L2 10"/></svg></button>`;
   sv.hidden = false; syncScrollLock();
   $("statsclose").addEventListener("click", closeStatsUI);
 }
@@ -2278,38 +2290,72 @@ function lbTypeOf(m){ return m.t === "vid" ? "video" : (m.tab === "Title Screen"
 // le flag ?lb2, integree pour tout le monde le soir meme ("Integre tout ca").
 const LB2 = true;
 
-// Controls prototype (Syl, 2026-12-14): static, hand-checked data for a
-// few representative games only. Sources: Jotego/ericlewis MRA files
-// (buttons, switches, rotation) and syltendo.gradius interact.json
-// (core options, DIP defaults). Not a general pipeline yet.
-const CONTROLS_PROTO = {
-  sf2: { stick: "8-way joystick", players: "2 players, simultaneous", screen: "Horizontal",
-    buttons: [["A","LP · Jab"],["B","MP · Strong"],["X","SP · Fierce"],["Y","LK · Short"],["L","MK · Forward"],["R","HK · Roundhouse"],["Start","Start"],["Select","Coin"]],
-    dips: [["Difficulty","3 (Normal)",["1 (Easiest)","2 (Easy)","3 (Normal)","4","5","6","7","8 (Hardest)"]],["Coin A","1/1",["1/1","2/1","1/2","1/3","1/4"]],["Coin B","1/1",["1/1","2/1","1/2","1/3","1/4"]],["Free Play","Off",["Off","On"]],["Allow Continue","Yes",["Yes","No"]],["Demo Sounds","On",["On","Off"]],["Flip Screen","Off",["Off","On"]],["Freeze","Off",["Off","On"]]],
-    source: "Jotego MRA, World 910522" },
-  "1942": { stick: "8-way joystick", players: "2 players, alternating", screen: "Tate, vertical (ccw)",
-    buttons: [["A","Shoot"],["B","Roll"],["Start","Start"],["Select","Coin"]],
-    dips: [["Difficulty","Normal",["Easy","Normal","Hard","Hardest"]],["Lives","3",["1","2","3","4","5"]],["Bonus Life","20K 80K 80K+",["20K 80K 80K+","20K 70K 70K+","20K 60K 60K+","None"]],["Coin A","1/1",["1/1","2/1","1/2","1/3","1/4"]],["Coin B","1/1",["1/1","2/1","1/2","1/3","1/4"]],["Cabinet","Upright",["Upright","Cocktail"]],["Flip Screen","Off",["Off","On"]],["Screen Stop","Off",["Off","On"]]],
-    source: "Jotego MRA, Revision B" },
-  nemesis: { stick: "8-way joystick", players: "2 players, alternating", screen: "Horizontal",
-    buttons: [["Y","Option"],["B","Fire"],["A","Bomb"],["Start","Start"],["Select","Coin"]],
-    dips: [["Difficulty","Normal",["Easy","Normal","Hard","Hardest"]],["Lives","3",["1","2","3","4","5"]],["Bonus Life","50k & *100k",["20k & *70k","30k & *80k","40k & *90k","50k & *100k","None"]],["Coin A","1/1",["1/1","2/1","1/2","1/3","1/4"]],["Coin B","1/1",["1/1","2/1","1/2","1/3","1/4"]],["Cabinet","Upright",["Upright","Cocktail"]],["Demo Sounds","On",["On","Off"]],["Turbo Fire","Off (core option)",["Off (core option)","On (core option)"]]],
-    coreVariants: { jtnemsis: { excludeDips: ["Turbo Fire"], source: "Jotego MRA" } },
-    source: "Jotego MRA + syltendo.gradius interact.json" },
-  dkong: { stick: "4-way joystick", players: "2 players, alternating", screen: "Tate, vertical (cw)",
-    buttons: [["A","Jump"],["Start","Start"],["Select","Coin"]],
-    dips: [["Lives","3",["3","4","5","6"]],["Bonus Life","7000",["7000","10000","15000","20000","None"]],["Coinage","1 Coin/1 Credit",["1 Coin/1 Credit","1 Coin/2 Credits","2 Coins/1 Credit","Free Play"]],["Cabinet","Upright",["Upright","Cocktail"]]],
-    source: "ericlewis MRA, US Set 1" }
-};
+// Real Settings (Syl, 2026-12-14): definitions come from each core
+// release's Presets Input/Interact, falling back to core-level
+// input.json/interact.json. collect.py extracts them, join.py emits
+// the lazy-loaded settings.json; games.json only carries "opts".
+// Display + card-state reading first: Save writing to Settings persist
+// is deliberately not enabled yet, so edits are a local draft only.
+let SETTINGS = null, SETTINGS_PROMISE = null;
+function ensureSettings(){
+  if (SETTINGS) return Promise.resolve(SETTINGS);
+  if (!SETTINGS_PROMISE) SETTINGS_PROMISE = fetch("settings.json", { cache: "no-cache" })
+    .then(r => r.ok ? r.json() : null).catch(() => null)
+    .then(s => { SETTINGS = s; if (!s) SETTINGS_PROMISE = null; return s; });
+  return SETTINGS_PROMISE;
+}
 function gameOptionsBtnHtml(r){
-  return CONTROLS_PROTO[r.set] ? `<button class="gameopts-btn" type="button" data-key="${esc(keyOf(r))}" title="Options (prototype)">Options</button>` : "";
+  return r.opts ? `<button class="gameopts-btn" type="button" data-key="${esc(keyOf(r))}" data-opts-key="${esc(r.opts_key || keyOf(r))}" title="Settings">Options</button>` : "";
+}
+const GO_KEYMAP = { pad_btn_a: "A", pad_btn_b: "B", pad_btn_x: "X", pad_btn_y: "Y",
+  pad_trig_l: "L", pad_trig_r: "R", pad_btn_l1: "L", pad_btn_r1: "R",
+  pad_trig_l1: "L", pad_trig_r1: "R", pad_btn_start: "Start",
+  pad_btn_select: "Select", pad_face_start: "Start", pad_face_select: "Select" };
+function goNum(v){
+  if (typeof v === "number") return Math.trunc(v);
+  if (typeof v === "boolean") return v ? 1 : 0;
+  if (typeof v === "string"){ const n = Number(v.trim()); return Number.isFinite(n) ? Math.trunc(n) : null; }
+  return null;
+}
+function goNormInputDoc(doc){
+  const controllers = doc?.input?.controllers || [];
+  const mappings = [];
+  for (const m of controllers[0]?.mappings || []){
+    const name = String(m.name || "").trim(), key = String(m.key || "").trim();
+    if (name && key && !["unknown", "default"].includes(name.toLowerCase()))
+      mappings.push([m.id, name, key]);
+  }
+  return mappings.length ? [controllers.length, mappings] : null;
+}
+function goNormInteractDoc(doc){
+  const out = [];
+  for (const v of doc?.interact?.variables || []){
+    if (!v || v.enabled === false) continue;
+    const name = String(v.name || "").trim(), typ = String(v.type || "").trim().toLowerCase();
+    if (!name || ["unknown", "default"].includes(name.toLowerCase()) || typ === "action") continue;
+    const persist = v.persist === false ? 0 : 1;
+    if (typ === "list" || typ === "radio"){
+      const options = (v.options || []).map(o => String(o?.name ?? o?.value ?? o));
+      const values = (v.options || []).map(o => goNum(o?.value));
+      if (!options.length) continue;
+      let d = goNum(v.defaultval);
+      if (d === null || d < 0 || d >= options.length) d = values.includes(d) ? values.indexOf(d) : 0;
+      out.push([v.id, name, typ, d, options, persist]);
+    } else if (typ === "check" || typ === "checkbox"){
+      out.push([v.id, name, "check", goNum(v.defaultval) ? 1 : 0, ["Off", "On"], persist]);
+    } else if (typ === "number_u32" || typ === "slider" || typ === "number"){
+      out.push([v.id, name, typ, v.defaultval, [], 0]);
+    }
+  }
+  return out.length ? out : null;
 }
 function pocketVisualSvg(r, c, mapOverride, selectedKey){
   const map = mapOverride || Object.fromEntries(c.buttons);
   const lab = (key, x, y, anchor) => map[key] ? `<text class="go-lab swap${selectedKey === key ? " selected" : ""}" data-go-key="${key}" tabindex="0" role="button" aria-pressed="${selectedKey === key}" aria-label="Swap ${esc(map[key])}" x="${x}" y="${y}" text-anchor="${anchor}">${esc(map[key])}</text>` : "";
   const leader = (x1, y1, x2, y2, key) => `<line class="go-leader${key && selectedKey === key ? " selected" : ""}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`;
-  const btn = (key, cx, cy) => `<circle class="go-btn${map[key] ? " on" : ""}${selectedKey === key ? " selected" : ""}" cx="${cx}" cy="${cy}" r="16"/>`;
-  const small = (key, cx, cy) => `<circle class="go-btn${map[key] ? " on" : ""}${selectedKey === key ? " selected" : ""}" cx="${cx}" cy="${cy}" r="10"/>`;
+  const btnAttrs = key => map[key] ? ` data-go-button="${key}" tabindex="0" role="button" aria-pressed="${selectedKey === key}" aria-label="Swap ${esc(map[key])}"` : "";
+  const btn = (key, cx, cy) => `<circle class="go-btn${map[key] ? " on swap" : ""}${selectedKey === key ? " selected" : ""}"${btnAttrs(key)} cx="${cx}" cy="${cy}" r="16"/>`;
+  const small = (key, cx, cy) => `<circle class="go-btn${map[key] ? " on swap" : ""}${selectedKey === key ? " selected" : ""}"${btnAttrs(key)} cx="${cx}" cy="${cy}" r="10"/>`;
   const title = r.title.length > 27 ? r.title.slice(0, 26) + "…" : r.title;
   const shot = (r.snap || r.tsnap) ? snapUrl(r.snap || r.tsnap) : "";
   const darParts = String(r.dar || "4/3").split("/").map(Number);
@@ -2321,7 +2367,7 @@ function pocketVisualSvg(r, c, mapOverride, selectedKey){
   // active screen. Button centres are the measured front-view positions.
   return `<svg class="go-pocket" viewBox="0 0 760 625" role="img" aria-label="Analogue Pocket controls for ${esc(r.title)}">`
     + `<defs><clipPath id="go-screen-clip"><rect x="266" y="106" width="228" height="205"/></clipPath></defs>`
-    + `<rect class="go-shoulder${map.L ? " on" : ""}${selectedKey === "L" ? " selected" : ""}" x="198" y="230" width="44" height="30" rx="9"/><rect class="go-shoulder${map.R ? " on" : ""}${selectedKey === "R" ? " selected" : ""}" x="518" y="230" width="44" height="30" rx="9"/>`
+    + `<rect class="go-shoulder${map.L ? " on swap" : ""}${selectedKey === "L" ? " selected" : ""}"${btnAttrs("L")} x="198" y="230" width="44" height="30" rx="9"/><rect class="go-shoulder${map.R ? " on swap" : ""}${selectedKey === "R" ? " selected" : ""}"${btnAttrs("R")} x="518" y="230" width="44" height="30" rx="9"/>`
     + (map.L ? leader(198, 245, 176, 245, "L") + lab("L", 168, 246, "end") : "")
     + (map.R ? leader(562, 245, 584, 245, "R") + lab("R", 592, 246, "start") : "")
     + `<path class="go-body" d="M240 72h280q10 0 10 10v470q0 26-26 26H256q-26 0-26-26V82q0-10 10-10z"/>`
@@ -2331,7 +2377,7 @@ function pocketVisualSvg(r, c, mapOverride, selectedKey){
       : `<text class="go-screentitle" x="380" y="216">${esc(title)}</text>`)
     + `<path class="go-divider" d="M230 346h300"/>`
     + `<path class="go-dpad" d="M281.5 373.5h25v25h25v25h-25v25h-25v-25h-25v-25h25z"/>`
-    + `<line class="go-leader fixed" x1="256.5" y1="411" x2="202" y2="411"/><text class="go-lab fixed" x="194" y="412" text-anchor="end">${esc(c.stick.replace(" joystick", ""))}</text>`
+    + `<line class="go-leader fixed" x1="256.5" y1="411" x2="202" y2="411"/><text class="go-lab fixed" x="194" y="412" text-anchor="end">${esc((c.stick || "Joystick").replace(" joystick", ""))}</text>`
     + btn("X", 459, 380) + btn("Y", 429, 410) + btn("A", 489, 410) + btn("B", 459, 440)
     + (map.X ? leader(470, 369, 548, 352, "X") + lab("X", 556, 353, "start") : "")
     + (map.Y ? leader(417, 421, 376, 462, "Y") + lab("Y", 368, 463, "end") : "")
@@ -2340,106 +2386,257 @@ function pocketVisualSvg(r, c, mapOverride, selectedKey){
     + small("Select", 353, 524)
     + `<circle class="go-btn" cx="380" cy="524" r="10"/>`
     + small("Start", 407, 524)
-    + (map.Select ? lab("Select", 353, 549, "middle") : "")
-    + (map.Start ? lab("Start", 407, 549, "middle") : "")
+    + (map.Select ? lab("Select", map.Select.length > 6 ? 340 : 353, 549, map.Select.length > 6 ? "end" : "middle") : "")
+    + (map.Start ? lab("Start", map.Start.length > 6 ? 420 : 407, 549, map.Start.length > 6 ? "start" : "middle") : "")
     + `</svg>`;
 }
-function openGameOptions(r){
-  const c = r && CONTROLS_PROTO[r.set];
-  if (!c) return;
+async function openGameOptions(r){
+  if (!r || !r.opts) return;
   document.querySelector(".go-back")?.remove();
   const back = document.createElement("div"); back.className = "ask-back go-back";
   const panel = document.createElement("div"); panel.className = "ask-panel go-panel";
+  const closeBtn = document.createElement("button"); closeBtn.type = "button"; closeBtn.className = "go-x"; closeBtn.setAttribute("aria-label", "Close"); closeBtn.innerHTML = '<svg width="15" height="15" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M2 2 L10 10 M10 2 L2 10"/></svg>';
   panel.setAttribute("role", "dialog"); panel.setAttribute("aria-modal", "true");
   panel.setAttribute("aria-label", `Settings: ${r.title}`);
-  const coreLabel = core => ({ gradius: "syltendo.gradius", jtnemsis: "jotego.jtnemsis", jt1942: "jotego.jt1942" })[core] || core;
-  const rawVersions = (r.versions && r.versions.length) ? r.versions : [{ set: r.set, label: "Main version", cores: r.platforms || [""] }];
-  const entries = [], seenEntries = new Set();
-  rawVersions.forEach(v => (v.cores && v.cores.length ? v.cores : [""]).forEach(core => {
-    const id = `${v.set}|${core}`;
-    if (seenEntries.has(id)) return;
-    seenEntries.add(id);
-    entries.push({ id, set: v.set, label: v.label || v.title || v.set, core, main: v.set === r.set });
-  }));
-  // Default to the main version (first core listed for it).
-  let activeEntry = entries.find(e => e.main) || entries[0];
-  const entryLabel = e => `${e.label} · ${coreLabel(e.core)}${e === (entries.find(x => x.main) || entries[0]) ? " (main)" : ""}`;
-  const drafts = new Map();
-  let activeC = c, defaultControls = {}, defaultDips = {}, savedControls = {}, savedDips = {}, controlMap = {}, dipMap = {}, selectedControl = null, carryEl = null;
-  const readAll = () => { try { return JSON.parse(localStorage.getItem("padb_gameopts_proto") || "{}"); } catch (e) { return {}; } };
-  const makeDraft = entry => {
-    const variant = { ...((c.variants || {})[entry.set] || {}), ...((c.coreVariants || {})[entry.core] || {}) };
-    const ac = { ...c, ...variant, dips: variant.dips || c.dips.filter(d => !(variant.excludeDips || []).includes(d[0])) };
-    const dc = Object.fromEntries(ac.buttons), dd = Object.fromEntries(ac.dips.map(d => [d[0], d[1]]));
-    let sc = { ...dc }, sd = { ...dd };
-    const stored = readAll()[r.set];
-    // Legacy saves (before the version selector) belong to the main version.
-    const saved = (stored && stored.versions && stored.versions[entry.id]) || (entry.main && stored && !stored.versions ? stored : null);
-    const savedMap = saved && saved.controls ? saved.controls : saved;
-    if (savedMap && Object.keys(dc).every(k => Object.values(dc).includes(savedMap[k])) && new Set(Object.values(savedMap)).size === Object.keys(dc).length) sc = { ...savedMap };
-    if (saved && saved.dips) ac.dips.forEach(d => { if ((d[2] || [d[1]]).includes(saved.dips[d[0]])) sd[d[0]] = saved.dips[d[0]]; });
-    return { activeC: ac, defaultControls: dc, defaultDips: dd, savedControls: sc, savedDips: sd, controlMap: { ...sc }, dipMap: { ...sd } };
-  };
-  const dipsHtml = () => activeC.dips.map(d => `<label class="go-dip"><span>${esc(d[0])}</span><select data-godip="${esc(d[0])}" aria-label="${esc(d[0])}">${(d[2] || [d[1]]).map(v => `<option value="${esc(v)}"${dipMap[d[0]] === v ? " selected" : ""}>${esc(v)}</option>`).join("")}</select></label>`).join("");
-  const swapHint = "Click a control label, then another, to swap them. Nothing is saved until you press Save, and Save applies to the selected version only. Prototype only \u2014 Save stores locally in this browser, nothing is written to the card.";
-  panel.innerHTML = `<div class="go-head"><h3>Settings</h3><span class="go-proto">Prototype</span>`
-    + `<button type="button" class="af-x" data-goclose aria-label="Close"><svg width="15" height="15" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M2 2 L10 10 M10 2 L2 10"/></svg></button></div>`
-    + `<div class="go-sub">${esc(r.title)}</div>`
-    + `<label class="go-version"><span>Version / core</span><select data-goversion aria-label="Version / core">${entries.map(e => `<option value="${esc(e.id)}"${e === activeEntry ? " selected" : ""}>${esc(entryLabel(e))}</option>`).join("")}</select></label>`
-    + `<div class="go-layout"><div class="go-left"><div data-govisual></div>`
-    + `<div class="go-swapbar"><span data-goswapstatus aria-live="polite">${swapHint}</span></div></div>`
-    + `<div class="go-sec"><h4>DIP switches / core options</h4><div class="go-grid" data-godips></div>`
-    + `<div class="go-src" data-gosrc></div></div></div>`
-    + `<div class="go-actions"><button type="button" class="go-reset" data-goreset disabled>Reset options</button><span class="go-actions-right"><button type="button" class="go-cancel" data-goclose>Cancel</button><button type="button" class="go-save" data-gosave disabled>Save</button></span></div>`;
-  const visual = panel.querySelector("[data-govisual]"), dipBox = panel.querySelector("[data-godips]"), swapStatus = panel.querySelector("[data-goswapstatus]"), resetBtn = panel.querySelector("[data-goreset]"), saveBtn = panel.querySelector("[data-gosave]"), versionSel = panel.querySelector("[data-goversion]"), srcBox = panel.querySelector("[data-gosrc]");
+  panel.innerHTML = `<div class="go-head"><h3>Settings</h3></div><div class="go-sub">${esc(r.title)}</div><div class="go-empty">Loading settings…</div>`;
+  let carryEl = null, selectedControl = null, onKey = null;
   const stopCarry = () => { carryEl?.remove(); carryEl = null; panel.classList.remove("carrying"); document.removeEventListener("pointermove", moveCarry, true); };
   const moveCarry = e => { if (carryEl){ carryEl.style.left = e.clientX + "px"; carryEl.style.top = e.clientY + "px"; } };
   const startCarry = (text, e) => { stopCarry(); carryEl = document.createElement("div"); carryEl.className = "go-carry"; carryEl.textContent = text; document.body.appendChild(carryEl); panel.classList.add("carrying"); if (e && e.clientX) moveCarry(e); else { const b = panel.getBoundingClientRect(); carryEl.style.left = (b.left + b.width / 2) + "px"; carryEl.style.top = (b.top + 90) + "px"; } document.addEventListener("pointermove", moveCarry, true); };
-  const renderControls = (status, focusKey) => {
+  const done = () => { stopCarry(); if (onKey) document.removeEventListener("keydown", onKey, true); back.remove(); syncScrollLock(); };
+  closeBtn.addEventListener("click", done);
+  back.addEventListener("click", e => { if (e.target === back) done(); });
+  back.append(closeBtn, panel); document.body.appendChild(back); syncScrollLock();
+  closeBtn.focus();
+  const settings = await ensureSettings();
+  if (!back.isConnected) return;
+  const entries = settings?.games?.[r.opts_key || keyOf(r)] || [];
+  if (!entries.length){
+    panel.innerHTML = `<div class="go-head"><h3>Settings</h3></div><div class="go-sub">${esc(r.title)}</div><div class="go-empty">No controls or DIP switches are exposed by this core.</div><div class="go-actions"><span></span><span class="go-actions-right"><button type="button" class="go-cancel" data-goclose>Close</button></span></div>`;
+    panel.querySelector("[data-goclose]").addEventListener("click", done);
+    return;
+  }
+  entries.forEach((e, i) => { e._id = String(i); });
+  let activeEntry = entries.find(e => e.main) || entries[0];
+  const entryLabel = e => `${e.label || e.title} · ${e.core}${e.main ? " (main)" : ""}`;
+  const scopeName = s => s === 2 ? "this version" : s === 1 ? "whole core" : "not exposed";
+  const defOf = sec => sec ? settings.defs[sec[0]]?.[1] : null;
+  const drafts = new Map();
+  let activeC = { stick: "Joystick" }, defaultControls = {}, defaultDips = {},
+      savedControls = {}, savedDips = {}, controlMap = {}, dipMap = {},
+      otherControls = [], controllerCount = 0, cardNote = "";
+  const makeDraft = entry => {
+    const input = defOf(entry.input), interact = defOf(entry.interact) || [];
+    controllerCount = input ? input[0] : 0;
+    const dc = {}, other = [];
+    for (const [, name, key] of input ? input[1] : []){
+      const visual = GO_KEYMAP[key];
+      if (visual) dc[visual] = dc[visual] ? dc[visual] + " / " + name : name;
+      else other.push(`${name} (${key.replace(/^pad_/, "").replace(/_/g, " ")})`);
+    }
+    const dd = {};
+    interact.forEach((v, i) => { dd[i] = v[3]; });
+    return { activeC: { stick: "Joystick", vars: interact },
+             defaultControls: dc, defaultDips: dd,
+             savedControls: { ...dc }, savedDips: { ...dd },
+             controlMap: { ...dc }, dipMap: { ...dd },
+             otherControls: other, controllerCount, cardNote: "" };
+  };
+  const dipsHtml = () => {
+    if (!activeC.vars.length)
+      return `<div class="go-empty">No DIP switches / core options are exposed by this core${activeEntry.input ? " — controls only" : ""}.</div>`;
+    return activeC.vars.map((v, i) => {
+      const ro = !v[5] || !v[4].length;
+      const control = v[4].length
+        ? `<select data-godip="${i}" aria-label="${esc(v[1])}"${ro ? " disabled title=\"Read-only\"" : ""}>${v[4].map((o, oi) => `<option value="${oi}"${Number(dipMap[i]) === oi ? " selected" : ""}>${esc(o)}</option>`).join("")}</select>`
+        : `<span class="go-rovalue">${esc(v[3])}</span>`;
+      return `<label class="go-dip"><span>${esc(v[1])}${ro ? " <em class=\"go-ro\">read-only</em>" : ""}</span>${control}</label>`;
+    }).join("");
+  };
+  const swapHint = "Click a control label or button, then another, to swap them. Edits are a draft in this popup only — writing to the card (Settings persist) is not enabled yet, so Save stays disabled.";
+  panel.innerHTML = `<div class="go-head"><h3>Settings</h3><span class="go-scope" data-goscope></span></div>`
+    + `<div class="go-sub">${esc(r.title)}</div>`
+    + `<div class="go-layout"><div class="go-left"><div data-govisual></div>`
+    + `<div class="go-other" data-goother></div>`
+    + `<div class="go-swapbar"><span data-goswapstatus aria-live="polite">${swapHint}</span></div></div>`
+    + `<div class="go-sec"><label class="go-version"><span>Version / core</span><select data-goversion aria-label="Version / core">${entries.map(e => `<option value="${e._id}"${e === activeEntry ? " selected" : ""}>${esc(entryLabel(e))}</option>`).join("")}</select></label>`
+    + `<h4>DIP switches / core options <span class="go-secscope" data-godipscope></span></h4><div class="go-grid" data-godips></div>`
+    + `<div class="go-src" data-gosrc></div><div class="go-src" data-gocard></div></div></div>`
+    + `<div class="go-actions"><button type="button" class="go-reset" data-goreset disabled>Reset options</button><span class="go-actions-right"><button type="button" class="go-cancel" data-goclose>Cancel</button><button type="button" class="go-save" data-gosave disabled title="Writing to the card is not enabled yet">Save</button></span></div>`;
+  const visual = panel.querySelector("[data-govisual]"), dipBox = panel.querySelector("[data-godips]"),
+        swapStatus = panel.querySelector("[data-goswapstatus]"), resetBtn = panel.querySelector("[data-goreset]"),
+        versionSel = panel.querySelector("[data-goversion]"), srcBox = panel.querySelector("[data-gosrc]"),
+        cardBox = panel.querySelector("[data-gocard]"), scopeBox = panel.querySelector("[data-goscope]"),
+        dipScopeBox = panel.querySelector("[data-godipscope]"), otherBox = panel.querySelector("[data-goother]");
+  const renderControls = (status, focusKey, focusKind) => {
     visual.innerHTML = pocketVisualSvg(r, activeC, controlMap, selectedControl);
     if (status) swapStatus.textContent = status;
-    resetBtn.disabled = selectedControl === null && JSON.stringify(controlMap) === JSON.stringify(defaultControls) && JSON.stringify(dipMap) === JSON.stringify(defaultDips);
-    saveBtn.disabled = JSON.stringify(controlMap) === JSON.stringify(savedControls) && JSON.stringify(dipMap) === JSON.stringify(savedDips);
-    visual.querySelectorAll("[data-go-key]").forEach(label => {
+    resetBtn.disabled = selectedControl === null
+      && JSON.stringify(controlMap) === JSON.stringify(defaultControls)
+      && JSON.stringify(dipMap) === JSON.stringify(defaultDips);
+    otherBox.innerHTML = otherControls.length
+      ? `<strong>Other controls:</strong> ${esc(otherControls.join(" · "))}` : "";
+    visual.querySelectorAll("[data-go-key],[data-go-button]").forEach(target => {
       const choose = e => {
-        const key = label.dataset.goKey;
-        if (selectedControl === null){ selectedControl = key; renderControls(`${controlMap[key]} selected \u2014 choose another label to swap.`, key); startCarry(controlMap[key], e); }
-        else if (selectedControl === key){ selectedControl = null; stopCarry(); renderControls(swapHint, key); }
-        else { const first = selectedControl; [controlMap[first], controlMap[key]] = [controlMap[key], controlMap[first]]; selectedControl = null; stopCarry(); renderControls(`Swapped ${controlMap[first]} and ${controlMap[key]} for ${entryLabel(activeEntry)}. Press Save to keep this change for this version.`, key); }
+        const key = target.dataset.goKey || target.dataset.goButton;
+        const kind = target.dataset.goButton ? "button" : "label";
+        if (selectedControl === null){ selectedControl = key; renderControls(`${controlMap[key]} selected — choose another label or button to swap.`, key, kind); startCarry(controlMap[key], e); }
+        else if (selectedControl === key){ selectedControl = null; stopCarry(); renderControls(swapHint, key, kind); }
+        else { const first = selectedControl; [controlMap[first], controlMap[key]] = [controlMap[key], controlMap[first]]; selectedControl = null; stopCarry(); renderControls(`Swapped ${controlMap[first]} and ${controlMap[key]} for ${entryLabel(activeEntry)} (draft only — Save writing is not enabled yet).`, key, kind); }
       };
-      label.addEventListener("click", choose);
-      label.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " "){ e.preventDefault(); choose(e); } });
+      target.addEventListener("click", choose);
+      target.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " "){ e.preventDefault(); choose(e); } });
     });
-    if (focusKey) visual.querySelector(`[data-go-key="${focusKey}"]`)?.focus();
+    if (focusKey) visual.querySelector(focusKind === "button" ? `[data-go-button="${focusKey}"]` : `[data-go-key="${focusKey}"]`)?.focus();
   };
   const wireDips = () => dipBox.querySelectorAll("[data-godip]").forEach(sel => {
-    sel.classList.toggle("changed", sel.value !== savedDips[sel.dataset.godip]);
-    sel.addEventListener("change", () => { dipMap[sel.dataset.godip] = sel.value; sel.classList.toggle("changed", sel.value !== savedDips[sel.dataset.godip]); renderControls(`${sel.dataset.godip} set to ${sel.value} for ${entryLabel(activeEntry)}. Press Save to keep this change for this version.`); });
+    const v = activeC.vars[Number(sel.dataset.godip)];
+    sel.classList.toggle("changed", Number(sel.value) !== Number(savedDips[sel.dataset.godip]));
+    sel.addEventListener("change", () => {
+      dipMap[sel.dataset.godip] = Number(sel.value);
+      sel.classList.toggle("changed", Number(sel.value) !== Number(savedDips[sel.dataset.godip]));
+      renderControls(`${v[1]} set to ${v[4][Number(sel.value)]} for ${entryLabel(activeEntry)} (draft only — Save writing is not enabled yet).`);
+    });
   });
+  const candidatePaths = entry => {
+    if (!entry.path) return [];
+    const parts = entry.path.split("/"), file = parts[parts.length - 1];
+    const out = [entry.path];
+    for (const genre of r.genres || []){
+      if (parts.length >= 3) out.push([parts[0], parts[1], genre, file].join("/"));
+      if (parts.length >= 4 && parts[2] === "_alternatives")
+        out.push([parts[0], parts[1], genre, "_alternatives", file].join("/"));
+      if (parts.length === 2) out.push([parts[0], genre, file].join("/"));
+    }
+    return [...new Set(out)];
+  };
+  const readCardState = async (entry, draft) => {
+    if (typeof window.pilotReadCardJSON !== "function" || !window.pilotSdMounted?.())
+      return "Author defaults shown. Mount your SD card to read its current Presets/Settings state.";
+    const notes = [];
+    let cardControls = null, cardDips = null;
+    for (const rel of candidatePaths(entry)){
+      const pin = await window.pilotReadCardJSON(["Presets", entry.coreDir, "Input", ...rel.split("/")]);
+      const pint = await window.pilotReadCardJSON(["Presets", entry.coreDir, "Interact", ...rel.split("/")]);
+      const normIn = pin && goNormInputDoc(pin), normInt = pint && goNormInteractDoc(pint);
+      if (normIn){
+        cardControls = {};
+        for (const [, name, key] of normIn[1]){
+          const visual = GO_KEYMAP[key];
+          if (visual) cardControls[visual] = cardControls[visual] ? cardControls[visual] + " / " + name : name;
+        }
+        notes.push("controls preset on card");
+      }
+      if (normInt){
+        cardDips = {};
+        draft.activeC.vars.forEach((v, i) => {
+          const hit = normInt.find(x => String(x[0]) === String(v[0]) && x[1] === v[1]);
+          if (hit) cardDips[i] = hit[3];
+        });
+        if (Object.keys(cardDips).length) notes.push("options preset on card");
+      }
+      const persist = await window.pilotReadCardJSON(["Settings", entry.coreDir, "Interact", ...rel.split("/")]);
+      const vars = persist?.interact_persist?.variables || persist?.interact?.variables;
+      if (Array.isArray(vars)){
+        cardDips = cardDips || {};
+        draft.activeC.vars.forEach((v, i) => {
+          const hit = vars.find(x => String(x.id) === String(v[0]));
+          const val = hit && goNum(hit.val ?? hit.value ?? hit.defaultval);
+          if (val !== null && val !== undefined && v[4].length && val >= 0 && val < v[4].length) cardDips[i] = val;
+        });
+        notes.push("saved options on card");
+      }
+      if (notes.length) break;
+    }
+    if (!cardDips && entry.interact?.[1] === 1){
+      const persist = await window.pilotReadCardJSON(["Settings", entry.coreDir, "Interact", "interact_persist.json"]);
+      const vars = persist?.interact_persist?.variables || persist?.interact?.variables;
+      if (Array.isArray(vars)){
+        cardDips = {};
+        draft.activeC.vars.forEach((v, i) => {
+          const hit = vars.find(x => String(x.id) === String(v[0]));
+          const val = hit && goNum(hit.val ?? hit.value ?? hit.defaultval);
+          if (val !== null && val !== undefined && v[4].length && val >= 0 && val < v[4].length) cardDips[i] = val;
+        });
+        if (Object.keys(cardDips).length) notes.push("saved core options on card");
+      }
+    }
+    const inputPersist = await window.pilotReadCardJSON(["Settings", entry.coreDir, "Input", "_core", "input_persist.json"]);
+    const mappings = inputPersist?.input?.controllers?.[0]?.mappings
+      || inputPersist?.input_persist?.mappings || inputPersist?.mappings;
+    if (Array.isArray(mappings) && mappings.length){
+      const byId = {};
+      for (const [, name] of (defOf(entry.input)?.[1] || [])) byId[name] = name;
+      const remapped = {};
+      for (const m of mappings){
+        const visual = GO_KEYMAP[m.key];
+        const name = m.name || byId[m.id];
+        if (visual && name) remapped[visual] = remapped[visual] ? remapped[visual] + " / " + name : name;
+      }
+      if (Object.keys(remapped).length){ cardControls = { ...draft.defaultControls, ...remapped }; notes.push("saved control mapping on card"); }
+    }
+    if (cardControls && Object.keys(cardControls).length)
+      draft.savedControls = { ...draft.defaultControls, ...cardControls };
+    if (cardDips && Object.keys(cardDips).length)
+      draft.savedDips = { ...draft.defaultDips, ...cardDips };
+    return notes.length
+      ? `Card state read: ${[...new Set(notes)].join(", ")}.`
+      : "SD mounted; no saved Presets/Settings state found for this entry — author defaults shown.";
+  };
+  let loadToken = 0;
   const loadEntry = (entry, status) => {
-    if (activeEntry && Object.keys(controlMap).length) drafts.set(activeEntry.id, { activeC, defaultControls, defaultDips, savedControls, savedDips, controlMap, dipMap });
+    if (activeEntry && Object.keys(controlMap).length)
+      drafts.set(activeEntry._id, { activeC, defaultControls, defaultDips, savedControls, savedDips, controlMap, dipMap, otherControls, controllerCount, cardNote });
     activeEntry = entry;
-    ({ activeC, defaultControls, defaultDips, savedControls, savedDips, controlMap, dipMap } = drafts.get(entry.id) || makeDraft(entry));
+    const draft = drafts.get(entry._id) || makeDraft(entry);
+    ({ activeC, defaultControls, defaultDips, savedControls, savedDips, controlMap, dipMap, otherControls, controllerCount, cardNote } = draft);
     selectedControl = null; stopCarry();
-    versionSel.value = entry.id;
+    versionSel.value = entry._id;
     dipBox.innerHTML = dipsHtml(); wireDips();
-    srcBox.textContent = `Source: ${activeC.source}${entry.main ? "" : ` \u00b7 settings for ${entryLabel(entry)}`}`;
+    const inScope = entry.input?.[1] || 0, dipScope = entry.interact?.[1] || 0;
+    scopeBox.textContent = inScope === 2 || dipScope === 2
+      ? (inScope === 1 || dipScope === 1 ? "Version + whole core" : "This version")
+      : "Whole core";
+    dipScopeBox.textContent = dipScope ? `· ${scopeName(dipScope)}` : "";
+    srcBox.textContent = `Controls: ${scopeName(inScope)} · DIP/options: ${scopeName(dipScope)}`
+      + (controllerCount > 1 ? ` · player 1 of ${controllerCount} controllers` : "")
+      + ` · Source: ${entry.core} release ${inScope === 2 || dipScope === 2 ? "Presets" : "core definitions"}${entry.path ? " · " + entry.path : ""}`;
+    cardBox.textContent = cardNote || "Reading card state…";
     renderControls(status);
+    const token = ++loadToken;
+    const beforeControls = JSON.stringify(controlMap), beforeDips = JSON.stringify(dipMap);
+    readCardState(entry, draft).then(note => {
+      draft.cardNote = note;
+      if (token !== loadToken || activeEntry !== entry || !back.isConnected) return;
+      cardNote = note; cardBox.textContent = note;
+      const untouched = JSON.stringify(controlMap) === beforeControls
+        && JSON.stringify(dipMap) === beforeDips;
+      savedControls = draft.savedControls; savedDips = draft.savedDips;
+      if (untouched){ controlMap = { ...savedControls }; dipMap = { ...savedDips }; }
+      dipBox.innerHTML = dipsHtml(); wireDips();
+      renderControls();
+    }).catch(() => { if (token === loadToken) cardBox.textContent = "Author defaults shown; card state could not be read."; });
   };
   versionSel.addEventListener("change", () => {
-    const entry = entries.find(e => e.id === versionSel.value);
-    if (entry && entry !== activeEntry) loadEntry(entry, `Settings for ${entryLabel(entry)}. Controls, DIP switches and Save are per version / core; unsaved changes stay in this popup until Save or Cancel.`);
+    const entry = entries.find(e => e._id === versionSel.value);
+    if (entry && entry !== activeEntry)
+      loadEntry(entry, `Settings for ${entryLabel(entry)}. Draft edits stay in this popup until Cancel; Save writing is not enabled yet.`);
   });
-  resetBtn.addEventListener("click", () => { controlMap = { ...defaultControls }; dipMap = { ...defaultDips }; dipBox.innerHTML = dipsHtml(); wireDips(); selectedControl = null; stopCarry(); renderControls(`Options reset for ${entryLabel(activeEntry)}. Press Save to keep this change for this version.`); saveBtn.focus(); });
-  saveBtn.addEventListener("click", () => { try { const all = readAll(), prev = all[r.set]; const rec = (prev && prev.versions) ? prev : { versions: {} }; rec.versions[activeEntry.id] = { controls: { ...controlMap }, dips: { ...dipMap } }; all[r.set] = rec; localStorage.setItem("padb_gameopts_proto", JSON.stringify(all)); } catch (e) {} savedControls = { ...controlMap }; savedDips = { ...dipMap }; dipBox.querySelectorAll("[data-godip]").forEach(sel => sel.classList.remove("changed")); selectedControl = null; stopCarry(); renderControls(`Saved locally in this browser for ${entryLabel(activeEntry)} (prototype). Nothing was written to the card.`); });
-  loadEntry(activeEntry, swapHint);
-  const done = () => { stopCarry(); document.removeEventListener("keydown", onKey, true); back.remove(); syncScrollLock(); };
-  const onKey = e => { if (e.key === "Escape"){ e.preventDefault(); e.stopPropagation(); if (selectedControl !== null){ selectedControl = null; stopCarry(); renderControls(swapHint); } else done(); } };
+  resetBtn.addEventListener("click", () => {
+    controlMap = { ...defaultControls }; dipMap = { ...defaultDips };
+    dipBox.innerHTML = dipsHtml(); wireDips(); selectedControl = null; stopCarry();
+    renderControls(`Options reset to author defaults for ${entryLabel(activeEntry)} (draft only).`);
+  });
   panel.querySelectorAll("[data-goclose]").forEach(b => b.addEventListener("click", done));
-  back.addEventListener("click", e => { if (e.target === back) done(); });
+  onKey = e => {
+    if (e.key === "Escape"){
+      e.preventDefault(); e.stopPropagation();
+      if (selectedControl !== null){ selectedControl = null; stopCarry(); renderControls(swapHint); }
+      else done();
+    }
+  };
   document.addEventListener("keydown", onKey, true);
-  back.appendChild(panel); document.body.appendChild(back); syncScrollLock();
-  panel.querySelector(".af-x").focus();
+  loadEntry(activeEntry, swapHint);
 }
 function renderLbInfo(r){
   const ts = titleSet(r);
@@ -2472,7 +2669,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const b = e.target.closest(".gameopts-btn");
     if (!b) return;
     e.stopPropagation();
-    const r = DATA.find(x => keyOf(x) === b.dataset.key);
+    const r = DATA.find(x => (x.opts_key || keyOf(x)) === (b.dataset.optsKey || b.dataset.key));
     if (r) openGameOptions(r);
     if (e.detail) b.blur();
   });
@@ -3565,7 +3762,7 @@ async function scanCard(picked){
 async function scanCardInner(picked){
   if (!DATA.length && picked) { for (let i = 0; i < 40 && !DATA.length; i++) await new Promise(r => setTimeout(r, 500)); }
   const st = $("scanstatus");
-  if (!DATA.length) { st.textContent = "Still loading the database — try again in a second."; return; }
+  if (!DATA.length) { st.textContent = "Still loading Pocket Arcade — try again in a second."; return; }
   let root = picked;
   if (!root) { try { root = await window.showDirectoryPicker({ mode: "read" }); } catch (e) { return; } }
   const assets = await findAssets(root) || root;
@@ -3784,7 +3981,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-14 23:46";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-15 00:02";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
 function syncSiteVersion(){ const th = document.querySelector("#tablewrap th.c-snap"); if (th) th.innerHTML = IS_ADMIN ? `<span style="font-size:10px;font-weight:400;color:var(--muted);white-space:nowrap" title="Site version (admin only)">${SITE_VERSION}</span>` : ""; }
 let OVERRIDES = {};        // key -> {fields, updated_at}
 let OVERRIDE_NOTES = {};   // key -> note text carried by an override
@@ -8017,7 +8214,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     const entries = [], skipped = [], seenPaths = new Set(), cache = new Map();
     for (const key of l.games){
       const g = recByKey(key);
-      if (!g){ skipped.push({ title: key, why: "not in the database" }); continue; }
+      if (!g){ skipped.push({ title: key, why: "not in Pocket Arcade" }); continue; }
       if (entries.length >= 12){ skipped.push({ title: g.title, why: "beyond the 12 Recent slots" }); continue; }
       const r = await recentEntryFor(g, cache);
       if (r.error){ skipped.push({ title: g.title, why: r.error }); continue; }
@@ -9147,6 +9344,9 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     return platValsCache;
   }
   async function readCardJSON(parts){ const t = await readCardText(parts); if (!t) return null; try { return JSON.parse(t); } catch (e) { return null; } }
+  // Settings popup (outside the pilot closure) reads card state only.
+  window.pilotSdMounted = () => !!SD;
+  window.pilotReadCardJSON = async parts => SD ? readCardJSON(parts) : null;
   // --- Image plateforme : 521x165, 16-bit monochrome tourne 90 CCW,
   // luminosite inversee dans l'octet fort (verifie contre des .bin reels).
   function encodePlatBin(canvas){
