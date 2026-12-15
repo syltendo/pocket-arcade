@@ -597,6 +597,21 @@
   .lb2-lab{flex:none;width:92px;color:var(--muted);font-size:11px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;padding-top:2px}
   body.lb2 #lb2-notes{margin-top:14px}
   body.lb2 #lb2-notes .gnote,body.lb2 #lb2-notes .mynote{font-size:13.5px}
+  /* Controls prototype (Syl, 2026-12-14): static data for a few games only */
+  body.lb2 #lb2-controls{margin-top:16px;border-top:1px solid var(--line);padding-top:12px;font-size:13px;line-height:1.45}
+  body.lb2 #lb2-controls[hidden]{display:none}
+  .lb2-ctrl-head{display:flex;align-items:baseline;gap:8px}
+  .lb2-ctrl-head b{font-size:11px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+  .lb2-ctrl-proto{font-size:10px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--hl-text);background:var(--hl);border-radius:4px;padding:1px 5px}
+  .lb2-ctrl-sub{margin-top:7px;color:var(--muted)}
+  .lb2-ctrl-btns{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+  .lb2-ctrl-btn{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);border-radius:999px;padding:2px 8px 2px 3px;background:var(--panel2)}
+  .lb2-ctrl-key{display:inline-flex;align-items:center;justify-content:center;min-width:19px;height:19px;border-radius:50%;background:var(--accent);color:#fff;font-size:10.5px;font-weight:700;padding:0 4px}
+  .lb2-ctrl-grid{display:grid;grid-template-columns:1fr 1fr;gap:3px 12px;margin-top:10px}
+  .lb2-ctrl-dip{display:flex;justify-content:space-between;gap:8px;border-bottom:1px dotted var(--line);padding-bottom:2px}
+  .lb2-ctrl-dip span:first-child{color:var(--muted)}
+  .lb2-ctrl-dip b{font-weight:600;text-align:right}
+  .lb2-ctrl-src{margin-top:9px;color:var(--muted);font-size:11.5px}
   body.lb2 #lb2-actions{display:flex;flex-direction:column;align-items:flex-start;gap:10px;margin-top:18px;border-top:1px solid var(--line);padding-top:14px}
   body.lb2 #lb2-star{position:static;opacity:1;pointer-events:auto;width:34px;height:30px;font-size:17px;background:var(--panel2);border:1px solid var(--line);border-radius:14px;text-shadow:none;color:var(--muted)}
   body.lb2 #lb2-star{width:auto;height:auto;border-radius:8px;padding:7px 14px;font-size:13px;line-height:normal;display:flex;align-items:center;gap:7px;background:transparent;border:1px solid rgba(255,255,255,.35);box-shadow:none;color:var(--muted)}
@@ -2221,6 +2236,40 @@ function lbTypeOf(m){ return m.t === "vid" ? "video" : (m.tab === "Title Screen"
 // Lightbox v2 (Syl, 2026-12-08) : refonte deux colonnes testee derriere
 // le flag ?lb2, integree pour tout le monde le soir meme ("Integre tout ca").
 const LB2 = true;
+
+// Controls prototype (Syl, 2026-12-14): static, hand-checked data for a
+// few representative games only. Sources: Jotego/ericlewis MRA files
+// (buttons, switches, rotation) and syltendo.gradius interact.json
+// (core options, DIP defaults). Not a general pipeline yet.
+const CONTROLS_PROTO = {
+  sf2: { stick: "8-way joystick", players: "2 players, simultaneous", screen: "Horizontal",
+    buttons: [["A","LP · Jab"],["B","MP · Strong"],["X","SP · Fierce"],["Y","LK · Short"],["L","MK · Forward"],["R","HK · Roundhouse"],["Start","Start"],["Select","Coin"]],
+    dips: [["Difficulty","3 (Normal)"],["Coin A","1/1"],["Coin B","1/1"],["Free Play","Off"],["Allow Continue","Yes"],["Demo Sounds","On"],["Flip Screen","Off"],["Freeze","Off"]],
+    source: "Jotego MRA, World 910522" },
+  "1942": { stick: "8-way joystick", players: "2 players, alternating", screen: "Tate, vertical (ccw)",
+    buttons: [["A","Shoot"],["B","Roll"],["Start","Start"],["Select","Coin"]],
+    dips: [["Difficulty","Normal"],["Lives","3"],["Bonus Life","20K 80K 80K+"],["Coin A","1/1"],["Coin B","1/1"],["Cabinet","Upright"],["Flip Screen","Off"],["Screen Stop","Off"]],
+    source: "Jotego MRA, Revision B" },
+  nemesis: { stick: "8-way joystick", players: "2 players, alternating", screen: "Horizontal",
+    buttons: [["Y","Option"],["B","Fire"],["A","Bomb"],["Start","Start"],["Select","Coin"]],
+    dips: [["Difficulty","Normal"],["Lives","3"],["Bonus Life","50k & *100k"],["Coin A","1/1"],["Coin B","1/1"],["Cabinet","Upright"],["Demo Sounds","On"],["Turbo Fire","Off (core option)"]],
+    source: "Jotego MRA + syltendo.gradius interact.json" },
+  dkong: { stick: "4-way joystick", players: "2 players, alternating", screen: "Tate, vertical (cw)",
+    buttons: [["A","Jump"],["Start","Start"],["Select","Coin"]],
+    dips: [["Lives","3"],["Bonus Life","7000"],["Coinage","1 Coin/1 Credit"],["Cabinet","Upright"]],
+    source: "ericlewis MRA, US Set 1" }
+};
+function controlsProtoHtml(r){
+  const c = CONTROLS_PROTO[r.set];
+  if (!c) return "";
+  const btns = c.buttons.map(b => `<span class="lb2-ctrl-btn"><span class="lb2-ctrl-key">${esc(b[0])}</span>${esc(b[1])}</span>`).join("");
+  const dips = c.dips.map(d => `<div class="lb2-ctrl-dip"><span>${esc(d[0])}</span><b>${esc(d[1])}</b></div>`).join("");
+  return `<div class="lb2-ctrl-head"><b>Controls</b><span class="lb2-ctrl-proto">Prototype</span></div>`
+    + `<div class="lb2-ctrl-sub">${esc(c.stick)} · ${esc(c.players)} · ${esc(c.screen)}</div>`
+    + `<div class="lb2-ctrl-btns">${btns}</div>`
+    + `<div class="lb2-ctrl-sub">DIP switches, defaults</div><div class="lb2-ctrl-grid">${dips}</div>`
+    + `<div class="lb2-ctrl-src">Source: ${esc(c.source)}</div>`;
+}
 function renderLbInfo(r){
   const ts = titleSet(r);
   $("lb-cap").innerHTML = ts.headHtml;
@@ -2235,6 +2284,7 @@ function renderLbInfo(r){
   row("Players", playersHtml(r) + (r.coop ? ' <span class="badge b-coop">CO-OP</span>' : "") + (r.comp ? ' <span class="badge b-vs">VERSUS</span>' : ""));
   row("Core", ((r.core_authors && r.core_authors.length) ? r.core_authors.map(pa => `${esc(pa.platform)} (${pa.authors.map(a => esc(a.name)).join(", ")})`).join("<br>") : (r.platforms || []).map(esc).join("<br>")) + (r.versions && r.versions.length ? `<div class="vcount" data-tiphtml="${esc(versionsTipHTML(r))}">${vcountText(r)}</div>` : ""));
   row("Ports", (r.home_ports || []).length ? portsByYear(r).map(p => { const a = (r.ports_aka || {})[p]; const np = (r.ports_np || []).includes(p); return (np ? `<span class="portnp">${esc(p)}</span>` : esc(p)) + (a ? ` <span class="aka">(${esc(a)})</span>` : ""); }).join(", ") : "");  $("lb2-meta").innerHTML = rows.join("");
+  const _ctrl = $("lb2-controls"); if (_ctrl) { _ctrl.innerHTML = controlsProtoHtml(r); _ctrl.hidden = !_ctrl.innerHTML; }
   const nt = noteOf(r);
   $("lb2-notes").innerHTML = ((nt && DISP.notes) ? `<div class="gnote">${esc(nt)}</div>` : "") + myNoteHtml(r); // pas de bouton "Add a note" dans la lightbox (Syl, 2026-12-09) : la note existante reste affichee
   const st = $("lb2-star"), inL = inAnyList(keyOf(r));
@@ -3556,7 +3606,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-14 22:05";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-14 22:23";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
 function syncSiteVersion(){ const th = document.querySelector("#tablewrap th.c-snap"); if (th) th.innerHTML = IS_ADMIN ? `<span style="font-size:10px;font-weight:400;color:var(--muted);white-space:nowrap" title="Site version (admin only)">${SITE_VERSION}</span>` : ""; }
 let OVERRIDES = {};        // key -> {fields, updated_at}
 let OVERRIDE_NOTES = {};   // key -> note text carried by an override
@@ -4751,7 +4801,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
 });
 </script>
 <div id="tip" role="tooltip"></div>
-<div id="lightbox" hidden><button id="lb-prev" class="lb-nav" type="button" aria-label="Previous game">‹</button><div id="lb2-wrap"><button id="lb-close" type="button" aria-label="Close"><svg width="15" height="15" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M2 2 L10 10 M10 2 L2 10"/></svg></button><div id="lb2-media"><span id="lb-imgwrap"><img id="lb-img" alt=""><span id="lb-crt-img"></span></span><span id="lb-vidwrap" hidden><video id="lb-vid" muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback x-webkit-airplay="deny"></video><span id="lb-crt"></span><span id="lb-noise" class="snapnoise" hidden></span><button id="lb2-sound" type="button" title="Mute (M)" aria-label="Mute (M)" aria-pressed="true"></button></span><div id="lb-media" role="group" aria-label="Media" hidden></div></div><div id="lb2-info"><div id="lb-cap"></div><div id="lb2-installed" hidden></div><div id="lb2-subs"></div><div id="lb2-meta"></div><div id="lb2-notes"></div><div id="lb2-actions"><button id="lb2-star" class="favbtn" type="button" title="Add to a list" aria-label="Add to a list" hidden>☆ Lists</button><button id="lb2-install" type="button" title="Install this game on the SD card">⬇ Install</button><div id="lb2-prog" hidden><div class="pbar"><div id="lb2-progfill"></div></div><span class="progtext" id="lb2-progtext"></span></div><div id="lb2-pilotlog"></div></div></div></div><button id="lb-next" class="lb-nav" type="button" aria-label="Next game">›</button></div>
+<div id="lightbox" hidden><button id="lb-prev" class="lb-nav" type="button" aria-label="Previous game">‹</button><div id="lb2-wrap"><button id="lb-close" type="button" aria-label="Close"><svg width="15" height="15" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M2 2 L10 10 M10 2 L2 10"/></svg></button><div id="lb2-media"><span id="lb-imgwrap"><img id="lb-img" alt=""><span id="lb-crt-img"></span></span><span id="lb-vidwrap" hidden><video id="lb-vid" muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback x-webkit-airplay="deny"></video><span id="lb-crt"></span><span id="lb-noise" class="snapnoise" hidden></span><button id="lb2-sound" type="button" title="Mute (M)" aria-label="Mute (M)" aria-pressed="true"></button></span><div id="lb-media" role="group" aria-label="Media" hidden></div></div><div id="lb2-info"><div id="lb-cap"></div><div id="lb2-installed" hidden></div><div id="lb2-subs"></div><div id="lb2-meta"></div><div id="lb2-notes"></div><div id="lb2-controls" hidden></div><div id="lb2-actions"><button id="lb2-star" class="favbtn" type="button" title="Add to a list" aria-label="Add to a list" hidden>☆ Lists</button><button id="lb2-install" type="button" title="Install this game on the SD card">⬇ Install</button><div id="lb2-prog" hidden><div class="pbar"><div id="lb2-progfill"></div></div><span class="progtext" id="lb2-progtext"></span></div><div id="lb2-pilotlog"></div></div></div></div><button id="lb-next" class="lb-nav" type="button" aria-label="Next game">›</button></div>
 <style>
   .pilot-side{display:flex;flex-direction:column;gap:8px;margin-top:12px}
   .pilot-side button{width:100%;padding:5px 8px;border-radius:7px;border:1px solid var(--accent);background:transparent;color:var(--accent);cursor:pointer;font:inherit;font-size:13.5px}
