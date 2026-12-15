@@ -601,7 +601,9 @@
      Static data for a few games only; controls drawn on a Pocket visual. */
   .gameopts-btn{font:inherit;font-size:11.5px;font-weight:600;line-height:1.2;margin-left:7px;padding:3px 8px;border-radius:999px;border:1px solid var(--line);background:var(--panel2);color:var(--muted);cursor:pointer;vertical-align:2px;white-space:nowrap}
   .gameopts-btn:hover{border-color:var(--accent);color:var(--accent)}
-  .ask-panel.go-panel{max-width:780px;max-height:92dvh;overflow-y:auto;padding:20px 24px 22px}
+  .ask-panel.go-panel{max-width:980px;max-height:92dvh;overflow-y:auto;padding:20px 24px 22px}
+  .go-layout{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(230px,.75fr);gap:26px;align-items:start;margin-top:8px}
+  .go-left{min-width:0}
   .go-head{display:flex;align-items:center;gap:10px}
   .go-head h3{margin:0;font-size:19px;line-height:1.25;flex:1;min-width:0}
   .go-proto{font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--hl-text);background:var(--hl);border-radius:4px;padding:2px 6px;white-space:nowrap}
@@ -609,7 +611,7 @@
   /* Front elevation in the line style of Syl's blueprint: 88.5 x 149.5 mm
      body, glass to 52.8% height, 10:9 active screen, measured controls.
      No printed button labels, as on the Pocket itself. */
-  .go-pocket{display:block;width:min(680px,100%);height:auto;margin:4px auto 0;--go-line:var(--muted);--go-line-strong:var(--text)}
+  .go-pocket{display:block;width:100%;height:auto;margin:4px auto 0;--go-line:var(--muted);--go-line-strong:var(--text)}
   .go-pocket .go-body,.go-pocket .go-glass,.go-pocket .go-divider,.go-pocket .go-shoulder,.go-pocket .go-dpad,.go-pocket .go-btn{fill:none;stroke:var(--go-line);stroke-width:1.25}
   .go-pocket .go-body{stroke:var(--go-line-strong);stroke-width:1.5}
   .go-pocket .go-screen{fill:#000;stroke:var(--go-line);stroke-width:1}
@@ -629,9 +631,9 @@
   .go-carry{position:fixed;z-index:10001;pointer-events:none;transform:translate(14px,16px) rotate(-3deg);background:var(--accent);color:#fff;font-size:13px;font-weight:750;line-height:1;padding:7px 10px;border-radius:999px;box-shadow:0 8px 24px rgba(0,0,0,.35);white-space:nowrap}
   .go-pocket .go-leader.selected{stroke:var(--accent);stroke-width:2}
   .go-pocket .go-btn.selected,.go-pocket .go-shoulder.selected{stroke:var(--hl);stroke-width:2.6}
-  .go-sec{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
+  .go-sec{margin-top:9px;border-left:1px solid var(--line);padding-left:22px;min-width:0}
   .go-sec h4{margin:0 0 9px;font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
-  .go-grid{display:grid;grid-template-columns:1fr 1fr;gap:4px 22px;font-size:13.5px}
+  .go-grid{display:grid;grid-template-columns:1fr;gap:7px;font-size:13.5px}
   .go-dip{display:flex;justify-content:space-between;gap:12px;border-bottom:1px dotted var(--line);padding-bottom:3px}
   .go-dip span:first-child{color:var(--muted)}
   .go-dip b{font-weight:600;text-align:right}
@@ -642,7 +644,8 @@
   .go-actions .go-reset:hover:not(:disabled){border-color:var(--accent);color:var(--accent)}
   .go-actions .go-reset:disabled,.go-actions .go-save:disabled{opacity:.45;cursor:default}
   .go-actions .go-cancel{background:transparent;border-color:var(--line);color:var(--text)}
-  @media (max-width:560px){.ask-panel.go-panel{padding:16px}.go-grid{grid-template-columns:1fr}.go-pocket .go-lab{font-size:15px}}
+  @media (max-width:720px){.go-layout{grid-template-columns:1fr;gap:8px}.go-sec{margin-top:6px;border-left:0;border-top:1px solid var(--line);padding:14px 0 0}}
+  @media (max-width:560px){.ask-panel.go-panel{padding:16px}.go-pocket .go-lab{font-size:15px}}
   body.lb2 #lb2-actions{display:flex;flex-direction:column;align-items:flex-start;gap:10px;margin-top:18px;border-top:1px solid var(--line);padding-top:14px}
   body.lb2 #lb2-star{position:static;opacity:1;pointer-events:auto;width:34px;height:30px;font-size:17px;background:var(--panel2);border:1px solid var(--line);border-radius:14px;text-shadow:none;color:var(--muted)}
   body.lb2 #lb2-star{width:auto;height:auto;border-radius:8px;padding:7px 14px;font-size:13px;line-height:normal;display:flex;align-items:center;gap:7px;background:transparent;border:1px solid rgba(255,255,255,.35);box-shadow:none;color:var(--muted)}
@@ -2351,10 +2354,10 @@ function openGameOptions(r){
   panel.innerHTML = `<div class="go-head"><h3>${esc(r.title)}</h3><span class="go-proto">Prototype</span>`
     + `<button type="button" class="af-x" data-goclose aria-label="Close"><svg width="15" height="15" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M2 2 L10 10 M10 2 L2 10"/></svg></button></div>`
     + `<div class="go-sub">Game / Core Options · ${esc(c.stick)} · ${esc(c.players)} · ${esc(c.screen)}</div>`
-    + `<div class="go-swapbar"><span data-goswapstatus aria-live="polite">${swapHint}</span></div>`
-    + `<div data-govisual>${pocketVisualSvg(r, c, controlMap, selectedControl)}</div>`
+    + `<div class="go-layout"><div class="go-left"><div class="go-swapbar"><span data-goswapstatus aria-live="polite">${swapHint}</span></div>`
+    + `<div data-govisual>${pocketVisualSvg(r, c, controlMap, selectedControl)}</div></div>`
     + `<div class="go-sec"><h4>DIP switches / core options, defaults</h4><div class="go-grid">${dips}</div>`
-    + `<div class="go-src">Source: ${esc(c.source)}</div></div>`
+    + `<div class="go-src">Source: ${esc(c.source)}</div></div></div>`
     + `<div class="go-actions"><button type="button" class="go-reset" data-goreset disabled>Reset controls</button><span class="go-actions-right"><button type="button" class="go-cancel" data-goclose>Cancel</button><button type="button" class="go-save" data-gosave disabled>Save</button></span></div>`;
   const visual = panel.querySelector("[data-govisual]"), swapStatus = panel.querySelector("[data-goswapstatus]"), resetBtn = panel.querySelector("[data-goreset]"), saveBtn = panel.querySelector("[data-gosave]");
   const stopCarry = () => { carryEl?.remove(); carryEl = null; panel.classList.remove("carrying"); document.removeEventListener("pointermove", moveCarry, true); };
@@ -3731,7 +3734,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-14 23:26";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-14 23:28";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
 function syncSiteVersion(){ const th = document.querySelector("#tablewrap th.c-snap"); if (th) th.innerHTML = IS_ADMIN ? `<span style="font-size:10px;font-weight:400;color:var(--muted);white-space:nowrap" title="Site version (admin only)">${SITE_VERSION}</span>` : ""; }
 let OVERRIDES = {};        // key -> {fields, updated_at}
 let OVERRIDE_NOTES = {};   // key -> note text carried by an override
