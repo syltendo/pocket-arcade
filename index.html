@@ -4368,7 +4368,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-15 13:46";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-15 13:50";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
 function syncSiteVersion(){ const th = document.querySelector("#tablewrap th.c-snap"); if (th) th.innerHTML = IS_ADMIN ? `<span style="font-size:10px;font-weight:400;color:var(--muted);white-space:nowrap" title="Site version (admin only)">${SITE_VERSION}</span>` : ""; }
 let OVERRIDES = {};        // key -> {fields, updated_at}
 let OVERRIDE_NOTES = {};   // key -> note text carried by an override
@@ -7702,6 +7702,101 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     L("Assembled " + game + ".rom (" + img.length.toLocaleString("en-US") + " bytes, every chip CRC32 verified, SHA-256 verified).", "ok");
     return img;
   }
+  // --- Packing Konami pre-GX Martial Champion (mmmax4) ------------
+  // Port de scripts/build_mtlchamp_image.py du repo auteur (release
+  // 0.5.0) : declarations MAME 0.289 epinglees par l'auteur, chaque
+  // chip verifie taille + CRC32 + SHA-1, placements ROM_LOAD16_BYTE /
+  // ROM_LOAD64_WORD / ROM_LOADTILE_* inverses comme chez l'auteur,
+  // puis image de transport compactee (programme sans son trou,
+  // tuiles 5 octets, sprites 10 octets, EEPROM d'usine en queue).
+  // Aucun hash final n'est publie par l'auteur : l'image est
+  // deterministe depuis les 17 chips verifies. Les membres en trop
+  // d'un set merged sont ignores ; l'EEPROM mtlchamp.nv est requise.
+  async function packPregxMtlchamp(L, prog){
+    const regions = { maincpu: 0x400000, soundcpu: 0x40000, k056832: 0x600000,
+      k055673: 0xa00000, k054539: 0x400000, eeprom: 0x80 };
+    // [region, methode, nom, offset, taille, crc32, sha1]
+    const loads = [
+      ["maincpu", "load16byte", "234eab01.20f", 0x000000, 0x40000, "7c4d1e50", "f943b955aa66f0892c20df7a94fc8bf070bf4624"],
+      ["maincpu", "load16byte", "234eab02.20g", 0x000001, 0x40000, "d8bc85c9", "40a13b4139dd24c06378c6bd982ef3f5fd646dcc"],
+      ["maincpu", "load16byte", "234_d03.19f", 0x300000, 0x80000, "abb577c6", "493f11a10a4d5b62d755ff8274e77d898544944f"],
+      ["maincpu", "load16byte", "234_d04.19g", 0x300001, 0x80000, "030a1925", "03783488950c9f27af5948e7b9f6a609c2df6e0b"],
+      ["soundcpu", "load", "234_d05.6b", 0x00000, 0x20000, "efb6bcaa", "4fb24b89a50b341871945547859278a6e2f5e002"],
+      ["k056832", "tileword", "234a08.1h", 0x000000, 0x100000, "27e94288", "a92b03adf7beea6a1ceb74f659c87c628a7ab8e4"],
+      ["k056832", "tileword", "234a09.1k", 0x000002, 0x100000, "03aad28f", "e7d9d788822ac9666e089b58288e3fcdba1b89da"],
+      ["k056832", "tilebyte", "234a10.3h", 0x000004, 0x080000, "51f50fe2", "164fc975feff442d93f1917727c159051dcd3a55"],
+      ["k055673", "load64word", "234a16.22k", 0x000000, 0x200000, "14d909a5", "15da356852fc0c63ecd924ac37ebe24bf3ba0760"],
+      ["k055673", "load64word", "234a15.20k", 0x000002, 0x200000, "a5028418", "ec6fc7b38fb1d27490a5a9310ecac2d1049e197c"],
+      ["k055673", "load64word", "234a14.19k", 0x000004, 0x200000, "d7921f47", "3fc97b308ad2ca25a376373ddfe08c8a375c424e"],
+      ["k055673", "load64word", "234a13.17k", 0x000006, 0x200000, "5974392e", "7c380419244439804797a9510846d273ebe99d02"],
+      ["k055673", "load16byte", "234a12.12k", 0x800000, 0x100000, "c7f2b099", "b72b80feb52560a5a42a1db39b059ac8bca27c10"],
+      ["k055673", "load16byte", "234a11.10k", 0x800001, 0x100000, "82923713", "a36cd3b2c9d36e93a3c25ba1d4e162f3d92e06ae"],
+      ["k054539", "load", "234a06.2d", 0x000000, 0x200000, "12d32384", "ecd6cd752b0e20339e17a7652ed843fbb43f7595"],
+      ["k054539", "load", "234a07.1d", 0x200000, 0x200000, "05ee239f", "f4e6e7568dc73666a2b5e0c3fe743432e0436464"],
+      ["eeprom", "load", "mtlchamp.nv", 0x0000, 0x80, "cd47858e", "8effdcd631516d537f956509111cb3d4d18040db"],
+    ];
+    const fh = await findFile(LIB, "mtlchamp.zip", 0);
+    if (!fh){ L("MAME zip not found in your library (looked for: mtlchamp.zip).", "err"); return null; }
+    L("Packing mtlchamp.rom from mtlchamp.zip…");
+    if (prog) prog.update(null, "Reading mtlchamp.zip…");
+    const wanted = new Map(loads.map(c => [c[4] + ":" + c[5], c]));
+    const found = new Map();
+    const readArchive = async (bytes, nested) => {
+      const entries = await unzip(bytes);
+      for (const [path, data] of entries){
+        const base = path.split("/").pop();
+        if (nested && base.toLowerCase() === "mtlchamp.zip") await readArchive(data.slice().buffer, false);
+        else {
+          const key = data.length + ":" + crc32hex(data);
+          const chip = wanted.get(key);
+          if (chip && !found.has(chip[2]) && await sha1Hex(data) === chip[6]) found.set(chip[2], data);
+        }
+      }
+    };
+    await readArchive(await (await fh.getFile()).arrayBuffer(), true);
+    const missing = loads.filter(c => !found.has(c[2]));
+    if (missing.length){
+      L("Missing Martial Champion chip(s) in mtlchamp.zip: " + missing.map(c => c[2] + " (CRC32 " + c[5] + ")").join(", ")
+        + " — the ver EAB set including its factory EEPROM (mtlchamp.nv) is required; a merged set usually completes it.", "err");
+      return null;
+    }
+    if (prog) prog.update(null, "Assembling mtlchamp.rom…");
+    const layout = { load: [1, 1, false], load16byte: [1, 2, false],
+      load64word: [2, 8, false], tileword: [2, 5, true], tilebyte: [1, 5, false] };
+    const bufs = {}, cover = {};
+    for (const [name, size] of Object.entries(regions)){ bufs[name] = new Uint8Array(size); cover[name] = new Uint8Array(size); }
+    const place = (region, method, payload, offset) => {
+      const [group, stride, reverse] = layout[method];
+      const count = payload.length / group;
+      for (let lane = 0; lane < group; lane++){
+        const srcLane = reverse ? group - lane - 1 : lane;
+        for (let i = 0; i < count; i++){
+          const at = offset + lane + i * stride;
+          if (cover[region][at]) throw new Error("overlapping ROM loads in " + region);
+          bufs[region][at] = payload[srcLane + i * group];
+          cover[region][at] = 1;
+        }
+      }
+    };
+    try {
+      for (const [region, method, name, offset] of loads) place(region, method, found.get(name), offset);
+      place("soundcpu", "load", found.get("234_d05.6b"), 0x20000);   // ROM_RELOAD
+    } catch (e){ L("Martial Champion packing failed: " + e.message + " — not written.", "err"); return null; }
+    const img = new Uint8Array(0x12c0080);
+    img.set(bufs.maincpu.subarray(0, 0x100000), 0);
+    img.set(bufs.maincpu.subarray(0x300000), 0x100000);
+    img.set(bufs.soundcpu, 0x200000);
+    img.set(bufs.k056832.subarray(0, 0x280000), 0x240000);
+    img.set(bufs.k054539, 0x4c0000);
+    const raw = bufs.k055673, sprites = img.subarray(0x8c0000, 0x12c0000);
+    for (let lane = 0; lane < 8; lane++)
+      for (let i = 0; i < 0x100000; i++) sprites[lane + i * 10] = raw[lane + i * 8];
+    for (let lane = 0; lane < 2; lane++)
+      for (let i = 0; i < 0x100000; i++) sprites[8 + lane + i * 10] = raw[0x800000 + lane + i * 2];
+    img.set(bufs.eeprom, 0x12c0000);
+    L("Assembled mtlchamp.rom (" + img.length.toLocaleString("en-US") + " bytes, all " + loads.length + " chips CRC32 + SHA-1 verified).", "ok");
+    return img;
+  }
   const coreInstallDecisions = new Map();
   function errCapture(logFn){
     const errs = [];
@@ -7952,6 +8047,11 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       // repacker une ROM prete/carte de mauvaise taille.
       if (hackExpect && hackExpect.size)
         expect = { ...(expect || {}), sizeExact: hackExpect.size, sizeMax: hackExpect.size };
+      // Konami pre-GX Martial Champion : taille exacte de l'image
+      // de transport auteur, pour repacker une ROM prete/carte de
+      // mauvaise taille au lieu de l'accepter telle quelle.
+      if (core.coreId === "mmmax4.pregx" && main.set === "mtlchamp")
+        expect = { ...(expect || {}), sizeExact: 0x12c0080, sizeMax: 0x12c0080 };
       // Sega Y Board : taille exacte depuis le manifeste auteur
       // (games.json racine, [titre, taille, sha256] par jeu).
       const yManKey = [...files.keys()].find(k => k.toLowerCase() === "games.json");
@@ -8120,6 +8220,21 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
         L(found ? "Ready-made " + romName + " has the wrong size (" + foundSize.toLocaleString("en-US") + " bytes, expected " + expect.sizeExact.toLocaleString("en-US") + ") — repacking from your MAME zips instead of reusing it…"
                 : "Ready-made " + romName + " not in your library — trying Sega " + (isY ? "Y" : "X") + " Board packing from your MAME zips…");
         const bytes = isY ? await packSegaY(destName, files, L, prog) : await packSegaX(destName, files, L, prog);
+        if (bytes){
+          if (prog) prog.update(null, "Writing " + romName + "…");
+          if (verifyRom(bytes, expect, romName, L)){
+            await writeFile(SD, destParts, bytes);
+            const back = await getFileH(await getDir(SD, destParts.slice(0, -1), false), destName);
+            const size = back ? (await back.getFile()).size : -1;
+            if (size === bytes.length){ L("Packed ROM written and verified (" + size + " bytes) → " + destParts.join("/") + ".", "ok"); romOk = true; }
+            else L("Write verification failed: " + size + " vs " + bytes.length + " bytes.", "err");
+          }
+        }
+      }
+      else if ((!found || readyBad) && core.coreId === "mmmax4.pregx" && main.set === "mtlchamp"){
+        L(found ? "Ready-made " + romName + " has the wrong size (" + foundSize.toLocaleString("en-US") + " bytes, expected " + expect.sizeExact.toLocaleString("en-US") + ") — repacking from your MAME zip instead of reusing it…"
+                : "Ready-made " + romName + " not in your library — trying Konami pre-GX packing from your MAME zip…");
+        const bytes = await packPregxMtlchamp(L, prog);
         if (bytes){
           if (prog) prog.update(null, "Writing " + romName + "…");
           if (verifyRom(bytes, expect, romName, L)){
