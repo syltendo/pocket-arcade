@@ -4368,7 +4368,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-15 13:50";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-15 14:06";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
 function syncSiteVersion(){ const th = document.querySelector("#tablewrap th.c-snap"); if (th) th.innerHTML = IS_ADMIN ? `<span style="font-size:10px;font-weight:400;color:var(--muted);white-space:nowrap" title="Site version (admin only)">${SITE_VERSION}</span>` : ""; }
 let OVERRIDES = {};        // key -> {fields, updated_at}
 let OVERRIDE_NOTES = {};   // key -> note text carried by an override
@@ -7797,6 +7797,181 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     L("Assembled mtlchamp.rom (" + img.length.toLocaleString("en-US") + " bytes, all " + loads.length + " chips CRC32 + SHA-1 verified).", "ok");
     return img;
   }
+  // --- Packing Konami pre-GX : Gaiapolis, Mystic Warriors,
+  // Violent Storm, Metamorphic Force (mmmax4) -------------------
+  // Ports des builders auteur (release 0.5.0) : gaiapolis.mra +
+  // tools/mra_build.py, build_mystic_regions.py +
+  // build_m2_memory_image.py, build_viostorm_image.py,
+  // build_metamrph_image.py. Declarations MAME epinglees par
+  // l'auteur, chaque chip verifie taille + CRC32 + SHA-1,
+  // placements ROM_LOAD16_BYTE / ROM_LOAD64_WORD / ROM_LOADTILE_*
+  // inverses comme chez l'auteur, puis image de transport :
+  // segments bruts, tuiles 4 octets (5e plan inutilise retire)
+  // ou sprites 10 octets (Mystic), EEPROM d'usine en queue.
+  // Aucun hash final n'est publie : image deterministe depuis
+  // les chips verifies. Membres merged en trop ignores.
+  const PREGX_PACKS = {
+    gaiapols: { title: "Gaiapolis", ver: "ver EAF", size: 0x1360080,
+      regions: { maincpu: 0x300000, soundcpu: 0x40000, k056832: 0x500000, k055673: 0x800000, gfx3: 0x180000, gfx4: 0xa0000, k054539: 0x400000, eeprom: 0x80 },
+      loads: [
+        ["maincpu", "load16byte", "123e07.24m", 0x0, 0x100000, "f1a1db0f", "1394b8a57493cbc8d5bf555d363ad844a2407d98"],
+        ["maincpu", "load16byte", "123e09.19l", 0x1, 0x100000, "4b3b57e7", "1415ddc1393a468705d7a37d054ab6b08d0eb205"],
+        ["maincpu", "load16byte", "123eaf11.19p", 0x200000, 0x40000, "9c324ade", "c78b7884f538d285b389c0c46d415a40da844d0d"],
+        ["maincpu", "load16byte", "123eaf12.17p", 0x200001, 0x40000, "1dfa14c5", "540700edbe3dbbd76e3b9e2d2acc416940730a9b"],
+        ["soundcpu", "load", "123e13.9c", 0x0, 0x40000, "e772f822", "2a5cdfc0aacad56cbef8bdbe8319e7ff4ab71eee"],
+        ["k056832", "tileword", "123e16.2t", 0x0, 0x100000, "a3238200", "9ea073f7611b5c0b328c707c97ef174634c303bc"],
+        ["k056832", "tileword", "123e17.2x", 0x2, 0x100000, "bd0b9fb9", "1714c19d2123b8fd4cfedb66d13bdcee6fc77576"],
+        ["k055673", "load64word", "123e19.34u", 0x0, 0x200000, "219a7c26", "0f24873523f91379862e0d4317fc42b8a10d412e"],
+        ["k055673", "load64word", "123e21.34y", 0x2, 0x200000, "1888947b", "41a046cbcd2406add2ff48cb82a1353d9ac5fa3c"],
+        ["k055673", "load64word", "123e18.36u", 0x4, 0x200000, "3719b6d4", "25ef6e8c3c7f151f1cee063356bdd56c713356ea"],
+        ["k055673", "load64word", "123e20.36y", 0x6, 0x200000, "490a6f64", "81b1acc74ce834399005a748eae50b3d633fa469"],
+        ["gfx3", "load", "123e04.32n", 0x0, 0x80000, "0d4d5b8b", "d3fb0c77ad46ee9b9c704be6f174258aa051aa71"],
+        ["gfx3", "load", "123e05.29n", 0x80000, 0x80000, "7d123f3e", "f9752e96515dc965aae04e01dfa813fcc4cbccd6"],
+        ["gfx3", "load", "123e06.26n", 0x100000, 0x80000, "fa50121e", "4596a9b0a6cc67f259182098d3976234b6ed8cb6"],
+        ["gfx4", "load", "123e01.36j", 0x0, 0x20000, "9dbc9678", "4183eb833d0d1cd710fac32071df7ebcb7a9c812"],
+        ["gfx4", "load", "123e02.34j", 0x20000, 0x40000, "b8e3f500", "254c665b7aa534990e899fe8f54c3f24e8126fba"],
+        ["gfx4", "load", "123e03.36m", 0x60000, 0x40000, "fde4749f", "7f9c09d11dcb16d72046c7605570c3a29e279fa9"],
+        ["k054539", "load", "123e14.2g", 0x0, 0x200000, "65dfd3ff", "57e13c05f420747c1c2010cc5340dd70e2c28971"],
+        ["k054539", "load", "123e15.2m", 0x200000, 0x200000, "7017ff07", "37ecd54f2c757c5385305ab726d9f66aa1afd456"],
+        ["eeprom", "load", "gaiapols.nv", 0x0, 0x80, "44c78184", "19343b47b60bf4e212d844fce28e7a1bd54c7012"],
+      ],
+      reloads: [],
+      segments: [["raw", "maincpu", 0, 3145728], ["raw", "soundcpu", 0, 262144], ["tile4", "k056832", 2621440], ["raw", "gfx3", 0, 1572864], ["raw", "gfx4", 0, 655360], ["raw", "k054539", 0, 4194304], ["raw", "k055673", 0, 8388608], ["raw", "eeprom", 0, 128]] },
+    mystwarr: { title: "Mystic Warriors", ver: "ver EAA", size: 0xdc0080,
+      regions: { maincpu: 0x200000, soundcpu: 0x40000, k056832: 0x500000, k055673: 0x500000, gfx3: 0x40000, k054539: 0x400000, eeprom: 0x80 },
+      loads: [
+        ["maincpu", "load16byte", "128eaa01.20f", 0x0, 0x40000, "508f249c", "d27a272ec63e4a39379c4a23fe15c4fb45674cb4"],
+        ["maincpu", "load16byte", "128eaa02.20g", 0x1, 0x40000, "f8ffa352", "678c59d5fbb85d808e842947621b7f13669d35b5"],
+        ["maincpu", "load16byte", "128a03.19f", 0x100000, 0x80000, "e98094f3", "a3f9b804ff487f792a00ce85a383868ab0b1b5d8"],
+        ["maincpu", "load16byte", "128a04.19g", 0x100001, 0x80000, "88c6a3e4", "7c2361f716a2320730a3dd6723a271e349ad61c3"],
+        ["soundcpu", "load", "128a05.6b", 0x0, 0x20000, "0e5194e0", "83356158d561f1b8e21f6ae5936b61da834a0545"],
+        ["k056832", "tileword", "128a08.1h", 0x0, 0x100000, "63d6cfa0", "324bf25cf79aa030d2dcc94a53c1984eb8abec3a"],
+        ["k056832", "tileword", "128a09.1k", 0x2, 0x100000, "573a7725", "f2fef32053ed2a65c6c3ddd3e1657a866aa80b3e"],
+        ["k056832", "tilebyte", "128a10.3h", 0x4, 0x80000, "558e545a", "cac53e545f3f8980d431443f2c3b8b95e6077d1c"],
+        ["k055673", "load64word", "128a16.22k", 0x0, 0x100000, "459b6407", "e4dace4912f9558bee75a8e95ee2637f5e950b47"],
+        ["k055673", "load64word", "128a15.20k", 0x2, 0x100000, "6bbfedf4", "0b3acb2b34c722ddc60c0e64e12baa1f225e4fbb"],
+        ["k055673", "load64word", "128a14.19k", 0x4, 0x100000, "f7bd89dd", "c9b2ebd5a49840f8b260d53c25cfcc238d21c75c"],
+        ["k055673", "load64word", "128a13.17k", 0x6, 0x100000, "e89b66a2", "fce6e56d1759ffe987766426ecb28e9015a500b7"],
+        ["k055673", "load16byte", "128a12.12k", 0x400000, 0x80000, "63de93e2", "c9a50e7beff1cbbc5d5820664adbd54d52782c54"],
+        ["k055673", "load16byte", "128a11.10k", 0x400001, 0x80000, "4eac941a", "c0a33f4b975ebee217fd335001839992f4c0bdc8"],
+        ["k054539", "load", "128a06.2d", 0x0, 0x200000, "88ed598c", "3c123e26b3a12541df77b368bc0e0d486f5622b6"],
+        ["k054539", "load", "128a07.1d", 0x200000, 0x200000, "db79a66e", "b7e118ed26bac557038e8ae6cb77f23f3da5646f"],
+        ["eeprom", "load", "mystwarr.nv", 0x0, 0x80, "28df2269", "3f071c97662745a199f96964e2e79f795bd5a391"],
+      ],
+      reloads: [["soundcpu", "load", "128a05.6b", 131072]],
+      segments: [["raw", "maincpu", 0, 2097152], ["raw", "soundcpu", 0, 262144], ["raw", "k056832", 0, 2621440], ["raw", "k054539", 0, 4194304], ["sprite10", "k055673"], ["raw", "eeprom", 0, 128]] },
+    viostorm: { title: "Violent Storm", ver: "ver EAC", size: 0x1240080,
+      regions: { maincpu: 0x200000, soundcpu: 0x40000, k056832: 0x600000, k055673: 0x800000, gfx3: 0x40000, k054539: 0x400000, eeprom: 0x80 },
+      loads: [
+        ["maincpu", "load16byte", "168eac01.15h", 0x1, 0x80000, "9f6b5c81", "39faf7a5748c68f39915556c909a1a465c9cf003"],
+        ["maincpu", "load16byte", "168eac02.15f", 0x0, 0x80000, "126ecf03", "0b29f7a00f0c27dc28150ce852adbc8ed9224662"],
+        ["soundcpu", "load", "168a05.7c", 0x0, 0x20000, "507fb3eb", "a4f676e3caaafe86918c76ded08d0c202969adf6"],
+        ["k056832", "tileword", "168a09.1h", 0x0, 0x200000, "1b34a881", "5de20f7ee7f90d4f6dea349ca5000bfcf74253b1"],
+        ["k056832", "tileword", "168a08.1k", 0x2, 0x200000, "db0ce743", "dfe24a1e3e72da188a92668928e79afd6c5d22ee"],
+        ["k055673", "load64word", "168a10.22k", 0x0, 0x200000, "bd2bbdea", "54faf2ded16e66d675bbbec4ebd42b4708edfaef"],
+        ["k055673", "load64word", "168a11.19k", 0x2, 0x200000, "7a57c9e7", "8763c310f7b515aef52d4e007bc949e8803690f4"],
+        ["k055673", "load64word", "168a12.20k", 0x4, 0x200000, "b6b1c4ef", "064ab4db884c8f98ab9e631b7034996d4b92ab7b"],
+        ["k055673", "load64word", "168a13.17k", 0x6, 0x200000, "cdec3650", "949bc06bb38a2d5315ee4f6db19e043655b90e6e"],
+        ["k054539", "load", "168a06.1c", 0x0, 0x200000, "25404fd7", "282cf523728b38d0bf14d765dd7257aa1fb2af39"],
+        ["k054539", "load", "168a07.1e", 0x200000, 0x200000, "fdbbf8cc", "a8adf72a25fe2b9c4c338350d02c92deb5f8c8e9"],
+        ["eeprom", "load", "viostorm.nv", 0x0, 0x80, "3cb1c96c", "56ed6633e7108925a13ad6bc32381bfde592f70b"],
+      ],
+      reloads: [["soundcpu", "load", "168a05.7c", 131072]],
+      segments: [["raw", "maincpu", 0, 2097152], ["raw", "soundcpu", 0, 262144], ["tile4", "k056832", 5242880], ["raw", "k054539", 0, 4194304], ["raw", "k055673", 0, 8388608], ["raw", "eeprom", 0, 128]] },
+    metamrph: { title: "Metamorphic Force", ver: "ver EAA", size: 0x1280080,
+      regions: { maincpu: 0x200000, soundcpu: 0x40000, k056832: 0x500000, k055673: 0x800000, k053250_1: 0x40000, k054539: 0x400000, eeprom: 0x80 },
+      loads: [
+        ["maincpu", "load16byte", "224eaa01.15h", 0x1, 0x40000, "30962c2b", "ae1b2f92881bb0f386b6a413c1da507e73c29382"],
+        ["maincpu", "load16byte", "224eaa02.15f", 0x0, 0x40000, "e314330a", "728a18d604eca58409551e52b7dc18e2d807700a"],
+        ["maincpu", "load16byte", "224a03", 0x100001, 0x80000, "a5bedb01", "5e7a0b93af654ba6a87be8d449c7080a0f0e2a43"],
+        ["maincpu", "load16byte", "224a04", 0x100000, 0x80000, "ada53ba4", "f77bf854dff1f8f718579fe6d3730066708396e2"],
+        ["soundcpu", "load", "224a05", 0x0, 0x40000, "4b4c985c", "c83cce05355023be9cd55b4aa595c61f8236269c"],
+        ["k056832", "tileword", "224a09", 0x0, 0x100000, "1931afce", "78838c0fd2a9c80f130db1fcf6c88b14f7363639"],
+        ["k056832", "tileword", "224a08", 0x2, 0x100000, "dc94d53a", "91e16371a335f078a81c06a1045759653080aba0"],
+        ["k055673", "load64word", "224a10", 0x0, 0x200000, "161287f0", "a13b197a98fa1cebb11fb87b54e277c72852c4ee"],
+        ["k055673", "load64word", "224a11", 0x2, 0x200000, "df5960e1", "ee7794dd119f5f2c52e7ba589d78067a89ff3cab"],
+        ["k055673", "load64word", "224a12", 0x4, 0x200000, "ca72a4b3", "a09deb6d7cb8be4edaeb78e0e676ea2d6055e9e0"],
+        ["k055673", "load64word", "224a13", 0x6, 0x200000, "86b58feb", "5a43746e2cd3c7aca21496c092aef83e64b3ab2c"],
+        ["k053250_1", "load", "224a14", 0x0, 0x40000, "3c79b404", "7c6bb4cbf050f314ea0cd3e8bc6e1947d0573084"],
+        ["k054539", "load", "224a06", 0x0, 0x200000, "972f6abe", "30907495fc49fe3424c092b074c1dc137aa14306"],
+        ["k054539", "load", "224a07", 0x200000, 0x100000, "61b2f97a", "34bf835d6361c7809d40fa20fd238c9e2a84b101"],
+        ["eeprom", "load", "metamrph.nv", 0x0, 0x80, "2c51229a", "7f056792cc44ec3d4aacc33c825ab796a913488e"],
+      ],
+      reloads: [],
+      segments: [["raw", "maincpu", 0, 2097152], ["raw", "soundcpu", 0, 262144], ["tile4", "k056832", 5242880], ["raw", "k054539", 0, 4194304], ["raw", "k055673", 0, 8388608], ["raw", "k053250_1", 0, 262144], ["raw", "eeprom", 0, 128]] },
+  };
+  async function packPregx(set, L, prog){
+    const cfg = PREGX_PACKS[set];
+    const fh = await findFile(LIB, set + ".zip", 0);
+    if (!fh){ L("MAME zip not found in your library (looked for: " + set + ".zip).", "err"); return null; }
+    L("Packing " + set + ".rom from " + set + ".zip…");
+    if (prog) prog.update(null, "Reading " + set + ".zip…");
+    const wanted = new Map(cfg.loads.map(c => [c[4] + ":" + c[5], c]));
+    const found = new Map();
+    const readArchive = async (bytes, nested) => {
+      const entries = await unzip(bytes);
+      for (const [path, data] of entries){
+        const base = path.split("/").pop();
+        if (nested && base.toLowerCase() === set + ".zip") await readArchive(data.slice().buffer, false);
+        else {
+          const chip = wanted.get(data.length + ":" + crc32hex(data));
+          if (chip && !found.has(chip[2]) && await sha1Hex(data) === chip[6]) found.set(chip[2], data);
+        }
+      }
+    };
+    await readArchive(await (await fh.getFile()).arrayBuffer(), true);
+    const missing = cfg.loads.filter(c => !found.has(c[2]));
+    if (missing.length){
+      L("Missing " + cfg.title + " chip(s) in " + set + ".zip: " + missing.map(c => c[2] + " (CRC32 " + c[5] + ")").join(", ")
+        + " — the " + cfg.ver + " set including its factory EEPROM (" + set + ".nv) is required; a merged set usually completes it.", "err");
+      return null;
+    }
+    if (prog) prog.update(null, "Assembling " + set + ".rom…");
+    const layout = { load: [1, 1, false], load16byte: [1, 2, false],
+      load64word: [2, 8, false], tileword: [2, 5, true], tilebyte: [1, 5, false] };
+    const bufs = {}, cover = {};
+    for (const [name, size] of Object.entries(cfg.regions)){ bufs[name] = new Uint8Array(size); cover[name] = new Uint8Array(size); }
+    const place = (region, method, payload, offset) => {
+      const [group, stride, reverse] = layout[method];
+      const count = payload.length / group;
+      for (let lane = 0; lane < group; lane++){
+        const srcLane = reverse ? group - lane - 1 : lane;
+        for (let i = 0; i < count; i++){
+          const at = offset + lane + i * stride;
+          if (cover[region][at]) throw new Error("overlapping ROM loads in " + region);
+          bufs[region][at] = payload[srcLane + i * group];
+          cover[region][at] = 1;
+        }
+      }
+    };
+    try {
+      for (const [region, method, name, offset] of cfg.loads) place(region, method, found.get(name), offset);
+      for (const [region, method, name, offset] of cfg.reloads) place(region, method, found.get(name), offset);
+    } catch (e){ L(cfg.title + " packing failed: " + e.message + " — not written.", "err"); return null; }
+    const img = new Uint8Array(cfg.size);
+    let at = 0;
+    for (const seg of cfg.segments){
+      if (seg[0] === "raw"){
+        img.set(bufs[seg[1]].subarray(seg[2], seg[2] + seg[3]), at);
+        at += seg[3];
+      } else if (seg[0] === "tile4"){
+        const raw = bufs[seg[1]], rows = seg[2] / 5;
+        for (let lane = 0; lane < 4; lane++)
+          for (let i = 0; i < rows; i++) img[at + lane + i * 4] = raw[lane + i * 5];
+        at += rows * 4;
+      } else if (seg[0] === "sprite10"){
+        const raw = bufs[seg[1]];
+        for (let lane = 0; lane < 8; lane++)
+          for (let i = 0; i < 0x80000; i++) img[at + lane + i * 10] = raw[lane + i * 8];
+        for (let lane = 0; lane < 2; lane++)
+          for (let i = 0; i < 0x80000; i++) img[at + 8 + lane + i * 10] = raw[0x400000 + lane + i * 2];
+        at += 0x500000;
+      }
+    }
+    if (at !== cfg.size){ L(cfg.title + " packing failed: image size mismatch — not written.", "err"); return null; }
+    L("Assembled " + set + ".rom (" + img.length.toLocaleString("en-US") + " bytes, all " + cfg.loads.length + " chips CRC32 + SHA-1 verified).", "ok");
+    return img;
+  }
   const coreInstallDecisions = new Map();
   function errCapture(logFn){
     const errs = [];
@@ -8047,11 +8222,13 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       // repacker une ROM prete/carte de mauvaise taille.
       if (hackExpect && hackExpect.size)
         expect = { ...(expect || {}), sizeExact: hackExpect.size, sizeMax: hackExpect.size };
-      // Konami pre-GX Martial Champion : taille exacte de l'image
-      // de transport auteur, pour repacker une ROM prete/carte de
-      // mauvaise taille au lieu de l'accepter telle quelle.
-      if (core.coreId === "mmmax4.pregx" && main.set === "mtlchamp")
-        expect = { ...(expect || {}), sizeExact: 0x12c0080, sizeMax: 0x12c0080 };
+      // Konami pre-GX : taille exacte de l'image de transport
+      // auteur, pour repacker une ROM prete/carte de mauvaise
+      // taille au lieu de l'accepter telle quelle.
+      if (core.coreId === "mmmax4.pregx" && (main.set === "mtlchamp" || PREGX_PACKS[main.set])){
+        const pregxSize = main.set === "mtlchamp" ? 0x12c0080 : PREGX_PACKS[main.set].size;
+        expect = { ...(expect || {}), sizeExact: pregxSize, sizeMax: pregxSize };
+      }
       // Sega Y Board : taille exacte depuis le manifeste auteur
       // (games.json racine, [titre, taille, sha256] par jeu).
       const yManKey = [...files.keys()].find(k => k.toLowerCase() === "games.json");
@@ -8231,10 +8408,10 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
           }
         }
       }
-      else if ((!found || readyBad) && core.coreId === "mmmax4.pregx" && main.set === "mtlchamp"){
+      else if ((!found || readyBad) && core.coreId === "mmmax4.pregx" && (main.set === "mtlchamp" || PREGX_PACKS[main.set])){
         L(found ? "Ready-made " + romName + " has the wrong size (" + foundSize.toLocaleString("en-US") + " bytes, expected " + expect.sizeExact.toLocaleString("en-US") + ") — repacking from your MAME zip instead of reusing it…"
                 : "Ready-made " + romName + " not in your library — trying Konami pre-GX packing from your MAME zip…");
-        const bytes = await packPregxMtlchamp(L, prog);
+        const bytes = main.set === "mtlchamp" ? await packPregxMtlchamp(L, prog) : await packPregx(main.set, L, prog);
         if (bytes){
           if (prog) prog.update(null, "Writing " + romName + "…");
           if (verifyRom(bytes, expect, romName, L)){
