@@ -1043,44 +1043,70 @@ function platStringFor(r, name){
   return (r.platforms || []).find(p => { const lp = p.toLowerCase(); return lp === ln || lp.startsWith(ln + " \u00b7 "); });
 }
 let CORES = null, CVIEW = null, COREVIEW = null, CORE_ORIGIN = null, _routed = false, CV_SORT = { k: "updated", d: -1 };   // tri par defaut : date de mise a jour, plus recente d'abord (Syl, 2026-12-07)
+function platNorm(name){ return String(name || "").trim().toLowerCase(); }
+function paPid(r, pa){ return String(pa.pid || pidOfString(platStringFor(r, pa.platform) || pa.platform)).toLowerCase(); }
+// Association explicite jeu/core : platform = board/systeme affiche,
+// pid = core qui livre/install le jeu. Les deux peuvent differer
+// (CPS Changer Street Fighter Zero : board CPS-1.5, livre dans le
+// core CPS-1, pid jtcps1 — Syl, 2026-12-14). Toute l'appartenance
+// aux pages core derive de cette association, pas du libelle affiche.
+function coreAssocs(r){
+  if (r.core_authors && r.core_authors.length)
+    return r.core_authors.map(pa => ({ platform: pa.platform, pid: paPid(r, pa), authors: pa.authors || [] })).filter(a => a.platform && a.pid);
+  return (r.platforms || []).map(p => ({ platform: p.split(" \u00b7 ")[0], pid: pidOfString(p), authors: [] })).filter(a => a.platform && a.pid);
+}
 function coreInfoMap(){
   const m = new Map();
-  for (const r of DATA) for (const p of r.platforms || []) {
-    const pid = pidOfString(p);
-    if (!m.has(pid)) m.set(pid, { pid, platform: p.split(" \u00b7 ")[0], authors: [], games: 0, versions: 0, patreon: false });
-    const e = m.get(pid); e.games++; e.versions += (r.versions || []).length;
-    (e.keys || (e.keys = new Set())).add(keyOf(r));
-    // Verrou seulement si TOUTES les versions du jeu sur ce core
-    // sont Patreon pour CE core (patreon_cores) : un set offert
-    // gratuitement par EmDav et en Patreon par Jotego ne verrouille
-    // pas EmDav (Syl, 2026-12-10).
-    const vs = (r.versions || []).filter(v => (v.cores || []).some(c => pidOfString(c) === pid));
-    if (vs.length && vs.every(v => (v.patreon_cores || []).includes(pid))) e._patGames = (e._patGames || 0) + 1;
+  // 1) Plateforme canonique de chaque pid : nom d'association le plus
+  // frequent (jamais la derniere association rencontree, sinon l'ordre
+  // des jeux decide si jtcps1 s'appelle CPS-1 ou CPS-1.5).
+  for (const r of DATA) for (const a of coreAssocs(r)) {
+    if (!m.has(a.pid)) m.set(a.pid, { pid: a.pid, platform: a.platform, authors: [], games: 0, versions: 0, patreon: false, keys: new Set(), _names: new Map(), _authorsByName: new Map() });
+    const e = m.get(a.pid);
+    e._names.set(a.platform, (e._names.get(a.platform) || 0) + 1);
+    if (a.authors.length && !e._authorsByName.has(a.platform)) e._authorsByName.set(a.platform, a.authors);
+    if (!e.authors.length && a.authors.length) e.authors = a.authors;
   }
-  for (const r of DATA) for (const pa of r.core_authors || []) {
-    const s = platStringFor(r, pa.platform);
-    const pid = pa.pid || (s ? pidOfString(s) : null);
-    if (!pid) continue;
-    const e = m.get(pid);
-    if (e) { e.platform = pa.platform; if (!e.authors.length && pa.authors && pa.authors.length) e.authors = pa.authors; }
+  for (const e of m.values()) {
+    e.platform = [...e._names.entries()].sort((x, y) => y[1] - x[1] || x[0].localeCompare(y[0]))[0][0];
+    if (e._authorsByName.has(e.platform)) e.authors = e._authorsByName.get(e.platform);
+    delete e._names; delete e._authorsByName;
   }
-  // Board != core (CPS Changer Street Fighter Zero : board CPS-1.5,
-  // livre dans le core CPS-1, pid jtcps1 — Syl, 2026-12-14) : le jeu
-  // compte aussi sur l'entree unique portant ce nom de plateforme
-  // (jtcps15), sinon il manque a la liste CPS-1.5 alors que ses
-  // versions y sont. Le pid d'installation reste jtcps1.
   const byPlatName = new Map();
-  for (const e of m.values()) byPlatName.set(e.platform, byPlatName.has(e.platform) ? null : e);
-  for (const r of DATA) for (const p of r.platforms || []) {
-    const name = p.split(" \u00b7 ")[0], pid = pidOfString(p);
-    const e2 = byPlatName.get(name);
-    if (!e2 || e2.pid === pid || (e2.keys && e2.keys.has(keyOf(r)))) continue;
-    const vs = (r.versions || []).filter(v => (v.cores || []).some(c => c.split(" \u00b7 ")[0] === name));
-    e2.games++; e2.versions += vs.length;
-    (e2.keys || (e2.keys = new Set())).add(keyOf(r));
-    if (vs.length && vs.every(v => (v.patreon_cores || []).includes(pid))) e2._patGames = (e2._patGames || 0) + 1;
+  for (const e of m.values()) {
+    const k = platNorm(e.platform);
+    if (!byPlatName.has(k)) byPlatName.set(k, []);
+    byPlatName.get(k).push(e);
   }
-  for (const e of m.values()) e.patreon = e.games > 0 && (e._patGames || 0) === e.games;
+  // 2) Appartenance : page du pid d'installation, plus page(s) du
+  // board quand l'association declare un board different de la
+  // plateforme canonique du pid qui la livre. Un jeu simplement
+  // disponible chez plusieurs auteurs du meme systeme ne fuit donc
+  // pas d'une page auteur a l'autre (son board est le systeme meme).
+  for (const r of DATA) {
+    const targets = new Map();   // pid page -> {direct, assoc}
+    for (const a of coreAssocs(r)) if (!targets.has(a.pid)) targets.set(a.pid, { direct: true, assoc: a });
+    for (const a of coreAssocs(r)) {
+      const canon = m.get(a.pid) && m.get(a.pid).platform;
+      if (!canon || platNorm(a.platform) === platNorm(canon)) continue;
+      for (const e2 of byPlatName.get(platNorm(a.platform)) || [])
+        if (e2.pid !== a.pid && !targets.has(e2.pid)) targets.set(e2.pid, { direct: false, assoc: a });
+    }
+    for (const [pid, t] of targets) {
+      const e = m.get(pid); if (!e || e.keys.has(keyOf(r))) continue;
+      e.keys.add(keyOf(r));
+      // Verrou seulement si TOUTES les versions du jeu sur ce core
+      // sont Patreon pour CE core (patreon_cores) : un set offert
+      // gratuitement par EmDav et en Patreon par Jotego ne verrouille
+      // pas EmDav (Syl, 2026-12-10).
+      const vs = (r.versions || []).filter(v => (v.cores || []).some(c => t.direct
+        ? pidOfString(c) === pid
+        : pidOfString(c) === t.assoc.pid && platNorm(c.split(" \u00b7 ")[0]) === platNorm(t.assoc.platform)));
+      e.versions += t.direct ? (r.versions || []).length : vs.length;
+      if (vs.length && vs.every(v => (v.patreon_cores || []).includes(t.assoc.pid))) e._patGames = (e._patGames || 0) + 1;
+    }
+  }
+  for (const e of m.values()) { e.games = e.keys.size; e.patreon = e.games > 0 && (e._patGames || 0) === e.games; }
   // Libellés : quand un même nom d'affichage couvre plusieurs cores
   // d'auteurs différents, on qualifie par l'auteur (Syl, 2026-12-01).
   const byPlat = new Map();
@@ -1092,20 +1118,43 @@ function coreInfoMap(){
   for (const e of m.values()) { if (seenLab.has(e.label)) e.label = e.platform + " (" + e.pid + ")"; seenLab.add(e.label); }
   return m;
 }
-let _coreLabels = null;
+let _coreLabels = null, _corePlatforms = null, _coreLabelPids = null, _corePidsByPlatform = null;
 function coreLabels(){
   if (_coreLabels) return _coreLabels;
-  _coreLabels = new Map();
-  for (const e of coreInfoMap().values()) _coreLabels.set(e.pid, e.label);
+  _coreLabels = new Map(); _corePlatforms = new Map(); _coreLabelPids = new Map(); _corePidsByPlatform = new Map();
+  for (const e of coreInfoMap().values()) {
+    _coreLabels.set(e.pid, e.label);
+    _corePlatforms.set(e.pid, e.platform);
+    _coreLabelPids.set(e.label, e.pid);
+    const k = platNorm(e.platform);
+    if (!_corePidsByPlatform.has(k)) _corePidsByPlatform.set(k, []);
+    _corePidsByPlatform.get(k).push(e.pid);
+  }
   return _coreLabels;
 }
-function paPid(r, pa){ return pa.pid || pidOfString(platStringFor(r, pa.platform) || pa.platform); }
+// Pages board d'une association board != pid (vide dans le cas normal).
+function assocBoardPids(r, pa){
+  coreLabels();
+  const pid = paPid(r, pa), canon = _corePlatforms.get(pid);
+  if (!canon || platNorm(pa.platform) === platNorm(canon)) return [];
+  return (_corePidsByPlatform.get(platNorm(pa.platform)) || []).filter(p => p !== pid);
+}
+function gameOnCorePage(r, pid){
+  pid = String(pid || "").toLowerCase();
+  return coreAssocs(r).some(a => a.pid === pid || assocBoardPids(r, a).includes(pid));
+}
+function gameOnCoreLabel(r, label){
+  coreLabels();
+  const pid = _coreLabelPids.get(label);
+  return !!pid && gameOnCorePage(r, pid);
+}
 function paLabel(r, pa){
   const label = coreLabels().get(paPid(r, pa)) || pa.platform;
-  // Board != core (CPS Changer Street Fighter Zero, board CPS-1.5
-  // livre dans le core CPS-1) : la ligne affichee "Capcom CPS-1.5"
-  // doit filtrer/ouvrir la page CPS-1.5, pas CPS-1 (Syl, 2026-12-14).
-  if (pa.platform && pa.platform !== label && [...coreLabels().values()].includes(pa.platform)) return pa.platform;
+  // Board != core : la ligne affichee "Capcom CPS-1.5" ouvre la page
+  // du board quand elle est unique ; si plusieurs cores partagent ce
+  // board, le clic reste sur le core qui livre le jeu (auteur affiche).
+  const board = assocBoardPids(r, pa);
+  if (board.length === 1) return coreLabels().get(board[0]) || label;
   return label;
 }
 function verLabel(v){ return (v && /^v?\d+\.\d+/.test(v)) ? v.replace(/^v/, "") : "\u2014"; }
@@ -1641,7 +1690,7 @@ function coreGroupsHtml(r, wrap, sep){
   const groups = new Map();
   let list = r.core_authors || [];
   if (typeof COREVIEW !== "undefined" && COREVIEW){
-    const mine = list.filter(pa => paPid(r, pa) === COREVIEW.pid);
+    const mine = list.filter(pa => paPid(r, pa) === COREVIEW.pid || assocBoardPids(r, pa).includes(COREVIEW.pid));
     if (mine.length) list = mine;
   }
   for (const pa of list){
@@ -1745,9 +1794,9 @@ function apply(){
   let out = DATA.filter(r => {
     if (q && !r._q.includes(nq) && !(qtoks.length > 1 && r._qt && qtoks.every(t => r._qt.has(t))) && !(cq.length >= 4 && (r._qc || "").includes(cq))) return false;
     if (!gamePass(r)) return false;
-    if (core && !(r.core_authors || []).some(pa => paLabel(r, pa) === core) && !(r.platforms || []).some(p => (coreLabels().get(pidOfString(p)) || p.split(" \u00b7 ")[0]) === core)) return false;
+    if (core && !gameOnCoreLabel(r, core)) return false;
     if (author && !r.authors.includes(author)) return false;
-    if (COREF && !(r.core_authors || []).some(pa => paLabel(r, pa) === COREF) && !(r.platforms || []).some(p => (coreLabels().get(pidOfString(p)) || p) === COREF)) return false;
+    if (COREF && !gameOnCoreLabel(r, COREF)) return false;
     const al = activeList();
     if (al && !al.games.includes(keyOf(r))) return false;
     return true;
@@ -3476,7 +3525,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-14 21:49";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-14 21:53";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
 function syncSiteVersion(){ const th = document.querySelector("#tablewrap th.c-snap"); if (th) th.innerHTML = IS_ADMIN ? `<span style="font-size:10px;font-weight:400;color:var(--muted);white-space:nowrap" title="Site version (admin only)">${SITE_VERSION}</span>` : ""; }
 let OVERRIDES = {};        // key -> {fields, updated_at}
 let OVERRIDE_NOTES = {};   // key -> note text carried by an override
