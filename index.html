@@ -3453,7 +3453,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-14 20:41";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-14 20:47";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
 function syncSiteVersion(){ const th = document.querySelector("#tablewrap th.c-snap"); if (th) th.innerHTML = IS_ADMIN ? `<span style="font-size:10px;font-weight:400;color:var(--muted);white-space:nowrap" title="Site version (admin only)">${SITE_VERSION}</span>` : ""; }
 let OVERRIDES = {};        // key -> {fields, updated_at}
 let OVERRIDE_NOTES = {};   // key -> note text carried by an override
@@ -7978,7 +7978,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   }
 
   // --- Popup versions (Syl, 2026-12-14) ---------------------------
-  // Plusieurs versions : principale cochee par defaut a
+  // Plusieurs versions : toutes cochees par defaut a
   // l'installation, versions deja sur la carte marquees et cochees,
   // region/revision (label) + setname affiches. Une seule version :
   // meme popup, juste pour info, sans coche (Syl, 2026-12-14).
@@ -8052,7 +8052,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
         intro.textContent = single
           ? (mode === "install" ? "This game has one version." : "Remove this version from the card? The core stays.")
           : mode === "install"
-          ? "Check the versions to install. Versions already on the card stay unless you remove them."
+          ? "All versions are selected. Uncheck any you do not want to install. Versions already on the card stay unless you remove them."
           : "Check the versions to remove. The core and the other versions stay.";
         pop.body.appendChild(intro);
         const list = document.createElement("div"); list.className = "pp-updlist pp-verlist";
@@ -8061,7 +8061,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
           const lab = document.createElement("label"); lab.className = "ask-check";
           if (single) lab.style.cursor = "default";
           const cb = document.createElement("input"); cb.type = "checkbox";
-          cb.checked = single || (mode === "install" ? (installed || v === main) : installed);
+          cb.checked = single || mode === "install" || installed;
           cb.dataset.set = v.set || "";
           const mainEl = document.createElement("span"); mainEl.className = "pp-vermain";
           const name = document.createElement("span"); name.className = "pp-vername";
