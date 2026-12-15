@@ -62,8 +62,8 @@
   html[data-mode="light"] .lb-nav{background:rgba(21,34,56,.08);color:var(--text)}
   html[data-mode="light"] .lb-nav:hover{background:rgba(21,34,56,.16)}
   html[data-mode="light"] body.lb2 #lb-cap{color:var(--text)}
-  html[data-mode="light"] body.lb2 #lb2-star,html[data-mode="light"] body.lb2 #lb2-install{border-color:var(--line)}
-  html[data-mode="light"] body.lb2 #lb2-star:hover,html[data-mode="light"] body.lb2 #lb2-install:hover:not(:disabled){border-color:var(--muted)}
+  html[data-mode="light"] body.lb2 #lb2-star,html[data-mode="light"] body.lb2 #lb2-settings,html[data-mode="light"] body.lb2 #lb2-install{border-color:var(--line)}
+  html[data-mode="light"] body.lb2 #lb2-star:hover,html[data-mode="light"] body.lb2 #lb2-settings:hover,html[data-mode="light"] body.lb2 #lb2-install:hover:not(:disabled){border-color:var(--muted)}
   html[data-mode="light"] .pilot-shared-warn{color:#9a6200}
   #auth-theme [data-theme-v="capcom"]{--pv:#2E8CFF}
   #auth-theme [data-theme-v="outrun"]{--pv:#16B5BD}
@@ -708,11 +708,14 @@
   @media (max-width:720px){.go-layout{grid-template-columns:1fr;gap:8px}.go-left{order:1;margin-top:2px}.go-sec{order:2;margin-top:6px;border-right:0;border-top:1px solid var(--line);padding:14px 0 0}}
   @media (max-width:560px){.ask-panel.go-panel{padding:16px}.go-pocket .go-lab{font-size:16.5px}.go-pocket.go-pad .go-lab{font-size:22.84px}}
   body.lb2 #lb2-actions{display:flex;flex-direction:column;align-items:flex-start;gap:10px;margin-top:18px;border-top:1px solid var(--line);padding-top:14px}
+  body.lb2 #lb2-actionrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  body.lb2 #lb2-settings[hidden]{display:none!important}
   body.lb2 #lb2-star{position:static;opacity:1;pointer-events:auto;width:34px;height:30px;font-size:17px;background:var(--panel2);border:1px solid var(--line);border-radius:14px;text-shadow:none;color:var(--muted)}
-  body.lb2 #lb2-star{width:auto;height:auto;border-radius:8px;padding:7px 14px;font-size:13px;line-height:normal;display:flex;align-items:center;gap:7px;background:transparent;border:1px solid rgba(255,255,255,.35);box-shadow:none;color:var(--muted)}
-  body.lb2 #lb2-star:hover{border-color:rgba(255,255,255,.7);filter:none;color:var(--text)}
+  body.lb2 #lb2-star,body.lb2 #lb2-settings{width:auto;height:auto;border-radius:8px;padding:7px 14px;font-size:13px;line-height:normal;display:flex;align-items:center;gap:7px;background:transparent;border:1px solid rgba(255,255,255,.35);box-shadow:none;color:var(--muted);cursor:pointer;font-family:inherit}
+  body.lb2 #lb2-star:hover,body.lb2 #lb2-settings:hover{border-color:rgba(255,255,255,.7);filter:none;color:var(--text)}
+  body.lb2 #lb2-settings:hover{color:var(--accent)}
   body.lb2 #lb2-star.on{background:var(--accent);color:#fff;border-color:var(--accent);box-shadow:none}
-  body.lb2 #lb2-star:active{transform:none;box-shadow:none}
+  body.lb2 #lb2-star:active,body.lb2 #lb2-settings:active{transform:none;box-shadow:none}
   body.lb2 #lb2-star:hover:not(.on){color:var(--hl)}
   /* Lists reste dans la colonne infos ; seul le son est en surimpression
      haut-droite de la video, au survol (Syl, 2026-12-14) */
@@ -720,8 +723,8 @@
   #lb2-sound:hover{background:rgba(10,14,20,.85);color:var(--hl)}
   body.lb2 #lb2-media:hover #lb2-sound,#lb2-sound:focus-visible{opacity:1;pointer-events:auto}
   @media (hover:none){#lb2-sound{opacity:1;pointer-events:auto}}
-  #lb2-sound:focus,#lb2-star:focus{outline:none;box-shadow:none}
-  #lb2-sound:focus-visible,#lb2-star:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  #lb2-sound:focus,#lb2-star:focus,#lb2-settings:focus{outline:none;box-shadow:none}
+  #lb2-sound:focus-visible,#lb2-star:focus-visible,#lb2-settings:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
   #lb2-sound svg{width:20px;height:20px;display:block}
   @media (max-width:860px) and (orientation:landscape){
     body.lb2 #lightbox{padding:10px}
@@ -1956,7 +1959,7 @@ function apply(){
       + (r.proto ? ' <span class="badge b-proto">PROTO</span>' : "");
     return `<tr data-pkey="${esc(keyOf(r))}">
     <td class="snapcell c-snap">${thumbOf(r)?`<span class="snapwrap"><img class="snap ${r.vertical?"snap-v":"snap-h"}${r.dar?" dar":""}"${r.dar?` style="aspect-ratio:${r.dar}"`:""} loading="lazy" src="${esc(snapUrl(thumbOf(r)))}" data-title="${esc(r.title)}" data-lbi="${r._lbi}" alt="" title="Click to enlarge">${favBtn}</span>`:`${favBtnStatic}`}</td>
-    <td class="title"><span class="gtitle">${ts.headHtml}</span>${wikiHtml}${kindHtml}${gameOptionsBtnHtml(r)}${ts.subsHtml}${noteHtml}${myNoteHtml(r)}${myNoteBtn(r)}${adminBtnHtml(r)}</td>
+    <td class="title"><span class="gtitle">${ts.headHtml}</span>${wikiHtml}${kindHtml}${gameOptionsBtnHtml(r, true)}${ts.subsHtml}${noteHtml}${myNoteHtml(r)}${myNoteBtn(r)}${adminBtnHtml(r)}</td>
     <td class="c-year">${r.year ? `<span class="flink" data-year="${r.year}" title="Show only ${r.year}">${r.year}</span>` : "—"}</td>
     <td class="c-pub">${r.manufacturer ? `<span class="flink" data-pub="${esc(r.manufacturer)}" title="Show only this publisher">${esc(r.manufacturer)}</span>` : "—"}</td>
     <td class="c-genre">${(r.genres && r.genres.length ? r.genres : (r.genre ? [r.genre] : [])).map(g => `<span class="flink" data-genre="${esc(g)}" title="Show only this genre">${esc(g)}</span>`).join(", ") || "—"}</td>
@@ -2349,8 +2352,14 @@ function ensureSettings(){
     .then(s => { SETTINGS = s; if (!s) SETTINGS_PROMISE = null; return s; });
   return SETTINGS_PROMISE;
 }
-function gameOptionsBtnHtml(r){
-  return r.opts ? `<button class="gameopts-btn" type="button" data-key="${esc(keyOf(r))}" data-opts-key="${esc(r.opts_key || keyOf(r))}" title="Settings">Options</button>` : "";
+function gameOptionsBtnHtml(r, inTable){
+  if (!r.opts) return "";
+  // Table (Syl, 2026-12-15): "Settings", shown only once the game is
+  // installed on the mounted card (updateRowBtn unhides it); grid
+  // cards keep the always-visible "Options" button.
+  return inTable
+    ? `<button class="gameopts-btn gameopts-table" type="button" data-key="${esc(keyOf(r))}" data-opts-key="${esc(r.opts_key || keyOf(r))}" title="Settings" hidden>Settings</button>`
+    : `<button class="gameopts-btn" type="button" data-key="${esc(keyOf(r))}" data-opts-key="${esc(r.opts_key || keyOf(r))}" title="Settings">Options</button>`;
 }
 const GO_KEYMAP = { pad_btn_a: "A", pad_btn_b: "B", pad_btn_x: "X", pad_btn_y: "Y",
   pad_trig_l: "L", pad_trig_r: "R", pad_btn_l1: "L", pad_btn_r1: "R",
@@ -2590,7 +2599,7 @@ async function openGameOptions(r){
       return `<label class="go-dip"><span>${esc(v[1])}${ro ? " <em class=\"go-ro\">read-only</em>" : ""}</span>${control}</label>`;
     }).join("");
   };
-  const swapHint = "Click a button, then another button — including an empty button — to swap or move its control. Click a control label to rename it. Edits are a draft until Save; nothing is saved automatically. Save writes to the mounted SD card.";
+  const swapHint = "Click a button, then another button to swap or move its control. Click a control label to rename it.";
   panel.innerHTML = `<div class="go-head"><h3>Settings</h3><span class="go-scope" data-goscope></span></div>`
     + `<div class="go-sub">${esc(r.title)}</div>`
     + `<div class="go-layout"><div class="go-left"><div class="go-visualtoggle" role="group" aria-label="Controls visual"><button type="button" data-govisualmode="pocket" aria-pressed="${visualMode === "pocket"}">Analogue Pocket</button><button type="button" data-govisualmode="pad" aria-pressed="${visualMode === "pad"}" title="6-button pad (docked): Analogue Pocket L/R on Z/C">6-button pad</button></div><div data-govisual></div>`
@@ -2983,6 +2992,8 @@ function renderLbInfo(r){
   const st = $("lb2-star"), inL = inAnyList(keyOf(r));
   st.hidden = false; st.dataset.key = keyOf(r); st.classList.toggle("on", inL); st.innerHTML = (inL ? "\u2605" : "\u2606") + " Lists";
   st.title = inL ? "Lists" : "Add to a list"; st.setAttribute("aria-label", st.title);
+  const gs = $("lb2-settings");
+  if (gs){ gs.hidden = true; gs.dataset.key = keyOf(r); gs.dataset.optsKey = r.opts_key || keyOf(r); }
   if (window.pilotOnShow) window.pilotOnShow(r);
 }
 if (LB2) document.body.classList.add("lb2");
@@ -2991,6 +3002,8 @@ document.addEventListener("DOMContentLoaded", () => {
   if (_cl) _cl.addEventListener("click", e => { e.stopPropagation(); closeLB(); });
   const _st = $("lb2-star");
   if (_st) _st.addEventListener("click", e => { e.stopPropagation(); if (LB_INFO_ANIM) return; openFavMenu(e.currentTarget, e.currentTarget.dataset.key); if (e.detail) e.currentTarget.blur(); });
+  const _gs = $("lb2-settings");
+  if (_gs) _gs.addEventListener("click", e => { e.stopPropagation(); if (LB_INFO_ANIM) return; const r = DATA.find(x => (x.opts_key || keyOf(x)) === (e.currentTarget.dataset.optsKey || e.currentTarget.dataset.key)); if (r) openGameOptions(r); if (e.detail) e.currentTarget.blur(); });
   document.addEventListener("click", e => {
     const b = e.target.closest(".gameopts-btn");
     if (!b) return;
@@ -4307,7 +4320,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-15 08:57";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-15 09:13";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
 function syncSiteVersion(){ const th = document.querySelector("#tablewrap th.c-snap"); if (th) th.innerHTML = IS_ADMIN ? `<span style="font-size:10px;font-weight:400;color:var(--muted);white-space:nowrap" title="Site version (admin only)">${SITE_VERSION}</span>` : ""; }
 let OVERRIDES = {};        // key -> {fields, updated_at}
 let OVERRIDE_NOTES = {};   // key -> note text carried by an override
@@ -5502,7 +5515,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
 });
 </script>
 <div id="tip" role="tooltip"></div>
-<div id="lightbox" hidden><button id="lb-prev" class="lb-nav" type="button" aria-label="Previous game">‹</button><div id="lb2-wrap"><button id="lb-close" type="button" aria-label="Close"><svg width="15" height="15" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M2 2 L10 10 M10 2 L2 10"/></svg></button><div id="lb2-media"><span id="lb-imgwrap"><img id="lb-img" alt=""><span id="lb-crt-img"></span></span><span id="lb-vidwrap" hidden><video id="lb-vid" muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback x-webkit-airplay="deny"></video><span id="lb-crt"></span><span id="lb-noise" class="snapnoise" hidden></span><button id="lb2-sound" type="button" title="Mute (M)" aria-label="Mute (M)" aria-pressed="true"></button></span><div id="lb-media" role="group" aria-label="Media" hidden></div></div><div id="lb2-info"><div id="lb-cap"></div><div id="lb2-installed" hidden></div><div id="lb2-subs"></div><div id="lb2-meta"></div><div id="lb2-notes"></div><div id="lb2-actions"><button id="lb2-star" class="favbtn" type="button" title="Add to a list" aria-label="Add to a list" hidden>☆ Lists</button><button id="lb2-install" type="button" title="Install this game on the SD card">⬇ Install</button><div id="lb2-prog" hidden><div class="pbar"><div id="lb2-progfill"></div></div><span class="progtext" id="lb2-progtext"></span></div><div id="lb2-pilotlog"></div></div></div></div><button id="lb-next" class="lb-nav" type="button" aria-label="Next game">›</button></div>
+<div id="lightbox" hidden><button id="lb-prev" class="lb-nav" type="button" aria-label="Previous game">‹</button><div id="lb2-wrap"><button id="lb-close" type="button" aria-label="Close"><svg width="15" height="15" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M2 2 L10 10 M10 2 L2 10"/></svg></button><div id="lb2-media"><span id="lb-imgwrap"><img id="lb-img" alt=""><span id="lb-crt-img"></span></span><span id="lb-vidwrap" hidden><video id="lb-vid" muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback x-webkit-airplay="deny"></video><span id="lb-crt"></span><span id="lb-noise" class="snapnoise" hidden></span><button id="lb2-sound" type="button" title="Mute (M)" aria-label="Mute (M)" aria-pressed="true"></button></span><div id="lb-media" role="group" aria-label="Media" hidden></div></div><div id="lb2-info"><div id="lb-cap"></div><div id="lb2-installed" hidden></div><div id="lb2-subs"></div><div id="lb2-meta"></div><div id="lb2-notes"></div><div id="lb2-actions"><div id="lb2-actionrow"><button id="lb2-settings" type="button" title="Settings" aria-label="Settings" hidden>Settings</button><button id="lb2-star" class="favbtn" type="button" title="Add to a list" aria-label="Add to a list" hidden>☆ Lists</button></div><button id="lb2-install" type="button" title="Install this game on the SD card">⬇ Install</button><div id="lb2-prog" hidden><div class="pbar"><div id="lb2-progfill"></div></div><span class="progtext" id="lb2-progtext"></span></div><div id="lb2-pilotlog"></div></div></div></div><button id="lb-next" class="lb-nav" type="button" aria-label="Next game">›</button></div>
 <style>
   .pilot-side{display:flex;flex-direction:column;gap:8px;margin-top:12px}
   .pilot-side button{width:100%;padding:5px 8px;border-radius:7px;border:1px solid var(--accent);background:transparent;color:var(--accent);cursor:pointer;font:inherit;font-size:13.5px}
@@ -5704,6 +5717,8 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     const el = logEl(); if (el) el.innerHTML = "";
     const inst = document.getElementById("lb2-installed");
     if (inst) inst.hidden = true;
+    const gs = document.getElementById("lb2-settings");
+    if (gs) gs.hidden = true;
     syncBtn();
     if (!SD) return;
     const scopePid = corePagePid(r);
@@ -5711,7 +5726,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     for (const pid of pids){
       const scan = await scanPlatform(pid);
       if (CUR !== r) return;
-      if (inst && await gameInstalled(r, scan, scopePid)){ inst.textContent = "\u2713 Installed"; inst.hidden = false; break; }
+      if (await gameInstalled(r, scan, scopePid)){ if (inst){ inst.textContent = "\u2713 Installed"; inst.hidden = false; } if (gs && r.opts) gs.hidden = false; break; }
     }
   };
   // --- Barre jaune : boutons SD / bibliotheque ---
@@ -5818,6 +5833,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
         b.textContent = "⬇ Install";
         b.classList.remove("on", "srcmiss");
         if (b._lab) b._lab.style.display = "none";
+        if (b._opts) b._opts.hidden = true;
         b.disabled = true;
       });
       refreshCvBtns();
@@ -8744,6 +8760,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       b._neo = nb;
       const line = document.createElement("div"); line.className = "pilot-rowline";
       const optBtn = tdTitle.querySelector(".gameopts-btn");
+      b._opts = optBtn || null;
       if (optBtn && !document.body.classList.contains("no-fsa")) line.appendChild(optBtn);
       line.appendChild(nb);
       line.appendChild(b);
@@ -8800,6 +8817,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     b.classList.toggle("pilot-remove", !!mainInst);
     b.textContent = isNgGame ? (mainInst ? "Remove folder" : srcMissing ? "⬇ Install folder ⚠" : "⬇ Install folder") : (inst ? "Remove" : srcMissing ? "⬇ Install ⚠" : "⬇ Install");
     if (b._lab) b._lab.style.display = inst ? "" : "none";
+    if (b._opts) b._opts.hidden = !inst;
     if (b._neo){
       const sets2 = [main.set, ...(g.versions || []).map(v => v.set)].filter(Boolean);
       const neoCoreIds = scopePid ? await coreFolderIds(scopePid) : null;
@@ -8817,10 +8835,11 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     b.title = srcMissing ? "ROM source not in your library — needs " + main.set + ".rom (or " + main.set + ".zip for Jotego cores)" : isNgGame ? "Darksoft folder format, for the Mazamars312 core or NeoMillie" : "";
     b.style.visibility = window.PADB_SCANNING ? "hidden" : "";
     if (b._neo) b._neo.style.visibility = window.PADB_SCANNING ? "hidden" : "";
+    if (b._opts) b._opts.style.visibility = window.PADB_SCANNING ? "hidden" : "";
   }
   window.pilotScanState = () => {
-    document.querySelectorAll(".pilot-rowbtn[data-key], .pilot-rowbtn[data-pid], .pilot-neobtn").forEach(b => {
-      b.disabled = !SD;
+    document.querySelectorAll(".pilot-rowbtn[data-key], .pilot-rowbtn[data-pid], .pilot-neobtn, .pilot-rowline .gameopts-table").forEach(b => {
+      if (!b.classList.contains("gameopts-table")) b.disabled = !SD;
       b.style.visibility = window.PADB_SCANNING ? "hidden" : "";
     });
     if (!window.PADB_SCANNING && SD){ refreshRowStates(); refreshCvBtns(); }
@@ -9167,28 +9186,59 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   // Les records portent soit le pid nu ("jt1942"), soit "Nom · pid"
   // ("Capcom CPS-1 · jtcps1") : pidOfString (le helper du site) normalise.
   function ppid(p){ return typeof pidOfString === "function" ? pidOfString(p) : String(p || "").toLowerCase(); }
-  function genreByJson(pid){
-    const m = {};
-    if (typeof DATA === "undefined" || !DATA) return m;
-    for (const r of DATA){
-      if (!((r.platforms || []).some(p => ppid(p) === pid))) continue;
-      for (const v of (r.versions || [])){
-        const key = v.title + ".json";
-        if (!(key in m)) m[key] = r.genre_top || r.genre || "Other";
+  // Instance filenames are not always the DB title: CPS says Euro
+  // where the DB says Europe, and labels reconstruct other real
+  // names (versionJsonTitles). Index every unambiguous alias so
+  // Organize/Restore resolve the actual file, not only its base
+  // title. An alias claimed by two genres is dropped, never guessed.
+  function genreAliasMap(records){
+    const cand = new Map();
+    for (const r of records) for (const v of (r.versions || [])){
+      const genre = r.genre_top || r.genre || "Other";
+      for (const t of versionJsonTitles(r, v)){
+        const key = t + ".json";
+        if (!cand.has(key)) cand.set(key, genre);
+        else if (cand.get(key) !== genre) cand.set(key, null);
       }
     }
+    const m = {};
+    for (const [k, genre] of cand) if (genre) m[k] = genre;
     return m;
+  }
+  function genreByJson(pid){
+    if (typeof DATA === "undefined" || !DATA) return {};
+    return genreAliasMap(DATA.filter(r => (r.platforms || []).some(p => ppid(p) === pid)));
   }
   let GMAP_ALL = null;
   function genreByJsonAll(){
-    if (GMAP_ALL) return GMAP_ALL;
-    const m = {};
-    if (typeof DATA !== "undefined" && DATA) for (const r of DATA) for (const v of (r.versions || [])){
-      const key = v.title + ".json";
-      if (!(key in m)) m[key] = r.genre_top || r.genre || "Other";
+    if (!GMAP_ALL) GMAP_ALL = (typeof DATA !== "undefined" && DATA) ? genreAliasMap(DATA) : {};
+    return GMAP_ALL;
+  }
+  // Identity of one DB version on one platform, keyed by every
+  // instance filename alias. Used to spot an older duplicate copy
+  // (Pang! 3 Euro at the root beside the filed Europe copy, Syl
+  // 2026-12-15): same version, different filename. Ambiguous
+  // aliases (claimed by two versions) resolve to nothing.
+  function duplicateVersionMap(pid){
+    const map = new Map();
+    if (typeof DATA === "undefined" || !DATA) return map;
+    for (const r of DATA) for (const v of (r.versions || [])){
+      const cores = (v.cores || []).map(ppid);
+      const inScope = cores.length ? cores.includes(pid)
+        : (r.platforms || []).some(p => ppid(p) === pid);
+      if (!inScope) continue;
+      const identity = {
+        key: (r.set || r.title) + "|" + (v.set || v.title) + "|" + pid,
+        canonical: v.title + ".json",
+        alt: !!v.alt,
+      };
+      for (const t of versionJsonTitles(r, v)){
+        const alias = t.toLowerCase();
+        if (!map.has(alias)) map.set(alias, identity);
+        else if (map.get(alias) && map.get(alias).key !== identity.key) map.set(alias, null);
+      }
     }
-    GMAP_ALL = m;
-    return m;
+    return map;
   }
   // Resolution d'un nom de fichier JSON vers un genre : d'abord les jeux de
   // cette plateforme, puis toute la base (un core sans donnees dediees ne
@@ -9566,15 +9616,29 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     const genreOf = genreResolver(dbPid);
     let moved = 0, left = 0;
     const mirror = { repaired: 0, kept: 0, missing: 0, failed: 0 };
+    const identities = duplicateVersionMap(dbPid);
+    const identityOf = name => identities.get(name.replace(/\.json$/i, "").toLowerCase()) || null;
+    const filedIds = new Set((await filedGameEntries(dbPid, core))
+      .map(e => identityOf(e.name)).filter(Boolean).map(x => x.key));
     const entries = [
       ...(await listJsons(["Assets", pid, coreId])).map(name => ({ name, parts: ["Assets", pid, coreId, name] })),
       ...(await platformRootJsons(dbPid, pid, coreId)).map(name => ({ name, parts: ["Assets", pid, name] })),
-    ];
+    ].sort((a, b) => {
+      // Canonical filename first, so Europe files and a stale Euro
+      // duplicate is the one left behind, never the reverse.
+      const ca = identityOf(a.name) && a.name === identityOf(a.name).canonical ? 0 : 1;
+      const cb = identityOf(b.name) && b.name === identityOf(b.name).canonical ? 0 : 1;
+      return ca - cb || a.name.localeCompare(b.name);
+    });
+    let duplicateLeft = 0;
     for (const { name, parts } of entries){
       const g = genreOf(name);
+      const identity = identityOf(name);
+      if (identity && filedIds.has(identity.key)){ left++; duplicateLeft++; continue; }
       const destParts = ["Assets", pid, coreId, g, name];
       if (g && await moveOnCard(parts, destParts)){
         moved++;
+        if (identity) filedIds.add(identity.key);
         try { addMirrorStats(mirror, await alignMirrorCandidates(coreId,
           mirrorSourceAssets(pid, coreId, name, g, false), destParts.slice(1))); }
         catch (e) { mirror.failed++; }
@@ -9583,7 +9647,8 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     // _alternatives reste a la racine du core : seuls les jeux
     // principaux partent dans les dossiers de genre (Syl, 2026-12-10).
     if (!moved && !left) L("No instance JSONs found for " + coreId + " — nothing to file.", "err");
-    else L("Filed " + moved + " JSON(s) by genre for " + coreId + (left ? " (" + left + " left in place — no genre known)" : "") + "."
+    else L("Filed " + moved + " JSON(s) by genre for " + coreId
+      + (left ? " (" + left + " left in place" + (duplicateLeft ? " — " + duplicateLeft + " duplicate(s) of an already filed version; Clean orphan JSONs can remove them" : " — no genre known") + ")" : "") + "."
       + (moved ? mirrorLogSuffix(mirror) : "")
       + (mirror.missing ? " Use Repair Controls/DIP presets in Organize to fetch missing author presets." : ""),
       moved ? "ok" : undefined);
@@ -9685,13 +9750,27 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       const coreRoot = await listJsons(["Assets", pid, coreId]);
       const platRoot = await platformRootJsons(dbPid, pid, coreId);
       const root = [...coreRoot, ...platRoot];
-      const byGenre = new Map(), unknown = [];
-      for (const name of root){
+      const filedEntries = await filedGameEntries(dbPid, core);
+      const identities = duplicateVersionMap(dbPid);
+      const identityOf = name => identities.get(name.replace(/\.json$/i, "").toLowerCase()) || null;
+      const filedIds = new Set(filedEntries.map(e => identityOf(e.name)).filter(Boolean).map(x => x.key));
+      const byGenre = new Map(), unknown = [], duplicates = [], seenRootIds = new Set();
+      const rootSorted = [...root].sort((a, b) => {
+        const ca = identityOf(a) && a === identityOf(a).canonical ? 0 : 1;
+        const cb = identityOf(b) && b === identityOf(b).canonical ? 0 : 1;
+        return ca - cb || a.localeCompare(b);
+      });
+      for (const name of rootSorted){
+        const identity = identityOf(name);
+        if (identity && (filedIds.has(identity.key) || seenRootIds.has(identity.key))){
+          duplicates.push(name.replace(/\.json$/i, ""));
+          continue;
+        }
+        if (identity) seenRootIds.add(identity.key);
         const g = genreOf(name);
         if (g){ if (!byGenre.has(g)) byGenre.set(g, []); byGenre.get(g).push(name.replace(/\.json$/i, "")); }
         else unknown.push(name.replace(/\.json$/i, ""));
       }
-      const filedEntries = await filedGameEntries(dbPid, core);
       const filed = filedEntries.length;
       const alts = (await listJsons(["Assets", pid, coreId, "_alternatives"])).length;
       pop.body.innerHTML = "";
@@ -9787,6 +9866,24 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
         }
         grp.append(h, ul);
         cols.appendChild(grp);
+      }
+      if (duplicates.length){
+        const grp = document.createElement("div");
+        grp.className = "pp-org-group";
+        const h = document.createElement("h5");
+        h.textContent = "Duplicate of an already filed version — stays in place (" + duplicates.length + ")";
+        const ul = document.createElement("ul");
+        for (const t of duplicates.sort()){
+          const li = document.createElement("li");
+          li.textContent = t;
+          ul.appendChild(li);
+        }
+        grp.append(h, ul);
+        cols.appendChild(grp);
+        const n = document.createElement("div");
+        n.className = "pp-note";
+        n.textContent = "These are older copies of a version already filed (for example Euro beside Europe). Clean orphan JSONs can remove the duplicates; the filed copy stays.";
+        pop.body.appendChild(n);
       }
       const row = document.createElement("div");
       row.className = "pp-btnrow";
@@ -10280,11 +10377,17 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   // JSONs dont aucun fichier demande (data_slots) n'est dans common/
   // correspondent a des jeux non installes — la Pocket les listerait
   // sans pouvoir les lancer. Confirmation avec le compte exact.
+  // Aussi les doublons d'une meme version sous un ancien nom
+  // (Euro/Europe, Syl 2026-12-15), ROM presente ou non, et les
+  // presets Controls/DIP orphelins sous Presets/<core>/Input et
+  // Interact : miroir exact d'un JSON supprime, ou sans JSON
+  // correspondant. Confirmation unique avec les comptes exacts.
   async function cleanOrphans(pid, core, collect){
     const realPid = core.pid || pid;
     const base = await getDir(SD, ["Assets", realPid, core.coreId], false);
     const platRoot = await platformRootJsons(pid, realPid, core.coreId);
-    if (!base && !platRoot.length){ collect("No game JSONs on the card for this core.", "ok"); return; }
+    // Pas de sortie anticipee sans JSON : des presets orphelins
+    // peuvent rester seuls sous Presets/<core>/Input|Interact.
     const common = new Set();
     const commonDir = await getDir(SD, ["Assets", realPid, "common"], false);
     if (commonDir) for await (const h of commonDir.values()) if (h.kind === "file") common.add(h.name.toLowerCase());
@@ -10299,8 +10402,9 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     };
     if (base) await collectRoms(base, 0);
     if (commonDir) await collectRoms(commonDir, 0);
-    const orphans = [], kept = [];
-    const consider = async (dir, h, rel) => {
+    const identities = duplicateVersionMap(pid);
+    const entries = [];
+    const consider = async (dir, h, rel, source) => {
       let wanted = [];
       try {
         const j = JSON.parse(await (await h.getFile()).text());
@@ -10308,41 +10412,166 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
           .map(s => s && s.filename ? String(s.filename).split("/").pop().toLowerCase() : "")
           .filter(Boolean);
       } catch (e) {}
-      const entry = { dir, name: h.name, rel };
-      if (wanted.length && !wanted.some(w => common.has(w))) orphans.push(entry);
-      else kept.push(entry);
+      entries.push({
+        dir, name: h.name, rel, source, wanted,
+        romPresent: wanted.some(w => common.has(w)),
+        identity: identities.get(h.name.replace(/\.json$/i, "").toLowerCase()) || null,
+      });
     };
     const walk = async (dir, rel, depth) => {
       if (depth > 4) return;
       for await (const h of dir.values()){
         if (h.kind === "directory"){ await walk(h, rel ? rel + "/" + h.name : h.name, depth + 1); continue; }
         if (!h.name.toLowerCase().endsWith(".json") || h.name.startsWith("._")) continue;
-        await consider(dir, h, rel ? rel + "/" + h.name : h.name);
+        await consider(dir, h, rel ? rel + "/" + h.name : h.name, "core");
       }
     };
     if (base) await walk(base, "", 0);
-    // Instances a la racine de la plateforme (Sega X Board).
-    const platDirC = platRoot.length ? await getDir(SD, ["Assets", realPid], false) : null;
-    if (platDirC) for (const name of platRoot){
-      const h = await getFileH(platDirC, name);
-      if (h) await consider(platDirC, h, name);
+    // Instances a la racine de la plateforme (Sega X Board), plus
+    // les copies racine non revendiquees : ces dernieres ne sont
+    // candidates que comme doublons d'une copie du dossier core,
+    // jamais comme orphelines ROM (plateforme partagee possible).
+    const platDirC = await getDir(SD, ["Assets", realPid], false);
+    if (platDirC){
+      const claimed = new Set(platRoot.map(n => n.toLowerCase()));
+      for (const name of await listJsons(["Assets", realPid])){
+        const h = await getFileH(platDirC, name);
+        if (h) await consider(platDirC, h, name, claimed.has(name.toLowerCase()) ? "platform" : "platform-extra");
+      }
     }
-    if (!orphans.length){ askAlert("No orphan game JSONs — every JSON on the card has its ROM present."); return; }
-    const sample = orphans.slice(0, 5).map(o => o.name.replace(/\.json$/, "")).join(", ");
+    // Doublons d'une meme version (Euro a la racine, Europe deja
+    // classe) : la ROM est presente, donc le test ROM seul les
+    // gardait. On garde la meilleure copie — ROM presente, dossier
+    // de genre, nom canonique — et les autres copies qui declarent
+    // la meme ROM deviennent supprimables, confirmation a l'appui.
+    const duplicateScore = e => {
+      let score = e.romPresent ? 100 : 0;
+      if (e.identity && e.name === e.identity.canonical) score += 25;
+      const parts = e.rel.split("/");
+      if (e.source === "platform") score += 10;
+      else if (e.source === "platform-extra") score -= 10;
+      else if (parts.length > 2 && parts[1] === "_alternatives") score += 50;
+      else if (parts[0] === "_alternatives") score += e.identity && e.identity.alt ? 35 : 5;
+      else if (parts.length > 1) score += 45;
+      else score += e.identity && e.identity.alt ? 10 : 30;
+      return score;
+    };
+    const byIdentity = new Map();
+    for (const e of entries){
+      if (!e.identity) continue;
+      if (!byIdentity.has(e.identity.key)) byIdentity.set(e.identity.key, []);
+      byIdentity.get(e.identity.key).push(e);
+    }
+    const duplicates = [];
+    for (const group of byIdentity.values()){
+      if (group.length < 2 || !group.some(e => e.source !== "platform-extra")) continue;
+      const keeper = [...group].sort((a, b) =>
+        duplicateScore(b) - duplicateScore(a) || a.rel.length - b.rel.length)[0];
+      for (const e of group){
+        if (e === keeper) continue;
+        if (keeper.wanted.length && e.wanted.some(w => keeper.wanted.includes(w)))
+          duplicates.push(e);
+      }
+    }
+    const romOrphans = entries.filter(e =>
+      e.source !== "platform-extra" && e.wanted.length && !e.romPresent);
+    const removal = [...new Set([...romOrphans, ...duplicates])];
+    const kept = entries.filter(e => e.source !== "platform-extra" && !removal.includes(e));
+    // Presets orphelins : APF les cherche au miroir exact du chemin
+    // Assets de l'instance. Un preset est supprimable si ce JSON est
+    // lui-meme supprime ci-dessus, ou s'il n'existe plus. Deux garde-
+    // fous : un preset du meme nom qu'un JSON garde a un autre
+    // chemin peut etre la copie editee que Repair realignera, et un
+    // JSON hors du perimetre scanne (ancien dossier de genre au
+    // niveau plateforme, autre core d'une plateforme partagee)
+    // protege son miroir exact.
+    const assetOf = e => e.source === "core"
+      ? [realPid, core.coreId, ...e.rel.split("/")] : [realPid, e.name];
+    const removalAssets = new Map(removal.map(e =>
+      [assetOf(e).join("/").toLowerCase(), e]));
+    const surviving = entries.filter(e => !removal.includes(e));
+    const survivingAssets = new Set(surviving.map(e =>
+      assetOf(e).join("/").toLowerCase()));
+    const survivingNames = new Set(surviving.map(e => e.name.toLowerCase()));
+    const presetOrphans = [];
+    for (const kind of ["Input", "Interact"]){
+      const presetBase = await getDir(SD,
+        ["Presets", core.coreId, kind, realPid], false);
+      if (!presetBase) continue;
+      const walkPresets = async (dir, relParts, depth) => {
+        if (depth > 5) return;
+        for await (const h of dir.values()){
+          if (h.kind === "directory"){
+            await walkPresets(h, [...relParts, h.name], depth + 1);
+            continue;
+          }
+          if (!h.name.toLowerCase().endsWith(".json") || h.name.startsWith("._")) continue;
+          const asset = [...relParts, h.name];
+          const key = asset.join("/").toLowerCase();
+          const linked = removalAssets.get(key) || null;
+          if (!linked && survivingAssets.has(key)) continue;
+          if (!linked && survivingNames.has(h.name.toLowerCase())) continue;
+          if (!linked && await cardFileBytes(["Assets", ...asset])) continue;
+          presetOrphans.push({
+            dir, name: h.name, kind, linked,
+            rel: ["Presets", core.coreId, kind, ...asset].join("/"),
+          });
+        }
+      };
+      await walkPresets(presetBase, [realPid], 0);
+    }
+    presetOrphans.sort((a, b) => a.rel.localeCompare(b.rel));
+    if (!removal.length && !presetOrphans.length){
+      askAlert("No orphan game JSONs or Controls/DIP presets — every JSON on the card has its ROM present, no duplicate copy of a filed version was found, and every Input/Interact preset matches a game JSON.");
+      return;
+    }
+    const sampleOf = list => list.slice(0, 5).map(o => o.rel.replace(/\.json$/, "")).join(", ")
+      + (list.length > 5 ? ", …" : "");
+    const sections = [];
+    if (romOrphans.length) sections.push(
+      romOrphans.length + " game JSON(s) on the card have no ROM in Assets/" + realPid + "/ — those games cannot run, but the Pocket lists them anyway.\n\n"
+      + sampleOf(romOrphans));
+    const dupOnly = duplicates.filter(e => !romOrphans.includes(e));
+    if (dupOnly.length) sections.push(
+      dupOnly.length + " duplicate game JSON(s) are older copies of a version already on the card (for example Euro beside the filed Europe copy). The current copy stays; only these duplicates go.\n\n"
+      + sampleOf(dupOnly));
+    if (presetOrphans.length) sections.push(
+      presetOrphans.length + " orphan Controls/DIP preset(s) in Presets/" + core.coreId
+      + "/Input and Interact match no game JSON, or match a JSON being removed above. Presets for installed games stay untouched.\n\n"
+      + presetOrphans.slice(0, 5).map(o => o.rel).join(", ")
+      + (presetOrphans.length > 5 ? ", …" : ""));
     const yes = await askConfirm(
-      orphans.length + " game JSON(s) on the card have no ROM in Assets/" + realPid + "/ — those games cannot run, but the Pocket lists them anyway.\n\n" +
-      sample + (orphans.length > 5 ? ", …" : "") + "\n\n" +
-      kept.length + " JSON(s) with their ROM present stay untouched. Installing a game again brings its JSON back.",
-      "Remove " + orphans.length + " orphan JSON(s)", true);
+      sections.join("\n\n") + "\n\n"
+      + kept.length + " JSON(s) with their ROM present stay untouched. Installing a game again brings its JSON and presets back.",
+      presetOrphans.length
+        ? "Remove " + removal.length + " JSON(s) and " + presetOrphans.length + " preset(s)"
+        : "Remove " + removal.length + (dupOnly.length ? " orphan/duplicate JSON(s)" : " orphan JSON(s)"), true);
     if (!yes) return;
     showBar();
     let n = 0;
-    for (const o of orphans){
-      try { await o.dir.removeEntry(o.name); n++; }
+    const removedEntries = new Set();
+    for (const o of removal){
+      try { await o.dir.removeEntry(o.name); n++; removedEntries.add(o); }
+      catch (e) {
+        if (e.name === "NotFoundError") removedEntries.add(o);
+        else collect("Could not remove " + o.rel + ": " + e.message, "err");
+      }
+    }
+    // Un preset lie a un JSON dont la suppression a echoue reste :
+    // le jeu garde ses Controls/DIP.
+    let presetRemoved = 0, presetKept = 0;
+    for (const o of presetOrphans){
+      if (o.linked && !removedEntries.has(o.linked)){ presetKept++; continue; }
+      try { await o.dir.removeEntry(o.name); presetRemoved++; }
       catch (e) { if (e.name !== "NotFoundError") collect("Could not remove " + o.rel + ": " + e.message, "err"); }
     }
     invalidateScan(pid);
-    collect("Removed " + n + " orphan game JSON(s). " + kept.length + " installed game(s) kept.", "ok");
+    collect("Removed " + n + (dupOnly.length ? " orphan/duplicate game JSON(s)." : " orphan game JSON(s).")
+      + (presetOrphans.length
+        ? " Removed " + presetRemoved + " orphan Controls/DIP preset(s)"
+          + (presetKept ? "; " + presetKept + " kept because their game JSON could not be removed" : "") + "."
+        : "")
+      + " " + kept.length + " installed game(s) kept.", "ok");
     refreshRowStates();
   }
   let coreOptsToken = 0;
