@@ -603,7 +603,7 @@
   .gameopts-btn:hover{border-color:var(--accent);color:var(--accent)}
   .ask-panel.go-panel{max-width:980px;max-height:92dvh;overflow-y:auto;padding:20px 24px 22px}
   .go-layout{display:grid;grid-template-columns:minmax(230px,.75fr) minmax(0,1.45fr);gap:26px;align-items:start;margin-top:8px}
-  .go-left{min-width:0;order:2}
+  .go-left{min-width:0;order:2;margin-top:-36px}
   .go-head{display:flex;align-items:center;gap:10px}
   .go-head h3{margin:0;font-family:"Chakra Petch",-apple-system,"Segoe UI",Roboto,sans-serif;font-size:30px;font-weight:600;line-height:1.15;flex:1;min-width:0}
   .go-proto{font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--hl-text);background:var(--hl);border-radius:4px;padding:2px 6px;white-space:nowrap}
@@ -632,7 +632,7 @@
   .go-carry{position:fixed;z-index:10001;pointer-events:none;transform:translate(14px,16px) rotate(-3deg);background:var(--accent);color:#fff;font-size:13px;font-weight:750;line-height:1;padding:7px 10px;border-radius:999px;box-shadow:0 8px 24px rgba(0,0,0,.35);white-space:nowrap}
   .go-pocket .go-leader.selected{stroke:var(--accent);stroke-width:2}
   .go-pocket .go-btn.selected,.go-pocket .go-shoulder.selected{stroke:var(--hl);stroke-width:2.6}
-  .go-sec{order:1;margin-top:9px;border-right:1px solid var(--line);padding-right:22px;min-width:0}
+  .go-sec{order:1;margin-top:27px;border-right:1px solid var(--line);padding-right:22px;min-width:0}
   .go-sec h4{margin:0 0 9px;font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
   .go-grid{display:grid;grid-template-columns:1fr;gap:7px;font-size:13.5px}
   .go-dip{display:flex;justify-content:space-between;gap:12px;border-bottom:1px dotted var(--line);padding-bottom:3px}
@@ -647,7 +647,7 @@
   .go-actions .go-reset:hover:not(:disabled){border-color:var(--accent);color:var(--accent)}
   .go-actions .go-reset:disabled,.go-actions .go-save:disabled{opacity:.45;cursor:default}
   .go-actions .go-cancel{background:transparent;border-color:var(--line);color:var(--text)}
-  @media (max-width:720px){.go-layout{grid-template-columns:1fr;gap:8px}.go-left{order:1}.go-sec{order:2;margin-top:6px;border-right:0;border-top:1px solid var(--line);padding:14px 0 0}}
+  @media (max-width:720px){.go-layout{grid-template-columns:1fr;gap:8px}.go-left{order:1;margin-top:-24px}.go-sec{order:2;margin-top:6px;border-right:0;border-top:1px solid var(--line);padding:14px 0 0}}
   @media (max-width:560px){.ask-panel.go-panel{padding:16px}.go-pocket .go-lab{font-size:15px}.go-pocket .go-lab.fixed{font-size:13px}}
   body.lb2 #lb2-actions{display:flex;flex-direction:column;align-items:flex-start;gap:10px;margin-top:18px;border-top:1px solid var(--line);padding-top:14px}
   body.lb2 #lb2-star{position:static;opacity:1;pointer-events:auto;width:34px;height:30px;font-size:17px;background:var(--panel2);border:1px solid var(--line);border-radius:14px;text-shadow:none;color:var(--muted)}
@@ -2297,7 +2297,7 @@ const CONTROLS_PROTO = {
     source: "ericlewis MRA, US Set 1" }
 };
 function gameOptionsBtnHtml(r){
-  return CONTROLS_PROTO[r.set] ? `<button class="gameopts-btn" type="button" data-key="${esc(keyOf(r))}" title="Game / Core Options (prototype)">Game Options</button>` : "";
+  return CONTROLS_PROTO[r.set] ? `<button class="gameopts-btn" type="button" data-key="${esc(keyOf(r))}" title="Settings (prototype)">Settings</button>` : "";
 }
 function pocketVisualSvg(r, c, mapOverride, selectedKey){
   const map = mapOverride || Object.fromEntries(c.buttons);
@@ -3744,7 +3744,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-14 23:37";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-14 23:40";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
 function syncSiteVersion(){ const th = document.querySelector("#tablewrap th.c-snap"); if (th) th.innerHTML = IS_ADMIN ? `<span style="font-size:10px;font-weight:400;color:var(--muted);white-space:nowrap" title="Site version (admin only)">${SITE_VERSION}</span>` : ""; }
 let OVERRIDES = {};        // key -> {fields, updated_at}
 let OVERRIDE_NOTES = {};   // key -> note text carried by an override
