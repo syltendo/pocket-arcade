@@ -609,6 +609,9 @@
   .go-head h3{margin:0;font-family:"Chakra Petch",-apple-system,"Segoe UI",Roboto,sans-serif;font-size:30px;font-weight:600;line-height:1.15;flex:1;min-width:0}
   .go-proto{font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--hl-text);background:var(--hl);border-radius:4px;padding:2px 6px;white-space:nowrap}
   .go-sub{margin-top:2px;color:var(--text);font-size:16px;font-weight:600}
+  .go-version{display:flex;align-items:center;gap:10px;margin-top:12px;color:var(--muted);font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+  .go-version select{flex:1;min-width:0;font:inherit;font-size:13.5px;font-weight:600;letter-spacing:normal;text-transform:none;background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:7px 9px;cursor:pointer}
+  .go-version select:hover,.go-version select:focus{border-color:var(--accent);outline:none}
   /* Front elevation in the line style of Syl's blueprint: 88.5 x 149.5 mm
      body, glass to 52.8% height, 10:9 active screen, measured controls.
      No printed button labels, as on the Pocket itself. */
@@ -2291,6 +2294,7 @@ const CONTROLS_PROTO = {
   nemesis: { stick: "8-way joystick", players: "2 players, alternating", screen: "Horizontal",
     buttons: [["Y","Option"],["B","Fire"],["A","Bomb"],["Start","Start"],["Select","Coin"]],
     dips: [["Difficulty","Normal",["Easy","Normal","Hard","Hardest"]],["Lives","3",["1","2","3","4","5"]],["Bonus Life","50k & *100k",["20k & *70k","30k & *80k","40k & *90k","50k & *100k","None"]],["Coin A","1/1",["1/1","2/1","1/2","1/3","1/4"]],["Coin B","1/1",["1/1","2/1","1/2","1/3","1/4"]],["Cabinet","Upright",["Upright","Cocktail"]],["Demo Sounds","On",["On","Off"]],["Turbo Fire","Off (core option)",["Off (core option)","On (core option)"]]],
+    coreVariants: { jtnemsis: { excludeDips: ["Turbo Fire"], source: "Jotego MRA" } },
     source: "Jotego MRA + syltendo.gradius interact.json" },
   dkong: { stick: "4-way joystick", players: "2 players, alternating", screen: "Tate, vertical (cw)",
     buttons: [["A","Jump"],["Start","Start"],["Select","Coin"]],
@@ -2348,30 +2352,51 @@ function openGameOptions(r){
   const panel = document.createElement("div"); panel.className = "ask-panel go-panel";
   panel.setAttribute("role", "dialog"); panel.setAttribute("aria-modal", "true");
   panel.setAttribute("aria-label", `Settings: ${r.title}`);
-  const defaultControls = Object.fromEntries(c.buttons);
-  const defaultDips = Object.fromEntries(c.dips.map(d => [d[0], d[1]]));
-  let savedControls = { ...defaultControls }, savedDips = { ...defaultDips };
-  try { const all = JSON.parse(localStorage.getItem("padb_gameopts_proto") || "{}"), saved = all[r.set];
+  const coreLabel = core => ({ gradius: "syltendo.gradius", jtnemsis: "jotego.jtnemsis", jt1942: "jotego.jt1942" })[core] || core;
+  const rawVersions = (r.versions && r.versions.length) ? r.versions : [{ set: r.set, label: "Main version", cores: r.platforms || [""] }];
+  const entries = [], seenEntries = new Set();
+  rawVersions.forEach(v => (v.cores && v.cores.length ? v.cores : [""]).forEach(core => {
+    const id = `${v.set}|${core}`;
+    if (seenEntries.has(id)) return;
+    seenEntries.add(id);
+    entries.push({ id, set: v.set, label: v.label || v.title || v.set, core, main: v.set === r.set });
+  }));
+  // Default to the main version (first core listed for it).
+  let activeEntry = entries.find(e => e.main) || entries[0];
+  const entryLabel = e => `${e.label} · ${coreLabel(e.core)}${e === (entries.find(x => x.main) || entries[0]) ? " (main)" : ""}`;
+  const drafts = new Map();
+  let activeC = c, defaultControls = {}, defaultDips = {}, savedControls = {}, savedDips = {}, controlMap = {}, dipMap = {}, selectedControl = null, carryEl = null;
+  const readAll = () => { try { return JSON.parse(localStorage.getItem("padb_gameopts_proto") || "{}"); } catch (e) { return {}; } };
+  const makeDraft = entry => {
+    const variant = { ...((c.variants || {})[entry.set] || {}), ...((c.coreVariants || {})[entry.core] || {}) };
+    const ac = { ...c, ...variant, dips: variant.dips || c.dips.filter(d => !(variant.excludeDips || []).includes(d[0])) };
+    const dc = Object.fromEntries(ac.buttons), dd = Object.fromEntries(ac.dips.map(d => [d[0], d[1]]));
+    let sc = { ...dc }, sd = { ...dd };
+    const stored = readAll()[r.set];
+    // Legacy saves (before the version selector) belong to the main version.
+    const saved = (stored && stored.versions && stored.versions[entry.id]) || (entry.main && stored && !stored.versions ? stored : null);
     const savedMap = saved && saved.controls ? saved.controls : saved;
-    if (savedMap && Object.keys(defaultControls).every(k => Object.values(defaultControls).includes(savedMap[k])) && new Set(Object.values(savedMap)).size === Object.keys(defaultControls).length) savedControls = { ...savedMap };
-    if (saved && saved.dips) c.dips.forEach(d => { if ((d[2] || [d[1]]).includes(saved.dips[d[0]])) savedDips[d[0]] = saved.dips[d[0]]; }); } catch (e) {}
-  let controlMap = { ...savedControls }, dipMap = { ...savedDips }, selectedControl = null, carryEl = null;
-  const dipsHtml = () => c.dips.map(d => `<label class="go-dip"><span>${esc(d[0])}</span><select data-godip="${esc(d[0])}" aria-label="${esc(d[0])}">${(d[2] || [d[1]]).map(v => `<option value="${esc(v)}"${dipMap[d[0]] === v ? " selected" : ""}>${esc(v)}</option>`).join("")}</select></label>`).join("");
-  const swapHint = "Click a control label, then another, to swap them. Nothing is saved until you press Save. Prototype only \u2014 Save stores locally in this browser, nothing is written to the card.";
+    if (savedMap && Object.keys(dc).every(k => Object.values(dc).includes(savedMap[k])) && new Set(Object.values(savedMap)).size === Object.keys(dc).length) sc = { ...savedMap };
+    if (saved && saved.dips) ac.dips.forEach(d => { if ((d[2] || [d[1]]).includes(saved.dips[d[0]])) sd[d[0]] = saved.dips[d[0]]; });
+    return { activeC: ac, defaultControls: dc, defaultDips: dd, savedControls: sc, savedDips: sd, controlMap: { ...sc }, dipMap: { ...sd } };
+  };
+  const dipsHtml = () => activeC.dips.map(d => `<label class="go-dip"><span>${esc(d[0])}</span><select data-godip="${esc(d[0])}" aria-label="${esc(d[0])}">${(d[2] || [d[1]]).map(v => `<option value="${esc(v)}"${dipMap[d[0]] === v ? " selected" : ""}>${esc(v)}</option>`).join("")}</select></label>`).join("");
+  const swapHint = "Click a control label, then another, to swap them. Nothing is saved until you press Save, and Save applies to the selected version only. Prototype only \u2014 Save stores locally in this browser, nothing is written to the card.";
   panel.innerHTML = `<div class="go-head"><h3>Settings</h3><span class="go-proto">Prototype</span>`
     + `<button type="button" class="af-x" data-goclose aria-label="Close"><svg width="15" height="15" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M2 2 L10 10 M10 2 L2 10"/></svg></button></div>`
     + `<div class="go-sub">${esc(r.title)}</div>`
-    + `<div class="go-layout"><div class="go-left"><div data-govisual>${pocketVisualSvg(r, c, controlMap, selectedControl)}</div>`
+    + `<label class="go-version"><span>Version / core</span><select data-goversion aria-label="Version / core">${entries.map(e => `<option value="${esc(e.id)}"${e === activeEntry ? " selected" : ""}>${esc(entryLabel(e))}</option>`).join("")}</select></label>`
+    + `<div class="go-layout"><div class="go-left"><div data-govisual></div>`
     + `<div class="go-swapbar"><span data-goswapstatus aria-live="polite">${swapHint}</span></div></div>`
-    + `<div class="go-sec"><h4>DIP switches / core options</h4><div class="go-grid" data-godips>${dipsHtml()}</div>`
-    + `<div class="go-src">Source: ${esc(c.source)}</div></div></div>`
+    + `<div class="go-sec"><h4>DIP switches / core options</h4><div class="go-grid" data-godips></div>`
+    + `<div class="go-src" data-gosrc></div></div></div>`
     + `<div class="go-actions"><button type="button" class="go-reset" data-goreset disabled>Reset options</button><span class="go-actions-right"><button type="button" class="go-cancel" data-goclose>Cancel</button><button type="button" class="go-save" data-gosave disabled>Save</button></span></div>`;
-  const visual = panel.querySelector("[data-govisual]"), dipBox = panel.querySelector("[data-godips]"), swapStatus = panel.querySelector("[data-goswapstatus]"), resetBtn = panel.querySelector("[data-goreset]"), saveBtn = panel.querySelector("[data-gosave]");
+  const visual = panel.querySelector("[data-govisual]"), dipBox = panel.querySelector("[data-godips]"), swapStatus = panel.querySelector("[data-goswapstatus]"), resetBtn = panel.querySelector("[data-goreset]"), saveBtn = panel.querySelector("[data-gosave]"), versionSel = panel.querySelector("[data-goversion]"), srcBox = panel.querySelector("[data-gosrc]");
   const stopCarry = () => { carryEl?.remove(); carryEl = null; panel.classList.remove("carrying"); document.removeEventListener("pointermove", moveCarry, true); };
   const moveCarry = e => { if (carryEl){ carryEl.style.left = e.clientX + "px"; carryEl.style.top = e.clientY + "px"; } };
   const startCarry = (text, e) => { stopCarry(); carryEl = document.createElement("div"); carryEl.className = "go-carry"; carryEl.textContent = text; document.body.appendChild(carryEl); panel.classList.add("carrying"); if (e && e.clientX) moveCarry(e); else { const b = panel.getBoundingClientRect(); carryEl.style.left = (b.left + b.width / 2) + "px"; carryEl.style.top = (b.top + 90) + "px"; } document.addEventListener("pointermove", moveCarry, true); };
   const renderControls = (status, focusKey) => {
-    visual.innerHTML = pocketVisualSvg(r, c, controlMap, selectedControl);
+    visual.innerHTML = pocketVisualSvg(r, activeC, controlMap, selectedControl);
     if (status) swapStatus.textContent = status;
     resetBtn.disabled = selectedControl === null && JSON.stringify(controlMap) === JSON.stringify(defaultControls) && JSON.stringify(dipMap) === JSON.stringify(defaultDips);
     saveBtn.disabled = JSON.stringify(controlMap) === JSON.stringify(savedControls) && JSON.stringify(dipMap) === JSON.stringify(savedDips);
@@ -2380,7 +2405,7 @@ function openGameOptions(r){
         const key = label.dataset.goKey;
         if (selectedControl === null){ selectedControl = key; renderControls(`${controlMap[key]} selected \u2014 choose another label to swap.`, key); startCarry(controlMap[key], e); }
         else if (selectedControl === key){ selectedControl = null; stopCarry(); renderControls(swapHint, key); }
-        else { const first = selectedControl; [controlMap[first], controlMap[key]] = [controlMap[key], controlMap[first]]; selectedControl = null; stopCarry(); renderControls(`Swapped ${controlMap[first]} and ${controlMap[key]}. Press Save to keep this change.`, key); }
+        else { const first = selectedControl; [controlMap[first], controlMap[key]] = [controlMap[key], controlMap[first]]; selectedControl = null; stopCarry(); renderControls(`Swapped ${controlMap[first]} and ${controlMap[key]} for ${entryLabel(activeEntry)}. Press Save to keep this change for this version.`, key); }
       };
       label.addEventListener("click", choose);
       label.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " "){ e.preventDefault(); choose(e); } });
@@ -2389,11 +2414,25 @@ function openGameOptions(r){
   };
   const wireDips = () => dipBox.querySelectorAll("[data-godip]").forEach(sel => {
     sel.classList.toggle("changed", sel.value !== savedDips[sel.dataset.godip]);
-    sel.addEventListener("change", () => { dipMap[sel.dataset.godip] = sel.value; sel.classList.toggle("changed", sel.value !== savedDips[sel.dataset.godip]); renderControls(`${sel.dataset.godip} set to ${sel.value}. Press Save to keep this change.`); });
+    sel.addEventListener("change", () => { dipMap[sel.dataset.godip] = sel.value; sel.classList.toggle("changed", sel.value !== savedDips[sel.dataset.godip]); renderControls(`${sel.dataset.godip} set to ${sel.value} for ${entryLabel(activeEntry)}. Press Save to keep this change for this version.`); });
   });
-  resetBtn.addEventListener("click", () => { controlMap = { ...defaultControls }; dipMap = { ...defaultDips }; dipBox.innerHTML = dipsHtml(); wireDips(); selectedControl = null; stopCarry(); renderControls("Options reset. Press Save to keep this change."); saveBtn.focus(); });
-  saveBtn.addEventListener("click", () => { try { const all = JSON.parse(localStorage.getItem("padb_gameopts_proto") || "{}"); all[r.set] = { controls: { ...controlMap }, dips: { ...dipMap } }; localStorage.setItem("padb_gameopts_proto", JSON.stringify(all)); } catch (e) {} savedControls = { ...controlMap }; savedDips = { ...dipMap }; dipBox.querySelectorAll("[data-godip]").forEach(sel => sel.classList.remove("changed")); selectedControl = null; stopCarry(); renderControls("Saved locally in this browser (prototype). Nothing was written to the card."); });
-  renderControls(); wireDips();
+  const loadEntry = (entry, status) => {
+    if (activeEntry && Object.keys(controlMap).length) drafts.set(activeEntry.id, { activeC, defaultControls, defaultDips, savedControls, savedDips, controlMap, dipMap });
+    activeEntry = entry;
+    ({ activeC, defaultControls, defaultDips, savedControls, savedDips, controlMap, dipMap } = drafts.get(entry.id) || makeDraft(entry));
+    selectedControl = null; stopCarry();
+    versionSel.value = entry.id;
+    dipBox.innerHTML = dipsHtml(); wireDips();
+    srcBox.textContent = `Source: ${activeC.source}${entry.main ? "" : ` \u00b7 settings for ${entryLabel(entry)}`}`;
+    renderControls(status);
+  };
+  versionSel.addEventListener("change", () => {
+    const entry = entries.find(e => e.id === versionSel.value);
+    if (entry && entry !== activeEntry) loadEntry(entry, `Settings for ${entryLabel(entry)}. Controls, DIP switches and Save are per version / core; unsaved changes stay in this popup until Save or Cancel.`);
+  });
+  resetBtn.addEventListener("click", () => { controlMap = { ...defaultControls }; dipMap = { ...defaultDips }; dipBox.innerHTML = dipsHtml(); wireDips(); selectedControl = null; stopCarry(); renderControls(`Options reset for ${entryLabel(activeEntry)}. Press Save to keep this change for this version.`); saveBtn.focus(); });
+  saveBtn.addEventListener("click", () => { try { const all = readAll(), prev = all[r.set]; const rec = (prev && prev.versions) ? prev : { versions: {} }; rec.versions[activeEntry.id] = { controls: { ...controlMap }, dips: { ...dipMap } }; all[r.set] = rec; localStorage.setItem("padb_gameopts_proto", JSON.stringify(all)); } catch (e) {} savedControls = { ...controlMap }; savedDips = { ...dipMap }; dipBox.querySelectorAll("[data-godip]").forEach(sel => sel.classList.remove("changed")); selectedControl = null; stopCarry(); renderControls(`Saved locally in this browser for ${entryLabel(activeEntry)} (prototype). Nothing was written to the card.`); });
+  loadEntry(activeEntry, swapHint);
   const done = () => { stopCarry(); document.removeEventListener("keydown", onKey, true); back.remove(); syncScrollLock(); };
   const onKey = e => { if (e.key === "Escape"){ e.preventDefault(); e.stopPropagation(); if (selectedControl !== null){ selectedControl = null; stopCarry(); renderControls(swapHint); } else done(); } };
   panel.querySelectorAll("[data-goclose]").forEach(b => b.addEventListener("click", done));
@@ -3745,7 +3784,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-14 23:44";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-14 23:46";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
 function syncSiteVersion(){ const th = document.querySelector("#tablewrap th.c-snap"); if (th) th.innerHTML = IS_ADMIN ? `<span style="font-size:10px;font-weight:400;color:var(--muted);white-space:nowrap" title="Site version (admin only)">${SITE_VERSION}</span>` : ""; }
 let OVERRIDES = {};        // key -> {fields, updated_at}
 let OVERRIDE_NOTES = {};   // key -> note text carried by an override
