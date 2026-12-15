@@ -3453,7 +3453,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-14 20:56";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-14 21:23";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
 function syncSiteVersion(){ const th = document.querySelector("#tablewrap th.c-snap"); if (th) th.innerHTML = IS_ADMIN ? `<span style="font-size:10px;font-weight:400;color:var(--muted);white-space:nowrap" title="Site version (admin only)">${SITE_VERSION}</span>` : ""; }
 let OVERRIDES = {};        // key -> {fields, updated_at}
 let OVERRIDE_NOTES = {};   // key -> note text carried by an override
@@ -4374,7 +4374,9 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   // (signale par Syl le 2026-12-13) ; les touchmove continuent
   // d'arriver, et preventDefault des le verrouillage horizontal
   // empeche la reprise. touch-action:pan-y laisse le scroll vertical
-  // des infos au navigateur. Souris/stylet = Pointer Events.
+  // des infos au navigateur. Stylet = Pointer Events ; le
+  // cliquer-glisser souris ne swipe pas (Syl, 2026-12-14), desktop
+  // navigue aux fleches, au clavier ou au trackpad.
   const _clb = $("lb-close");
   if (_clb) LB.appendChild(_clb);   // bouton fixe, hors du panneau infos anime
   const _limg = $("lb-img");
@@ -4418,22 +4420,43 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       (!cancelled && Math.abs(s.dx) > 40 && Math.abs(vx) > 0.35 && Math.sign(vx) === Math.sign(s.dx)));
     lbDragRelease(s, commit);
   };
+  let lbMouseDown = null;
   LB.addEventListener("pointerdown", e => {
     if (e.pointerType === "touch") return;   // tactile : Touch Events ci-dessous
-    if (!e.isPrimary || (e.pointerType === "mouse" && e.button !== 0)) return;
+    if (!e.isPrimary || e.button !== 0) return;
+    if (e.pointerType === "mouse") {
+      // Pas de swipe souris : on note seulement le depart pour avaler
+      // le clic synthetise si le geste devient un vrai glisser, sinon
+      // relacher sur le fond fermerait la lightbox.
+      lbMouseDown = { id: e.pointerId, x: e.clientX, y: e.clientY, dragged: false, t: Date.now() };
+      return;
+    }
+    if (e.pointerType !== "pen") return;
     lbDragBegin(e.pointerId, e.clientX, e.clientY, e.target, false);
   });
   LB.addEventListener("pointermove", e => {
+    if (e.pointerType === "mouse") {
+      if (lbMouseDown && e.pointerId === lbMouseDown.id &&
+          Math.hypot(e.clientX - lbMouseDown.x, e.clientY - lbMouseDown.y) > 8) lbMouseDown.dragged = true;
+      return;
+    }
     if (!LB_DRAG || LB_DRAG.touch || e.pointerId !== LB_DRAG.id) return;
     const was = LB_DRAG.locked;
     if (lbDragTrack(LB_DRAG, e.clientX, e.clientY)) {
       e.preventDefault();
-      // Capture souris/stylet seulement : sur un pointeur tactile,
+      // Capture stylet seulement : sur un pointeur tactile,
       // WebKit la reprend et annule le geste.
       if (!was) { try { LB.setPointerCapture(e.pointerId); } catch (err) {} }
     }
   });
   const lbPointerEnd = (e, cancelled) => {
+    if (e.pointerType === "mouse") {
+      if (lbMouseDown && e.pointerId === lbMouseDown.id) {
+        if (!cancelled && lbMouseDown.dragged && Date.now() - lbMouseDown.t < 10000) TAP_GUARD = { t: Date.now() };
+        lbMouseDown = null;
+      }
+      return;
+    }
     if (!LB_DRAG || LB_DRAG.touch || e.pointerId !== LB_DRAG.id) return;
     const s = LB_DRAG; LB_DRAG = null;
     lbDragFinish(s, e.clientX, cancelled);
@@ -7436,6 +7459,27 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     const core = await resolveCore(scopePid || ppid((g.platforms || [])[0] || "")).catch(() => null);
     return !!(core && await coreState(core.coreId));
   }
+  // Titres possibles du JSON d'instance d'une version. Le titre DB
+  // ne suffit pas : CPS-2 dit "Europe" la ou l'instance dit "Euro",
+  // et certaines dates Japan DB sont decalees d'un cran par rapport
+  // au label / nom d'instance (X-Men Vs. Street Fighter, Syl
+  // 2026-12-14). Le label reconstruit le nom reel ; le titre
+  // generique ne vaut que pour la version principale, sinon il
+  // designerait toutes les versions a la fois.
+  function versionJsonTitles(g, v){
+    const main = (g.versions || [])[0];
+    const out = new Set();
+    const add = t => {
+      if (!t) return;
+      out.add(t);
+      out.add(t.replace(/\bEurope\b/g, "Euro"));
+      out.add(t.replace(/\bEuro\b/g, "Europe"));
+    };
+    add(v && v.title);
+    if (v && v.label) for (const base of [g.title, v.mtitle]) if (base) add(base + " (" + v.label + ")");
+    if (!v || v === main || !(g.versions || []).length){ add(g.title); add(v && v.mtitle); }
+    return [...out];
+  }
   async function uninstall(g, logFn, scopePid, selectedVersions){
     const L = logFn || plog;
     const dbPid = scopePid || ppid((g.platforms || [])[0] || "");
@@ -7452,8 +7496,10 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       : [main.set, ...(g.versions || []).flatMap(v => [v.set, ...(v.roms || [])])]).filter(Boolean).map(s => s + ".rom"))];
     const removed = [];
     const titles = new Set((sel
-      ? [...sel.map(v => v.title), ...(sel.includes(main) ? [g.title] : [])]
-      : [g.title, main.title, ...(g.versions || []).map(v => v.title)]).filter(Boolean).map(t => t.toLowerCase()));
+      ? sel.flatMap(v => versionJsonTitles(g, v))
+      : [g.title, ...(g.versions || []).flatMap(v => versionJsonTitles(g, v))]).filter(Boolean).map(t => t.toLowerCase()));
+    const romNameSet = new Set(romNames.map(n => n.toLowerCase()));
+    const gameStem = String(g.title || "").toLowerCase().replace(/[^a-z0-9]/g, "");
     const dirSets = sel ? [...new Set(sel.flatMap(v => [v.set, ...(v.roms || [])]).filter(Boolean).map(x => String(x).toLowerCase()))]
       : (main.set ? [String(main.set).toLowerCase()] : []);
     const seenPids = new Set();
@@ -7467,8 +7513,25 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       const walkRm = async (dir, rel, depth) => {
         if (depth > 4) return;
         for await (const h of dir.values()){
-          if (h.kind === "file" && (!scopePid || (rel === "" && h.name.endsWith(".json")) || pathInCoreFolders((rel ? rel + "/" : "") + h.name, coreIds)) && ((h.name.endsWith(".json") && titles.has(h.name.replace(/\.json$/i, "").toLowerCase()))
-              || romNames.some(n => h.name.toLowerCase() === n.toLowerCase()))){
+          const inScope = !scopePid || (rel === "" && h.name.endsWith(".json")) || pathInCoreFolders((rel ? rel + "/" : "") + h.name, coreIds);
+          let hit = false;
+          if (h.kind === "file" && inScope){
+            if (romNameSet.has(h.name.toLowerCase())) hit = true;
+            else if (h.name.endsWith(".json")){
+              const stem = h.name.replace(/\.json$/i, "");
+              hit = titles.has(stem.toLowerCase());
+              // Repli exact : l'instance de ce jeu dont un data_slot
+              // charge une ROM de la version choisie, quel que soit
+              // son nom de fichier.
+              if (!hit && gameStem && stem.toLowerCase().replace(/[^a-z0-9]/g, "").startsWith(gameStem)){
+                try {
+                  const inst = (JSON.parse(await (await h.getFile()).text()) || {}).instance || {};
+                  hit = (inst.data_slots || []).some(sl => romNameSet.has(String(sl.filename || "").split("/").pop().toLowerCase()));
+                } catch (e) {}
+              }
+            }
+          }
+          if (hit){
             await dir.removeEntry(h.name);
             removed.push(rpid2 + "/" + (rel ? rel + "/" : "") + h.name);
           } else if (h.kind === "directory" && h.name !== "common"){
@@ -8016,7 +8079,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
           || (x.split("/").pop().toLowerCase().startsWith(String(s).toLowerCase() + "-") && /\.rom$/i.test(x))));
         const romThere = !!romPath;
         const dirSet = sets.map(s => String(s).toLowerCase()).find(s => scan.dirs && scan.dirs.has(s));
-        const jsonThere = [v.title, v.mtitle].filter(Boolean).some(t => jsonNames.has(norm(t)));
+        const jsonThere = [...versionJsonTitles(g, v), v.mtitle].filter(Boolean).some(t => jsonNames.has(norm(t)));
         // JSON + ROM de cette version, dossier Darksoft, ou ROM seule
         // sur une plateforme sans aucun JSON (core jsonless).
         if (dirSet || (romThere && (jsonThere || !jsonNames.size))) {
