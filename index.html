@@ -617,7 +617,6 @@
   .go-pocket .go-screen{fill:#000;stroke:var(--go-line);stroke-width:1}
   .go-pocket .go-shot{image-rendering:pixelated}
   .go-pocket .go-screentitle{fill:#fff;font-size:17px;font-weight:700;text-anchor:middle}
-  .go-pocket .go-screenmeta{fill:#aeb9c6;font-size:12.5px;text-anchor:middle}
   .go-pocket .go-shoulder.on,.go-pocket .go-dpad,.go-pocket .go-btn.on{stroke:var(--accent);stroke-width:1.8}
   .go-pocket .go-dpad{stroke-linejoin:round}
   .go-pocket .go-lab{fill:var(--text);font-size:14px;font-weight:650;dominant-baseline:central}
@@ -636,7 +635,9 @@
   .go-grid{display:grid;grid-template-columns:1fr;gap:7px;font-size:13.5px}
   .go-dip{display:flex;justify-content:space-between;gap:12px;border-bottom:1px dotted var(--line);padding-bottom:3px}
   .go-dip span:first-child{color:var(--muted)}
-  .go-dip b{font-weight:600;text-align:right}
+  .go-dip select{font:inherit;font-size:13px;font-weight:600;max-width:52%;text-align:right;background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:7px;padding:3px 6px;cursor:pointer}
+  .go-dip select:hover,.go-dip select:focus{border-color:var(--accent);outline:none}
+  .go-dip select.changed{border-color:var(--accent);color:var(--accent)}
   .go-src{margin-top:11px;color:var(--muted);font-size:12px}
   .go-actions{display:flex;justify-content:space-between;gap:12px;margin-top:16px}.go-actions-right{display:flex;gap:10px}
   .go-actions button{font:inherit;font-size:14px;font-weight:600;padding:9px 18px;border-radius:9px;border:1px solid var(--accent);background:var(--accent);color:#fff;cursor:pointer}
@@ -2278,19 +2279,19 @@ const LB2 = true;
 const CONTROLS_PROTO = {
   sf2: { stick: "8-way joystick", players: "2 players, simultaneous", screen: "Horizontal",
     buttons: [["A","LP · Jab"],["B","MP · Strong"],["X","SP · Fierce"],["Y","LK · Short"],["L","MK · Forward"],["R","HK · Roundhouse"],["Start","Start"],["Select","Coin"]],
-    dips: [["Difficulty","3 (Normal)"],["Coin A","1/1"],["Coin B","1/1"],["Free Play","Off"],["Allow Continue","Yes"],["Demo Sounds","On"],["Flip Screen","Off"],["Freeze","Off"]],
+    dips: [["Difficulty","3 (Normal)",["1 (Easiest)","2 (Easy)","3 (Normal)","4","5","6","7","8 (Hardest)"]],["Coin A","1/1",["1/1","2/1","1/2","1/3","1/4"]],["Coin B","1/1",["1/1","2/1","1/2","1/3","1/4"]],["Free Play","Off",["Off","On"]],["Allow Continue","Yes",["Yes","No"]],["Demo Sounds","On",["On","Off"]],["Flip Screen","Off",["Off","On"]],["Freeze","Off",["Off","On"]]],
     source: "Jotego MRA, World 910522" },
   "1942": { stick: "8-way joystick", players: "2 players, alternating", screen: "Tate, vertical (ccw)",
     buttons: [["A","Shoot"],["B","Roll"],["Start","Start"],["Select","Coin"]],
-    dips: [["Difficulty","Normal"],["Lives","3"],["Bonus Life","20K 80K 80K+"],["Coin A","1/1"],["Coin B","1/1"],["Cabinet","Upright"],["Flip Screen","Off"],["Screen Stop","Off"]],
+    dips: [["Difficulty","Normal",["Easy","Normal","Hard","Hardest"]],["Lives","3",["1","2","3","4","5"]],["Bonus Life","20K 80K 80K+",["20K 80K 80K+","20K 70K 70K+","20K 60K 60K+","None"]],["Coin A","1/1",["1/1","2/1","1/2","1/3","1/4"]],["Coin B","1/1",["1/1","2/1","1/2","1/3","1/4"]],["Cabinet","Upright",["Upright","Cocktail"]],["Flip Screen","Off",["Off","On"]],["Screen Stop","Off",["Off","On"]]],
     source: "Jotego MRA, Revision B" },
   nemesis: { stick: "8-way joystick", players: "2 players, alternating", screen: "Horizontal",
     buttons: [["Y","Option"],["B","Fire"],["A","Bomb"],["Start","Start"],["Select","Coin"]],
-    dips: [["Difficulty","Normal"],["Lives","3"],["Bonus Life","50k & *100k"],["Coin A","1/1"],["Coin B","1/1"],["Cabinet","Upright"],["Demo Sounds","On"],["Turbo Fire","Off (core option)"]],
+    dips: [["Difficulty","Normal",["Easy","Normal","Hard","Hardest"]],["Lives","3",["1","2","3","4","5"]],["Bonus Life","50k & *100k",["20k & *70k","30k & *80k","40k & *90k","50k & *100k","None"]],["Coin A","1/1",["1/1","2/1","1/2","1/3","1/4"]],["Coin B","1/1",["1/1","2/1","1/2","1/3","1/4"]],["Cabinet","Upright",["Upright","Cocktail"]],["Demo Sounds","On",["On","Off"]],["Turbo Fire","Off (core option)",["Off (core option)","On (core option)"]]],
     source: "Jotego MRA + syltendo.gradius interact.json" },
   dkong: { stick: "4-way joystick", players: "2 players, alternating", screen: "Tate, vertical (cw)",
     buttons: [["A","Jump"],["Start","Start"],["Select","Coin"]],
-    dips: [["Lives","3"],["Bonus Life","7000"],["Coinage","1 Coin/1 Credit"],["Cabinet","Upright"]],
+    dips: [["Lives","3",["3","4","5","6"]],["Bonus Life","7000",["7000","10000","15000","20000","None"]],["Coinage","1 Coin/1 Credit",["1 Coin/1 Credit","1 Coin/2 Credits","2 Coins/1 Credit","Free Play"]],["Cabinet","Upright",["Upright","Cocktail"]]],
     source: "ericlewis MRA, US Set 1" }
 };
 function gameOptionsBtnHtml(r){
@@ -2320,7 +2321,7 @@ function pocketVisualSvg(r, c, mapOverride, selectedKey){
     + `<rect class="go-glass" x="237" y="79" width="286" height="267" rx="8"/>`
     + `<rect class="go-screen" x="266" y="106" width="228" height="205"/>`
     + (shot ? `<image class="go-shot" href="${esc(shot)}" x="${shotX}" y="${shotY}" width="${shotW}" height="${shotH}" preserveAspectRatio="none" clip-path="url(#go-screen-clip)"/>`
-      : `<text class="go-screentitle" x="380" y="196">${esc(title)}</text><text class="go-screenmeta" x="380" y="224">${esc(c.screen)}</text><text class="go-screenmeta" x="380" y="246">${esc(c.players)}</text>`)
+      : `<text class="go-screentitle" x="380" y="216">${esc(title)}</text>`)
     + `<path class="go-divider" d="M230 346h300"/>`
     + `<path class="go-dpad" d="M281.5 373.5h25v25h25v25h-25v25h-25v-25h-25v-25h25z"/>`
     + leader(256.5, 411, 202, 411) + `<text class="go-lab" x="194" y="412" text-anchor="end">${esc(c.stick.replace(" joystick", ""))}</text>`
@@ -2344,30 +2345,33 @@ function openGameOptions(r){
   const panel = document.createElement("div"); panel.className = "ask-panel go-panel";
   panel.setAttribute("role", "dialog"); panel.setAttribute("aria-modal", "true");
   panel.setAttribute("aria-label", `Game / Core Options: ${r.title}`);
-  const dips = c.dips.map(d => `<div class="go-dip"><span>${esc(d[0])}</span><b>${esc(d[1])}</b></div>`).join("");
   const defaultControls = Object.fromEntries(c.buttons);
-  let savedControls = { ...defaultControls };
+  const defaultDips = Object.fromEntries(c.dips.map(d => [d[0], d[1]]));
+  let savedControls = { ...defaultControls }, savedDips = { ...defaultDips };
   try { const all = JSON.parse(localStorage.getItem("padb_gameopts_proto") || "{}"), saved = all[r.set];
-    if (saved && Object.keys(defaultControls).every(k => Object.values(defaultControls).includes(saved[k])) && new Set(Object.values(saved)).size === Object.keys(defaultControls).length) savedControls = { ...saved }; } catch (e) {}
-  let controlMap = { ...savedControls }, selectedControl = null, carryEl = null;
+    const savedMap = saved && saved.controls ? saved.controls : saved;
+    if (savedMap && Object.keys(defaultControls).every(k => Object.values(defaultControls).includes(savedMap[k])) && new Set(Object.values(savedMap)).size === Object.keys(defaultControls).length) savedControls = { ...savedMap };
+    if (saved && saved.dips) c.dips.forEach(d => { if ((d[2] || [d[1]]).includes(saved.dips[d[0]])) savedDips[d[0]] = saved.dips[d[0]]; }); } catch (e) {}
+  let controlMap = { ...savedControls }, dipMap = { ...savedDips }, selectedControl = null, carryEl = null;
+  const dipsHtml = () => c.dips.map(d => `<label class="go-dip"><span>${esc(d[0])}</span><select data-godip="${esc(d[0])}" aria-label="${esc(d[0])}">${(d[2] || [d[1]]).map(v => `<option value="${esc(v)}"${dipMap[d[0]] === v ? " selected" : ""}>${esc(v)}</option>`).join("")}</select></label>`).join("");
   const swapHint = "Click a control label, then another, to swap them. Nothing is saved until you press Save. Prototype only \u2014 Save stores locally in this browser, nothing is written to the card.";
   panel.innerHTML = `<div class="go-head"><h3>${esc(r.title)}</h3><span class="go-proto">Prototype</span>`
     + `<button type="button" class="af-x" data-goclose aria-label="Close"><svg width="15" height="15" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M2 2 L10 10 M10 2 L2 10"/></svg></button></div>`
-    + `<div class="go-sub">Game / Core Options · ${esc(c.stick)} · ${esc(c.players)} · ${esc(c.screen)}</div>`
+    + `<div class="go-sub">Game / Core Options · ${esc(c.stick)}</div>`
     + `<div class="go-layout"><div class="go-left"><div class="go-swapbar"><span data-goswapstatus aria-live="polite">${swapHint}</span></div>`
     + `<div data-govisual>${pocketVisualSvg(r, c, controlMap, selectedControl)}</div></div>`
-    + `<div class="go-sec"><h4>DIP switches / core options, defaults</h4><div class="go-grid">${dips}</div>`
+    + `<div class="go-sec"><h4>DIP switches / core options</h4><div class="go-grid" data-godips>${dipsHtml()}</div>`
     + `<div class="go-src">Source: ${esc(c.source)}</div></div></div>`
-    + `<div class="go-actions"><button type="button" class="go-reset" data-goreset disabled>Reset controls</button><span class="go-actions-right"><button type="button" class="go-cancel" data-goclose>Cancel</button><button type="button" class="go-save" data-gosave disabled>Save</button></span></div>`;
-  const visual = panel.querySelector("[data-govisual]"), swapStatus = panel.querySelector("[data-goswapstatus]"), resetBtn = panel.querySelector("[data-goreset]"), saveBtn = panel.querySelector("[data-gosave]");
+    + `<div class="go-actions"><button type="button" class="go-reset" data-goreset disabled>Reset options</button><span class="go-actions-right"><button type="button" class="go-cancel" data-goclose>Cancel</button><button type="button" class="go-save" data-gosave disabled>Save</button></span></div>`;
+  const visual = panel.querySelector("[data-govisual]"), dipBox = panel.querySelector("[data-godips]"), swapStatus = panel.querySelector("[data-goswapstatus]"), resetBtn = panel.querySelector("[data-goreset]"), saveBtn = panel.querySelector("[data-gosave]");
   const stopCarry = () => { carryEl?.remove(); carryEl = null; panel.classList.remove("carrying"); document.removeEventListener("pointermove", moveCarry, true); };
   const moveCarry = e => { if (carryEl){ carryEl.style.left = e.clientX + "px"; carryEl.style.top = e.clientY + "px"; } };
   const startCarry = (text, e) => { stopCarry(); carryEl = document.createElement("div"); carryEl.className = "go-carry"; carryEl.textContent = text; document.body.appendChild(carryEl); panel.classList.add("carrying"); if (e && e.clientX) moveCarry(e); else { const b = panel.getBoundingClientRect(); carryEl.style.left = (b.left + b.width / 2) + "px"; carryEl.style.top = (b.top + 90) + "px"; } document.addEventListener("pointermove", moveCarry, true); };
   const renderControls = (status, focusKey) => {
     visual.innerHTML = pocketVisualSvg(r, c, controlMap, selectedControl);
     if (status) swapStatus.textContent = status;
-    resetBtn.disabled = selectedControl === null && JSON.stringify(controlMap) === JSON.stringify(defaultControls);
-    saveBtn.disabled = JSON.stringify(controlMap) === JSON.stringify(savedControls);
+    resetBtn.disabled = selectedControl === null && JSON.stringify(controlMap) === JSON.stringify(defaultControls) && JSON.stringify(dipMap) === JSON.stringify(defaultDips);
+    saveBtn.disabled = JSON.stringify(controlMap) === JSON.stringify(savedControls) && JSON.stringify(dipMap) === JSON.stringify(savedDips);
     visual.querySelectorAll("[data-go-key]").forEach(label => {
       const choose = e => {
         const key = label.dataset.goKey;
@@ -2380,9 +2384,13 @@ function openGameOptions(r){
     });
     if (focusKey) visual.querySelector(`[data-go-key="${focusKey}"]`)?.focus();
   };
-  resetBtn.addEventListener("click", () => { controlMap = { ...defaultControls }; selectedControl = null; stopCarry(); renderControls("Controls reset. Press Save to keep this change."); saveBtn.focus(); });
-  saveBtn.addEventListener("click", () => { try { const all = JSON.parse(localStorage.getItem("padb_gameopts_proto") || "{}"); all[r.set] = { ...controlMap }; localStorage.setItem("padb_gameopts_proto", JSON.stringify(all)); } catch (e) {} savedControls = { ...controlMap }; selectedControl = null; stopCarry(); renderControls("Saved locally in this browser (prototype). Nothing was written to the card."); });
-  renderControls();
+  const wireDips = () => dipBox.querySelectorAll("[data-godip]").forEach(sel => {
+    sel.classList.toggle("changed", sel.value !== savedDips[sel.dataset.godip]);
+    sel.addEventListener("change", () => { dipMap[sel.dataset.godip] = sel.value; sel.classList.toggle("changed", sel.value !== savedDips[sel.dataset.godip]); renderControls(`${sel.dataset.godip} set to ${sel.value}. Press Save to keep this change.`); });
+  });
+  resetBtn.addEventListener("click", () => { controlMap = { ...defaultControls }; dipMap = { ...defaultDips }; dipBox.innerHTML = dipsHtml(); wireDips(); selectedControl = null; stopCarry(); renderControls("Options reset. Press Save to keep this change."); saveBtn.focus(); });
+  saveBtn.addEventListener("click", () => { try { const all = JSON.parse(localStorage.getItem("padb_gameopts_proto") || "{}"); all[r.set] = { controls: { ...controlMap }, dips: { ...dipMap } }; localStorage.setItem("padb_gameopts_proto", JSON.stringify(all)); } catch (e) {} savedControls = { ...controlMap }; savedDips = { ...dipMap }; dipBox.querySelectorAll("[data-godip]").forEach(sel => sel.classList.remove("changed")); selectedControl = null; stopCarry(); renderControls("Saved locally in this browser (prototype). Nothing was written to the card."); });
+  renderControls(); wireDips();
   const done = () => { stopCarry(); document.removeEventListener("keydown", onKey, true); back.remove(); syncScrollLock(); };
   const onKey = e => { if (e.key === "Escape"){ e.preventDefault(); e.stopPropagation(); if (selectedControl !== null){ selectedControl = null; stopCarry(); renderControls(swapHint); } else done(); } };
   panel.querySelectorAll("[data-goclose]").forEach(b => b.addEventListener("click", done));
@@ -3734,7 +3742,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-14 23:28";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-14 23:30";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
 function syncSiteVersion(){ const th = document.querySelector("#tablewrap th.c-snap"); if (th) th.innerHTML = IS_ADMIN ? `<span style="font-size:10px;font-weight:400;color:var(--muted);white-space:nowrap" title="Site version (admin only)">${SITE_VERSION}</span>` : ""; }
 let OVERRIDES = {};        // key -> {fields, updated_at}
 let OVERRIDE_NOTES = {};   // key -> note text carried by an override
