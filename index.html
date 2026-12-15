@@ -2343,11 +2343,13 @@ const LB2 = true;
 // release's Presets Input/Interact, falling back to core-level
 // input.json/interact.json. collect.py extracts them, join.py emits
 // the lazy-loaded settings.json; games.json only carries "opts".
-// Save writes DIP/core options to Settings persist. Control remap and
-// rename edit the per-version Input preset (or core input.json): the
-// Pocket's own input_persist.json format is not verified, so an existing
-// one is never guessed at: Save asks for explicit confirmation, backs it
-// up as .bak-pocket-arcade, removes it, then writes the controls.
+// Save writes DIP/core options to Settings persist. Control remap
+// writes the Pocket's own input_persist format (verified from a real
+// World Warrior file, Syl 2026-12-15): per version
+// Settings/<core>/Input/<slot-0 asset path>.json, whole core
+// Settings/<core>/Input/_core/input_persist.json, as
+// {input_persist:{magic:"APF_VER_1",mappings:[{id,remap}],type:1}}.
+// Rename still edits the Input preset / core input.json names.
 let SETTINGS = null, SETTINGS_PROMISE = null;
 function ensureSettings(){
   if (SETTINGS) return Promise.resolve(SETTINGS);
@@ -2370,6 +2372,12 @@ const GO_KEYMAP = { pad_btn_a: "A", pad_btn_b: "B", pad_btn_x: "X", pad_btn_y: "
   pad_trig_l1: "L", pad_trig_r1: "R", pad_trig_l2: "Z", pad_trig_r2: "C",
   pad_btn_start: "Start",
   pad_btn_select: "Select", pad_face_start: "Start", pad_face_select: "Select" };
+// input_persist remap values are PAD bit indexes. Visual keys name
+// positions, not letters: X=left, Y=top, A=right, B=bottom (Syl's
+// World Warrior hardware test: LP remap 7 = left, MP remap 6 = top,
+// SP remap 10 / HK remap 11 = dock-only upper/lower-right).
+const GO_REMAP_VISUAL = { 4: "A", 5: "B", 6: "Y", 7: "X", 8: "L", 9: "R",
+  10: "Z", 11: "C", 14: "Select", 15: "Start" };
 function goNum(v){
   if (typeof v === "number") return Math.trunc(v);
   if (typeof v === "boolean") return v ? 1 : 0;
@@ -2768,6 +2776,7 @@ async function openGameOptions(r){
     if (!state?.mounted) return "Author defaults shown. Mount your SD card to read and save its Presets/Settings state.";
     const notes = [];
     const inputDoc = entry.input?.[1] === 2 ? state.presetInputDoc : state.coreInputDoc;
+    let cardAssign = null, cardNames = null;
     if (inputDoc){
       const mappings = inputDoc.input?.controllers?.[0]?.mappings || [];
       const assign = {}, names = { ...draft.defaultNames };
@@ -2794,10 +2803,32 @@ async function openGameOptions(r){
         const visual = item.visual && !assign[item.visual] ? item.visual : "__other";
         (assign[visual] = assign[visual] || []).push(idx);
       });
-      draft.savedAssign = assign; draft.savedNames = names;
-      draft.savedControls = deriveControls(assign, names, draft.authorItems).map;
+      cardAssign = assign; cardNames = names;
       state.unknownInputMappings = unknown;
       notes.push(entry.input?.[1] === 2 ? "controls preset on card" : "core controls on card");
+    }
+    // The Pocket's saved remap overrides the preset/core definition,
+    // by mapping id. This is what the Controls menu on the Pocket
+    // writes, so it wins for display exactly as it wins on hardware.
+    const inputPersistDoc = entry.input?.[1] === 2 ? state.inputPersistDoc : state.coreInputPersistDoc;
+    const persistMappings = inputPersistDoc?.input_persist?.mappings;
+    if (Array.isArray(persistMappings) && persistMappings.length){
+      if (!cardAssign){ cardAssign = cloneAssign(draft.defaultAssign); cardNames = { ...draft.defaultNames }; }
+      let applied = 0;
+      for (const m of persistMappings){
+        const idx = draft.authorItems.findIndex(item => String(item.id) === String(m.id));
+        if (idx < 0) continue;
+        for (const k of Object.keys(cardAssign))
+          cardAssign[k] = cardAssign[k].filter(i => i !== idx);
+        const visual = GO_REMAP_VISUAL[goNum(m.remap)] || "__other";
+        (cardAssign[visual] = cardAssign[visual] || []).push(idx);
+        applied++;
+      }
+      if (applied) notes.push("saved Pocket control mapping read");
+    } else if (state.inputPersistInvalid) notes.push("saved Pocket control mapping could not be read");
+    if (cardAssign){
+      draft.savedAssign = cardAssign; draft.savedNames = cardNames;
+      draft.savedControls = deriveControls(cardAssign, cardNames, draft.authorItems).map;
     }
     let cardDips = null;
     const interactDoc = entry.interact?.[1] === 2 ? state.presetInteractDoc : null;
@@ -2823,8 +2854,6 @@ async function openGameOptions(r){
     }
     if (cardDips && Object.keys(cardDips).length)
       draft.savedDips = { ...draft.defaultDips, ...cardDips };
-    if (state.inputPersistExists)
-      notes.push("saved Pocket control mapping found");
     if (!state.coreInstalled) notes.push("core not installed on card");
     else if ((entry.input?.[1] === 2 || entry.interact?.[1] === 2) && !state.instanceExists)
       notes.push("this version is not installed on card");
@@ -2891,29 +2920,12 @@ async function openGameOptions(r){
     dipBox.innerHTML = dipsHtml(); wireDips(); selectedControl = null; stopCarry();
     renderControls(`Options reset to author defaults for ${entryLabel(activeEntry)} (draft only — press Save to remove saved persist values and restore the author preset).`);
   });
-  let inputPersistConfirmOpen = false;
-  const confirmInputPersistRemoval = async () => {
-    inputPersistConfirmOpen = true;
-    try {
-      return await askConfirm("Replace the control mapping saved on the Pocket for this core?\n\n"
-        + "Your new controls will be saved instead.",
-        "Replace and Save", true);
-    } finally { inputPersistConfirmOpen = false; }
-  };
   saveBtn.addEventListener("click", async () => {
     if (saving || saveBtn.disabled) return;
     closeRename(true);
     const controlsDirty = resetRequested
       || JSON.stringify(controlAssign) !== JSON.stringify(savedAssign)
       || JSON.stringify(controlNames) !== JSON.stringify(savedNames);
-    let removeInputPersist = false;
-    if (controlsDirty && activeEntry.input?.[1] && cardState?.inputPersistExists){
-      if (!(await confirmInputPersistRemoval())){
-        renderControls("Save cancelled — your draft is kept.");
-        return;
-      }
-      removeInputPersist = true;
-    }
     saving = true; versionSel.disabled = true; renderControls("Saving settings to the SD card…");
     try {
       const targetOf = idx => Object.keys(controlAssign).find(k => k !== "__other" && controlAssign[k].includes(idx)) || null;
@@ -2923,27 +2935,14 @@ async function openGameOptions(r){
         candidates: candidatePaths(activeEntry),
         inputScope: activeEntry.input?.[1] || 0,
         interactScope: activeEntry.interact?.[1] || 0,
-        reset: resetRequested, removeInputPersist,
+        reset: resetRequested,
         controls: authorItems.map((item, idx) => ({ ...item, authorName: item.name, name: controlNames[idx],
           target: targetOf(idx), savedName: savedNames[idx], savedTarget: savedTargetOf(idx) })),
         dips: activeC.vars.map((v, i) => ({ id: v[0], name: v[1], type: v[2],
           val: Number(dipMap[i]), savedVal: Number(savedDips[i]),
           defaultVal: Number(defaultDips[i]), persist: !!v[5], options: v[4].length })),
       };
-      let result = await window.pilotSaveSettings(payload);
-      if (!result?.ok && result?.needsInputPersistConfirmation && !removeInputPersist){
-        // The file appeared (or was missed) after card state was read:
-        // ask now, then retry the same Save once.
-        renderControls("Confirmation needed before saving controls…");
-        if (!(await confirmInputPersistRemoval())){
-          saving = false; versionSel.disabled = false;
-          renderControls("Save cancelled — your draft is kept.");
-          return;
-        }
-        removeInputPersist = true; payload.removeInputPersist = true;
-        renderControls("Saving settings to the SD card…");
-        result = await window.pilotSaveSettings(payload);
-      }
+      const result = await window.pilotSaveSettings(payload);
       if (!result?.ok) throw new Error(result?.message || "Save failed.");
       savedAssign = cloneAssign(controlAssign); savedNames = { ...controlNames };
       savedControls = { ...controlMap }; savedDips = { ...dipMap };
@@ -2953,7 +2952,6 @@ async function openGameOptions(r){
       if (draft) Object.assign(draft, snapshotDraft());
       dipBox.innerHTML = dipsHtml(); wireDips();
       if (cardState && typeof result.hasPersist === "boolean") cardState.hasPersist = result.hasPersist;
-      if (cardState && result.inputPersistRemoved) cardState.inputPersistExists = false;
       saving = false; versionSel.disabled = false;
       renderControls(result.message);
     } catch (e) {
@@ -2970,7 +2968,6 @@ async function openGameOptions(r){
     if (focusSegment) panel.querySelector(`[data-govisualmode="${mode}"]`)?.focus();
   };
   onKey = e => {
-    if (inputPersistConfirmOpen) return; // the confirmation modal owns the keyboard
     if (e.key === "Escape"){
       e.preventDefault(); e.stopPropagation();
       if (renameEditor) closeRename(false);
@@ -4337,7 +4334,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-15 10:16";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-15 10:34";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
 function syncSiteVersion(){ const th = document.querySelector("#tablewrap th.c-snap"); if (th) th.innerHTML = IS_ADMIN ? `<span style="font-size:10px;font-weight:400;color:var(--muted);white-space:nowrap" title="Site version (admin only)">${SITE_VERSION}</span>` : ""; }
 let OVERRIDES = {};        // key -> {fields, updated_at}
 let OVERRIDE_NOTES = {};   // key -> note text carried by an override
@@ -9433,16 +9430,20 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   }
 
   // APF finds per-game Controls/DIP by mirroring the instance JSON's
-  // full asset path under Presets/<core>/Input|Interact/ and
-  // Settings/<core>/Interact/. Moving a JSON into a genre folder
-  // without its mirror files makes Controls inert on the Pocket
-  // (CPS1/CPS2, Syl 2026-12-15), so Organize/Restore/Repair align
-  // all three trees. Existing destination files are never
-  // overwritten: they may carry the user's remaps/renames/DIP values.
+  // full asset path under Presets/<core>/Input|Interact/,
+  // Settings/<core>/Interact/ and Settings/<core>/Input/ (the
+  // Pocket's saved remap). Moving a JSON into a genre folder without
+  // its mirror files makes Controls inert on the Pocket (CPS1/CPS2,
+  // Syl 2026-12-15), so Organize/Restore/Repair align all four
+  // trees. The file at the instance's real path wins; existing
+  // destination files are never overwritten: they may carry the
+  // user's remaps/renames/DIP values. A differing stale copy at the
+  // old path is left for Clean orphan JSONs.
   const MIRROR_FILES = [
     { kind: "Input", parts: (coreId, asset) => ["Presets", coreId, "Input", ...asset] },
     { kind: "Interact", parts: (coreId, asset) => ["Presets", coreId, "Interact", ...asset] },
     { kind: null, parts: (coreId, asset) => ["Settings", coreId, "Interact", ...asset] },
+    { kind: null, inputPersist: true, parts: (coreId, asset) => ["Settings", coreId, "Input", ...asset] },
   ];
   async function cardFileBytes(parts){
     const dir = await getDir(SD, parts.slice(0, -1), false);
@@ -9468,10 +9469,13 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   // Syl 2026-12-15): a usable source replaces it, after a one-time
   // .bak-pocket-arcade backup. Unparseable files are kept as-is --
   // they may be user-edited in a form we cannot judge.
-  function presetUsable(kind, bytes){
-    if (!kind || !bytes || !bytes.length) return !!bytes && bytes.length > 0;
+  function presetUsable(kind, bytes, inputPersist){
+    if (!bytes || !bytes.length) return false;
+    if (!kind && !inputPersist) return true;
     let doc;
     try { doc = JSON.parse(new TextDecoder().decode(bytes)); } catch (e) { return true; }
+    if (inputPersist)
+      return Array.isArray(doc.input_persist?.mappings) && doc.input_persist.mappings.length > 0;
     if (kind === "Input"){
       const ctrls = (doc.input && doc.input.controllers) || [];
       return ctrls.some(c => ((c && c.mappings) || []).length > 0);
@@ -9512,14 +9516,14 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
         const bytes = await cardFileBytes(parts);
         if (bytes) found.push({ asset, parts, bytes });
       }
-      if (dest && presetUsable(mirror.kind, dest)){
+      if (dest && presetUsable(mirror.kind, dest, mirror.inputPersist)){
         stats.kept++;
         for (const f of found)
           if (sameBytes(dest, f.bytes) && !(await cardFileBytes(["Assets", ...f.asset])))
             await removeCardFile(f.parts);
         continue;
       }
-      const usable = found.filter(f => presetUsable(mirror.kind, f.bytes));
+      const usable = found.filter(f => presetUsable(mirror.kind, f.bytes, mirror.inputPersist));
       if (dest && !usable.length){
         // Only dummy/empty copies exist (author design, e.g. CPS2
         // DIP): nothing usable to align, do not report missing.
@@ -10062,18 +10066,20 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   // {interact_persist:{magic:"APF_VER_1",variables:[{id,type,val}]}} —
   // verified against real Pocket-written files. Unknown variable ids
   // are merged/preserved, never dropped.
-  // Controls: the Pocket's own Settings/<core>/Input/_core/
-  // input_persist.json format is NOT verified (no real sample), so it
-  // is never guessed or written. Remap/rename instead edit the
-  // definition the Pocket reads — Presets/<core>/Input/<asset>.json
-  // per version, Cores/<core>/input.json whole-core — with a one-time
-  // .bak-pocket-arcade backup. If input_persist.json exists it would
-  // override that definition: after explicit user confirmation it is
-  // backed up (.bak-pocket-arcade, never overwritten) and removed,
-  // then the controls are saved. DIP-only saves never touch it.
+  // Controls: remap writes the Pocket's own input_persist format,
+  // verified from Syl's real World Warrior file (2026-12-15):
+  // Settings/<core>/Input/<slot-0 asset path>.json per version,
+  // Settings/<core>/Input/_core/input_persist.json whole-core,
+  // {input_persist:{magic:"APF_VER_1",mappings:[{id,remap}],type:1}}
+  // with remap = PAD bit index. Unknown mapping ids/fields are
+  // preserved. Rename edits names in Presets/<core>/Input/<asset>.json
+  // or Cores/<core>/input.json. One-time .bak-pocket-arcade backups.
+  // DIP-only saves never touch input persist.
   const SETTINGS_CANON_KEY = { A: "pad_btn_a", B: "pad_btn_b", X: "pad_btn_x", Y: "pad_btn_y",
     L: "pad_trig_l", R: "pad_trig_r", Z: "pad_trig_l2", C: "pad_trig_r2",
     Start: "pad_btn_start", Select: "pad_btn_select" };
+  const SETTINGS_VISUAL_REMAP = { A: 4, B: 5, Y: 6, X: 7, L: 8, R: 9,
+    Z: 10, C: 11, Select: 14, Start: 15 };
   function settingsTargetKey(item, target){
     if (!target || target === item.visual) return item.key;
     const k = item.key;
@@ -10108,6 +10114,17 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       const doc = await readCardJSON(parts);
       if (doc) persistDocs.push({ rel, parts, doc });
     }
+    const inputPersistDocs = [];
+    for (const rel of rels){
+      const parts = ["Settings", coreDir, "Input", ...rel.split("/")];
+      const file = await readCardFile(parts);
+      if (file) inputPersistDocs.push({ rel, parts, doc: await readCardJSON(parts) });
+    }
+    const coreInputPersistParts = ["Settings", coreDir, "Input", "_core", "input_persist.json"];
+    const coreInputPersistFile = await readCardFile(coreInputPersistParts);
+    const coreInputPersistDoc = coreInputPersistFile ? await readCardJSON(coreInputPersistParts) : null;
+    const inputPersistInvalid = [...inputPersistDocs.map(d => d.doc), ...(coreInputPersistFile ? [coreInputPersistDoc] : [])]
+      .some(doc => !doc || !doc.input_persist || !Array.isArray(doc.input_persist.mappings));
     const coreInputParts = ["Cores", coreDir, "input.json"];
     const coreInteractPersistParts = ["Settings", coreDir, "Interact", "interact_persist.json"];
     const coreInteractPersistDoc = await readCardJSON(coreInteractPersistParts);
@@ -10119,8 +10136,11 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       coreInputDoc: await readCardJSON(coreInputParts),
       coreInputExists: !!(await readCardFile(coreInputParts)),
       coreInteractPersistDoc,
-      hasPersist: persistDocs.length > 0 || !!coreInteractPersistDoc,
-      inputPersistExists: !!(await readCardFile(["Settings", coreDir, "Input", "_core", "input_persist.json"])) };
+      inputPersistDoc: inputPersistDocs[0]?.doc || null, inputPersistDocs,
+      coreInputPersistDoc, inputPersistInvalid,
+      hasPersist: persistDocs.length > 0 || !!coreInteractPersistDoc
+        || inputPersistDocs.length > 0 || !!coreInputPersistFile,
+      inputPersistExists: inputPersistDocs.length > 0 || !!coreInputPersistFile };
   }
   async function settingsReleaseFiles(coreDir){
     const map = await loadPlat2Core();
@@ -10165,10 +10185,25 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   }
   // Install the author Preset for one installed game if absent; an
   // existing preset (possibly user-edited) is never overwritten here.
-  async function settingsEnsurePreset(kind, coreDir, rel, sourceRel, releaseRef, report){
+  async function settingsEnsurePreset(kind, coreDir, rel, sourceRel, releaseRef, report, cardRel){
     const parts = ["Presets", coreDir, kind, ...rel.split("/")];
     const existing = await readCardFile(parts);
     if (existing) return { parts, doc: await readCardJSON(parts), installed: false };
+    // Instance filed in a genre folder, preset still at the old
+    // root path: align the card copy (edited names preserved)
+    // instead of downloading the author release.
+    if (cardRel && cardRel !== rel){
+      const staleParts = ["Presets", coreDir, kind, ...cardRel.split("/")];
+      const stale = await readCardFile(staleParts);
+      if (stale){
+        const data = new Uint8Array(await stale.arrayBuffer());
+        await writeFile(SD, parts, data);
+        const back = await readCardFile(parts);
+        if (!back || back.size !== data.length) throw new Error("Preset write verification failed for " + parts.join("/"));
+        report.written.push(parts.join("/") + " (preset aligned from " + staleParts.join("/") + ")");
+        return { parts, doc: await readCardJSON(parts), installed: true };
+      }
+    }
     if (!releaseRef.files) releaseRef.files = await settingsReleaseFiles(coreDir);
     // The instance may sit in a genre folder on the card while the
     // release preset mirrors the release layout: read from the
@@ -10182,31 +10217,8 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     report.written.push(parts.join("/") + " (author preset installed)");
     return { parts, doc: await readCardJSON(parts), installed: true };
   }
-  // Remove input_persist.json only with its exact current content in
-  // the .bak-pocket-arcade backup: an existing backup with different
-  // content is never overwritten, and nothing is deleted then.
-  async function settingsRemoveInputPersist(parts, report){
-    const text = await readCardText(parts);
-    if (text === null) return;
-    const bak = [...parts.slice(0, -1), parts[parts.length - 1] + ".bak-pocket-arcade"];
-    const bakText = await readCardText(bak);
-    if (bakText !== null && bakText !== text)
-      throw new Error("Backup " + bak.join("/") + " already exists with different content — refusing to overwrite it or delete "
-        + parts.join("/") + ". Rename or remove that backup first, then Save again.");
-    if (bakText === null){
-      await writeFile(SD, bak, new TextEncoder().encode(text));
-      if (await readCardText(bak) !== text) throw new Error("Backup verification failed for " + parts.join("/"));
-      report.backups.push(bak.join("/"));
-    }
-    const dir = await getDir(SD, parts.slice(0, -1), false);
-    const fh = dir && await getFileH(dir, parts[parts.length - 1]);
-    if (fh) await dir.removeEntry(fh.name);
-    if (await readCardFile(parts)) throw new Error("Could not delete " + parts.join("/"));
-    report.deleted.push(parts.join("/"));
-    report.inputPersistRemoved = true;
-  }
   async function pilotSaveSettings(payload){
-    const report = { written: [], deleted: [], backups: [], inputPersistRemoved: false };
+    const report = { written: [], deleted: [], backups: [] };
     try {
       if (!SD) return { ok: false, message: "Mount your SD card first." };
       const { entry, candidates, inputScope, interactScope, reset } = payload;
@@ -10220,19 +10232,30 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       const controlsDirty = reset || payload.controls.some(c =>
         c.target !== c.savedTarget || c.name !== c.savedName);
       const dipsDirty = reset || payload.dips.some(d => d.persist && d.options && d.val !== d.savedVal);
-      const inputPersistParts = ["Settings", coreDir, "Input", "_core", "input_persist.json"];
-      if (controlsDirty && inputScope && state.inputPersistExists && !payload.removeInputPersist)
-        return { ok: false, needsInputPersistConfirmation: true, inputPersistPath: inputPersistParts.join("/"),
-          message: "Control changes were not saved yet: " + inputPersistParts.join("/")
-          + " exists on the card and would override the Input preset. Confirm backing it up as "
-          + inputPersistParts.join("/") + ".bak-pocket-arcade and removing it, then Save again. "
-          + "DIP/option changes can still be saved on their own." };
       const releaseRef = { files: null };
-      // --- Controls: edit Input preset / core input.json ---
+      // --- Controls: remap -> input_persist, rename -> preset names ---
       if (inputScope && controlsDirty){
+        const remapDirty = reset || payload.controls.some(c => c.target !== c.savedTarget);
+        const nameDirty = reset || payload.controls.some(c => c.name !== c.savedName);
+        // Validate every input-persist file we may touch before any
+        // write, so a malformed saved mapping is never overwritten.
+        const persistTargets = inputScope === 2
+          ? [...new Set([rel, ...state.inputPersistDocs.map(d => d.rel)])]
+            .map(r => ["Settings", coreDir, "Input", ...r.split("/")])
+          : [["Settings", coreDir, "Input", "_core", "input_persist.json"]];
+        const persistExisting = [];
+        if (remapDirty){
+          for (const parts of persistTargets){
+            const file = await readCardFile(parts);
+            const doc = file ? await readCardJSON(parts) : null;
+            if (file && (!doc || !doc.input_persist || !Array.isArray(doc.input_persist.mappings)))
+              return { ok: false, message: "The saved Pocket control mapping is not valid JSON — left untouched: " + parts.join("/") };
+            persistExisting.push({ parts, doc });
+          }
+        }
         let parts, doc;
         if (inputScope === 2){
-          const ensured = await settingsEnsurePreset("Input", coreDir, rel, entry.path, releaseRef, report);
+          const ensured = await settingsEnsurePreset("Input", coreDir, rel, entry.path, releaseRef, report, state.presetInputRel);
           parts = ensured.parts; doc = ensured.doc;
           if (!doc){
             if (ensured.missing) return { ok: false, message: "The author release has no Input preset for this version, so controls cannot be saved safely." + (report.written.length ? " Already written: " + report.written.join(", ") + "." : "") };
@@ -10251,28 +10274,76 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
           if (byId.has(k)) return { ok: false, message: "Duplicate control id " + k + " in " + parts.join("/") + " — left untouched." };
           byId.set(k, m);
         }
-        for (const c of payload.controls){
-          const m = byId.get(String(c.id));
-          if (!m) return { ok: false, message: "Control id " + c.id + " (" + c.name + ") is not in " + parts.join("/") + " — controls not written."
-            + (report.written.length ? " Already written: " + report.written.join(", ") + "." : "") };
-          if (reset){ m.name = c.authorName || m.name; m.key = c.key; }
-          else { m.name = String(c.name).slice(0, 19); if (c.target) m.key = settingsTargetKey(c, c.target); }
+        for (const c of payload.controls)
+          if (!byId.has(String(c.id)))
+            return { ok: false, message: "Control id " + c.id + " (" + c.name + ") is not in " + parts.join("/") + " — controls not written."
+              + (report.written.length ? " Already written: " + report.written.join(", ") + "." : "") };
+        if (nameDirty){
+          for (const c of payload.controls){
+            const m = byId.get(String(c.id));
+            if (reset){ m.name = c.authorName || m.name; m.key = c.key; }
+            else m.name = String(c.name).slice(0, 19);
+          }
+          if (!(reset && inputScope === 2 && report.written.some(w => w.startsWith(parts.join("/")))))
+            await settingsWriteJSON(parts, doc, report);
         }
-        // Confirmed removal happens only now, after the Input
-        // definition was found and validated, just before writing it.
-        if (state.inputPersistExists){
-          await settingsRemoveInputPersist(inputPersistParts, report);
-          state.inputPersistExists = false;
+        if (remapDirty){
+          const known = new Set(payload.controls.map(c => String(c.id)));
+          if (reset){
+            // Reset removes our known ids from every candidate path;
+            // unknown ids (other definitions) are preserved.
+            for (const { parts: pParts, doc: pDoc } of persistExisting){
+              if (!pDoc) continue;
+              const kept = pDoc.input_persist.mappings.filter(m => !known.has(String(m.id)));
+              if (kept.length === pDoc.input_persist.mappings.length) continue;
+              if (!kept.length){ await settingsDeleteFile(pParts, report); continue; }
+              pDoc.input_persist.mappings = kept;
+              await settingsWriteJSON(pParts, pDoc, report);
+            }
+          } else {
+            const main = persistExisting[0];
+            const pDoc = main.doc && main.doc.input_persist ? main.doc
+              : { input_persist: { magic: "APF_VER_1", mappings: [], type: 1 } };
+            if (!pDoc.input_persist.magic) pDoc.input_persist.magic = "APF_VER_1";
+            if (pDoc.input_persist.type === undefined) pDoc.input_persist.type = 1;
+            const old = [...pDoc.input_persist.mappings,
+              ...persistExisting.slice(1).flatMap(x => x.doc?.input_persist?.mappings || [])];
+            const out = [];
+            for (const c of payload.controls){
+              const remap = SETTINGS_VISUAL_REMAP[c.target];
+              if (remap !== undefined) out.push({ id: c.id, remap });
+              else {
+                // Non-representable control (d-pad, L3/R3, unknown):
+                // keep any saved Pocket mapping for it as-is.
+                const hit = old.find(m => String(m.id) === String(c.id));
+                if (hit) out.push({ ...hit });
+              }
+            }
+            for (const m of old)
+              if (!known.has(String(m.id)) && !out.some(x => String(x.id) === String(m.id)))
+                out.push({ ...m });
+            pDoc.input_persist.mappings = out;
+            await settingsWriteJSON(main.parts, pDoc, report);
+            // Migrate away stale-path copies of known ids (instance
+            // moved into/out of a genre folder) so they cannot
+            // resurrect an old mapping; unknown ids stay.
+            for (const stale of persistExisting.slice(1)){
+              if (!stale.doc) continue;
+              const kept = stale.doc.input_persist.mappings.filter(m => !known.has(String(m.id)));
+              if (kept.length === stale.doc.input_persist.mappings.length) continue;
+              if (!kept.length){ await settingsDeleteFile(stale.parts, report); continue; }
+              stale.doc.input_persist.mappings = kept;
+              await settingsWriteJSON(stale.parts, stale.doc, report);
+            }
+          }
         }
-        if (!(reset && inputScope === 2 && report.written.some(w => w.startsWith(parts.join("/")))))
-          await settingsWriteJSON(parts, doc, report);
       }
       // --- DIP/options: Interact persist, unknown ids preserved ---
       if (interactScope && (dipsDirty || reset)){
         const known = new Map(payload.dips.filter(d => d.persist && d.options)
           .map(d => [String(d.id), d]));
         if (interactScope === 2){
-          const ensured = await settingsEnsurePreset("Interact", coreDir, rel, entry.path, releaseRef, report);
+          const ensured = await settingsEnsurePreset("Interact", coreDir, rel, entry.path, releaseRef, report, state.presetInteractRel);
           if (!ensured.doc && !ensured.missing)
             return { ok: false, message: "The Interact preset on the card is not valid JSON — left untouched: " + ensured.parts.join("/")
               + (report.written.length ? " Already written: " + report.written.join(", ") + "." : "") };
@@ -10456,8 +10527,11 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   // Aussi les doublons d'une meme version sous un ancien nom
   // (Euro/Europe, Syl 2026-12-15), ROM presente ou non, et les
   // presets Controls/DIP orphelins sous Presets/<core>/Input et
-  // Interact : miroir exact d'un JSON supprime, ou sans JSON
-  // correspondant. Confirmation unique avec les comptes exacts.
+  // Interact, plus les remaps sauvegardes sous Settings/<core>/Input :
+  // miroir exact d'un JSON supprime, sans JSON correspondant, ou
+  // copie perimee a l'ancien chemin quand le fichier au chemin reel
+  // de l'instance existe deja (racine vs genre, Syl 2026-12-15).
+  // Confirmation unique avec les comptes exacts.
   async function cleanOrphans(pid, core, collect){
     const realPid = core.pid || pid;
     const base = await getDir(SD, ["Assets", realPid, core.coreId], false);
@@ -10596,9 +10670,40 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       };
       await walkPresets(presetBase, [realPid], 0);
     }
+    // Saved remaps (Settings/<core>/Input/<asset>.json): same rules,
+    // plus the stale-copy case -- World Warrior filed in Vs. Fighting
+    // with a mapping at both genre (real, wins) and root (stale).
+    // A sole misplaced copy is kept: Repair can still align it.
+    const inputBase = await getDir(SD, ["Settings", core.coreId, "Input", realPid], false);
+    if (inputBase){
+      const walkInput = async (dir, relParts, depth) => {
+        if (depth > 5) return;
+        for await (const h of dir.values()){
+          if (h.kind === "directory"){ await walkInput(h, [...relParts, h.name], depth + 1); continue; }
+          if (!h.name.toLowerCase().endsWith(".json") || h.name.startsWith("._")) continue;
+          const asset = [...relParts, h.name];
+          const key = asset.join("/").toLowerCase();
+          const linked = removalAssets.get(key) || null;
+          if (!linked && survivingAssets.has(key)) continue;
+          if (!linked && await cardFileBytes(["Assets", ...asset])) continue;
+          if (!linked){
+            const sameName = surviving.filter(e => e.name.toLowerCase() === h.name.toLowerCase());
+            let effective = false;
+            for (const e of sameName)
+              if (await cardFileBytes(["Settings", core.coreId, "Input", ...assetOf(e)])){ effective = true; break; }
+            if (sameName.length && !effective) continue; // sole copy: Repair aligns it
+          }
+          presetOrphans.push({
+            dir, name: h.name, kind: "InputPersist", linked,
+            rel: ["Settings", core.coreId, "Input", ...asset].join("/"),
+          });
+        }
+      };
+      await walkInput(inputBase, [realPid], 0);
+    }
     presetOrphans.sort((a, b) => a.rel.localeCompare(b.rel));
     if (!removal.length && !presetOrphans.length){
-      askAlert("No orphan game JSONs or Controls/DIP presets — every JSON on the card has its ROM present, no duplicate copy of a filed version was found, and every Input/Interact preset matches a game JSON.");
+      askAlert("No orphan game JSONs, Controls/DIP presets or saved control mappings — every JSON on the card has its ROM present, no duplicate copy of a filed version was found, and every preset/mapping matches a game JSON at its real path.");
       return;
     }
     const sampleOf = list => list.slice(0, 5).map(o => o.rel.replace(/\.json$/, "")).join(", ")
@@ -10612,15 +10717,15 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       dupOnly.length + " duplicate game JSON(s) are older copies of a version already on the card (for example Euro beside the filed Europe copy). The current copy stays; only these duplicates go.\n\n"
       + sampleOf(dupOnly));
     if (presetOrphans.length) sections.push(
-      presetOrphans.length + " orphan Controls/DIP preset(s) in Presets/" + core.coreId
-      + "/Input and Interact match no game JSON, or match a JSON being removed above. Presets for installed games stay untouched.\n\n"
+      presetOrphans.length + " orphan Controls/DIP preset(s) / saved control mapping(s) in Presets/" + core.coreId
+      + "/Input and Interact and Settings/" + core.coreId + "/Input match no game JSON at its real path, match a JSON being removed above, or are stale copies at an old path. Files for installed games at their real path stay untouched.\n\n"
       + presetOrphans.slice(0, 5).map(o => o.rel).join(", ")
       + (presetOrphans.length > 5 ? ", …" : ""));
     const yes = await askConfirm(
       sections.join("\n\n") + "\n\n"
       + kept.length + " JSON(s) with their ROM present stay untouched. Installing a game again brings its JSON and presets back.",
       presetOrphans.length
-        ? "Remove " + removal.length + " JSON(s) and " + presetOrphans.length + " preset(s)"
+        ? "Remove " + removal.length + " JSON(s) and " + presetOrphans.length + " preset/mapping file(s)"
         : "Remove " + removal.length + (dupOnly.length ? " orphan/duplicate JSON(s)" : " orphan JSON(s)"), true);
     if (!yes) return;
     showBar();
@@ -10644,7 +10749,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     invalidateScan(pid);
     collect("Removed " + n + (dupOnly.length ? " orphan/duplicate game JSON(s)." : " orphan game JSON(s).")
       + (presetOrphans.length
-        ? " Removed " + presetRemoved + " orphan Controls/DIP preset(s)"
+        ? " Removed " + presetRemoved + " orphan Controls/DIP preset/mapping file(s)"
           + (presetKept ? "; " + presetKept + " kept because their game JSON could not be removed" : "") + "."
         : "")
       + " " + kept.length + " installed game(s) kept.", "ok");
