@@ -4368,7 +4368,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-15 13:42";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-15 13:44";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
 function syncSiteVersion(){ const th = document.querySelector("#tablewrap th.c-snap"); if (th) th.innerHTML = IS_ADMIN ? `<span style="font-size:10px;font-weight:400;color:var(--muted);white-space:nowrap" title="Site version (admin only)">${SITE_VERSION}</span>` : ""; }
 let OVERRIDES = {};        // key -> {fields, updated_at}
 let OVERRIDE_NOTES = {};   // key -> note text carried by an override
@@ -4577,7 +4577,13 @@ async function afProcessImage(file, field){
   }
   const canvas = document.createElement("canvas");
   const ctx = canvas.getContext("2d");
-  if (!tw) { canvas.width = bmp.width; canvas.height = bmp.height; ctx.drawImage(bmp, 0, 0); }
+  // Pad onto the base image's canvas only when the upload has (nearly)
+  // the same aspect. A different aspect is a deliberate reframing
+  // (e.g. World Rally 2 single screen 385x240 vs the dual-cabinet
+  // 771x240 base): keep its native size instead of black-padding it
+  // back into the old frame (Syl, 2026-12-15).
+  const pad = tw && Math.abs(bmp.width / bmp.height - tw / th) / (tw / th) <= 0.02;
+  if (!pad) { canvas.width = bmp.width; canvas.height = bmp.height; ctx.drawImage(bmp, 0, 0); }
   else {
     canvas.width = tw; canvas.height = th;
     ctx.fillStyle = "#000"; ctx.fillRect(0, 0, tw, th);
