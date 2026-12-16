@@ -4467,7 +4467,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-15 21:45";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-15 22:38";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
 function syncSiteVersion(){ const th = document.querySelector("#tablewrap th.c-snap"); if (th) th.innerHTML = IS_ADMIN ? `<span style="font-size:10px;font-weight:400;color:var(--muted);white-space:nowrap" title="Site version (admin only)">${SITE_VERSION}</span>` : ""; }
 let OVERRIDES = {};        // key -> {fields, updated_at}
 let OVERRIDE_NOTES = {};   // key -> note text carried by an override
@@ -10440,6 +10440,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       }
       L(coreWasThere ? "Missing platform file added." : "Core installed (" + n + " files). Existing platform files and Presets/ untouched.", "ok");
     }
+    await ensureJtbeta(core.coreId, dbPid, L, main);
     let jsonName = main.title + ".json";
     let relKey = "Assets/" + pid + "/" + core.coreId + "/" + jsonName;
     let altKey = "Assets/" + pid + "/" + core.coreId + "/_alternatives/" + jsonName;
@@ -12380,6 +12381,42 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       localStorage.setItem("padb_card", JSON.stringify(CARD));
     } catch (e) {}
   }
+  // Cores beta Jotego (Patreon) : le core ne demarre que si
+  // jtbeta.zip est a la racine de la SD (Syl, 2026-12-15). On
+  // autorise son depot depuis la ROM library : copie a la racine
+  // s'il y manque, jamais ecrase s'il y est deja (celui de Syl y
+  // est), message clair s'il est introuvable. Jotego seulement :
+  // les cores Patreon COC ont un autre mecanisme, pas touche.
+  async function ensureJtbeta(coreId, pid, logFn, version){
+    if (!SD || !/^jotego\./i.test(coreId || "")) return true;
+    const beta = version
+      ? (version.patreon_cores || []).map(ppid).includes(ppid(pid))
+      : (typeof DATA !== "undefined" && DATA && DATA.some(r =>
+          (r.versions || []).some(v => (v.patreon_cores || []).map(ppid).includes(ppid(pid)))));
+    if (!beta) return true;
+    const L = logFn || plog;
+    try {
+      if (await getFileH(SD, "jtbeta.zip")){
+        L("jtbeta.zip already at the root of the SD card \u2014 kept as is.", "ok");
+        return true;
+      }
+      const src = LIB ? await findFile(LIB, "jtbeta.zip", 0) : null;
+      if (!src){
+        L("This Jotego beta core needs jtbeta.zip at the root of the SD card. Add jtbeta.zip to your ROM library folder and install again \u2014 it will be copied there for you.", "err");
+        return false;
+      }
+      const bytes = new Uint8Array(await (await src.getFile()).arrayBuffer());
+      await writeFile(SD, ["jtbeta.zip"], bytes);
+      const back = await getFileH(SD, "jtbeta.zip");
+      const size = back ? (await back.getFile()).size : -1;
+      if (size !== bytes.length) throw new Error("written file is " + size + " bytes, expected " + bytes.length);
+      L("jtbeta.zip copied from your ROM library to the root of the SD card (" + bytes.length.toLocaleString("en-US") + " bytes).", "ok");
+      return true;
+    } catch (e) {
+      L("Could not copy jtbeta.zip to the root of the SD card: " + e.message, "err");
+      return false;
+    }
+  }
   async function installCore(pid, logFn, prog){
     const L = logFn || plog;
     const core = await resolveCore(pid);
@@ -12427,6 +12464,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     if (prog) prog.done();
     if (already) L(core.coreId + " is already installed" + (platTodo.length ? " — missing platform file added." : "."), "ok");
     if (!already){ noteCoreVersion(core.coreId, (core.releases && core.releases[0] && core.releases[0].v) || ""); if (typeof markCardDirty === "function") markCardDirty(); }
+    await ensureJtbeta(core.coreId, pid, L);
     if (already) {} else L(core.coreId + " installed (" + n + " files" + (platTodo.length ? "; " + platTodo.length + " platform file(s) added" : "") + (platKept ? "; " + platKept + " platform file(s) already on the card, kept" : "") + "; Presets/ skipped).", "ok");
     return true;
   }
@@ -13577,6 +13615,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     barProg.done();
     noteCoreVersion(core.coreId, version);
     batchLog("✓ " + core.coreId + " " + version + " installed (" + n + " files).", "ok");
+    await ensureJtbeta(core.coreId, pid, batchLog);
     refreshCvBtns(); refreshRowStates();
     if (typeof renderCoreHead === "function") renderCoreHead();
     return true;
