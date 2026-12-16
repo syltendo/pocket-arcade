@@ -3581,6 +3581,20 @@ function setShot(m){ DISP.shot = m; saveDisp(); applyDisp(); }
 const LS_KEY = "padb_lists_v1";
 const normTitle = s => s.toLowerCase().replace(/\s*\([^)]*\)\s*$/g, "").replace(/[^a-z0-9]+/g, " ").trim();
 const keyOf = r => r.set || ("title:" + normTitle(r.title));
+// Fiches re-keyed onto a curated set (2026-12-16): old title: keys in
+// lists, private notes and Admin overrides resolve to the set key.
+const KEY_ALIASES = {"title:samurai shodown v perfect": "samsh5pf",
+  "title:samurai shodown v special final edition": "samsh5fe",
+  "title:space race": "spacerace"};
+const canonKey = k => KEY_ALIASES[k] || k;
+function normalizeListKeys(l){
+  if (Array.isArray(l.games)) l.games = [...new Set(l.games.map(canonKey))];
+  if (l.blurbs && typeof l.blurbs === "object"){
+    const b = {}; for (const k in l.blurbs) if (!(canonKey(k) in b)) b[canonKey(k)] = l.blurbs[k];
+    l.blurbs = b;
+  }
+  return l;
+}
 // Identite de ligne/carte pour le pilote SD. keyOf sert aux listes,
 // notes et au cache carte, mais deux fiches homonymes de meme set
 // peuvent le partager (Columns Sega officiel / port Neo Geo) :
@@ -3610,7 +3624,7 @@ let LAST_ORDER = [];
 let PRESERVE_ORDER = null;
 let lists = [];
 try { lists = JSON.parse(localStorage.getItem(LS_KEY) || "[]"); } catch(e) { lists = []; }
-lists.forEach(l => { if (!l.blurbs || typeof l.blurbs !== "object") l.blurbs = {}; if (typeof l.desc !== "string") l.desc = ""; });
+lists.forEach(l => { if (!l.blurbs || typeof l.blurbs !== "object") l.blurbs = {}; if (typeof l.desc !== "string") l.desc = ""; normalizeListKeys(l); });
 let sharedList = null;   // {name, games:[keys]} from a #l= link, not yet saved
 function saveLists(){ localStorage.setItem(LS_KEY, JSON.stringify(lists)); scheduleSync(); }
 function listById(id){ return lists.find(l => l.id === id) || (sharedList && sharedList.id === id ? sharedList : null); }
@@ -3764,7 +3778,7 @@ document.addEventListener("click", e => {
 // user_notes table in Supabase (each user sees only their own).
 // Display is governed by DISP.mynotes ("My notes" in Settings).
 let MYNOTES = {};
-try { const _mn = JSON.parse(localStorage.getItem("padb_mynotes") || "{}"); if (_mn && typeof _mn === "object") MYNOTES = _mn; } catch (e) {}
+try { const _mn = JSON.parse(localStorage.getItem("padb_mynotes") || "{}"); if (_mn && typeof _mn === "object") for (const k in _mn) if (!(canonKey(k) in MYNOTES)) MYNOTES[canonKey(k)] = _mn[k]; } catch (e) {}
 let guestNotes = null;   // this device's notes, kept aside while signed in (mirrors guestLists)
 function saveMyNotesLocal(){ try { localStorage.setItem("padb_mynotes", JSON.stringify(MYNOTES)); } catch (e) {} }
 function myNoteHtml(r){
@@ -3817,7 +3831,7 @@ async function loadMyNotes(){
   guestNotes = MYNOTES;
   if (data.length) {
     MYNOTES = {};
-    for (const row of data) if (row && row.game_key && row.note) MYNOTES[row.game_key] = row.note;
+    for (const row of data) if (row && row.game_key && row.note && !(canonKey(row.game_key) in MYNOTES)) MYNOTES[canonKey(row.game_key)] = row.note;
     saveMyNotesLocal();
   } else if (Object.keys(MYNOTES).length) {
     for (const k in MYNOTES) await pushMyNote(k);   // first sign-in: import this device's notes
@@ -3913,7 +3927,7 @@ async function onSignedIn(user){
   if (error) { setSyncMsg("Could not load your account lists."); return; }
   guestLists = lists;
   if (data && data.length) {
-    lists = data.map(r => ({id: r.id, name: r.name, games: Array.isArray(r.games) ? r.games : [],
+    lists = data.map(r => normalizeListKeys({id: r.id, name: r.name, games: Array.isArray(r.games) ? r.games : [],
       blurbs: (r.blurbs && typeof r.blurbs === "object") ? r.blurbs : {},
       desc: typeof r.description === "string" ? r.description : ""}));
     saveLists();
@@ -4490,7 +4504,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-16 05:34";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-16 08:31";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
 function syncSiteVersion(){ const th = document.querySelector("#tablewrap th.c-snap"); if (th) th.innerHTML = IS_ADMIN ? `<span style="font-size:10px;font-weight:400;color:var(--muted);white-space:nowrap" title="Site version (admin only)">${SITE_VERSION}</span>` : ""; }
 let OVERRIDES = {};        // key -> {fields, updated_at}
 let OVERRIDE_NOTES = {};   // key -> note text carried by an override
@@ -4515,6 +4529,12 @@ async function loadOverrides(timeoutMs){
       const map = {};
       for (const row of rows) if (row && row.key && row.fields && typeof row.fields === "object")
         map[row.key] = { fields: row.fields, updated_at: row.updated_at || null };
+      for (const oldK in KEY_ALIASES) if (map[oldK]){
+        const newK = KEY_ALIASES[oldK];
+        map[newK] = { fields: { ...map[oldK].fields, ...(map[newK] ? map[newK].fields : {}) },
+                      updated_at: (map[newK] && map[newK].updated_at) || map[oldK].updated_at };
+        delete map[oldK];
+      }
       return map;
     } catch (e) { return {}; }
   })();
@@ -4916,8 +4936,11 @@ function afApplyToRecord(key, rec, base, fields){
   rebuildSearch(rec); indexNotes();
 }
 async function ovDelete(key){
-  const res = await ovFetch("overrides?key=eq." + encodeURIComponent(key), { method: "DELETE" });
-  if (!res.ok) throw new Error("HTTP " + res.status);
+  const keys = [key, ...Object.keys(KEY_ALIASES).filter(k => KEY_ALIASES[k] === key)];
+  for (const k of keys){
+    const res = await ovFetch("overrides?key=eq." + encodeURIComponent(k), { method: "DELETE" });
+    if (!res.ok) throw new Error("HTTP " + res.status);
+  }
   delete OVERRIDES[key];
 }
 async function afSave(){
@@ -4962,6 +4985,10 @@ async function afSave(){
     const res = await ovFetch("overrides", { method: "POST", headers: { Prefer: "resolution=merge-duplicates" },
       body: JSON.stringify({ key: EDIT.key, fields, updated_at: new Date().toISOString(), updated_by: sbUser ? sbUser.id : null }) });
     if (!res.ok) throw new Error("HTTP " + res.status);
+    for (const oldK of Object.keys(KEY_ALIASES).filter(k => KEY_ALIASES[k] === EDIT.key)){
+      const rd = await ovFetch("overrides?key=eq." + encodeURIComponent(oldK), { method: "DELETE" });
+      if (!rd.ok) throw new Error("HTTP " + rd.status);
+    }
     OVERRIDES[EDIT.key] = { fields, updated_at: new Date().toISOString() };
     if (!BASE_BY_KEY[EDIT.key]) BASE_BY_KEY[EDIT.key] = JSON.parse(JSON.stringify(EDIT.base));
     afApplyToRecord(EDIT.key, EDIT.rec, EDIT.base, fields);
@@ -5355,8 +5382,8 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       const raw = location.hash.slice(3).replace(/-/g, "+").replace(/_/g, "/");
       const obj = JSON.parse(decodeURIComponent(escape(atob(raw))));
       if (obj && Array.isArray(obj.games)) {
-        sharedList = {id: "shared", name: String(obj.name || "Shared list"), games: obj.games.map(String), desc: String(obj.desc || ""),
-          blurbs: (obj.blurbs && typeof obj.blurbs === "object") ? obj.blurbs : {}};
+        sharedList = normalizeListKeys({id: "shared", name: String(obj.name || "Shared list"), games: obj.games.map(String), desc: String(obj.desc || ""),
+          blurbs: (obj.blurbs && typeof obj.blurbs === "object") ? obj.blurbs : {}});
         activeListId = "shared";   // ouverture directe en lecture (Syl, 2026-12-09)
       }
     } catch(e) { /* malformed link: ignore */ }
