@@ -4318,7 +4318,7 @@ async function scanCardInner(picked){
     const k = keyOf(r);
     addTitle(r.title, k, r.set);
     (r.regional || []).forEach(e => addTitle(e.t, k, r.set));
-    (r.versions || []).forEach(v => addTitle(v.mtitle || v.title, k, v.set));
+    (r.versions || []).forEach(v => { addTitle(v.title, k, v.set); addTitle(v.mtitle, k, v.set); });
   });
   const noteTitle = (name, path, dir) => {
     const e = title2ver[squish(name)];
@@ -4440,7 +4440,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-15 16:17";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-15 16:29";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
 function syncSiteVersion(){ const th = document.querySelector("#tablewrap th.c-snap"); if (th) th.innerHTML = IS_ADMIN ? `<span style="font-size:10px;font-weight:400;color:var(--muted);white-space:nowrap" title="Site version (admin only)">${SITE_VERSION}</span>` : ""; }
 let OVERRIDES = {};        // key -> {fields, updated_at}
 let OVERRIDE_NOTES = {};   // key -> note text carried by an override
@@ -6493,6 +6493,137 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     if (m) for (const z of m[1].split(/[\s|]+/)){ const b = z.split("/").pop().toLowerCase(); if (b && !names.includes(b)) names.push(b); }
     if (!names.length && main.set) names.push((main.set + ".zip").toLowerCase());
     return names;
+  }
+  // bazset Galaxian Hardware : core jsonless multi-jeux. La release
+  // embarque les profils du builder auteur
+  // (Tools/p006_game_profiles.json : regions, chips CRC32+SHA1,
+  // segments, fill, board/controls, transform) ; on les rejoue ici
+  // sans executer le builder. Sortie GXHW v1 : header 64 octets
+  // big-endian (magic, version, board, controls, flags, 5 longueurs,
+  // 5 CRC32, taille totale, CRC du header, reserve), puis main
+  // (65536, padding zero), gfx, proms. Le nom de fichier attendu est
+  // le titre auteur + .rom dans common/, pas <set>.rom : c'est ce
+  // qui donnait "ROM not found" pour galaxian/galaxiana/galaxianm.
+  function galaxianHwProfile(files, set){
+    const key = [...files.keys()].find(k => /(^|\/)p006_game_profiles\.json$/i.test(k));
+    if (!key || !set) return null;
+    try {
+      const data = JSON.parse(new TextDecoder().decode(files.get(key)));
+      const p = (data.profiles || []).find(x => x && x.id === set);
+      if (!p || !p.title || !p.sizes || !p.regions) return null;
+      if (!["none", "mooncrst", "victoryc", "separate_gfx"].includes(p.transform)) return null;
+      return p;
+    } catch (e) { return null; }
+  }
+  function galaxianHwSize(p){
+    const gfx = p.transform === "separate_gfx"
+      ? (p.sizes.gfx1 || 0) + (p.sizes.gfx2 || 0) : (p.sizes.gfx1 || 0);
+    return 64 + 65536 + gfx + (p.sizes.proms || 0);
+  }
+  async function packGalaxianHardware(files, main, romName, L, prog){
+    const profile = galaxianHwProfile(files, main.set);
+    if (!profile) return null;
+    const zipNames = [...new Set([main.set + ".zip", profile.archive].filter(Boolean))];
+    // Chips cherchees dans l'union des zips candidats : un set split
+    // (galaxiana.zip) + son parent (galaxian.zip) suffit, comme le
+    // zip="galaxiana.zip|galaxian.zip" des MRA auteur.
+    const index = new Map();
+    const foundZips = [];
+    for (const zipName of zipNames){
+      const fh = await findFile(LIB, zipName, 0);
+      if (!fh) continue;
+      foundZips.push(zipName);
+      let entries;
+      try { entries = await unzip(await (await fh.getFile()).arrayBuffer()); }
+      catch (e) { L(zipName + " could not be unzipped: " + e.message, "err"); return null; }
+      for (const data of entries.values()){
+        const k = data.length + ":" + crc32hex(data);
+        if (!index.has(k)) index.set(k, []);
+        index.get(k).push(data);
+      }
+    }
+    if (!foundZips.length){
+      L("MAME zip not found in your library — add " + zipNames.join(" or ") + " and retry.", "err");
+      return null;
+    }
+    if (prog) prog.update(null, "Assembling " + romName + "…");
+    const regions = {};
+    for (const [region, size] of Object.entries(profile.sizes)){
+      const data = new Uint8Array(size).fill(region === "maincpu" ? (profile.fill || 0) : 0);
+      const used = new Uint8Array(size);
+      for (const part of profile.regions[region] || []){
+        const cands = index.get(part.length + ":" + String(part.crc32 || "").toLowerCase()) || [];
+        const matches = [];
+        for (const d of cands) if (await sha1Hex(d) === String(part.sha1 || "").toLowerCase()) matches.push(d);
+        if (!matches.length){
+          L("Missing/wrong ROM member " + part.member + " for " + main.set
+            + " in " + foundZips.join(" + ") + " — wrong MAME set version?", "err");
+          return null;
+        }
+        if (matches.some(d => d.some((b, i) => b !== matches[0][i]))){
+          L("Ambiguous ROM member " + part.member + " for " + main.set + " — not written.", "err");
+          return null;
+        }
+        const segments = part.segments || [[part.offset, part.length, 0]];
+        for (const [start, count, source] of segments){
+          if (start < 0 || count < 0 || source < 0 || start + count > size || source + count > part.length
+              || used.subarray(start, start + count).some(Boolean)){
+            L("Bad region layout for " + part.member + " (" + main.set + ") — not written.", "err");
+            return null;
+          }
+          data.set(matches[0].subarray(source, source + count), start);
+          used.fill(1, start, start + count);
+        }
+      }
+      if (region !== "maincpu" && used.some(u => !u)){
+        L("Incomplete " + region + " region for " + main.set + " — not written.", "err");
+        return null;
+      }
+      regions[region] = data;
+    }
+    if (profile.transform === "mooncrst"){
+      const m = regions.maincpu;
+      for (let a = 0; a < 0x4000 && a < m.length; a++){
+        let v = m[a] ^ ((m[a] & 2) << 5) ^ ((m[a] & 32) >> 3);
+        if (a % 2 === 0) v = (v & 0xbb) | ((v & 4) << 4) | ((v & 64) >> 4);
+        m[a] = v & 0xff;
+      }
+    } else if (profile.transform === "victoryc"){
+      const m = regions.maincpu, order = [6, 3, 5, 4, 2, 7, 1, 0];
+      for (let a = 0; a < m.length; a++){
+        const v = m[a] ^ (a & 0x80 ? 0x80 : 0) ^ (a & 0x20 ? 4 : 0) ^ (a & 4 ? 0x40 : 0) ^ (a & 1 ? 8 : 0);
+        let out = 0;
+        order.forEach((b, i) => { out |= ((v >> b) & 1) << (7 - i); });
+        m[a] = out;
+      }
+    } else if (profile.transform === "separate_gfx"){
+      const t = regions.gfx1, s = regions.gfx2, gfx = new Uint8Array(t.length + s.length);
+      gfx.set(t.subarray(0, 2048), 0);
+      gfx.set(s.subarray(0, 2048), 2048);
+      gfx.set(t.subarray(2048), 4096);
+      gfx.set(s.subarray(2048), 4096 + (t.length - 2048));
+      regions.gfx1 = gfx;
+    }
+    const mainRegion = new Uint8Array(65536);
+    mainRegion.set(regions.maincpu.subarray(0, 65536));
+    if (mainRegion.subarray(0x6000).some(Boolean)){
+      L("Galaxian Hardware payload for " + main.set + " has data above 24 KiB — not written.", "err");
+      return null;
+    }
+    const parts = [mainRegion, regions.gfx1, regions.proms, new Uint8Array(0), new Uint8Array(0)];
+    const total = 64 + parts.reduce((n, p) => n + p.length, 0);
+    const out = new Uint8Array(total);
+    const dv = new DataView(out.buffer);
+    out.set([0x47, 0x58, 0x48, 0x57, 1, profile.board || 0, profile.controls || 0, 0]); // GXHW
+    parts.forEach((p, i) => dv.setUint32(8 + i * 4, p.length, false));
+    parts.forEach((p, i) => dv.setUint32(28 + i * 4, parseInt(crc32hex(p), 16), false));
+    dv.setUint32(48, total, false);
+    dv.setUint32(52, parseInt(crc32hex(out.subarray(0, 52)), 16), false);
+    let at = 64;
+    for (const p of parts){ out.set(p, at); at += p.length; }
+    L("Assembled " + romName + " (" + out.length.toLocaleString("en-US")
+      + " bytes, chips CRC32+SHA1 verified, GXHW header).", "ok");
+    return out;
   }
   // bazset : la recette MRA est embarquee dans le ROM Builder .exe
   // de la release (manifest JSON, une entree par variante).
@@ -9877,6 +10008,12 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
         }
       }
     }
+    if (core.coreId === "bazset.GalaxianHardware"){
+      // Jsonless multi-jeux : le builder auteur nomme la ROM par le
+      // titre exact du profil, dans common/ (pas <set>.rom).
+      const profile = galaxianHwProfile(files, main.set);
+      if (profile) romName = profile.title + ".rom";
+    }
     if (!romName){
       // Ni set de version ni set de jeu : le data.json du core fixe
       // le nom de ROM attendu (cores jsonless mono-jeu).
@@ -10118,6 +10255,15 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       if (core.coreId.startsWith("finn2k1.") && finnSize(core.coreId, main.set)){
         const finnSz = finnSize(core.coreId, main.set);
         expect = { ...(expect || {}), sizeExact: finnSz, sizeMax: finnSz };
+      }
+      // Galaxian Hardware : taille exacte GXHW depuis le profil
+      // auteur, pour repacker une ROM prete/carte de mauvaise taille.
+      if (core.coreId === "bazset.GalaxianHardware"){
+        const profile = galaxianHwProfile(files, main.set);
+        if (profile){
+          const size = galaxianHwSize(profile);
+          expect = { ...(expect || {}), sizeExact: size, sizeMax: size };
+        }
       }
       // Sega Y Board : taille exacte depuis le manifeste auteur
       // (games.json racine, [titre, taille, sha256] par jeu).
@@ -10413,6 +10559,21 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       else if (!found && core.coreId === "bazset.UPLArcade"){
         L("Ready-made " + romName + " not in your library — trying conversion from your MAME zips…");
         const bytes = await buildUplRom(main, L);
+        if (bytes){
+          if (prog) prog.update(null, "Writing " + romName + "…");
+          if (verifyRom(bytes, expect, romName, L)){
+            await writeFile(SD, destParts, bytes);
+            const back = await getFileH(await getDir(SD, destParts.slice(0, -1), false), destName);
+            const size = back ? (await back.getFile()).size : -1;
+            if (size === bytes.length){ L("Converted ROM written and verified (" + size + " bytes) → " + destParts.join("/") + ".", "ok"); romOk = true; }
+            else L("Write verification failed: " + size + " vs " + bytes.length + " bytes.", "err");
+          }
+        }
+      }
+      else if ((!found || readyBad) && core.coreId === "bazset.GalaxianHardware" && galaxianHwProfile(files, main.set)){
+        L(found ? "Ready-made " + romName + " has the wrong size (" + foundSize.toLocaleString("en-US") + " bytes, expected " + expect.sizeExact.toLocaleString("en-US") + ") — repacking from your MAME zips instead of reusing it…"
+                : "Ready-made " + romName + " not in your library — trying conversion from your MAME zips…");
+        const bytes = await packGalaxianHardware(files, main, romName, L, prog);
         if (bytes){
           if (prog) prog.update(null, "Writing " + romName + "…");
           if (verifyRom(bytes, expect, romName, L)){
@@ -10753,7 +10914,9 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     const multi = multiInstalled(g, scan, null);
     if (multi !== null) return !!(jsonThere && multi);
     if (jsonThere && jsonNames.size === 1 && romNames.some(n => /\.(rom|c2)$/i.test(n))) return true;
-    const romThere = sets.some(s => romNames.includes(s + ".rom") || romNames.includes(s + ".c2") || (scan.dirs && scan.dirs.has(s.toLowerCase()))) || romNames.some(n => sets.some(s => n.toLowerCase().startsWith(s.toLowerCase() + "-")) && /\.(rom|c2)$/i.test(n));
+    const romThere = sets.some(s => romNames.includes(s + ".rom") || romNames.includes(s + ".c2") || (scan.dirs && scan.dirs.has(s.toLowerCase()))) || romNames.some(n => sets.some(s => n.toLowerCase().startsWith(s.toLowerCase() + "-")) && /\.(rom|c2)$/i.test(n))
+      || ((g.platforms || []).some(p => String(p).includes("GalaxianHardware"))
+        && (g.versions || []).some(v => romNames.some(n => n.toLowerCase() === (v.title + ".rom").toLowerCase())));
     if (jsonThere && romThere) return true;
     const neoPaths = scopedPaths(scan.neoPathList || Object.values(scan.neofiles || {}), coreIds);
     const neoThere = neoPaths.some(path => {
@@ -10772,7 +10935,9 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       .map(p => p.split("/").pop());
     const sets = [main.set, ...(g.versions || []).flatMap(v => [v.set, ...(v.roms || [])])].filter(Boolean);
     const romThere = sets.some(s => romNames.includes(s + ".rom") || romNames.includes(s + ".c2"))
-      || romNames.some(n => sets.some(s => n.toLowerCase().startsWith(s.toLowerCase() + "-")) && /\.rom$/i.test(n));
+      || romNames.some(n => sets.some(s => n.toLowerCase().startsWith(s.toLowerCase() + "-")) && /\.rom$/i.test(n))
+      || ((g.platforms || []).some(p => String(p).includes("GalaxianHardware"))
+        && (g.versions || []).some(v => romNames.some(n => n.toLowerCase() === (v.title + ".rom").toLowerCase())));
     const jsonCount = scopedPaths(scan.jsonPathList || Object.values(scan.jsonPaths || {}), coreIds, false, true).length;
     if (!romThere || jsonCount) return false;
     if (coreIds && coreIds.length){
@@ -10816,7 +10981,9 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     // versions installees restent jouables.
     const sel = Array.isArray(selectedVersions) && selectedVersions.length ? selectedVersions : null;
     const romNames = [...new Set((sel ? sel.flatMap(v => [v.set, ...(v.roms || [])])
-      : [main.set, ...(g.versions || []).flatMap(v => [v.set, ...(v.roms || [])])]).filter(Boolean).map(s => s + ".rom"))];
+      : [main.set, ...(g.versions || []).flatMap(v => [v.set, ...(v.roms || [])])]).filter(Boolean).map(s => s + ".rom")
+      .concat(core && core.coreId === "bazset.GalaxianHardware"
+        ? (sel || g.versions || [main]).map(v => v.title + ".rom") : []))];
     const removed = [];
     const titles = new Set((sel
       ? sel.flatMap(v => versionJsonTitles(g, v))
