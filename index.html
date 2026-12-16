@@ -4773,7 +4773,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-16 13:34";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-16 13:39";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
 function syncSiteVersion(){ const th = document.querySelector("#tablewrap th.c-snap"); if (th) th.innerHTML = IS_ADMIN ? `<span style="font-size:10px;font-weight:400;color:var(--muted);white-space:nowrap" title="Site version (admin only)">${SITE_VERSION}</span>` : ""; }
 let OVERRIDES = {};        // key -> {fields, updated_at}
 let OVERRIDE_NOTES = {};   // key -> note text carried by an override
@@ -15217,6 +15217,21 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       // titre de la page (Syl, 2026-12-16), monte au commit final.
       const nameFallback = ((typeof CORES !== "undefined" && CORES && CORES[dbPid]) || {}).platform || dbPid;
       const hasPlatInfo = rows.some(([, , v]) => v !== undefined && v !== null && v !== "");
+      // Reset d'origine disponible sur chaque champ, titre compris :
+      // l'original est charge une seule fois (premier survol/tap/
+      // edition de n'importe quel champ) puis tous les boutons
+      // reset se synchronisent ensemble (Syl, 2026-12-16).
+      const sharedOrig = {
+        state: platOrigCache.has(core.coreId + "|" + pid) ? platOrigCache.get(core.coreId + "|" + pid) : undefined,
+        loading: null, syncs: new Set()
+      };
+      const loadSharedOriginal = () => {
+        if (sharedOrig.state !== undefined) return Promise.resolve(sharedOrig.state);
+        if (!sharedOrig.loading) sharedOrig.loading = platOriginal(core, pid)
+          .then(orig => { sharedOrig.state = orig; sharedOrig.syncs.forEach(fn => fn()); return orig; })
+          .catch(() => { sharedOrig.state = null; sharedOrig.syncs.forEach(fn => fn()); return null; });
+        return sharedOrig.loading;
+      };
       if (rows.length){
         for (const [lab, key, initV] of rows){ let v = initV;
           const line = document.createElement("div");
@@ -15243,28 +15258,22 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
           savedMark.className = "pilot-platsaved"; savedMark.textContent = "✓ Saved";
           let savedTimer = null;
           // Edition par champ (Syl, 2026-12-14) : crayon au survol
-          // (tap tactile = reveler), reset seulement si la valeur
-          // differe de l'original release/Library. Sauvegarde auto :
-          // blur, clic en dehors, Entree ou reset ecrivent ; Echap
-          // annule sans ecrire. Feedback discret "✓ Saved".
-          // L'original n'est charge qu'au premier survol/tap/edition,
-          // pour ne pas telecharger la release a chaque page core.
-          const origCacheKey = core.coreId + "|" + pid;
-          let origState = platOrigCache.has(origCacheKey) ? platOrigCache.get(origCacheKey) : undefined;
-          let origLoading = null, editInput = null, editReset = null;
-          const normPlatVal = x => (x === undefined || x === null) ? "" : String(x).trim();
-          const resetDiffers = value => !!origState && normPlatVal(value) !== normPlatVal(origState[key]);
+          // (tap tactile = reveler), reset d'origine sur chaque
+          // champ des que l'original release/Library est connu,
+          // meme si la valeur est deja l'originale. Sauvegarde
+          // auto : blur, clic en dehors, Entree ou reset ecrivent ;
+          // Echap annule sans ecrire. Feedback discret "✓ Saved".
+          // L'original n'est charge qu'au premier survol/tap/
+          // edition, pour ne pas telecharger la release a chaque
+          // page core, et il est partage entre tous les champs.
+          let editInput = null, editReset = null;
+          const resetAvailable = () => !!sharedOrig.state;
           const syncReset = () => {
-            resetBtn.style.display = resetDiffers(v) ? "" : "none";
-            if (editReset && editInput) editReset.style.display = resetDiffers(editInput.value) ? "" : "none";
+            resetBtn.style.display = resetAvailable() ? "" : "none";
+            if (editReset) editReset.style.display = resetAvailable() ? "" : "none";
           };
-          const loadOriginal = () => {
-            if (origState !== undefined) return Promise.resolve(origState);
-            if (!origLoading) origLoading = platOriginal(core, pid)
-              .then(orig => { origState = orig; syncReset(); return orig; })
-              .catch(() => { origState = null; syncReset(); return null; });
-            return origLoading;
-          };
+          sharedOrig.syncs.add(syncReset);
+          const loadOriginal = loadSharedOriginal;
           syncReset();
           val.addEventListener("pointerenter", loadOriginal);
           const startEdit = async (stageReset) => {
