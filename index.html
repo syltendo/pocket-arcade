@@ -4504,7 +4504,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-16 10:49";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-16 10:57";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
 function syncSiteVersion(){ const th = document.querySelector("#tablewrap th.c-snap"); if (th) th.innerHTML = IS_ADMIN ? `<span style="font-size:10px;font-weight:400;color:var(--muted);white-space:nowrap" title="Site version (admin only)">${SITE_VERSION}</span>` : ""; }
 let OVERRIDES = {};        // key -> {fields, updated_at}
 let OVERRIDE_NOTES = {};   // key -> note text carried by an override
@@ -5840,7 +5840,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   .pilot-platinfo .pilot-platsaved.show{opacity:1}
   .pilot-platinput{font:inherit;font-size:14px;background:var(--panel2);color:var(--text);border:1px solid var(--accent);border-radius:5px;padding:1px 6px;width:240px}
   .pilot-platwarn{border:1px solid #e8a13a;background:rgba(232,161,58,.12);color:var(--text);border-radius:8px;padding:8px 12px;max-width:420px;line-height:1.45}
-  #pilot-platimg-top{position:relative;width:min(400px,72vw);max-width:400px;margin:0;flex:none;border-radius:9px;overflow:hidden;border:1px solid var(--line);background:#0a0a0a}
+  #pilot-platimg-top{position:relative;width:min(480px,72vw);max-width:480px;margin:0;flex:none;border-radius:9px;overflow:hidden;border:1px solid var(--line);background:#0a0a0a}
   #pilot-platimg-top canvas,#pilot-platimg-top img{width:100%;aspect-ratio:521/165;object-fit:cover;display:block}
   #pilot-platimg-top.editable{cursor:pointer}
   #pilot-platimg-top .pilot-platimg-hint{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.55);color:#fff;font-size:13.5px;font-weight:600;opacity:0;transition:opacity .15s}
