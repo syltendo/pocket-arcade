@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&display=swap" rel="stylesheet">
 <meta name="description" content="Pocket Arcade: a searchable catalog of arcade games playable on the Analogue Pocket via openFPGA cores. One entry per game, with all its versions and every platform/core that runs it. Filter by genre, players, publisher, year, core and screen orientation.">
-<script>try{var _t=localStorage.getItem("padb_theme");if(_t==="konami")_t="sf2";if(_t==="don")_t="kon";if(_t==="pit")_t="mak";if(_t==="inv")_t="capcom";if(_t&&_t!=="capcom")document.documentElement.dataset.theme=_t;var _m=localStorage.getItem("padb_mode");if(_m!=="auto"&&_m!=="day"&&_m!=="night")_m="night";document.documentElement.dataset.modePref=_m;document.documentElement.dataset.mode=(_m==="day"||(_m==="auto"&&matchMedia("(prefers-color-scheme: light)").matches))?"light":"dark";}catch(e){}</script>
+<script>try{var _t=localStorage.getItem("padb_theme");if(_t==="konami")_t="sf2";if(_t==="don")_t="kon";if(_t==="pit")_t="mak";if(_t==="inv")_t="capcom";if(["capcom","outrun","sf2","pacman","kon","mak","dig","har","neogeo"].indexOf(_t)<0)_t="kon";if(_t!=="capcom")document.documentElement.dataset.theme=_t;var _m=localStorage.getItem("padb_mode");if(_m!=="auto"&&_m!=="day"&&_m!=="night")_m="night";if(localStorage.getItem("padb_admin")!=="1")_m="night";document.documentElement.dataset.modePref=_m;document.documentElement.dataset.mode=(_m==="day"||(_m==="auto"&&matchMedia("(prefers-color-scheme: light)").matches))?"light":"dark";}catch(e){}</script>
 <style>
   :root{
     --bg:#0d1117; --panel:#161b22; --panel2:#1c2330; --line:#2a3242;
@@ -949,9 +949,11 @@
       </div>
       <div id="auth-theme">
         <label>Theme <span style="text-transform:none;letter-spacing:0">(because black &amp; white is boring)</span></label>
-        <div class="titleswitch themeswitch" role="group" aria-label="Theme"><button type="button" data-theme-v="capcom" class="on">CAP</button><button type="button" data-theme-v="outrun">OUT</button><button type="button" data-theme-v="sf2">SF2</button><button type="button" data-theme-v="pacman">PAC</button><button type="button" data-theme-v="kon">KON</button><button type="button" data-theme-v="mak">MAK</button><button type="button" data-theme-v="dig">DIG</button><button type="button" data-theme-v="har">HAR</button><button type="button" data-theme-v="neogeo">NEO</button></div>
+        <div class="titleswitch themeswitch" role="group" aria-label="Theme"><button type="button" data-theme-v="capcom">CAP</button><button type="button" data-theme-v="outrun">OUT</button><button type="button" data-theme-v="sf2">SF2</button><button type="button" data-theme-v="pacman">PAC</button><button type="button" data-theme-v="kon" class="on">KON</button><button type="button" data-theme-v="mak">MAK</button><button type="button" data-theme-v="dig">DIG</button><button type="button" data-theme-v="har">HAR</button><button type="button" data-theme-v="neogeo">NEO</button></div>
+        <div id="auth-appearance" hidden>
         <label style="margin-top:12px">Appearance</label>
         <div class="titleswitch modeswitch" role="group" aria-label="Appearance"><button type="button" data-mode-v="auto">Auto</button><button type="button" data-mode-v="day" title="Day" aria-label="Day"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></button><button type="button" data-mode-v="night" class="on" title="Night" aria-label="Night"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button></div>
+        </div>
       </div>
     </div>
   </div>
@@ -4447,7 +4449,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-15 16:52";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-15 17:03";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
 function syncSiteVersion(){ const th = document.querySelector("#tablewrap th.c-snap"); if (th) th.innerHTML = IS_ADMIN ? `<span style="font-size:10px;font-weight:400;color:var(--muted);white-space:nowrap" title="Site version (admin only)">${SITE_VERSION}</span>` : ""; }
 let OVERRIDES = {};        // key -> {fields, updated_at}
 let OVERRIDE_NOTES = {};   // key -> note text carried by an override
@@ -4560,6 +4562,12 @@ async function migrateCoreDescs(){
 function refreshAdminUI(){
   syncSiteVersion();
   const sec = $("admin-sec"); if (sec) sec.hidden = !IS_ADMIN;
+  // Appearance selector is admin-only for now (Syl, 2026-12-15). The
+  // padb_admin hint lets the head script paint the admin's stored mode
+  // without a flash; non-admins stay on Night (see applyMode).
+  const app = $("auth-appearance"); if (app) app.hidden = !IS_ADMIN;
+  try { if (IS_ADMIN) localStorage.setItem("padb_admin", "1"); else localStorage.removeItem("padb_admin"); } catch (e) {}
+  if (window.applyAppearanceMode) window.applyAppearanceMode();
   if (!IS_ADMIN && ADMIN_MODE) { ADMIN_MODE = false; const c = $("admin-mode"); if (c) c.checked = false; }
   if (typeof DATA !== "undefined" && DATA.length) apply();
 }
@@ -5594,25 +5602,31 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     saveDisp(); syncCrtSwitch();
   });
   document.querySelectorAll("#cardswitch button").forEach(b => b.addEventListener("click", () => setCardF(b.dataset.card)));
-  let THEME = "capcom";
-  try { THEME = localStorage.getItem("padb_theme") || "capcom"; if (THEME === "konami") THEME = "sf2"; if (THEME === "don") THEME = "kon"; if (THEME === "pit") THEME = "mak"; if (THEME === "inv") THEME = "capcom"; } catch(e) {}
+  // Default theme is KON (Syl, 2026-12-15); a stored theme is kept.
+  let THEME = "kon";
+  try { THEME = localStorage.getItem("padb_theme") || "kon"; if (THEME === "konami") THEME = "sf2"; if (THEME === "don") THEME = "kon"; if (THEME === "pit") THEME = "mak"; if (THEME === "inv") THEME = "capcom"; if (!["capcom", "outrun", "sf2", "pacman", "kon", "mak", "dig", "har", "neogeo"].includes(THEME)) THEME = "kon"; } catch(e) {}
   function applyTheme(){
     if (THEME === "capcom") delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = THEME;
     document.querySelectorAll(".themeswitch [data-theme-v]").forEach(b => b.classList.toggle("on", b.dataset.themeV === THEME));
   }
   // Appearance Auto/Day/Night lives under the themes in the user
-  // menu; the preference is stored apart from the theme, Auto follows
-  // the system and reacts live to prefers-color-scheme changes.
-  // Default is Night; a stored preference (auto/day/night) is kept.
+  // menu, admin-only for now (Syl, 2026-12-15): non-admins stay on
+  // Night whatever is stored (the stored preference is kept, not
+  // erased, so it returns if the selector goes public). Default is
+  // Night; Auto follows the system and reacts live to changes.
   let MODE = "night";
   try { MODE = localStorage.getItem("padb_mode") || "night"; if (!["auto", "day", "night"].includes(MODE)) MODE = "night"; } catch(e) {}
   const MODE_MQ = window.matchMedia ? matchMedia("(prefers-color-scheme: light)") : null;
   function applyMode(){
-    const light = MODE === "day" || (MODE === "auto" && MODE_MQ && MODE_MQ.matches);
-    document.documentElement.dataset.modePref = MODE;
+    let admin = IS_ADMIN;
+    try { admin = admin || localStorage.getItem("padb_admin") === "1"; } catch(e) {}
+    const eff = admin ? MODE : "night";
+    const light = eff === "day" || (eff === "auto" && MODE_MQ && MODE_MQ.matches);
+    document.documentElement.dataset.modePref = eff;
     document.documentElement.dataset.mode = light ? "light" : "dark";
     document.querySelectorAll(".modeswitch [data-mode-v]").forEach(b => b.classList.toggle("on", b.dataset.modeV === MODE));
   }
+  window.applyAppearanceMode = applyMode;
   window.bindTheme = function(){
     document.querySelectorAll(".themeswitch [data-theme-v]").forEach(b => {
       if (b.dataset.tbound) return; b.dataset.tbound = "1";
