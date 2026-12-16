@@ -207,8 +207,8 @@
   .listtitlerow{display:flex;align-items:center;gap:6px}
   #listtitle{font-size:32px;line-height:1.25;margin:0;font-weight:600;min-width:0;overflow-wrap:anywhere}
   /* Au-dela des 16 caracteres affiches par le menu Pocket :
-     graisse fine + couleur attenuee (Syl, 2026-12-16). */
-  #listtitle .platname-cut{font-weight:300;color:var(--muted)}
+     meme graisse, couleur attenuee (Syl, 2026-12-16). */
+  #listtitle .platname-cut{color:var(--muted)}
   #listtitle.own{cursor:pointer;border-radius:6px}
   #listtitle.own:hover{background:var(--panel2)}
   #listtitle-input{font:inherit;color:var(--text);background:var(--panel);border:1px solid var(--accent);border-radius:6px;padding:2px 8px;width:min(480px,80vw)}
@@ -4869,7 +4869,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-16 14:44";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-16 14:47";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
 function syncSiteVersion(){ const th = document.querySelector("#tablewrap th.c-snap"); if (th) th.innerHTML = IS_ADMIN ? `<span style="font-size:10px;font-weight:400;color:var(--muted);white-space:nowrap" title="Site version (admin only)">${SITE_VERSION}</span>` : ""; }
 let OVERRIDES = {};        // key -> {fields, updated_at}
 let OVERRIDE_NOTES = {};   // key -> note text carried by an override
