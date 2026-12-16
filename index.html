@@ -4467,7 +4467,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-15 17:28";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-15 18:05";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
 function syncSiteVersion(){ const th = document.querySelector("#tablewrap th.c-snap"); if (th) th.innerHTML = IS_ADMIN ? `<span style="font-size:10px;font-weight:400;color:var(--muted);white-space:nowrap" title="Site version (admin only)">${SITE_VERSION}</span>` : ""; }
 let OVERRIDES = {};        // key -> {fields, updated_at}
 let OVERRIDE_NOTES = {};   // key -> note text carried by an override
@@ -6368,6 +6368,11 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       let data = null;
       if (crcAttr && byCrc.has(crcAttr)) data = byCrc.get(crcAttr);
       else if (name && byName.has(name.toLowerCase())) data = byName.get(name.toLowerCase());
+      if (!data && name && name.toLowerCase() === "28j17-0.105" && crcAttr === "d7978eeb"){
+        // Combatribes : lane paire absente du set MAME ("No EVEN
+        // rom!"), le CRC de la recette est celui de 64 Kio de zeros.
+        data = new Uint8Array(65536);
+      }
       if (!data){
         const txt = (el.textContent || "").replace(/[^0-9a-fA-F]/g, "");
         if (txt){
@@ -6379,7 +6384,12 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
           return new Uint8Array(mraInt(el.getAttribute("length"))).fill(0xff);
         throw new Error("part not found in the MAME zip: " + (name || "?") + (crcAttr ? " (crc " + crcAttr + ")" : ""));
       }
-      if (crcAttr && crc32hex(data) !== crcAttr) throw new Error("CRC mismatch for " + name + " — the zip part does not match the recipe (wrong MAME set version?)");
+      if (crcAttr && crc32hex(data) !== crcAttr
+          && !(name && name.toLowerCase() === "guernica-c1.20h" && crcAttr === "b0fd1c23"
+               && data.length === 524288 && crc32hex(data) === "5d384c3b"))
+        // Gang Wars : chip graphique C1 precoce accepte par le
+        // packer de l'auteur (meme socket/taille, CRC alternatif).
+        throw new Error("CRC mismatch for " + name + " — the zip part does not match the recipe (wrong MAME set version?)");
       usedCrcs.add(crc32hex(data));
       return data;
     };
@@ -7019,7 +7029,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   }
   // MRA embarque dans la release (HarpMudd, antongale, plasticbugs...) :
   // chercher un .mra dont le nom ou le zip declare correspond au jeu.
-  function releaseMra(files, main){
+  function releaseMra(files, main, g){
     const cands = [...files.keys()].filter(k => /\.mra$/i.test(k));
     if (!cands.length) return null;
     const norm = s => (s || "").toLowerCase().replace(/[^a-z0-9]/g, "");
@@ -7033,7 +7043,11 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       const low = text.toLowerCase();
       if (main.set && (low.includes("<setname>" + main.set.toLowerCase() + "</setname>") || low.includes(main.set.toLowerCase() + ".zip"))) return text;
     }
-    return cands.length === 1 ? new TextDecoder().decode(files.get(cands[0])) : null;
+    // Un seul MRA dans la release : ne le prendre que si le jeu n'a
+    // qu'une version, sinon on assemblerait la ROM principale sous
+    // le nom d'une version regionale (son propre MD5 passerait).
+    return cands.length === 1 && (!g || (g.versions || []).length <= 1)
+      ? new TextDecoder().decode(files.get(cands[0])) : null;
   }
   // Recettes MRA distantes connues (repo de l'auteur, le zip Pocket
   // ne les embarque pas). Deux formes : base URL seule (fichier
@@ -7576,6 +7590,18 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     }
     const zipNames = new Set(mraZipNames(mraText, main));
     if (main.set) zipNames.add((main.set + ".zip").toLowerCase());
+    // Split sets : la recette peut nommer un clone/parent dont les
+    // chips vivent dans son propre zip (Bosconian : recette bosco3,
+    // version DB bosco, bibliotheque split sans zip fusionne).
+    // Chercher aussi le setname de la recette, le parent et les
+    // stems de ROM fusionnes ; l'assembleur verifie noms/CRC.
+    const recipeSet = (mraText.match(/<setname>\s*([^<\s]+)\s*<\/setname>/i) || [])[1];
+    for (const s of [recipeSet, main.parentSet, ...(main.roms || [])])
+      if (s) zipNames.add((String(s).toLowerCase() + ".zip"));
+    // Bosconian : la recette utilise les chips "new version"
+    // bosco3 sans declarer bosco3.zip ; en bibliotheque split ils
+    // ne sont que la (le zip fusionne les contient deja).
+    if (main.set === "bosco") zipNames.add("bosco3.zip");
     // System1 : la recette declare le zip patche de l'auteur ; a
     // defaut on le synthetise depuis le zip du jeu + atarisy1.zip.
     const system1 = SYSTEM1_PATCHES[main.set]
@@ -9010,11 +9036,16 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     "mmnbass.System32", "Chainy.Model1", "auricom79.OpenIce",
     "danimanx.KillerInstinct", "littleinstinct.KillerInstinct"]);
   function s11SetFor(main){
+    // Le set exact prime sur le titre : les titres DB fusionnes
+    // pouvaient designer une autre version auteur (main Tekken
+    // resolu en tekkenac par le titre), donc installer/detecter/
+    // retirer le mauvais set. Titre seulement en repli.
+    const base = String(main.set || "").split("/")[0].toLowerCase();
+    if (S11_TABLES[base]) return base;
     const norm = s => String(s || "").toLowerCase().replace(/[^a-z0-9]/g, "");
     for (const [set, spec] of Object.entries(S11_TABLES))
       if (norm(spec[0]) === norm(main.title)) return set;
-    const base = String(main.set || "").split("/")[0];
-    return S11_TABLES[base] ? base : null;
+    return null;
   }
   // Fichiers attendus (detection installe / Remove), chemins
   // relatifs a Assets/<pid>/, tailles exactes quand connues.
@@ -9412,10 +9443,13 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       const ex = dir && await getFileH(dir, f.parts[f.parts.length - 1]);
       if (ex){
         const ef = await ex.getFile();
-        if (f.kind === "annex" || f.kind === "optional" || f.kind === "save"){
+        if ((f.kind === "annex" || f.kind === "optional" || f.kind === "save")
+          && ef.size === f.size){
           L(f.parts[f.parts.length - 1] + " already on the card — left as is.");
           continue;
         }
+        if (f.kind === "annex" || f.kind === "optional" || f.kind === "save")
+          L(f.parts[f.parts.length - 1] + " on the card has the wrong size (" + ef.size.toLocaleString("en-US") + " bytes, expected " + f.size.toLocaleString("en-US") + ") — replacing it.");
         if (ef.size === f.size && !f.sha256 && !f.md5){
           L(f.parts[f.parts.length - 1] + " already on the card (" + ef.size.toLocaleString("en-US") + " bytes) — not overwritten.");
           continue;
@@ -10405,15 +10439,48 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
           + (md5Bad ? ", MD5 mismatch" : "") + ") — replacing it.");
       }
     }
-    if (destOk) { /* ROM deja la et valide */ }
-    else if ([...files.keys()].some(k => new RegExp("^Assets/" + pid + "/common/[^/]+\\.rom$", "i").test(k))){
-      // La release embarque la ROM (August.Mazinger : mazinger-world.rom)
-      const k = [...files.keys()].find(k => new RegExp("^Assets/" + pid + "/common/[^/]+\\.rom$", "i").test(k));
+    // Annexes embarquees a cote d'une ROM de release (Macross II :
+    // macross2_vprom.bin) : les copier aussi, meme si la ROM est
+    // deja sur la carte, sinon le jeu installe reste incomplet.
+    // README/.keep/JSON exclus ; saves existantes jamais ecrasees.
+    const copyShippedAnnexes = async () => {
+      const prefix = "Assets/" + pid + "/common/";
+      for (const k of files.keys()){
+        if (!k.startsWith(prefix)) continue;
+        const name = k.slice(prefix.length);
+        if (!name || name.includes("/") || /\.(rom|json|txt|md)$/i.test(name) || name === ".keep") continue;
+        const bytes = files.get(k);
+        const dir = await getDir(SD, ["Assets", pid, "common"], false);
+        const ex = dir && await getFileH(dir, name);
+        if (ex && (/\.(nv|sav)$/i.test(name) || (await ex.getFile()).size === bytes.length)) continue;
+        await writeFile(SD, ["Assets", pid, "common", name], bytes);
+        const backDir = await getDir(SD, ["Assets", pid, "common"], false);
+        const back = backDir && await getFileH(backDir, name);
+        if (back && (await back.getFile()).size === bytes.length)
+          L("Shipped annex → Assets/" + pid + "/common/" + name + " (" + bytes.length + " bytes).", "ok");
+        else L("Write verification failed for shipped annex " + name + ".", "err");
+      }
+    };
+    // ROM embarquee dans la release : seulement si son nom
+    // correspond au jeu demande (mazinger-world.rom pour mazinger,
+    // macross2.rom), sinon un core multi-jeux installerait la
+    // premiere ROM venue pour chaque jeu.
+    const shippedKey = [...files.keys()].find(k => {
+      const m = k.match(new RegExp("^Assets/" + pid + "/common/([^/]+)\\.rom$", "i"));
+      if (!m) return false;
+      const norm = s => (s || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+      const base = norm(m[1]);
+      return [main.set, (romName || "").replace(/\.[^.]+$/, "")]
+        .some(s => s && (base === norm(s) || base.startsWith(norm(s))));
+    });
+    if (destOk) await copyShippedAnnexes();
+    else if (shippedKey){
+      const k = shippedKey;
       const name = k.split("/").pop(), bytes = files.get(k);
       if (verifyRom(bytes, expect, name, L)){
         await writeFile(SD, [...destParts.slice(0, -1), name], bytes);
         const back = await getFileH(await getDir(SD, destParts.slice(0, -1), false), name);
-        if (back && (await back.getFile()).size === bytes.length){ L("ROM shipped with the core → " + destParts.slice(0, -1).join("/") + "/" + name + " (" + bytes.length + " bytes).", "ok"); romOk = true; }
+        if (back && (await back.getFile()).size === bytes.length){ L("ROM shipped with the core → " + destParts.slice(0, -1).join("/") + "/" + name + " (" + bytes.length + " bytes).", "ok"); romOk = true; await copyShippedAnnexes(); }
         else L("Write verification failed for " + name + ".", "err");
       }
     }
@@ -10476,8 +10543,9 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       const found = await findFile(LIB, romName, 0);
       const foundSize = found ? (await found.getFile()).size : null;
       const readyBad = !!found && !!expect && ((expect.sizeExact && foundSize !== expect.sizeExact) || (expect.sizeMax && foundSize > expect.sizeMax));
-      if (!found && core.coreId.startsWith("jotego.")){
-        L("Ready-made " + romName + " not in your library — trying conversion from your MAME zips…");
+      if ((!found || readyBad) && core.coreId.startsWith("jotego.")){
+        L(found ? "Ready-made " + romName + " has the wrong size — converting from your MAME zips instead…"
+                : "Ready-made " + romName + " not in your library — trying conversion from your MAME zips…");
         const pv = (g.versions || []).find(v => !v.alt) || (g.versions || [])[0];
         const bytes = await convertFromMame(pv && pv.set !== main.set ? { ...main, parentTitle: pv.title, parentSet: pv.set } : main, L);
         if (bytes){
@@ -10506,7 +10574,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
           }
         }
       }
-      else if (!found && core.coreId.startsWith("EmDav.") && files.has("Tools/SSV/ssv_sets.json")){
+      else if ((!found || readyBad) && core.coreId.startsWith("EmDav.") && files.has("Tools/SSV/ssv_sets.json")){
         L("Ready-made " + romName + " not in your library — trying SSV packing from your MAME zips…");
         const bytes = await packSsv(main.set, files, L, prog);
         if (bytes){
@@ -10520,7 +10588,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
           }
         }
       }
-      else if (!found && core.coreId.startsWith("EmDav.") && files.has("Tools/CapcomZN1/pack.py")){
+      else if ((!found || readyBad) && core.coreId.startsWith("EmDav.") && files.has("Tools/CapcomZN1/pack.py")){
         L("Ready-made " + romName + " not in your library — trying Capcom ZN-1 packing from your MAME zips…");
         const bytes = await packZn1(romName, files, L, prog);
         if (bytes){
@@ -10662,7 +10730,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
           }
         }
       }
-      else if (!found && core.coreId === "bazset.UPLArcade"){
+      else if ((!found || readyBad) && core.coreId === "bazset.UPLArcade"){
         L("Ready-made " + romName + " not in your library — trying conversion from your MAME zips…");
         const bytes = await buildUplRom(main, L);
         if (bytes){
@@ -10691,7 +10759,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
           }
         }
       }
-      else if (!found && core.coreId.startsWith("bazset.") && bazsetRecipe(files, romName)){
+      else if ((!found || readyBad) && core.coreId.startsWith("bazset.") && bazsetRecipe(files, romName)){
         L("Ready-made " + romName + " not in your library — trying conversion from your MAME zips…");
         // Variantes fusionnees dans la base (versions[].roms) : si la
         // version principale ne s'assemble pas depuis la bibliotheque
@@ -10773,7 +10841,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
           }
         }
       }
-      else if ((!found || readyBad) && (releaseMra(files, main) || await remoteMra(core.coreId, { ...main, romStem: (romName || "").replace(/\.[^.]+$/, "").toLowerCase() }, g))){
+      else if ((!found || readyBad) && (releaseMra(files, main, g) || await remoteMra(core.coreId, { ...main, romStem: (romName || "").replace(/\.[^.]+$/, "").toLowerCase() }, g))){
         // Hack pack : sa recette prime sur le MRA de la release
         // (MK2 n'en embarque qu'un, celui du jeu de base). Meme
         // priorite pour une recette distante exacte par set/ROM :
@@ -10785,8 +10853,8 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
           && [romStem, main.set, ...(main.roms || [])].some(k => k && entry0.files[k]));
         const remoteRecipe = await remoteMra(core.coreId, { ...main, romStem }, g);
         const recipe = hackExpect ? remoteRecipe
-          : remoteExact ? remoteRecipe || releaseMra(files, main)
-          : releaseMra(files, main) || remoteRecipe;
+          : remoteExact ? remoteRecipe || releaseMra(files, main, g)
+          : releaseMra(files, main, g) || remoteRecipe;
         L(found ? "Ready-made " + romName + " has the wrong size (" + foundSize.toLocaleString("en-US") + " bytes, expected " + expect.sizeExact.toLocaleString("en-US") + ") — converting from your MAME zips instead of reusing it…"
                 : "Ready-made " + romName + " not in your library — trying conversion from your MAME zips…");
         if (main.set === "umk3te42")
@@ -11118,19 +11186,28 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       : [g.title, ...(g.versions || []).flatMap(v => versionJsonTitles(g, v))]).filter(Boolean).map(t => t.toLowerCase()));
     const romNameSet = new Set(romNames.map(n => n.toLowerCase()));
     const multiCoreId = multiCoreIdFor(g, sel && sel[0]);
+    const multiRelPaths = [], multiDirs = [];
     if (multiCoreId){
       for (const v of (sel || g.versions || [main])){
         const mMain = multiCoreId === "auricom79.OpenIce" ? { ...v, set: "openice" } : v;
         for (const [rel] of multiExpected(multiCoreId, mMain) || []){
           if (rel === "common/c76.bin" || rel.endsWith(".m1g")) continue;
-          romNames.push(rel.split("/").pop());
-          romNameSet.add(rel.split("/").pop().toLowerCase());
+          // Chemins exacts seulement : les basenames generiques
+          // (rom_0.bin...) supprimaient les fichiers des AUTRES
+          // jeux System 11/Tekken 3 dans common/<autre set>/.
+          if (rel.split("/").length > 2){
+            multiRelPaths.push(rel);
+            multiDirs.push(rel.split("/")[1].toLowerCase());
+          } else {
+            romNames.push(rel.split("/").pop());
+            romNameSet.add(rel.split("/").pop().toLowerCase());
+          }
         }
       }
     }
     const gameStem = String(g.title || "").toLowerCase().replace(/[^a-z0-9]/g, "");
-    const dirSets = sel ? [...new Set(sel.flatMap(v => [v.set, ...(v.roms || [])]).filter(Boolean).map(x => String(x).toLowerCase()))]
-      : (main.set ? [String(main.set).toLowerCase()] : []);
+    const dirSets = [...new Set([...(sel ? sel.flatMap(v => [v.set, ...(v.roms || [])])
+      : [main.set]).filter(Boolean).map(x => String(x).toLowerCase()), ...multiDirs])];
     const seenPids = new Set();
     for (const p2 of (scopePid ? [scopePid] : (g.platforms || []))){
       const c2 = await resolveCore(ppid(p2)).catch(() => null);
@@ -11175,6 +11252,14 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       if (!commonDir) continue;
       for (const romName of romNames)
         if (await getFileH(commonDir, romName)){ await commonDir.removeEntry(romName); removed.push(rpid3 + "/common/" + romName); }
+      for (const rel of multiRelPaths){
+        const parts = rel.split("/");
+        const dir = await getDir(SD, ["Assets", rpid3, ...parts.slice(0, -1)], false);
+        if (dir && await getFileH(dir, parts[parts.length - 1])){
+          await dir.removeEntry(parts[parts.length - 1]);
+          removed.push(rpid3 + "/" + rel);
+        }
+      }
       // ROM en sous-dossier de common/ (bazset TaitoF2 : common/roms/)
       const walkCommonRm = async (dir, rel, depth) => {
         if (depth > 3) return;
