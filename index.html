@@ -4380,7 +4380,7 @@ async function scanCardInner(picked){
           if (t.length > bestLen && stem.startsWith(t) && !/^[0-9x]/.test(stem.slice(t.length))) { best = g.k; bestLen = t.length; }
         if (best) addEv(neoEv, best, null, path);
       }
-      const m = name.match(/^(.+)\.(zip|rom)$/i);
+      const m = name.match(/^(.+)\.(zip|rom|nes)$/i);
       if (m) { if (set2key[m[1].toLowerCase()]) note(m[1].toLowerCase(), path); else noteTitle(m[1], path); }
       const rm = name.match(/^(.+)\.[a-z0-9]+$/i);
       if (rm && !/\.(json|neo|mlz)$/i.test(name)) noteRom(rm[1].toLowerCase(), path);
@@ -4418,7 +4418,8 @@ async function scanCardInner(picked){
         if (!roms) continue;
         const je = jsonEv[f];
         const jsonThere = !!(je && titles.some(t => je.names.has(t)));
-        const jsonless = (!je || !je.count) && cs.some(cid => coresOn.has(cid));
+        const vsNes = dbPid === "nes" && roms.some(ev => /\.nes$/i.test(ev.path)) && cs.some(cid => coresOn.has(cid));
+        const jsonless = ((!je || !je.count) || vsNes) && cs.some(cid => coresOn.has(cid));
         const darksoft = (dbPid === "neogeo" || dbPid === "neomillie") && roms.some(ev => ev.dir);
         if (!jsonThere && !jsonless && !darksoft) continue;
         found.add(k);
@@ -4467,7 +4468,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-15 22:42";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-16 03:54";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
 function syncSiteVersion(){ const th = document.querySelector("#tablewrap th.c-snap"); if (th) th.innerHTML = IS_ADMIN ? `<span style="font-size:10px;font-weight:400;color:var(--muted);white-space:nowrap" title="Site version (admin only)">${SITE_VERSION}</span>` : ""; }
 let OVERRIDES = {};        // key -> {fields, updated_at}
 let OVERRIDE_NOTES = {};   // key -> note text carried by an override
@@ -7188,6 +7189,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     "obsidian.Joust2": { base: "https://raw.githubusercontent.com/obsidian-dot-dev/openFPGA-Joust2/main/mra/", files: { inferno: "Inferno (Williams).mra", joust2: "Joust 2 - Survival of the Fittest (revision 2).mra", mysticm: "Mystic Marathon.mra", tshoot: "Turkey Shoot - The Day They Took Over.mra" } },
     "obsidian.MarioBros": { base: "https://raw.githubusercontent.com/obsidian-dot-dev/openFPGA-MarioBros/main/mra/", files: { mario: "Mario Bros. (US, Rev G).mra" } },
     "obsidian.Robotron": { base: "https://raw.githubusercontent.com/obsidian-dot-dev/openFPGA-Robotron/main/mra/", files: { alienaru: "Alien Arena (Stargate upgrade).mra", bubbles: "Bubbles.mra", joust: "Joust.mra", playball: "Playball (Prototype).mra", robotron: "Robotron 2084.mra", sinistar: "Sinistar.mra", splat: "Splat!.mra", stargate: "Stargate.mra" } },
+    "AwesomeDolphin.SpaceInvaders": { base: "https://raw.githubusercontent.com/obsidian-dot-dev/openFPGA-SpaceInvaders/main/mra/", files: { invaders: "invaders.mra" } },
     "obsidian.SpaceInvaders": { base: "https://raw.githubusercontent.com/obsidian-dot-dev/openFPGA-SpaceInvaders/main/mra/", files: { invaders: "invaders.mra" } },
     "obsidian.Starforce": { base: "https://raw.githubusercontent.com/obsidian-dot-dev/openFPGA-StarForce/main/mra/", files: { baluba: "Baluba-louk no Densetsu (Japan).mra", starforc: "StarForce.mra" } },
     "ericlewis.Asteroids": { base: "https://raw.githubusercontent.com/ericlewis/openfpga-asteroids/main/mra/", files: { asteroid: "Asteroids.mra" } },
@@ -7239,7 +7241,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     "coc.wizdfire": { base: "https://raw.githubusercontent.com/Coin-OpCollection/Distribution-OpenFPGA/develop/", files: { wizdfire: "MRA/Data East/DECO-16/Wizard Fire (World, v2.1).mra" } },
     "coc.zerowing": { base: "https://raw.githubusercontent.com/Coin-OpCollection/Distribution-OpenFPGA/develop/", files: { zerowing: "MRA/Toaplan/Toaplan1/Zero Wing (2P Set).mra" } },
     "opengateware.irem_m92": { base: "https://raw.githubusercontent.com/opengateware/arcade-irem_m92/master/", files: { bmaster: "pkg/meta/Blade Master (World).mra", dsoccr94j: "pkg/meta/Dream Soccer '94 (Japan, M92 hardware).mra", gunforce: "pkg/meta/Gunforce - Battle Fire Engulfed Terror Island (World).mra", gunforc2: "pkg/meta/Gun Force II (US).mra", hook: "pkg/meta/Hook (World).mra", inthunt: "pkg/meta/In The Hunt (World).mra", lethalth: "pkg/meta/Lethal Thunder (World).mra", majtitl2: "pkg/meta/Major Title 2 (World, set 1).mra", mysticri: "pkg/meta/Mystic Riders (World).mra", nbbatman: "pkg/meta/Ninja Baseball Bat Man (World).mra", rtypeleo: "pkg/meta/R-Type Leo (World).mra", ssoldier: "pkg/meta/Superior Soldiers (US).mra", uccops: "pkg/meta/Undercover Cops (World).mra", uccopsar: "pkg/meta/Undercover Cops - Alpha Renewal Version (World).mra" } },
-    "opengateware.segasystem1": { zip: "https://raw.githubusercontent.com/opengateware/openFPGA-vault/main/mra/mra-segasystem1.zip", files: { "4dwarrio": "4-D Warriors (315-5162).mra", blockgal: "Block Gal (MC-8123B, 317-0029).mra", brain: "Brain.mra", bullfgt: "Bullfight (315-5065).mra", chopliftu: "Choplifter (unprotected).mra", flicky: "Flicky (128k Version, 315-5051).mra", gardia: "Gardia (317-0006).mra", imsorry: "I'm Sorry (315-5110, US).mra", mrviking: "Mister Viking (315-5041).mra", myhero: "My Hero (US, not encrypted).mra", pitfall2: "Pitfall II (315-5093).mra", raflesia: "Rafflesia (315-5162).mra", regulus: "Regulus (315-5033, Rev A).mra", ninja: "Sega Ninja (315-5102).mra", spatter: "Spatter (315-5096).mra", starjack: "Star Jacker (Sega).mra", swat: "Swat (315-5048).mra", teddybb: "TeddyBoy Blues (315-5115, New Ver).mra", tokisens: "Toki no Senshi - Chrono Soldier (MC-8123, 317-0040).mra", ufosensi: "UFO Senshi Yohko Chan (MC-8123, 317-0064).mra", upndown: "Up'n Down (315-5030).mra", wmatch: "Water Match (315-5064).mra", wbdeluxe: "Wonder Boy (Set 1, 315-5177).mra", wbml: "Wonder Boy in Monster Land (Japan New Ver., MC-8123, 317-0043).mra", nobb: "Noboranka (Japan, bootleg).mra", hvymetal: "Heavy Metal (315-5135).mra" } },
+    "opengateware.segasystem1": { zip: "https://raw.githubusercontent.com/opengateware/openFPGA-vault/main/mra/mra-segasystem1.zip", files: { "4dwarrio": "4-D Warriors (315-5162).mra", blockgal: "Block Gal (MC-8123B, 317-0029).mra", brain: "Brain.mra", bullfgt: "Bullfight (315-5065).mra", chopliftu: "Choplifter (unprotected).mra", flicky: "Flicky (128k Version, 315-5051).mra", gardia: "Gardia (317-0006).mra", imsorry: "I'm Sorry (315-5110, US).mra", mrviking: "Mister Viking (315-5041).mra", myhero: "My Hero (US, not encrypted).mra", pitfall2: "Pitfall II (315-5093).mra", raflesia: "Rafflesia (315-5162).mra", regulus: "Regulus (315-5033, Rev A).mra", ninja: "Sega Ninja (315-5102).mra", spatter: "Spatter (315-5096).mra", starjack: "Star Jacker (Sega).mra", swat: "Swat (315-5048).mra", teddybb: "TeddyBoy Blues (315-5115, New Ver).mra", tokisens: "Toki no Senshi - Chrono Soldier (MC-8123, 317-0040).mra", ufosensi: "UFO Senshi Yohko Chan (MC-8123, 317-0064).mra", upndown: "Up'n Down (315-5030).mra", wmatch: "Water Match (315-5064).mra", wbdeluxe: "Wonder Boy (Set 1, 315-5177).mra", wbml: "Wonder Boy in Monster Land (Japan New Ver., MC-8123, 317-0043).mra", nobb: "Noboranka (Japan, bootleg).mra", hvymetal: "Heavy Metal (315-5135).mra", dakkochn: "https://raw.githubusercontent.com/finner/openFPGA-SEGASYS1/main/mra/Dakkochan%20House%20(MC-8123).mra" } },
     "opengateware.system_c": { zip: "https://raw.githubusercontent.com/opengateware/openFPGA-vault/main/mra/mra-system_c.zip", files: { borench: "Borench.mra", columns: "Columns (World).mra", column2j: "alternative/Columns II (Japan).mra", headonch: "Head On Channel.mra", ooparts: "OOPArts.mra", potopoto: "Poto Poto (Japan).mra", puyo: "Puyo Puyo (World).mra", puyopuy2: "Puyo Puyo 2 (Japan).mra", ichir: "Ichidant-R (World).mra", tantr: "Tant-R (Japan).mra", ribbit: "Ribbit! (World).mra", ssonicbr: "SegaSonic Bros.mra", sonicfgt: "SegaSonic Cosmo Fighter.mra", stkclmns: "Stack Columns (World).mra", tfrceac: "Thunder Force AC (World).mra", twinsqua: "Twin Squash.mra", wwanpanm: "Waku Waku Anpanman.mra", wwjumbo: "Waku Waku Jumbo.mra", wwmarine: "Waku Waku Marine.mra", wwpajero: "Waku Waku Pajero.mra", soniccar: "Waku Waku Sonic Patrol Car.mra", zunkyou: "Zunzunkyou no Yabou (Japan).mra", bloxeedc: "Bloxeed (World).mra", bloxeedu: "alternative/Bloxeed (US).mra" } },
     "pram0d.bakraid": { base: "https://raw.githubusercontent.com/Coin-OpCollection/Distribution-OpenFPGA/develop/", files: { bbakraid: "MRA/Raizing/Battle Bakraid - Unlimited Version (USA) (Tue Jun 8 1999).mra" } },
     "pram0d.batrider": { base: "https://raw.githubusercontent.com/Coin-OpCollection/Distribution-OpenFPGA/develop/", files: { batrideru: "MRA/Raizing/Armed Police Batrider (USA) (Fri Feb 13 1998).mra" } },
@@ -7337,8 +7339,8 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   // verifie a la source (HTTP 200 ou membre du zip auteur, aucun <patch>
   // non gere, setname du MRA = cle, alias _ap/rom stems exceptes).
   // Exclus : Print Club / SegaSonic Popcorn / Anpanman Popcorn
-  // (not_working chez l'auteur) et DakkoChan House (aucun MRA vault,
-  // couvert par finn2k1.SEGASYS1).
+  // (not_working chez l'auteur). DakkoChan House : aucun MRA vault,
+  // recette finn2k1 (sans patch) aliasee, MD5 instance vault en garde.
   for (const [coreId, files] of Object.entries({
     "EmDav.NamcoS2": { "valkyrie": "Valkyrie no Densetsu (Japan).mra" },
     "boogermann.congo": { "tiptop": "pkg/rom-recipes/xml/Tip Top (3 board stack).mra" },
@@ -7408,7 +7410,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     if (REMOTE_MRA_CACHE.get(url)) return REMOTE_MRA_CACHE.get(url);
     let text = null;
     try {
-      if (entry && entry.zip){
+      if (entry && entry.zip && !/^https?:\/\//.test(file || "")){
         // Recettes livrees en zip chez l'auteur (vault opengateware
         // Sega) : telecharger le zip une fois, en extraire le MRA.
         // Un echec n'est jamais mis en cache : sinon un hoquet reseau
@@ -10338,6 +10340,85 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       + "\n" + reason);
     askAlert(head + "\n\n" + sections.join("\n\n"));
   }
+
+  // Nintendo Vs. System : conversion MAME -> .nes NES 2.0 pour le
+  // core Spiritualized.NES (coin = left trigger). Table par set :
+  // [mapper, ppu, hw, chrRam, dualMainOnly, input, fourScreen,
+  //  chips [region 0=PRG/1=CHR, nom, taille, crc32, offset]].
+  // Layouts/PPU depuis MAME vsnes ; corrections verifiees hardware
+  // du vs-converter de Syl (mapper 151 Gradius/Goonies, PPU
+  // Jajamaru 8, RAM/input/fourScreen). DualSystem : carte
+  // principale seule, a tester. Bootlegs SMB Z80 exclus.
+  const VS_NES_PACKS = {"rbibb":[206,2,1,0,0,5,0,[[0,"rbi-prg",65536,"135adf7c",0],[1,"rbi-cha",32768,"a3c14889",0]]],"rbibba":[206,2,1,0,0,5,0,[[0,"rbi-prga",65536,"a5939d0d",0],[1,"rbi-cha",32768,"a3c14889",0]]],"balonfgt":[99,4,5,0,1,5,0,[[0,"mds-bf4 a-3.1d",8192,"1248a6d6",0],[0,"mds-bf4 a-3.1c",8192,"14af0e42",8192],[0,"mds-bf4 a-3.1b",8192,"a420babf",16384],[0,"mds-bf4 a-3.1a",8192,"9c31f94d",24576],[1,"mds-bf4 a-3.2b",8192,"f27d9aa0",0],[1,"mds-bf4 a-3.2a",8192,"76e6bbf8",8192]]],"vsbball":[99,2,5,0,1,5,0,[[0,"mds-ba__1d_e-1.1d",8192,"7ec792bc",0],[0,"mds-ba__1c_e-1.1c",8192,"b631f8aa",8192],[0,"mds-ba__1b_e-1.1b",8192,"c856b45a",16384],[0,"mds-ba__1a_e-1.1a",8192,"06b74c18",24576],[1,"mds-ba__2b_e.2b",8192,"3ff8bec3",0],[1,"mds-ba__2a_e.2a",8192,"13b20cfd",8192]]],"vsbballj":[99,2,5,0,1,5,0,[[0,"mds-ba a-3.1d",8192,"e234d609",0],[0,"mds-ba a-3.1c",8192,"ca1a9591",8192],[0,"mds-ba a-3.1b",8192,"50e1f6cf",16384],[0,"mds-ba a-3.1a",8192,"f796df5b",24576],[1,"mds-ba a.2b",8192,"919147d0",0],[1,"mds-ba a.2a",8192,"3f7edb00",8192]]],"vsbballja":[99,2,5,0,1,5,0,[[0,"mds-ba a-2.1d",8192,"f3820b70",0],[0,"mds-ba a-2.1c",8192,"39fbbf28",8192],[0,"mds-ba a-2.1b",8192,"b1377b12",16384],[0,"mds-ba a-2.1a",8192,"08fab347",24576],[1,"mds-ba a.2b",8192,"919147d0",0],[1,"mds-ba a.2a",8192,"3f7edb00",8192]]],"vsbballjb":[99,2,5,0,1,5,0,[[0,"mds-ba a-1.1d",8192,"6dbc129b",0],[0,"mds-ba a-1.1c",8192,"2a684b3a",8192],[0,"mds-ba a-1.1b",8192,"7ca0f715",16384],[0,"mds-ba a-1.1a",8192,"926bb4fc",24576],[1,"mds-ba a.2b",8192,"919147d0",0],[1,"mds-ba a.2a",8192,"3f7edb00",8192]]],"btlecity":[99,2,0,0,0,5,0,[[0,"bc.1d",8192,"6aa87037",0],[0,"bc.1c",8192,"bdb317db",8192],[0,"bc.1b",8192,"1a0088b8",16384],[0,"bc.1a",8192,"86307c89",24576],[1,"bc.2b",8192,"634f68bd",0],[1,"bc.2a",8192,"a9b49a05",8192]]],"cstlevna":[2,3,0,1,0,5,0,[[0,"mds-cv.u7",131072,"ffbef374",0]]],"cluclu":[99,5,0,0,0,5,0,[[0,"cl.6d",8192,"1e9f97c9",0],[0,"cl.6c",8192,"e8b843a7",8192],[0,"cl.6b",8192,"418ee9ea",16384],[0,"cl.6a",8192,"5e8a8457",24576],[1,"cl.8b",8192,"960d9a6c",0],[1,"cl.8a",8192,"e3139791",8192]]],"drmario":[1,4,0,0,0,5,0,[[0,"dm-uiprg",65536,"d5d7eac4",0],[1,"dm-u3chr",32768,"91871aa5",0]]],"duckhunt":[99,0,0,0,0,7,0,[[0,"mds-dh3 e.1d or 6d",8192,"3f51f0ed",0],[0,"mds-dh3 e.1c or 6c",8192,"8bc7376c",8192],[0,"mds-dh3 e.1b or 6b",8192,"a042b6e1",16384],[0,"mds-dh3 e.1a or 6a",8192,"1906e3ab",24576],[1,"mds-dh3 e.2b or 8b",8192,"0c52ec28",0],[1,"mds-dh3 e.2a or 8a",8192,"3d238df3",8192]]],"excitebk":[99,4,0,0,0,5,0,[[0,"mds-eb4-3e.1d",8192,"f58a392e",0],[0,"mds-eb4-3e.1c",8192,"6ae01102",8192],[0,"mds-eb4-3e.1b",8192,"fbc53465",16384],[0,"mds-eb4-3e.1a",8192,"e2902b4e",24576],[1,"mds-eb4-3e.2b",8192,"80be1f50",0],[1,"mds-eb4-3e.2a",8192,"001e8e0b",8192]]],"excitebkj":[99,5,0,0,0,5,0,[[0,"mds-eb4-4 a.6d",8192,"6aa87037",0],[0,"mds-eb4-4 a.6c",8192,"bdb317db",8192],[0,"mds-eb4-4 a.6b",8192,"d1afe2dd",16384],[0,"mds-eb4-4 a.6a",8192,"46711d0e",24576],[1,"mds-eb4-4 a.8b",8192,"62a76c52",0],[1,"mds-eb4-4 a.8a",8192,"a9b49a05",8192]]],"excitebko":[99,4,0,0,0,5,0,[[0,"mds-eb4-3.1d",8192,"7e54df1d",0],[0,"mds-eb4-3.1c",8192,"89baae91",8192],[0,"mds-eb4-3.1b",8192,"4c0c2098",16384],[0,"mds-eb4-3.1a",8192,"b9ab7110",24576],[1,"mds-eb4-3.2b",8192,"80be1f50",0],[1,"mds-eb4-3.2a",8192,"a9b49a05",8192]]],"vsfdf":[206,2,0,0,0,7,0,[[0,"prg2",65536,"3bce8f0f",0],[0,"prg1",65536,"c74499ce",65536],[1,"cha2.1",65536,"a2f88df0",0]]],"vsgradus":[151,2,0,0,0,5,0,[[0,"mds-gr__prg_e.u7",65536,"d99a2087",0],[1,"mds-gr__chr_e.u4",65536,"23cf2fc3",0]]],"vsgshoe":[99,10,0,0,0,7,0,[[0,"mds-gm5.1d",16384,"063b342f",0,0,8192],[0,"mds-gm5.1c",8192,"e1b7915e",8192],[0,"mds-gm5.1b",8192,"5b73aa3c",16384],[0,"mds-gm5.1a",8192,"70e606bc",24576],[0,"mds-gm5.1d",16384,"063b342f",32768,8192,8192],[1,"mds-gm5.2b",8192,"192c3360",0],[1,"mds-gm5.2a",8192,"823dd178",8192]]],"hogalley":[99,2,0,0,0,7,0,[[0,"mds-ha4-1 e-1.1d or 6d",8192,"2089e166",0],[0,"mds-ha4-1 e-1.1c or 6c",8192,"a85934ae",8192],[0,"mds-ha4-1 e-1.1b or 6b",8192,"718e25b3",16384],[0,"mds-ha4-1 e-1.1a or 6a",8192,"f9526852",24576],[1,"mds-ha4-1 e-1.2b or 8b",8192,"fc5a91ad",0],[1,"mds-ha4-1 e-1.2a or 8a",8192,"78c842b6",8192]]],"iceclimb":[99,5,4,0,0,5,0,[[0,"mds-ic4-4 b.6d",8192,"0ea5f9cb",0],[0,"mds-ic4-4 b.6c",8192,"51fe438e",8192],[0,"mds-ic4-4 b-1.6b",8192,"a8afdc62",16384],[0,"mds-ic4-4 b.6a",8192,"96505d4d",24576],[1,"mds-ic4-4 b.8b",8192,"331460b4",0],[1,"mds-ic4-4 b.8a",8192,"4ec44fb3",8192]]],"iceclimba":[99,5,0,0,0,5,0,[[0,"mds-ic4-4.1d",8192,"65e21765",0],[0,"mds-ic4-4.1c",8192,"a7909c51",8192],[0,"mds-ic4-4.1b",8192,"7fb3cc21",16384],[0,"mds-ic4-4.1a",8192,"bf196bf7",24576],[1,"mds-ic4-4 b.8b",8192,"331460b4",0],[1,"mds-ic4-4 b.8a",8192,"4ec44fb3",8192]]],"nvs_machrider":[99,3,0,0,0,5,0,[[0,"mr-1d",8192,"379c44b9",0],[0,"mr-1c",8192,"cb864802",8192],[0,"mr-1b",8192,"5547261f",16384],[0,"mr-1a",8192,"e3e3900d",24576],[1,"mr-2b",8192,"33a2b41a",0],[1,"mr-2a",8192,"685899d8",8192]]],"nvs_machridera":[99,2,0,0,0,5,0,[[0,"mds-mr4-1 a.1d or 6d",8192,"ab7e0594",0],[0,"mds-mr4-1 a.1c or 6c",8192,"d4a341c3",8192],[0,"mds-mr4-1 a.1b or 6b",8192,"cbdcfece",16384],[0,"mds-mr4-1 a.1a or 6a",8192,"e5b1e350",24576],[1,"mds-mr4-1 a.2b or 8b",8192,"59867e36",0],[1,"mds-mr4-1 a.2a or 8a",8192,"ccfedc5a",8192]]],"vsmahjng":[99,0,5,0,1,5,0,[[0,"mj.1c",8192,"ec77671f",8192],[0,"mj.1b",8192,"ac53398b",16384],[0,"mj.1a",8192,"62f0df8e",24576],[1,"mj.2b",8192,"9dae3502",0]]],"nvs_mightybj":[99,9,0,0,0,4,0,[[0,"1d.bin",8192,"55dc8d77",0],[0,"1c.bin",8192,"151a6d15",8192],[0,"1b.bin",8192,"9f9944bc",16384],[0,"1a.bin",8192,"76f49b65",24576],[1,"2b.bin",8192,"5425a4d0",0]]],"jajamaru":[99,8,0,0,0,5,0,[[0,"10.bin",8192,"16af1704",0],[0,"9.bin",8192,"db7d1814",8192],[0,"8.bin",8192,"ce263271",16384],[0,"7.bin",8192,"a406d0e4",24576],[1,"12.bin",8192,"c91d536a",0],[1,"11.bin",8192,"f0034c04",8192]]],"vspinbal":[99,2,0,0,0,6,0,[[0,"mds-pn4_1__6d_e.6d",8192,"69fc575e",0],[0,"mds-pn4_1__6c_e.6c",8192,"fa9472d2",8192],[0,"mds-pn4_1__6b_e.6b",8192,"f57d89c5",16384],[0,"mds-pn4_1__6a_e.6a",8192,"640c4741",24576],[1,"mds-pn4_1__8b_e.8b",8192,"8822ee9e",0],[1,"mds-pn4_1__8a_e.8a",8192,"cbe98a28",8192]]],"vspinbalj":[99,0,0,0,0,6,0,[[0,"mds-pn3 b.6d",8192,"fd50c42e",0],[0,"mds-pn3 b.6c",8192,"59beb9e5",8192],[0,"mds-pn3 b.6b",8192,"ce7f47ce",16384],[0,"mds-pn3 b.6a",8192,"5685e2ee",24576],[1,"mds-pn3 b.8b",8192,"1e3fec3e",0],[1,"mds-pn3 b.8a",8192,"6f963a65",8192]]],"nvs_platoon":[67,2,0,0,0,5,0,[[0,"prgver0.ic4",131072,"e2c0a2be",0],[1,"chrver0.ic6",131072,"689df57d",0]]],"bnglngby":[99,3,6,0,0,5,0,[[0,"mds-rb4-2 b.6d",8192,"d152d8c2",0],[0,"mds-rb4-2 b.6c",8192,"c3383935",8192],[0,"mds-rb4-2 b.6b",8192,"e2a24af8",16384],[0,"mds-rb4-2 b.6a",8192,"024ad874",24576],[1,"mds-rb4-2 b.8b",8192,"d3d946ab",0],[1,"mds-rb4-2 b.8a",8192,"ca08126a",8192],[0,"1a",8192,"b49939ad",32768]]],"vsslalom":[99,3,0,0,0,5,0,[[0,"mds-sl4.1d",8192,"6240a07d",0],[0,"mds-sl4.1c",8192,"27c355e4",8192],[0,"mds-sl4.1b",8192,"d4825fbf",16384],[0,"mds-sl4.1a",8192,"82333f80",24576],[1,"mds-sl4.2a",8192,"977bb126",0]]],"vssoccer":[99,3,0,0,0,5,0,[[0,"mds-sc4-2 a.1d or 6d",8192,"722fc5bc",0],[0,"mds-sc4-2 a.1c or 6c",8192,"6407cb08",8192],[0,"mds-sc4-2 a.1b or 6b",8192,"d156b824",16384],[0,"mds-sc4-2 a.1a or 6a",8192,"2d75ca32",24576],[1,"mds-sc4-2 a.2b or 8b",8192,"307b19ab",0],[1,"mds-sc4-2 a.2a or 8a",8192,"7263613a",8192]]],"vssoccera":[99,4,0,0,0,5,0,[[0,"mds-sc4-3.1d",8192,"0ac52145",0],[0,"mds-sc4-3.1c",8192,"f132e794",8192],[0,"mds-sc4-3.1b",8192,"26bb7325",16384],[0,"mds-sc4-3.1a",8192,"e731635a",24576],[1,"mds-sc4-3.2b",8192,"307b19ab",0],[1,"mds-sc4-3.2a",8192,"7263613a",8192]]],"starlstr":[99,0,0,0,0,5,0,[[0,"sl_04.1d",8192,"4fd5b385",0],[0,"sl_03.1c",8192,"f26cd7ca",8192],[0,"sl_02.1b",8192,"9308f34e",16384],[0,"sl_01.1a",8192,"d87296e4",24576],[1,"sl_06.2b",8192,"25f0e027",0],[1,"sl_05.2a",8192,"2bbb45fd",8192]]],"smgolf":[99,3,0,0,0,5,0,[[0,"mds-gf4-2 f.1d or 6d",8192,"4a723087",0],[0,"mds-gf4-2 f.1c or 6c",8192,"2debda63",8192],[0,"mds-gf4-2 f.1b or 6b",8192,"6783652f",16384],[0,"mds-gf4-2 f.1a or 6a",8192,"bfc17263",24576],[1,"mds-gf4-2 f.2b or 8b",8192,"2782a3e5",0],[1,"mds-gf4-2 f.2a or 8a",8192,"6e93fdef",8192]]],"ladygolf":[99,3,0,0,0,5,0,[[0,"lg-1d",8192,"8b2ab436",0],[0,"lg-1c",8192,"bda6b432",8192],[0,"lg-1b",8192,"dcdd8220",16384],[0,"lg-1a",8192,"26a3cb3b",24576],[1,"mds-lg4 e.2b or 8b",8192,"95618947",0],[1,"mds-lg4 e.2a or 8a",8192,"d07407b1",8192]]],"ladygolfe":[99,3,0,0,0,5,0,[[0,"mds-lg4 e.1d or 6d",8192,"408ea247",0],[0,"mds-lg4 e.1c or 6c",8192,"75214cf3",8192],[0,"mds-lg4 e.1b or 6b",8192,"67f40126",16384],[0,"mds-lg4 e.1a or 6a",8192,"44393845",24576],[1,"mds-lg4 e.2b or 8b",8192,"95618947",0],[1,"mds-lg4 e.2a or 8a",8192,"d07407b1",8192]]],"smgolfb":[99,3,0,0,0,5,0,[[0,"mds-gf4-2.1d",8192,"a3e286d3",0],[0,"mds-gf4-2.1c",8192,"e477e48b",8192],[0,"mds-gf4-2.1b",8192,"7d80b511",16384],[0,"mds-gf4-2.1a",8192,"7b767da6",24576],[1,"mds-gf4-2 f.2b or 8b",8192,"2782a3e5",0],[1,"mds-gf4-2 f.2a or 8a",8192,"6e93fdef",8192]]],"smgolfj":[99,0,0,0,0,5,0,[[0,"mds-gf3 b.6d",8192,"8ce375b6",0],[0,"mds-gf3 b.6c",8192,"50a938d3",8192],[0,"mds-gf3 b.6b",8192,"7dc39f1f",16384],[0,"mds-gf3 b.6a",8192,"9b8a2106",24576],[1,"mds-gf3 b.8b",8192,"7ef68029",0],[1,"mds-gf3 b.8a",8192,"f2285878",8192]]],"suprmrio":[99,5,0,0,0,4,0,[[0,"mds-sm4-4__1dor6d_e.1d or 6d",8192,"be4d5436",0],[0,"mds-sm4-4__1cor6c_e.1c or 6c",8192,"5e3fb550",8192],[0,"mds-sm4-4__1bor6b_e.1b or 6b",8192,"b1b87893",16384],[0,"mds-sm4-4__1aor6a_e.1a or 6a",8192,"1abf053c",24576],[1,"mds-sm4-4__2bor8b_e.2b or 8b",8192,"42418d40",0],[1,"mds-sm4-4__2aor8a_e.2a or 8a",8192,"15506b86",8192]]],"skatekds":[99,5,0,0,0,4,0,[[0,"mds-sm4-4__1dor6d_e.1d or 6d",8192,"be4d5436",0],[0,"mds-sm4-4__1cor6c_e.1c or 6c",8192,"5e3fb550",8192],[0,"mds-sm4-4__1bor6b_e.1b or 6b",8192,"b1b87893",16384],[0,"mds-sm4-4__1aor6a_e.1a or 6a",8192,"1abf053c",24576],[1,"__skatekds,.2b",8192,"f3980303",0],[1,"__skatekds,.2a",8192,"7a0ab7eb",8192]]],"suprmrioa":[99,5,0,0,0,4,0,[[0,"mds-sm4-4__1dor6d_e.1d or 6d",8192,"be4d5436",0],[0,"__suprmrioa,.1c or 6c",8192,"0011fc5a",8192],[0,"mds-sm4-4__1bor6b_e.1b or 6b",8192,"b1b87893",16384],[0,"mds-sm4-4__1aor6a_e.1a or 6a",8192,"1abf053c",24576],[1,"mds-sm4-4__2bor8b_e.2b or 8b",8192,"42418d40",0],[1,"mds-sm4-4__2aor8a_e.2a or 8a",8192,"15506b86",8192]]],"vsskykid":[206,2,0,0,0,5,0,[[0,"sk-prg1",32768,"cf36261e",0],[1,"sk-cha",32768,"9bd44dad",0]]],"supxevs":[206,2,3,0,0,5,0,[[0,"prg2",65536,"645669f0",0],[0,"prg1",65536,"ff762ceb",65536],[1,"cha",32768,"e27c7434",0]]],"tkoboxng":[206,4,2,0,0,4,0,[[0,"tkoprg.bin",65536,"eb2dba63",0],[1,"tkochr.bin",65536,"21275ba5",0]]],"vstennis":[99,0,5,0,1,5,0,[[0,"mds-te a-3.1d",8192,"8d88fbe5",0],[0,"mds-te a-2.1c",8192,"5f00c129",8192],[0,"mds-te a-2.1b",8192,"4b57910c",16384],[0,"mds-te a-2.1a",8192,"41097060",24576],[1,"mds-te a.2b",8192,"9de19c9c",0],[1,"mds-te a.2a",8192,"67a5800e",8192]]],"vstennisa":[99,0,5,0,1,5,0,[[0,"mds-te.1d",8192,"f4e9fca0",0],[0,"mds-te.1c",8192,"7e52df58",8192],[0,"mds-te.1b",8192,"1a0d809a",16384],[0,"mds-te.1a",8192,"8483a612",24576],[1,"mds-te a.2b",8192,"9de19c9c",0],[1,"mds-te a.2a",8192,"67a5800e",8192]]],"vstennisb":[99,0,5,0,1,5,0,[[0,"1d",8192,"34ba9922",0],[0,"1c",8192,"d4874908",8192],[0,"1b",8192,"eee3fc51",16384],[0,"1a",8192,"83cc5e96",24576],[1,"2b",8192,"9de19c9c",0],[1,"2a",8192,"67a5800e",8192]]],"vstetris":[99,2,0,0,0,5,0,[[0,"a000.6c",8192,"92a1cf10",8192],[0,"c000.6b",8192,"9e9cda9d",16384],[0,"e000.6a",8192,"bfeaf6c1",24576],[1,"char.8b",8192,"51e8d403",0]]],"goonies":[151,4,0,0,0,5,1,[[0,"mds-gn prg e.u7",65536,"1e438d52",0],[1,"mds-gn chr e.u4",65536,"4c4b61b0",0]]],"topgun":[2,11,0,1,0,5,0,[[0,"rc-003.u7",131072,"8c0c2df5",0]]],"wrecking":[99,3,5,0,1,5,0,[[0,"wr.1d",8192,"8897e1b9",0],[0,"wr.1c",8192,"d4dc5ebb",8192],[0,"wr.1b",8192,"8ee4a454",16384],[0,"wr.1a",8192,"63d6490a",24576],[1,"wr.2b",8192,"455d77ac",0],[1,"wr.2a",8192,"653350d8",8192]]]};
+  const VS_NES_EXCLUDED = new Set(["suprmriobl", "suprmriobl2"]);
+  function vsNesName(v){ return (v && v.title ? v.title : (v && v.set) || "Vs. game") + ".nes"; }
+  function vsNesSize(set){
+    const p = VS_NES_PACKS[set]; if (!p) return null;
+    let prg = 0, chr = 0;
+    for (const c of p[7]){ const n = c[6] || c[2]; if (c[0] === 0) prg = Math.max(prg, c[4] + n); else chr = Math.max(chr, c[4] + n); }
+    return 16 + prg + (p[3] ? 0 : chr);
+  }
+  function vsNesHeader(prgLen, chrLen, p){
+    const h = new Uint8Array(16);
+    h.set([0x4e, 0x45, 0x53, 0x1a]);
+    const enc = (len, unit) => {
+      if (len % unit === 0) return [len / unit & 0xff, (len / unit >> 8) & 0x0f];
+      // NES 2.0 exponent-multiplier (Gumshoe PRG 40960 = 2^13 * 5).
+      for (let e = 0; e < 64; e++) for (let m = 0; m < 4; m++)
+        if ((1 << e) * (m * 2 + 1) === len) return [(e << 2) | m, 0x0f];
+      return null;
+    };
+    const pe = enc(prgLen, 16384), ce = enc(p[3] ? 0 : chrLen, 8192);
+    if (!pe || !ce) return null;
+    h[4] = pe[0]; h[5] = ce[0]; h[9] = pe[1] | (ce[1] << 4);
+    h[6] = ((p[0] & 0x0f) << 4) | 1 | (p[6] ? 8 : 0); // vertical / 4-screen
+    h[7] = (p[0] & 0xf0) | 0x09; // NES 2.0 + console type Vs.
+    h[8] = (p[0] >> 8) & 0x0f;
+    h[10] = p[3] ? 0 : 5; // PRG RAM, comme le vs-converter verifie
+    h[11] = p[3] ? 7 : 0; // CHR RAM 8K
+    h[13] = (p[2] << 4) | p[1];
+    h[15] = p[5] || 0;
+    return h;
+  }
+  async function packVsNes(main, parentSet, L, prog){
+    const p = VS_NES_PACKS[main.set];
+    if (!p){ L("No Vs. System conversion recipe for " + main.set + ".", "err"); return null; }
+    const zipNames = [...new Set([main.set + ".zip", parentSet && parentSet + ".zip"].filter(Boolean))];
+    const sources = [];
+    for (const zn of zipNames){ const fh = await findFile(LIB, zn, 0); if (fh) sources.push([zn, fh]); }
+    if (!sources.length){ L("MAME zip not found in your library (looked for: " + zipNames.join(", ") + ").", "err"); return null; }
+    L("Converting " + main.set + " to NES 2.0 from " + sources.map(s => s[0]).join(" + ") + "…");
+    const byKey = new Map();
+    for (const [zn, fh] of sources){
+      let entries;
+      try { entries = await unzip(await (await fh.getFile()).arrayBuffer()); }
+      catch (e) { L("Could not read " + zn + ": " + e.message, "err"); return null; }
+      for (const data of entries.values()){
+        const k = data.length + ":" + crc32hex(data);
+        if (!byKey.has(k)) byKey.set(k, data);
+      }
+    }
+    let prgLen = 0, chrLen = 0;
+    for (const c of p[7]){ const n = c[6] || c[2]; if (c[0] === 0) prgLen = Math.max(prgLen, c[4] + n); else chrLen = Math.max(chrLen, c[4] + n); }
+    const prg = new Uint8Array(prgLen), chr = new Uint8Array(chrLen), missing = [];
+    for (const c of p[7]){
+      const data = byKey.get(c[2] + ":" + c[3]);
+      if (!data){ missing.push(c[1] + " (CRC " + c[3] + ")"); continue; }
+      (c[0] === 0 ? prg : chr).set(c[6] ? data.subarray(c[5] || 0, (c[5] || 0) + c[6]) : data, c[4]);
+    }
+    if (missing.length){
+      L("Missing Vs. chip(s) in " + sources.map(s => s[0]).join(" + ") + ": " + missing.join(", ") + " — nothing written. A split set may need its parent zip in the library too.", "err");
+      return null;
+    }
+    const head = vsNesHeader(prgLen, chrLen, p);
+    if (!head){ L("Vs. ROM size cannot be represented in a NES 2.0 header — nothing written.", "err"); return null; }
+    const out = new Uint8Array(16 + prgLen + (p[3] ? 0 : chrLen));
+    out.set(head, 0); out.set(prg, 16);
+    if (!p[3]) out.set(chr, 16 + prgLen);
+    if (p[4]) L("DualSystem set: main board only — it may need the second board to play fully.", "err");
+    L("Vs. NES 2.0 image built (" + out.length.toLocaleString("en-US") + " bytes, mapper " + p[0] + ", PPU type " + p[1] + "). Coin is the left trigger on the Spiritualized NES core.", "ok");
+    return out;
+  }
   async function install(g, logFn, prog, version){
     const L = logFn || plog;
     const gamePids = (g.platforms || []).map(ppid);
@@ -10380,6 +10461,8 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
         }
       }
     }
+    const isVsNes = core.coreId === "Spiritualized.NES" && (VS_NES_PACKS[main.set] || VS_NES_EXCLUDED.has(main.set));
+    if (isVsNes) romName = vsNesName(main);
     if (core.coreId === "bazset.GalaxianHardware"){
       // Jsonless multi-jeux : le builder auteur nomme la ROM par le
       // titre exact du profil, dans common/ (pas <set>.rom).
@@ -10629,6 +10712,10 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
         const finnSz = finnSize(core.coreId, main.set);
         expect = { ...(expect || {}), sizeExact: finnSz, sizeMax: finnSz };
       }
+      if (isVsNes && vsNesSize(main.set)){
+        const vsSz = vsNesSize(main.set);
+        expect = { ...(expect || {}), sizeExact: vsSz, sizeMax: vsSz };
+      }
       // Galaxian Hardware : taille exacte GXHW depuis le profil
       // auteur, pour repacker une ROM prete/carte de mauvaise taille.
       if (core.coreId === "bazset.GalaxianHardware"){
@@ -10717,7 +10804,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
         else L("Write verification failed for " + name + ".", "err");
       }
     }
-    else if (await (async () => {
+    else if (!isVsNes && await (async () => {
       // NeoMillie 0.6.2+ : fichier .neo/.mlz pret dans la bibliotheque ?
       if (core.coreId === "uniplexed.NeoMillie"){
         for (const nm of [main.set, main.title].filter(Boolean)){
@@ -10773,10 +10860,30 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     })()) { /* dossier copie */ }
     else {
       L(pid === "ng" ? "Looking for the " + (main.set || main.title) + " game folder in your library…" : "Looking for " + (romName || "the game folder") + " in your library…");
-      const found = await findFile(LIB, romName, 0);
+      let found = await findFile(LIB, romName, 0);
+      if (!found && isVsNes) found = await findFile(LIB, main.set + ".nes", 0) || await findFile(LIB, g.title + ".nes", 0);
       const foundSize = found ? (await found.getFile()).size : null;
       const readyBad = !!found && !!expect && ((expect.sizeExact && foundSize !== expect.sizeExact) || (expect.sizeMax && foundSize > expect.sizeMax));
-      if ((!found || readyBad) && core.coreId.startsWith("jotego.")){
+      if (isVsNes && VS_NES_EXCLUDED.has(main.set)){
+        L("This bootleg runs on a Z80 board, not NES hardware — it cannot be converted to a .nes for the Spiritualized NES core.", "err");
+      }
+      else if ((!found || readyBad) && isVsNes){
+        L(found ? "Ready-made " + romName + " has the wrong size — converting from your MAME zip instead…"
+                : "Ready-made " + romName + " not in your library — converting from your MAME zip…");
+        const pv = (g.versions || []).find(v => !v.alt) || (g.versions || [])[0];
+        const bytes = await packVsNes(main, pv && pv.set, L, prog);
+        if (bytes){
+          if (prog) prog.update(null, "Writing " + romName + "…");
+          if (verifyRom(bytes, expect, romName, L)){
+            await writeFile(SD, destParts, bytes);
+            const back = await getFileH(await getDir(SD, destParts.slice(0, -1), false), destName);
+            const size = back ? (await back.getFile()).size : -1;
+            if (size === bytes.length){ L("Converted ROM written and verified (" + size + " bytes) → " + destParts.join("/") + ".", "ok"); romOk = true; }
+            else L("Write verification failed: " + size + " vs " + bytes.length + " bytes.", "err");
+          }
+        }
+      }
+      else if ((!found || readyBad) && core.coreId.startsWith("jotego.")){
         L(found ? "Ready-made " + romName + " has the wrong size — converting from your MAME zips instead…"
                 : "Ready-made " + romName + " not in your library — trying conversion from your MAME zips…");
         const pv = (g.versions || []).find(v => !v.alt) || (g.versions || [])[0];
@@ -11157,6 +11264,28 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       const ex = await getFileH(await getDir(SD, parts.slice(0, -1), false), jsonName);
       if (ex && (await ex.getFile()).size === srcJson.length) L("Instance JSON already at " + parts.slice(0, -1).join("/") + "/ — left as is.");
       else { await writeFile(SD, parts, srcJson); L("Instance JSON → " + parts.join("/"), "ok"); }
+    // AwesomeDolphin Space Invaders : 10 samples .raw requis par le
+    // core (tailles exactes data.json), absents du zip MAME. Copies
+    // depuis la bibliotheque si presents a la bonne taille, jamais
+    // ecrases s'ils sont deja bons ; manquants nommes, ROM gardee.
+    if (romOk && core.coreId === "AwesomeDolphin.SpaceInvaders"){
+      const SAMPLES = [[0,0x3afa],[1,0x7770],[2,0x1c90c],[3,0x9e12],[4,0x1948],
+        [5,0x16a8],[6,0x17d8],[7,0x1990],[8,0x2f88e],[9,0x28d5a]];
+      const missing = [];
+      for (const [n, sz] of SAMPLES){
+        const name = n + ".raw", parts = [...destParts.slice(0, -1), name];
+        const onCard = await getFileH(await getDir(SD, parts.slice(0, -1), false), name);
+        if (onCard && (await onCard.getFile()).size === sz) continue;
+        const fh = await findFile(LIB, name, 0);
+        const file = fh && await fh.getFile();
+        if (!file || file.size !== sz){ missing.push(name + " (" + sz + " bytes)"); continue; }
+        await writeFile(SD, parts, new Uint8Array(await file.arrayBuffer()));
+        L(name + " copied → " + parts.join("/") + ".", "ok");
+      }
+      if (missing.length)
+        L("Space Invaders sound samples missing from your library: " + missing.join(", ")
+          + " — the ROM is installed, but this core needs them to start. Add them to your library folder and install again.", "err");
+    }
       // Presets for THIS installed game only (Syl, 2026-12-15): the
       // Pocket reads Presets/<core>/Input|Interact/<asset path>.json
       // for per-version controls/DIP. Never bulk-drop presets for
@@ -11214,7 +11343,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     const rpid = core ? core.pid : pid;
     const platDir = await getDir(SD, ["Assets", rpid], false);
     if (platDir){
-      const walk = async (dir, depth, prefix) => { if (depth > 3) return; for await (const h of dir.values()){ if (h.kind === "file"){ if (h.name.endsWith(".json") && !h.name.startsWith("._")){ res.jsons.add(h.name); if (!res.jsonPaths[h.name]) res.jsonPaths[h.name] = prefix + h.name; res.jsonPathList.push(prefix + h.name); } if (/\.(neo|mlz)$/i.test(h.name)){ res.neofiles[h.name.toLowerCase()] = prefix + h.name; res.neoPathList.push(prefix + h.name); } if (/\.(rom|c2|bin|img|m1g)$/i.test(h.name) && !h.name.startsWith("._")){ res.roms.add(h.name); if (!res.romPaths[h.name]) res.romPaths[h.name] = prefix + h.name; res.romPathList.push(prefix + h.name); } try { res.fileSizes[prefix + h.name] = (await h.getFile()).size; } catch (e) {} } else if (h.kind === "directory") await walk(h, depth + 1, prefix + h.name + "/"); } };
+      const walk = async (dir, depth, prefix) => { if (depth > 3) return; for await (const h of dir.values()){ if (h.kind === "file"){ if (h.name.endsWith(".json") && !h.name.startsWith("._")){ res.jsons.add(h.name); if (!res.jsonPaths[h.name]) res.jsonPaths[h.name] = prefix + h.name; res.jsonPathList.push(prefix + h.name); } if (/\.(neo|mlz)$/i.test(h.name)){ res.neofiles[h.name.toLowerCase()] = prefix + h.name; res.neoPathList.push(prefix + h.name); } if (/\.(rom|c2|bin|img|m1g|nes|raw)$/i.test(h.name) && !h.name.startsWith("._")){ res.roms.add(h.name); if (!res.romPaths[h.name]) res.romPaths[h.name] = prefix + h.name; res.romPathList.push(prefix + h.name); } try { res.fileSizes[prefix + h.name] = (await h.getFile()).size; } catch (e) {} } else if (h.kind === "directory") await walk(h, depth + 1, prefix + h.name + "/"); } };
       await walk(platDir, 0, "");
       const commonDir = await getDir(SD, ["Assets", rpid, "common"], false);
       if (commonDir) for await (const h of commonDir.values()){
@@ -11353,10 +11482,14 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     const multi = multiInstalled(g, scan, null);
     if (multi !== null) return !!(jsonThere && multi);
     if (jsonThere && jsonNames.size === 1 && romNames.some(n => /\.(rom|c2)$/i.test(n))) return true;
-    const romThere = sets.some(s => romNames.includes(s.toLowerCase() + ".rom") || romNames.includes(s.toLowerCase() + ".c2") || (scan.dirs && scan.dirs.has(s.toLowerCase()))) || romNames.some(n => sets.some(s => n.startsWith(s.toLowerCase() + "-")) && /\.(rom|c2)$/i.test(n))
+    const romThere = sets.some(s => romNames.includes(s.toLowerCase() + ".rom") || romNames.includes(s.toLowerCase() + ".c2") || romNames.includes(s.toLowerCase() + ".nes") || (scan.dirs && scan.dirs.has(s.toLowerCase())))
+      || (g.versions || []).some(v => VS_NES_PACKS[v.set] && romNames.includes(vsNesName(v).toLowerCase())) || romNames.some(n => sets.some(s => n.startsWith(s.toLowerCase() + "-")) && /\.(rom|c2)$/i.test(n))
       || ((g.platforms || []).some(p => String(p).includes("GalaxianHardware"))
         && (g.versions || []).some(v => romNames.some(n => n.toLowerCase() === (v.title + ".rom").toLowerCase())));
     if (jsonThere && romThere) return true;
+    // Vs. .nes dans common/ : pas d'instance, le core NES lance direct.
+    if (romThere && (g.versions || []).some(v => VS_NES_PACKS[v.set])
+      && romNames.some(n => n.endsWith(".nes"))) return true;
     const neoPaths = scopedPaths(scan.neoPathList || Object.values(scan.neofiles || {}), coreIds);
     const neoThere = neoPaths.some(path => {
       const n = path.split("/").pop().toLowerCase();
@@ -11373,12 +11506,14 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     const romNames = scopedPaths(scan.romPathList || Object.values(scan.romPaths || {}), coreIds, true)
       .map(p => p.split("/").pop().toLowerCase());
     const sets = [main.set, ...(g.versions || []).flatMap(v => [v.set, ...(v.roms || [])])].filter(Boolean);
-    const romThere = sets.some(s => romNames.includes(s.toLowerCase() + ".rom") || romNames.includes(s.toLowerCase() + ".c2"))
+    const romThere = sets.some(s => romNames.includes(s.toLowerCase() + ".rom") || romNames.includes(s.toLowerCase() + ".c2") || romNames.includes(s.toLowerCase() + ".nes"))
+      || (g.versions || []).some(v => VS_NES_PACKS[v.set] && romNames.includes(vsNesName(v).toLowerCase()))
       || romNames.some(n => sets.some(s => n.startsWith(s.toLowerCase() + "-")) && /\.rom$/i.test(n))
       || ((g.platforms || []).some(p => String(p).includes("GalaxianHardware"))
         && (g.versions || []).some(v => romNames.some(n => n.toLowerCase() === (v.title + ".rom").toLowerCase())));
     const jsonCount = scopedPaths(scan.jsonPathList || Object.values(scan.jsonPaths || {}), coreIds, false, true).length;
-    if (!romThere || jsonCount) return false;
+    const vsNesThere = romThere && (g.versions || []).some(v => VS_NES_PACKS[v.set]) && romNames.some(n => n.endsWith(".nes"));
+    if (!romThere || (jsonCount && !vsNesThere)) return false;
     if (coreIds && coreIds.length){
       for (const id of coreIds) if (await coreState(id)) return true;
       return false;
@@ -11429,7 +11564,9 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     const romNames = [...new Set((sel ? sel.flatMap(v => [v.set, ...(v.roms || [])])
       : [main.set, ...(g.versions || []).flatMap(v => [v.set, ...(v.roms || [])])]).filter(Boolean).map(s => s + ".rom")
       .concat(core && core.coreId === "bazset.GalaxianHardware"
-        ? (sel || g.versions || [main]).map(v => v.title + ".rom") : []))];
+        ? (sel || g.versions || [main]).map(v => v.title + ".rom") : [])
+      .concat((sel || g.versions || [main]).filter(v => VS_NES_PACKS[v.set])
+        .flatMap(v=>[vsNesName(v),v.set+".nes"])))];
     const removed = [];
     const titles = new Set((sel
       ? sel.flatMap(v => versionJsonTitles(g, v))
@@ -12081,7 +12218,9 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
         const jsonNames = new Set(scopedPaths(scan.jsonPathList || Object.values(scan.jsonPaths || {}), coreIds, false, true)
           .map(x => norm(x.split("/").pop().replace(/\.json$/i, ""))));
         const romPath = romPaths.find(x => sets.some(s => x.split("/").pop().toLowerCase() === String(s).toLowerCase() + ".rom"
-          || (x.split("/").pop().toLowerCase().startsWith(String(s).toLowerCase() + "-") && /\.rom$/i.test(x))));
+          || x.split("/").pop().toLowerCase() === String(s).toLowerCase() + ".nes"
+          || (x.split("/").pop().toLowerCase().startsWith(String(s).toLowerCase() + "-") && /\.rom$/i.test(x)))
+          || (VS_NES_PACKS[v.set] && x.split("/").pop().toLowerCase() === vsNesName(v).toLowerCase()));
         const romThere = !!romPath;
         const dirSet = sets.map(s => String(s).toLowerCase()).find(s => scan.dirs && scan.dirs.has(s));
         const jsonThere = [...versionJsonTitles(g, v), v.mtitle].filter(Boolean).some(t => jsonNames.has(norm(t)));
@@ -12093,7 +12232,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
         }
         // JSON + ROM de cette version, dossier Darksoft, ou ROM seule
         // sur une plateforme sans aucun JSON (core jsonless).
-        if (dirSet || (romThere && (jsonThere || !jsonNames.size))) {
+        if (dirSet || (romThere && (jsonThere || !jsonNames.size || VS_NES_PACKS[v.set]))) {
           installed = true;
           path = romPath ? "Assets/" + realPids.get(p) + "/" + romPath
             : "Assets/" + realPids.get(p) + "/common/" + dirSet + "/";
