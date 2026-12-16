@@ -3460,7 +3460,7 @@ function staticBurst(on){
     AC = AC || new (window.AudioContext || window.webkitAudioContext)();
     const play = () => {
       if (AC.state !== "running") return;
-      const dur = 0.35, sr = AC.sampleRate, buf = AC.createBuffer(1, Math.floor(sr * dur), sr), d = buf.getChannelData(0);
+      const dur = 0.55, sr = AC.sampleRate, buf = AC.createBuffer(1, Math.floor(sr * dur), sr), d = buf.getChannelData(0);
       for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
       const src = AC.createBufferSource(); src.buffer = buf;
       const f = AC.createBiquadFilter(); f.type = "bandpass"; f.frequency.value = 1800; f.Q.value = 0.5;
@@ -3571,7 +3571,7 @@ function showLBMedia(){
       let nzDone = false;
       const nzReveal = () => {
         if (nzDone) return; nzDone = true;
-        const wait = Math.max(0, 230 - (Date.now() - nzT0));
+        const wait = Math.max(0, 360 - (Date.now() - nzT0));
         setTimeout(() => { nzEl.classList.add("off"); setTimeout(() => { nzEl.hidden = true; }, 160); }, wait);
       };
       if (vid._nzH) vid.removeEventListener("playing", vid._nzH);
@@ -4869,7 +4869,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-16 14:38";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-16 14:44";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
 function syncSiteVersion(){ const th = document.querySelector("#tablewrap th.c-snap"); if (th) th.innerHTML = IS_ADMIN ? `<span style="font-size:10px;font-weight:400;color:var(--muted);white-space:nowrap" title="Site version (admin only)">${SITE_VERSION}</span>` : ""; }
 let OVERRIDES = {};        // key -> {fields, updated_at}
 let OVERRIDE_NOTES = {};   // key -> note text carried by an override
