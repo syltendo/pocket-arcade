@@ -4504,7 +4504,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-16 10:58";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-16 11:17";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
 function syncSiteVersion(){ const th = document.querySelector("#tablewrap th.c-snap"); if (th) th.innerHTML = IS_ADMIN ? `<span style="font-size:10px;font-weight:400;color:var(--muted);white-space:nowrap" title="Site version (admin only)">${SITE_VERSION}</span>` : ""; }
 let OVERRIDES = {};        // key -> {fields, updated_at}
 let OVERRIDE_NOTES = {};   // key -> note text carried by an override
@@ -7059,6 +7059,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     }
     return out;
   }
+  let dragonDviLutCache = null;
   async function finalizeBazsetDragonRom(raw, L){
     if (!raw || raw.length !== 30212096) return null;
     // Le LUT est une reconstruction externe (R. Belmont / MAME),
@@ -7066,10 +7067,10 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     // l'accepte — fichier separe dans la bibliotheque, ou dans
     // dragngun / dragngunj / lockload / lockloadu (zip imbrique
     // compris), toujours verifie par taille + CRC + SHA-1.
-    let lut = null;
-    const lutOk = async data => data && data.length === 1024
-      && crc32hex(data) === "2d049a30"
-      && await sha1Hex(data) === "2257038d11b20b0a175ebba9530325e600756b9d";
+    let lut = dragonDviLutCache;
+    const lutOk = async (data, crc = "2d049a30", sha = "2257038d11b20b0a175ebba9530325e600756b9d") => data && data.length === 1024
+      && crc32hex(data) === crc
+      && await sha1Hex(data) === sha;
     const lutFromZip = async buf => {
       try {
         for (const data of (await unzip(buf)).values()){
@@ -7095,9 +7096,69 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       }
     }
     if (!lut){
-      L("Dragon Gun needs the reconstructed dvi_decrypt.bin table (1024 bytes, CRC 2d049a30), which older MAME sets do not contain — add it as a separate file in your ROM library, or use an updated dragngun.zip that contains it, then retry. Nothing written.", "err");
-      return false; // message deja emis, pas de second refus generique
+      // Syl a autorise la recuperation depuis MAME (2026-12-16).
+      // La source MAME epinglee ne distribue pas les octets de la
+      // table (c'est un fichier de set, reconstruit par R. Belmont) :
+      // elle sert de reference authentifiee (lane bits + CRC/SHA-1
+      // attendus, source verifiee par SHA-256), puis l'utilisateur
+      // fournit son dvi_decrypt.bin, verifie par taille + CRC + SHA-1
+      // avant tout usage. Aucune ROM n'est telechargee ni envoyee.
+      if (!await askConfirm("Dragon Gun needs the reconstructed dvi_decrypt.bin table (1024 bytes), which older MAME sets do not contain.\n\nDownload the pinned MAME source reference to verify the expected table, then choose your dvi_decrypt.bin file? The reference and the file will both be hash-verified. No game ROM is downloaded or uploaded.", "Download reference")){
+        L("Dragon Gun was not installed — the MAME reference download was declined, so the DVI table cannot be verified. Nothing written.", "err");
+        return false;
+      }
+      const REV = "d6667d91445bf91226b88ded0e598d8f0b7be43d";
+      let refText;
+      try {
+        L("Downloading pinned MAME reference dragngun.cpp…");
+        const r = await fetch("https://raw.githubusercontent.com/mamedev/mame/" + REV + "/src/mame/dataeast/dragngun.cpp");
+        if (!r.ok) throw new Error("HTTP " + r.status);
+        const buf = new Uint8Array(await r.arrayBuffer());
+        if (await sha256hex(buf) !== "1a0dbe75913e1cdc44a81f5129088325fa914438e213672ebc48b229257a1eb9")
+          throw new Error("SHA-256 mismatch");
+        refText = new TextDecoder().decode(buf);
+      } catch (e) {
+        L("Could not download the pinned MAME reference (" + e.message + ") — Dragon Gun not written.", "err");
+        return false;
+      }
+      const laneMatch = refText.match(/static const u8 dvi_lane_bits\[4\]\[8\]\s*=\s*\{([\s\S]*?)\};/);
+      const laneBits = laneMatch ? [...laneMatch[1].matchAll(/\d+/g)].map(m => Number(m[0])) : [];
+      const loadMatch = refText.match(/ROM_LOAD\(\s*"dvi_decrypt\.bin",\s*0x000,\s*0x400,\s*CRC\(([0-9a-f]{8})\)\s*SHA1\(([0-9a-f]{40})\)\s*\)/);
+      const expectedLaneBits = [1,3,11,12,16,19,27,28,4,13,14,17,18,23,30,31,0,5,6,15,21,22,24,25,2,7,8,9,10,20,26,29];
+      if (!loadMatch || laneBits.length !== 32 || laneBits.some((v, i) => v !== expectedLaneBits[i])){
+        L("The pinned MAME reference did not contain the expected DVI table definition — Dragon Gun not written.", "err");
+        return false;
+      }
+      L("MAME reference downloaded and SHA-256 verified; expected table CRC " + loadMatch[1] + ".", "ok");
+      let picked = null;
+      try {
+        if (window.showOpenFilePicker){
+          const [handle] = await window.showOpenFilePicker({ multiple: false,
+            types: [{ description: "dvi_decrypt.bin", accept: { "application/octet-stream": [".bin"] } }] });
+          if (handle) picked = new Uint8Array(await (await handle.getFile()).arrayBuffer());
+        } else {
+          picked = await new Promise(resolve => {
+            const input = document.createElement("input");
+            input.type = "file"; input.accept = ".bin,application/octet-stream";
+            input.onchange = async () => resolve(input.files && input.files[0]
+              ? new Uint8Array(await input.files[0].arrayBuffer()) : null);
+            input.oncancel = () => resolve(null);
+            input.click();
+          });
+        }
+      } catch (e) { picked = null; }
+      if (!picked){
+        L("Dragon Gun was not installed — no dvi_decrypt.bin file was chosen. Nothing written.", "err");
+        return false;
+      }
+      if (!await lutOk(picked, loadMatch[1], loadMatch[2])){
+        L("The chosen file is not the expected dvi_decrypt.bin table (1024 bytes, CRC " + loadMatch[1] + ", SHA-1 verified) — Dragon Gun not written.", "err");
+        return false;
+      }
+      lut = picked;
+      L("dvi_decrypt.bin verified (1024 bytes, CRC/SHA-1 match the MAME reference).", "ok");
     }
+    dragonDviLutCache = lut;
     const tilesRaw = raw.subarray(2162688, 7667712);
     const t0 = deco74Decode(tilesRaw.subarray(0, 131072));
     const t1 = deco74Decode(tilesRaw.subarray(131072, 1310720));
