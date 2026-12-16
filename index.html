@@ -4504,7 +4504,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-16 10:57";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-16 10:58";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
 function syncSiteVersion(){ const th = document.querySelector("#tablewrap th.c-snap"); if (th) th.innerHTML = IS_ADMIN ? `<span style="font-size:10px;font-weight:400;color:var(--muted);white-space:nowrap" title="Site version (admin only)">${SITE_VERSION}</span>` : ""; }
 let OVERRIDES = {};        // key -> {fields, updated_at}
 let OVERRIDE_NOTES = {};   // key -> note text carried by an override
@@ -7061,20 +7061,42 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   }
   async function finalizeBazsetDragonRom(raw, L){
     if (!raw || raw.length !== 30212096) return null;
+    // Le LUT est une reconstruction externe (R. Belmont / MAME),
+    // absente des anciens sets : on le cherche partout ou l'auteur
+    // l'accepte — fichier separe dans la bibliotheque, ou dans
+    // dragngun / dragngunj / lockload / lockloadu (zip imbrique
+    // compris), toujours verifie par taille + CRC + SHA-1.
     let lut = null;
-    for (const zn of ["dragngun.zip", "dragngunj.zip"]){
-      const fh = await findFile(LIB, zn, 0);
-      if (!fh) continue;
+    const lutOk = async data => data && data.length === 1024
+      && crc32hex(data) === "2d049a30"
+      && await sha1Hex(data) === "2257038d11b20b0a175ebba9530325e600756b9d";
+    const lutFromZip = async buf => {
       try {
-        const entries = await unzip(await (await fh.getFile()).arrayBuffer());
-        for (const data of entries.values())
-          if (data.length === 1024 && crc32hex(data) === "2d049a30") lut = data;
+        for (const data of (await unzip(buf)).values()){
+          if (await lutOk(data)) return data;
+          if (data.length > 22 && data[0] === 0x50 && data[1] === 0x4b){
+            const inner = await lutFromZip(data.buffer.slice(data.byteOffset, data.byteOffset + data.byteLength));
+            if (inner) return inner;
+          }
+        }
       } catch (e) {}
-      if (lut) break;
-    }
-    if (!lut || await sha1Hex(lut) !== "2257038d11b20b0a175ebba9530325e600756b9d"){
-      L("Dragon Gun needs dvi_decrypt.bin (1024 bytes, CRC 2d049a30) from dragngun.zip to build the DVI view — not written.", "err");
       return null;
+    };
+    if (LIB){
+      const direct = await findFile(LIB, "dvi_decrypt.bin", 0);
+      if (direct){
+        const data = new Uint8Array(await (await direct.getFile()).arrayBuffer());
+        if (await lutOk(data)) lut = data;
+      }
+      for (const zn of ["dragngun.zip", "dragngunj.zip", "lockload.zip", "lockloadu.zip"]){
+        if (lut) break;
+        const fh = await findFile(LIB, zn, 0);
+        if (fh) lut = await lutFromZip(await (await fh.getFile()).arrayBuffer());
+      }
+    }
+    if (!lut){
+      L("Dragon Gun needs the reconstructed dvi_decrypt.bin table (1024 bytes, CRC 2d049a30), which older MAME sets do not contain — add it as a separate file in your ROM library, or use an updated dragngun.zip that contains it, then retry. Nothing written.", "err");
+      return false; // message deja emis, pas de second refus generique
     }
     const tilesRaw = raw.subarray(2162688, 7667712);
     const t0 = deco74Decode(tilesRaw.subarray(0, 131072));
@@ -11413,11 +11435,11 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
               + (core.coreId === "bazset.DragonGun" ? ", DVI view" : "") + ", author SHA-256 verified) — "
               + fin.length.toLocaleString("en-US") + " bytes total.", "ok");
             bytes = fin;
-          } else {
+          } else if (fin !== false) {
             L("The " + core.coreId + " container did not verify against the author's SHA-256 (assembled payload "
               + bytes.length.toLocaleString("en-US") + " bytes) — not written. Wrong MAME set version, or build it with the core author's ROM Builder and put the ready .rom in your library.", "err");
             bytes = null;
-          }
+          } else bytes = null;
         }
         if (bytes && expect && expect.sha256){
           const actual = await sha256hex(bytes);
