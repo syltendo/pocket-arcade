@@ -4467,7 +4467,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-15 18:05";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-15 19:21";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
 function syncSiteVersion(){ const th = document.querySelector("#tablewrap th.c-snap"); if (th) th.innerHTML = IS_ADMIN ? `<span style="font-size:10px;font-weight:400;color:var(--muted);white-space:nowrap" title="Site version (admin only)">${SITE_VERSION}</span>` : ""; }
 let OVERRIDES = {};        // key -> {fields, updated_at}
 let OVERRIDE_NOTES = {};   // key -> note text carried by an override
@@ -6775,8 +6775,23 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   // le core (data.json size_exact, celle que la Pocket controle —
   // "size bad" sinon) et MD5 declare par l'instance. En cas d'ecart
   // on refuse et on n'ecrit rien, plutot qu'un jeu qui ne lance pas.
+  // Les tailles APF (data.json size_exact/size_maximum, instance
+  // size) peuvent etre un nombre, une chaine decimale ou une chaine
+  // hexadecimale "0x..." (Macross II : "0x009C0000"). Sans
+  // normalisation, nombre !== chaine refusait une ROM de la bonne
+  // taille. Retourne un nombre, ou null si illisible/absent.
+  function apfSize(v){
+    if (typeof v === "number") return v > 0 ? v : null;
+    if (typeof v === "string"){
+      const n = /^0x[0-9a-f]+$/i.test(v.trim()) ? parseInt(v, 16)
+        : /^\d+$/.test(v.trim()) ? parseInt(v, 10) : NaN;
+      return n > 0 ? n : null;
+    }
+    return null;
+  }
   function verifyRom(bytes, expect, romName, L){
     if (!expect) return true;
+    expect = { ...expect, sizeExact: apfSize(expect.sizeExact), sizeMax: apfSize(expect.sizeMax) };
     if (expect.sizeExact && bytes.length !== expect.sizeExact){
       L("ROM size mismatch for " + romName + ": the core expects exactly " + expect.sizeExact.toLocaleString("en-US") + " bytes, got " + bytes.length.toLocaleString("en-US") + " — not written. Wrong MAME set version, or this ROM needs the core author's builder.", "err");
       return false;
@@ -10321,10 +10336,10 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
         coreSlot = (instSlot && slots.find(sl => sl.id === instSlot.id))
           || slots.find(sl => (sl.extensions || []).includes("rom")) || null;
         if (coreSlot && (coreSlot.size_exact || coreSlot.size_maximum))
-          expect = { sizeExact: coreSlot.size_exact || null, sizeMax: coreSlot.size_maximum || null };
+          expect = { sizeExact: apfSize(coreSlot.size_exact), sizeMax: apfSize(coreSlot.size_maximum) };
       } catch (e) {}
       if (instSlot && (instSlot.md5 || instSlot.size))
-        expect = { ...(expect || {}), md5: instSlot.md5 || null, sizeExact: instSlot.size || (expect && expect.sizeExact) || null };
+        expect = { ...(expect || {}), md5: instSlot.md5 || null, sizeExact: apfSize(instSlot.size) || (expect && expect.sizeExact) || null };
       // CPS-3 : la taille exacte depend du jeu, pas du core cible.
       // Le Multi ne declare qu'un maximum, les dedies large un exact
       // commun ; sans ceci une ancienne image small (46 661 664) etait
@@ -10827,7 +10842,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
             altKey = chosen.altKey;
             destParts[destParts.length - 1] = chosen.rom;
             destName = chosen.rom;
-            expect = { sizeExact: chosen.info.size || (chosen.slot && chosen.slot.size) || null,
+            expect = { sizeExact: chosen.info.size || apfSize(chosen.slot && chosen.slot.size) || null,
                        sizeMax: expect && expect.sizeMax, md5: (chosen.slot && chosen.slot.md5) || null };
             L("Installing the " + chosen.set + " variant (" + jsonName + ").", "ok");
           }
