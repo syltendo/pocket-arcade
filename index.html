@@ -444,6 +444,9 @@
   body.coresbatch .cv-card.cb-selected{border-color:var(--accent)}
   body.coresbatch .cb-cardcheck{position:absolute;top:16px;left:16px;z-index:2;width:18px;height:18px;margin:0;cursor:pointer}
   body.coresbatch .cb-toggle{background:none;border:0;color:var(--text);font:inherit;font-weight:600;cursor:pointer;padding:0 4px 0 0}
+  /* Category beyond the 16 characters shown in the Pocket menu:
+     same weight, muted colour (Syl, 2026-12-16) */
+  body.coresbatch .cb-toggle .platcat-cut{color:var(--muted)}
   body.coresbatch .cb-gcount{color:var(--muted);font-weight:400;font-size:12.5px;margin-left:8px}
   body.coresbatch .cb-rename{margin-left:10px;font:inherit;font-size:12px;background:transparent;color:var(--accent);border:1px solid var(--line);border-radius:6px;padding:2px 8px;cursor:pointer}
   body.coresbatch .cb-check,body.coresbatch .cb-groupcheck{width:16px;height:16px;vertical-align:-3px;margin-right:7px;cursor:pointer;accent-color:var(--hl)}
@@ -1059,17 +1062,20 @@
 <script>
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-// Nom de plateforme sur la page core : les 16 premiers
-// caracteres (espaces compris) sont ceux que le menu Pocket
-// affiche ; la suite passe en graisse fine / couleur attenuee
-// pour simuler la coupure (Syl, 2026-12-16).
-const platNameHtml = name => {
-  const chars = [...String(name ?? "")];
+// Les 16 premiers caracteres (espaces compris) sont ceux que le
+// menu Pocket affiche ; la suite garde la meme graisse mais passe
+// en couleur attenuee pour simuler la coupure (Syl, 2026-12-16).
+// Applique a la categorie dans la table des cores, et garde pour
+// le nom de plateforme (son nombre de caracteres changera).
+const cut16Html = (text, cls) => {
+  const chars = [...String(text ?? "")];
   if (chars.length <= 16) return esc(chars.join(""));
   return esc(chars.slice(0, 16).join("")) +
-    '<span class="platname-cut" title="Beyond the 16 characters shown in the Pocket menu">' +
+    '<span class="' + cls + '" title="Beyond the 16 characters shown in the Pocket menu">' +
     esc(chars.slice(16).join("")) + "</span>";
 };
+const platNameHtml = name => cut16Html(name, "platname-cut");
+const platCatHtml = cat => cut16Html(cat, "platcat-cut");
 // Modale de confirmation maison (Syl, 2026-12-10) : remplace les
 // confirm()/alert() natifs de Chrome par des popups du site.
 function askModal(message, okLabel, cancelLabel, danger){
@@ -1728,7 +1734,7 @@ function renderCoreIndex(){
       const upd = list.filter(e => { const si = coreInstall(e.pid); return si && si.installed && si.upd; }).length;
       const allSel = list.every(e => CB_SELECTED.has(e.pid));
       const someSel = list.some(e => CB_SELECTED.has(e.pid));
-      return `<tbody class="cb-groupbody"><tr class="cb-group"><td colspan="8">${CB_SELECT_MODE ? `<input type="checkbox" class="cb-groupcheck" data-group="${esc(g)}"${allSel ? " checked" : ""} aria-label="Select all in ${esc(g)}">` : ""}<button type="button" class="cb-toggle" data-group="${esc(g)}" aria-expanded="${!CB_COLLAPSED.has(g)}">${CB_COLLAPSED.has(g) ? "\u25b8" : "\u25be"} ${esc(g)}</button><span class="cb-gcount">${list.length} core${list.length === 1 ? "" : "s"}${cardCores() ? ` \u00b7 ${inst} installed` : ""}${upd ? ` \u00b7 ${upd} update${upd === 1 ? "" : "s"}` : ""}</span>${CV_SORT.k === "category" ? `<button type="button" class="cb-rename" data-group="${esc(g)}" title="Rename this category">\u270e Rename</button>` : ""}</td></tr>`
+      return `<tbody class="cb-groupbody"><tr class="cb-group"><td colspan="8">${CB_SELECT_MODE ? `<input type="checkbox" class="cb-groupcheck" data-group="${esc(g)}"${allSel ? " checked" : ""} aria-label="Select all in ${esc(g)}">` : ""}<button type="button" class="cb-toggle" data-group="${esc(g)}" aria-expanded="${!CB_COLLAPSED.has(g)}">${CB_COLLAPSED.has(g) ? "\u25b8" : "\u25be"} ${CV_SORT.k === "category" ? platCatHtml(g) : esc(g)}</button><span class="cb-gcount">${list.length} core${list.length === 1 ? "" : "s"}${cardCores() ? ` \u00b7 ${inst} installed` : ""}${upd ? ` \u00b7 ${upd} update${upd === 1 ? "" : "s"}` : ""}</span>${CV_SORT.k === "category" ? `<button type="button" class="cb-rename" data-group="${esc(g)}" title="Rename this category">\u270e Rename</button>` : ""}</td></tr>`
         + list.map(e => rowHtml(e, g)).join("") + `</tbody>`;
     }).join("");
     cbRemoveToolbarSelect();
@@ -4869,7 +4875,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-16 14:47";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-16 14:48";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
 function syncSiteVersion(){ const th = document.querySelector("#tablewrap th.c-snap"); if (th) th.innerHTML = IS_ADMIN ? `<span style="font-size:10px;font-weight:400;color:var(--muted);white-space:nowrap" title="Site version (admin only)">${SITE_VERSION}</span>` : ""; }
 let OVERRIDES = {};        // key -> {fields, updated_at}
 let OVERRIDE_NOTES = {};   // key -> note text carried by an override
