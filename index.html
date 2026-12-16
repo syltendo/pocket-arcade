@@ -1888,7 +1888,7 @@ function gamePass(r){
   if (port && !(r._ports || []).includes(port)) return false;
   if (year && decade(r.year) !== year) return false;
   if (YEARF !== null && r.year !== YEARF) return false;
-  if (SPECIAL.size && !$("q").value.trim()) {
+  if (SPECIAL.size) {
     const cat = (SPECIAL.has("off") && !(r.hack || r.brew))
       || (SPECIAL.has("hacks") && (r.hack || r.brew))
       || (SPECIAL.has("proto") && r.proto)
@@ -4440,7 +4440,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-15 16:43";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-15 16:47";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
 function syncSiteVersion(){ const th = document.querySelector("#tablewrap th.c-snap"); if (th) th.innerHTML = IS_ADMIN ? `<span style="font-size:10px;font-weight:400;color:var(--muted);white-space:nowrap" title="Site version (admin only)">${SITE_VERSION}</span>` : ""; }
 let OVERRIDES = {};        // key -> {fields, updated_at}
 let OVERRIDE_NOTES = {};   // key -> note text carried by an override
