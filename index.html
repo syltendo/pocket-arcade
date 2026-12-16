@@ -2851,13 +2851,14 @@ function padVisualSvg(r, c, mapOverride, selectedKey, renamedMap, displayRatio){
 }
 async function openGameOptions(r){
   if (!r || !r.opts) return;
+  const dispTitle = titleSet(r).head; // nom selon le mode regional actuel, comme table/lightbox (Syl, 2026-12-16)
   document.querySelector(".go-back")?.remove();
   const back = document.createElement("div"); back.className = "ask-back go-back";
   const panel = document.createElement("div"); panel.className = "ask-panel go-panel";
   const closeBtn = document.createElement("button"); closeBtn.type = "button"; closeBtn.className = "go-x"; closeBtn.setAttribute("aria-label", "Close"); closeBtn.innerHTML = '<svg width="15" height="15" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M2 2 L10 10 M10 2 L2 10"/></svg>';
   panel.setAttribute("role", "dialog"); panel.setAttribute("aria-modal", "true");
-  panel.setAttribute("aria-label", `Settings: ${r.title}`);
-  panel.innerHTML = `<div class="go-head"><h3>Settings</h3></div><div class="go-sub">${esc(r.title)}</div><div class="go-empty">Loading settings…</div>`;
+  panel.setAttribute("aria-label", `Settings: ${dispTitle}`);
+  panel.innerHTML = `<div class="go-head"><h3>Settings</h3></div><div class="go-sub">${esc(dispTitle)}</div><div class="go-empty">Loading settings…</div>`;
   let carryEl = null, selectedControl = null, onKey = null, renameEditor = null;
   const stopCarry = () => { carryEl?.remove(); carryEl = null; panel.classList.remove("carrying"); document.removeEventListener("pointermove", moveCarry, true); };
   const moveCarry = e => { if (carryEl){ carryEl.style.left = e.clientX + "px"; carryEl.style.top = e.clientY + "px"; } };
@@ -2871,7 +2872,7 @@ async function openGameOptions(r){
   if (!back.isConnected) return;
   const entries = settings?.games?.[r.opts_key || keyOf(r)] || [];
   if (!entries.length){
-    panel.innerHTML = `<div class="go-head"><h3>Settings</h3></div><div class="go-sub">${esc(r.title)}</div><div class="go-empty">No controls or DIP switches are exposed by this core.</div><div class="go-actions"><span></span><span class="go-actions-right"><button type="button" class="go-cancel" data-goclose>Close</button></span></div>`;
+    panel.innerHTML = `<div class="go-head"><h3>Settings</h3></div><div class="go-sub">${esc(dispTitle)}</div><div class="go-empty">No controls or DIP switches are exposed by this core.</div><div class="go-actions"><span></span><span class="go-actions-right"><button type="button" class="go-cancel" data-goclose>Close</button></span></div>`;
     panel.querySelector("[data-goclose]").addEventListener("click", done);
     return;
   }
@@ -2951,7 +2952,7 @@ async function openGameOptions(r){
   };
   const swapHint = "Click a button, then another button to swap or move its control. Click a control label to rename it.";
   panel.innerHTML = `<div class="go-head"><h3>Settings</h3><span class="go-scope" data-goscope></span></div>`
-    + `<div class="go-sub">${esc(r.title)}</div>`
+    + `<div class="go-sub">${esc(dispTitle)}</div>`
     + `<div class="go-layout"><div class="go-left"><div class="go-visualtoggle" role="group" aria-label="Controls visual"><button type="button" data-govisualmode="pocket" aria-pressed="${visualMode === "pocket"}">Analogue Pocket</button><button type="button" data-govisualmode="pad" aria-pressed="${visualMode === "pad"}" title="6-button pad (docked): face buttons match Pocket positions; L/R shoulders match">6-button pad</button></div><div data-govisual></div>`
     + `<div class="go-other" data-goother></div>`
     + `<div class="go-swapbar"><span data-goswapstatus aria-live="polite">${swapHint}</span>`
@@ -4773,7 +4774,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-16 13:39";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-16 13:44";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
 function syncSiteVersion(){ const th = document.querySelector("#tablewrap th.c-snap"); if (th) th.innerHTML = IS_ADMIN ? `<span style="font-size:10px;font-weight:400;color:var(--muted);white-space:nowrap" title="Site version (admin only)">${SITE_VERSION}</span>` : ""; }
 let OVERRIDES = {};        // key -> {fields, updated_at}
 let OVERRIDE_NOTES = {};   // key -> note text carried by an override
