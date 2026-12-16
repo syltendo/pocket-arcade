@@ -4675,7 +4675,11 @@ async function scanCardInner(picked){
     .map(r => ({ k: keyOf(r), titles: [r.title, ...(r.versions || []).map(v => v.title), ...(r.regional || []).map(e => e.t)].map(squish).filter(t => t.length >= 4) }));
   for (const [name, isFile, inCommon, path] of entries) {
     const seg = path.split("/");
-    if (seg.length > 3 && seg[2].toLowerCase() !== "common") {
+    // seg.length === 3 : le dossier Assets/<pid>/<core> lui-meme, meme
+    // vide (core jsonless type Tron : aucun fichier dedans, la ROM est
+    // dans common/) — il rattache quand meme le core a son dossier
+    // plateforme reel. Les fichiers a la racine plateforme sont exclus.
+    if (seg.length >= 3 && seg[2].toLowerCase() !== "common" && (seg.length > 3 || !isFile)) {
       const cid = seg[2].toLowerCase();
       (corePlat[cid] || (corePlat[cid] = new Set())).add(seg[1].toLowerCase());
     }
@@ -4728,9 +4732,17 @@ async function scanCardInner(picked){
     for (const p of (r.platforms || [])) {
       if (done) break;
       const dbPid = pidOfString(p);
-      const cs = ((CORES && CORES[dbPid] && CORES[dbPid].cs) || []).map(c => c.i.toLowerCase());
+      const csEntries = (CORES && CORES[dbPid] && CORES[dbPid].cs) || [];
+      const cs = csEntries.map(c => c.i.toLowerCase());
       const folders = new Set([dbPid]);
       if (dbPid === "neogeo" || dbPid === "neomillie") folders.add("ng");
+      // Vrai platform_id du core (cores.json cs[].p, derive de la
+      // Library par join.py) : il nomme le dossier Assets/<pid>/ sur
+      // la carte et differe souvent du pid de la base (Tron : base
+      // "tron", reel "midway_mcr2" — ROM dans
+      // Assets/midway_mcr2/common/tron.rom, aucun JSON d'instance,
+      // donc invisible pour "On my card", Syl 2026-12-16).
+      for (const c of csEntries) for (const rp of (c.p || [])) folders.add(String(rp).toLowerCase());
       for (const cid of cs) for (const f of (corePlat[cid] || [])) folders.add(f);
       for (const f of folders) {
         const neo = neoEv[k] && neoEv[k][f];
@@ -4789,7 +4801,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-16 13:55";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-16 14:03";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
 function syncSiteVersion(){ const th = document.querySelector("#tablewrap th.c-snap"); if (th) th.innerHTML = IS_ADMIN ? `<span style="font-size:10px;font-weight:400;color:var(--muted);white-space:nowrap" title="Site version (admin only)">${SITE_VERSION}</span>` : ""; }
 let OVERRIDES = {};        // key -> {fields, updated_at}
 let OVERRIDE_NOTES = {};   // key -> note text carried by an override
