@@ -4467,7 +4467,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-15 19:21";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-15 19:45";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
 function syncSiteVersion(){ const th = document.querySelector("#tablewrap th.c-snap"); if (th) th.innerHTML = IS_ADMIN ? `<span style="font-size:10px;font-weight:400;color:var(--muted);white-space:nowrap" title="Site version (admin only)">${SITE_VERSION}</span>` : ""; }
 let OVERRIDES = {};        // key -> {fields, updated_at}
 let OVERRIDE_NOTES = {};   // key -> note text carried by an override
@@ -11870,7 +11870,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   }
   function chooseVersions(g, states, initialMode){
     return new Promise(resolve => {
-      let mode = initialMode, settled = false;
+      let mode = initialMode, settled = false, carryRemove = null;
       const single = states.length === 1;
       const finish = value => { if (!settled){ settled = true; resolve(value); } };
       const pop = openPilotPopup("Versions — " + g.title, [{ label: "Cancel" }], () => finish(null));
@@ -11910,7 +11910,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
           const lab = document.createElement("label"); lab.className = "ask-check";
           if (single) lab.style.cursor = "default";
           const cb = document.createElement("input"); cb.type = "checkbox";
-          cb.checked = single || mode === "install";
+          cb.checked = single || mode === "install" || !!(carryRemove && carryRemove.has(v));
           if (mode === "remove" && !installed) cb.disabled = true;
           cb.dataset.set = v.set || "";
           const mainEl = document.createElement("span"); mainEl.className = "pp-vermain";
@@ -11938,7 +11938,17 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
         });
         sync();
       };
-      swap.addEventListener("click", () => { mode = mode === "install" ? "remove" : "install"; render(); });
+      swap.addEventListener("click", () => {
+        if (mode === "install"){
+          // "Remove versions" garde la selection en cours pour les
+          // versions installees : sinon toutes les cases se
+          // decochaient et Remove selected restait desactive
+          // (Bubble Bobble, Syl 2026-12-15).
+          carryRemove = new Set(boxes.filter(x => x.cb.checked && x.installed).map(x => x.v));
+          mode = "remove";
+        } else { carryRemove = null; mode = "install"; }
+        render();
+      });
       go.addEventListener("click", () => {
         const selected = boxes.filter(x => x.cb.checked).map(x => x.v);
         finish({ mode, selected });
@@ -11999,7 +12009,13 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     b.disabled = true;
     showBar();
     if (versions.length >= 1){
-      const inst = await gameInstalled(g, scan, scopePid);
+      // Installe sur n'importe quelle plateforme du jeu, pas
+      // seulement la premiere : Bubble Bobble installe via jtbubl
+      // ouvrait le popup en mode Install (premiere plateforme
+      // bublbobl vide), sans bouton delete direct.
+      let inst = false;
+      for (const p2 of [...new Set(scopePid ? [scopePid] : (g.platforms || []).map(ppid))])
+        if (await gameInstalled(g, await scanPlatform(p2), scopePid)) { inst = true; break; }
       if (!inst && !LIB){ askAlert("Pick your ROM library in the sidebar first."); b.disabled = false; return; }
       const states = await versionStates(g, versions, scopePid);
       // Jeu installe mais aucune version reconnue (nom de ROM libre) :
