@@ -4361,10 +4361,10 @@ async function scanCardInner(picked){
         if (best) addEv(neoEv, best, null, path);
       }
       const m = name.match(/^(.+)\.(zip|rom)$/i);
-      if (m) { if (set2key[m[1]]) note(m[1], path); else noteTitle(m[1], path); }
+      if (m) { if (set2key[m[1].toLowerCase()]) note(m[1].toLowerCase(), path); else noteTitle(m[1], path); }
       const rm = name.match(/^(.+)\.[a-z0-9]+$/i);
       if (rm && !/\.(json|neo|mlz)$/i.test(name)) noteRom(rm[1].toLowerCase(), path);
-    } else if (inCommon) { if (set2key[name]) note(name, path, true); else noteTitle(name, path, true); }
+    } else if (inCommon) { if (set2key[name.toLowerCase()]) note(name.toLowerCase(), path, true); else noteTitle(name, path, true); }
     scanTick();
   }
   // Résolution par jeu, plateforme par plateforme : le dossier réel
@@ -4375,7 +4375,14 @@ async function scanCardInner(picked){
   for (const r of DATA) {
     const k = keyOf(r);
     if (!romEv[k] && !neoEv[k]) continue;
-    const titles = [r.title, ...(r.versions || []).map(v => v.title), ...(r.regional || []).map(e => e.t)].map(squish);
+    // Nom d'instance reconstruit depuis le label (Flashgal
+    // (set 1).json, Syl 2026-12-15) + variantes Euro/Europe,
+    // comme versionJsonTitles cote pilote.
+    const titles = [r.title,
+      ...(r.versions || []).flatMap(v => [v.title, v.mtitle,
+        ...(v.label ? [r.title + " (" + v.label + ")", v.mtitle && v.mtitle + " (" + v.label + ")"] : [])]),
+      ...(r.regional || []).map(e => e.t)].filter(Boolean)
+      .flatMap(t => [t, t.replace(/\bEurope\b/g, "Euro"), t.replace(/\bEuro\b/g, "Europe")]).map(squish);
     let done = false;
     for (const p of (r.platforms || [])) {
       if (done) break;
@@ -4440,7 +4447,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-15 16:47";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-15 16:52";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
 function syncSiteVersion(){ const th = document.querySelector("#tablewrap th.c-snap"); if (th) th.innerHTML = IS_ADMIN ? `<span style="font-size:10px;font-weight:400;color:var(--muted);white-space:nowrap" title="Site version (admin only)">${SITE_VERSION}</span>` : ""; }
 let OVERRIDES = {};        // key -> {fields, updated_at}
 let OVERRIDE_NOTES = {};   // key -> note text carried by an override
@@ -10770,10 +10777,15 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
 
   // --- Etat d'installation par plateforme (scan mis en cache) ---
   const SCANS = {};
-  async function scanPlatform(pid){
+  function scanPlatform(pid){
     if (SCANS[pid]) return SCANS[pid];
+    // Cache la PROMESSE, pas l'objet resultat : les lignes d'une
+    // meme plateforme appellent scanPlatform en parallele, et les
+    // appels suivants lisaient un scan encore vide (un seul jeu
+    // detecte installe, les autres restaient Install, l'inverse
+    // selon l'ordre des lignes au reload — Syl, 2026-12-15 Kyugo).
+    const p = (async () => {
     const res = { jsons: new Set(), roms: new Set(), dirs: new Set(), jsonPaths: {}, romPaths: {}, neofiles: {}, jsonPathList: [], romPathList: [], neoPathList: [], fileSizes: {} };
-    SCANS[pid] = res;
     const core = await resolveCore(pid).catch(() => null);
     const rpid = core ? core.pid : pid;
     const platDir = await getDir(SD, ["Assets", rpid], false);
@@ -10790,6 +10802,10 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       }
     }
     return res;
+    })();
+    SCANS[pid] = p;
+    p.catch(() => { if (SCANS[pid] === p) delete SCANS[pid]; });
+    return p;
   }
   // synced = l'appelant resynchronise CARD juste apres (install /
   // remove d'un jeu via syncCardGameState) : le cache reste frais.
@@ -10902,14 +10918,18 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     const norm = s => String(s || "").toLowerCase().replace(/[^a-z0-9]/g, "");
     const jsonPaths = scopedPaths(scan.jsonPathList || Object.values(scan.jsonPaths || {}), coreIds, false, true);
     const romPaths = scopedPaths(scan.romPathList || Object.values(scan.romPaths || {}), coreIds, true);
-    const romNames = romPaths.map(p => p.split("/").pop());
+    // Casse libre sur la carte (Airwolf.rom depose par un builder,
+    // Syl 2026-12-15 Kyugo) : comparer en minuscules, comme
+    // versionStates, sinon le bouton reste Install apres reload.
+    const romNames = romPaths.map(p => p.split("/").pop().toLowerCase());
     const jsonNames = new Set(jsonPaths.map(p => norm(p.split("/").pop().replace(/\.json$/i, ""))));
-    const titles = [g.title, main.title, ...(g.versions || []).map(v => v.title), ...(g.regional || []).map(r => r.t)];
+    const titles = [g.title, main.title, ...(g.versions || []).map(v => v.title), ...(g.regional || []).map(r => r.t),
+      ...(g.versions || []).flatMap(v => versionJsonTitles(g, v))];
     const jsonThere = titles.some(t => jsonNames.has(norm(t)));
     const multi = multiInstalled(g, scan, null);
     if (multi !== null) return !!(jsonThere && multi);
     if (jsonThere && jsonNames.size === 1 && romNames.some(n => /\.(rom|c2)$/i.test(n))) return true;
-    const romThere = sets.some(s => romNames.includes(s + ".rom") || romNames.includes(s + ".c2") || (scan.dirs && scan.dirs.has(s.toLowerCase()))) || romNames.some(n => sets.some(s => n.toLowerCase().startsWith(s.toLowerCase() + "-")) && /\.(rom|c2)$/i.test(n))
+    const romThere = sets.some(s => romNames.includes(s.toLowerCase() + ".rom") || romNames.includes(s.toLowerCase() + ".c2") || (scan.dirs && scan.dirs.has(s.toLowerCase()))) || romNames.some(n => sets.some(s => n.startsWith(s.toLowerCase() + "-")) && /\.(rom|c2)$/i.test(n))
       || ((g.platforms || []).some(p => String(p).includes("GalaxianHardware"))
         && (g.versions || []).some(v => romNames.some(n => n.toLowerCase() === (v.title + ".rom").toLowerCase())));
     if (jsonThere && romThere) return true;
@@ -10927,10 +10947,10 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     // Core sans instance JSON : ROM dans common/ + ce core sur la carte.
     const main = (g.versions || [])[0] || { set: g.set, title: g.title };
     const romNames = scopedPaths(scan.romPathList || Object.values(scan.romPaths || {}), coreIds, true)
-      .map(p => p.split("/").pop());
+      .map(p => p.split("/").pop().toLowerCase());
     const sets = [main.set, ...(g.versions || []).flatMap(v => [v.set, ...(v.roms || [])])].filter(Boolean);
-    const romThere = sets.some(s => romNames.includes(s + ".rom") || romNames.includes(s + ".c2"))
-      || romNames.some(n => sets.some(s => n.toLowerCase().startsWith(s.toLowerCase() + "-")) && /\.rom$/i.test(n))
+    const romThere = sets.some(s => romNames.includes(s.toLowerCase() + ".rom") || romNames.includes(s.toLowerCase() + ".c2"))
+      || romNames.some(n => sets.some(s => n.startsWith(s.toLowerCase() + "-")) && /\.rom$/i.test(n))
       || ((g.platforms || []).some(p => String(p).includes("GalaxianHardware"))
         && (g.versions || []).some(v => romNames.some(n => n.toLowerCase() === (v.title + ".rom").toLowerCase())));
     const jsonCount = scopedPaths(scan.jsonPathList || Object.values(scan.jsonPaths || {}), coreIds, false, true).length;
@@ -11131,7 +11151,8 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   async function recentEntryFor(g, cache){
     const norm = s => String(s || "").toLowerCase().replace(/[^a-z0-9]/g, "");
     const main = (g.versions || [])[0] || { title: g.title };
-    const titles = [main.title, g.title, ...(g.versions || []).map(v => v.title), ...(g.regional || []).map(r => r.t)].filter(Boolean);
+    const titles = [main.title, g.title, ...(g.versions || []).map(v => v.title), ...(g.regional || []).map(r => r.t),
+      ...(g.versions || []).flatMap(v => versionJsonTitles(g, v))].filter(Boolean);
     const stem = p => norm(p.split("/").pop().replace(/\.json$/i, ""));
     let sawInstalledNoJson = false, sawJsonCoreMissing = false;
     for (const p of (g.platforms || [])){
@@ -11408,7 +11429,8 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
         .find(path => sets.some(s => path.split("/").pop().toLowerCase() === (s + ".rom").toLowerCase() || path.split("/").pop().toLowerCase().startsWith(s.toLowerCase() + "-")));
       const dir = sets.map(s => s.toLowerCase()).find(s => instScan.dirs && instScan.dirs.has(s));
       const norm = s => String(s || "").toLowerCase().replace(/[^a-z0-9]/g, "");
-      const titles = [g.title, main2.title, ...(g.versions || []).map(v => v.title)].map(norm);
+      const titles = [g.title, main2.title, ...(g.versions || []).map(v => v.title),
+        ...(g.versions || []).flatMap(v => versionJsonTitles(g, v))].map(norm);
       const jsonPath = scopedPaths(instScan.jsonPathList || Object.values(instScan.jsonPaths || {}), coreIds, false, true)
         .find(path => titles.includes(norm(path.split("/").pop().replace(/\.json$/i, ""))));
       const lines = [];
