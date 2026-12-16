@@ -206,6 +206,9 @@
   .listhead{margin:0 0 10px}
   .listtitlerow{display:flex;align-items:center;gap:6px}
   #listtitle{font-size:32px;line-height:1.25;margin:0;font-weight:600;min-width:0;overflow-wrap:anywhere}
+  /* Au-dela des 16 caracteres affiches par le menu Pocket :
+     graisse fine + couleur attenuee (Syl, 2026-12-16). */
+  #listtitle .platname-cut{font-weight:300;color:var(--muted)}
   #listtitle.own{cursor:pointer;border-radius:6px}
   #listtitle.own:hover{background:var(--panel2)}
   #listtitle-input{font:inherit;color:var(--text);background:var(--panel);border:1px solid var(--accent);border-radius:6px;padding:2px 8px;width:min(480px,80vw)}
@@ -1056,6 +1059,17 @@
 <script>
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+// Nom de plateforme sur la page core : les 16 premiers
+// caracteres (espaces compris) sont ceux que le menu Pocket
+// affiche ; la suite passe en graisse fine / couleur attenuee
+// pour simuler la coupure (Syl, 2026-12-16).
+const platNameHtml = name => {
+  const chars = [...String(name ?? "")];
+  if (chars.length <= 16) return esc(chars.join(""));
+  return esc(chars.slice(0, 16).join("")) +
+    '<span class="platname-cut" title="Beyond the 16 characters shown in the Pocket menu">' +
+    esc(chars.slice(16).join("")) + "</span>";
+};
 // Modale de confirmation maison (Syl, 2026-12-10) : remplace les
 // confirm()/alert() natifs de Chrome par des popups du site.
 function askModal(message, okLabel, cancelLabel, danger){
@@ -1727,7 +1741,7 @@ function renderCoreHead(){
   const m = (CORES && CORES[COREVIEW.pid]) || {};
   $("listhead").hidden = false;
   const title = $("listtitle");
-  title.innerHTML = esc(e.platform) + ' <span class="corepill">CORE</span>' + (e.patreon ? " " + LOCK_ICO : "");
+  title.innerHTML = platNameHtml(e.platform) + ' <span class="corepill">CORE</span>' + (e.patreon ? " " + LOCK_ICO : "");
   title.classList.remove("own"); title.title = "";
   $("l-recent").hidden = true; $("l-add").hidden = true; $("l-share").hidden = true; $("l-del").hidden = true;
   const parts = [];
@@ -4775,7 +4789,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-16 13:47";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-16 13:55";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
 function syncSiteVersion(){ const th = document.querySelector("#tablewrap th.c-snap"); if (th) th.innerHTML = IS_ADMIN ? `<span style="font-size:10px;font-weight:400;color:var(--muted);white-space:nowrap" title="Site version (admin only)">${SITE_VERSION}</span>` : ""; }
 let OVERRIDES = {};        // key -> {fields, updated_at}
 let OVERRIDE_NOTES = {};   // key -> note text carried by an override
@@ -15241,7 +15255,9 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
           const val = document.createElement("span");
           val.className = "pilot-platedit";
           val.title = "Click to edit";
-          val.textContent = (v === undefined || v === null || v === "") ? (key === "name" ? nameFallback : "—") : String(v);
+          const dispV = (v === undefined || v === null || v === "") ? (key === "name" ? nameFallback : "—") : String(v);
+          if (key === "name") val.innerHTML = '<span class="platname-text">' + platNameHtml(dispV) + "</span>";
+          else val.textContent = dispV;
           if (!editable){
             if (key === "name") continue;   // titre en lecture seule
             val.className = "pilot-platval";
@@ -15341,7 +15357,9 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
                 await writeFile(SD, ["Platforms", pid + ".json"], new TextEncoder().encode(JSON.stringify(pj, null, 2)));
                 if (key in np) pf[key] = np[key]; else delete pf[key];
                 v = pf[key];
-                val.childNodes[0].textContent = (v === undefined || v === null || v === "") ? (key === "name" ? nameFallback : "—") : String(v);
+                const disp2 = (v === undefined || v === null || v === "") ? (key === "name" ? nameFallback : "—") : String(v);
+                if (key === "name") val.querySelector(".platname-text").innerHTML = platNameHtml(disp2);
+                else val.childNodes[0].textContent = disp2;
                 platValsCache = null;
                 done = true;
                 document.removeEventListener("pointerdown", onOutside, true);
@@ -15463,6 +15481,8 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     if (nameTitleMount && !titleNow.querySelector(".pilot-platname-title")){
       const first = titleNow.firstChild;
       if (first && first.nodeType === 3){
+        const cut = titleNow.querySelector(":scope > .platname-cut");
+        if (cut) cut.remove();
         first.replaceWith(nameTitleMount.val);
         nameTitleMount.val.after(nameTitleMount.savedMark);
       }
