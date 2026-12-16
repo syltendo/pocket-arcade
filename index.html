@@ -4449,7 +4449,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-15 17:03";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-15 17:10";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
 function syncSiteVersion(){ const th = document.querySelector("#tablewrap th.c-snap"); if (th) th.innerHTML = IS_ADMIN ? `<span style="font-size:10px;font-weight:400;color:var(--muted);white-space:nowrap" title="Site version (admin only)">${SITE_VERSION}</span>` : ""; }
 let OVERRIDES = {};        // key -> {fields, updated_at}
 let OVERRIDE_NOTES = {};   // key -> note text carried by an override
@@ -7210,6 +7210,58 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     "nullobject.tecmo_Analogizer": "nullobject.tecmo",
     "obsidian.System1_Analogizer": "obsidian.System1",
   })) REMOTE_MRA[alias] = REMOTE_MRA[base];
+  // Alternatives regionales exactes (2026-12-15) : les repos auteurs
+  // publient un MRA par version (_alternatives Coin-Op, alternative/
+  // des vaults Sega, Clones/Alternatives boogermann), la table ci-dessus
+  // ne referencait souvent qu'une version par core. Chaque chemin a ete
+  // verifie a la source (HTTP 200 ou membre du zip auteur, aucun <patch>
+  // non gere, setname du MRA = cle, alias _ap/rom stems exceptes).
+  // Exclus : Print Club / SegaSonic Popcorn / Anpanman Popcorn
+  // (not_working chez l'auteur) et DakkoChan House (aucun MRA vault,
+  // couvert par finn2k1.SEGASYS1).
+  for (const [coreId, files] of Object.entries({
+    "EmDav.NamcoS2": { "valkyrie": "Valkyrie no Densetsu (Japan).mra" },
+    "boogermann.congo": { "tiptop": "pkg/rom-recipes/xml/Tip Top (3 board stack).mra" },
+    "boogermann.digdug": { "digdug": "pkg/rom-recipes/xml/Dig Dug (Rev 2).mra", "digdug1": "pkg/rom-recipes/xml/Alternatives/Dig Dug (Rev 1).mra", "digdugat": "pkg/rom-recipes/xml/Alternatives/Dig Dug (Atari, Rev 2).mra", "digsid": "pkg/rom-recipes/xml/Alternatives/Dig Dug (Manufactured by Sidam).mra" },
+    "boogermann.galaga": { "galagamf": "pkg/rom-recipes/xml/Galaga (Midway, Set 1) [Fast Shoot Hack].mra", "galagamw": "pkg/rom-recipes/xml/Galaga (Midway, Set 1).mra", "galagao": "pkg/rom-recipes/xml/Galaga (Namco).mra", "gatsbee": "pkg/rom-recipes/xml/Clones/Gatsbee (Uchida).mra", "nebulbee": "pkg/rom-recipes/xml/Clones/Nebulous Bee (Unknown).mra" },
+    "boogermann.gberet": { "rushatck": "pkg/rom-recipes/xml/Rush'n Attack (US).mra" },
+    "boogermann.pooyan": { "pooyan": "pkg/rom-recipes/xml/Pooyan.mra", "pooyans": "pkg/rom-recipes/xml/Alternatives/Pooyan (Stern Electronics).mra" },
+    "boogermann.xevious": { "xevios": "pkg/rom-recipes/xml/Bootleg/Xevios.mra", "xevious": "pkg/rom-recipes/xml/Xevious.mra" },
+    "coc.bublbobl": { "bublbobl1": "MRA/Taito/A78 Hardware/_alternatives/_Bubble Bobble/Bubble Bobble (Japan, Ver 0.0).mra", "bublboblr": "MRA/Taito/A78 Hardware/_alternatives/_Bubble Bobble/Bubble Bobble (US, Ver 5.1).mra", "bublboblr1": "MRA/Taito/A78 Hardware/_alternatives/_Bubble Bobble/Bubble Bobble (US, Ver 1.0).mra" },
+    "coc.captaven": { "captavena": "MRA/Data East/DECO-32/_alternatives/_Captain America and The Avengers/Captain America and The Avengers (Asia, Rev 1.0).mra", "captavene": "MRA/Data East/DECO-32/_alternatives/_Captain America and The Avengers/Captain America and The Avengers (UK, Rev 1.4).mra", "captavenj": "MRA/Data East/DECO-32/_alternatives/_Captain America and The Avengers/Captain America and The Avengers (Japan, Rev 0.2).mra", "captavenu": "MRA/Data East/DECO-32/Captain America and The Avengers (US, Rev 1.9).mra", "captavenua": "MRA/Data East/DECO-32/_alternatives/_Captain America and The Avengers/Captain America and The Avengers (US, Rev 1.4).mra", "captavenuu": "MRA/Data East/DECO-32/_alternatives/_Captain America and The Avengers/Captain America and The Avengers (US, Rev 1.6).mra" },
+    "coc.cbuster": { "cbusterj": "MRA/Data East/DECO-16/_alternatives/_Crude Buster/Crude Buster (Japan, FR Revision 1).mra", "cbusterw": "MRA/Data East/DECO-16/_alternatives/_Crude Buster/Crude Buster (World, FU Version).mra", "twocrude": "MRA/Data East/DECO-16/_alternatives/_Crude Buster/Two Crude (US, FT Revision 1).mra", "twocrudea": "MRA/Data East/DECO-16/_alternatives/_Crude Buster/Two Crude (US, FT Version).mra" },
+    "coc.cninja": { "cninja1": "MRA/Data East/DECO-16/_alternatives/_Caveman Ninja/Caveman Ninja (World, Ver. 1).mra", "cninjau": "MRA/Data East/DECO-16/_alternatives/_Caveman Ninja/Caveman Ninja (US, Ver. 4).mra", "joemac": "MRA/Data East/DECO-16/_alternatives/_Caveman Ninja/Tatakae Genshijin Joe & Mac (Japan, Ver. 1).mra" },
+    "coc.darkseal": { "darkseal1": "MRA/Data East/DECO-16/_alternatives/_Dark Seal/Dark Seal (World, Rev. 1).mra", "darksealj": "MRA/Data East/DECO-16/_alternatives/_Dark Seal/Dark Seal (Japan, Rev. 4).mra", "gatedoom": "MRA/Data East/DECO-16/_alternatives/_Dark Seal/Gate of Doom (US, Rev. 4).mra", "gatedoom1": "MRA/Data East/DECO-16/_alternatives/_Dark Seal/Gate of Doom (US, Rev. 1).mra" },
+    "coc.dblewing": { "dblewinga": "MRA/Data East/DECO-16/_alternatives/_Double Wings/Double Wings (World, Set 2).mra", "dblewingb": "MRA/Data East/DECO-16/Double Wings (Asia).mra" },
+    "coc.demonwld": { "demonwld1": "MRA/Toaplan/Toaplan1/_alternatives/Demon's World - Horror Story (Set 2).mra", "demonwld2": "MRA/Toaplan/Toaplan1/Demon's World - Horror Story (Set 3).mra", "demonwld3": "MRA/Toaplan/Toaplan1/_alternatives/Demon's World - Horror Story (Set 4).mra", "demonwld4": "MRA/Toaplan/Toaplan1/_alternatives/Demon's World - Horror Story (Set 5).mra", "demonwld5": "MRA/Toaplan/Toaplan1/_alternatives/Demon's World - Horror Story (Set 6).mra" },
+    "coc.dietgo": { "dietgoe": "MRA/Data East/DECO-16/_alternatives/_Diet Go Go/Diet Go Go (Europe, Set 2).mra", "dietgoea": "MRA/Data East/DECO-16/_alternatives/_Diet Go Go/Diet Go Go (Europe, Set 3).mra", "dietgoj": "MRA/Data East/DECO-16/_alternatives/_Diet Go Go/Diet Go Go (Japan).mra", "dietgou": "MRA/Data East/DECO-16/_alternatives/_Diet Go Go/Diet Go Go (USA).mra" },
+    "coc.edrandy": { "edrandy1": "MRA/Data East/DECO-16/_alternatives/_The Cliffhanger - Edward Randy/The Cliffhanger - Edward Randy (World, Ver. 1).mra", "edrandy2": "MRA/Data East/DECO-16/_alternatives/_The Cliffhanger - Edward Randy/The Cliffhanger - Edward Randy (World, Ver. 2).mra", "edrandyj": "MRA/Data East/DECO-16/_alternatives/_The Cliffhanger - Edward Randy/The Cliffhanger - Edward Randy (Japan, Ver. 3).mra" },
+    "coc.fshark": { "hishouza": "MRA/Toaplan/Twin Cobra Platform/Hishou Zame (Japan).mra", "skyshark": "MRA/Toaplan/Twin Cobra Platform/_alternatives/_Flying Shark/Sky Shark (US, Set 1).mra", "skysharka": "MRA/Toaplan/Twin Cobra Platform/_alternatives/_Flying Shark/Sky Shark (US, Set 2).mra" },
+    "coc.gijoe": { "gijoea": "MRA/Konami/_alternatives/_G.I. Joe/G.I. Joe (Asia, AA).mra", "gijoeaa": "MRA/Konami/_alternatives/_G.I. Joe/G.I. Joe (Asia, AA).mra", "gijoeea": "MRA/Konami/_alternatives/_G.I. Joe/G.I. Joe (World, EB8, prototype).mra", "gijoej": "MRA/Konami/_alternatives/_G.I. Joe/G.I. Joe (Japan, JAA).mra", "gijoeu": "MRA/Konami/_alternatives/_G.I. Joe/G.I. Joe (US, UAB).mra", "gijoeua": "MRA/Konami/_alternatives/_G.I. Joe/G.I. Joe (US, UAA).mra" },
+    "coc.lkage": { "lkagea": "MRA/Taito/A54 Hardware/_alternatives/_The Legend of Kage/The Legend of Kage (Rev 1).mra", "lkageb": "MRA/Taito/A54 Hardware/_alternatives/_The Legend of Kage/The Legend of Kage.mra" },
+    "coc.maniach": { "maniach2": "MRA/Technos/MatMania/_alternatives/_Mania Challenge/Mania Challenge (Set 2).mra" },
+    "coc.matmania": { "excthour": "MRA/Technos/MatMania/_alternatives/_Mat Mania/Exciting Hour.mra" },
+    "coc.mutantf": { "deathbrd": "MRA/Data East/DECO-16/_alternatives/_Mutant Fighter/Death Brade (Japan, Ver. JM-3).mra", "mutantf1": "MRA/Data East/DECO-16/_alternatives/_Mutant Fighter/Mutant Fighter (World, Ver. EM-1).mra", "mutantf2": "MRA/Data East/DECO-16/_alternatives/_Mutant Fighter/Mutant Fighter (World, Ver. EM-2).mra", "mutantf3": "MRA/Data East/DECO-16/_alternatives/_Mutant Fighter/Mutant Fighter (World, Ver. EM-3).mra", "mutantf4": "MRA/Data East/DECO-16/_alternatives/_Mutant Fighter/Mutant Fighter (World, Ver. EM-4).mra" },
+    "coc.nitrobal": { "gunball": "MRA/Data East/DECO-16/_alternatives/_Nitro Ball/Gun Ball (Japan).mra", "nitrobala": "MRA/Data East/DECO-16/_alternatives/_Nitro Ball/Nitro Ball (World, Set 2).mra", "nitrobalb": "MRA/Data East/DECO-16/_alternatives/_Nitro Ball/Nitro Ball (World, Set 3).mra" },
+    "coc.oscar": { "oscarj1": "MRA/Data East/DECO-8/_alternatives/_Psycho-Nics Oscar/Psycho-Nics Oscar (Japan Revision 1).mra", "oscarj2": "MRA/Data East/DECO-8/_alternatives/_Psycho-Nics Oscar/Psycho-Nics Oscar (Japan Revision 2).mra", "oscaru": "MRA/Data East/DECO-8/_alternatives/_Psycho-Nics Oscar/Psycho-Nics Oscar (US).mra" },
+    "coc.robocop2": { "robocop2j": "MRA/Data East/DECO-16/_alternatives/_Robocop 2/Robocop 2 (Japan, v0.11).mra", "robocop2u": "MRA/Data East/DECO-16/Robocop 2 (USA, v0.10).mra", "robocop2ua": "MRA/Data East/DECO-16/_alternatives/_Robocop 2/Robocop 2 (USA, v0.05).mra" },
+    "coc.rohga": { "rohga1": "MRA/Data East/DECO-16/_alternatives/_Rohga - Armor Force/Rohga - Armor Force (World, v3.0 set 1).mra", "rohga2": "MRA/Data East/DECO-16/_alternatives/_Rohga - Armor Force/Rohga - Armor Force (World, v3.0 set 2).mra", "rohgah": "MRA/Data East/DECO-16/_alternatives/_Rohga - Armor Force/Rohga - Armor Force (Hong Kong, v3.0).mra", "rohgau": "MRA/Data East/DECO-16/_alternatives/_Rohga - Armor Force/Rohga - Armor Force (US, v1.0).mra", "wolffang": "MRA/Data East/DECO-16/_alternatives/_Rohga - Armor Force/Wolf Fang - Kuuga 2001 (Japan).mra" },
+    "coc.snowbros": { "snowbrosa": "MRA/Toaplan/Snow Bros. Platform/_alternatives/Snow Bros. - Nick & Tom (Set 2).mra", "snowbrosb": "MRA/Toaplan/Snow Bros. Platform/_alternatives/Snow Bros. - Nick & Tom (Set 3).mra", "snowbrosc": "MRA/Toaplan/Snow Bros. Platform/_alternatives/Snow Bros. - Nick & Tom (Set 4).mra", "snowbrosd": "MRA/Toaplan/Snow Bros. Platform/_alternatives/Snow Bros. - Nick & Tom (Dooyong License).mra", "snowbrosj": "MRA/Toaplan/Snow Bros. Platform/Snow Bros. - Nick & Tom (Japan).mra" },
+    "coc.supbtime": { "supbtimea": "MRA/Data East/DECO-16/_alternatives/_Super Burger Time/Super Burger Time (World, Set 2).mra", "supbtimej": "MRA/Data East/DECO-16/_alternatives/_Super Burger Time/Super Burger Time (Japan).mra" },
+    "coc.thndzone": { "dassault": "MRA/Data East/DECO-16/_alternatives/_Thunder Zone/Desert Assault (US).mra", "thndzonea": "MRA/Data East/DECO-16/_alternatives/_Thunder Zone/Thunder Zone (World).mra", "thndzonej": "MRA/Data East/DECO-16/_alternatives/_Thunder Zone/Thunder Zone (Japan).mra" },
+    "coc.tumblep": { "tumblepj": "MRA/Data East/DECO-16/_alternatives/_Tumble Pop/Tumble Pop (Japan).mra" },
+    "coc.twincobr": { "ktigera": "MRA/Toaplan/Twin Cobra Platform/Kyukyoku Tiger (Japan, 1P Set).mra", "twincobr": "MRA/Toaplan/Twin Cobra Platform/_alternatives/_Twin Cobra/Twin Cobra (World).mra", "twincobru": "MRA/Toaplan/Twin Cobra Platform/_alternatives/_Twin Cobra/Twin Cobra (US).mra" },
+    "coc.vaportra": { "kuhga": "MRA/Data East/DECO-16/_alternatives/_Vapor Trail/Kuhga - Operation Code 'Vapor Trail' (Japan, Rev. 3).MRA", "vaportrau": "MRA/Data East/DECO-16/_alternatives/_Vapor Trail/Vapor Trail - Hyper Offence Formation (US).mra" },
+    "coc.wardner": { "pyros": "MRA/Toaplan/Twin Cobra Platform/_alternatives/_Wardner/Pyros (US).mra", "wardnerj": "MRA/Toaplan/Twin Cobra Platform/_alternatives/_Wardner/Wardner no Mori (Japan).mra" },
+    "coc.wizdfire": { "darkseal2": "MRA/Data East/DECO-16/_alternatives/_Wizard Fire/Dark Seal 2 (Japan, v2.1).mra", "wizdfirea": "MRA/Data East/DECO-16/_alternatives/_Wizard Fire/Wizard Fire (World, v1.0).mra", "wizdfireu": "MRA/Data East/DECO-16/_alternatives/_Wizard Fire/Wizard Fire (US, v1.1).mra" },
+    "coc.zerowing": { "zerowing1": "MRA/Toaplan/Toaplan1/_alternatives/Zero Wing (1P Set).mra", "zerowingw": "MRA/Toaplan/Toaplan1/_alternatives/Zero Wing (2P Set, Williams License).mra" },
+    "ericlewis.DonkeyKong": { "dkrainbow": "Rainbow Donkey Kong - HBMame.mra" },
+    "opengateware.segasystem1": { "seganinj": "Sega Ninja (315-5102).mra", "starjacks": "Star Jacker (Stern Electronics).mra", "wbmlvcd": "Wonder Boy in Monster Land (English, Virtual Console).mra", "wboy": "Wonder Boy (Set 1, 315-5177).mra", "wboysys2": "Wonder Boy (System 2, Set 1, Japan) [315-5177].mra" },
+    "opengateware.system_c": { "borencha": "alternative/Borench (set 2).mra", "borenchj": "alternative/Borench (Japan).mra", "columns2": "Columns II (World).mra", "columnsj": "alternative/Columns (Japan).mra", "columnsu": "alternative/Columns (US).mra", "ichirbl": "alternative/Ichidant-R (World, bootleg).mra", "ichirj": "alternative/Ichidant-R (Japan).mra", "ichirjbl": "alternative/Ichidant-R (Japan, bootleg).mra", "ichirk": "alternative/Ichidant-R (Korea).mra", "puyobl": "alternative/Puyo Puyo (World, bootleg).mra", "puyoj": "alternative/Puyo Puyo (Japan, Rev B).mra", "puyoja": "alternative/Puyo Puyo (Japan, Rev A).mra", "ribbitj": "alternative/Ribbit! (Japan).mra", "sonicfgtj": "alternative/SegaSonic Cosmo Fighter (Japan).mra", "sonicgtj": "alternative/SegaSonic Cosmo Fighter (Japan).mra", "stkclmnsj": "alternative/Stack Columns (Japan).mra", "stkclnsj": "alternative/Stack Columns (Japan).mra", "tantrbl": "alternative/Tant-R (bootleg set 1).mra", "tantrbl2": "alternative/Tant-R (bootleg set 2).mra", "tantrbl3": "alternative/Tant-R (bootleg set 3).mra", "tantrbl4": "alternative/Tant-R (bootleg set 4).mra", "tantrkor": "alternative/Tant-R (Korea).mra", "tfrceacb": "alternative/Thunder Force AC (bootleg).mra", "tfrceacj": "alternative/Thunder Force AC (Japan).mra", "tfrceacjpb": "alternative/Thunder Force AC (Japan, prototype, bootleg).mra", "tfrcejpb": "alternative/Thunder Force AC (Japan, prototype, bootleg).mra", "wwanpanmo": "alternative/Waku Waku Anpanman (older).mra", "wwanpnmo": "alternative/Waku Waku Anpanman (older).mra" },
+    "pram0d.terminator2": { "terminator2": "MRA/Williams-Midway/Y-Unit/Terminator 2 - Judgment Day (Rev LA4 08-03-92).mra" },
+    "pram0d.tmnt2": { "tmht22pe": "MRA/Konami/_alternatives/_Teenage Mutant Ninja Turtles - Turtles In Time/Teenage Mutant Hero Turtles - Turtles in Time (2 Players Ver. EBA).mra", "tmht22pe_ap": "MRA/Konami/_alternatives/_Teenage Mutant Ninja Turtles - Turtles In Time/Teenage Mutant Hero Turtles - Turtles in Time (2 Players Ver. EBA).mra", "tmht24pe": "MRA/Konami/_alternatives/_Teenage Mutant Ninja Turtles - Turtles In Time/Teenage Mutant Hero Turtles - Turtles in Time (4 Players Ver. EAA).mra", "tmht24pe_ap": "MRA/Konami/_alternatives/_Teenage Mutant Ninja Turtles - Turtles In Time/Teenage Mutant Hero Turtles - Turtles in Time (4 Players Ver. EAA).mra", "tmnt22pu": "MRA/Konami/_alternatives/_Teenage Mutant Ninja Turtles - Turtles In Time/Teenage Mutant Ninja Turtles - Turtles in Time (2 Players Ver. UDA).mra", "tmnt22pu_ap": "MRA/Konami/_alternatives/_Teenage Mutant Ninja Turtles - Turtles In Time/Teenage Mutant Ninja Turtles - Turtles in Time (2 Players Ver. UDA).mra", "tmnt24pu": "MRA/Konami/_alternatives/_Teenage Mutant Ninja Turtles - Turtles In Time/Teenage Mutant Ninja Turtles - Turtles in Time (4 Players Ver. UEA).mra", "tmnt24pu_ap": "MRA/Konami/_alternatives/_Teenage Mutant Ninja Turtles - Turtles In Time/Teenage Mutant Ninja Turtles - Turtles in Time (4 Players Ver. UEA).mra", "tmnt2_ap": "MRA/Konami/Teenage Mutant Ninja Turtles - Turtles in Time (4 Players Ver. UAA).mra", "tmnt2a": "MRA/Konami/_alternatives/_Teenage Mutant Ninja Turtles - Turtles In Time/Teenage Mutant Ninja Turtles - Turtles in Time (4 Players Ver. ADA).mra", "tmnt2a_ap": "MRA/Konami/_alternatives/_Teenage Mutant Ninja Turtles - Turtles In Time/Teenage Mutant Ninja Turtles - Turtles in Time (4 Players Ver. ADA).mra", "tmnt2o": "MRA/Konami/_alternatives/_Teenage Mutant Ninja Turtles - Turtles In Time/Teenage Mutant Ninja Turtles - Turtles in Time (4 Players Ver. OAA).mra", "tmnt2o_ap": "MRA/Konami/_alternatives/_Teenage Mutant Ninja Turtles - Turtles In Time/Teenage Mutant Ninja Turtles - Turtles in Time (4 Players Ver. OAA).mra" },
+  })) Object.assign(REMOTE_MRA[coreId].files, files);
+  REMOTE_MRA["EmDav.NamcoS2"].expect.valkyrie = [18874368, null];
   const REMOTE_MRA_CACHE = new Map();
   async function remoteMra(coreId, main, g){
     const entry = REMOTE_MRA[coreId];
@@ -7218,7 +7270,12 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     if (typeof entry === "string") url = entry + encodeURIComponent(main.title + ".mra");
     else {
       const set = main.set || (g && g.set);
-      file = (set && entry.files[set])
+      // Le nom de ROM reel de l'instance prime sur le set fusionne
+      // (Thunder Force AC prototype : set tfrceac, ROM tfrcejpb.rom ;
+      // TMNT2 : ROM *_ap.rom) — sinon la recette de la version
+      // principale serait assemblee sous le nom de l'alternative.
+      file = (main.romStem && entry.files[main.romStem])
+        || (set && entry.files[set])
         || ((main.roms || []).map(r => entry.files[r]).find(Boolean))
         || entry.files[String(main.title || "").toLowerCase()];
       if (!file) return null;
@@ -10683,11 +10740,20 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
           }
         }
       }
-      else if ((!found || readyBad) && (releaseMra(files, main) || await remoteMra(core.coreId, main, g))){
+      else if ((!found || readyBad) && (releaseMra(files, main) || await remoteMra(core.coreId, { ...main, romStem: (romName || "").replace(/\.[^.]+$/, "").toLowerCase() }, g))){
         // Hack pack : sa recette prime sur le MRA de la release
-        // (MK2 n'en embarque qu'un, celui du jeu de base).
-        const recipe = hackExpect ? await remoteMra(core.coreId, main, g)
-          : releaseMra(files, main) || await remoteMra(core.coreId, main, g);
+        // (MK2 n'en embarque qu'un, celui du jeu de base). Meme
+        // priorite pour une recette distante exacte par set/ROM :
+        // le MRA de la release peut ne couvrir que la version
+        // principale (releaseMra retombe alors dessus).
+        const romStem = (romName || "").replace(/\.[^.]+$/, "").toLowerCase();
+        const entry0 = REMOTE_MRA[core.coreId];
+        const remoteExact = !!(entry0 && typeof entry0 === "object" && entry0.files
+          && [romStem, main.set, ...(main.roms || [])].some(k => k && entry0.files[k]));
+        const remoteRecipe = await remoteMra(core.coreId, { ...main, romStem }, g);
+        const recipe = hackExpect ? remoteRecipe
+          : remoteExact ? remoteRecipe || releaseMra(files, main)
+          : releaseMra(files, main) || remoteRecipe;
         L(found ? "Ready-made " + romName + " has the wrong size (" + foundSize.toLocaleString("en-US") + " bytes, expected " + expect.sizeExact.toLocaleString("en-US") + ") — converting from your MAME zips instead of reusing it…"
                 : "Ready-made " + romName + " not in your library — trying conversion from your MAME zips…");
         if (main.set === "umk3te42")
