@@ -4504,7 +4504,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-16 11:28";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-16 11:42";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
 function syncSiteVersion(){ const th = document.querySelector("#tablewrap th.c-snap"); if (th) th.innerHTML = IS_ADMIN ? `<span style="font-size:10px;font-weight:400;color:var(--muted);white-space:nowrap" title="Site version (admin only)">${SITE_VERSION}</span>` : ""; }
 let OVERRIDES = {};        // key -> {fields, updated_at}
 let OVERRIDE_NOTES = {};   // key -> note text carried by an override
@@ -5822,9 +5822,15 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   .cv-histnotes{margin-top:6px;max-width:640px;max-height:220px;overflow:auto;white-space:pre-wrap;text-align:left;font-size:13px;line-height:1.5;color:var(--muted)}
   .pilot-corepill-reinstall:hover:not(:disabled){border-color:var(--accent);color:var(--accent)}
   .pilot-corepill-uninstall:disabled,.pilot-corepill-reinstall:disabled{opacity:.5;cursor:default}
-  #pilot-plattop{display:flex;gap:18px;align-items:flex-start;flex-wrap:wrap;margin:2px 0 10px}
-  .pilot-platinfo{font-size:14px;line-height:1.85;color:var(--text)}
-  .pilot-platinfo .pp-ik{color:var(--muted);display:inline-block;min-width:104px}
+  #pilot-plattop{display:flex;gap:18px;align-items:flex-start;flex-wrap:wrap;margin:2px 0 10px;container-type:inline-size}
+  .pilot-platinfo{display:grid;grid-template-columns:minmax(180px,1fr);gap:8px 22px;flex:1 1 220px;min-width:min(220px,100%);max-width:360px;font-size:14px;line-height:1.35;color:var(--text)}
+  .pilot-platinfo>div{min-width:0}
+  .pilot-platinfo .pp-ik{display:block;margin-bottom:2px;color:var(--muted);font-size:10px;font-weight:700;line-height:1.2;letter-spacing:.08em;text-transform:uppercase}
+  .pilot-platinfo .pilot-platval,.pilot-platinfo .pilot-platedit{display:inline-block;max-width:100%;overflow-wrap:anywhere}
+  @container (max-width:717px){
+    .pilot-platinfo{flex-basis:100%;max-width:none;grid-template-columns:repeat(2,minmax(0,1fr))}
+    .pilot-platinfo .pilot-platwarn{grid-column:1/-1}
+  }
   .pilot-platinfo button{margin-top:8px;justify-self:start}
   .pilot-platedit{cursor:text;padding:1px 5px;margin-left:-5px;border-radius:4px}
   .pilot-platedit:hover,.pilot-platedit.revealed{background:rgba(var(--accent-rgb),.14)}
@@ -5838,7 +5844,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   .pilot-plateditbox .pilot-platreset{margin-left:0}
   .pilot-platinfo .pilot-platsaved{color:var(--ok);font-size:12.5px;font-weight:600;margin-left:6px;opacity:0;transition:opacity .3s;vertical-align:middle}
   .pilot-platinfo .pilot-platsaved.show{opacity:1}
-  .pilot-platinput{font:inherit;font-size:14px;background:var(--panel2);color:var(--text);border:1px solid var(--accent);border-radius:5px;padding:1px 6px;width:240px}
+  .pilot-platinput{font:inherit;font-size:14px;background:var(--panel2);color:var(--text);border:1px solid var(--accent);border-radius:5px;padding:1px 6px;width:min(240px,100%);box-sizing:border-box}
   .pilot-platwarn{border:1px solid #e8a13a;background:rgba(232,161,58,.12);color:var(--text);border-radius:8px;padding:8px 12px;max-width:420px;line-height:1.45}
   #pilot-platimg-top{position:relative;width:min(480px,72vw);max-width:480px;margin:0;flex:none;border-radius:9px;overflow:hidden;border:1px solid var(--line);background:#0a0a0a}
   #pilot-platimg-top canvas,#pilot-platimg-top img{width:100%;aspect-ratio:521/165;object-fit:cover;display:block}
