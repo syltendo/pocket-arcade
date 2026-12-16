@@ -646,6 +646,7 @@
   .go-swapbar{margin-top:6px;min-height:80px;color:var(--muted);font-size:13px;line-height:1.45}
   .go-swapbar>[data-goswapstatus]{display:block;min-height:38px}
   .go-updatenote{margin-top:4px;color:var(--accent);font-size:13px;line-height:1.45}
+  .go-servicenote{margin-top:8px;color:var(--accent);font-size:13px;line-height:1.45}
   /* Pocket / 6-button pad visual toggle (M30 blueprint, Syl 2026-12-15). */
   .go-visualtoggle{display:flex;justify-content:center;margin:0 auto 2px}
   .go-visualtoggle button{font:inherit;font-size:12.5px;font-weight:650;background:var(--panel2);color:var(--muted);border:1px solid var(--line);padding:5px 14px;cursor:pointer}
@@ -2641,15 +2642,19 @@ async function openGameOptions(r){
              cardState: null, resetRequested: false };
   };
   const dipsHtml = () => {
+    // Jotego CPS1/CPS1.5/CPS2/Pang: DIP settings live in the game's own
+    // service menu (soft DIP in the save file), not in core options.
+    const serviceNote = ["jotego.jtcps1", "jotego.jtcps15", "jotego.jtcps2", "jotego.jtpang"].includes(activeEntry.core)
+      ? `<div class="go-servicenote" data-goservicenote>Service menu: in game, press Start + the right face button (if you remapped the controls, that button may have moved — use its new position). DIP settings are changed there and saved in the game's save file — exit through the menu to keep them.</div>` : "";
     if (!activeC.vars.length)
-      return `<div class="go-empty">No DIP switches / core options are exposed by this core${activeEntry.input ? " — controls only" : ""}.</div>`;
+      return `<div class="go-empty">No DIP switches / core options are exposed by this core${activeEntry.input ? " — controls only" : ""}.</div>` + serviceNote;
     return activeC.vars.map((v, i) => {
       const ro = !v[5] || !v[4].length;
       const control = v[4].length
         ? `<select data-godip="${i}" aria-label="${esc(v[1])}"${ro ? " disabled title=\"Read-only\"" : ""}>${v[4].map((o, oi) => `<option value="${oi}"${Number(dipMap[i]) === oi ? " selected" : ""}>${esc(o)}</option>`).join("")}</select>`
         : `<span class="go-rovalue">${esc(v[3])}</span>`;
       return `<label class="go-dip"><span>${esc(v[1])}${ro ? " <em class=\"go-ro\">read-only</em>" : ""}</span>${control}</label>`;
-    }).join("");
+    }).join("") + serviceNote;
   };
   const swapHint = "Click a button, then another button to swap or move its control. Click a control label to rename it.";
   panel.innerHTML = `<div class="go-head"><h3>Settings</h3><span class="go-scope" data-goscope></span></div>`
@@ -4435,7 +4440,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-15 16:06";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-15 16:17";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
 function syncSiteVersion(){ const th = document.querySelector("#tablewrap th.c-snap"); if (th) th.innerHTML = IS_ADMIN ? `<span style="font-size:10px;font-weight:400;color:var(--muted);white-space:nowrap" title="Site version (admin only)">${SITE_VERSION}</span>` : ""; }
 let OVERRIDES = {};        // key -> {fields, updated_at}
 let OVERRIDE_NOTES = {};   // key -> note text carried by an override
