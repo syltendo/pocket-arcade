@@ -4467,7 +4467,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-15 22:38";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-15 22:42";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
 function syncSiteVersion(){ const th = document.querySelector("#tablewrap th.c-snap"); if (th) th.innerHTML = IS_ADMIN ? `<span style="font-size:10px;font-weight:400;color:var(--muted);white-space:nowrap" title="Site version (admin only)">${SITE_VERSION}</span>` : ""; }
 let OVERRIDES = {};        // key -> {fields, updated_at}
 let OVERRIDE_NOTES = {};   // key -> note text carried by an override
@@ -12381,39 +12381,73 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       localStorage.setItem("padb_card", JSON.stringify(CARD));
     } catch (e) {}
   }
-  // Cores beta Jotego (Patreon) : le core ne demarre que si
-  // jtbeta.zip est a la racine de la SD (Syl, 2026-12-15). On
-  // autorise son depot depuis la ROM library : copie a la racine
-  // s'il y manque, jamais ecrase s'il y est deja (celui de Syl y
-  // est), message clair s'il est introuvable. Jotego seulement :
-  // les cores Patreon COC ont un autre mecanisme, pas touche.
+  // Cores beta Jotego (Patreon) : sans cle valide le jeu tourne en
+  // attract mais les pieces sont bloquees (symptome Bubble Bobble de
+  // Syl, 2026-12-15). Sur Pocket la cle n'est PAS jtbeta.zip a la
+  // racine (ca, c'est le depot que pupdate lit) : c'est beta.bin,
+  // extrait du zip, dans Assets/jtpatreon/common (firmware 2.0+) et
+  // Assets/<pid>/common. On synchronise donc beta.bin depuis le zip
+  // a la racine de la SD (celui de Syl) ou de la ROM library (copie
+  // a la racine au passage), a chaque install Jotego des qu'un zip
+  // est present -- meme core public dans la base, car le core deja
+  // sur la carte peut etre une ancienne beta. Cle differente =
+  // remplacee (rotation de cle, core et cle doivent etre synchro).
+  // Jotego seulement : les cores Patreon COC ont un autre mecanisme.
   async function ensureJtbeta(coreId, pid, logFn, version){
     if (!SD || !/^jotego\./i.test(coreId || "")) return true;
     const beta = version
       ? (version.patreon_cores || []).map(ppid).includes(ppid(pid))
       : (typeof DATA !== "undefined" && DATA && DATA.some(r =>
           (r.versions || []).some(v => (v.patreon_cores || []).map(ppid).includes(ppid(pid)))));
-    if (!beta) return true;
     const L = logFn || plog;
     try {
-      if (await getFileH(SD, "jtbeta.zip")){
-        L("jtbeta.zip already at the root of the SD card \u2014 kept as is.", "ok");
-        return true;
+      let zipBytes = null, fromLibrary = false;
+      const rootZip = await getFileH(SD, "jtbeta.zip");
+      if (rootZip) zipBytes = new Uint8Array(await (await rootZip.getFile()).arrayBuffer());
+      else {
+        const src = LIB ? await findFile(LIB, "jtbeta.zip", 0) : null;
+        if (src){ zipBytes = new Uint8Array(await (await src.getFile()).arrayBuffer()); fromLibrary = true; }
       }
-      const src = LIB ? await findFile(LIB, "jtbeta.zip", 0) : null;
-      if (!src){
-        L("This Jotego beta core needs jtbeta.zip at the root of the SD card. Add jtbeta.zip to your ROM library folder and install again \u2014 it will be copied there for you.", "err");
+      if (!zipBytes){
+        if (!beta) return true;
+        const keyDir = await getDir(SD, ["Assets", "jtpatreon", "common"], false);
+        if (keyDir && await getFileH(keyDir, "beta.bin")){
+          L("Jotego beta key (beta.bin) already on the SD card — kept as is.", "ok");
+          return true;
+        }
+        L("This Jotego beta core needs a beta key: add jtbeta.zip to your ROM library folder and install again — the key will be copied to the SD card for you. Without it the game runs but coins are blocked.", "err");
         return false;
       }
-      const bytes = new Uint8Array(await (await src.getFile()).arrayBuffer());
-      await writeFile(SD, ["jtbeta.zip"], bytes);
-      const back = await getFileH(SD, "jtbeta.zip");
-      const size = back ? (await back.getFile()).size : -1;
-      if (size !== bytes.length) throw new Error("written file is " + size + " bytes, expected " + bytes.length);
-      L("jtbeta.zip copied from your ROM library to the root of the SD card (" + bytes.length.toLocaleString("en-US") + " bytes).", "ok");
+      if (fromLibrary){
+        await writeFile(SD, ["jtbeta.zip"], zipBytes);
+        const back = await getFileH(SD, "jtbeta.zip");
+        const size = back ? (await back.getFile()).size : -1;
+        if (size !== zipBytes.length) throw new Error("written jtbeta.zip is " + size + " bytes, expected " + zipBytes.length);
+        L("jtbeta.zip copied from your ROM library to the root of the SD card (" + zipBytes.length.toLocaleString("en-US") + " bytes).", "ok");
+      }
+      const entries = await unzip(zipBytes.buffer.slice(zipBytes.byteOffset, zipBytes.byteOffset + zipBytes.length));
+      const keyName = [...entries.keys()].find(k => k.split("/").pop().toLowerCase() === "beta.bin");
+      if (!keyName) throw new Error("jtbeta.zip contains no beta.bin");
+      const key = entries.get(keyName);
+      const targets = [["Assets", "jtpatreon", "common", "beta.bin"]];
+      if (pid && ppid(pid) !== "jtpatreon") targets.push(["Assets", pid, "common", "beta.bin"]);
+      let changed = 0;
+      for (const parts of targets){
+        const dir = await getDir(SD, parts.slice(0, -1), false);
+        const fh = dir ? await getFileH(dir, "beta.bin") : null;
+        if (fh){
+          const cur = new Uint8Array(await (await fh.getFile()).arrayBuffer());
+          if (cur.length === key.length && cur.every((b, i) => b === key[i])) continue;
+        }
+        await writeFile(SD, parts, key);
+        changed++;
+      }
+      L(changed
+        ? "Jotego beta key (beta.bin) copied to " + targets.map(p => p.join("/")).join(" and ") + " — coins unlocked for beta cores."
+        : "Jotego beta key (beta.bin) already up to date on the SD card.", "ok");
       return true;
     } catch (e) {
-      L("Could not copy jtbeta.zip to the root of the SD card: " + e.message, "err");
+      L("Could not install the Jotego beta key from jtbeta.zip: " + e.message, "err");
       return false;
     }
   }
