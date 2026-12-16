@@ -4773,7 +4773,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-16 11:53";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-16 11:59";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
 function syncSiteVersion(){ const th = document.querySelector("#tablewrap th.c-snap"); if (th) th.innerHTML = IS_ADMIN ? `<span style="font-size:10px;font-weight:400;color:var(--muted);white-space:nowrap" title="Site version (admin only)">${SITE_VERSION}</span>` : ""; }
 let OVERRIDES = {};        // key -> {fields, updated_at}
 let OVERRIDE_NOTES = {};   // key -> note text carried by an override
@@ -10898,6 +10898,30 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   const VS_NES_PACKS = {"rbibb":[206,2,1,0,0,5,0,[[0,"rbi-prg",65536,"135adf7c",0],[1,"rbi-cha",32768,"a3c14889",0]]],"rbibba":[206,2,1,0,0,5,0,[[0,"rbi-prga",65536,"a5939d0d",0],[1,"rbi-cha",32768,"a3c14889",0]]],"balonfgt":[99,4,5,0,1,5,0,[[0,"mds-bf4 a-3.1d",8192,"1248a6d6",0],[0,"mds-bf4 a-3.1c",8192,"14af0e42",8192],[0,"mds-bf4 a-3.1b",8192,"a420babf",16384],[0,"mds-bf4 a-3.1a",8192,"9c31f94d",24576],[1,"mds-bf4 a-3.2b",8192,"f27d9aa0",0],[1,"mds-bf4 a-3.2a",8192,"76e6bbf8",8192]]],"vsbball":[99,2,5,0,1,5,0,[[0,"mds-ba__1d_e-1.1d",8192,"7ec792bc",0],[0,"mds-ba__1c_e-1.1c",8192,"b631f8aa",8192],[0,"mds-ba__1b_e-1.1b",8192,"c856b45a",16384],[0,"mds-ba__1a_e-1.1a",8192,"06b74c18",24576],[1,"mds-ba__2b_e.2b",8192,"3ff8bec3",0],[1,"mds-ba__2a_e.2a",8192,"13b20cfd",8192]]],"vsbballj":[99,2,5,0,1,5,0,[[0,"mds-ba a-3.1d",8192,"e234d609",0],[0,"mds-ba a-3.1c",8192,"ca1a9591",8192],[0,"mds-ba a-3.1b",8192,"50e1f6cf",16384],[0,"mds-ba a-3.1a",8192,"f796df5b",24576],[1,"mds-ba a.2b",8192,"919147d0",0],[1,"mds-ba a.2a",8192,"3f7edb00",8192]]],"vsbballja":[99,2,5,0,1,5,0,[[0,"mds-ba a-2.1d",8192,"f3820b70",0],[0,"mds-ba a-2.1c",8192,"39fbbf28",8192],[0,"mds-ba a-2.1b",8192,"b1377b12",16384],[0,"mds-ba a-2.1a",8192,"08fab347",24576],[1,"mds-ba a.2b",8192,"919147d0",0],[1,"mds-ba a.2a",8192,"3f7edb00",8192]]],"vsbballjb":[99,2,5,0,1,5,0,[[0,"mds-ba a-1.1d",8192,"6dbc129b",0],[0,"mds-ba a-1.1c",8192,"2a684b3a",8192],[0,"mds-ba a-1.1b",8192,"7ca0f715",16384],[0,"mds-ba a-1.1a",8192,"926bb4fc",24576],[1,"mds-ba a.2b",8192,"919147d0",0],[1,"mds-ba a.2a",8192,"3f7edb00",8192]]],"btlecity":[99,2,0,0,0,5,0,[[0,"bc.1d",8192,"6aa87037",0],[0,"bc.1c",8192,"bdb317db",8192],[0,"bc.1b",8192,"1a0088b8",16384],[0,"bc.1a",8192,"86307c89",24576],[1,"bc.2b",8192,"634f68bd",0],[1,"bc.2a",8192,"a9b49a05",8192]]],"cstlevna":[2,3,0,1,0,5,0,[[0,"mds-cv.u7",131072,"ffbef374",0]]],"cluclu":[99,5,0,0,0,5,0,[[0,"cl.6d",8192,"1e9f97c9",0],[0,"cl.6c",8192,"e8b843a7",8192],[0,"cl.6b",8192,"418ee9ea",16384],[0,"cl.6a",8192,"5e8a8457",24576],[1,"cl.8b",8192,"960d9a6c",0],[1,"cl.8a",8192,"e3139791",8192]]],"drmario":[1,4,0,0,0,5,0,[[0,"dm-uiprg",65536,"d5d7eac4",0],[1,"dm-u3chr",32768,"91871aa5",0]]],"duckhunt":[99,0,0,0,0,7,0,[[0,"mds-dh3 e.1d or 6d",8192,"3f51f0ed",0],[0,"mds-dh3 e.1c or 6c",8192,"8bc7376c",8192],[0,"mds-dh3 e.1b or 6b",8192,"a042b6e1",16384],[0,"mds-dh3 e.1a or 6a",8192,"1906e3ab",24576],[1,"mds-dh3 e.2b or 8b",8192,"0c52ec28",0],[1,"mds-dh3 e.2a or 8a",8192,"3d238df3",8192]]],"excitebk":[99,4,0,0,0,5,0,[[0,"mds-eb4-3e.1d",8192,"f58a392e",0],[0,"mds-eb4-3e.1c",8192,"6ae01102",8192],[0,"mds-eb4-3e.1b",8192,"fbc53465",16384],[0,"mds-eb4-3e.1a",8192,"e2902b4e",24576],[1,"mds-eb4-3e.2b",8192,"80be1f50",0],[1,"mds-eb4-3e.2a",8192,"001e8e0b",8192]]],"excitebkj":[99,5,0,0,0,5,0,[[0,"mds-eb4-4 a.6d",8192,"6aa87037",0],[0,"mds-eb4-4 a.6c",8192,"bdb317db",8192],[0,"mds-eb4-4 a.6b",8192,"d1afe2dd",16384],[0,"mds-eb4-4 a.6a",8192,"46711d0e",24576],[1,"mds-eb4-4 a.8b",8192,"62a76c52",0],[1,"mds-eb4-4 a.8a",8192,"a9b49a05",8192]]],"excitebko":[99,4,0,0,0,5,0,[[0,"mds-eb4-3.1d",8192,"7e54df1d",0],[0,"mds-eb4-3.1c",8192,"89baae91",8192],[0,"mds-eb4-3.1b",8192,"4c0c2098",16384],[0,"mds-eb4-3.1a",8192,"b9ab7110",24576],[1,"mds-eb4-3.2b",8192,"80be1f50",0],[1,"mds-eb4-3.2a",8192,"a9b49a05",8192]]],"vsfdf":[206,2,0,0,0,7,0,[[0,"prg2",65536,"3bce8f0f",0],[0,"prg1",65536,"c74499ce",65536],[1,"cha2.1",65536,"a2f88df0",0]]],"vsgradus":[151,2,0,0,0,5,0,[[0,"mds-gr__prg_e.u7",65536,"d99a2087",0],[1,"mds-gr__chr_e.u4",65536,"23cf2fc3",0]]],"vsgshoe":[99,10,0,0,0,7,0,[[0,"mds-gm5.1d",16384,"063b342f",0,0,8192],[0,"mds-gm5.1c",8192,"e1b7915e",8192],[0,"mds-gm5.1b",8192,"5b73aa3c",16384],[0,"mds-gm5.1a",8192,"70e606bc",24576],[0,"mds-gm5.1d",16384,"063b342f",32768,8192,8192],[1,"mds-gm5.2b",8192,"192c3360",0],[1,"mds-gm5.2a",8192,"823dd178",8192]]],"hogalley":[99,2,0,0,0,7,0,[[0,"mds-ha4-1 e-1.1d or 6d",8192,"2089e166",0],[0,"mds-ha4-1 e-1.1c or 6c",8192,"a85934ae",8192],[0,"mds-ha4-1 e-1.1b or 6b",8192,"718e25b3",16384],[0,"mds-ha4-1 e-1.1a or 6a",8192,"f9526852",24576],[1,"mds-ha4-1 e-1.2b or 8b",8192,"fc5a91ad",0],[1,"mds-ha4-1 e-1.2a or 8a",8192,"78c842b6",8192]]],"iceclimb":[99,5,4,0,0,5,0,[[0,"mds-ic4-4 b.6d",8192,"0ea5f9cb",0],[0,"mds-ic4-4 b.6c",8192,"51fe438e",8192],[0,"mds-ic4-4 b-1.6b",8192,"a8afdc62",16384],[0,"mds-ic4-4 b.6a",8192,"96505d4d",24576],[1,"mds-ic4-4 b.8b",8192,"331460b4",0],[1,"mds-ic4-4 b.8a",8192,"4ec44fb3",8192]]],"iceclimba":[99,5,0,0,0,5,0,[[0,"mds-ic4-4.1d",8192,"65e21765",0],[0,"mds-ic4-4.1c",8192,"a7909c51",8192],[0,"mds-ic4-4.1b",8192,"7fb3cc21",16384],[0,"mds-ic4-4.1a",8192,"bf196bf7",24576],[1,"mds-ic4-4 b.8b",8192,"331460b4",0],[1,"mds-ic4-4 b.8a",8192,"4ec44fb3",8192]]],"nvs_machrider":[99,3,0,0,0,5,0,[[0,"mr-1d",8192,"379c44b9",0],[0,"mr-1c",8192,"cb864802",8192],[0,"mr-1b",8192,"5547261f",16384],[0,"mr-1a",8192,"e3e3900d",24576],[1,"mr-2b",8192,"33a2b41a",0],[1,"mr-2a",8192,"685899d8",8192]]],"nvs_machridera":[99,2,0,0,0,5,0,[[0,"mds-mr4-1 a.1d or 6d",8192,"ab7e0594",0],[0,"mds-mr4-1 a.1c or 6c",8192,"d4a341c3",8192],[0,"mds-mr4-1 a.1b or 6b",8192,"cbdcfece",16384],[0,"mds-mr4-1 a.1a or 6a",8192,"e5b1e350",24576],[1,"mds-mr4-1 a.2b or 8b",8192,"59867e36",0],[1,"mds-mr4-1 a.2a or 8a",8192,"ccfedc5a",8192]]],"vsmahjng":[99,0,5,0,1,5,0,[[0,"mj.1c",8192,"ec77671f",8192],[0,"mj.1b",8192,"ac53398b",16384],[0,"mj.1a",8192,"62f0df8e",24576],[1,"mj.2b",8192,"9dae3502",0]]],"nvs_mightybj":[99,9,0,0,0,4,0,[[0,"1d.bin",8192,"55dc8d77",0],[0,"1c.bin",8192,"151a6d15",8192],[0,"1b.bin",8192,"9f9944bc",16384],[0,"1a.bin",8192,"76f49b65",24576],[1,"2b.bin",8192,"5425a4d0",0]]],"jajamaru":[99,8,0,0,0,5,0,[[0,"10.bin",8192,"16af1704",0],[0,"9.bin",8192,"db7d1814",8192],[0,"8.bin",8192,"ce263271",16384],[0,"7.bin",8192,"a406d0e4",24576],[1,"12.bin",8192,"c91d536a",0],[1,"11.bin",8192,"f0034c04",8192]]],"vspinbal":[99,2,0,0,0,6,0,[[0,"mds-pn4_1__6d_e.6d",8192,"69fc575e",0],[0,"mds-pn4_1__6c_e.6c",8192,"fa9472d2",8192],[0,"mds-pn4_1__6b_e.6b",8192,"f57d89c5",16384],[0,"mds-pn4_1__6a_e.6a",8192,"640c4741",24576],[1,"mds-pn4_1__8b_e.8b",8192,"8822ee9e",0],[1,"mds-pn4_1__8a_e.8a",8192,"cbe98a28",8192]]],"vspinbalj":[99,0,0,0,0,6,0,[[0,"mds-pn3 b.6d",8192,"fd50c42e",0],[0,"mds-pn3 b.6c",8192,"59beb9e5",8192],[0,"mds-pn3 b.6b",8192,"ce7f47ce",16384],[0,"mds-pn3 b.6a",8192,"5685e2ee",24576],[1,"mds-pn3 b.8b",8192,"1e3fec3e",0],[1,"mds-pn3 b.8a",8192,"6f963a65",8192]]],"nvs_platoon":[67,2,0,0,0,5,0,[[0,"prgver0.ic4",131072,"e2c0a2be",0],[1,"chrver0.ic6",131072,"689df57d",0]]],"bnglngby":[99,3,6,0,0,5,0,[[0,"mds-rb4-2 b.6d",8192,"d152d8c2",0],[0,"mds-rb4-2 b.6c",8192,"c3383935",8192],[0,"mds-rb4-2 b.6b",8192,"e2a24af8",16384],[0,"mds-rb4-2 b.6a",8192,"024ad874",24576],[1,"mds-rb4-2 b.8b",8192,"d3d946ab",0],[1,"mds-rb4-2 b.8a",8192,"ca08126a",8192],[0,"1a",8192,"b49939ad",32768]]],"vsslalom":[99,3,0,0,0,5,0,[[0,"mds-sl4.1d",8192,"6240a07d",0],[0,"mds-sl4.1c",8192,"27c355e4",8192],[0,"mds-sl4.1b",8192,"d4825fbf",16384],[0,"mds-sl4.1a",8192,"82333f80",24576],[1,"mds-sl4.2a",8192,"977bb126",0]]],"vssoccer":[99,3,0,0,0,5,0,[[0,"mds-sc4-2 a.1d or 6d",8192,"722fc5bc",0],[0,"mds-sc4-2 a.1c or 6c",8192,"6407cb08",8192],[0,"mds-sc4-2 a.1b or 6b",8192,"d156b824",16384],[0,"mds-sc4-2 a.1a or 6a",8192,"2d75ca32",24576],[1,"mds-sc4-2 a.2b or 8b",8192,"307b19ab",0],[1,"mds-sc4-2 a.2a or 8a",8192,"7263613a",8192]]],"vssoccera":[99,4,0,0,0,5,0,[[0,"mds-sc4-3.1d",8192,"0ac52145",0],[0,"mds-sc4-3.1c",8192,"f132e794",8192],[0,"mds-sc4-3.1b",8192,"26bb7325",16384],[0,"mds-sc4-3.1a",8192,"e731635a",24576],[1,"mds-sc4-3.2b",8192,"307b19ab",0],[1,"mds-sc4-3.2a",8192,"7263613a",8192]]],"starlstr":[99,0,0,0,0,5,0,[[0,"sl_04.1d",8192,"4fd5b385",0],[0,"sl_03.1c",8192,"f26cd7ca",8192],[0,"sl_02.1b",8192,"9308f34e",16384],[0,"sl_01.1a",8192,"d87296e4",24576],[1,"sl_06.2b",8192,"25f0e027",0],[1,"sl_05.2a",8192,"2bbb45fd",8192]]],"smgolf":[99,3,0,0,0,5,0,[[0,"mds-gf4-2 f.1d or 6d",8192,"4a723087",0],[0,"mds-gf4-2 f.1c or 6c",8192,"2debda63",8192],[0,"mds-gf4-2 f.1b or 6b",8192,"6783652f",16384],[0,"mds-gf4-2 f.1a or 6a",8192,"bfc17263",24576],[1,"mds-gf4-2 f.2b or 8b",8192,"2782a3e5",0],[1,"mds-gf4-2 f.2a or 8a",8192,"6e93fdef",8192]]],"ladygolf":[99,3,0,0,0,5,0,[[0,"lg-1d",8192,"8b2ab436",0],[0,"lg-1c",8192,"bda6b432",8192],[0,"lg-1b",8192,"dcdd8220",16384],[0,"lg-1a",8192,"26a3cb3b",24576],[1,"mds-lg4 e.2b or 8b",8192,"95618947",0],[1,"mds-lg4 e.2a or 8a",8192,"d07407b1",8192]]],"ladygolfe":[99,3,0,0,0,5,0,[[0,"mds-lg4 e.1d or 6d",8192,"408ea247",0],[0,"mds-lg4 e.1c or 6c",8192,"75214cf3",8192],[0,"mds-lg4 e.1b or 6b",8192,"67f40126",16384],[0,"mds-lg4 e.1a or 6a",8192,"44393845",24576],[1,"mds-lg4 e.2b or 8b",8192,"95618947",0],[1,"mds-lg4 e.2a or 8a",8192,"d07407b1",8192]]],"smgolfb":[99,3,0,0,0,5,0,[[0,"mds-gf4-2.1d",8192,"a3e286d3",0],[0,"mds-gf4-2.1c",8192,"e477e48b",8192],[0,"mds-gf4-2.1b",8192,"7d80b511",16384],[0,"mds-gf4-2.1a",8192,"7b767da6",24576],[1,"mds-gf4-2 f.2b or 8b",8192,"2782a3e5",0],[1,"mds-gf4-2 f.2a or 8a",8192,"6e93fdef",8192]]],"smgolfj":[99,0,0,0,0,5,0,[[0,"mds-gf3 b.6d",8192,"8ce375b6",0],[0,"mds-gf3 b.6c",8192,"50a938d3",8192],[0,"mds-gf3 b.6b",8192,"7dc39f1f",16384],[0,"mds-gf3 b.6a",8192,"9b8a2106",24576],[1,"mds-gf3 b.8b",8192,"7ef68029",0],[1,"mds-gf3 b.8a",8192,"f2285878",8192]]],"suprmrio":[99,5,0,0,0,4,0,[[0,"mds-sm4-4__1dor6d_e.1d or 6d",8192,"be4d5436",0],[0,"mds-sm4-4__1cor6c_e.1c or 6c",8192,"5e3fb550",8192],[0,"mds-sm4-4__1bor6b_e.1b or 6b",8192,"b1b87893",16384],[0,"mds-sm4-4__1aor6a_e.1a or 6a",8192,"1abf053c",24576],[1,"mds-sm4-4__2bor8b_e.2b or 8b",8192,"42418d40",0],[1,"mds-sm4-4__2aor8a_e.2a or 8a",8192,"15506b86",8192]]],"skatekds":[99,5,0,0,0,4,0,[[0,"mds-sm4-4__1dor6d_e.1d or 6d",8192,"be4d5436",0],[0,"mds-sm4-4__1cor6c_e.1c or 6c",8192,"5e3fb550",8192],[0,"mds-sm4-4__1bor6b_e.1b or 6b",8192,"b1b87893",16384],[0,"mds-sm4-4__1aor6a_e.1a or 6a",8192,"1abf053c",24576],[1,"__skatekds,.2b",8192,"f3980303",0],[1,"__skatekds,.2a",8192,"7a0ab7eb",8192]]],"suprmrioa":[99,5,0,0,0,4,0,[[0,"mds-sm4-4__1dor6d_e.1d or 6d",8192,"be4d5436",0],[0,"__suprmrioa,.1c or 6c",8192,"0011fc5a",8192],[0,"mds-sm4-4__1bor6b_e.1b or 6b",8192,"b1b87893",16384],[0,"mds-sm4-4__1aor6a_e.1a or 6a",8192,"1abf053c",24576],[1,"mds-sm4-4__2bor8b_e.2b or 8b",8192,"42418d40",0],[1,"mds-sm4-4__2aor8a_e.2a or 8a",8192,"15506b86",8192]]],"vsskykid":[206,2,0,0,0,5,0,[[0,"sk-prg1",32768,"cf36261e",0],[1,"sk-cha",32768,"9bd44dad",0]]],"supxevs":[206,2,3,0,0,5,0,[[0,"prg2",65536,"645669f0",0],[0,"prg1",65536,"ff762ceb",65536],[1,"cha",32768,"e27c7434",0]]],"tkoboxng":[206,4,2,0,0,4,0,[[0,"tkoprg.bin",65536,"eb2dba63",0],[1,"tkochr.bin",65536,"21275ba5",0]]],"vstennis":[99,0,5,0,1,5,0,[[0,"mds-te a-3.1d",8192,"8d88fbe5",0],[0,"mds-te a-2.1c",8192,"5f00c129",8192],[0,"mds-te a-2.1b",8192,"4b57910c",16384],[0,"mds-te a-2.1a",8192,"41097060",24576],[1,"mds-te a.2b",8192,"9de19c9c",0],[1,"mds-te a.2a",8192,"67a5800e",8192]]],"vstennisa":[99,0,5,0,1,5,0,[[0,"mds-te.1d",8192,"f4e9fca0",0],[0,"mds-te.1c",8192,"7e52df58",8192],[0,"mds-te.1b",8192,"1a0d809a",16384],[0,"mds-te.1a",8192,"8483a612",24576],[1,"mds-te a.2b",8192,"9de19c9c",0],[1,"mds-te a.2a",8192,"67a5800e",8192]]],"vstennisb":[99,0,5,0,1,5,0,[[0,"1d",8192,"34ba9922",0],[0,"1c",8192,"d4874908",8192],[0,"1b",8192,"eee3fc51",16384],[0,"1a",8192,"83cc5e96",24576],[1,"2b",8192,"9de19c9c",0],[1,"2a",8192,"67a5800e",8192]]],"vstetris":[99,2,0,0,0,5,0,[[0,"a000.6c",8192,"92a1cf10",8192],[0,"c000.6b",8192,"9e9cda9d",16384],[0,"e000.6a",8192,"bfeaf6c1",24576],[1,"char.8b",8192,"51e8d403",0]]],"goonies":[151,4,0,0,0,5,1,[[0,"mds-gn prg e.u7",65536,"1e438d52",0],[1,"mds-gn chr e.u4",65536,"4c4b61b0",0]]],"topgun":[2,11,0,1,0,5,0,[[0,"rc-003.u7",131072,"8c0c2df5",0]]],"wrecking":[99,3,5,0,1,5,0,[[0,"wr.1d",8192,"8897e1b9",0],[0,"wr.1c",8192,"d4dc5ebb",8192],[0,"wr.1b",8192,"8ee4a454",16384],[0,"wr.1a",8192,"63d6490a",24576],[1,"wr.2b",8192,"455d77ac",0],[1,"wr.2a",8192,"653350d8",8192]]]};
   const VS_NES_EXCLUDED = new Set(["suprmriobl", "suprmriobl2"]);
   function vsNesName(v){ return (v && v.title ? v.title : (v && v.set) || "Vs. game") + ".nes"; }
+  // Vs. ROMs live apart from the home NES library (Syl, 2026-12-16):
+  // Assets/nes/common/_arcade/<version title>.nes. Detection and
+  // Remove already walk common/ subfolders; Organize can move the
+  // copies installed at the old common/ root.
+  const VS_ARCADE_DIR = "_arcade";
+  function vsArcadeRomMap(){
+    const map = new Map();
+    if (typeof DATA === "undefined" || !DATA) return map;
+    const add = (name, canonical) => {
+      const key = String(name || "").toLowerCase();
+      if (!key) return;
+      if (map.has(key) && map.get(key) !== canonical) map.set(key, null);
+      else map.set(key, canonical);
+    };
+    for (const r of DATA){
+      const vs = (r.versions || []).filter(v => VS_NES_PACKS[v.set]);
+      for (const v of vs){
+        add(vsNesName(v), vsNesName(v));
+        add(v.set + ".nes", vsNesName(v));
+      }
+      if (vs.length === 1) add(r.title + ".nes", vsNesName(vs[0]));
+    }
+    return map;
+  }
   function vsNesSize(set){
     const p = VS_NES_PACKS[set]; if (!p) return null;
     let prg = 0, chr = 0;
@@ -11283,13 +11307,31 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     const slotParams = coreSlot ? (typeof coreSlot.parameters === "string" ? parseInt(coreSlot.parameters, 16) : coreSlot.parameters) : null;
     const coreSpecific = slotParams != null && !isNaN(slotParams) ? !!(slotParams & 2)
       : !!(instSlot && instSlot.filename && instSlot.filename.includes("/"));
-    const destParts = instSlot && instSlot.filename
+    const destParts = isVsNes
+      ? ["Assets", pid, "common", VS_ARCADE_DIR, romName]
+      : instSlot && instSlot.filename
       ? ["Assets", pid, coreSpecific ? core.coreId : "common", ...instSlot.filename.split("/").filter(Boolean)]
       : ["Assets", pid, "common", romName];
     let destName = destParts[destParts.length - 1];
     const commonDir = await getDir(SD, ["Assets", pid, "common"], true);
-    const destDir = await getDir(SD, destParts.slice(0, -1), false);
-    const destRom = destDir && romName ? await getFileH(destDir, destName) : null;
+    let destDir = await getDir(SD, destParts.slice(0, -1), false);
+    let destRom = destDir && romName ? await getFileH(destDir, destName) : null;
+    // Copy installed before _arcade existed: move a valid one over
+    // instead of converting/writing a duplicate at the new path.
+    if (isVsNes && !destRom && commonDir){
+      for (const legacy of [...new Set([romName, main.set + ".nes", g.title + ".nes"].filter(Boolean))]){
+        const fh = await getFileH(commonDir, legacy);
+        if (!fh) continue;
+        const size = (await fh.getFile()).size;
+        if (expect && expect.sizeExact && size !== expect.sizeExact) continue;
+        if (await moveOnCard(["Assets", pid, "common", legacy], destParts)){
+          L("Existing Vs. ROM moved → " + destParts.join("/") + ".", "ok");
+          destDir = await getDir(SD, destParts.slice(0, -1), false);
+          destRom = destDir && await getFileH(destDir, destName);
+        }
+        break;
+      }
+    }
     let romOk = false, destOk = false;
     if (destRom){
       const f = await destRom.getFile();
@@ -12048,7 +12090,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       || ((g.platforms || []).some(p => String(p).includes("GalaxianHardware"))
         && (g.versions || []).some(v => romNames.some(n => n.toLowerCase() === (v.title + ".rom").toLowerCase())));
     if (jsonThere && romThere) return true;
-    // Vs. .nes dans common/ : pas d'instance, le core NES lance direct.
+    // Vs. .nes dans common/_arcade/ (ancien common/ aussi) : pas d'instance.
     if (romThere && (g.versions || []).some(v => VS_NES_PACKS[v.set])
       && romNames.some(n => n.endsWith(".nes"))) return true;
     const neoPaths = scopedPaths(scan.neoPathList || Object.values(scan.neofiles || {}), coreIds);
@@ -13698,6 +13740,38 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       if (typeof renderCoreOpts === "function") renderCoreOpts();
     });
   }
+  async function vsLegacyRomEntries(pid){
+    const commonDir = await getDir(SD, ["Assets", pid, "common"], false);
+    if (!commonDir) return [];
+    const names = vsArcadeRomMap(), out = [];
+    for await (const h of commonDir.values()){
+      if (h.kind !== "file" || !/\.nes$/i.test(h.name)) continue;
+      const canonical = names.get(h.name.toLowerCase());
+      if (canonical) out.push({ name: h.name, canonical });
+    }
+    return out;
+  }
+  async function moveVsRomsToArcade(dbPid, core, L){
+    const pid = core.pid || dbPid;
+    const entries = await vsLegacyRomEntries(pid);
+    const arcadeDir = await getDir(SD, ["Assets", pid, "common", VS_ARCADE_DIR], false);
+    const existing = new Set();
+    if (arcadeDir) for await (const h of arcadeDir.values())
+      if (h.kind === "file") existing.add(h.name.toLowerCase());
+    let moved = 0, skipped = 0;
+    for (const e of entries){
+      if (existing.has(e.canonical.toLowerCase())){ skipped++; continue; }
+      if (await moveOnCard(["Assets", pid, "common", e.name],
+          ["Assets", pid, "common", VS_ARCADE_DIR, e.canonical])){
+        moved++; existing.add(e.canonical.toLowerCase());
+      } else skipped++;
+    }
+    L(moved + " Vs. ROM(s) moved to Assets/" + pid + "/common/" + VS_ARCADE_DIR + "/"
+      + (skipped ? " (" + skipped + " skipped — already there or could not be moved)" : "") + ".",
+      moved ? "ok" : undefined);
+    invalidateScan(dbPid);
+    return { moved, skipped };
+  }
   async function openOrganizePopup(dbPid, core){
     const pid = core.pid || dbPid, coreId = core.coreId;
     const pop = openPilotPopup("Organize games", [{ label: "Done" }]);
@@ -13729,6 +13803,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
         else unknown.push(name.replace(/\.json$/i, ""));
       }
       const filed = filedEntries.length;
+      const vsLegacy = coreId === "Spiritualized.NES" ? await vsLegacyRomEntries(pid) : [];
       const alts = (await listJsons(["Assets", pid, coreId, "_alternatives"])).length;
       pop.body.innerHTML = "";
       const intro = document.createElement("div");
@@ -13863,6 +13938,15 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       repairBtn.disabled = !(filed || root.length || alts);
       repairBtn.addEventListener("click", async () => { repairBtn.disabled = true; await repairFiledMirrors(dbPid, core, pop.collect); await render(); });
       row.append(fileBtn, backBtn, repairBtn);
+      if (coreId === "Spiritualized.NES"){
+        const vsBtn = document.createElement("button");
+        vsBtn.type = "button"; vsBtn.className = "pp-orgbtn";
+        vsBtn.textContent = "Move Vs. ROMs to common/" + VS_ARCADE_DIR + (vsLegacy.length ? " (" + vsLegacy.length + ")" : "");
+        vsBtn.title = "Move Vs. System .nes files from Assets/" + pid + "/common/ into common/" + VS_ARCADE_DIR + "/; existing files there are never overwritten";
+        vsBtn.disabled = !vsLegacy.length;
+        vsBtn.addEventListener("click", async () => { vsBtn.disabled = true; await moveVsRomsToArcade(dbPid, core, pop.collect); await render(); });
+        row.appendChild(vsBtn);
+      }
       pop.body.appendChild(row);
       if (filed){
         const n = document.createElement("div");
