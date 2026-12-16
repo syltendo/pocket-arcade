@@ -2656,7 +2656,7 @@ function syncScrollLock(){
   document.body.style.overflow = on ? "hidden" : "";
   document.body.style.overscrollBehavior = on ? "none" : "";
 }
-function closeLB(){ lbCancelInfoAnim(); lbCancelGesture(); stopAutoplay(); stopLB(); $("lightbox").hidden = true; syncScrollLock(); }
+function closeLB(){ lbCancelInfoAnim(); lbCancelGesture(); stopAutoplay(); stopLB(); if (typeof lbClearPreloads === "function") lbClearPreloads(); $("lightbox").hidden = true; syncScrollLock(); }
 // ---- Lightbox gallery (Syl, 2026-11-25): per game, in order — title
 // screen, in-game screenshot, gameplay video (when available). Clicking
 // the media or a dot moves within the game; the arrows change game.
@@ -3489,6 +3489,51 @@ function mediaOf(r){
   if (vf) m.push({ t: "vid", src: VIDEO_BASE + vf, label: "gameplay video", tab: "Video" });
   return m;
 }
+// Prechargement lightbox (Syl, 2026-12-16) : pendant que la video
+// courante joue, on charge en arriere-plan celles des jeux voisins
+// (muettes, jamais lancees) ; a la navigation, la cible demarre aussi
+// son chargement des le fondu des infos, avant le swap sous le bruit.
+// Au moment de l'afficher, le navigateur sert donc le clip depuis son
+// cache : la neige TV couvre le changement sans blanc, surtout audio.
+const LB_PRELOADS = new Map();
+function lbPreloadVideo(src){
+  if (!src || LB_PRELOADS.has(src)) return;
+  const v = document.createElement("video");
+  v.className = "lb-vid-preload";
+  v.muted = true; v.defaultMuted = true; v.playsInline = true;
+  v.preload = "auto"; v.setAttribute("aria-hidden", "true");
+  v.style.display = "none";
+  v.dataset.src = src;
+  v.src = src;
+  document.body.appendChild(v);
+  LB_PRELOADS.set(src, v);
+  try { v.load(); } catch (e) {}
+  while (LB_PRELOADS.size > 4) {
+    const [oldSrc, oldV] = LB_PRELOADS.entries().next().value;
+    LB_PRELOADS.delete(oldSrc);
+    try { oldV.pause(); oldV.removeAttribute("src"); oldV.load(); } catch (e) {}
+    oldV.remove();
+  }
+}
+function lbClearPreloads(){
+  for (const v of LB_PRELOADS.values()) {
+    try { v.pause(); v.removeAttribute("src"); v.load(); } catch (e) {}
+    v.remove();
+  }
+  LB_PRELOADS.clear();
+}
+function lbPreloadTarget(target){
+  if (target == null || target === LB_IDX || $("lightbox").hidden) return;
+  if (LB_TYPE !== "video" && !AUTOPLAY) return;
+  const r = LB_LIST[target], vf = r && videoOf(r);
+  if (vf) lbPreloadVideo(VIDEO_BASE + vf);
+}
+function lbPreloadNeighbors(){
+  if ($("lightbox").hidden || (LB_TYPE !== "video" && !AUTOPLAY)) return;
+  if (navigator.connection && navigator.connection.saveData) return;
+  lbPreloadTarget(lbNavTarget(1));
+  lbPreloadTarget(lbNavTarget(-1));
+}
 function fitLB(el, w, h){ if (w > 0 && h > 0) { el.style.aspectRatio = w + " / " + h; el.style.setProperty("--lbrn", String(w / h)); } }
 function showLBMedia(){
   const r = LB_LIST[LB_IDX], it = LB_MEDIA[LB_MI], lb = $("lb-img"), vid = $("lb-vid");
@@ -3539,6 +3584,9 @@ function showLBMedia(){
     if (seek && vid.readyState >= 1) { try { vid.currentTime = seek; } catch (e) {} } else if (!seek) vid.currentTime = 0;
     vid.loop = !AUTOPLAY;
     vid.play().catch(() => { if (!vid.muted) { vid.muted = true; vid.play().catch(() => {}); } });
+    // Laisser la video courante demarrer avant de charger les voisines.
+    const curSrc = it.src;
+    setTimeout(() => { if (!$("lightbox").hidden && $("lb-vid").dataset.cur === curSrc) lbPreloadNeighbors(); }, 700);
   } else {
     stopLB();
     vid.oncanplay = null;
@@ -3663,6 +3711,7 @@ function lbSwapInfo(dir, target, animateEnter){
   });
 }
 function lbAnimateInfoTo(dir, target, fromOpacity){
+  lbPreloadTarget(target); // chargement pendant le fondu + la neige TV
   if (lbReduced() || $("lightbox").hidden) { openLB(target); anchorLB(); lbResetInfo(); return; }
   lbSetInfo(fromOpacity == null ? 1 : fromOpacity, false);
   const info = $("lb2-info");
@@ -3686,6 +3735,7 @@ function lbDragMove(state, dx){
   state.opacity = state.valid
     ? 1 - Math.min(0.6, Math.abs(dx) / 160)
     : 1 - Math.min(0.25, Math.abs(dx) / 320);
+  if (state.valid) lbPreloadTarget(state.target);
   lbSetInfo(state.opacity, false);
 }
 function lbDragRelease(state, commit){
@@ -4819,7 +4869,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-16 14:15";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-16 14:38";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
 function syncSiteVersion(){ const th = document.querySelector("#tablewrap th.c-snap"); if (th) th.innerHTML = IS_ADMIN ? `<span style="font-size:10px;font-weight:400;color:var(--muted);white-space:nowrap" title="Site version (admin only)">${SITE_VERSION}</span>` : ""; }
 let OVERRIDES = {};        // key -> {fields, updated_at}
 let OVERRIDE_NOTES = {};   // key -> note text carried by an override
