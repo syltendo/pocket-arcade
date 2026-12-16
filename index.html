@@ -4449,7 +4449,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-15 17:10";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-15 17:21";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
 function syncSiteVersion(){ const th = document.querySelector("#tablewrap th.c-snap"); if (th) th.innerHTML = IS_ADMIN ? `<span style="font-size:10px;font-weight:400;color:var(--muted);white-space:nowrap" title="Site version (admin only)">${SITE_VERSION}</span>` : ""; }
 let OVERRIDES = {};        // key -> {fields, updated_at}
 let OVERRIDE_NOTES = {};   // key -> note text carried by an override
@@ -7285,28 +7285,43 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
         : entry.zip ? entry.zip + "#" + file
         : entry.base + file.split("/").map(encodeURIComponent).join("/");
     }
-    if (REMOTE_MRA_CACHE.has(url)) return REMOTE_MRA_CACHE.get(url);
+    if (REMOTE_MRA_CACHE.get(url)) return REMOTE_MRA_CACHE.get(url);
     let text = null;
     try {
       if (entry && entry.zip){
         // Recettes livrees en zip chez l'auteur (vault opengateware
         // Sega) : telecharger le zip une fois, en extraire le MRA.
-        if (!REMOTE_MRA_CACHE.has(entry.zip)){
-          REMOTE_MRA_CACHE.set(entry.zip, await unzip(await fetchZipBytes(entry.zip)).catch(() => null));
+        // Un echec n'est jamais mis en cache : sinon un hoquet reseau
+        // condamnait la recette pour toute la session (Captain
+        // America US/Japan, Syl 2026-12-15, "ROM not found" alors que
+        // les recettes existent).
+        if (!REMOTE_MRA_CACHE.get(entry.zip)){
+          const zipped = await unzip(await fetchZipBytes(entry.zip)).catch(() => null);
+          if (zipped) REMOTE_MRA_CACHE.set(entry.zip, zipped);
         }
         const zipped = REMOTE_MRA_CACHE.get(entry.zip);
         const data = zipped && zipped.get(file);
         if (data) text = new TextDecoder().decode(data);
       } else {
-        const r = await fetch(url);
-        if (r.ok) text = await r.text();
+        // Direct sans cache HTTP, puis relais en repli (meme route
+        // que les zips de core) : un 404/hoquet transitoire ne doit
+        // pas transformer une recette existante en "ROM not found".
+        const urls = [url];
+        if (typeof RELAY !== "undefined" && RELAY)
+          urls.push(RELAY + "?u=" + encodeURIComponent(url));
+        for (const u of urls){
+          try {
+            const r = await fetch(u, { cache: "no-store" });
+            if (r.ok){ text = await r.text(); break; }
+          } catch (e) { /* essai suivant */ }
+        }
       }
     } catch (e) { text = null; }
     // Un <patch> serait ignore par l'assembleur : si l'auteur en
     // ajoute un, refuser plutot qu'ecrire une ROM differente.
     // Exception applyPatch (finn2k1) : le patch est applique.
     if (text && /<patch[\s>]/.test(text.replace(/<!--[\s\S]*?-->/g, "")) && !(entry && entry.applyPatch)) text = null;
-    REMOTE_MRA_CACHE.set(url, text);
+    if (text) REMOTE_MRA_CACHE.set(url, text);
     return text;
   }
   // Hack pack auteur (MK2/UMK3) : l'instance JSON du jeu n'est pas
@@ -7319,9 +7334,9 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     const instPath = set && entry.instances[set];
     if (!instPath) return null;
     try {
-      if (!REMOTE_MRA_CACHE.has(entry.zip)){
+      if (!REMOTE_MRA_CACHE.get(entry.zip)){
         const r = await fetch(entry.zip);
-        REMOTE_MRA_CACHE.set(entry.zip, r.ok ? await unzip(await r.arrayBuffer()) : null);
+        if (r.ok) REMOTE_MRA_CACHE.set(entry.zip, await unzip(await r.arrayBuffer()));
       }
       const zipped = REMOTE_MRA_CACHE.get(entry.zip);
       const instance = zipped && zipped.get(instPath);
