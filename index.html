@@ -4467,7 +4467,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-15 19:45";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-15 20:07";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
 function syncSiteVersion(){ const th = document.querySelector("#tablewrap th.c-snap"); if (th) th.innerHTML = IS_ADMIN ? `<span style="font-size:10px;font-weight:400;color:var(--muted);white-space:nowrap" title="Site version (admin only)">${SITE_VERSION}</span>` : ""; }
 let OVERRIDES = {};        // key -> {fields, updated_at}
 let OVERRIDE_NOTES = {};   // key -> note text carried by an override
@@ -11175,7 +11175,14 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       out.add(t.replace(/\bEuro\b/g, "Europe"));
     };
     add(v && v.title);
-    if (v && v.label) for (const base of [g.title, v.mtitle]) if (base) add(base + " (" + v.label + ")");
+    // Le titre de version peut etre le nom regional sans son label
+    // (Kickle Cubicle : version "Meikyu Jima", label "Japan",
+    // instance Jotego "Meikyu Jima (Japan).json") : reconstruire
+    // aussi depuis v.title, pas seulement le titre DB / mtitle,
+    // sinon le bouton reste Install sur la page du core Jotego
+    // alors que le jeu est installe (Syl, 2026-12-15).
+    if (v && v.label) for (const base of [g.title, v.mtitle, v.title])
+      if (base && !base.endsWith("(" + v.label + ")")) add(base + " (" + v.label + ")");
     if (!v || v === main || !(g.versions || []).length){ add(g.title); add(v && v.mtitle); }
     return [...out];
   }
