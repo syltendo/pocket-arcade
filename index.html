@@ -4504,7 +4504,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-16 08:31";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-16 09:09";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
 function syncSiteVersion(){ const th = document.querySelector("#tablewrap th.c-snap"); if (th) th.innerHTML = IS_ADMIN ? `<span style="font-size:10px;font-weight:400;color:var(--muted);white-space:nowrap" title="Site version (admin only)">${SITE_VERSION}</span>` : ""; }
 let OVERRIDES = {};        // key -> {fields, updated_at}
 let OVERRIDE_NOTES = {};   // key -> note text carried by an override
@@ -6963,6 +6963,145 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     out.set([0x53, 0x54, 0x36, 0x39, v.game, v.dips[0], v.dips[1], v.dips[2], v.flip, 0, 0, 0], 0);
     out.set(payload, 12);
     return out;
+  }
+
+  // bazset Dragon Gun / Locked 'n Loaded (2026-12-16) : le MRA de
+  // la release n'assemble que les regions brutes (30 212 096 /
+  // 21 692 416 octets) ; le builder auteur (PyInstaller, manifeste
+  // compresse illisible par bazsetRecipe) les transforme ensuite :
+  // decode DECO74 des tuiles + packing par plans de mots, permutation
+  // des pages sprites de 2 Kio (row ^ ((row & 3) << 7)), conteneur
+  // DGR2 / LNL1 avec header 8 octets, padding et, pour Dragon Gun,
+  // la vue DVI decodee via le LUT dvi_decrypt.bin du zip MAME.
+  // Port exact des modules auteur (rom_prepare / dvi_preprocess /
+  // build_local_dgr2 / build_lnl1_local) ; SHA-256 final auteur
+  // exige avant ecriture, sinon refus nomme, rien ecrit.
+  const DECO74_DESC = "12d263fe842815f3c1ad0af360cb4123cc323a3c3dbeb2d81f3318e3e3753e8291a22721f071e50604dce128dc0c5dc185fd0795c25013397b93bbc116f7d2d9eb1b53d0b4a926e6e258a931ce23f3613532d3d1512116a2bded0d4b01ff8a040d11c01e3a4be16fdd2f22d071250ec0128918170510b78422c8a028833042f0956b0d4481567921019140760a44c06e6331ba12f7401209530a4221cc53713b22bc42293011122110470516b35162000d9211f4320be0581809d6c3e494008b03698509bb3162572af640485d097d4292bd0295917afb3007a1436515cfd38c51074523e52d16f5320dc8361a41e50e1cdff2ad360945b0c28117cb81d1ff20228095f9221ca35d870e0fd2702a008da3583f376a41b6712d2d9253770bb9c0c5341fec5029b2291db3c2632ddc3268c72b47421cdb1d952323de1347d01e4a27c1c2fe6c3c3d9197690a8c11ccec2446b392743deaa25e231731a39aef08a70309e7234e50f2e30d1f92520300150204a3157d3078af211c8003100eccd2d9a63614e266363ebf83d84d1e33739c413abc0029d80848213b9937bef3d52039260043522ecf80dd2111a71276e616dda00f6321d9521ce03cadb27bc6040121c09b3f94f0d26b38512210cb15e162de0539e3a235e21e93938fcd1f7d03600c3f9981aa3403cf72bb7e0f8a13d4bd2b9a11baf000bb40d8a6331c70e51e3a166225673f719375cb2fbb50ab1c14751396a11a8651fcfa086e123906321a515b311b3a23e16d06f56268902b55431a411a99a12b5c190e90bb883f9c93791b045c70bd6a2d9683edb22747f075a92dd510a3bb21bd30b42815132054d7301d1245381d5d72aa973c6df210ce1ef28022c5036f63360d2a2a00a45f3e46d334f004dea151e0244d60144207b2f2aa432130f3b8c920b441a42d1f22f06327122b2189582e7af3e3d2049271fed3144111bfeb3ce3212a7703e0b003563a307321c31f0f12f762022070893e19a5a11ed024b8e3f8a71179a182a524f713d39e0c3252b960368143e91519e983371220ac80dbc3399bc3b696278d624e921949f214de07db33f8cc282f31c66716b182a52c3e3e03e18106c62221f70636639cf43cd4714c4e2c1be0bbed1784e27c903c66133f0300b203242e39c06061612a259027020e58b376192cd1f04d021039123cce2d7790f8f93405b3945e3214a00e6a3f42b0635a32363009b80b373219171d78f14b4e002e0102d727fee37a7b192c6141031efdc18a3d062ad2f04938e8a10c1f1f5823e3d50d63117907342be1928e3cdaf1291903e942bf443a5460d99b1376631dcf26aee1e8e021ca53631327ea302bb10828a2390417c151f99e1801c140091d9673da6601b973f05625d251dc1611e4f0e68902f061ac132c004146c92aa441aaf80178b005100582e26d0531da621e122091435cd9099cc01a0f1d7e90d13a09584284953fed20adf42c09313c3f068e30eb822f74639f1e1279420f2d2e3ec237c11283a34b3d1b9ec0b9282527f07f00191490110c0dd533eabc1f4922e0800ddb00a0150b1c417691178371cd9f215420c4cf17a5304dae0074d394070a6e836b540b7b42f49b1230015ef21726e0b3f43488637b7c001ee293472feb12526d139051955d3e9ba20f0b31a36373e3320b61eac20f33b1b2541c94004ae80bdc23b83b2784c355aa1bc803956006eed0de33267a61329f18f891a0e40e08a3995b32d7e07cfe33d322025c0fa151af09345f70b99730d86122f11f5e00e47736e1b2de081f0632181b12a120d016187951ba050d1fa32f42347771c40b3094630f3b29d03067920a10e38d450f7f6073f7254ad37b8d043b934516052ac02bbd1c31b33a142d97030dd62621b061b125bcd12213335652b40a0511324d15107243c03d355c014b34243e9312a8359c5268893324e377cb00cd52a28031b6c362b02ac30178e6190d503bc522e6222a7533e0f210de0ea483087b3322c01fb538b4005f390e2b831e5a0cd08129161407923fa034cc227899114bb2bd2a20cd116b89133a32e1e6222a40890d1f4ba1f581250b22ab02180f4217602fa5d34cc61839b2812b108461de3739b8b360f60d9090251c2740d266e93fee2357da044a02c4871567e37e5f13a65144391e9893a20809cb52b25025cf11216e374963f3fc02a722fa0c287ae112922cde33cc722c4583066d15e5718f2201c382e3b820ce42a39a175980f53902cb42fa901918b311de3fe5c152ea1c6ff2020a05a321a0582e2d33b0d3309f136e1d2b0d2331d23aa9512c6611038110ac1acc72fec70467213840026a008e9911e241371f221203210b39872161922cbba27e382158d195302f80e3d761196dd201cd2e98d1d942262eb3f55e0dfb21236719dd32b71c1d2d21f8a0316b20393424a862512e110cf2bddd26ae70df4b3f2611188238f263894d261e32b4b712fe70d435002941831f251540aacf185f53433016c002093d1e62919fd11eca200be601be8099f517bf304b681c4101bbca37a212d71b33e693b9952a7f21270f0600621d041086206c610b053376f73f8a30d6fa041f223f450cfdf3f92a2905a1123b1ecda05d6811e6539b0d15df616b2823283319693f97c2ae013c201286c3056c034c912963f196f516ab53dac7166281f3f91a02b30b8a032e92760c0d2a92a9021139f110c32d42c37fcf23bdf094f91da3536ba811fe43f48520a1d18b49270e80e0b834b4507e832b98c33b1704eca07b231c17d0936a0efc9159a0263e11f6f9208a208b5321fb611f5907a871cfd70425e39523378921fc27115a703b96109361a75a333d62e5071eb851a5de3755f360ad1489627a39285b8206cb0ad742fd110941e3453702074389482f7a42f70e20acb38a841f1913b06e27ada1cd1a28374006ba3fc1b22d52244601bb712a1832e8b33f4443b748127f420d9e365bd363813f8ab056fd384cc313e50cdc50489c13f172422e05f08109bb19f0c2f4a622778358341e1d52e30b157f524f4313eae242de14aa622e132c5d01140c308bf2a209131b721cf530f2b10e2017647166432282424aca100bd08501250a404c53093ff086b508e2525af73b55601c691dc090a7473b0312b1f63ac7c2aaab281fd23d330af4f02b9511754190d028eb01dc2a1f6353b1af16ea935c9c0f77b136113faae252b4083a52b9b514bfe24bab104792949825baa05dc12e27e0326a2dd9020a9d0982c1f1212cc040fe1c396502151812b3a14f68090f2180b418e8638e7b333011984b169c10dfd93f772298c81cc9a1568f2159b33c1934f3a2cf5033b6013d8e05a6415d2e2980d1e46e2208510c6f1e7882196402bd817edb3452b1947322b3237873314403c0281eb5b06bf11f14b077fb0e83e05a8c131ea39bf5256a83553c03db51c0fb2cd8512c782b979294ac2d93718973371e521fc638a621d8272e6d81f1443d3e40d6730bfb7181450aeb72cd96391c61854b05910221553664e2e4f61ec4b1effa11c221f5a40786c3ad1d010232c0aa0cc590fdfc3c11a102dd10ce106e030722431c973eb08325c93f3dd31ce81d48d22ccb3c5481936f3f8943536e3458a0029938f9736d7d19fc80775f0232132431118453e1310cd4305486139ce3c47b3557f1538f14775101dd3a34a0d97719cd8166341dc8c26ae50e5ee1b2550ce443fc562c653111e9048ca3cf2e3bd760471035eab0a4aa364fb075691254112309361d93f71404b5d357573c27803fef352ec22e68046d70c33536e2d30bb6375b4036760dc6c188e2265bc277bd2487f0d2671468e13e493ff211cd3f38226100cd226c225b121b1b92191d00d3e1a6020e6bd01d610299c3ae2a191351be513509e2cbc800237202041a6102ef982f69001da50a5f33a0f811d401e6141c94c04dd13100f304022acb935583215c60421e3245700bf60f07e3b2162a4b120b691706b3337f1d0913d5802061a201cf2acb2352c4391bf3438c0d8ff3a314177d82b26f2dfa92eb1e0e2f221fca1a92d079013054e1832e12f911cca103f6d146b90234d0586101e9c0f6bb0241d30d711e7113e3393cdbb229e119680140261c8322523f315242432912488022c92e7f8198431a0dd30dc42358919ef12ccc80f80b207820467007eb80f996011d42843d1590f0a56e370301f16518d590deb60e4ef3367d1495d07d6f182ed03fa23d04a04cc1107a3002e42d9111ddf83372531e8500bbc369fb165a326178052931aba6043a90803612fab0d07d344c923da12edb71099d1993c21d190e8ee1095701da83723e3d2af07e2e2825b2bf8504f3d049721c3be3c7ed0ece62595e09de711a113ec4d1a682267db39db627c0f22820290f5297c03ce0907df2216cf1008b0225638d1426799235d2389e2127273f7e511a790d30c3d11c2030a2bd8f2f8df3f83c38577245ef027c22ed5a175b111f763de5d06aaa2f2251f3db1aa7612ea5015ec2822912dca0d5130c1a83930e027832a3fd231241b5350893f1de4c161a32b6071d02f250e5297011924c2545c37d66116d114035168442dc55260421720e08fe818f670f2fa21c763d0032d2bf2837a3bdd41d24715660039f023ad636b6d02564233c20f37b35af42d97a374a7099761cbd404d9a0bb830c2580488e278982c5280be2c28f2f0235e170b51f56d3a6f01244a2e7233745d02ceb3505524285140ed351820fc2929393304701a5551eba42b078071a21ec3a1096c0665e030870aff317f4e092730138617eda3cd502925f092063203920aa30e2e63b199369cb28c451b4c01606a1fd4c24b161c0d8147413c9940f85c3160613c3e1e90010a1a21c3c19cc4226933a5e1071d32f24014a0d07c33317963923814f6504caf1c0eb3bfe1368503a4ee232d50375e225a218dbe3e70a3b3cf2ab76178053161e300023fdcd34869190c630041358840de4b3360e11a6818d1b0e8002e4640e34b02e152cbd70c5cc001b01aa333fffe206412953a00a4d1e80a1632a0b18f1da8228f491b3dc098b70cdb93d336200c413deb0d39814c75192d8015bf26e463ec180e5a00f3cc35d311d987363ea21ebc079ab129e43c69d0be3c04ef82c8f323a51302dc0ee4815ea73e2190b7311ed7335ff12e070119881ffd507c362c7303c6de1ca7d2c963291291140315a9835ab90e06d3635706a49224b32b29639ab61aeb422e97047703848404b032fffc239da182d136ff028b793996f062220ec8f05b940764d3b68d1fbb21adab213e2215f10d7ff22e9b3850c0838415e5500b46064463b7ea024f32dafc19ab12756232b871aaff204ed315e522dd912efe281ef046563dc7e289712f0673760030eeb38a4631cd239f3c1ab05249d02c43403dd82d6e72cf813c32c2c2bb224d4224b60e493218c01dbbf0a4f221fba1f7741d6ad14b78297c43963b34f331af5204454211840a74c123c92e61827688208541a41401ec41307c3fab72fbc7292fe3873e1d3513d4a41c3fa196e43ded906ca8071fe29d171d8100ecd3266c8231533518007d93087b11bfa50ca4b251413842413fe00e9860dc05272ce0e60405c253ec4721e772f79b12f6f3c8ec112cd203582f9fc3fbb7180f01c32b3dacc32138267352709a2ed4918f04167202678604bf21c88829639281332cfb0254ae182f9300073ed4d38e8c2f5090f08d1ee7a05c43118ba364991f86f14f1d038bc2469537bb03fe3e24734340573d83316fa101868333553dc9d125ba2f76c036750ad4a1d10a03c17103a022e583d1df287aa0c11220ec138b723b420230481081118adf3720221e221d48312de60428d238a804b2434b80016ea014492da3a3eea2030662702106efb269e831c8b1f0d434e6607b3f000771950f0fb7004b380bf6a142fd359d6122a20e77e064892a3ad3df3f337c52317b2fc71255df0c1aa102f51f8db37fd6316e00bfcc1de450ef290e08c1189726f901a41a0e4dc21fa80d1bd07a1f2001a103ac057131f9931455b0959d089c00eece0b3643333c16ce908d7b1f426019a73521c351ed103432869a2cf322aeef1455c33f2a3898a30ff90b4320b29b1efb30ec680f319318fe0524514fec307be03a4f1d008355000031d33b3e1ea1725ebe19d0d1f2300682d1215a0646a0e1ac2aa20378ae281d70150a2ad581ff1823c0e1462138d9428d2f3627a2675826a9e0a4d00e64221f5b3c9563ca0b093501139d1a8bb3488f0ba18300752265228d7c1f6d5360ea2a6780a0523f5db0b1b407c2334ba7304df1150b37f7f14c9e338c5045ac16f9e15bfb335910f5fa068c2108e12b7553367c37e6b3ce0a23e6f23c813fc6737fa70961f0057a0897e2585f1e5f00f7f7158d70ef732185e0e7e222ee535659114e72c7380ca4a1792c0077c144bf1ec5a20e9f1f7fd0369e18d293d99f3b2ba370b12ce270cc123be5b182f60d26907b4233ab3092910a0fc1ebda0192f39ce326d921e8fa0f4631f7bc3cf803491f0bcff2c7ac24a8f1c975290ef23ed63dcea06d27163ee298f7268b92eb110b27c318251cac33af1a216af2b9903511e3ad881c78e33ec60d94710bae1b5781b6ac30cfc35a520e7c729c3b14d5702fe3392d01463d2cf9c2562b096403c123326e33230601f7a0f4ab3ef872a421131dc21b900d1ae151f304705107d21788114ae1385e9245fe18e87022a131d9c030a53ea2316f8d0e35f3e7c32ab260ad753c3480bf15156b312f93206f4197b80d8641a21031ac02f5792d82205baf1374a31a00149a932f5d047ce0bf2c24f9f0ff5c0809d204dd18ae210fe63197f07716325701efde3e0172f76e34d4f053623829a385223c9b312a2a0457223bd11240828c37363cb1f6dc2258c1eea611b7d0353b1d1b60cfbf345e8101431d2891fb923022b3c5fb0a5ad2d81d362c13726c25f6b00f0d31c4f0b6fc0ff9d354ca1145003b4f3d3e7349c21c66413bd02e80130fad036f32335915d4420e7f26563176d42a9083ac8e2bbf02384f27b220fecd302d4185972589f3262f2b5e42b28b35e8100a31066302631527e8b3f859143ce1136b0ce541d47a2029c23ebf0e87138ecc062a7133332eb04259f8398e71e5993f974378600c674286ec32fbb07a883beee2173708b4c08e172b4bc11dd516f8c30c653f12613626";
+  const DECO74_MASKS = [54614,29643,10595,19354,46012,48243,52169,44725,7789,54709,58998,23749,14682,55982,9769,58782];
+  const DECO74_PATTERNS = [[15,8,9,12,10,13,11,14,2,7,4,3,1,5,6,0],[12,10,11,9,8,15,14,13,6,0,3,5,7,4,2,1],[8,12,11,9,13,14,15,10,4,6,5,0,3,1,7,2],[8,9,10,13,11,15,14,12,5,4,0,7,2,6,1,3],[12,13,14,15,8,9,10,11,1,5,0,3,2,7,6,4],[14,15,13,8,12,10,11,9,1,2,7,6,4,3,0,5],[13,14,10,11,9,8,12,15,3,1,7,4,5,0,2,6],[9,8,14,10,15,11,13,12,6,0,5,2,4,1,3,7]];
+  let deco74Prepared = null;
+  function deco74Decode(data){
+    if (!deco74Prepared){
+      const bitswap = (value, pattern) => { let out = 0; for (const bit of pattern) out = (out << 1) | ((value >> bit) & 1); return out; };
+      const lo = DECO74_PATTERNS.map(p => Array.from({length:256}, (_, i) => bitswap(i, p)));
+      const hi = DECO74_PATTERNS.map(p => Array.from({length:256}, (_, i) => bitswap(i << 8, p)));
+      deco74Prepared = [];
+      for (let i = 0; i < 2048; i++){
+        const d = parseInt(DECO74_DESC.substr(i * 5, 5), 16);
+        deco74Prepared.push([d & 2047, DECO74_MASKS[(d >> 11) & 15], lo[d >> 15], hi[d >> 15]]);
+      }
+    }
+    const words = data.length / 2, decoded = new Uint16Array(words);
+    for (let base = 0; base < words; base += 2048)
+      for (let i = 0; i < 2048; i++){
+        const [src, mask, lo, hi] = deco74Prepared[i];
+        const o = (base + src) * 2;
+        const value = (((data[o] << 8) | data[o + 1]) ^ mask) & 0xffff;
+        decoded[base + i] = lo[value & 255] | hi[value >> 8];
+      }
+    return decoded;
+  }
+  function deco74Pack(words, planes){
+    const span = words.length / planes, out = new Uint8Array(words.length * 2);
+    for (let i = 0; i < planes; i++)
+      for (let j = 0; j < span; j++){
+        const w = words[i * span + j], o = (j * planes + i) * 2;
+        out[o] = w >> 8; out[o + 1] = w & 255;
+      }
+    return out;
+  }
+  function bazsetSpritePermute(data){
+    const out = new Uint8Array(data.length);
+    for (let row = 0; row < data.length / 2048; row++)
+      out.set(data.subarray(row * 2048, (row + 1) * 2048), (row ^ ((row & 3) << 7)) * 2048);
+    return out;
+  }
+  async function finalizeBazsetLockedRom(raw){
+    if (!raw || raw.length !== 21692416) return null;
+    const t0 = deco74Pack(deco74Decode(raw.subarray(2162688, 2293760)), 2);
+    const t1 = deco74Pack(deco74Decode(raw.subarray(2293760, 3342336)), 2);
+    const t2 = deco74Pack(deco74Decode(raw.subarray(3342336, 11730944)), 4);
+    const out = new Uint8Array(22872080);
+    out.set([0x4c, 0x4e, 0x4c, 0x31], 0); // LNL1 + region word 0
+    let o = 8;
+    const put = b => { out.set(b, o); o += b.length; };
+    put(raw.subarray(0, 2097152));            // maincpu
+    put(raw.subarray(2097152, 2162688));      // audiocpu
+    put(t0); put(t1); o += 131072;            // tiles1+2 + padding
+    put(t2.subarray(0, 4194304));             // tiles3 first half
+    put(bazsetSpritePermute(raw.subarray(11730944, 20119552)));
+    o += 1048576;                             // padding
+    put(t2.subarray(4194304));                // tiles3 second half
+    put(raw.subarray(20119552, 20643840));    // oki1
+    put(raw.subarray(20643840, 21168128));    // oki2 first half
+    put(raw.subarray(21168128, 21692416));    // oki2 second half
+    o += 8;                                   // sentinel
+    if (o !== out.length) return null;
+    return await sha256hex(out) === "2ca58cf704b1e4f534cdceb37db957bc29c94c7f030124da9b06f807e1bbe1de" ? out : null;
+  }
+  function dragonDviDecode(raw, lut){
+    const laneBits = [[1,3,11,12,16,19,27,28],[4,13,14,17,18,23,30,31],[0,5,6,15,21,22,24,25],[2,7,8,9,10,20,26,29]];
+    const tables = [0,1,2,3].map(() => new Uint32Array(256));
+    for (let srcByte = 0; srcByte < 4; srcByte++)
+      laneBits.forEach((positions, lane) => positions.forEach((srcBit, indexBit) => {
+        if ((srcBit >> 3) !== srcByte) return;
+        for (let b = 0; b < 256; b++)
+          tables[srcByte][b] |= ((b >> (srcBit & 7)) & 1) << (8 * lane + indexBit);
+      }));
+    const out = new Uint8Array(raw.length);
+    for (let off = 0; off < raw.length; off += 4){
+      const idx = (tables[0][raw[off]] | tables[1][raw[off + 1]]
+        | tables[2][raw[off + 2]] | tables[3][raw[off + 3]]) >>> 0;
+      out[off] = lut[idx & 255];
+      out[off + 1] = lut[256 + ((idx >> 8) & 255)];
+      out[off + 2] = lut[512 + ((idx >> 16) & 255)];
+      out[off + 3] = lut[768 + (idx >>> 24)];
+    }
+    return out;
+  }
+  async function finalizeBazsetDragonRom(raw, L){
+    if (!raw || raw.length !== 30212096) return null;
+    let lut = null;
+    for (const zn of ["dragngun.zip", "dragngunj.zip"]){
+      const fh = await findFile(LIB, zn, 0);
+      if (!fh) continue;
+      try {
+        const entries = await unzip(await (await fh.getFile()).arrayBuffer());
+        for (const data of entries.values())
+          if (data.length === 1024 && crc32hex(data) === "2d049a30") lut = data;
+      } catch (e) {}
+      if (lut) break;
+    }
+    if (!lut || await sha1Hex(lut) !== "2257038d11b20b0a175ebba9530325e600756b9d"){
+      L("Dragon Gun needs dvi_decrypt.bin (1024 bytes, CRC 2d049a30) from dragngun.zip to build the DVI view — not written.", "err");
+      return null;
+    }
+    const tilesRaw = raw.subarray(2162688, 7667712);
+    const t0 = deco74Decode(tilesRaw.subarray(0, 131072));
+    const t1 = deco74Decode(tilesRaw.subarray(131072, 1310720));
+    const t2 = deco74Decode(tilesRaw.subarray(1310720));
+    t1.set(t0.subarray(0, 32768), 262144);
+    t1.set(t0.subarray(32768), 557056);
+    const tiles = new Uint8Array(5505024);
+    tiles.set(deco74Pack(t0, 2), 0);
+    tiles.set(deco74Pack(t1, 2), 131072);
+    tiles.set(deco74Pack(t2, 4), 1310720);
+    const dviRaw = raw.subarray(16056320, 28639232);
+    const out = new Uint8Array(42795016);
+    out.set([0x44, 0x47, 0x52, 0x32], 0); // DGR2 + region word 0 (US)
+    let o = 8;
+    const put = b => { out.set(b, o); o += b.length; };
+    put(raw.subarray(0, 2097152));            // maincpu
+    put(raw.subarray(2097152, 2162688));      // soundcpu
+    put(tiles);
+    put(bazsetSpritePermute(raw.subarray(7667712, 16056320)));
+    put(dviRaw);
+    put(raw.subarray(28639232, 29163520));    // oki1
+    put(raw.subarray(29163520, 29687808));    // oki2
+    put(raw.subarray(29687808, 30212096));    // oki3
+    put(dragonDviDecode(dviRaw, lut));
+    if (o !== out.length) return null;
+    return await sha256hex(out) === "1061d476e5825a18afafdff02650a57154e1a467776325cdd86bd1d239e7fc89" ? out : null;
   }
   // Table SC-01 (Gorf B02) : port exact de decode_sc01.py +
   // pack_sc01_table.py de bazset. Le chip de 512 octets contient 64
@@ -11265,6 +11404,21 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
           : { recipe, applyPatch: !!(remoteEntry && remoteEntry.applyPatch) || emdavMra,
               partsMd5: emdavMra, nvFill: !!(remoteEntry && remoteEntry.nvFill),
               transform: remoteEntry && remoteEntry.transform });
+        if (bytes && (core.coreId === "bazset.DragonGun" || core.coreId === "bazset.LockedNLoaded")){
+          const fin = core.coreId === "bazset.DragonGun"
+            ? await finalizeBazsetDragonRom(bytes, L)
+            : await finalizeBazsetLockedRom(bytes);
+          if (fin){
+            L((core.coreId === "bazset.DragonGun" ? "DGR2" : "LNL1") + " container built (DECO74 tiles, sprite permutation"
+              + (core.coreId === "bazset.DragonGun" ? ", DVI view" : "") + ", author SHA-256 verified) — "
+              + fin.length.toLocaleString("en-US") + " bytes total.", "ok");
+            bytes = fin;
+          } else {
+            L("The " + core.coreId + " container did not verify against the author's SHA-256 (assembled payload "
+              + bytes.length.toLocaleString("en-US") + " bytes) — not written. Wrong MAME set version, or build it with the core author's ROM Builder and put the ready .rom in your library.", "err");
+            bytes = null;
+          }
+        }
         if (bytes && expect && expect.sha256){
           const actual = await sha256hex(bytes);
           if (actual !== expect.sha256){
