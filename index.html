@@ -1462,6 +1462,8 @@ function cbField(e, field){
   return "";
 }
 function cbCategory(e){ return cbField(e, "category"); }
+function cbName(e){ return String(cbField(e, "name") || e.platform || ""); }   // nom affiche : renommage carte prioritaire sur le nom d'origine (Syl, 2026-12-16)
+function cbNameCmp(a, b){ return cbName(a).localeCompare(cbName(b), undefined, { sensitivity: "base", numeric: true }); }
 function cbManufacturer(e){ return cbField(e, "manufacturer") || "Unknown manufacturer"; }
 async function cbLoadPlat(){
   if (CB_PLAT || CB_PLAT_LOADING || typeof window.pilotPlatInfo !== "function") return;
@@ -1693,8 +1695,12 @@ function renderCoreIndex(){
     else if (k === "author") { va = a.authors.map(x => x.name || "").join(", ").toLowerCase(); vb = b.authors.map(x => x.name || "").join(", ").toLowerCase(); }
     else if (k === "category") { va = cbCategory(a).toLowerCase(); vb = cbCategory(b).toLowerCase(); }
     else if (k === "manufacturer") { va = cbManufacturer(a).toLowerCase(); vb = cbManufacturer(b).toLowerCase(); }
-    else { va = a.platform.toLowerCase(); vb = b.platform.toLowerCase(); }
-    return (va < vb ? -1 : va > vb ? 1 : 0) * d;
+    else { va = cbName(a).toLowerCase(); vb = cbName(b).toLowerCase(); }
+    const primary = k === "platform" ? cbNameCmp(a, b) * d : (va < vb ? -1 : va > vb ? 1 : 0) * d;
+    // A tri principal egal (meme categorie, manufacturer, auteur,
+    // tranche de jeux ou annee), les cores restent alphabetiques
+    // selon leur nom renomme, en tableau comme en grille.
+    return primary || cbNameCmp(a, b);
   });
   $("cv-count").innerHTML = cvCounts(infos);
   syncSbToggle();
@@ -4882,7 +4888,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-16 14:55";   // bump at each deploy; shown to admins only, in the Games and Cores toolbars, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-16 15:12";   // bump at each deploy; shown to admins only, in the Games and Cores toolbars, so Syl can tell whether Pages cache served the new code
 // The version used to live only in the Games table Screenshot header:
 // invisible in the Cores view, in grid mode, and with the Screenshot
 // column hidden (Syl, 2026-12-16: "je vois plus le numéro de version").
