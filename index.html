@@ -430,6 +430,46 @@
   
   .cv-card .cv-name{font-weight:600}
   .cv-card .cv-sub{color:var(--muted);font-size:12.5px;margin-top:2px}
+  /* Cores accordions + batch (Syl, 2026-12-16) */
+  body.coresbatch #cv-body thead th{top:53px} /* 1px under the 54px toolbar: seals the sub-pixel seam */
+  body.coresbatch tr.cb-group td{position:sticky;top:calc(var(--cb-sticky-top,88px) - 2px);z-index:29;background:var(--panel2);font-weight:600;padding:8px 10px;border-top:2px solid var(--line);box-shadow:0 1px 0 var(--line)}
+  body.coresbatch .cb-gridgroup{margin:0;padding:0}
+  body.coresbatch .cb-gridgroup .cv-grid{padding:12px 0 18px}
+  body.coresbatch .cb-gridhead{position:sticky;top:calc(var(--cb-sticky-top,54px) - 1px);z-index:29;background:var(--panel2);font-weight:600;padding:8px 10px;border-top:2px solid var(--line);box-shadow:0 1px 0 var(--line);margin:0}
+  body.coresbatch .cv-card{position:relative}
+  body.coresbatch .cv-card.cb-selected{border-color:var(--accent)}
+  body.coresbatch .cb-cardcheck{position:absolute;top:16px;left:16px;z-index:2;width:18px;height:18px;margin:0;cursor:pointer}
+  body.coresbatch .cb-toggle{background:none;border:0;color:var(--text);font:inherit;font-weight:600;cursor:pointer;padding:0 4px 0 0}
+  body.coresbatch .cb-gcount{color:var(--muted);font-weight:400;font-size:12.5px;margin-left:8px}
+  body.coresbatch .cb-rename{margin-left:10px;font:inherit;font-size:12px;background:transparent;color:var(--accent);border:1px solid var(--line);border-radius:6px;padding:2px 8px;cursor:pointer}
+  body.coresbatch .cb-check,body.coresbatch .cb-groupcheck{width:16px;height:16px;vertical-align:-3px;margin-right:7px;cursor:pointer;accent-color:var(--hl)}
+  body.coresbatch #cb-selectbtn{font:inherit;font-size:12px;font-weight:600;background:transparent;color:var(--muted);border:1px solid var(--line);border-radius:6px;padding:2px 9px;cursor:pointer;white-space:nowrap}
+  body.coresbatch #cb-selectbtn:hover{color:var(--text);border-color:var(--muted)}
+  body.coresbatch #cb-selectbtn.on{background:var(--hl);border-color:var(--hl);color:var(--hl-text)}
+  body.coresbatch #cb-selectbtn.on:hover{background:var(--hl-deep);border-color:var(--hl-deep);color:var(--hl-text)}
+  body.coresbatch #cv-toolbar #cv-sortsel{display:none} /* table: Sort by lives in the header, next to Select (Syl, 2026-12-16) */
+  body.coresbatch.cb-gridmode #cv-toolbar #cb-selectbtn{height:29px;box-sizing:border-box}
+  body.coresbatch.cb-gridmode #cv-toolbar #cv-sortsel{display:block;height:29px;font-size:12px} /* grid: Select + Sort by in the toolbar, just left of search; no extra bar (Syl, 2026-12-16) */
+  @media (max-width:860px){body.coresbatch.cb-gridmode #cv-toolbar #cb-selectbtn{order:-1}body.coresbatch.cb-gridmode #cv-toolbar #cv-qwrap{order:0}}
+  body.coresbatch .cb-sortslot{display:inline-flex;margin-left:8px;vertical-align:middle}
+  body.coresbatch .cb-sortslot #cv-sortsel{height:26px;font-size:12px}
+  /* table header: Select + Sort by must not make the header row taller
+     than the plain text headers (Syl, 2026-12-16) — the controls absorb
+     the cell's vertical padding instead of adding to it */
+  body.coresbatch:not(.cb-gridmode) #cv-body thead th:first-child{padding-top:2.5px;padding-bottom:1.5px;vertical-align:middle;line-height:0}
+  body.coresbatch:not(.cb-gridmode) #cv-body thead #cb-selectbtn{height:26px;box-sizing:border-box;vertical-align:middle}
+  body.coresbatch .cb-catrow{display:flex;align-items:center;gap:7px;margin-top:4px;flex-wrap:wrap}
+  body.coresbatch .cb-chip{font-size:11.5px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:1px 8px}
+  body.coresbatch .cb-catsel{font:inherit;font-size:12px;background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:2px 4px;max-width:190px}
+  body.coresbatch .cb-name{font-size:15px;line-height:1.3}
+  body.coresbatch #cb-bar{position:fixed;left:50%;transform:translateX(-50%);bottom:16px;z-index:120;display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center;max-width:calc(100vw - 24px);background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:9px 12px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+  body.coresbatch #cb-movecat{font:inherit;font-size:13px;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:6px 8px;max-width:210px}
+  body.coresbatch #cb-movecat:disabled{opacity:.45}
+  body.coresbatch #cb-bar[hidden]{display:none}
+  body.coresbatch #cb-bar button{font:inherit;font-size:13px;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:6px 12px;cursor:pointer}
+  body.coresbatch #cb-bar button:disabled{opacity:.45;cursor:default}
+  body.coresbatch #cb-bar .cb-danger{color:var(--danger)}
+  body.coresbatch #cb-selcount{font-size:13px;color:var(--muted);white-space:nowrap}
   .corepill{display:inline-block;font-size:10px;font-weight:600;letter-spacing:.06em;padding:1px 5px;border-radius:4px;margin-left:6px;vertical-align:2px;white-space:nowrap;background:transparent;border:1px solid var(--accent);color:var(--accent)}
   tbody td:nth-child(2){max-width:480px}
   .blurb-edit{width:100%;box-sizing:border-box;background:var(--panel2);color:var(--text);border:1px solid var(--accent);border-radius:6px;padding:4px 7px;font-family:inherit;font-size:13px;line-height:1.4;resize:none}
@@ -1079,6 +1119,48 @@ function askConfirmCheck(message, okLabel, danger, checkLabel){
     c.focus();
   });
 }
+// Popup maison avec champ texte (Syl, 2026-12-16) : remplace prompt()
+// pour renommer une categorie dans le tableau Cores.
+function askText(message, initialValue, okLabel){
+  return new Promise(resolve => {
+    if (!document.getElementById("ask-style")){
+      const st = document.createElement("style"); st.id = "ask-style";
+      st.textContent = ".ask-back{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:400;display:flex;align-items:center;justify-content:center;padding:18px}"
+        + ".ask-panel{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:14px;max-width:420px;width:100%;max-height:calc(100dvh - 36px);overflow:auto;padding:22px 24px;box-shadow:0 18px 50px rgba(0,0,0,.5)}"
+        + ".ask-msg{font-size:15px;line-height:1.5;white-space:pre-line;margin-bottom:20px}"
+        + ".ask-input{display:block;width:100%;box-sizing:border-box;font:inherit;font-size:15px;margin:-8px 0 20px;padding:9px 11px;border-radius:9px;border:1px solid var(--line);background:var(--panel2);color:var(--text)}"
+        + ".ask-input:focus{outline:1px solid var(--accent);border-color:var(--accent)}"
+        + ".ask-actions{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}"
+        + ".ask-actions button{font:inherit;font-size:14px;padding:9px 18px;border-radius:9px;border:1px solid var(--line);background:var(--panel2);color:var(--text);cursor:pointer}"
+        + ".ask-actions button:hover{border-color:var(--muted)}"
+        + ".ask-actions .ask-ok{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}"
+        + ".ask-actions .ask-ok.danger{background:#c0392b;border-color:#c0392b}";
+      document.head.appendChild(st);
+    }
+    const back = document.createElement("div"); back.className = "ask-back";
+    const panel = document.createElement("div"); panel.className = "ask-panel"; panel.setAttribute("role", "dialog"); panel.setAttribute("aria-modal", "true");
+    const msg = document.createElement("div"); msg.className = "ask-msg"; msg.textContent = message;
+    const input = document.createElement("input"); input.className = "ask-input"; input.type = "text";
+    input.value = initialValue || ""; input.setAttribute("aria-label", message);
+    const acts = document.createElement("div"); acts.className = "ask-actions";
+    const done = v => { document.removeEventListener("keydown", onKey, true); back.remove(); syncScrollLock(); resolve(v); };
+    const onKey = e => {
+      if (e.key === "Escape"){ e.preventDefault(); done(null); }
+      else if (e.key === "Enter" && e.target === input){ e.preventDefault(); done(input.value); }
+    };
+    const c = document.createElement("button"); c.type = "button"; c.className = "ask-cancel"; c.textContent = "Cancel";
+    c.addEventListener("click", () => done(null));
+    const ok = document.createElement("button"); ok.type = "button"; ok.className = "ask-ok"; ok.textContent = okLabel || "OK";
+    ok.addEventListener("click", () => done(input.value));
+    acts.append(c, ok);
+    panel.append(msg, input, acts); back.appendChild(panel);
+    back.addEventListener("click", e => { if (e.target === back) done(null); });
+    document.addEventListener("keydown", onKey, true);
+    document.body.appendChild(back);
+    syncScrollLock();
+    input.focus(); input.select();
+  });
+}
 const askAlert = message => askModal(message, "OK", null, false);
 const FLAGS = {Japan:"🇯🇵", USA:"🇺🇸", Europe:"🇪🇺", World:"🌍", Asia:"🌏", Korea:"🇰🇷", Brazil:"🇧🇷",
                Australia:"🇦🇺", Canada:"🇨🇦", China:"🇨🇳", Taiwan:"🇹🇼", "Hong Kong":"🇭🇰", Germany:"🇩🇪",
@@ -1306,6 +1388,111 @@ let CV_COLS = { img: true, author: true, games: true, version: true, updated: tr
 let CV_IMGSIZE = "s";
 try { const s = JSON.parse(localStorage.getItem("padb_cv") || "null"); if (s) { if (s.view === "grid" || s.view === "table") CV_VIEW = s.view; if (s.cols) CV_COLS = { ...CV_COLS, ...s.cols }; if (s.imgsize === "l" || s.imgsize === "s") CV_IMGSIZE = s.imgsize; } } catch (e) {}
 function cvSavePrefs(){ try { localStorage.setItem("padb_cv", JSON.stringify({ view: CV_VIEW, cols: CV_COLS, imgsize: CV_IMGSIZE })); } catch (e) {} }
+// ===== Cores accordions + batch (Syl, 2026-12-16) : tableau Cores
+// en accordeons selon le Sort by, categories de plateforme renommables,
+// core deplacable de categorie, selection + actions batch.
+let CB_PLAT = null, CB_PLAT_LOADING = false, CB_SELECT_MODE = false;
+const CB_COLLAPSED = new Set(), CB_SELECTED = new Set();
+let CB_GROUPS = {};
+{ try { const _cvp = JSON.parse(localStorage.getItem("padb_cv") || "null"); if (!_cvp || (_cvp.view !== "grid" && _cvp.view !== "table")) CV_VIEW = "table"; } catch (e) { CV_VIEW = "table"; } CV_SORT = { k: "category", d: 1 }; document.body.classList.add("coresbatch"); }
+function cbOverrides(){ try { return JSON.parse(localStorage.getItem("padb_cb_cat") || "{}"); } catch (e) { return {}; } }
+function cbSetOverride(pid, cat){
+  const o = cbOverrides();
+  if (cat) o[pid] = cat; else delete o[pid];
+  try { localStorage.setItem("padb_cb_cat", JSON.stringify(o)); } catch (e) {}
+}
+function cbSetFieldOverride(pid, field, value){
+  const o = cbOverrides();
+  const cur = (o[pid] && typeof o[pid] === "object") ? o[pid] : (o[pid] ? { category: o[pid] } : {});
+  if (value === "" || value === null || value === undefined) delete cur[field]; else cur[field] = value;
+  if (Object.keys(cur).length) o[pid] = cur; else delete o[pid];
+  try { localStorage.setItem("padb_cb_cat", JSON.stringify(o)); } catch (e) {}
+}
+function cbPlat(e){ return (CB_PLAT && CB_PLAT[String(e.pid).toLowerCase()]) || {}; }
+function cbField(e, field){
+  const ov = cbOverrides()[e.pid];
+  if (ov && typeof ov === "object" && ov[field] !== undefined) return ov[field];
+  if (field === "category" && typeof ov === "string" && ov) return ov;
+  const v = cbPlat(e)[field];
+  if (v !== undefined && v !== null && v !== "") return v;
+  if (field === "name") return e.platform;
+  if (field === "category") return "Arcade";
+  return "";
+}
+function cbCategory(e){ return cbField(e, "category"); }
+function cbManufacturer(e){ return cbField(e, "manufacturer") || "Unknown manufacturer"; }
+async function cbLoadPlat(){
+  if (CB_PLAT || CB_PLAT_LOADING || typeof window.pilotPlatInfo !== "function") return;
+  CB_PLAT_LOADING = true;
+  try { const m = await window.pilotPlatInfo(); if (m){ CB_PLAT = m; if (CVIEW === "index") renderCoreIndex(); } } catch (e) {}
+  CB_PLAT_LOADING = false;
+}
+window.cbRefreshPlat = () => { CB_PLAT = null; cbLoadPlat(); };
+window.cbClearSelection = () => { CB_SELECTED.clear(); cbSyncBar(); };
+window.cbSetCategoryOverride = cbSetOverride;
+window.cbSetFieldOverride = cbSetFieldOverride;
+function cbGroupKey(e){
+  switch (CV_SORT.k){
+    case "category": return cbCategory(e);
+    case "manufacturer": return cbManufacturer(e);
+    case "author": return (e.authors[0] && e.authors[0].name) || "Unknown author";
+    case "platform": return (e.platform[0] || "#").toUpperCase();
+    case "created": return ((CORES[e.pid] || {}).r || "").slice(0, 4) || "Unknown year";
+    case "games": return e.games >= 20 ? "20+ games" : e.games >= 10 ? "10\u201319 games" : e.games >= 5 ? "5\u20139 games" : "1\u20134 games";
+    default: return ((CORES[e.pid] || {}).u || "").slice(0, 4) || "Unknown year";
+  }
+}
+function cbSyncStickyTop(){
+  const tb = $("cv-toolbar"), th = document.querySelector("#cv-body thead th");
+  if (!tb) return;
+  const headH = th && getComputedStyle(th).position === "sticky" ? th.getBoundingClientRect().height : 0;
+  document.documentElement.style.setProperty("--cb-sticky-top", (tb.getBoundingClientRect().height + headH) + "px");
+}
+function cbRescueSortSel(){   // keep the real Sort by select alive across cv-body re-renders
+  const sel = $("cv-sortsel"), tb = $("cv-toolbar");
+  if (sel && tb && sel.closest("#cv-body")) tb.appendChild(sel);
+}
+function cbPlaceSortSel(){
+  const sel = $("cv-sortsel"), slot = document.querySelector("#cv-body .cb-sortslot");
+  if (sel && slot) slot.appendChild(sel);
+}
+function cbSyncSelectButton(btn){
+  if (!btn) return;
+  btn.className = CB_SELECT_MODE ? "on" : "";
+  btn.setAttribute("aria-pressed", String(CB_SELECT_MODE));
+  btn.title = CB_SELECT_MODE ? "Exit selection mode" : "Select cores for batch actions";
+  btn.textContent = CB_SELECT_MODE ? "Done" : "Select";
+}
+function cbPlaceGridControls(){   // grid only: Select + Sort by in the toolbar, just left of search (Syl, 2026-12-16)
+  const tb = $("cv-toolbar"), q = $("cv-qwrap"), sel = $("cv-sortsel");
+  if (!tb || !q) return;
+  let btn = $("cb-selectbtn");
+  if (!btn){ btn = document.createElement("button"); btn.type = "button"; btn.id = "cb-selectbtn"; }
+  cbSyncSelectButton(btn);
+  tb.insertBefore(btn, q);
+  if (sel) tb.insertBefore(sel, q);
+}
+function cbRemoveToolbarSelect(){
+  const btn = document.querySelector("#cv-toolbar #cb-selectbtn");
+  if (btn) btn.remove();
+}
+function cbSyncBar(){
+  const bar = $("cb-bar"); if (!bar) return;
+  const n = CB_SELECTED.size;
+  bar.hidden = n === 0;
+  const c = $("cb-selcount"); if (c) c.textContent = n + " core" + (n === 1 ? "" : "s") + " selected";
+  bar.querySelectorAll("[data-cb-action]").forEach(b => { b.disabled = n === 0; });
+  const sel = $("cb-movecat");
+  if (sel){
+    sel.disabled = n === 0;
+    if (n){
+      const cur = sel.value;
+      const cats = [...new Set([...coreInfoMap().values()].map(cbCategory))].sort((a, b) => a.localeCompare(b));
+      sel.innerHTML = cats.map(cat => `<option value="${esc(cat)}">${esc(cat)}</option>`).join("") + `<option value="__new">New category\u2026</option>`;
+      sel.value = cats.includes(cur) || cur === "__new" ? cur : cats[0];
+    }
+  }
+}
 function cvCounts(infos){
   const keys = new Set();
   for (const e of infos) { const ks = e._fk || e.keys; if (ks) for (const k of ks) keys.add(k); }
@@ -1366,9 +1553,41 @@ function ensureCoreShell(){
   $("coreview").innerHTML = `
   <div id="cv-main">
   <div id="cv-chips"></div>
-  <div id="cv-toolbar"><button id="cv-sbtoggle" type="button" title="Hide filters" aria-label="Hide filters" aria-expanded="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="9.5" y1="4" x2="9.5" y2="20"/></svg></button><div class="titleswitch secswitch-toolbar" role="group" aria-label="Site section"><button type="button" data-sec="games">Games</button><button type="button" data-sec="cores" class="on">Cores</button></div><select id="cv-sortsel" title="Sort by"><option value="" disabled>Sort by…</option><option value="created">Added</option><option value="updated">Updated</option><option value="platform">Name</option></select><span id="cv-count" class="count"></span><span id="cv-qwrap"><button id="cv-qbtn" type="button" title="Search" aria-label="Search" aria-expanded="false"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="21" y2="21"/></svg></button><span id="cv-qpop"><input type="search" id="cv-q" placeholder="Search cores or authors\u2026" aria-label="Search cores"></span></span><div class="viewswitch" role="group" aria-label="View mode"><button type="button" data-cvview="table" title="Table view" aria-label="Table view"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="3" y1="9.5" x2="21" y2="9.5"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="9" y1="9.5" x2="9" y2="20"/></svg></button><button type="button" data-cvview="grid" title="Grid view" aria-label="Grid view"><svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg></button></div><span class="setwrap"><button id="cv-setbtn" type="button" title="Display settings" aria-label="Display settings"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button><div id="cv-setpanel" hidden><h4>Columns</h4><label><input type="checkbox" data-ccol="img"> Platform image</label><div class="titleswitch" id="cv-imgswitch" style="margin:2px 0 8px" role="group" aria-label="Platform image size"><button type="button" data-cvimg="s" class="on">Small</button><button type="button" data-cvimg="l">Large</button></div><label><input type="checkbox" data-ccol="author"> Author</label><label><input type="checkbox" data-ccol="games"> Games</label><label><input type="checkbox" data-ccol="version"> Version</label><label><input type="checkbox" data-ccol="updated"> Updated</label><label><input type="checkbox" data-ccol="created"> Created</label></div></span></div>
-  <div id="cv-body"></div>
+  <div id="cv-toolbar"><button id="cv-sbtoggle" type="button" title="Hide filters" aria-label="Hide filters" aria-expanded="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="9.5" y1="4" x2="9.5" y2="20"/></svg></button><div class="titleswitch secswitch-toolbar" role="group" aria-label="Site section"><button type="button" data-sec="games">Games</button><button type="button" data-sec="cores" class="on">Cores</button></div><select id="cv-sortsel" title="Sort by"><option value="" disabled>Sort by…</option><option value="created">Added</option><option value="updated">Updated</option><option value="platform">Name</option><option value="category">Category</option><option value="manufacturer">Manufacturer</option><option value="author">Author</option><option value="games">Games</option></select><span id="cv-count" class="count"></span><span id="cv-qwrap"><button id="cv-qbtn" type="button" title="Search" aria-label="Search" aria-expanded="false"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="21" y2="21"/></svg></button><span id="cv-qpop"><input type="search" id="cv-q" placeholder="Search cores or authors\u2026" aria-label="Search cores"></span></span><div class="viewswitch" role="group" aria-label="View mode"><button type="button" data-cvview="table" title="Table view" aria-label="Table view"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="3" y1="9.5" x2="21" y2="9.5"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="9" y1="9.5" x2="9" y2="20"/></svg></button><button type="button" data-cvview="grid" title="Grid view" aria-label="Grid view"><svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg></button></div><span class="setwrap"><button id="cv-setbtn" type="button" title="Display settings" aria-label="Display settings"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button><div id="cv-setpanel" hidden><h4>Columns</h4><label><input type="checkbox" data-ccol="img"> Platform image</label><div class="titleswitch" id="cv-imgswitch" style="margin:2px 0 8px" role="group" aria-label="Platform image size"><button type="button" data-cvimg="s" class="on">Small</button><button type="button" data-cvimg="l">Large</button></div><label><input type="checkbox" data-ccol="author"> Author</label><label><input type="checkbox" data-ccol="games"> Games</label><label><input type="checkbox" data-ccol="version"> Version</label><label><input type="checkbox" data-ccol="updated"> Updated</label><label><input type="checkbox" data-ccol="created"> Created</label></div></span></div>
+  <div id="cv-body"></div><div id="cb-bar" hidden><span id="cb-selcount"></span><select id="cb-movecat" title="Target category" aria-label="Target category"></select><button type="button" data-cb-action="move">Move to category</button><button type="button" data-cb-action="install">\u2b07 Install</button><button type="button" data-cb-action="uninstall" class="cb-danger">Uninstall</button><button type="button" id="cb-clear">Clear</button></div>
   </div>`;
+    window.addEventListener("resize", cbSyncStickyTop);
+    $("coreview").addEventListener("click", async e => {
+      const _cc = e.target.closest(".cv-card .cb-check");
+      if (_cc){ e.preventDefault(); const _want = _cc.checked; setTimeout(() => { _cc.checked = _want; _cc.dispatchEvent(new Event("change", { bubbles: true })); }, 0); return; }   // card is a link: stop navigation; preventDefault reverts the toggle, reapply it after
+      if (e.target.closest("#cb-selectbtn")){ CB_SELECT_MODE = !CB_SELECT_MODE; if (!CB_SELECT_MODE) CB_SELECTED.clear(); renderCoreIndex(); return; }
+      const tg = e.target.closest(".cb-toggle");
+      if (tg){ const g = tg.dataset.group; CB_COLLAPSED.has(g) ? CB_COLLAPSED.delete(g) : CB_COLLAPSED.add(g); renderCoreIndex(); return; }
+      if (e.target.closest("#cb-clear")){ CB_SELECTED.clear(); CB_SELECT_MODE = false; renderCoreIndex(); return; }
+      const rn = e.target.closest(".cb-rename");
+      if (rn){
+        const oldName = rn.dataset.group, pids = CB_GROUPS[oldName] || [];
+        const newName = ((await askText("Rename category \u201c" + oldName + "\u201d to:", oldName, "Rename")) || "").trim();
+        if (!newName || newName === oldName) return;
+        if (typeof window.pilotRenameCategory === "function" && window.pilotSdMounted && window.pilotSdMounted()){
+          const res = await window.pilotRenameCategory(oldName, newName, pids);
+          if (!res) return;
+          pids.forEach(pid => cbSetOverride(pid, null));
+          window.cbRefreshPlat();
+        } else pids.forEach(pid => cbSetOverride(pid, newName));
+        renderCoreIndex();
+      }
+    });
+    $("coreview").addEventListener("change", async e => {
+      const chk = e.target.closest(".cb-check");
+      if (chk){ chk.checked ? CB_SELECTED.add(chk.dataset.pid) : CB_SELECTED.delete(chk.dataset.pid); const _card = chk.closest(".cv-card"); if (_card) _card.classList.toggle("cb-selected", chk.checked); cbSyncBar();
+        const g = chk.dataset.group, boxes = [...document.querySelectorAll('.cb-check[data-group="' + CSS.escape(g) + '"]')];
+        const gb = document.querySelector('.cb-groupcheck[data-group="' + CSS.escape(g) + '"]');
+        if (gb){ gb.checked = boxes.every(b => b.checked); gb.indeterminate = !gb.checked && boxes.some(b => b.checked); }
+        return; }
+      const gchk = e.target.closest(".cb-groupcheck");
+      if (gchk){ document.querySelectorAll('.cb-check[data-group="' + CSS.escape(gchk.dataset.group) + '"]').forEach(b => { b.checked = gchk.checked; gchk.checked ? CB_SELECTED.add(b.dataset.pid) : CB_SELECTED.delete(b.dataset.pid); }); cbSyncBar(); return; }
+    });
   $("cv-q").addEventListener("input", ev => { CV_QUERY = ev.target.value; renderCoreIndex(); refreshCvQBtn(); });
   $("coreview").addEventListener("click", e => {
     const el = e.target.closest("[data-author]");
@@ -1383,6 +1602,8 @@ function ensureCoreShell(){
     if (v === "created") CV_SORT = { k: "created", d: -1 };
     else if (v === "updated") CV_SORT = { k: "updated", d: -1 };
     else if (v === "platform") CV_SORT = { k: "platform", d: 1 };
+    else if (v === "category" || v === "manufacturer" || v === "author") CV_SORT = { k: v, d: 1 };
+    else if (v === "games") CV_SORT = { k: "games", d: -1 };
     renderCoreIndex();
   });
   const cvqpop = $("cv-qpop"), cvqbtn = $("cv-qbtn");
@@ -1414,9 +1635,12 @@ function authorLinks(authors){
 function renderCoreIndex(){
   CVIEW = "index";
   ensureCoreShell();
+  document.body.classList.toggle("cb-gridmode", CV_VIEW === "grid");
+  cbRescueSortSel();
   syncFilterUI();
-  const _ss = $("cv-sortsel"); if (_ss) _ss.value = ["created", "updated", "platform"].includes(CV_SORT.k) ? CV_SORT.k : "";
-  const infos = cvSideFiltered(cvFiltered([...coreInfoMap().values()]));
+  const _ss = $("cv-sortsel"); if (_ss) _ss.value = ["created", "updated", "platform", "category", "manufacturer", "author", "games"].includes(CV_SORT.k) ? CV_SORT.k : "";
+  let infos = cvSideFiltered(cvFiltered([...coreInfoMap().values()]));
+  cbLoadPlat();
   const k = CV_SORT.k, d = CV_SORT.d;
   infos.sort((a, b) => {
     let va, vb;
@@ -1424,6 +1648,8 @@ function renderCoreIndex(){
     else if (k === "updated") { va = (CORES[a.pid] || {}).u || ""; vb = (CORES[b.pid] || {}).u || ""; }
     else if (k === "created") { va = (CORES[a.pid] || {}).r || ""; vb = (CORES[b.pid] || {}).r || ""; }
     else if (k === "author") { va = a.authors.map(x => x.name || "").join(", ").toLowerCase(); vb = b.authors.map(x => x.name || "").join(", ").toLowerCase(); }
+    else if (k === "category") { va = cbCategory(a).toLowerCase(); vb = cbCategory(b).toLowerCase(); }
+    else if (k === "manufacturer") { va = cbManufacturer(a).toLowerCase(); vb = cbManufacturer(b).toLowerCase(); }
     else { va = a.platform.toLowerCase(); vb = b.platform.toLowerCase(); }
     return (va < vb ? -1 : va > vb ? 1 : 0) * d;
   });
@@ -1435,20 +1661,62 @@ function renderCoreIndex(){
   $("coreview").classList.toggle("cv-large", CV_IMGSIZE === "l");
   const arrow = key => CV_SORT.k === key ? ` <span class="arr">${CV_SORT.d === 1 ? "\u25b2" : "\u25bc"}</span>` : "";
   if (CV_VIEW === "grid") {
-    $("cv-body").innerHTML = `<div id="cv-grid">${infos.map(e => { const m = CORES[e.pid] || {}; const parts = []; if (CV_COLS.games) parts.push(`${e._fg ?? e.games} game${(e._fg ?? e.games) === 1 ? "" : "s"}`); if (CV_COLS.version && m.v && /^v?\d+\.\d+/.test(m.v)) parts.push("v" + esc(m.v.replace(/^v/, ""))); if (CV_COLS.updated && m.u) parts.push(fmtDate(m.u)); return `<a class="cv-card" href="#c=${encodeURIComponent(e.pid)}">${CV_COLS.img ? `<img src="${cardImgSrc(e.pid, m)}" alt="" loading="lazy">` : ""}<div class="cv-name">${esc(e.platform)}${e.patreon ? " " + LOCK_ICO : ""}</div>${CV_COLS.author ? `<div class="cv-sub">${authorLinks(e.authors)}</div>` : ""}${parts.length ? `<div class="cv-sub">${parts.join(" \u00b7 ")}</div>` : ""}</a>`; }).join("")}</div>`;
+    const flat = CV_SORT.k === "platform";   // Sort by Name : grille plate, pas d'accordeons par lettre (Syl, 2026-12-16)
+    const groups = new Map();
+    if (!flat) for (const e of infos){ const g = cbGroupKey(e); if (!groups.has(g)) groups.set(g, []); groups.get(g).push(e); }
+    CB_GROUPS = {}; for (const [g, list] of groups) CB_GROUPS[g] = list.map(e => e.pid);
+    const cardHtml = (e, g) => { const m = CORES[e.pid] || {}; const parts = []; if (CV_COLS.games) parts.push(`${e._fg ?? e.games} game${(e._fg ?? e.games) === 1 ? "" : "s"}`); if (CV_COLS.version && m.v && /^v?\d+\.\d+/.test(m.v)) parts.push("v" + esc(m.v.replace(/^v/, ""))); if (CV_COLS.updated && m.u) parts.push(fmtDate(m.u));
+      return `<a class="cv-card${CB_SELECTED.has(e.pid) ? " cb-selected" : ""}" data-cb-group="${esc(g)}" href="#c=${encodeURIComponent(e.pid)}">${CB_SELECT_MODE ? `<input type="checkbox" class="cb-check cb-cardcheck" data-pid="${esc(e.pid)}" data-group="${esc(g)}"${CB_SELECTED.has(e.pid) ? " checked" : ""} aria-label="Select ${esc(e.platform)}">` : ""}${CV_COLS.img ? `<img src="${cardImgSrc(e.pid, m)}" alt="" loading="lazy">` : ""}<div class="cv-name">${esc(String(cbField(e, "name")))}${e.patreon ? " " + LOCK_ICO : ""}</div>${CV_COLS.author ? `<div class="cv-sub">${authorLinks(e.authors)}</div>` : ""}${parts.length ? `<div class="cv-sub">${parts.join(" \u00b7 ")}</div>` : ""}</a>`; };
+    const sections = flat ? `<div class="cv-grid">${infos.map(e => cardHtml(e, "")).join("")}</div>` : [...groups.entries()].map(([g, list]) => {
+      const inst = list.filter(e => { const si = coreInstall(e.pid); return si && si.installed; }).length;
+      const upd = list.filter(e => { const si = coreInstall(e.pid); return si && si.installed && si.upd; }).length;
+      const allSel = list.every(e => CB_SELECTED.has(e.pid));
+      return `<section class="cb-gridgroup"><div class="cb-group cb-gridhead">${CB_SELECT_MODE ? `<input type="checkbox" class="cb-groupcheck" data-group="${esc(g)}"${allSel ? " checked" : ""} aria-label="Select all in ${esc(g)}">` : ""}<button type="button" class="cb-toggle" data-group="${esc(g)}" aria-expanded="${!CB_COLLAPSED.has(g)}">${CB_COLLAPSED.has(g) ? "\u25b8" : "\u25be"} ${esc(g)}</button><span class="cb-gcount">${list.length} core${list.length === 1 ? "" : "s"}${cardCores() ? ` \u00b7 ${inst} installed` : ""}${upd ? ` \u00b7 ${upd} update${upd === 1 ? "" : "s"}` : ""}</span>${CV_SORT.k === "category" ? `<button type="button" class="cb-rename" data-group="${esc(g)}" title="Rename this category">\u270e Rename</button>` : ""}</div><div class="cv-grid"${CB_COLLAPSED.has(g) ? ' style="display:none"' : ""}>${list.map(e => cardHtml(e, g)).join("")}</div></section>`;
+    }).join("");
+    $("cv-body").innerHTML = sections;
+    cbPlaceGridControls();
+    document.querySelectorAll("#cv-body .cb-groupcheck").forEach(gb => {
+      const list = CB_GROUPS[gb.dataset.group] || [];
+      gb.indeterminate = list.some(pid => CB_SELECTED.has(pid)) && !list.every(pid => CB_SELECTED.has(pid));
+    });
+    cbSyncStickyTop();
+    cbSyncBar();
   } else {
     const hide = Object.keys(CV_COLS).filter(c => !CV_COLS[c]).map(c => "cv-h-" + c).join(" ");
-    $("cv-body").innerHTML = `<div class="tablewrap"><table class="${hide}"><thead><tr><th class="c-snap"></th><th class="sortable" data-cvs="platform">Core${arrow("platform")}</th><th class="sortable" data-cvs="author">Author${arrow("author")}</th><th class="sortable" data-cvs="games">Games${arrow("games")}</th><th>Version</th><th class="sortable" data-cvs="updated">Updated${arrow("updated")}</th><th class="sortable" data-cvs="created">Created${arrow("created")}</th></tr></thead>
-    <tbody>${infos.map(e => { const m = CORES[e.pid] || {}; return `<tr><td class="snapcell"><a href="#c=${encodeURIComponent(e.pid)}"><img class="pimg" src="${cardImgSrc(e.pid, m)}" alt="" loading="lazy"></a></td><td class="title"><a href="#c=${encodeURIComponent(e.pid)}">${esc(e.platform)}</a>${e.patreon ? " " + LOCK_ICO : ""}</td><td>${authorLinks(e.authors)}</td><td>${e._fg ?? e.games}</td><td>${esc(verLabel(m.v))}</td><td class="cv-date">${m.u ? fmtDate(m.u) : "\u2014"}</td><td class="cv-date">${m.r ? fmtDate(m.r) : "\u2014"}</td></tr>`; }).join("")}</tbody></table></div>`;
+    const flat = CV_SORT.k === "platform";   // Sort by Name : tableau plat, pas d'accordeons par lettre (Syl, 2026-12-16)
+    const groups = new Map();
+    if (!flat) for (const e of infos){ const g = cbGroupKey(e); if (!groups.has(g)) groups.set(g, []); groups.get(g).push(e); }
+    CB_GROUPS = {}; for (const [g, list] of groups) CB_GROUPS[g] = list.map(e => e.pid);
+    const rowHtml = (e, g) => { const m = CORES[e.pid] || {};
+      const nameField = `<a class="cb-name" href="#c=${encodeURIComponent(e.pid)}">${esc(String(cbField(e, "name")))}</a>`;   // nom non editable dans le tableau (Syl, 2026-12-16)
+      return `<tr data-cb-group="${esc(g)}"${CB_COLLAPSED.has(g) ? ' style="display:none"' : ""}><td class="snapcell"><a href="#c=${encodeURIComponent(e.pid)}"><img class="pimg" src="${cardImgSrc(e.pid, m)}" alt="" loading="lazy"></a></td><td class="title">${CB_SELECT_MODE ? `<input type="checkbox" class="cb-check" data-pid="${esc(e.pid)}" data-group="${esc(g)}"${CB_SELECTED.has(e.pid) ? " checked" : ""} aria-label="Select ${esc(e.platform)}">` : ""}${nameField}${e.patreon ? " " + LOCK_ICO : ""}</td><td>${authorLinks(e.authors)}</td><td>${e._fg ?? e.games}</td><td>${esc(verLabel(m.v))}</td><td class="cv-date">${m.u ? fmtDate(m.u) : "\u2014"}</td><td class="cv-date">${m.r ? fmtDate(m.r) : "\u2014"}</td></tr>`; };
+    const body = flat ? `<tbody>${infos.map(e => rowHtml(e, "")).join("")}</tbody>` : [...groups.entries()].map(([g, list]) => {
+      const inst = list.filter(e => { const si = coreInstall(e.pid); return si && si.installed; }).length;
+      const upd = list.filter(e => { const si = coreInstall(e.pid); return si && si.installed && si.upd; }).length;
+      const allSel = list.every(e => CB_SELECTED.has(e.pid));
+      const someSel = list.some(e => CB_SELECTED.has(e.pid));
+      return `<tbody class="cb-groupbody"><tr class="cb-group"><td colspan="7">${CB_SELECT_MODE ? `<input type="checkbox" class="cb-groupcheck" data-group="${esc(g)}"${allSel ? " checked" : ""} aria-label="Select all in ${esc(g)}">` : ""}<button type="button" class="cb-toggle" data-group="${esc(g)}" aria-expanded="${!CB_COLLAPSED.has(g)}">${CB_COLLAPSED.has(g) ? "\u25b8" : "\u25be"} ${esc(g)}</button><span class="cb-gcount">${list.length} core${list.length === 1 ? "" : "s"}${cardCores() ? ` \u00b7 ${inst} installed` : ""}${upd ? ` \u00b7 ${upd} update${upd === 1 ? "" : "s"}` : ""}</span>${CV_SORT.k === "category" ? `<button type="button" class="cb-rename" data-group="${esc(g)}" title="Rename this category">\u270e Rename</button>` : ""}</td></tr>`
+        + list.map(e => rowHtml(e, g)).join("") + `</tbody>`;
+    }).join("");
+    cbRemoveToolbarSelect();
+    $("cv-body").innerHTML = `<div class="tablewrap"><table class="${hide}"><thead><tr><th class="c-snap"><button type="button" id="cb-selectbtn" class="${CB_SELECT_MODE ? "on" : ""}" aria-pressed="${CB_SELECT_MODE}" title="${CB_SELECT_MODE ? "Exit selection mode" : "Select cores for batch actions"}">${CB_SELECT_MODE ? "Done" : "Select"}</button><span class="cb-sortslot"></span></th><th class="sortable" data-cvs="platform">Core${CV_SORT.k === "category" ? " by category" : ""}${arrow("platform")}</th><th class="sortable" data-cvs="author">Author${arrow("author")}</th><th class="sortable" data-cvs="games">Games${arrow("games")}</th><th>Version</th><th class="sortable" data-cvs="updated">Updated${arrow("updated")}</th><th class="sortable" data-cvs="created">Created${arrow("created")}</th></tr></thead>${body}</table></div>`;
+    cbPlaceSortSel();
+    document.querySelectorAll("#cv-body .cb-groupcheck").forEach(gb => {
+      const list = CB_GROUPS[gb.dataset.group] || [];
+      gb.indeterminate = list.some(pid => CB_SELECTED.has(pid)) && !list.every(pid => CB_SELECTED.has(pid));
+    });
     document.querySelectorAll("#cv-body th[data-cvs]").forEach(th => th.addEventListener("click", () => {
       const key = th.dataset.cvs;
       if (CV_SORT.k === key) CV_SORT.d = -CV_SORT.d; else CV_SORT = { k: key, d: (key === "platform" || key === "author") ? 1 : -1 };
       renderCoreIndex();
     }));
+    cbSyncStickyTop();
+    cbSyncBar();
   }
   $("listhead").hidden = true;   // index des cores : pas d'en-tete de liste/core, le selecteur Games/Cores doit rester visible
   showCoreUI();
   syncSecSwitch();
+  cbSyncStickyTop();   // after show: measuring while hidden gave 0 and a visible seam
 }
 function renderCoreHead(){
   if (!COREVIEW) return;
@@ -4505,7 +4773,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-16 11:50";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-16 11:53";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
 function syncSiteVersion(){ const th = document.querySelector("#tablewrap th.c-snap"); if (th) th.innerHTML = IS_ADMIN ? `<span style="font-size:10px;font-weight:400;color:var(--muted);white-space:nowrap" title="Site version (admin only)">${SITE_VERSION}</span>` : ""; }
 let OVERRIDES = {};        // key -> {fields, updated_at}
 let OVERRIDE_NOTES = {};   // key -> note text carried by an override
@@ -6089,7 +6357,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       libB.title = LIB ? "ROM library: " + LIB.name + (LIBINDEX ? " (" + LIBINDEX.size.toLocaleString("en-US") + " files)" : "") + " — click to pick another folder" : "Pick your ROM library folder";
     };
     setStatus();
-    const activateSD = (h, force) => { SD = h; setTimeout(() => probeFolders(), 0); setStatus(); if (typeof renderCoreOpts === "function") renderCoreOpts(); if (CUR) window.pilotOnShow(CUR); decorateRows(); decorateCards(); refreshRowStates(); refreshCvBtns();
+    const activateSD = (h, force) => { SD = h; setTimeout(() => probeFolders(), 0); setStatus(); if (typeof renderCoreOpts === "function") renderCoreOpts(); if (CUR) window.pilotOnShow(CUR); decorateRows(); decorateCards(); refreshRowStates(); refreshCvBtns(); if (window.cbRefreshPlat) window.cbRefreshPlat();
       // Reload / reconnect : le cache du dernier scan s'affiche tel
       // quel, pas de rescan complet (Syl, 2026-12-15). Un choix
       // explicite dans le selecteur (force) rescane toujours : ce
@@ -15336,10 +15604,12 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       const authTd = titleTd ? titleTd.nextElementSibling : null;
       if (authTd) authTd.classList.add("pilot-hidecol");
       if (!titleTd) continue;
-      if (authTd && authTd.innerHTML.trim() && !titleTd.querySelector(".pilot-auth") && (typeof CV_COLS === "undefined" || CV_COLS.author)){
+      if (authTd && authTd.innerHTML.trim() && !titleTd.querySelector(".pilot-auth") ){
         const div = document.createElement("div");
         div.className = "pilot-auth";
-        div.innerHTML = authTd.innerHTML;
+        // Coresbatch fields are live inputs: move them with the author
+        // instead of copying innerHTML, which would duplicate them.
+        while (authTd.firstChild) div.appendChild(authTd.firstChild);
         titleTd.appendChild(div);
       }
       const box = document.createElement("div"); box.className = "pilot-cvbox";
@@ -15452,6 +15722,205 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     updateCvBtn(pid, b);
     b.disabled = false;
   }
+
+  // --- Cores categories + batch (Syl, 2026-12-16) ---
+  async function cbWriteCategory(pid, cat, onlyCat){
+    const core = await resolveCore(pid);
+    const real = (core && core.pid) || pid;
+    const existing = await readCardJSON(["Platforms", real + ".json"]);
+    // Rename: only platform files already on the card in this
+    // category are touched — never create files for every core in
+    // the database group.
+    if (onlyCat !== undefined && (!existing || ((existing.platform || {}).category || "Arcade") !== onlyCat)) return null;
+    const pj = (existing && typeof existing === "object") ? existing : { platform: {} };
+    pj.platform = { ...(pj.platform || {}), category: cat };
+    if (!pj.platform.name) pj.platform.name = ((typeof CORES !== "undefined" && CORES[pid]) || {}).platform || pid;
+    await writeFile(SD, ["Platforms", real + ".json"], new TextEncoder().encode(JSON.stringify(pj, null, 2)));
+    const back = await readCardJSON(["Platforms", real + ".json"]);
+    if (!back || !back.platform || back.platform.category !== cat)
+      throw new Error("Write verification failed for Platforms/" + real + ".json");
+    platValsCache = null;
+    return real;
+  }
+  window.pilotPlatInfo = async () => {
+    if (!SD) return null;
+    const map = {};
+    try {
+      const dir = await getDir(SD, ["Platforms"], false);
+      if (dir) for await (const h of dir.values()){
+        if (h.kind !== "file" || !h.name.toLowerCase().endsWith(".json")) continue;
+        try {
+          const pj = JSON.parse(await (await h.getFile()).text());
+          map[h.name.slice(0, -5).toLowerCase()] = (pj && pj.platform) || {};
+        } catch (e) {}
+      }
+    } catch (e) {}
+    return map;
+  };
+  // Warning shared by every platform-info write: the info lives in
+  // Platforms/<real>.json, so cores sharing that platform file move
+  // together in the Pocket menu, and a missing file is created
+  // minimal (no Syl naming). Returns "" or a warning block.
+  async function cbPlatWarnings(items){
+    // items: [{pid, name}] -> resolves real pids, checks card files
+    const shared = [], missing = [], seenReal = new Set();
+    for (const it of items){
+      const core = await resolveCore(it.pid);
+      const real = (core && core.pid) || it.pid;
+      it.real = real;
+      const others = sharedCoresFor(real).filter(id => !core || id !== core.coreId);
+      if (others.length && !seenReal.has(real)) shared.push(it.name + " shares Platforms/" + real + ".json with " + others.join(", ") + " \u2014 they will change together in the Pocket menu.");
+      if (!seenReal.has(real)){
+        const existing = await readCardJSON(["Platforms", real + ".json"]);
+        it.existing = existing;
+        if (!existing) missing.push(it.name + " has no platform file yet \u2014 a minimal Platforms/" + real + ".json will be created.");
+      }
+      seenReal.add(real);
+    }
+    const parts = [];
+    if (shared.length) parts.push("Shared platform:\n" + shared.join("\n"));
+    if (missing.length) parts.push("Missing platform file:\n" + missing.join("\n"));
+    return parts.length ? "\n\n\u26a0 " + parts.join("\n\n") : "";
+  }
+  async function cbWritePlatField(pid, field, value){
+    const core = await resolveCore(pid);
+    const real = (core && core.pid) || pid;
+    const existing = await readCardJSON(["Platforms", real + ".json"]);
+    const pj = (existing && typeof existing === "object") ? existing : { platform: {} };
+    pj.platform = { ...(pj.platform || {}) };
+    if (value === "" || value === null || value === undefined) delete pj.platform[field];
+    else pj.platform[field] = value;
+    if (!pj.platform.name) pj.platform.name = ((typeof CORES !== "undefined" && CORES[pid]) || {}).platform || pid;
+    await writeFile(SD, ["Platforms", real + ".json"], new TextEncoder().encode(JSON.stringify(pj, null, 2)));
+    const back = await readCardJSON(["Platforms", real + ".json"]);
+    const got = back && back.platform ? back.platform[field] : undefined;
+    if ((value === "" || value === null || value === undefined) ? got !== undefined : got !== value)
+      throw new Error("Write verification failed for Platforms/" + real + ".json");
+    platValsCache = null;
+    return real;
+  }
+  window.pilotSetPlatField = async (pid, field, value) => {
+    if (!SD) return false;
+    const name = ((typeof CORES !== "undefined" && CORES[pid]) || {}).platform || pid;
+    const warn = await cbPlatWarnings([{ pid, name }]);
+    if (warn && !await askConfirm("Change platform " + field + " of " + name + "?" + warn, "Change platform info")) return false;
+    const real = await cbWritePlatField(pid, field, value);
+    batchLog("\u2713 Platform " + field + " of " + real + " saved (Platforms/" + real + ".json).", "ok");
+    return true;
+  };
+  window.pilotSetCategory = async (pid, cat) => {
+    if (!SD) return false;
+    return window.pilotSetPlatField(pid, "category", cat);
+  };
+  window.pilotRenameCategory = async (oldName, newName, pids) => {
+    if (!SD) return null;
+    const items = pids.map(pid => ({ pid, name: ((typeof CORES !== "undefined" && CORES[pid]) || {}).platform || pid }));
+    // Only existing files in this category are touched, so the
+    // missing-file warning does not apply here; shared still does.
+    let warn = await cbPlatWarnings(items);
+    warn = warn.replace(/\n\nMissing platform file:[\s\S]*$/, "");
+    const ok = await askConfirm("Rename category \u201c" + oldName + "\u201d to \u201c" + newName + "\u201d on the SD card?\n\nOnly platform files already on the card in this category are touched (" + pids.length + " cores shown in the group). Only the category field changes; names, manufacturers and years are kept." + warn, "Rename category");
+    if (!ok) return null;
+    showBar();
+    let written = 0, skipped = 0; const failed = [];
+    for (const pid of pids){
+      try { if (await cbWriteCategory(pid, newName, oldName)) written++; else skipped++; }
+      catch (e) { failed.push(pid + ": " + e.message); }
+    }
+    batchLog("Category renamed \u201c" + oldName + "\u201d \u2192 \u201c" + newName + "\u201d: " + written + " file(s) written, " + skipped + " without a platform file in this category skipped" + (failed.length ? ", " + failed.length + " failed." : "."), failed.length ? "err" : "ok");
+    if (failed.length) askAlert("Some platform files were not renamed:\n\n" + failed.join("\n"));
+    return { written, failed };
+  };
+  async function cbBatch(action){
+    const pids = [...document.querySelectorAll(".cb-check:checked")].map(b => b.dataset.pid);
+    if (!pids.length) return;
+    const names = pids.map(pid => ((typeof CORES !== "undefined" && CORES[pid]) || {}).platform || pid);
+    const listTxt = names.slice(0, 12).join("\n") + (names.length > 12 ? "\n\u2026and " + (names.length - 12) + " more" : "");
+    if (action === "move"){
+      const sel = document.getElementById("cb-movecat");
+      let cat = sel ? sel.value : "";
+      if (cat === "__new") cat = ((await askText("New category name:", "", "Move to category")) || "").trim();
+      if (!cat) return;
+      const warn = SD ? await cbPlatWarnings(pids.map((pid, i) => ({ pid, name: names[i] }))) : "";
+      const ok = await askConfirm("Move " + pids.length + " core(s) to category \u201c" + cat + "\u201d?\n\n" + listTxt + (SD ? "\n\nOnly the category field in each platform file changes; names, manufacturers and years are kept." + warn : "\n\nNo SD card is mounted, so this only changes the view in this browser."), "Move to category");
+      if (!ok) return;
+      showBar();
+      const btns = document.querySelectorAll("#cb-bar button, #cb-bar select");
+      btns.forEach(b => { b.disabled = true; });
+      let done = 0, skipped = 0; const failed = [], movedReal = new Set();
+      for (let i = 0; i < pids.length; i++){
+        const pid = pids[i];
+        batchLog("(" + (i + 1) + "/" + pids.length + ") " + names[i] + " \u2192 \u201c" + cat + "\u201d\u2026");
+        try {
+          if (SD){
+            const core = await resolveCore(pid);
+            const real = (core && core.pid) || pid;
+            const existing = await readCardJSON(["Platforms", real + ".json"]);
+            if (movedReal.has(real)){
+              skipped++; batchLog(names[i] + " shares Platforms/" + real + ".json with a core already moved \u2014 skipped.");
+            } else if (existing && ((existing.platform || {}).category || "Arcade") === cat){
+              skipped++; batchLog(names[i] + " already in \u201c" + cat + "\u201d \u2014 skipped.");
+            } else {
+              await cbWriteCategory(pid, cat);
+              movedReal.add(real);
+              done++; batchLog("\u2713 " + names[i] + " moved to \u201c" + cat + "\u201d.", "ok");
+            }
+            if (window.cbSetCategoryOverride) window.cbSetCategoryOverride(pid, null);
+          } else {
+            if (window.cbSetCategoryOverride) window.cbSetCategoryOverride(pid, cat);
+            done++; batchLog("\u2713 " + names[i] + " moved to \u201c" + cat + "\u201d (browser only).", "ok");
+          }
+        } catch (e) { failed.push(names[i] + ": " + e.message); }
+      }
+      batchLog("Batch move to category \u201c" + cat + "\u201d: " + done + " done, " + skipped + " skipped" + (failed.length ? ", " + failed.length + " failed." : "."), failed.length ? "err" : "ok");
+      if (failed.length) askAlert("Batch move finished with failures:\n\n" + failed.join("\n"));
+      btns.forEach(b => { b.disabled = false; });
+      if (SD && window.cbRefreshPlat) window.cbRefreshPlat();
+      if (window.cbClearSelection) window.cbClearSelection();
+      if (typeof renderCoreIndex === "function" && typeof CVIEW !== "undefined" && CVIEW === "index") renderCoreIndex();
+      return;
+    }
+    if (!SD){ askAlert("Pick the SD card in the sidebar first."); return; }
+    let wipe = false;
+    if (action === "uninstall"){
+      const ans = await askConfirmCheck("Remove " + pids.length + " core(s)?\n\n" + listTxt + "\n\nGames, ROMs and platform files are kept unless you check the box below.", "Remove cores", true, "Also delete their game JSONs and ROMs");
+      if (!ans) return;
+      wipe = ans.checked;
+    } else if (!await askConfirm("Install " + pids.length + " core(s)?\n\n" + listTxt, "Install cores")) return;
+    showBar();
+    const btns = document.querySelectorAll("#cb-bar button");
+    btns.forEach(b => { b.disabled = true; });
+    let done = 0, skipped = 0; const failed = [];
+    for (let i = 0; i < pids.length; i++){
+      const pid = pids[i], core = await resolveCore(pid);
+      batchLog("(" + (i + 1) + "/" + pids.length + ") " + names[i] + "\u2026");
+      if (!core){ failed.push(names[i] + ": no downloadable core"); continue; }
+      try {
+        const inst = await coreState(core.coreId);
+        if (action === "install"){
+          if (inst){ skipped++; batchLog(names[i] + " already installed \u2014 skipped."); continue; }
+          const cap = errCapture(batchLog);
+          if (await installCore(pid, cap.log, barProg)) done++;
+          else failed.push(names[i] + (cap.errs.length ? ": " + cap.errs[0] : ""));
+        } else {
+          if (!inst){ skipped++; batchLog(names[i] + " not installed \u2014 skipped."); continue; }
+          await uninstallCore(core.coreId, batchLog, wipe ? { dbPid: pid, realPid: core.pid || pid } : null);
+          done++;
+        }
+      } catch (e) { failed.push(names[i] + ": " + e.message); }
+    }
+    batchLog("Batch " + action + ": " + done + " done, " + skipped + " skipped" + (failed.length ? ", " + failed.length + " failed." : "."), failed.length ? "err" : "ok");
+    if (failed.length) askAlert("Batch " + action + " finished with failures:\n\n" + failed.join("\n"));
+    btns.forEach(b => { b.disabled = false; });
+    if (window.cbClearSelection) window.cbClearSelection();
+    refreshCvBtns(); refreshRowStates();
+    if (typeof renderCoreIndex === "function" && typeof CVIEW !== "undefined" && CVIEW === "index") renderCoreIndex();
+  }
+  document.addEventListener("click", e => {
+    const b = e.target.closest("[data-cb-action]");
+    if (b && !b.disabled) cbBatch(b.dataset.cbAction);
+  });
+  setTimeout(() => { if (window.cbRefreshPlat) window.cbRefreshPlat(); }, 0);
 
   // --- Decoration automatique apres chaque rendu ---
   let decoTimer = null;
