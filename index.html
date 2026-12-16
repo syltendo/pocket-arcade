@@ -4773,7 +4773,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-16 12:09";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-16 12:16";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
 function syncSiteVersion(){ const th = document.querySelector("#tablewrap th.c-snap"); if (th) th.innerHTML = IS_ADMIN ? `<span style="font-size:10px;font-weight:400;color:var(--muted);white-space:nowrap" title="Site version (admin only)">${SITE_VERSION}</span>` : ""; }
 let OVERRIDES = {};        // key -> {fields, updated_at}
 let OVERRIDE_NOTES = {};   // key -> note text carried by an override
@@ -6127,6 +6127,9 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   .ask-panel.pilot-imgpop{max-width:720px;max-height:88vh;overflow-y:auto}
   .pilot-imgpop h3{margin:0 0 6px;font-size:17px}
   .pp-head{display:flex;justify-content:space-between;align-items:center;gap:12px}
+  /* Detached close, same floating X as the lightbox (Syl, 2026-12-16). */
+  .pp-x{position:fixed;top:14px;right:14px;z-index:401;width:44px;height:44px;display:flex;align-items:center;justify-content:center;padding:0;background:rgba(255,255,255,.12);border:none;border-radius:50%;color:#fff;cursor:pointer}
+  .pp-x:hover{background:rgba(255,255,255,.25)}
   .pilot-shared-warn{color:#ffb02e}
   .pp-org-group{margin:10px 0}
   .pp-org-cols{column-count:2;column-gap:22px}
@@ -13715,7 +13718,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       }
     }
     if (!ups.length){ askAlert("All installed cores are up to date."); return; }
-    const pop = openPilotPopup("Core updates", [{ label: "Cancel" }]);
+    const pop = openPilotPopup("Core updates", [{ label: "Cancel" }], null, { outsideX: true });
     const intro = document.createElement("div"); intro.className = "pp-note";
     intro.textContent = ups.length + " update(s) available. Uncheck the ones to skip:";
     pop.body.appendChild(intro);
@@ -15427,7 +15430,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     document.querySelectorAll("#pilot-plattop").forEach(x => x.remove());
     (titleNow.closest(".listtitlerow") || titleNow).before(wrapTop);
   }
-  function openPilotPopup(title, buttons, onDismiss){
+  function openPilotPopup(title, buttons, onDismiss, opts){
     const back = document.createElement("div"); back.className = "ask-back";
     const panel = document.createElement("div"); panel.className = "ask-panel pilot-imgpop";
     panel.setAttribute("role", "dialog");
@@ -15452,10 +15455,10 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     document.addEventListener("keydown", onKey);
     back.addEventListener("click", e => { if (e.target === back) dismiss(); });
     const x = document.createElement("button");
-    x.type = "button"; x.className = "af-x"; x.setAttribute("aria-label", "Close");
+    x.type = "button"; x.className = opts && opts.outsideX ? "pp-x" : "af-x"; x.setAttribute("aria-label", "Close");
     x.innerHTML = '<svg width="15" height="15" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M2 2 L10 10 M10 2 L2 10"/></svg>';
     x.addEventListener("click", dismiss);
-    head.appendChild(x);
+    (opts && opts.outsideX ? back : head).appendChild(x);
     for (const b of (buttons || [{ label: "Done", primary: true }])){
       const btn = document.createElement("button");
       btn.type = "button";
@@ -15473,7 +15476,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     const { panel, body, collect } = openPilotPopup("Platform image", [
       { label: "Cancel" },
       { label: "Save", primary: true, onClick: async () => { if (editor) await editor.save(); } }
-    ]);
+    ], null, { outsideX: true });
     const shared = sharedCoresFor(pid);
     if (shared.length > 1){
       const installed = [];
