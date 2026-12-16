@@ -4435,7 +4435,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-15 15:52";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-15 16:06";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
 function syncSiteVersion(){ const th = document.querySelector("#tablewrap th.c-snap"); if (th) th.innerHTML = IS_ADMIN ? `<span style="font-size:10px;font-weight:400;color:var(--muted);white-space:nowrap" title="Site version (admin only)">${SITE_VERSION}</span>` : ""; }
 let OVERRIDES = {};        // key -> {fields, updated_at}
 let OVERRIDE_NOTES = {};   // key -> note text carried by an override
@@ -7309,6 +7309,15 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       L("Fetching the MRA recipe for " + main.title + "…");
       try { mraText = await fetchMra(main.title, main.parentTitle); }
       catch (e){
+        // Le titre de version fusionne peut perdre le suffixe region
+        // que porte le MRA (Meikyu Jima -> "Meikyu Jima (Japan).mra",
+        // titre bazset sans region, label Japan) : on essaie aussi
+        // titre + label avant la derivation depuis la principale.
+        if (main.label && !main.title.endsWith(")")){
+          try { mraText = await fetchMra(main.title + " (" + main.label + ")", main.parentTitle); }
+          catch (e2) { /* derivation ci-dessous */ }
+        }
+        if (!mraText){
         // Jotego ne publie souvent la recette que pour la version
         // principale (ex. The Punisher World, pas USA/Hispanic) :
         // on derive celle de la version choisie depuis la principale,
@@ -7320,6 +7329,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
         catch (e2){ L("MRA recipe not found for this game (" + e.message + ").", "err"); return null; }
         mraText = mraText.replace(/\sasm_md5="[^"]*"/, "");
         L("No recipe for this version — deriving it from " + main.parentTitle + " (same board layout).");
+        }
       }
     }
     const zipNames = new Set(mraZipNames(mraText, main));
@@ -9719,6 +9729,70 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     return img;
   }
 
+  // bazset Meikyu Jima : le builder de la release
+  // (Meikyu_Jima_ROM_Builder.py) n'est ni un manifeste exe ni un
+  // MEMBERS/Chip() : SPEC (nom, taille, CRC32) + pack() avec
+  // weave (entrelacement) et sort_region (rotation du champ
+  // d'adresse gfx JTFRAME). Port exact de l'auteur : image
+  // 0xf0000, chips cherches par taille + CRC32 dans kikcubic.zip
+  // (les noms MAME courts mqj-p0 etc. sont acceptes d'office).
+  async function packMeikyuJima(L, prog){
+    const SPEC = [
+      ["mqj_a-p0-.ic4", 0x8000, "9cef394a"],
+      ["mqj_a-b0-.ic37", 0x10000, "d9bcf4cd"],
+      ["mqj_a-b1-.ic38", 0x10000, "54a0abe1"],
+      ["mqj_a-sp-.ic34", 0x10000, "bbcf3582"],
+      ["mqj_a-v0-.ic31", 0x10000, "54762956"],
+      ["mqj_a-c0-.ic71", 0x10000, "975585c5"],
+      ["mqj_a-c1-.ic72", 0x10000, "49d9936d"],
+      ["mqj_a-00-.ic97", 0x40000, "7fb0c58f"],
+      ["mqj_a-10-.ic95", 0x40000, "3a189205"],
+    ];
+    const fh = await findFile(LIB, "kikcubic.zip", 0);
+    if (!fh){
+      L("MAME zip not found in your library (looked for: kikcubic.zip).", "err");
+      return null;
+    }
+    L("Packing kikcubic.rom from kikcubic.zip…");
+    if (prog) prog.update(null, "Reading kikcubic.zip…");
+    const entries = [...(await unzip(await (await fh.getFile()).arrayBuffer())).values()];
+    const chips = [], missing = [];
+    for (const [name, size, crc] of SPEC){
+      const hits = entries.filter(d => d.length === size && crc32hex(d) === crc);
+      if (hits.length !== 1) missing.push(name + " (CRC32 " + crc + ")");
+      chips.push(hits[0] || null);
+    }
+    if (missing.length){
+      L("Missing Meikyu Jima chip(s) in kikcubic.zip: " + missing.join(", ")
+        + " — the Japanese set is required, a merged set usually completes it.", "err");
+      return null;
+    }
+    if (prog) prog.update(null, "Assembling kikcubic.rom…");
+    const weave = (a, b) => {
+      const out = new Uint8Array(a.length * 2);
+      for (let i = 0; i < a.length; i++){ out[i * 2] = a[i]; out[i * 2 + 1] = b[i]; }
+      return out;
+    };
+    const sortRegion = (raw, width, rot) => {
+      const result = new Uint8Array(raw.length), mask = (1 << width) - 1;
+      for (let i = 0; i < raw.length; i++){
+        const field = (i >> 1) & mask;
+        const dest = (i & ~(mask << 1)) | ((((field << rot) | (field >> (width - rot))) & mask) << 1);
+        result[dest] = raw[i];
+      }
+      return result;
+    };
+    const [a, b, c, s, p, t0, t1, o0, o1] = chips;
+    const img = new Uint8Array(0xf0000).fill(0xff);
+    img.set(a, 0); img.set(b, 0x8000); img.set(c, 0x18000);
+    img.set(s, 0x30000); img.set(p, 0x40000);
+    img.set(sortRegion(weave(t0, t1), 4, 1), 0x50000);
+    img.set(sortRegion(weave(o0, o1), 6, 2), 0x70000);
+    L("Assembled kikcubic.rom (" + img.length.toLocaleString("en-US")
+      + " bytes, all 9 chips CRC32 verified).", "ok");
+    return img;
+  }
+
   const coreInstallDecisions = new Map();
   function errCapture(logFn){
     const errs = [];
@@ -10312,6 +10386,21 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
             const back = await getFileH(await getDir(SD, destParts.slice(0, -1), false), destName);
             const size = back ? (await back.getFile()).size : -1;
             if (size === bytes.length){ L("Packed ROM written and verified (" + size + " bytes) → " + destParts.join("/") + ".", "ok"); romOk = true; }
+            else L("Write verification failed: " + size + " vs " + bytes.length + " bytes.", "err");
+          }
+        }
+      }
+      else if ((!found || readyBad) && core.coreId === "bazset.MeikyuJima"){
+        L(found ? "Ready-made " + romName + " has the wrong size (" + foundSize.toLocaleString("en-US") + " bytes, expected " + expect.sizeExact.toLocaleString("en-US") + ") — repacking from your MAME zips instead of reusing it…"
+                : "Ready-made " + romName + " not in your library — trying conversion from your MAME zips…");
+        const bytes = await packMeikyuJima(L, prog);
+        if (bytes){
+          if (prog) prog.update(null, "Writing " + romName + "…");
+          if (verifyRom(bytes, expect, romName, L)){
+            await writeFile(SD, destParts, bytes);
+            const back = await getFileH(await getDir(SD, destParts.slice(0, -1), false), destName);
+            const size = back ? (await back.getFile()).size : -1;
+            if (size === bytes.length){ L("Converted ROM written and verified (" + size + " bytes) → " + destParts.join("/") + ".", "ok"); romOk = true; }
             else L("Write verification failed: " + size + " vs " + bytes.length + " bytes.", "err");
           }
         }
