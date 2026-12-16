@@ -1423,11 +1423,29 @@ function cbSetFieldOverride(pid, field, value){
   if (Object.keys(cur).length) o[pid] = cur; else delete o[pid];
   try { localStorage.setItem("padb_cb_cat", JSON.stringify(o)); } catch (e) {}
 }
-function cbPlat(e){ return (CB_PLAT && CB_PLAT[String(e.pid).toLowerCase()]) || {}; }
+function cbPlat(e){
+  if (!CB_PLAT) return {};
+  // Le pid de la base n'est pas toujours le platform_id reel lu par
+  // Pocket / ecrit par le batch move : Mario Bros est mariobros dans
+  // la base, mais son fichier carte est Platforms/mario.json
+  // (cores.json cs[].p, comme resolveCore). Lire e.pid seul classait
+  // Mario Bros sous Arcade alors que mario.json dit deja
+  // "ARC: Nintendo" (Syl, 2026-12-16).
+  const info = (typeof CORES !== "undefined" && CORES && CORES[e.pid]) || {};
+  const first = (info.cs || [])[0] || {};
+  const pids = first.p || [];
+  const real = pids.find(x => x === String(x).toLowerCase()) || pids[0] || e.pid;
+  return CB_PLAT[String(real).toLowerCase()] || {};
+}
 function cbField(e, field){
-  const ov = cbOverrides()[e.pid];
-  if (ov && typeof ov === "object" && ov[field] !== undefined) return ov[field];
-  if (field === "category" && typeof ov === "string" && ov) return ov;
+  // Carte montee : le fichier plateforme fait foi. Les overrides
+  // locaux ne servent qu'au mode sans SD ; un ancien override ne
+  // doit pas masquer la categorie reelle de la carte.
+  if (!CB_PLAT){
+    const ov = cbOverrides()[e.pid];
+    if (ov && typeof ov === "object" && ov[field] !== undefined) return ov[field];
+    if (field === "category" && typeof ov === "string" && ov) return ov;
+  }
   const v = cbPlat(e)[field];
   if (v !== undefined && v !== null && v !== "") return v;
   if (field === "name") return e.platform;
@@ -4801,7 +4819,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-16 14:03";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-16 14:09";   // bump at each deploy; shown to admins only, in the Screenshot header, so Syl can tell whether Pages cache served the new code
 function syncSiteVersion(){ const th = document.querySelector("#tablewrap th.c-snap"); if (th) th.innerHTML = IS_ADMIN ? `<span style="font-size:10px;font-weight:400;color:var(--muted);white-space:nowrap" title="Site version (admin only)">${SITE_VERSION}</span>` : ""; }
 let OVERRIDES = {};        // key -> {fields, updated_at}
 let OVERRIDE_NOTES = {};   // key -> note text carried by an override
