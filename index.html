@@ -5046,7 +5046,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-16 18:10";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-16 19:16";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
 // The version used to live only in the Games table Screenshot header:
 // invisible in the Cores view, in grid mode, and with the Screenshot
 // column hidden (Syl, 2026-12-16: "je vois plus le numéro de version").
@@ -6498,6 +6498,8 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   .pp-dmprev{position:sticky;top:0;border-radius:10px;overflow:hidden;background:#050505;border:1px solid var(--line)}
   .pp-dmprev .pp-dmimgwrap{position:relative;aspect-ratio:4/3;display:flex;align-items:center;justify-content:center;background:#000}
   .pp-dmprev img{width:100%;height:100%;object-fit:contain;display:block}
+  .pp-dmprev .pp-dmcanvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+  .pp-dmsim{font-size:12px;line-height:1.5;margin:8px 0 0;color:var(--muted)}
   .pp-dmprev .pp-dmempty{color:var(--muted);font-size:13px;padding:24px;text-align:center}
   .pp-dmprev .scan{position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(0,0,0,.25) 0 1px,transparent 1px 3px);pointer-events:none}
   .pp-dmprev .pp-dmcap{position:absolute;left:0;right:0;bottom:0;background:rgba(0,0,0,.62);color:#fff;font-size:12.5px;padding:6px 9px}
@@ -6519,28 +6521,31 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   .pp-dmnote{color:var(--muted);font-size:12px;line-height:1.5;margin-top:10px}
   .pp-dmnote.pp-dmwarn{color:#ffb02e}
   .ask-actions .pilot-imgpop-done:disabled{opacity:.45;cursor:default}
-  .dmf-crt{filter:saturate(1.16) contrast(1.06)}
-  .dmf-gray{filter:grayscale(1) contrast(.92)}
-  .dmf-dmg{filter:sepia(1) hue-rotate(38deg) saturate(1.7) contrast(.95)}
-  .dmf-gbp{filter:sepia(.65) hue-rotate(35deg) saturate(1.15) brightness(1.08)}
-  .dmf-gbpl{filter:sepia(.55) hue-rotate(35deg) saturate(1.1) brightness(1.22)}
-  .dmf-refl{filter:saturate(.72) contrast(.92) brightness(1.05)}
-  .dmf-gbc{filter:saturate(1.18) contrast(1.03)}
-  .dmf-gbcp{filter:saturate(1.32) brightness(1.08)}
-  .dmf-back{filter:saturate(1.12) brightness(1.13)}
-  .dmf-gba{filter:saturate(.88) brightness(1.07) contrast(.94)}
-  .dmf-gba101{filter:saturate(1.06) brightness(1.16)}
-  .dmf-gg{filter:saturate(1.22) contrast(1.03)}
-  .dmf-ggp{filter:saturate(1.25) brightness(1.1)}
-  .dmf-ngp{filter:grayscale(1) contrast(1.06)}
-  .dmf-ngpc{filter:saturate(1.12)}
-  .dmf-ngpcp{filter:saturate(1.15) brightness(1.09)}
-  .dmf-te{filter:saturate(1.16) brightness(1.06)}
-  .dmf-lt{filter:saturate(1.1) brightness(1.13)}
-  .dmf-lynx{filter:saturate(.94) contrast(.97)}
-  .dmf-lynxp{filter:saturate(1) brightness(1.09)}
-  .dmf-neon{filter:saturate(1.65) contrast(1.12) hue-rotate(-12deg)}
-  .dmf-vf{filter:sepia(.6) hue-rotate(72deg) saturate(1.7) brightness(1.12)}
+  /* Fallback only, if the screenshot cannot be read into canvas.
+     Values follow Analogue's descriptions: Original modes are
+     desaturated, the + variants enhance saturation. */
+  .dmf-crt{filter:saturate(1.12) contrast(1.05)}
+  .dmf-gray{filter:grayscale(1) contrast(.94)}
+  .dmf-dmg{filter:grayscale(1) sepia(.85) hue-rotate(42deg) saturate(1.55) contrast(.92)}
+  .dmf-gbp{filter:grayscale(1) contrast(1.02) brightness(1.04)}
+  .dmf-gbpl{filter:grayscale(1) sepia(.7) hue-rotate(118deg) saturate(1.35) brightness(1.14)}
+  .dmf-refl{filter:saturate(.58) contrast(.9) brightness(1.06)}
+  .dmf-gbc{filter:saturate(.72) contrast(.95) brightness(1.03)}
+  .dmf-gbcp{filter:saturate(1.08) contrast(1.02) brightness(1.05)}
+  .dmf-back{filter:saturate(1.05) brightness(1.1) contrast(1.02)}
+  .dmf-gba{filter:saturate(.62) brightness(1.03) contrast(.9)}
+  .dmf-gba101{filter:saturate(1.12) brightness(1.14) contrast(1.04)}
+  .dmf-gg{filter:saturate(.74) contrast(.96) brightness(1.02)}
+  .dmf-ggp{filter:saturate(1.1) brightness(1.06)}
+  .dmf-ngp{filter:grayscale(1) contrast(1.0) brightness(1.03)}
+  .dmf-ngpc{filter:saturate(.72) contrast(.95) brightness(1.03)}
+  .dmf-ngpcp{filter:saturate(1.08) brightness(1.05)}
+  .dmf-te{filter:saturate(1.02) brightness(1.05)}
+  .dmf-lt{filter:saturate(1.06) brightness(1.12)}
+  .dmf-lynx{filter:saturate(.7) contrast(.94) brightness(1.02)}
+  .dmf-lynxp{filter:saturate(1.06) brightness(1.05)}
+  .dmf-neon{filter:grayscale(1) sepia(1) hue-rotate(-18deg) saturate(3) contrast(1.15)}
+  .dmf-vf{filter:grayscale(1) sepia(.8) hue-rotate(105deg) saturate(2.2) brightness(1.1)}
   @media (max-width:680px){ .pp-dmlayout{grid-template-columns:1fr} .pp-dmprev{position:relative} .pp-dmlist{max-height:42vh} }
   .pp-platimg{width:100%;border-radius:8px;border:1px solid var(--line);background:#0a0a0a;display:block}
   .pp-gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;margin:8px 0 4px}
@@ -14923,8 +14928,8 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     pop.body.innerHTML =
       '<div class="pp-dmintro">Click a mode to preview it. Tick the modes this core should offer, then Save. Nothing is written before Save.</div>' +
       '<div class="pp-dmlayout"><div><div class="pp-dmprev"><div class="pp-dmimgwrap">' +
-      (snap ? '<img alt="" crossorigin="anonymous">' : '<div class="pp-dmempty">No screenshot available for preview</div>') +
-      '<div class="scan"></div><div class="pp-dmcap"></div></div></div><div class="pp-dmsummary"></div></div>' +
+      (snap ? '<img alt="" crossorigin="anonymous"><canvas class="pp-dmcanvas" hidden></canvas>' : '<div class="pp-dmempty">No screenshot available for preview</div>') +
+      '<div class="scan"></div><div class="pp-dmcap"></div></div></div><div class="pp-dmsummary"></div><div class="pp-dmsim"></div></div>' +
       '<div><input class="pp-dmsearch" type="search" placeholder="Filter display modes…" aria-label="Filter display modes">' +
       '<div class="pp-dmlist"></div><div class="pp-dmnote"></div></div></div>';
     const imgWrap = pop.body.querySelector(".pp-dmimgwrap");
@@ -14936,6 +14941,187 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     const summary = pop.body.querySelector(".pp-dmsummary");
     const list = pop.body.querySelector(".pp-dmlist");
     const note = pop.body.querySelector(".pp-dmnote");
+    const simNote = pop.body.querySelector(".pp-dmsim");
+    const pcanvas = pop.body.querySelector(".pp-dmcanvas");
+    /* Faithful-as-possible preview (Syl, 2026-12-16), from
+       Analogue's video.json doc + Pocket user guide. The doc
+       publishes behaviour, not shader values: CRT quantizes the
+       display height to an integer multiple of the source height
+       and respects the aspect ratio; LCD modes integer-scale both
+       axes (best with square pixels); Original modes recreate
+       desaturated panels, + variants enhance saturation; DMG is
+       green-tinted, GBP grayscale, GBP Light teal-backlit; the
+       0x20-0x23 modes need pure grayscale from the core. So the
+       screenshot is resampled to the core's scaler resolution and
+       rendered per source pixel: LCD grid gaps, 4-shade palettes,
+       CRT aperture grille + scanlines, neon dot matrix. Exact
+       Pocket shader parameters are not published. */
+    const scalerModes = video && Array.isArray(video.scaler_modes)
+      ? video.scaler_modes.filter(m => m && m.width > 0 && m.height > 0) : [];
+    const darNum = (() => { const p = String(snapDar || "").split("/").map(Number);
+      return p[0] > 0 && p[1] > 0 ? p[0] / p[1] : 4 / 3; })();
+    const scaler = scalerModes.slice().sort((a, b) => {
+      const score = m => Math.abs(Math.log(((m.aspect_w || m.width) / (m.aspect_h || m.height)) / darNum))
+        + (m.height >= 160 && m.height <= 400 ? 0 : 2);
+      return score(a) - score(b);
+    })[0] || null;
+    let gridW = scaler ? scaler.width : 320, gridH = scaler ? scaler.height : 240;
+    if (scaler && (scaler.rotation === 90 || scaler.rotation === 270)) [gridW, gridH] = [gridH, gridW];
+    const gridScale = Math.min(1, 384 / gridW, 288 / gridH);
+    gridW = Math.max(80, Math.round(gridW * gridScale));
+    gridH = Math.max(60, Math.round(gridH * gridScale));
+    const DM_SIM = {
+      0x10: "CRT Trinitron: aperture grille and scanlines. On Pocket the height is an integer multiple of the source height and the aspect ratio is respected.",
+      0x20: "Generic grayscale LCD, adjusted for denser sources: pure grayscale, finer pixel grid. Generic modes are recommended for forward compatibility.",
+      0x21: "Original DMG: green-tinted 4-shade panel with pixel grid. Needs the core to send pure grayscale and answer the display-mode command.",
+      0x22: "Original Game Boy Pocket: neutral grayscale 4-shade panel with pixel grid. Needs core grayscale output and response.",
+      0x23: "Original Game Boy Light: teal electroluminescent backlight over a 4-shade panel. Needs core grayscale output and response.",
+      0x30: "Generic reflective color LCD: desaturated, washed-out blacks, visible pixel grid. Generic modes are recommended for forward compatibility.",
+      0x31: "Original GBC: desaturated reflective panel with pixel grid lines.",
+      0x32: "Original GBC+: same panel and grid, saturation enhanced.",
+      0x40: "Generic backlit color LCD: brighter and more saturated, finer grid. Generic modes are recommended for forward compatibility.",
+      0x41: "Original GBA / SP AGS-001: strongly desaturated reflective panel.",
+      0x42: "Original SP 101: bright backlit panel, no desaturation.",
+      0x51: "Original Game Gear: desaturated backlit panel with pixel grid.",
+      0x52: "Original Game Gear+: same panel, saturation enhanced.",
+      0x61: "Original Neo Geo Pocket: grayscale panel with pixel grid.",
+      0x62: "Original Neo Geo Pocket Color: desaturated reflective panel.",
+      0x63: "Original NGPC+: same panel, saturation enhanced.",
+      0x71: "TurboExpress: backlit color panel with pixel grid.",
+      0x72: "PC Engine LT: brighter backlit color panel.",
+      0x81: "Original Lynx: desaturated backlit panel.",
+      0x82: "Original Lynx+: same panel, saturation enhanced.",
+      0xe0: "Pinball Neon Matrix: orange dot-matrix display on black.",
+      0xe1: "Vacuum Fluorescent: glowing cyan-green segmented display on black."
+    };
+    /* sat, brightness, contrast, black lift, tint r/g/b, grid gap */
+    const DM_COLOR = {
+      0x10: [1.12, 1.03, 1.05, 0.00, 1, 1, 1, 0],
+      0x20: [0, 1.02, 0.94, 0.05, 1, 1, 1, 0.08],
+      0x30: [0.58, 1.05, 0.90, 0.10, 1.02, 1.0, 0.94, 0.14],
+      0x31: [0.72, 1.03, 0.95, 0.06, 1.01, 1.0, 0.96, 0.16],
+      0x32: [1.08, 1.05, 1.02, 0.03, 1, 1, 1, 0.16],
+      0x40: [1.05, 1.10, 1.02, 0.01, 1, 1, 1, 0.10],
+      0x41: [0.62, 1.03, 0.90, 0.09, 1.02, 1.0, 0.95, 0.13],
+      0x42: [1.12, 1.14, 1.04, 0.00, 1, 1, 1, 0.10],
+      0x51: [0.74, 1.02, 0.96, 0.05, 1, 1, 1, 0.14],
+      0x52: [1.10, 1.06, 1.02, 0.02, 1, 1, 1, 0.14],
+      0x62: [0.72, 1.03, 0.95, 0.06, 1.01, 1.0, 0.96, 0.15],
+      0x63: [1.08, 1.05, 1.02, 0.03, 1, 1, 1, 0.15],
+      0x71: [1.02, 1.05, 1.0, 0.03, 1, 1, 1, 0.12],
+      0x72: [1.06, 1.12, 1.02, 0.01, 1, 1, 1, 0.11],
+      0x81: [0.70, 1.02, 0.94, 0.06, 1, 1, 1, 0.13],
+      0x82: [1.06, 1.05, 1.01, 0.02, 1, 1, 1, 0.13]
+    };
+    const DM_PALETTE = {
+      0x21: [[15,56,15],[48,98,48],[139,172,15],[155,188,15]],
+      0x22: [[26,28,26],[82,86,80],[150,154,144],[208,212,198]],
+      0x23: [[8,52,54],[28,110,108],[96,188,178],[178,238,224]],
+      0x61: [[30,32,34],[88,92,94],[154,158,158],[210,214,210]]
+    };
+    let dmPixels = null;
+    const clamp255 = v => v < 0 ? 0 : v > 255 ? 255 : v;
+    function renderDmPreview(entry){
+      if (!pcanvas) return;
+      const id = entry[2];
+      pcanvas.dataset.mode = "0x" + id.toString(16).padStart(2, "0");
+      simNote.textContent = (DM_SIM[id] || "") +
+        (id !== 0x10 ? " LCD modes integer-scale both axes on Pocket, so they suit square pixels best." : "") +
+        " Preview grid: " + gridW + "×" + gridH + (scaler ? " from the core scaler mode" : " (no scaler mode read)") + ".";
+      if (!dmPixels){ pcanvas.hidden = true; return; }
+      const cellH = Math.max(1.5, Math.min(4, 780 / gridH, 960 / (darNum * gridH)));
+      const cellW = Math.max(1, cellH * darNum * gridH / gridW);
+      const W = Math.round(gridW * cellW), H = gridH * cellH;
+      pcanvas.width = W; pcanvas.height = H;
+      const ctx = pcanvas.getContext("2d");
+      const out = ctx.createImageData(W, H);
+      const od = out.data, src = dmPixels;
+      const mono = DM_PALETTE[id], col = DM_COLOR[id];
+      const gap = mono ? 0.16 : col ? col[7] : 0;
+      const panel = mono ? mono[3] : id === 0xe0 || id === 0xe1 ? [4,4,6] : [18,18,18];
+      const blur = id === 0x10 || id === 0x51 || id === 0x52 || id === 0x71 || id === 0x81 || id === 0x82;
+      for (let y = 0; y < H; y++){
+        const gy = Math.min(gridH - 1, Math.floor(y / cellH));
+        const fy = (y % cellH) / cellH;
+        for (let x = 0; x < W; x++){
+          const gx = Math.min(gridW - 1, Math.floor(x / cellW));
+          const fx = (x % cellW) / cellW;
+          let si = (gy * gridW + gx) * 4;
+          let r = src[si], g = src[si + 1], b = src[si + 2];
+          if (blur && gx > 0 && gx < gridW - 1){
+            const l = si - 4, rr = si + 4, k = id === 0x10 ? 0.18 : 0.12;
+            r += (src[l] + src[rr] - 2 * r) * k;
+            g += (src[l + 1] + src[rr + 1] - 2 * g) * k;
+            b += (src[l + 2] + src[rr + 2] - 2 * b) * k;
+          }
+          const lum = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+          if (mono){
+            const level = Math.min(3, Math.max(0, Math.round((255 - lum) / 85)));
+            [r, g, b] = mono[3 - level];
+          } else if (id === 0xe0 || id === 0xe1){
+            const t = Math.pow(lum / 255, 0.8);
+            if (id === 0xe0){ r = 255 * t; g = 122 * t * t; b = 18 * t * t * t; }
+            else { r = 40 * t * t; g = 255 * t; b = 205 * t; }
+          } else if (col){
+            const [sat, bright, contrast, lift, tr, tg, tb] = col;
+            r = lum + (r - lum) * sat; g = lum + (g - lum) * sat; b = lum + (b - lum) * sat;
+            r = ((r / 255 - 0.5) * contrast + 0.5 + lift) * 255 * bright * tr;
+            g = ((g / 255 - 0.5) * contrast + 0.5 + lift) * 255 * bright * tg;
+            b = ((b / 255 - 0.5) * contrast + 0.5 + lift) * 255 * bright * tb;
+          }
+          let m = 1;
+          if (id === 0x10){
+            /* Aperture grille: vertical RGB stripes; scanline
+               profile darkens the bottom of each source row. */
+            const stripe = Math.floor(x / Math.max(1, cellW / 3)) % 3;
+            if (stripe === 0){ g *= 0.32; b *= 0.32; }
+            else if (stripe === 1){ r *= 0.32; b *= 0.32; }
+            else { r *= 0.32; g *= 0.32; }
+            m = 0.42 + 0.58 * Math.sin(Math.PI * Math.min(1, fy * 1.12));
+            const vx = x / W - 0.5, vy = y / H - 0.5;
+            m *= 1 - 0.16 * (vx * vx + vy * vy) * 2;
+          } else if (id === 0xe0){
+            const dx = fx - 0.5, dy = fy - 0.5;
+            m = dx * dx + dy * dy < 0.16 ? 1 : 0.06;
+          } else if (id === 0xe1){
+            m = fy > 0.82 || fx > 0.9 ? 0.18 : 1;
+          } else if (gap && (fx > 1 - gap || fy > 1 - gap)){
+            r = panel[0] * 0.72; g = panel[1] * 0.72; b = panel[2] * 0.72; m = 1;
+          } else if (col && col[0] > 0){
+            /* Subtle RGB subpixel structure inside each LCD pixel. */
+            const stripe = Math.floor(fx * 3) % 3;
+            if (stripe === 0){ g *= 0.88; b *= 0.88; }
+            else if (stripe === 1){ r *= 0.88; b *= 0.88; }
+            else { r *= 0.88; g *= 0.88; }
+          }
+          const oi = (y * W + x) * 4;
+          od[oi] = clamp255(r * m); od[oi + 1] = clamp255(g * m);
+          od[oi + 2] = clamp255(b * m); od[oi + 3] = 255;
+        }
+      }
+      ctx.putImageData(out, 0, 0);
+      if (id === 0x30 || id === 0x31 || id === 0x41 || id === 0x62){
+        const grad = ctx.createLinearGradient(0, 0, W, H);
+        grad.addColorStop(0, "rgba(255,255,240,0.10)");
+        grad.addColorStop(0.45, "rgba(255,255,240,0)");
+        ctx.fillStyle = grad; ctx.fillRect(0, 0, W, H);
+      }
+      pcanvas.hidden = false;
+      pcanvas.dataset.rendered = "1";
+    }
+    if (pimg && pcanvas){
+      pimg.addEventListener("load", () => {
+        try {
+          const off = document.createElement("canvas");
+          off.width = gridW; off.height = gridH;
+          const octx = off.getContext("2d", { willReadFrequently: true });
+          octx.imageSmoothingEnabled = true;
+          octx.drawImage(pimg, 0, 0, gridW, gridH);
+          dmPixels = octx.getImageData(0, 0, gridW, gridH).data;
+        } catch (e) { dmPixels = null; }
+        if (preview) renderDmPreview(preview);
+      });
+    }
     const rows = new Map();
     let preview = null;
     const totalActive = () => active.size + unknownModes.length;
@@ -14951,7 +15137,8 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     const showPreview = entry => {
       preview = entry;
       if (pimg) pimg.className = entry[4];
-      scan.style.display = entry[2] === 0x10 ? "" : "none";
+      renderDmPreview(entry);
+      scan.style.display = entry[2] === 0x10 && !dmPixels ? "" : "none";
       rows.forEach((row, id) => row.classList.toggle("previewing", id === entry[2]));
       sync();
     };
@@ -15017,7 +15204,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       note.textContent = "This core's video.json could not be read as a valid video definition, so nothing will be overwritten. The selector remains available as a preview.";
       note.classList.add("pp-dmwarn");
     } else {
-      note.textContent = "Written to Cores/" + core.coreId + "/video.json. Preview is a CSS approximation" +
+      note.textContent = "Written to Cores/" + core.coreId + "/video.json. Preview follows Analogue's documented display-mode behaviour; exact shader values are not published" +
         (snapTitle ? " on " + snapTitle : "") + "." +
         (inferred ? " No display_modes list is declared yet; the current selection is inferred from the scaler modes." : "");
     }
