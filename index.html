@@ -53,8 +53,6 @@
   html[data-mode="light"] #aboutbtn,html[data-mode="light"] #statsbtn{color:var(--text)}
   html[data-mode="light"] tbody tr:hover{background:color-mix(in srgb,var(--accent) 8%,var(--panel))}
   html[data-mode="light"] .adminbtn{color:#b85c00}
-  html[data-mode="light"] .af-x{background:rgba(21,34,56,.08);color:var(--text)}
-  html[data-mode="light"] .af-x:hover{background:rgba(21,34,56,.16)}
   html[data-mode="light"] .af-actions .af-danger,html[data-mode="light"] .af-lrow .af-danger{color:#c0392b}
   html[data-mode="light"] .pk-btn.on{background:var(--accent);color:#fff;border-color:var(--accent)}
   html[data-mode="light"] #lb-media{border-color:var(--line)}
@@ -360,9 +358,11 @@
   #admin-modal[hidden]{display:none}
   #admin-modal .af-card{max-width:980px}
   .af-card{background:var(--panel);border:1px solid var(--line);border-radius:12px;max-width:700px;width:100%;padding:16px 18px;color:var(--text)}
+  /* Popup rule (Syl, 2026-12-17): the X always sits outside the
+     popup panel, floating at the top-right of the screen. */
+  .popup-x{position:fixed;top:14px;right:14px;z-index:451;width:44px;height:44px;display:flex;align-items:center;justify-content:center;padding:0;background:rgba(255,255,255,.12);border:none;border-radius:50%;color:#fff;cursor:pointer}
+  .popup-x:hover{background:rgba(255,255,255,.25)}
   .af-head{display:flex;justify-content:space-between;align-items:center;font-weight:600;font-size:15px;margin-bottom:10px}
-  .af-x{width:44px;height:44px;display:flex;align-items:center;justify-content:center;padding:0;background:rgba(255,255,255,.12);border:none;border-radius:50%;color:#fff;cursor:pointer;flex:none}
-  .af-x:hover{background:rgba(255,255,255,.25)}
   .af-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px}
   @media (min-width:900px){ .af-grid{grid-template-columns:1fr 1fr 1fr} }
   .af-lab{display:block;font-size:12px;color:var(--muted);margin:7px 0}
@@ -756,8 +756,6 @@
   .go-mappanel{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:14px;width:min(1180px,100%);max-height:calc(100dvh - 36px);overflow:auto;padding:20px 22px;box-shadow:0 18px 50px rgba(0,0,0,.5)}
   .go-maphead{display:flex;align-items:flex-start;gap:14px}
   .go-maphead h3{margin:0;font-family:"Chakra Petch",-apple-system,"Segoe UI",Roboto,sans-serif;font-size:28px;font-weight:600;line-height:1.15;flex:1;min-width:0}
-  .go-mapclose{font:inherit;font-size:20px;line-height:1;width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--panel2);color:var(--text);cursor:pointer}
-  .go-mapclose:hover,.go-mapclose:focus-visible{border-color:var(--accent);color:var(--accent);outline:none}
   .go-mapsub{color:var(--muted);font-size:13.5px;line-height:1.5;margin:6px 0 14px}
   .go-mapgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;align-items:start}
   .go-mapcol{min-width:0;border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--panel2)}
@@ -1186,6 +1184,13 @@ const pocketCutHtml = (text, cls) => {
 };
 const platNameHtml = name => pocketCutHtml(name, "platname-cut");
 const platCatHtml = cat => pocketCutHtml(cat, "platcat-cut");
+function popupCloseX(onClick, label = "Close"){
+  const x = document.createElement("button");
+  x.type = "button"; x.className = "popup-x"; x.setAttribute("aria-label", label);
+  x.innerHTML = '<svg width="15" height="15" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M2 2 L10 10 M10 2 L2 10"/></svg>';
+  x.addEventListener("click", onClick);
+  return x;
+}
 // Modale de confirmation maison (Syl, 2026-12-10) : remplace les
 // confirm()/alert() natifs de Chrome par des popups du site.
 function askModal(message, okLabel, cancelLabel, danger){
@@ -1215,7 +1220,7 @@ function askModal(message, okLabel, cancelLabel, danger){
     const ok = document.createElement("button"); ok.type = "button";
     ok.className = "ask-ok" + (danger ? " danger" : ""); ok.textContent = okLabel || "OK";
     ok.addEventListener("click", () => done(true)); acts.appendChild(ok);
-    panel.append(msg, acts); back.appendChild(panel);
+    panel.append(msg, acts); back.append(panel, popupCloseX(() => done(false)));
     back.addEventListener("click", e => { if (e.target === back) done(false); });
     document.addEventListener("keydown", onKey, true);
     document.body.appendChild(back);
@@ -1242,7 +1247,7 @@ function askConfirmCheck(message, okLabel, danger, checkLabel){
     ok.className = "ask-ok" + (danger ? " danger" : ""); ok.textContent = okLabel || "OK";
     ok.addEventListener("click", () => done({ ok: true, checked: cb.checked }));
     acts.append(c, ok);
-    panel.append(msg, lab, acts); back.appendChild(panel);
+    panel.append(msg, lab, acts); back.append(panel, popupCloseX(() => done(false)));
     back.addEventListener("click", e => { if (e.target === back) done(false); });
     document.addEventListener("keydown", onKey, true);
     document.body.appendChild(back);
@@ -1284,7 +1289,7 @@ function askText(message, initialValue, okLabel){
     const ok = document.createElement("button"); ok.type = "button"; ok.className = "ask-ok"; ok.textContent = okLabel || "OK";
     ok.addEventListener("click", () => done(input.value));
     acts.append(c, ok);
-    panel.append(msg, input, acts); back.appendChild(panel);
+    panel.append(msg, input, acts); back.append(panel, popupCloseX(() => done(null)));
     back.addEventListener("click", e => { if (e.target === back) done(null); });
     document.addEventListener("keydown", onKey, true);
     document.body.appendChild(back);
@@ -2150,7 +2155,7 @@ function ensureAbout(){
   document.body.insertAdjacentHTML("beforeend", `
   <div id="aboutmodal" hidden>
     <div class="af-card">
-      <div class="af-head"><span>About Pocket Arcade</span><button type="button" id="aboutclose" aria-label="Close"><svg width="15" height="15" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M2 2 L10 10 M10 2 L2 10"/></svg></button></div>
+      <div class="af-head"><span>About Pocket Arcade</span></div>
       <p>Pocket Arcade lists every arcade game playable on the Analogue Pocket through openFPGA \u2013 one entry per game, with all of its versions and every core that can run it. It currently covers <b id="ab-games"></b> games across <b id="ab-cores"></b> cores.</p>
       <p>It is built for two things. <strong>Discovery</strong>: hundreds of arcade games are available on the Pocket, many of them tucked inside multi-game cores, and new cores are released all the time \u2013 browsing by genre, publisher, year or core surfaces games you didn't know you could play. <strong>Finding</strong>: when a game you want is one of dozens carried by a single core, Pocket Arcade tells you exactly which core runs it, and in which versions.</p>
       <p>Sign in to build your own lists and sync them across devices.</p>
@@ -2159,6 +2164,7 @@ function ensureAbout(){
       <p>Game data comes from the openFPGA Library and MAME; Pocket Arcade is refreshed as new cores are released.</p>
       <p class="about-suggest"><a href="https://github.com/syltendo/pocket-arcade/issues/new?template=suggestion.yml" target="_blank" rel="noopener">Suggest an improvement</a> \u2013 a missing game, wrong data, or an idea for the site.</p>
     </div>
+    <button type="button" id="aboutclose" aria-label="Close"><svg width="15" height="15" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M2 2 L10 10 M10 2 L2 10"/></svg></button>
   </div>`);
   $("aboutclose").addEventListener("click", closeAbout);
   $("aboutmodal").addEventListener("click", e => { if (e.target === $("aboutmodal")) closeAbout(); });
@@ -4139,8 +4145,7 @@ async function openGameOptions(r, coreContext = null){
     const panelEl = mapWindow.el.querySelector(".go-mappanel");
     const activeFocus = panelEl.contains(document.activeElement)
       ? document.activeElement.dataset.mapFocus : null;
-    panelEl.innerHTML = `<div class="go-maphead"><h3>Mapping</h3>`
-      + `<button type="button" class="go-mapclose" data-map-close aria-label="Close mapping">×</button></div>`
+    panelEl.innerHTML = `<div class="go-maphead"><h3>Mapping</h3></div>`
       + `<div class="go-mapsub">${esc(entryLabel(activeEntry))} · prototype, admin only. `
       + `The Neo Geo variants differ only in where A, B, C and D sit; the correspondence lists under each device say where every button lands on the other device.</div>`
       + `<div class="go-mapgrid">${mapColumnHtml("left", mapWindow.left, mapWindow.right)}`
@@ -4238,6 +4243,7 @@ async function openGameOptions(r, coreContext = null){
     const el = document.createElement("div");
     el.className = "go-mapback";
     el.innerHTML = `<div class="go-mappanel" role="dialog" aria-modal="true" aria-label="Mapping: ${esc(entryLabel(activeEntry))}"></div>`;
+    el.appendChild(popupCloseX(() => closeMappingWindow(), "Close mapping"));
     el.addEventListener("click", e => { if (e.target === el) closeMappingWindow(); });
     back.appendChild(el);
     mapWindow = { el, left: "neogeo-arc", right: visualMode === "pad" ? "pad" : "pocket",
@@ -6123,7 +6129,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-17 13:16";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-17 13:42";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
 // The version used to live only in the Games table Screenshot header:
 // invisible in the Cores view, in grid mode, and with the Screenshot
 // column hidden (Syl, 2026-12-16: "je vois plus le numéro de version").
@@ -6296,7 +6302,7 @@ function ensureAdminModal(){
   <div id="admin-modal" hidden>
     <div class="af-card">
       <div id="af-edit-view">
-        <div class="af-head"><span id="af-title-head">Edit game</span><button type="button" class="af-x" data-afclose aria-label="Close"><svg width="15" height="15" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M2 2 L10 10 M10 2 L2 10"/></svg></button></div>
+        <div class="af-head"><span id="af-title-head">Edit game</span></div>
         <div class="af-grid">
           <label class="af-lab">Title <input type="text" id="af-title"></label>
           <label class="af-lab">Publisher <input type="text" id="af-pub"></label>
@@ -6331,11 +6337,12 @@ function ensureAdminModal(){
         </div>
       </div>
       <div id="af-list-view" hidden>
-        <div class="af-head"><span>My corrections</span><button type="button" class="af-x" data-afclose aria-label="Close"><svg width="15" height="15" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M2 2 L10 10 M10 2 L2 10"/></svg></button></div>
+        <div class="af-head"><span>My corrections</span></div>
         <div id="af-list-rows"></div>
         <div class="af-actions"><button type="button" data-afclose>Close</button></div>
       </div>
     </div>
+    <button type="button" class="popup-x" data-afclose aria-label="Close"><svg width="15" height="15" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M2 2 L10 10 M10 2 L2 10"/></svg></button>
   </div>`);
   document.querySelectorAll("[data-afclose]").forEach(b => b.addEventListener("click", closeAdminModal));
   let afDownOnBackdrop = false;
@@ -7418,7 +7425,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
 });
 </script>
 <div id="tip" role="tooltip"></div>
-<div id="lightbox" hidden><button id="lb-prev" class="lb-nav" type="button" aria-label="Previous game">‹</button><div id="lb2-wrap"><button id="lb-close" type="button" aria-label="Close"><svg width="15" height="15" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M2 2 L10 10 M10 2 L2 10"/></svg></button><div id="lb2-media"><span id="lb-imgwrap"><img id="lb-img" alt=""><span id="lb-crt-img"></span></span><span id="lb-vidwrap" hidden><video id="lb-vid" muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback x-webkit-airplay="deny"></video><span id="lb-crt"></span><span id="lb-noise" class="snapnoise" hidden></span><button id="lb2-sound" type="button" title="Mute (M)" aria-label="Mute (M)" aria-pressed="true"></button></span><div id="lb-media" role="group" aria-label="Media" hidden></div></div><div id="lb2-info"><div id="lb-cap"></div><div id="lb2-installed" hidden></div><div id="lb2-subs"></div><div id="lb2-meta"></div><div id="lb2-notes"></div><div id="lb2-actions"><div id="lb2-actionrow"><button id="lb2-settings" type="button" title="Settings" aria-label="Settings" hidden>Settings</button><button id="lb2-star" class="favbtn" type="button" title="Add to a list" aria-label="Add to a list" hidden>☆ Lists</button></div><button id="lb2-install" type="button" title="Install this game on the SD card">⬇ Install</button><div id="lb2-prog" hidden><div class="pbar"><div id="lb2-progfill"></div></div><span class="progtext" id="lb2-progtext"></span></div><div id="lb2-pilotlog"></div></div></div></div><button id="lb-next" class="lb-nav" type="button" aria-label="Next game">›</button></div>
+<div id="lightbox" hidden><button id="lb-prev" class="lb-nav" type="button" aria-label="Previous game">‹</button><button id="lb-close" type="button" aria-label="Close"><svg width="15" height="15" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M2 2 L10 10 M10 2 L2 10"/></svg></button><div id="lb2-wrap"><div id="lb2-media"><span id="lb-imgwrap"><img id="lb-img" alt=""><span id="lb-crt-img"></span></span><span id="lb-vidwrap" hidden><video id="lb-vid" muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback x-webkit-airplay="deny"></video><span id="lb-crt"></span><span id="lb-noise" class="snapnoise" hidden></span><button id="lb2-sound" type="button" title="Mute (M)" aria-label="Mute (M)" aria-pressed="true"></button></span><div id="lb-media" role="group" aria-label="Media" hidden></div></div><div id="lb2-info"><div id="lb-cap"></div><div id="lb2-installed" hidden></div><div id="lb2-subs"></div><div id="lb2-meta"></div><div id="lb2-notes"></div><div id="lb2-actions"><div id="lb2-actionrow"><button id="lb2-settings" type="button" title="Settings" aria-label="Settings" hidden>Settings</button><button id="lb2-star" class="favbtn" type="button" title="Add to a list" aria-label="Add to a list" hidden>☆ Lists</button></div><button id="lb2-install" type="button" title="Install this game on the SD card">⬇ Install</button><div id="lb2-prog" hidden><div class="pbar"><div id="lb2-progfill"></div></div><span class="progtext" id="lb2-progtext"></span></div><div id="lb2-pilotlog"></div></div></div></div><button id="lb-next" class="lb-nav" type="button" aria-label="Next game">›</button></div>
 <style>
   .pilot-side{display:flex;flex-direction:column;gap:8px;margin-top:12px}
   .pilot-side button{width:100%;padding:5px 8px;border-radius:7px;border:1px solid var(--accent);background:transparent;color:var(--accent);cursor:pointer;font:inherit;font-size:13.5px}
@@ -7571,15 +7578,11 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   .pp-corechoice-name{font-weight:700;font-size:15px}
   .pp-corechoice-id{color:var(--muted);font-size:12px;overflow-wrap:anywhere}
   .pp-corechoice-meta{color:var(--muted);font-size:12.5px;line-height:1.45;margin-top:4px}
-  .pp-corechoice-state{display:inline-block;margin-top:5px;font-size:11px;color:var(--muted);border:1px solid var(--line);border-radius:99px;padding:1px 7px;white-space:nowrap}
-  .pp-corechoice-state.on{color:var(--ok);border-color:var(--ok);font-weight:600}
-  .pp-corechoice-state.new{color:#e8a13a;border-color:#e8a13a;font-weight:600}
   .pp-protoversions{margin:10px 0 4px;padding:4px 10px;border:1px solid var(--line);border-radius:9px;background:var(--panel2)}
   .pp-protorow{display:flex;gap:9px;align-items:center;padding:7px 0;border-bottom:1px dashed var(--line);cursor:pointer}
   .pp-protorow:last-child{border-bottom:none}
   .pp-protorow input{flex:none}
   .pp-protovermain{flex:1;min-width:0}
-  .pp-protoshared{display:inline-block;margin-left:6px;font-size:11px;font-weight:600;color:var(--accent);border:1px solid var(--accent);border-radius:99px;padding:0 6px;white-space:nowrap;vertical-align:1px}
   .pp-protosummary{color:var(--muted);font-size:12.5px;margin:6px 2px 0;line-height:1.45}
   .ask-actions button[hidden]{display:none}
   .ask-actions .pp-vergo{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
@@ -14509,13 +14512,14 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       const anyCoreInstalled = states.some(x => x.coreInstalled);
       const backBtn = document.createElement("button");
       backBtn.type = "button"; backBtn.className = "pp-protoback";
-      backBtn.textContent = "Back to cores";
+      backBtn.textContent = "Back";
       const removeBtn = document.createElement("button");
       removeBtn.type = "button"; removeBtn.className = "pp-verremove pp-protoremove danger";
       const go = document.createElement("button");
       go.type = "button"; go.className = "pp-vergo pp-verinstall pp-protogo";
       pop.acts.append(backBtn, removeBtn, go);
-      // Core first (Syl, 2026-12-17, replacing the matrix): pick one
+      // Stepped popups use plain Next / Back buttons (Syl, 2026-12-17).
+      // Core first (replacing the matrix): pick one
       // core, then only that core's versions. Default to the first
       // core with an installed copy, else to the only installed
       // core; on a bare card nothing is chosen, so no core is
@@ -14544,7 +14548,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       function sync(){
         if (step === "core"){
           backBtn.hidden = true; removeBtn.hidden = true;
-          go.hidden = false; go.textContent = "Choose versions";
+          go.hidden = false; go.textContent = "Next";
           go.disabled = !selectedCoreId;
           return;
         }
@@ -14615,10 +14619,13 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
               ? installedN + (installedN === 1 ? " copy installed" : " copies installed")
               : "no copy installed")
             + (sharedN ? " · " + sharedN + " also on other cores" : "");
-          const state = document.createElement("span");
-          state.className = "pp-corechoice-state" + (coreThere ? " on" : " new");
-          state.textContent = coreThere ? "Core installed" : "Core not installed";
-          main.append(name, cid, meta, state);
+          main.append(name, cid, meta);
+          if (coreThere){
+            const state = document.createElement("span");
+            state.className = "pilot-installed";
+            state.textContent = "✓ Core installed";
+            main.appendChild(state);
+          }
           lab.append(radio, main);
           choices.appendChild(lab);
           radio.addEventListener("change", () => {
@@ -14668,8 +14675,6 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
         }
         const wrap = document.createElement("div"); wrap.className = "pp-protoversions";
         for (const state of list){
-          const others = cores.filter(c => c.coreId !== core.coreId
-            && states.some(x => x.coreId === c.coreId && x.v.set === state.v.set));
           const lab = document.createElement("label"); lab.className = "pp-protorow";
           const cb = document.createElement("input"); cb.type = "checkbox";
           cb.checked = selectionByCore.get(core.coreId).has(state.v.set);
@@ -14681,13 +14686,6 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
           const name = document.createElement("span"); name.className = "pp-vername";
           name.textContent = state.v.label || state.v.title || state.v.set;
           main.appendChild(name);
-          if (others.length){
-            const tag = document.createElement("span"); tag.className = "pp-protoshared";
-            tag.textContent = "Also on " + others.map(c => c.label).join(", ");
-            tag.title = "This version is also available on "
-              + others.map(c => c.coreId).join(", ");
-            main.appendChild(tag);
-          }
           const meta = document.createElement("div"); meta.className = "pp-vermeta";
           const code = document.createElement("code"); code.textContent = state.v.set;
           meta.append(code, document.createTextNode(" · " + state.coreId));
@@ -15700,7 +15698,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       }
     }
     if (!ups.length){ askAlert("All installed cores are up to date."); return; }
-    const pop = openPilotPopup("Core updates", [{ label: "Cancel" }], null, { outsideX: true });
+    const pop = openPilotPopup("Core updates", [{ label: "Cancel" }]);
     const intro = document.createElement("div"); intro.className = "pp-note";
     intro.textContent = ups.length + " update(s) available. Uncheck the ones to skip:";
     pop.body.appendChild(intro);
@@ -17980,7 +17978,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       }
     }
   }
-  function openPilotPopup(title, buttons, onDismiss, opts){
+  function openPilotPopup(title, buttons, onDismiss){
     const back = document.createElement("div"); back.className = "ask-back";
     const panel = document.createElement("div"); panel.className = "ask-panel pilot-imgpop";
     panel.setAttribute("role", "dialog");
@@ -18005,10 +18003,10 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     document.addEventListener("keydown", onKey);
     back.addEventListener("click", e => { if (e.target === back) dismiss(); });
     const x = document.createElement("button");
-    x.type = "button"; x.className = opts && opts.outsideX ? "pp-x" : "af-x"; x.setAttribute("aria-label", "Close");
+    x.type = "button"; x.className = "pp-x"; x.setAttribute("aria-label", "Close");
     x.innerHTML = '<svg width="15" height="15" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M2 2 L10 10 M10 2 L2 10"/></svg>';
     x.addEventListener("click", dismiss);
-    (opts && opts.outsideX ? back : head).appendChild(x);
+    back.appendChild(x);
     for (const b of (buttons || [{ label: "Done", primary: true }])){
       const btn = document.createElement("button");
       btn.type = "button";
@@ -18026,7 +18024,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     const { panel, body, collect } = openPilotPopup("Platform image", [
       { label: "Cancel" },
       { label: "Save", primary: true, onClick: async () => { if (editor) await editor.save(); } }
-    ], null, { outsideX: true });
+    ]);
     const shared = sharedCoresFor(pid);
     if (shared.length > 1){
       const installed = [];
