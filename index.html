@@ -4900,7 +4900,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-16 15:56";   // bump at each deploy; shown to admins only, in the Games and Cores toolbars, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-16 16:06";   // bump at each deploy; shown to admins only, in the Games and Cores toolbars, so Syl can tell whether Pages cache served the new code
 // The version used to live only in the Games table Screenshot header:
 // invisible in the Cores view, in grid mode, and with the Screenshot
 // column hidden (Syl, 2026-12-16: "je vois plus le numéro de version").
@@ -8022,7 +8022,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     "rolandking.Jailbreak": { base: "https://raw.githubusercontent.com/MiSTer-devel/Arcade-Jailbreak_MiSTer/0830f12cdeca7fa499bf498d0045642e823efeea/releases/", files: { jailbrek: "Jailbreak.mra" }, expect: { jailbrek: [148032, null] } },
     "nlhomme.Bosconian": { base: "https://raw.githubusercontent.com/nlhomme/Arcade-Bosconian_Analogue-Pocket/main/releases/", files: { bosco: "Bosconian - Star Destroyer (new version).mra", bosco3: "Bosconian - Star Destroyer (new version).mra" }, expect: { bosco: [58880, null], bosco3: [58880, null] } },
     "antongale.exerion": { base: "https://raw.githubusercontent.com/antongale/arcade-exerion/main/pkg/", applyPatch: true, files: { exeriont: "Exerion (Taito).mra", exerion: "Exerion (Taito).mra" }, expect: { exeriont: [90112, null], exerion: [90112, null] } },
-    "Gm0rk.AtariG1_PitFight": { base: "https://raw.githubusercontent.com/Gm0rk/Arcade-Atari-G1_Pocket/main/mra/", transform: "g1", files: { pitfight: "Pit Fighter (rev 9).mra", pitfight7: "_alternatives/_Pit Fighter/Pit Fighter (rev 7).mra", pitfight6: "_alternatives/_Pit Fighter/Pit Fighter (rev 6).mra", pitfight5: "_alternatives/_Pit Fighter/Pit Fighter (rev 5).mra", pitfight4: "_alternatives/_Pit Fighter/Pit Fighter (rev 4).mra", pitfight3: "_alternatives/_Pit Fighter/Pit Fighter (rev 3).mra", pitfight2: "_alternatives/_Pit Fighter/Pit Fighter (rev 2).mra", pitfight1p2: "_alternatives/_Pit Fighter/Pit Fighter (rev 1, 2 players).mra", pitfightj: "_alternatives/_Pit Fighter/Pit Fighter (Japan rev 3, 2 players).mra", pitfightb: "_alternatives/_Pit Fighter/Pit Fighter (bootleg).mra" }, expect: { pitfight: [3741184, null], pitfight7: [3741184, null], pitfight6: [3741184, null], pitfight5: [3741184, null], pitfight4: [3741184, null], pitfight3: [3741184, null], pitfight2: [3741184, null], pitfight1p2: [3741184, null], pitfightj: [3741184, null], pitfightb: [3741184, null] } },
+    "Gm0rk.AtariG1_PitFight": { base: "https://raw.githubusercontent.com/Gm0rk/Arcade-Atari-G1_Pocket/main/mra/", transform: "g1", partsMd5: true, files: { pitfight: "Pit Fighter (rev 9).mra", pitfight7: "_alternatives/_Pit Fighter/Pit Fighter (rev 7).mra", pitfight6: "_alternatives/_Pit Fighter/Pit Fighter (rev 6).mra", pitfight5: "_alternatives/_Pit Fighter/Pit Fighter (rev 5).mra", pitfight4: "_alternatives/_Pit Fighter/Pit Fighter (rev 4).mra", pitfight3: "_alternatives/_Pit Fighter/Pit Fighter (rev 3).mra", pitfight2: "_alternatives/_Pit Fighter/Pit Fighter (rev 2).mra", pitfight1p2: "_alternatives/_Pit Fighter/Pit Fighter (rev 1, 2 players).mra", pitfightj: "_alternatives/_Pit Fighter/Pit Fighter (Japan rev 3, 2 players).mra", pitfightb: "_alternatives/_Pit Fighter/Pit Fighter (bootleg).mra" }, expect: { pitfight: [3741184, null], pitfight7: [3741184, null], pitfight6: [3741184, null], pitfight5: [3741184, null], pitfight4: [3741184, null], pitfight3: [3741184, null], pitfight2: [3741184, null], pitfight1p2: [3741184, null], pitfightj: [3741184, null], pitfightb: [3741184, null] } },
     "pram0d.doubledragoniii": { base: "https://raw.githubusercontent.com/Coin-OpCollection/Distribution-OpenFPGA/develop/", transform: "technos", files: { doubledragoniii: "MRA/Technos/Technos16/Double Dragon 3 The Rosetta Stone (US).mra", ddragon3: "MRA/Technos/Technos16/Double Dragon 3 The Rosetta Stone (US).mra" }, expect: { doubledragoniii: [7933952, null], ddragon3: [7933952, null] } },
     "pram0d.wrestlefest": { base: "https://raw.githubusercontent.com/Coin-OpCollection/Distribution-OpenFPGA/develop/", transform: "technos", files: { wrestlefest: "MRA/Technos/Technos16/WWF Wrestlefest (World).mra", wwfwfest: "MRA/Technos/Technos16/WWF Wrestlefest (World).mra" }, expect: { wrestlefest: [19922944, null], wwfwfest: [19922944, null] } },
     "atrac17.combatribes": { base: "https://raw.githubusercontent.com/Coin-OpCollection/Distribution-OpenFPGA/develop/", transform: "technos", files: { ctribe: "MRA/Technos/Technos16/The Combatribes (US, Rev 2, Set 1).mra" }, expect: { ctribe: [7667712, null] } },
@@ -8489,11 +8489,16 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
             nvFill: !!(givenRecipe && givenRecipe.nvFill) });
       if (givenRecipe && givenRecipe.partsMd5 && res.md5Attr && res.partsMd5 !== res.md5Attr)
         throw new Error("parts MD5 mismatch (" + res.partsMd5 + " vs " + res.md5Attr + ") — wrong MAME set version?");
-      // Le MD5 du MRA porte sur l'assemblage rom index 0 AVANT le
-      // transform Pocket (header G1P1 Pit Fighter, repack Technos,
-      // padding Alpha96) : le verifier apres coup comparait le
-      // fichier final, header compris, au MD5 du payload brut --
-      // mismatch systematique (Pit Fighter rev 9, Syl 2026-12-16).
+      if (givenRecipe && givenRecipe.partsMd5 && res.md5Attr) res.partsMd5Verified = true;
+      // asm_md5 (recettes Pocket) porte sur l'assemblage rom
+      // index 0 AVANT le transform (repack Technos, padding
+      // Alpha96) : le verifier apres coup comparait le fichier
+      // final au MD5 du payload brut. Attention, le md5 seul
+      // d'un MRA style MiSTer (Gm0rk Atari G1) est autre chose :
+      // la concatenation des parts brutes avant interleave,
+      // semantique Main_MiSTer reprise par le packer auteur --
+      // c'est le controle partsMd5 ci-dessus (Pit Fighter rev 9,
+      // Syl 2026-12-16 : assemble cd47006e..., parts f88edb1a...).
       if (givenRecipe && givenRecipe.transform && res.asmMd5 && res.asmMd5 !== "None"){
         const actual = md5hex(res.bytes);
         if (actual !== res.asmMd5.toLowerCase())
@@ -8589,6 +8594,8 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       L("Assembled " + main.set + ".rom (" + res.bytes.length.toLocaleString("en-US") + " bytes; final SHA-256 checked after the core header).", "ok");
     } else if (info && info.chipLayout){
       L("Assembled " + main.set + ".rom (" + res.bytes.length.toLocaleString("en-US") + " bytes, every chip CRC32/SHA-1 verified).", "ok");
+    } else if (res.partsMd5Verified){
+      L("Assembled " + main.set + ".rom (" + res.bytes.length.toLocaleString("en-US") + " bytes, recipe MD5 verified on the MAME parts).", "ok");
     } else if (res.asmMd5Verified){
       L("Assembled " + main.set + ".rom (" + res.bytes.length.toLocaleString("en-US") + " bytes, MD5 verified before the core header/repack).", "ok");
     } else if (res.asmMd5 && res.asmMd5 !== "None"){
@@ -12008,7 +12015,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
           "EmDav.RampageWT", "EmDav.WWFMania"].includes(core.coreId);
         let bytes = await convertFromMame(main, L, hackExpect ? recipe
           : { recipe, applyPatch: !!(remoteEntry && remoteEntry.applyPatch) || emdavMra,
-              partsMd5: emdavMra, nvFill: !!(remoteEntry && remoteEntry.nvFill),
+              partsMd5: emdavMra || !!(remoteEntry && remoteEntry.partsMd5), nvFill: !!(remoteEntry && remoteEntry.nvFill),
               transform: remoteEntry && remoteEntry.transform });
         if (bytes && (core.coreId === "bazset.DragonGun" || core.coreId === "bazset.LockedNLoaded")){
           const fin = core.coreId === "bazset.DragonGun"
