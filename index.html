@@ -262,6 +262,7 @@
   .title{font-weight:600}
   .set{color:var(--muted);font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;white-space:nowrap}
   th.c-players,td.c-players{width:1%;max-width:120px} /* shrink-to-fit cap; plain max-width is ignored by auto table layout */
+  th.c-ports,td.c-ports{width:240px;max-width:240px} /* Ports cap 240px (Syl, 2026-12-17); width too: plain max-width alone shrinks the column far below the cap in auto table layout */
   td.c-players{font-size:12.5px;line-height:1.5;white-space:normal}
   td.c-players .badge{margin-top:3px}
   td.c-players .picons{max-width:56px;flex-wrap:wrap;vertical-align:top} /* 4 icons per line in the table column */
@@ -6129,7 +6130,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-17 13:42";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-17 13:44";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
 // The version used to live only in the Games table Screenshot header:
 // invisible in the Cores view, in grid mode, and with the Screenshot
 // column hidden (Syl, 2026-12-16: "je vois plus le numéro de version").
