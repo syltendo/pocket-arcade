@@ -554,6 +554,17 @@
   .card-body{padding:8px 10px 10px;display:flex;flex-direction:column;gap:2px}
   .card-title{font-weight:600;font-size:14.5px;line-height:1.3}
   .card-meta{color:var(--muted);font-size:12.5px}
+  /* Fiches admin_only (Syl, 2026-12-17) : bordure orange, le meme
+     #ff922e que le toggle Admin mode, pour les distinguer partout
+     ou elles apparaissent (tableau, grille, lightbox, cores). */
+  tr.adminonly td{border-top:2px solid #ff922e;border-bottom:2px solid #ff922e}
+  tr.adminonly td:first-child{border-left:2px solid #ff922e}
+  tr.adminonly td:last-child{border-right:2px solid #ff922e}
+  .card.adminonly,.cv-card.adminonly{border:2px solid #ff922e}
+  #lightbox.adminonly #lb-img,#lightbox.adminonly #lb-vid{outline:2px solid #ff922e;outline-offset:2px}
+  body.lb2 #lightbox.adminonly #lb2-info{outline:2px solid #ff922e;outline-offset:6px;border-radius:6px}
+  #listhead.adminonly{outline:2px solid #ff922e;outline-offset:6px;border-radius:6px}
+  #pilot-platimg-top.adminonly{border:2px solid #ff922e}
   .card .ports{font-size:12px}
   #lightbox{touch-action:pan-y;overflow:hidden;position:fixed;inset:0;background:rgba(0,0,0,.88);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:60;cursor:zoom-out;padding:20px}
   #lightbox[hidden]{display:none}
@@ -1458,6 +1469,7 @@ function coreInfoMap(){
     for (const [pid, t] of targets) {
       const e = m.get(pid); if (!e || e.keys.has(keyOf(r))) continue;
       e.keys.add(keyOf(r));
+      if (r.admin_only) e._adminGames = (e._adminGames || 0) + 1;
       // Verrou seulement si TOUTES les versions du jeu sur ce core
       // sont Patreon pour CE core (patreon_cores) : un set offert
       // gratuitement par EmDav et en Patreon par Jotego ne verrouille
@@ -1473,7 +1485,7 @@ function coreInfoMap(){
       if (vs.length && vs.every(v => (v.patreon_cores || []).includes(t.assoc.pid))) e._patGames = (e._patGames || 0) + 1;
     }
   }
-  for (const e of m.values()) { e.games = e.keys.size; e.patreon = e.games > 0 && (e._patGames || 0) === e.games; }
+  for (const e of m.values()) { e.games = e.keys.size; e.patreon = e.games > 0 && (e._patGames || 0) === e.games; e.adminOnly = e.games > 0 && (e._adminGames || 0) === e.games; }
   // Libellés : quand un même nom d'affichage couvre plusieurs cores
   // d'auteurs différents, on qualifie par l'auteur (Syl, 2026-12-01).
   const byPlat = new Map();
@@ -1902,7 +1914,7 @@ function renderCoreIndex(){
     if (!flat) for (const e of infos){ const g = cbGroupKey(e); if (!groups.has(g)) groups.set(g, []); groups.get(g).push(e); }
     CB_GROUPS = {}; for (const [g, list] of groups) CB_GROUPS[g] = list.map(e => e.pid);
     const cardHtml = (e, g) => { const m = CORES[e.pid] || {}; const parts = []; if (CV_COLS.games) parts.push(`${e._fg ?? e.games} game${(e._fg ?? e.games) === 1 ? "" : "s"}`); if (CV_COLS.version && m.v && /^v?\d+\.\d+/.test(m.v)) parts.push("v" + esc(m.v.replace(/^v/, ""))); if (CV_COLS.updated && m.u) parts.push(fmtDate(m.u));
-      return `<a class="cv-card${CB_SELECTED.has(e.pid) ? " cb-selected" : ""}" data-cb-group="${esc(g)}" href="#c=${encodeURIComponent(e.pid)}">${CB_SELECT_MODE ? `<input type="checkbox" class="cb-check cb-cardcheck" data-pid="${esc(e.pid)}" data-group="${esc(g)}"${CB_SELECTED.has(e.pid) ? " checked" : ""} aria-label="Select ${esc(e.platform)}">` : ""}${CV_COLS.img ? `<img src="${cardImgSrc(e.pid, m)}" alt="" loading="lazy">` : ""}<div class="cv-name">${esc(String(cbField(e, "name")))}${e.patreon ? " " + LOCK_ICO : ""}</div>${CV_COLS.author ? `<div class="cv-sub">${authorLinks(e.authors)}</div>` : ""}${parts.length ? `<div class="cv-sub">${parts.join(" \u00b7 ")}</div>` : ""}</a>`; };
+      return `<a class="cv-card${e.adminOnly ? " adminonly" : ""}${CB_SELECTED.has(e.pid) ? " cb-selected" : ""}" data-cb-group="${esc(g)}" href="#c=${encodeURIComponent(e.pid)}">${CB_SELECT_MODE ? `<input type="checkbox" class="cb-check cb-cardcheck" data-pid="${esc(e.pid)}" data-group="${esc(g)}"${CB_SELECTED.has(e.pid) ? " checked" : ""} aria-label="Select ${esc(e.platform)}">` : ""}${CV_COLS.img ? `<img src="${cardImgSrc(e.pid, m)}" alt="" loading="lazy">` : ""}<div class="cv-name">${esc(String(cbField(e, "name")))}${e.patreon ? " " + LOCK_ICO : ""}</div>${CV_COLS.author ? `<div class="cv-sub">${authorLinks(e.authors)}</div>` : ""}${parts.length ? `<div class="cv-sub">${parts.join(" \u00b7 ")}</div>` : ""}</a>`; };
     const sections = flat ? `<div class="cv-grid">${infos.map(e => cardHtml(e, "")).join("")}</div>` : [...groups.entries()].map(([g, list]) => {
       const inst = list.filter(e => { const si = coreInstall(e.pid); return si && si.installed; }).length;
       const upd = list.filter(e => { const si = coreInstall(e.pid); return si && si.installed && si.upd; }).length;
@@ -1925,7 +1937,7 @@ function renderCoreIndex(){
     CB_GROUPS = {}; for (const [g, list] of groups) CB_GROUPS[g] = list.map(e => e.pid);
     const rowHtml = (e, g) => { const m = CORES[e.pid] || {};
       const nameField = `<a class="cb-name" href="#c=${encodeURIComponent(e.pid)}">${esc(String(cbField(e, "name")))}</a>`;   // nom non editable dans le tableau (Syl, 2026-12-16)
-      return `<tr data-cb-group="${esc(g)}"${CB_COLLAPSED.has(g) ? ' style="display:none"' : ""}><td class="snapcell"><a href="#c=${encodeURIComponent(e.pid)}"><img class="pimg" src="${cardImgSrc(e.pid, m)}" alt="" loading="lazy"></a></td><td class="title">${CB_SELECT_MODE ? `<input type="checkbox" class="cb-check" data-pid="${esc(e.pid)}" data-group="${esc(g)}"${CB_SELECTED.has(e.pid) ? " checked" : ""} aria-label="Select ${esc(e.platform)}">` : ""}${nameField}${e.patreon ? " " + LOCK_ICO : ""}</td><td>${authorLinks(e.authors)}</td><td>${esc(cbManufacturer(e))}</td><td>${e._fg ?? e.games}</td><td>${esc(verLabel(m.v))}</td><td class="cv-date">${m.u ? fmtDate(m.u) : "\u2014"}</td><td class="cv-date">${m.r ? fmtDate(m.r) : "\u2014"}</td></tr>`; };
+      return `<tr${e.adminOnly ? ' class="adminonly"' : ""} data-cb-group="${esc(g)}"${CB_COLLAPSED.has(g) ? ' style="display:none"' : ""}><td class="snapcell"><a href="#c=${encodeURIComponent(e.pid)}"><img class="pimg" src="${cardImgSrc(e.pid, m)}" alt="" loading="lazy"></a></td><td class="title">${CB_SELECT_MODE ? `<input type="checkbox" class="cb-check" data-pid="${esc(e.pid)}" data-group="${esc(g)}"${CB_SELECTED.has(e.pid) ? " checked" : ""} aria-label="Select ${esc(e.platform)}">` : ""}${nameField}${e.patreon ? " " + LOCK_ICO : ""}</td><td>${authorLinks(e.authors)}</td><td>${esc(cbManufacturer(e))}</td><td>${e._fg ?? e.games}</td><td>${esc(verLabel(m.v))}</td><td class="cv-date">${m.u ? fmtDate(m.u) : "\u2014"}</td><td class="cv-date">${m.r ? fmtDate(m.r) : "\u2014"}</td></tr>`; };
     const body = flat ? `<tbody>${infos.map(e => rowHtml(e, "")).join("")}</tbody>` : [...groups.entries()].map(([g, list]) => {
       const inst = list.filter(e => { const si = coreInstall(e.pid); return si && si.installed; }).length;
       const upd = list.filter(e => { const si = coreInstall(e.pid); return si && si.installed && si.upd; }).length;
@@ -1962,6 +1974,7 @@ function renderCoreHead(){
   const m = (CORES && CORES[COREVIEW.pid]) || {};
   cbLoadPlat();
   $("listhead").hidden = false;
+  $("listhead").classList.toggle("adminonly", !!e.adminOnly);
   const title = $("listtitle");
   title.innerHTML = platNameHtml(cbName(e)) + ' <span class="corepill">CORE</span>' + (e.patreon ? " " + LOCK_ICO : "");
   title.classList.remove("own"); title.title = "";
@@ -2395,7 +2408,7 @@ function cardHtml(r){
   const playersPart = playersHtml(r) + (r.coop ? ' <span class="badge b-coop">CO-OP</span>' : "") + (r.comp ? ' <span class="badge b-vs">VERSUS</span>' : "");
   const meta2 = [DISP.cols.genre ? ((r.genres && r.genres.length ? r.genres : (r.genre ? [r.genre] : [])).map(g => `<span class="flink" data-genre="${esc(g)}" title="Show only this genre">${esc(g)}</span>`).join(", ") || "—") : "", DISP.cols.players ? playersPart.trim() : ""].filter(Boolean).join(" · ");
   const coreLineHtml = DISP.cols.core ? `<div class="card-meta">${coreLine}</div>` : "";
-  return `<div class="card" data-pkey="${esc(rowKeyOf(r))}">
+  return `<div class="card${r.admin_only ? " adminonly" : ""}" data-pkey="${esc(rowKeyOf(r))}">
     ${DISP.cols.snap ? `<div class="card-snap"${r.dar?` style="aspect-ratio:${r.dar}"`:""}>${thumbOf(r) ? `<img class="snap${r.dar?" dar":""}"${r.dar?` data-dar="${r.dar}"`:""}${r.snap_crop?` data-snap-crop="1"`:""} loading="lazy" src="${esc(snapUrl(thumbOf(r)))}" data-lbi="${r._lbi}" alt="" title="Click to enlarge">${vid}` : `<span class="card-nosnap">No screenshot</span>`}${thumbOf(r) ? favBtn : favBtnStatic}</div>` : ""}
     <div class="card-body">
       <div class="card-title">${ts.headHtml}${wikiHtml}${kindHtml}${gameOptionsBtnHtml(r)}${adminBtnHtml(r)}</div>
@@ -2502,7 +2515,7 @@ function apply(){
     const kindHtml = (r.hack ? ' <span class="badge b-hack">HACK</span>'
       : r.brew ? ' <span class="badge b-brew">HOMEBREW</span>' : "")
       + (r.proto ? ' <span class="badge b-proto">PROTO</span>' : "");
-    return `<tr data-pkey="${esc(rowKeyOf(r))}">
+    return `<tr${r.admin_only ? ' class="adminonly"' : ""} data-pkey="${esc(rowKeyOf(r))}">
     <td class="snapcell c-snap">${thumbOf(r)?`<span class="snapwrap"><img class="snap ${r.vertical?"snap-v":"snap-h"}${r.dar?" dar":""}"${r.dar?` data-dar="${r.dar}" style="aspect-ratio:${r.dar}"`:""}${r.snap_crop?` data-snap-crop="1"`:""} loading="lazy" src="${esc(snapUrl(thumbOf(r)))}" data-title="${esc(r.title)}" data-lbi="${r._lbi}" alt="" title="Click to enlarge">${favBtn}</span>`:`${favBtnStatic}`}</td>
     <td class="title"><span class="gtitle">${ts.headHtml}</span>${wikiHtml}${kindHtml}${gameOptionsBtnHtml(r)}${ts.subsHtml}${noteHtml}${myNoteHtml(r)}${myNoteBtn(r)}${adminBtnHtml(r)}</td>
     <td class="c-year">${r.year ? `<span class="flink" data-year="${r.year}" title="Show only ${r.year}">${r.year}</span>` : "—"}</td>
@@ -4717,6 +4730,7 @@ function showLBMedia(){
     lb.className = r.vertical ? "lb-v" : "";
   }
   $("lb-cap").textContent = titleSet(r).head;
+  $("lightbox").classList.toggle("adminonly", !!r.admin_only);
   if (LB2) renderLbInfo(r);
   const lm = $("lb-media");
   lm.hidden = LB_MEDIA.length <= 1;
@@ -5108,6 +5122,7 @@ function refreshListHead(){
   if (own) { const want = "#list=" + encodeURIComponent(l.id); if (location.hash !== want && !location.hash.startsWith("#l=")) history.replaceState(null, "", want); }
   else if (!l && _routed && location.hash.startsWith("#list=")) history.replaceState(null, "", location.pathname + location.search);
   $("listhead").hidden = !l;
+  $("listhead").classList.remove("adminonly");
   const title = $("listtitle");
   title.textContent = l ? l.name : "All games";
   title.classList.toggle("own", own);
@@ -6053,7 +6068,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-17 11:18";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-17 11:32";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
 // The version used to live only in the Games table Screenshot header:
 // invisible in the Cores view, in grid mode, and with the Screenshot
 // column hidden (Syl, 2026-12-16: "je vois plus le numéro de version").
@@ -17150,6 +17165,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     if (myToken !== platTopToken) return;
     if (typeof COREVIEW === "undefined" || !COREVIEW || COREVIEW.pid !== dbPid) return;
     box.classList.toggle("editable", !!(SD && coreInstalled));
+    try { const _ce = (typeof coreInfoMap === "function") ? coreInfoMap().get(dbPid) : null; box.classList.toggle("adminonly", !!(_ce && _ce.adminOnly)); } catch (e) {}
     box.title = !SD ? "Pick the SD card to change the platform image" : coreInstalled ? "Change the platform image" : "Install this core to change the platform image";
     const pid = core.pid || dbPid;
     let shown = false;
