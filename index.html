@@ -3446,13 +3446,15 @@ async function openGameOptions(r, coreContext = null){
     if (typeof IS_ADMIN !== "undefined" && IS_ADMIN
         && typeof window.pilotVersionCoreStates === "function"){
       try {
-        const siStates = await window.pilotVersionCoreStates(
-          (DATA || []).find(rec => rec.set === "invaders"));
-        const siState = siStates.find(x => x.coreId === coreContext.coreId);
-        entries = entries.filter(e => e._record?.set !== "invaders" || siState?.installed);
-        for (const e of entries) if (e._record?.set === "invaders"){
-          e._protoInstalled = !!siState?.installed;
-          e._protoComplete = !!siState?.complete;
+        const vcStates = await window.pilotVersionCoreStates(
+          (DATA || []).find(rec => rec.set === "wboy"));
+        const vcStateFor = e => vcStates.find(x =>
+          x.coreId === coreContext.coreId && x.v.set === e.set);
+        entries = entries.filter(e => e._record?.set !== "wboy" || vcStateFor(e)?.installed);
+        for (const e of entries) if (e._record?.set === "wboy"){
+          const st = vcStateFor(e);
+          e._protoInstalled = !!st?.installed;
+          e._protoComplete = !!st?.complete;
         }
       } catch (e) {}
       if (!back.isConnected) return;
@@ -3464,12 +3466,12 @@ async function openGameOptions(r, coreContext = null){
   } else {
     entries = (settings?.games?.[r.opts_key || keyOf(r)] || [])
       .map(e => ({ ...e, _record: r, _gameTitle: dispTitle }));
-    if (typeof IS_ADMIN !== "undefined" && IS_ADMIN && r.set === "invaders"
+    if (typeof IS_ADMIN !== "undefined" && IS_ADMIN && r.set === "wboy"
         && typeof window.pilotVersionCoreStates === "function"){
       try {
-        const siStates = await window.pilotVersionCoreStates(r);
+        const vcStates = await window.pilotVersionCoreStates(r);
         for (const e of entries){
-          const st = siStates.find(x => x.coreId === (e.coreDir || e.core));
+          const st = vcStates.find(x => x.coreId === (e.coreDir || e.core) && x.v.set === e.set);
           e._protoInstalled = !!st?.installed;
           e._protoComplete = !!st?.complete;
         }
@@ -6121,7 +6123,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-17 12:25";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-17 12:35";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
 // The version used to live only in the Games table Screenshot header:
 // invisible in the Cores view, in grid mode, and with the Screenshot
 // column hidden (Syl, 2026-12-16: "je vois plus le numéro de version").
@@ -7713,12 +7715,12 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     if (gs) gs.hidden = true;
     syncBtn();
     if (!SD) return;
-    if (siProto(r)){
-      const states = await siProtoStates(r, corePagePid(r));
+    if (vcProto(r)){
+      const states = await vcProtoStates(r, corePagePid(r));
       if (CUR !== r) return;
       const on = states.filter(x => x.installed);
       if (on.length){
-        if (inst){ inst.textContent = "\u2713 Installed \u00b7 " + on.map(x => x.label).join(" + "); inst.hidden = false; }
+        if (inst){ inst.textContent = "\u2713 Installed \u00b7 " + on.length + (on.length === 1 ? " copy" : " copies") + " \u00b7 " + [...new Set(on.map(x => x.label))].join(" + "); inst.hidden = false; }
         if (gs && r.opts) gs.hidden = false;
       }
       return;
@@ -12545,7 +12547,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     const verPids = version ? (version.cores || []).map(ppid).filter(p => gamePids.includes(p)) : [];
     const pids = verPids.length ? verPids : gamePids;
     let dbPid = pids[0] || "";
-    if (version && version._protoPid && pids.includes(version._protoPid) && siProto(g)) dbPid = version._protoPid;
+    if (version && version._protoPid && pids.includes(version._protoPid) && vcProto(g)) dbPid = version._protoPid;
     else if (typeof COREVIEW !== "undefined" && COREVIEW && pids.includes(COREVIEW.pid)) dbPid = COREVIEW.pid;
     else {
       for (const cand of pids){
@@ -13661,7 +13663,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     return !!neoThere;
   }
   async function gameInstalled(g, scan, scopePid){
-    if (siProto(g)) return (await siProtoStates(g, scopePid)).some(x => x.installed);
+    if (vcProto(g)) return (await vcProtoStates(g, scopePid)).some(x => x.installed);
     const coreIds = scopePid ? await coreFolderIds(scopePid) : null;
     if (isInstalled(g, scan, coreIds)) return true;
     // Core sans instance JSON : ROM dans common/ + ce core sur la carte.
@@ -14064,7 +14066,11 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
         const tr = nb.closest(itemSel);
         const g2 = tr && recByKey(tr.dataset.pkey);
         if (!g2) return;
-        if (nb.dataset.mode === "remove") await removeNeoOnly(g2, nb); else await installNeoOnly(g2, nb);
+        if (nb.dataset.mode === "manage"){
+          const choice = await chooseNeoFormat(g2, "neo");
+          if (choice === "remove") await removeNeoOnly(g2, nb, true);
+          else if (choice === "install") await installNeoOnly(g2, nb);
+        } else await installNeoOnly(g2, nb);
         return;
       }
       const b = e.target.closest(".pilot-rowbtn[data-key]");
@@ -14213,8 +14219,8 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     const mainSets = [main.set, ...(g.versions || []).map(v => v.set)].filter(Boolean);
     const hasFolder = instScan && mainSets.some(s => instScan.dirs && instScan.dirs.has(s.toLowerCase()));
     const mainInst = isNgGame ? hasFolder : inst;
-    b.classList.toggle("pilot-remove", !!mainInst && isNgGame);
-    b.textContent = isNgGame ? (mainInst ? "Remove folder" : srcMissing ? "⬇ Install folder ⚠" : "⬇ Install folder") : (inst ? "Manage" : srcMissing ? "⬇ Install ⚠" : "⬇ Install");
+    b.classList.remove("pilot-remove");
+    b.textContent = isNgGame ? (mainInst ? "Manage folder" : srcMissing ? "⬇ Install folder ⚠" : "⬇ Install folder") : (inst ? "Manage" : srcMissing ? "⬇ Install ⚠" : "⬇ Install");
     if (b._lab) b._lab.style.display = inst ? "" : "none";
     if (b._opts) b._opts.hidden = !inst;
     if (b._neo){
@@ -14225,9 +14231,9 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
         .some(path => { const n = path.split("/").pop(); return sets2.some(s => n.toLowerCase() === (s + ".neo").toLowerCase() || n.toLowerCase() === (s + ".mlz").toLowerCase()) || neoNameMatches(g, n); });
       const isNg = (g.platforms || []).map(ppid).some(x => x === "neogeo" || x === "neomillie" || x === "ng");
       b._neo.style.display = (isNg && (!scopePid || scopePid === "neomillie")) ? "" : "none";
-      b._neo.dataset.mode = hasNeo ? "remove" : "install";
-      b._neo.textContent = hasNeo ? "Remove .neo" : "⬇ Install .neo";
-      b._neo.classList.toggle("pilot-remove", !!hasNeo);
+      b._neo.dataset.mode = hasNeo ? "manage" : "install";
+      b._neo.textContent = hasNeo ? "Manage .neo" : "⬇ Install .neo";
+      b._neo.classList.remove("pilot-remove");
     }
     b.classList.toggle("on", inst);
     b.classList.toggle("srcmiss", !!srcMissing);
@@ -14299,6 +14305,33 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     const zhit = await zscan(LIB, 0);
     return zhit || zscan._fallback || null;
   }
+  // Neo Geo keeps its two format buttons, but an installed format
+  // is managed like every other game (Syl, 2026-12-17): the table,
+  // grid and core page say Manage folder / Manage .neo, and the
+  // popup offers (Re)install beside Remove for that format only.
+  function chooseNeoFormat(g, format){
+    return new Promise(resolve => {
+      let settled = false;
+      const finish = value => { if (!settled){ settled = true; resolve(value); } };
+      const label = format === "neo" ? ".neo" : "folder";
+      const pop = openPilotPopup("Manage — " + g.title, [{ label: "Cancel" }], () => finish(null));
+      const intro = document.createElement("div"); intro.className = "pp-note";
+      intro.textContent = format === "neo"
+        ? "The .neo/.mlz file is installed. (Re)install it or remove it from the card. The Darksoft folder stays."
+        : "The Darksoft folder is installed. (Re)install it or remove it from the card. The .neo/.mlz file stays.";
+      pop.body.appendChild(intro);
+      const removeBtn = document.createElement("button");
+      removeBtn.type = "button"; removeBtn.className = "pp-verremove danger";
+      removeBtn.textContent = "Remove " + label;
+      const go = document.createElement("button");
+      go.type = "button"; go.className = "pp-vergo pp-verinstall";
+      go.textContent = "(Re)install " + label;
+      const choose = mode => { finish(mode); pop.dismiss(); };
+      removeBtn.addEventListener("click", () => choose("remove"));
+      go.addEventListener("click", () => choose("install"));
+      pop.acts.append(removeBtn, go);
+    });
+  }
   async function installNeoOnly(g, btn){
     if (!SD){ askAlert("Pick the SD card in the sidebar first."); return; }
     if (!LIB){ askAlert("Pick your ROM library in the sidebar first."); return; }
@@ -14324,9 +14357,9 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       askAlert(g.title + " was not installed.\n\n" + e.message);
     } finally { btn.disabled = false; }
   }
-  async function removeNeoOnly(g, btn){
+  async function removeNeoOnly(g, btn, skipConfirm){
     const main = (g.versions || [])[0] || { set: g.set, title: g.title };
-    if (!await askConfirm("Remove the .neo/.mlz file for " + g.title + "?\n\nThe Darksoft folder stays.", "Remove", true)) return;
+    if (!skipConfirm && !await askConfirm("Remove the .neo/.mlz file for " + g.title + "?\n\nThe Darksoft folder stays.", "Remove", true)) return;
     btn.disabled = true;
     try {
       const dir = await getDir(SD, ["Assets", "ng", "uniplexed.NeoMillie"], false);
@@ -14348,49 +14381,88 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     } finally { btn.disabled = false; }
   }
 
-  // --- Prototype version × core (Space Invaders, admin only) ---
-  // One version, two dedicated jsonless cores, one shared ROM.
-  // A copy is installed only when its core AND the shared ROM are
-  // present; annex completeness is tracked separately so a checked
-  // incomplete copy can be repaired from the same popup. This is
-  // deliberately scoped to Space Invaders until Syl validates the
-  // model; non-admin behaviour is unchanged.
-  const SI_PROTO_CORES = [
-    { pid: "awesomedolphin.spaceinvaders", coreId: "AwesomeDolphin.SpaceInvaders", label: "AwesomeDolphin" },
-    { pid: "obsidian.spaceinvaders", coreId: "obsidian.SpaceInvaders", label: "obsidian" },
+  // --- Prototype version × core (Wonder Boy, admin only) -------
+  // Wonder Boy is the prototype case (Syl, 2026-12-17, replacing
+  // Space Invaders): 8 versions across bazset, finn2k1 and
+  // opengateware, 11 version x core copies in all. A copy is
+  // installed only when its core, its exact instance JSON and its
+  // ROM are present on that core's platform. Checked copies will
+  // be present; unchecked installed copies lose only their JSON,
+  // ROM and finn2k1 .sys annex. Multicores and settings stay.
+  // Non-admin behaviour is unchanged.
+  const VC_PROTO_CORES = [
+    { pid: "segasystem12", realPid: "segasys12", coreId: "bazset.SegaSystem12",
+      label: "bazset", platform: "Sega System 1 / 2 · SegaSystem12" },
+    { pid: "segasys1", realPid: "segasys1", coreId: "finn2k1.SEGASYS1",
+      label: "finn2k1", platform: "Sega System 1/2 · SEGASYS1" },
+    { pid: "segasystem1", realPid: "segasystem1", coreId: "opengateware.segasystem1",
+      label: "opengateware", platform: "Sega System 1/2 · segasystem1" },
   ];
-  const SI_SAMPLE_SIZES = [0x3afa,0x7770,0x1c90c,0x9e12,0x1948,0x16a8,0x17d8,0x1990,0x2f88e,0x28d5a];
-  function siProto(g){
-    return isAdminUser() && !!g && g.set === "invaders";
+  function vcProto(g){
+    return isAdminUser() && !!g && g.set === "wboy";
   }
-  async function siProtoStates(g, scopePid){
+  async function vcProtoStates(g, scopePid){
     if (!g) return [];
-    const scan = await scanPlatform(SI_PROTO_CORES[0].pid);
-    const romPath = (scan.romPathList || [])
-      .find(p => p.toLowerCase() === "common/invaders.rom") || null;
-    const sizes = scan.fileSizes || {};
-    const hasFile = (path, size) => {
-      const key = Object.keys(sizes).find(k => k.toLowerCase() === path.toLowerCase());
-      return !!key && (size == null || sizes[key] === size);
-    };
-    const version = (g.versions || [])[0] || { set: g.set, title: g.title };
+    let settings = null;
+    if (typeof ensureSettings === "function"){
+      try { settings = await ensureSettings(); } catch (e) {}
+    }
+    const entries = (settings && settings.games
+      && settings.games[g.opts_key || "wboy"]) || [];
+    const combos = [];
+    for (const entry of entries){
+      const core = VC_PROTO_CORES.find(c => c.coreId === (entry.coreDir || entry.core));
+      const v = (g.versions || []).find(x => x.set === entry.set);
+      if (core && v) combos.push({ entry, core, v });
+    }
+    if (!combos.length){
+      for (const v of (g.versions || []))
+        for (const core of VC_PROTO_CORES)
+          if ((v.cores || []).map(ppid).includes(core.pid))
+            combos.push({ entry: { set: v.set, title: v.title, core: core.coreId }, core, v });
+    }
+    const versionOrder = new Map((g.versions || []).map((v, i) => [v.set, i]));
+    combos.sort((a, b) =>
+      VC_PROTO_CORES.indexOf(a.core) - VC_PROTO_CORES.indexOf(b.core)
+      || (versionOrder.get(a.v.set) ?? 99) - (versionOrder.get(b.v.set) ?? 99));
+    const scans = new Map();
+    for (const core of VC_PROTO_CORES) scans.set(core.pid, await scanPlatform(core.pid));
     const out = [];
-    for (const core of SI_PROTO_CORES){
+    for (const { entry, core, v } of combos){
       if (scopePid && core.pid !== scopePid) continue;
+      const scan = scans.get(core.pid);
       const coreInstalled = await coreState(core.coreId);
-      const annexComplete = core.coreId === "AwesomeDolphin.SpaceInvaders"
-        ? SI_SAMPLE_SIZES.every((size, n) => hasFile("common/" + n + ".raw", size))
-        : hasFile(core.coreId + "/backdrop_high.bin")
-          && hasFile(core.coreId + "/backdrop_low.bin");
-      const installed = !!romPath && coreInstalled;
-      out.push({ v: version, ...core, coreInstalled, romThere: !!romPath,
-        installed, annexComplete, complete: installed && annexComplete,
-        path: romPath ? "Assets/spaceinvaders/" + romPath : null });
+      const jsonNames = new Set([entry.title, ...versionJsonTitles(g, v)]
+        .filter(Boolean).map(t => (t + ".json").toLowerCase()));
+      const jsonPaths = (scan.jsonPathList || []).filter(path => {
+        const low = path.toLowerCase();
+        return low.startsWith(core.coreId.toLowerCase() + "/")
+          && jsonNames.has(low.split("/").pop());
+      });
+      const romName = (v.set + ".rom").toLowerCase();
+      const romPaths = (scan.romPathList || []).filter(path => {
+        const low = path.toLowerCase();
+        return low.split("/").pop() === romName
+          && (low.startsWith("common/") || low.startsWith(core.coreId.toLowerCase() + "/"));
+      });
+      const jsonThere = jsonPaths.length > 0;
+      const romThere = romPaths.length > 0;
+      const installed = coreInstalled && jsonThere && romThere;
+      let annexComplete = true;
+      if (core.coreId === "finn2k1.SEGASYS1" && romThere){
+        const sizes = scan.fileSizes || {};
+        annexComplete = romPaths.some(path => Object.keys(sizes).some(k =>
+          k.toLowerCase() === path.replace(/\.rom$/i, ".sys").toLowerCase()));
+      }
+      out.push({ v, entry, ...core, coreInstalled, jsonThere, romThere,
+        jsonPaths, romPaths, installed, annexComplete,
+        complete: installed && annexComplete,
+        path: romPaths.length ? "Assets/" + core.realPid + "/" + romPaths[0] : null });
     }
     return out;
   }
   window.pilotVersionCoreStates = async g =>
-    siProto(g) ? siProtoStates(g, null) : [];
+    vcProto(g) ? vcProtoStates(g, null) : [];
   function chooseVersionCores(g, states, scopePid){
     return new Promise(resolve => {
       let settled = false;
@@ -14402,9 +14474,9 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       pop.acts.append(go);
       const intro = document.createElement("div"); intro.className = "pp-note";
       intro.textContent = "Admin prototype. Checked copies will be present; unchecked installed copies will be removed. "
-        + "Both dedicated cores share invaders.rom: it stays while at least one copy remains and is removed only when no copy remains. "
-        + "Removing a copy removes its dedicated core; its settings stay on the card."
-        + (scopePid ? " This core page shows only its own copy." : "");
+        + "Each copy is one version on one core: removing it deletes only that copy's instance JSON and ROM. "
+        + "The multicores and their settings stay on the card."
+        + (scopePid ? " This core page shows only this core's copies." : "");
       pop.body.appendChild(intro);
       const list = document.createElement("div");
       list.className = "pp-updlist pp-verlist pp-protolist";
@@ -14414,21 +14486,25 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
         const cb = document.createElement("input"); cb.type = "checkbox";
         cb.checked = state.installed;
         cb.dataset.coreid = state.coreId;
-        cb.setAttribute("aria-label", g.title + " on " + state.coreId);
+        cb.dataset.set = state.v.set || "";
+        cb.setAttribute("aria-label", g.title + " " + (state.v.label || state.v.set)
+          + " on " + state.coreId);
         const mainEl = document.createElement("span"); mainEl.className = "pp-vermain";
         const name = document.createElement("span"); name.className = "pp-vername";
-        name.textContent = (state.v.title || g.title) + " · " + state.coreId;
+        name.textContent = (state.v.label || state.v.title || state.v.set)
+          + " · " + state.coreId;
         const meta = document.createElement("div"); meta.className = "pp-vermeta";
-        meta.textContent = "version × core · shared ROM invaders.rom"
-          + (state.coreId === "AwesomeDolphin.SpaceInvaders"
-            ? " · sound samples 0.raw–9.raw" : " · backdrop files");
+        meta.textContent = "version × core · " + state.v.set + " · "
+          + (state.entry.title || state.v.title);
         mainEl.append(name, meta);
         const badge = document.createElement("span");
         badge.className = "pp-verstate" + (state.installed ? " on" : "");
         badge.textContent = state.complete ? "✓ Installed"
           : state.installed ? "Installed · annex missing"
-          : state.coreInstalled ? "Core installed · ROM missing"
-          : state.romThere ? "ROM present · core missing" : "Not installed";
+          : state.coreInstalled && state.jsonThere ? "Core + JSON · ROM missing"
+          : state.coreInstalled && state.romThere ? "Core + ROM · JSON missing"
+          : state.jsonThere || state.romThere ? "Files present · core missing"
+          : state.coreInstalled ? "Core installed · copy missing" : "Not installed";
         lab.append(cb, mainEl, badge);
         list.appendChild(lab);
         return { state, cb };
@@ -14447,26 +14523,27 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       sync();
     });
   }
-  async function removeSiProtoCopies(g, states, desired){
-    const toRemove = states.filter(x => x.installed && !desired.has(x.coreId));
+  async function removeVcProtoCopies(g, states, desired){
+    const keyOfState = x => x.v.set + "|" + x.coreId;
+    const toRemove = states.filter(x => x.installed && !desired.has(keyOfState(x)));
     for (const state of toRemove){
-      batchLog("— Removing " + g.title + " copy on " + state.coreId + " —");
-      await uninstallCore(state.coreId, batchLog, false);
-    }
-    for (const core of SI_PROTO_CORES) invalidateScan(core.pid, true);
-    const after = await siProtoStates(g, null);
-    const remaining = after.filter(x => x.installed);
-    if (!remaining.length && desired.size === 0){
-      const commonDir = await getDir(SD, ["Assets", "spaceinvaders", "common"], false);
-      const rom = commonDir && await getFileH(commonDir, "invaders.rom");
-      if (rom){
-        await commonDir.removeEntry(rom.name);
-        batchLog("Shared ROM removed: Assets/spaceinvaders/common/" + rom.name + ".", "ok");
+      batchLog("— Removing " + g.title + " " + (state.v.label || state.v.set)
+        + " copy on " + state.coreId + " —");
+      const removed = [];
+      const paths = [...state.jsonPaths, ...state.romPaths,
+        ...(state.coreId === "finn2k1.SEGASYS1"
+          ? state.romPaths.map(p => p.replace(/\.rom$/i, ".sys")) : [])];
+      for (const rel of [...new Set(paths)]){
+        const parts = ["Assets", state.realPid, ...rel.split("/")];
+        const dir = await getDir(SD, parts.slice(0, -1), false);
+        const fh = dir && await getFileH(dir, parts[parts.length - 1]);
+        if (fh){ await dir.removeEntry(fh.name); removed.push(parts.join("/")); }
       }
-    } else if (toRemove.length && remaining.length) {
-      batchLog("Shared ROM kept for " + remaining.map(x => x.coreId).join(", ") + ".", "ok");
+      batchLog(removed.length
+        ? "Removed copy files: " + removed.join(", ") + " (core and settings left in place)."
+        : "Nothing to remove for this copy.", removed.length ? "ok" : "err");
     }
-    for (const core of SI_PROTO_CORES) invalidateScan(core.pid, true);
+    for (const core of VC_PROTO_CORES) invalidateScan(core.pid, true);
   }
 
   // --- Popup versions (Syl, 2026-12-14) ---------------------------
@@ -14493,7 +14570,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     return scoped.length ? scoped : vs;
   }
   async function versionStates(g, versions, scopePid){
-    if (siProto(g)) return siProtoStates(g, scopePid);
+    if (vcProto(g)) return vcProtoStates(g, scopePid);
     const gamePids = [...new Set(scopePid ? [scopePid] : (g.platforms || []).map(ppid))];
     const scans = new Map(), coreIdsByPid = new Map(), realPids = new Map();
     for (const p of gamePids){
@@ -14648,7 +14725,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       CARD.vers = CARD.vers || {}; CARD.paths = CARD.paths || {};
       CARD.vers[cardKey] = [...new Set(states.filter(x => x.installed).map(x => x.v.set || g.set).filter(Boolean))];
       const paths = {};
-      for (const x of states) if (x.installed && x.path) paths[x.coreId || x.v.set || ""] = x.path;
+      for (const x of states) if (x.installed && x.path) paths[x.coreId ? x.coreId + ":" + (x.v.set || "") : (x.v.set || "")] = x.path;
       if (Object.keys(paths).length) CARD.paths[cardKey] = paths; else delete CARD.paths[cardKey];
       try { localStorage.setItem("padb_card", JSON.stringify(CARD)); } catch (e) {}
     }
@@ -14675,29 +14752,33 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     const isNgGame = (g.platforms || []).map(ppid).some(x => x === "neogeo" || x === "neomillie" || x === "ng");
     let versions = isNgGame ? [] : relevantVersions(g, scopePid);
     if (!isNgGame && !versions.length) versions = [{ set: g.set, title: g.title, cores: g.platforms || [] }];
+    const folderInstalled = isNgGame && !!(scan.dirs && [g.set, ...(g.versions || []).map(v => v.set)]
+      .filter(Boolean).some(set => scan.dirs.has(String(set).toLowerCase())));
     b.disabled = true;
     showBar();
-    if (siProto(g)){
-      const states = await siProtoStates(g, scopePid);
+    if (vcProto(g)){
+      const states = await vcProtoStates(g, scopePid);
       const choice = await chooseVersionCores(g, states, scopePid);
       if (choice){
-        const desired = new Set(choice.map(x => x.coreId));
-        const toInstall = states.filter(x => desired.has(x.coreId)
+        const keyOfState = x => x.v.set + "|" + x.coreId;
+        const desired = new Set(choice.map(keyOfState));
+        const toInstall = states.filter(x => desired.has(keyOfState(x))
           && (!x.installed || !x.complete));
         if (toInstall.length && !LIB && toInstall.some(x => !x.romThere)){
           askAlert("Pick your ROM library in the sidebar first.");
         } else {
           const failed = [];
           for (const state of toInstall){
-            const version = { ...state.v, set: "invaders", label: state.label,
+            const version = { ...state.v, cores: [state.platform],
+              label: (state.v.label || state.v.set) + " · " + state.coreId,
               _protoPid: state.pid, _protoCoreId: state.coreId };
             const cap = errCapture(batchLog);
             if (!(await install(g, cap.log, barProg, version)))
               failed.push({ v: version, errs: cap.errs });
-            for (const core of SI_PROTO_CORES) invalidateScan(core.pid, true);
+            for (const core of VC_PROTO_CORES) invalidateScan(core.pid, true);
           }
           installFailedPopups(g, failed, toInstall.length);
-          await removeSiProtoCopies(g, states, desired);
+          await removeVcProtoCopies(g, states, desired);
         }
       }
     } else if (versions.length >= 1){
@@ -14734,8 +14815,18 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
           installFailedPopups(g, failed, todo.length);
         }
       }
-    } else if (await gameInstalled(g, scan, scopePid)){
-      if (await askConfirm("Remove " + g.title + " from the card?\n\nIts instance JSON and ROM — the core stays.", "Remove", true)) await uninstall(g, batchLog, scopePid);
+    } else if ((!isNgGame || folderInstalled) && await gameInstalled(g, scan, scopePid)){
+      if (isNgGame){
+        const choice = await chooseNeoFormat(g, "folder");
+        if (choice === "remove") await uninstall(g, batchLog, scopePid);
+        else if (choice === "install"){
+          if (!LIB) askAlert("Pick your ROM library in the sidebar first.");
+          else {
+            const cap = errCapture(batchLog);
+            if (!(await install(g, cap.log, barProg))) installFailedPopup(g.title, cap.errs);
+          }
+        }
+      } else if (await askConfirm("Remove " + g.title + " from the card?\n\nIts instance JSON and ROM — the core stays.", "Remove", true)) await uninstall(g, batchLog, scopePid);
     } else {
       if (!LIB){ askAlert("Pick your ROM library in the sidebar first."); b.disabled = false; return; }
       const cap = errCapture(batchLog);
