@@ -2422,7 +2422,7 @@ function cardHtml(r){
     + (r.proto ? ' <span class="badge b-proto">PROTO</span>' : "");
   const coreLine = (r.core_authors && r.core_authors.length) ? coreGroupsHtml(r, s => s, "<br>")
     : r.platforms.map(p => `<span class="flink" data-core="${esc(coreLabels().get(pidOfString(p)) || p)}">${esc(p)}</span>`).join("<br>");
-  const vid = VIDEOS[r.set] ? `<span class="vidtag">▶ Video</span>` : "";
+  const vid = videoOf(r) ? `<span class="vidtag">▶ Video</span>` : "";
   const meta1 = [DISP.cols.year ? (r.year ? `<span class="flink" data-year="${r.year}" title="Show only ${r.year}">${r.year}</span>` : "—") : "", DISP.cols.pub ? (r.manufacturer ? `<span class="flink" data-pub="${esc(r.manufacturer)}" title="Show only this publisher">${esc(r.manufacturer)}</span>` : "—") : ""].filter(Boolean).join(" · ");
   const playersPart = playersHtml(r) + (r.coop ? ' <span class="badge b-coop">CO-OP</span>' : "") + (r.comp ? ' <span class="badge b-vs">VERSUS</span>' : "");
   const meta2 = [DISP.cols.genre ? ((r.genres && r.genres.length ? r.genres : (r.genre ? [r.genre] : [])).map(g => `<span class="flink" data-genre="${esc(g)}" title="Show only this genre">${esc(g)}</span>`).join(", ") || "—") : "", DISP.cols.players ? playersPart.trim() : ""].filter(Boolean).join(" · ");
@@ -2515,7 +2515,7 @@ function apply(){
     });
   }
   LAST_ORDER = out.map(keyOf);
-  LB_LIST = out.filter(r => r.snap || r.tsnap || VIDEOS[r.set]);
+  LB_LIST = out.filter(r => r.snap || r.tsnap || videoOf(r));
   LB_LIST.forEach((r, i) => { r._lbi = i; });
   updApBtn();
   const countHtml = `<b>${out.length}</b> game${out.length===1?"":"s"}`;
@@ -4619,11 +4619,22 @@ document.addEventListener("DOMContentLoaded", () => {
 // Gameplay videos are hosted on Cloudflare R2 (Syl, 2026-11-26); the
 // repo only carries the videos.json manifest.
 const VIDEO_BASE = "https://pub-a28e802c68e24d6eaf386c7aee7f49e6.r2.dev/";
+// Cle video d'une fiche : son set, sinon le premier set de version
+// present dans videos.json (fiches hack/homebrew sans set propre,
+// ex. Mortal Kombat Trilogy -> mk3trlgy, Syl 2026-12-17).
+function videoKeyOf(r){
+  if (!r) return null;
+  const has = k => k && (VIDEOS[k] || VIDEOS[k + "@us"] || VIDEOS[k + "@jp"]);
+  if (has(r.set)) return r.set;
+  const v = (r.versions || []).find(v => has(v.set));
+  return v ? v.set : (r.set || null);
+}
 function videoOf(r){ // variante regionale selon le mode de titres (cles "@us"/"@jp" dans videos.json)
-  if (!r || !r.set) return null;
-  if (TMODE === "us" && VIDEOS[r.set + "@us"]) return VIDEOS[r.set + "@us"];
-  if (TMODE === "jp" && VIDEOS[r.set + "@jp"]) return VIDEOS[r.set + "@jp"];
-  return VIDEOS[r.set] || null;
+  const k = videoKeyOf(r);
+  if (!k) return null;
+  if (TMODE === "us" && VIDEOS[k + "@us"]) return VIDEOS[k + "@us"];
+  if (TMODE === "jp" && VIDEOS[k + "@jp"]) return VIDEOS[k + "@jp"];
+  return VIDEOS[k] || null;
 }
 // Neige TV (Syl, 2026-12-08) : tuile de bruit generee en canvas (une fois)
 // + souffle de bruit blanc WebAudio. Partages vignettes et lightbox.
@@ -4846,7 +4857,7 @@ function lbNavTarget(d){
   if (!LB_LIST.length) return null;
   if (!AUTOPLAY) return (LB_IDX + d + LB_LIST.length) % LB_LIST.length;
   let i = LB_IDX + d;
-  while (i >= 0 && i < LB_LIST.length && !VIDEOS[LB_LIST[i].set]) i += d;
+  while (i >= 0 && i < LB_LIST.length && !videoOf(LB_LIST[i])) i += d;
   return (i < 0 || i >= LB_LIST.length) ? null : i;
 }
 function lbSetInfo(opacity, animate, dur){
@@ -4949,12 +4960,12 @@ function lbCancelGesture(){
 let AUTOPLAY = false;
 function updApBtn(){
   const b = $("apbtn"); if (!b) return;
-  b.disabled = !AUTOPLAY && !LB_LIST.some(r => VIDEOS[r.set]);
+  b.disabled = !AUTOPLAY && !LB_LIST.some(r => videoOf(r));
   b.classList.toggle("on", AUTOPLAY);
   b.innerHTML = AUTOPLAY ? "\u23f8 <span class=\"aplab\">Autoplay</span>" : "\u25b6 <span class=\"aplab\">Autoplay</span>";
 }
 function startAutoplay(){
-  const i = LB_LIST.findIndex(r => VIDEOS[r.set]);
+  const i = LB_LIST.findIndex(r => videoOf(r));
   if (i < 0) return;
   AUTOPLAY = true;
   LB_TYPE = "video";
@@ -6130,7 +6141,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-17 14:53";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-17 15:35";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
 // The version used to live only in the Games table Screenshot header:
 // invisible in the Cores view, in grid mode, and with the Screenshot
 // column hidden (Syl, 2026-12-16: "je vois plus le numéro de version").
@@ -6871,7 +6882,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   };
   const snapTap = im => {
     const r = LB_LIST[+im.dataset.lbi];
-    if (r && r.set && VIDEOS[r.set] && window.matchMedia("(hover: none) and (pointer: coarse)").matches) {
+    if (r && videoOf(r) && window.matchMedia("(hover: none) and (pointer: coarse)").matches) {
       if (TVID_IMG === im && im.isConnected) {
         const t = TVID ? TVID.currentTime : 0;
         stopTapVideo();
@@ -6885,7 +6896,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     // Desktop (Syl, 2026-12-08) : un clic sur une vignette dont la video
     // de survol joue ouvre la lightbox sur l'onglet Video, en reprenant
     // a la position de lecture du survol.
-    if (r && r.set && VIDEOS[r.set] && window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+    if (r && videoOf(r) && window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
       const t = (HVID && HVID_IMG === im) ? HVID.currentTime : 0;
       stopHoverVideo(); stopTapVideo();
       LB_TYPE = "video"; LB_SEEK = t;
@@ -6930,7 +6941,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     if (img.dataset.prev) return;
     const r = LB_LIST[+img.dataset.lbi];
     if (!r) return;
-    if (r.set && VIDEOS[r.set] && window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+    if (videoOf(r) && window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
       if (img._hvid) return;
       img._hvid = true;
       HVID = makeSnapVideo(img, r); HVID_IMG = img;
@@ -6966,7 +6977,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   $("lb-vid").addEventListener("ended", () => { if (AUTOPLAY) navLB(1); });
   $("lb-vid").addEventListener("error", () => {
     const r = LB_LIST[LB_IDX];
-    if (r && VIDEOS[r.set]) { delete VIDEOS[r.set]; openLB(LB_IDX); }
+    const vk = r && videoKeyOf(r); if (vk && VIDEOS[vk]) { delete VIDEOS[vk]; openLB(LB_IDX); }
   });
   $("listmenu-btn").addEventListener("click", e => {
     e.stopPropagation();
