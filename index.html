@@ -6123,7 +6123,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-17 12:58";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-17 13:16";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
 // The version used to live only in the Games table Screenshot header:
 // invisible in the Cores view, in grid mode, and with the Screenshot
 // column hidden (Syl, 2026-12-16: "je vois plus le numéro de version").
@@ -7556,29 +7556,32 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   .pp-vermeta code{font-family:ui-monospace,Menlo,Consolas,monospace}
   .pp-verstate{color:var(--muted);font-size:12px;white-space:nowrap}
   .pp-verstate.on{color:var(--ok);font-weight:600}
-  /* Version x core matrix prototype (Wonder Boy, admin, Syl 2026-12-17):
-     versions are rows, cores are columns, a checked cell is one copy.
-     A version offered by several cores spans several cells; an em dash
-     means that version does not exist on that core. */
-  .pp-matrixask{border:1px solid #e8a13a;background:rgba(232,161,58,.12);border-radius:8px;padding:8px 12px;margin:10px 0 0;line-height:1.45;font-size:14px}
-  .pp-matrixwrap{overflow-x:auto;margin:10px 0 4px;border:1px solid var(--line);border-radius:9px;background:var(--panel2)}
-  table.pp-matrix{border-collapse:collapse;width:100%;min-width:560px}
-  .pp-matrix th,.pp-matrix td{padding:7px 9px;border-bottom:1px solid var(--line);vertical-align:top;text-align:left}
-  .pp-matrix tbody tr:last-child th,.pp-matrix tbody tr:last-child td{border-bottom:none}
-  .pp-matrix thead th{background:var(--panel);font-size:13px}
-  .pp-matrix .pp-mxcore{display:block;font-weight:700}
-  .pp-matrix .pp-mxcoreid{display:block;color:var(--muted);font-size:11px;font-weight:400;overflow-wrap:anywhere}
-  .pp-matrix .pp-mxcorestate{display:inline-block;margin-top:3px;font-size:11px;color:var(--muted);border:1px solid var(--line);border-radius:99px;padding:1px 7px;white-space:nowrap}
-  .pp-matrix .pp-mxcorestate.on{color:var(--ok);border-color:var(--ok);font-weight:600}
-  .pp-matrix .pp-mxcorestate.new{color:#e8a13a;border-color:#e8a13a;font-weight:600}
-  .pp-matrix .pp-mxall{display:flex;gap:6px;align-items:center;margin-top:6px;font-size:12px;font-weight:400;cursor:pointer}
-  .pp-matrix th.pp-mxver{font-weight:600;font-size:13.5px;min-width:170px}
-  .pp-matrix .pp-mxshared{display:inline-block;margin-left:6px;font-size:11px;font-weight:600;color:var(--accent);border:1px solid var(--accent);border-radius:99px;padding:0 6px;white-space:nowrap;vertical-align:1px}
-  .pp-matrix td.pp-mxcell{min-width:118px}
-  .pp-matrix .pp-protocell{display:flex;gap:7px;align-items:flex-start;cursor:pointer;font-size:12px;line-height:1.35}
-  .pp-matrix .pp-protocell input{margin-top:1px;flex:none}
-  .pp-matrix td.pp-mxna{color:var(--muted);text-align:center;vertical-align:middle}
-  .pp-matrixsummary{color:var(--muted);font-size:12.5px;margin:6px 2px 0;line-height:1.45}
+  /* Version x core prototype, core first (Wonder Boy, admin,
+     Syl 2026-12-17): step 1 chooses one core, step 2 lists only
+     that core's versions. A shared version says which other cores
+     also offer it, instead of spanning matrix cells. */
+  .pp-corefirstask{border:1px solid #e8a13a;background:rgba(232,161,58,.12);border-radius:8px;padding:8px 12px;margin:10px 0 0;line-height:1.45;font-size:14px}
+  .pp-protostep{color:var(--muted);font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;margin:2px 0 8px}
+  .pp-corechoices{display:grid;gap:9px;margin:12px 0 4px}
+  .pp-corechoice{display:flex;gap:11px;align-items:flex-start;padding:12px 13px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);cursor:pointer}
+  .pp-corechoice:hover{border-color:var(--accent)}
+  .pp-corechoice:has(input:checked){border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+  .pp-corechoice input{margin-top:3px;flex:none}
+  .pp-corechoice-main{flex:1;min-width:0}
+  .pp-corechoice-name{font-weight:700;font-size:15px}
+  .pp-corechoice-id{color:var(--muted);font-size:12px;overflow-wrap:anywhere}
+  .pp-corechoice-meta{color:var(--muted);font-size:12.5px;line-height:1.45;margin-top:4px}
+  .pp-corechoice-state{display:inline-block;margin-top:5px;font-size:11px;color:var(--muted);border:1px solid var(--line);border-radius:99px;padding:1px 7px;white-space:nowrap}
+  .pp-corechoice-state.on{color:var(--ok);border-color:var(--ok);font-weight:600}
+  .pp-corechoice-state.new{color:#e8a13a;border-color:#e8a13a;font-weight:600}
+  .pp-protoversions{margin:10px 0 4px;padding:4px 10px;border:1px solid var(--line);border-radius:9px;background:var(--panel2)}
+  .pp-protorow{display:flex;gap:9px;align-items:center;padding:7px 0;border-bottom:1px dashed var(--line);cursor:pointer}
+  .pp-protorow:last-child{border-bottom:none}
+  .pp-protorow input{flex:none}
+  .pp-protovermain{flex:1;min-width:0}
+  .pp-protoshared{display:inline-block;margin-left:6px;font-size:11px;font-weight:600;color:var(--accent);border:1px solid var(--accent);border-radius:99px;padding:0 6px;white-space:nowrap;vertical-align:1px}
+  .pp-protosummary{color:var(--muted);font-size:12.5px;margin:6px 2px 0;line-height:1.45}
+  .ask-actions button[hidden]{display:none}
   .ask-actions .pp-vergo{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
   .ask-actions .pp-vergo.danger,.ask-actions .pp-verremove.danger{background:#c0392b;border-color:#c0392b;color:#fff;font-weight:600}
   .ask-actions .pp-vergo:disabled,.ask-actions .pp-verremove:disabled{opacity:.45;cursor:default}
@@ -14409,11 +14412,11 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   // Space Invaders): 8 versions across bazset, finn2k1 and
   // opengateware, 11 version x core copies in all. A copy is
   // installed only when its core, its exact instance JSON and its
-  // ROM are present on that core's platform. The popup is a
-  // matrix (versions x cores, Syl 2026-12-17): a shared version
-  // spans several cells, and when no core is installed yet nothing
-  // is preselected -- the user picks which core column(s) to
-  // install instead of getting every core. Like the normal
+  // ROM are present on that core's platform. The popup asks for
+  // the core first (Syl, 2026-12-17, replacing the matrix), then
+  // lists only that core's versions; when no core is installed
+  // yet nothing is preselected, so no core is installed silently.
+  // Like the normal
   // versions popup, Install selected installs/repairs every
   // checked copy and Remove selected removes only checked
   // installed copies (their JSON, ROM and finn2k1 .sys annex).
@@ -14496,117 +14499,199 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     return new Promise(resolve => {
       let settled = false;
       const finish = value => { if (!settled){ settled = true; resolve(value); } };
-      const pop = openPilotPopup("Versions × cores — " + g.title,
-        [{ label: "Cancel" }], () => finish(null));
-      const anyInstalled = states.some(x => x.installed);
-      const anyCoreInstalled = states.some(x => x.coreInstalled);
       const cores = VC_PROTO_CORES.filter(c => states.some(x => x.coreId === c.coreId));
-      const versions = (g.versions || []).filter(v => states.some(x => x.v.set === v.set));
-      const byKey = new Map(states.map(x => [x.v.set + "|" + x.coreId, x]));
+      const scopedCore = scopePid ? cores.find(c => c.pid === scopePid) : null;
+      const pop = openPilotPopup(scopedCore
+        ? "Versions — " + g.title + " · " + scopedCore.label
+        : "Choose a core — " + g.title,
+        [{ label: "Cancel" }], () => finish(null));
+      const titleEl = pop.panel.querySelector(".pp-head h3");
+      const anyCoreInstalled = states.some(x => x.coreInstalled);
+      const backBtn = document.createElement("button");
+      backBtn.type = "button"; backBtn.className = "pp-protoback";
+      backBtn.textContent = "Back to cores";
       const removeBtn = document.createElement("button");
       removeBtn.type = "button"; removeBtn.className = "pp-verremove pp-protoremove danger";
       const go = document.createElement("button");
       go.type = "button"; go.className = "pp-vergo pp-verinstall pp-protogo";
-      if (anyInstalled) pop.acts.append(removeBtn);
-      pop.acts.append(go);
-      const intro = document.createElement("div"); intro.className = "pp-note";
-      intro.textContent = "Admin prototype. Rows are versions, columns are cores: "
-        + "each checked cell is one copy (one version on one core). "
-        + "A version with a “2 cores” / “3 cores” tag exists on several cores; "
-        + "“—” means it does not exist on that core. "
-        + (anyInstalled
-          ? "Installed copies are selected. Check any other cells to install them too, then use Install selected; or use Remove selected to remove the selected installed copies. "
-          : anyCoreInstalled
-          ? "No copy is installed yet, so the copies on the already-installed core(s) are selected. Check cells in another column to also install that core. "
-          : "")
-        + "Removing a copy deletes only that copy's instance JSON and ROM. "
-        + "The multicores and their settings stay on the card."
-        + (scopePid ? " This core page shows only this core's column." : "");
-      pop.body.appendChild(intro);
-      if (!anyCoreInstalled){
-        const ask = document.createElement("div"); ask.className = "pp-matrixask";
-        ask.textContent = scopePid
-          ? "This core is not installed yet. Check the copies you want and Install will install the core with them. Nothing is selected until you choose."
-          : "No core is installed yet — which core(s) should be installed? Pick a whole column with its “All” box, or check individual copies. Nothing is selected until you choose.";
-        pop.body.appendChild(ask);
-      }
-      const wrap = document.createElement("div"); wrap.className = "pp-matrixwrap";
-      const table = document.createElement("table"); table.className = "pp-matrix";
-      table.setAttribute("aria-label", g.title + " versions by core");
-      wrap.appendChild(table); pop.body.appendChild(wrap);
-      const summary = document.createElement("div"); summary.className = "pp-matrixsummary";
-      pop.body.appendChild(summary);
-      // Default selection: installed copies; failing that, copies on
-      // cores already on the card; failing that (no core at all),
-      // nothing — the user must say which core(s) to install, instead
-      // of the site silently installing every core.
-      const defaultChecked = state => anyInstalled ? state.installed
-        : anyCoreInstalled ? state.coreInstalled : false;
-      const boxes = [];
-      const colBoxes = new Map();
-      const thead = document.createElement("thead");
-      const hrow = document.createElement("tr");
-      const corner = document.createElement("th"); corner.textContent = "Version \\ Core";
-      hrow.appendChild(corner);
-      for (const core of cores){
-        const colStates = states.filter(x => x.coreId === core.coreId);
-        const coreThere = colStates.some(x => x.coreInstalled);
-        const th = document.createElement("th"); th.scope = "col";
-        const lab = document.createElement("span"); lab.className = "pp-mxcore";
-        lab.textContent = core.label;
-        const cid = document.createElement("span"); cid.className = "pp-mxcoreid";
-        cid.textContent = core.coreId;
-        const cstate = document.createElement("span");
-        cstate.className = "pp-mxcorestate" + (coreThere ? " on" : " new");
-        cstate.textContent = coreThere ? "Core installed" : "Core not installed";
-        const all = document.createElement("label"); all.className = "pp-mxall";
-        const allCb = document.createElement("input"); allCb.type = "checkbox";
-        allCb.dataset.coreid = core.coreId;
-        allCb.setAttribute("aria-label", "Select all " + g.title + " copies on " + core.coreId);
-        all.append(allCb, document.createTextNode("All"));
-        th.append(lab, cid, cstate, all);
-        hrow.appendChild(th);
-        colBoxes.set(core.coreId, allCb);
-        allCb.addEventListener("change", () => {
-          for (const b of boxes) if (b.state.coreId === core.coreId) b.cb.checked = allCb.checked;
-          sync();
-        });
-      }
-      thead.appendChild(hrow); table.appendChild(thead);
-      const tbody = document.createElement("tbody"); table.appendChild(tbody);
-      for (const v of versions){
-        const rowStates = cores.map(c => byKey.get(v.set + "|" + c.coreId)).filter(Boolean);
-        const tr = document.createElement("tr");
-        const th = document.createElement("th"); th.scope = "row"; th.className = "pp-mxver";
-        th.appendChild(document.createTextNode(v.label || v.title || v.set));
-        if (rowStates.length > 1){
-          const tag = document.createElement("span"); tag.className = "pp-mxshared";
-          tag.textContent = rowStates.length + " cores";
-          tag.title = "This version is available on " + rowStates.length + " cores";
-          th.appendChild(tag);
+      pop.acts.append(backBtn, removeBtn, go);
+      // Core first (Syl, 2026-12-17, replacing the matrix): pick one
+      // core, then only that core's versions. Default to the first
+      // core with an installed copy, else to the only installed
+      // core; on a bare card nothing is chosen, so no core is
+      // installed silently. A core page skips step 1: its core is
+      // already the choice.
+      const installedCopyCore = cores.find(c =>
+        states.some(x => x.coreId === c.coreId && x.installed));
+      const installedCores = cores.filter(c =>
+        states.some(x => x.coreId === c.coreId && x.coreInstalled));
+      let selectedCoreId = scopedCore ? scopedCore.coreId
+        : installedCopyCore ? installedCopyCore.coreId
+        : installedCores.length === 1 ? installedCores[0].coreId : null;
+      let step = scopedCore ? "versions" : "core";
+      // Per-core version selection, kept while going back and forth:
+      // installed copies if any, otherwise every version on the
+      // chosen core (the core choice itself was explicit).
+      const selectionByCore = new Map(cores.map(core => {
+        const coreStates = states.filter(x => x.coreId === core.coreId);
+        const installed = coreStates.filter(x => x.installed);
+        return [core.coreId, new Set((installed.length ? installed : coreStates)
+          .map(x => x.v.set))];
+      }));
+      const coreStates = () => states.filter(x => x.coreId === selectedCoreId);
+      const selectedStates = () => coreStates()
+        .filter(x => selectionByCore.get(selectedCoreId).has(x.v.set));
+      function sync(){
+        if (step === "core"){
+          backBtn.hidden = true; removeBtn.hidden = true;
+          go.hidden = false; go.textContent = "Choose versions";
+          go.disabled = !selectedCoreId;
+          return;
         }
-        const meta = document.createElement("div"); meta.className = "pp-vermeta";
-        const code = document.createElement("code"); code.textContent = v.set;
-        meta.appendChild(code); th.appendChild(meta);
-        tr.appendChild(th);
+        const selected = selectedStates();
+        const installN = selected.length;
+        const removeN = selected.filter(x => x.installed).length;
+        backBtn.hidden = !!scopedCore;
+        removeBtn.hidden = !coreStates().some(x => x.installed);
+        go.hidden = false;
+        go.textContent = "Install selected" + (installN ? " (" + installN + ")" : "");
+        go.disabled = !installN;
+        removeBtn.textContent = "Remove selected" + (removeN ? " (" + removeN + ")" : "");
+        removeBtn.disabled = !removeN;
+        const summary = pop.body.querySelector(".pp-protosummary");
+        if (summary){
+          const core = cores.find(c => c.coreId === selectedCoreId);
+          const coreMissing = !coreStates().some(x => x.coreInstalled);
+          summary.textContent = installN
+            ? "Selected: " + installN + (installN === 1 ? " version" : " versions")
+              + " on " + core.label
+              + (coreMissing ? " · Install will install this core first." : ".")
+            : "Nothing selected yet.";
+        }
+      }
+      function renderCoreStep(){
+        step = "core";
+        titleEl.textContent = "Choose a core — " + g.title;
+        pop.body.innerHTML = "";
+        const stepEl = document.createElement("div"); stepEl.className = "pp-protostep";
+        stepEl.textContent = "Step 1 of 2 · Core";
+        const intro = document.createElement("div"); intro.className = "pp-note";
+        intro.textContent = "Admin prototype. Choose the core first; "
+          + "the next step lists only the versions available on that core. "
+          + "Some versions exist on several cores — each core keeps its own copy, "
+          + "so come back here to manage another core.";
+        pop.body.append(stepEl, intro);
+        if (!anyCoreInstalled){
+          const ask = document.createElement("div"); ask.className = "pp-corefirstask";
+          ask.textContent = "No core is installed yet — choose which core to install. "
+            + "Nothing is chosen until you pick one.";
+          pop.body.appendChild(ask);
+        }
+        const choices = document.createElement("div"); choices.className = "pp-corechoices";
+        choices.setAttribute("role", "radiogroup");
+        choices.setAttribute("aria-label", "Core for " + g.title);
         for (const core of cores){
-          const state = byKey.get(v.set + "|" + core.coreId);
-          const td = document.createElement("td");
-          if (!state){
-            td.className = "pp-mxna"; td.textContent = "—";
-            td.title = "Not available on " + core.coreId;
-            td.setAttribute("aria-label", "Not available on " + core.coreId);
-            tr.appendChild(td); continue;
-          }
-          td.className = "pp-mxcell";
-          const lab = document.createElement("label");
-          lab.className = "pp-protorow pp-protocell";
+          const list = states.filter(x => x.coreId === core.coreId);
+          const coreThere = list.some(x => x.coreInstalled);
+          const installedN = list.filter(x => x.installed).length;
+          const sharedN = list.filter(x =>
+            states.filter(y => y.v.set === x.v.set).length > 1).length;
+          const lab = document.createElement("label"); lab.className = "pp-corechoice";
+          lab.dataset.coreid = core.coreId;
+          const radio = document.createElement("input"); radio.type = "radio";
+          radio.name = "vc-proto-core"; radio.value = core.coreId;
+          radio.checked = selectedCoreId === core.coreId;
+          radio.dataset.coreid = core.coreId;
+          radio.setAttribute("aria-label", core.label + " core for " + g.title);
+          const main = document.createElement("span"); main.className = "pp-corechoice-main";
+          const name = document.createElement("span"); name.className = "pp-corechoice-name";
+          name.textContent = core.label;
+          const cid = document.createElement("span"); cid.className = "pp-corechoice-id";
+          cid.textContent = " · " + core.coreId;
+          const meta = document.createElement("div"); meta.className = "pp-corechoice-meta";
+          meta.textContent = core.platform + " · " + list.length
+            + (list.length === 1 ? " version available" : " versions available")
+            + " · " + (installedN
+              ? installedN + (installedN === 1 ? " copy installed" : " copies installed")
+              : "no copy installed")
+            + (sharedN ? " · " + sharedN + " also on other cores" : "");
+          const state = document.createElement("span");
+          state.className = "pp-corechoice-state" + (coreThere ? " on" : " new");
+          state.textContent = coreThere ? "Core installed" : "Core not installed";
+          main.append(name, cid, meta, state);
+          lab.append(radio, main);
+          choices.appendChild(lab);
+          radio.addEventListener("change", () => {
+            selectedCoreId = core.coreId;
+            summary.textContent = "Next: choose versions for " + core.label + "."
+              + (coreThere ? "" : " Install will install this core first.");
+            sync();
+          });
+        }
+        pop.body.appendChild(choices);
+        const summary = document.createElement("div"); summary.className = "pp-protosummary";
+        const chosen = cores.find(c => c.coreId === selectedCoreId);
+        summary.textContent = chosen
+          ? "Next: choose versions for " + chosen.label + "."
+            + (states.some(x => x.coreId === chosen.coreId && x.coreInstalled)
+              ? "" : " Install will install this core first.")
+          : "Choose a core to continue.";
+        pop.body.appendChild(summary);
+        sync();
+      }
+      function renderVersionStep(){
+        step = "versions";
+        const core = cores.find(c => c.coreId === selectedCoreId);
+        const list = coreStates();
+        const coreThere = list.some(x => x.coreInstalled);
+        const anyInstalled = list.some(x => x.installed);
+        titleEl.textContent = "Versions — " + g.title + " · " + core.label;
+        pop.body.innerHTML = "";
+        const stepEl = document.createElement("div"); stepEl.className = "pp-protostep";
+        stepEl.textContent = scopedCore
+          ? "Core page · Versions on " + core.label
+          : "Step 2 of 2 · Versions on " + core.label;
+        const intro = document.createElement("div"); intro.className = "pp-note";
+        intro.textContent = "Admin prototype. Only the versions available on "
+          + core.label + " (" + core.coreId + ") are listed. "
+          + (anyInstalled
+            ? "Installed copies are selected. Check any other versions to install them too, then use Install selected; or use Remove selected to remove the selected installed copies. "
+            : "No copy is installed on this core yet, so every version is selected. Uncheck any you do not want. ")
+          + "Removing a copy deletes only that copy's instance JSON and ROM. "
+          + "The multicores and their settings stay on the card.";
+        pop.body.append(stepEl, intro);
+        if (!coreThere){
+          const ask = document.createElement("div"); ask.className = "pp-corefirstask";
+          ask.textContent = "This core is not installed yet. Install selected will install "
+            + core.label + " first, then the checked versions.";
+          pop.body.appendChild(ask);
+        }
+        const wrap = document.createElement("div"); wrap.className = "pp-protoversions";
+        for (const state of list){
+          const others = cores.filter(c => c.coreId !== core.coreId
+            && states.some(x => x.coreId === c.coreId && x.v.set === state.v.set));
+          const lab = document.createElement("label"); lab.className = "pp-protorow";
           const cb = document.createElement("input"); cb.type = "checkbox";
-          cb.checked = defaultChecked(state);
+          cb.checked = selectionByCore.get(core.coreId).has(state.v.set);
           cb.dataset.coreid = state.coreId;
           cb.dataset.set = state.v.set || "";
           cb.setAttribute("aria-label", g.title + " " + (state.v.label || state.v.set)
             + " on " + state.coreId);
+          const main = document.createElement("span"); main.className = "pp-protovermain";
+          const name = document.createElement("span"); name.className = "pp-vername";
+          name.textContent = state.v.label || state.v.title || state.v.set;
+          main.appendChild(name);
+          if (others.length){
+            const tag = document.createElement("span"); tag.className = "pp-protoshared";
+            tag.textContent = "Also on " + others.map(c => c.label).join(", ");
+            tag.title = "This version is also available on "
+              + others.map(c => c.coreId).join(", ");
+            main.appendChild(tag);
+          }
+          const meta = document.createElement("div"); meta.className = "pp-vermeta";
+          const code = document.createElement("code"); code.textContent = state.v.set;
+          meta.append(code, document.createTextNode(" · " + state.coreId));
+          main.appendChild(meta);
           const badge = document.createElement("span");
           badge.className = "pp-verstate" + (state.installed ? " on" : "");
           badge.textContent = state.complete ? "✓ Installed"
@@ -14615,48 +14700,32 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
             : state.coreInstalled && state.romThere ? "Core + ROM · JSON missing"
             : state.jsonThere || state.romThere ? "Files present · core missing"
             : state.coreInstalled ? "Core installed · copy missing" : "Not installed";
-          lab.append(cb, badge);
-          td.appendChild(lab); tr.appendChild(td);
-          boxes.push({ state, cb });
-          cb.addEventListener("change", sync);
+          lab.append(cb, main, badge);
+          wrap.appendChild(lab);
+          cb.addEventListener("change", () => {
+            const set = selectionByCore.get(core.coreId);
+            if (cb.checked) set.add(state.v.set); else set.delete(state.v.set);
+            sync();
+          });
         }
-        tbody.appendChild(tr);
-      }
-      function sync(){
-        const selected = boxes.filter(({ cb }) => cb.checked);
-        const installN = selected.length;
-        const removeN = selected.filter(({ state }) => state.installed).length;
-        go.textContent = "Install selected"
-          + (installN ? " (" + installN + ")" : "");
-        go.disabled = !installN;
-        removeBtn.textContent = "Remove selected" + (removeN ? " (" + removeN + ")" : "");
-        removeBtn.disabled = !removeN;
-        for (const core of cores){
-          const col = boxes.filter(b => b.state.coreId === core.coreId);
-          const n = col.filter(b => b.cb.checked).length;
-          const allCb = colBoxes.get(core.coreId);
-          allCb.checked = n > 0 && n === col.length;
-          allCb.indeterminate = n > 0 && n < col.length;
-        }
-        const newCores = cores.filter(c => !states.some(x => x.coreId === c.coreId && x.coreInstalled)
-          && selected.some(b => b.state.coreId === c.coreId));
-        summary.textContent = installN
-          ? "Selected: " + installN + (installN === 1 ? " copy" : " copies")
-            + " on " + [...new Set(selected.map(b => b.state.label))].join(", ")
-            + (newCores.length
-              ? " · core(s) to install first: " + newCores.map(c => c.label).join(", ") + "."
-              : ".")
-          : "Nothing selected yet.";
+        pop.body.appendChild(wrap);
+        const summary = document.createElement("div"); summary.className = "pp-protosummary";
+        pop.body.appendChild(summary);
+        sync();
       }
       const choose = mode => {
-        const selected = boxes.filter(({ state, cb }) =>
-          cb.checked && (mode !== "remove" || state.installed)).map(({ state }) => state);
+        const selected = selectedStates()
+          .filter(state => mode !== "remove" || state.installed);
         finish({ mode, selected });
         pop.dismiss();
       };
+      backBtn.addEventListener("click", renderCoreStep);
       removeBtn.addEventListener("click", () => choose("remove"));
-      go.addEventListener("click", () => choose("install"));
-      sync();
+      go.addEventListener("click", () => {
+        if (step === "core") renderVersionStep();
+        else choose("install");
+      });
+      if (scopedCore) renderVersionStep(); else renderCoreStep();
     });
   }
   async function removeVcProtoCopies(g, selected){
