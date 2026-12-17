@@ -736,9 +736,6 @@
      (and edited in the shared Settings draft) between any pair:
      Neo Geo layout variants, Pocket, 6-button pad, arcade cabinet. */
   .go-visualbar{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap}
-  .go-mappingbtn{font:inherit;font-size:12.5px;font-weight:700;background:var(--panel2);color:var(--accent);border:1px solid var(--accent);border-radius:999px;padding:5px 14px;cursor:pointer}
-  .go-mappingbtn:hover,.go-mappingbtn:focus-visible{background:var(--accent);color:#fff;outline:none}
-  .go-mappingbtn[hidden]{display:none}
   .go-mapback{position:fixed;inset:0;z-index:450;background:rgba(0,0,0,.62);display:flex;align-items:center;justify-content:center;padding:18px}
   .go-mappanel{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:14px;width:min(1180px,100%);max-height:calc(100dvh - 36px);overflow:auto;padding:20px 22px;box-shadow:0 18px 50px rgba(0,0,0,.5)}
   .go-maphead{display:flex;align-items:flex-start;gap:14px}
@@ -3491,7 +3488,7 @@ async function openGameOptions(r, coreContext = null){
   const currentHint = () => activeEntry._general ? generalHint : swapHint;
   panel.innerHTML = `<div class="go-head"><h3>Settings</h3><span class="go-scope" data-goscope></span></div>`
     + `<div class="go-sub" data-gosub>${esc(dispTitle)}</div>`
-    + `<div class="go-layout"><div class="go-left"><div class="go-visualbar"><div class="go-visualtoggle" role="group" aria-label="Controls visual"><button type="button" data-govisualmode="pocket" aria-pressed="${visualMode === "pocket"}">Analogue Pocket</button><button type="button" data-govisualmode="pad" aria-pressed="${visualMode === "pad"}" title="6-button pad (docked): face buttons match Pocket positions; L/R shoulders match">6-button pad</button></div><button type="button" class="go-mappingbtn" data-gomapping title="Two-column mapping window (Neo Geo prototype, admin only)" hidden>Mapping</button></div><div data-govisual></div>`
+    + `<div class="go-layout"><div class="go-left"><div class="go-visualbar"><div class="go-visualtoggle" role="group" aria-label="Controls visual"><button type="button" data-govisualmode="pocket" aria-pressed="${visualMode === "pocket"}">Analogue Pocket</button><button type="button" data-govisualmode="pad" aria-pressed="${visualMode === "pad"}" title="6-button pad (docked): face buttons match Pocket positions; L/R shoulders match">6-button pad</button></div></div><div data-govisual></div>`
     + `<div class="go-other" data-goother></div>`
     + `<div class="go-swapbar"><span data-goswapstatus aria-live="polite">${swapHint}</span>`
     + (entries.some(e => e.input) ? `<div class="go-updatenote" data-goupdatenote>A core update may overwrite control remapping; DIP/options survive core updates.</div>` : "")
@@ -3510,7 +3507,6 @@ async function openGameOptions(r, coreContext = null){
         dipHead = panel.querySelector("[data-godiphead]"), updateNote = panel.querySelector("[data-goupdatenote]"),
         dmBox = panel.querySelector("[data-godisplaymodes]"),
         subBox = panel.querySelector("[data-gosub]"),
-        mappingBtn = panel.querySelector("[data-gomapping]"),
         saveBtn = panel.querySelector("[data-gosave]");
   /* Display Modes under DIP (Syl, 2026-12-16), admin only while
      reworked. Core-level video.json draft, shared mechanism with
@@ -3757,14 +3753,12 @@ async function openGameOptions(r, coreContext = null){
   const renderControls = (status, focusKey, focusKind) => {
     visual.dataset.goPreviewGame = activeEntry._general ? (activeEntry._previewTitle || "") : "";
     const displayRatio = goDisplayRatio(currentR, activeC.vars, dipMap);
-    const adminAllowed = typeof IS_ADMIN !== "undefined" && IS_ADMIN;
     visual.innerHTML = visualMode === "pad"
       ? padVisualSvg(currentR, activeC, controlMap, selectedControl, renamedControls, displayRatio)
       : pocketVisualSvg(currentR, activeC, controlMap, selectedControl, renamedControls, displayRatio);
     panel.querySelectorAll("[data-govisualmode]").forEach(b => {
       b.setAttribute("aria-pressed", String(b.dataset.govisualmode === visualMode));
     });
-    mappingBtn.hidden = !(adminAllowed && mapIsNeoGeo());
     if (mapWindow) renderMappingWindow();
     applyDmPreview();
     if (activeEntry._general)
@@ -4130,6 +4124,9 @@ async function openGameOptions(r, coreContext = null){
       panelEl.querySelector(`[data-map-focus="${CSS.escape(activeFocus)}"]`)?.focus();
   }
   function openMappingWindow(){
+    // Paused (Syl, 2026-12-16): no button or other access path.
+    // The prototype code below stays dormant until he resumes it.
+    return;
     if (!(typeof IS_ADMIN !== "undefined" && IS_ADMIN) || !mapIsNeoGeo()) return;
     if (mapWindow){ renderMappingWindow(true); return; }
     const el = document.createElement("div");
@@ -4147,7 +4144,6 @@ async function openGameOptions(r, coreContext = null){
     if (!mapWindow) return;
     mapWindow.el.remove();
     mapWindow = null;
-    if (focus) mappingBtn?.focus();
   }
   const wireDips = () => dipBox.querySelectorAll("[data-godip]").forEach(sel => {
     const v = activeC.vars[Number(sel.dataset.godip)];
@@ -4426,7 +4422,6 @@ async function openGameOptions(r, coreContext = null){
     setVisualMode(b.dataset.govisualmode);
     if (b.blur) b.blur();
   }));
-  mappingBtn.addEventListener("click", openMappingWindow);
   loadEntry(activeEntry, currentHint());
 }
 function openCoreSettings(pid, core){
@@ -6020,7 +6015,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-16 23:05";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-16 23:16";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
 // The version used to live only in the Games table Screenshot header:
 // invisible in the Cores view, in grid mode, and with the Screenshot
 // column hidden (Syl, 2026-12-16: "je vois plus le numéro de version").
