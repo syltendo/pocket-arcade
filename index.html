@@ -730,6 +730,45 @@
   .go-pocket .go-arcadenote{fill:var(--muted);font-size:13px;text-anchor:middle}
   .go-pocket .go-systemlab{fill:var(--text);font-size:13.5px;font-weight:650;text-anchor:middle;pointer-events:none}
   .go-pocket .go-systemcorr{fill:var(--muted);font-size:11.5px;font-weight:600;text-anchor:middle;pointer-events:none}
+
+  /* Neo Geo mapping window prototype (Syl, 2026-12-16): admin only,
+     localized to Neo Geo A-D controls for now. Two columns, each
+     with its own device selector, so correspondences can be read
+     (and edited in the shared Settings draft) between any pair:
+     Neo Geo layout variants, Pocket, 6-button pad, arcade cabinet. */
+  .go-visualbar{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap}
+  .go-mappingbtn{font:inherit;font-size:12.5px;font-weight:700;background:var(--panel2);color:var(--accent);border:1px solid var(--accent);border-radius:999px;padding:5px 14px;cursor:pointer}
+  .go-mappingbtn:hover,.go-mappingbtn:focus-visible{background:var(--accent);color:#fff;outline:none}
+  .go-mappingbtn[hidden]{display:none}
+  .go-mapback{position:fixed;inset:0;z-index:450;background:rgba(0,0,0,.62);display:flex;align-items:center;justify-content:center;padding:18px}
+  .go-mappanel{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:14px;width:min(1180px,100%);max-height:calc(100dvh - 36px);overflow:auto;padding:20px 22px;box-shadow:0 18px 50px rgba(0,0,0,.5)}
+  .go-maphead{display:flex;align-items:flex-start;gap:14px}
+  .go-maphead h3{margin:0;font-family:"Chakra Petch",-apple-system,"Segoe UI",Roboto,sans-serif;font-size:28px;font-weight:600;line-height:1.15;flex:1;min-width:0}
+  .go-mapclose{font:inherit;font-size:20px;line-height:1;width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--panel2);color:var(--text);cursor:pointer}
+  .go-mapclose:hover,.go-mapclose:focus-visible{border-color:var(--accent);color:var(--accent);outline:none}
+  .go-mapsub{color:var(--muted);font-size:13.5px;line-height:1.5;margin:6px 0 14px}
+  .go-mapgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;align-items:start}
+  .go-mapcol{min-width:0;border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--panel2)}
+  .go-mapdevice{display:flex;flex-direction:column;gap:6px;color:var(--muted);font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+  .go-mapdevice select{width:100%;box-sizing:border-box;font:inherit;font-size:13.5px;font-weight:650;letter-spacing:normal;text-transform:none;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:7px 9px;cursor:pointer}
+  .go-mapdevice select:hover,.go-mapdevice select:focus{border-color:var(--accent);outline:none}
+  .go-mapvisual .go-pocket{width:100%;max-height:56dvh}
+  .go-mapvisual .go-pocket.go-pad{width:100%}
+  .go-mapcorr{border-top:1px solid var(--line);margin-top:10px;padding-top:10px;display:grid;gap:5px;font-size:13px}
+  .go-mapcorrrow{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px;align-items:baseline}
+  .go-mapcorrrow span:first-child{color:var(--muted)}
+  .go-mapcorrrow span:nth-child(2){color:var(--muted)}
+  .go-mapcorrrow strong{text-align:right;font-weight:650}
+  .go-mapnote{color:var(--muted);font-size:12.5px;line-height:1.45;margin-top:9px}
+  .go-mapstatus{color:var(--muted);font-size:13px;line-height:1.5;min-height:40px;margin-top:14px}
+  .go-mapactions{display:flex;justify-content:flex-end;margin-top:8px}
+  .go-mapactions button{font:inherit;font-size:14px;font-weight:650;padding:9px 18px;border-radius:9px;border:1px solid var(--accent);background:var(--accent);color:#fff;cursor:pointer}
+  .go-mapcol [data-map-item],.go-mapcol [data-map-slot]{cursor:pointer}
+  .go-mapcol .map-hl{stroke:var(--accent)!important;stroke-width:3!important}
+  .go-mapcol text.map-hl{fill:var(--accent)!important;stroke:none!important}
+  .go-mapcol .map-selected{stroke:var(--hl)!important;stroke-width:3.2!important}
+  .go-mapcol text.map-selected{fill:var(--hl)!important;stroke:none!important}
+  @media (max-width:720px){.go-mapback{padding:10px}.go-mappanel{padding:16px}.go-mapgrid{grid-template-columns:1fr}.go-mapvisual .go-pocket{max-height:none}}
   .go-pocket .go-lab.rename{cursor:pointer}.go-pocket .go-btn.swap,.go-pocket .go-shoulder.swap{cursor:pointer;pointer-events:all}
   /* Dashed = unavailable for remapping; solid light ("white") =
      remappable but currently unassigned (Syl, 2026-12-15). */
@@ -3143,6 +3182,73 @@ function arcadeVisualSvg(r, c, mapOverride, selectedKey, renamedMap, displayRati
     + `<text class="go-arcadenote" x="380" y="724">Prototype layout inferred from control labels — exact cabinets vary.</text>`
     + `</svg>`;
 }
+
+// Neo Geo mapping window prototype (Syl, 2026-12-16), admin only.
+// Layout variants are selectable devices in the two-column mapping
+// window: AES/MVS arc, A-in-thumb-position, straight row, and the
+// 2x2 orders used by the Neo Geo CD pad (C D / A B), the Neo Geo
+// Mini pad (A C / B D) and the common box layout (A B / C D).
+// The Reddit thread Syl pointed at could not be fetched from here
+// (reddit.com is blocked for the text fetcher), so the variant set
+// is the documented SNK layouts plus those common 2x2 orders; add
+// or rename variants here if the thread shows another one.
+function goShortControlName(name){
+  return String(name || "")
+    .replace(/^pad \d+ (?:button )?/i, "")
+    .replace(/^button ([a-d])$/i, "$1");
+}
+const NEO_GEO_LAYOUTS = {
+  "neogeo-arc": { label: "Neo Geo stick · arc A B C D", note: "AES / MVS arc",
+    pos: { A: [350, 385], B: [465, 325], C: [580, 325], D: [685, 385] } },
+  "neogeo-thumb": { label: "Neo Geo · A thumb, B C D top", note: "A in thumb position, B C D on the top row",
+    pos: { A: [350, 425], B: [465, 305], C: [580, 305], D: [685, 305] } },
+  "neogeo-row": { label: "Neo Geo · straight A B C D", note: "Straight row",
+    pos: { A: [350, 350], B: [465, 350], C: [580, 350], D: [685, 350] } },
+  "neogeo-cd": { label: "Neo Geo CD pad · C D / A B", note: "Neo Geo CD pad order: C D above A B",
+    pos: { C: [480, 290], D: [620, 290], A: [480, 425], B: [620, 425] } },
+  "neogeo-mini": { label: "Neo Geo Mini pad · A C / B D", note: "Neo Geo Mini order: A C above B D",
+    pos: { A: [480, 290], C: [620, 290], B: [480, 425], D: [620, 425] } },
+  "neogeo-box": { label: "Neo Geo · box A B / C D", note: "Box order: A B above C D",
+    pos: { A: [480, 290], B: [620, 290], C: [480, 425], D: [620, 425] } },
+};
+function neoGeoStickSvg(r, c, authorItems, controlAssign, controlNames, variant){
+  const layout = NEO_GEO_LAYOUTS[variant] || NEO_GEO_LAYOUTS["neogeo-arc"];
+  const items = authorItems || [], assign = controlAssign || {}, names = controlNames || {};
+  const targetOf = idx => Object.keys(assign).find(k => k !== "__other" && assign[k].includes(idx)) || null;
+  const itemFor = label => items.findIndex(item =>
+    goShortControlName(item.name).toUpperCase() === label.toUpperCase());
+  const targetName = { X: "left", Y: "top", A: "right", B: "bottom",
+    L: "left shoulder", R: "right shoulder", Z: "dock-only upper-right",
+    C: "dock-only lower-right", Start: "Start", Select: "Select" };
+  const colors = { A: "#e5484d", B: "#d9a514", C: "#46a758", D: "#3e7bfa" };
+  const btn = (label, x, y, radius) => {
+    const idx = itemFor(label), item = items[idx];
+    if (!item) return `<circle class="go-btn unavailable" cx="${x}" cy="${y}" r="${radius}"/>`
+      + `<text class="go-arcadelab" x="${x}" y="${y}">${esc(label)}</text>`;
+    const target = targetOf(idx), renamed = names[idx] && names[idx] !== item.name ? names[idx] : "";
+    const where = target ? `currently on the ${targetName[target] || target} Pocket/pad position` : "currently not mapped";
+    return `<g class="go-neocontrol" data-go-neo="${esc(label)}">`
+      + `<title>${esc(item.name)}${renamed ? `, renamed ${esc(renamed)}` : ""} — ${esc(where)}</title>`
+      + `<circle class="go-btn go-arcadebtn${target ? " on swap" : " unavailable"}" data-map-item="${idx}" data-map-name="${esc(label)}" tabindex="0" role="button" aria-pressed="false" aria-label="Swap Neo Geo ${esc(label)}; ${esc(where)}" cx="${x}" cy="${y}" r="${radius}"${colors[label] ? ` style="stroke:${colors[label]}"` : ""}/>`
+      + `<text class="go-arcadelab" x="${x}" y="${y}">${esc(label)}</text>`
+      + (renamed ? `<text class="go-arcadecorr" x="${x}" y="${y + radius + 20}">${esc(renamed)}</text>` : "")
+      + `</g>`;
+  };
+  const twoByTwo = ["neogeo-cd", "neogeo-mini", "neogeo-box"].includes(variant);
+  const startX = twoByTwo ? 455 : 500, selectX = twoByTwo ? 565 : 610;
+  return `<svg class="go-pocket go-neogeo" viewBox="0 0 760 560" role="img" aria-label="${esc(layout.label)} for ${esc(r.title)}">`
+    + `<path class="go-cabinet" d="M95 150h570q35 0 42 34l18 250q4 52-48 52H83q-52 0-48-52l18-250q7-34 42-34z"/>`
+    + `<text class="go-systemlab" x="${selectX}" y="188">Select</text>`
+    + `<text class="go-systemlab" x="${startX}" y="188">Start</text>`
+    + btn("Select", selectX, 218, 17) + btn("Start", startX, 218, 17)
+    + `<ellipse class="go-stickbase" cx="190" cy="405" rx="58" ry="28"/>`
+    + `<line class="go-stickshaft" x1="190" y1="403" x2="190" y2="305"/>`
+    + `<circle class="go-stickball" cx="190" cy="280" r="34"/>`
+    + `<text class="go-lab fixed" x="190" y="462" text-anchor="middle">${esc((c.stick || "Joystick").replace(" joystick", ""))}</text>`
+    + ["A", "B", "C", "D"].map(label => btn(label, layout.pos[label][0], layout.pos[label][1], 42)).join("")
+    + `<text class="go-arcadenote" x="380" y="532">${esc(layout.note)}</text>`
+    + `</svg>`;
+}
 function settingsCandidatePaths(entry, genres){
   if (!entry.path) return [];
   const parts = entry.path.split("/"), file = parts[parts.length - 1];
@@ -3167,11 +3273,11 @@ async function openGameOptions(r, coreContext = null){
   panel.setAttribute("role", "dialog"); panel.setAttribute("aria-modal", "true");
   panel.setAttribute("aria-label", `Settings: ${dispTitle}`);
   panel.innerHTML = `<div class="go-head"><h3>Settings</h3></div><div class="go-sub">${esc(dispTitle)}</div><div class="go-empty">Loading settings…</div>`;
-  let carryEl = null, selectedControl = null, onKey = null, renameEditor = null;
+  let carryEl = null, selectedControl = null, onKey = null, renameEditor = null, mapWindow = null;
   const stopCarry = () => { carryEl?.remove(); carryEl = null; panel.classList.remove("carrying"); document.removeEventListener("pointermove", moveCarry, true); };
   const moveCarry = e => { if (carryEl){ carryEl.style.left = e.clientX + "px"; carryEl.style.top = e.clientY + "px"; } };
   const startCarry = (text, e) => { stopCarry(); carryEl = document.createElement("div"); carryEl.className = "go-carry"; carryEl.textContent = text; document.body.appendChild(carryEl); panel.classList.add("carrying"); if (e && e.clientX) moveCarry(e); else { const b = panel.getBoundingClientRect(); carryEl.style.left = (b.left + b.width / 2) + "px"; carryEl.style.top = (b.top + 90) + "px"; } document.addEventListener("pointermove", moveCarry, true); };
-  const done = () => { stopCarry(); renameEditor?.wrap.remove(); renameEditor = null; if (onKey) document.removeEventListener("keydown", onKey, true); back.remove(); syncScrollLock(); };
+  const done = () => { closeMappingWindow(false); stopCarry(); renameEditor?.wrap.remove(); renameEditor = null; if (onKey) document.removeEventListener("keydown", onKey, true); back.remove(); syncScrollLock(); };
   closeBtn.addEventListener("click", done);
   back.addEventListener("click", e => { if (e.target === back) done(); });
   back.append(closeBtn, panel); document.body.appendChild(back); syncScrollLock();
@@ -3391,7 +3497,7 @@ async function openGameOptions(r, coreContext = null){
     : visualMode === "arcade" ? arcadeHint : swapHint;
   panel.innerHTML = `<div class="go-head"><h3>Settings</h3><span class="go-scope" data-goscope></span></div>`
     + `<div class="go-sub" data-gosub>${esc(dispTitle)}</div>`
-    + `<div class="go-layout"><div class="go-left"><div class="go-visualtoggle" role="group" aria-label="Controls visual"><button type="button" data-govisualmode="pocket" aria-pressed="${visualMode === "pocket"}">Analogue Pocket</button><button type="button" data-govisualmode="pad" aria-pressed="${visualMode === "pad"}" title="6-button pad (docked): face buttons match Pocket positions; L/R shoulders match">6-button pad</button><button type="button" data-govisualmode="arcade" aria-pressed="${visualMode === "arcade"}" title="Arcade cabinet layout prototype (admin only)" hidden>Arcade layout</button></div><div data-govisual></div>`
+    + `<div class="go-layout"><div class="go-left"><div class="go-visualbar"><div class="go-visualtoggle" role="group" aria-label="Controls visual"><button type="button" data-govisualmode="pocket" aria-pressed="${visualMode === "pocket"}">Analogue Pocket</button><button type="button" data-govisualmode="pad" aria-pressed="${visualMode === "pad"}" title="6-button pad (docked): face buttons match Pocket positions; L/R shoulders match">6-button pad</button><button type="button" data-govisualmode="arcade" aria-pressed="${visualMode === "arcade"}" title="Arcade cabinet layout prototype (admin only)" hidden>Arcade layout</button></div><button type="button" class="go-mappingbtn" data-gomapping title="Two-column mapping window (Neo Geo prototype, admin only)" hidden>Mapping</button></div><div data-govisual></div>`
     + `<div class="go-other" data-goother></div>`
     + `<div class="go-swapbar"><span data-goswapstatus aria-live="polite">${swapHint}</span>`
     + (entries.some(e => e.input) ? `<div class="go-updatenote" data-goupdatenote>A core update may overwrite control remapping; DIP/options survive core updates.</div>` : "")
@@ -3410,6 +3516,7 @@ async function openGameOptions(r, coreContext = null){
         dipHead = panel.querySelector("[data-godiphead]"), updateNote = panel.querySelector("[data-goupdatenote]"),
         dmBox = panel.querySelector("[data-godisplaymodes]"),
         subBox = panel.querySelector("[data-gosub]"),
+        mappingBtn = panel.querySelector("[data-gomapping]"),
         saveBtn = panel.querySelector("[data-gosave]");
   /* Display Modes under DIP (Syl, 2026-12-16), admin only while
      reworked. Core-level video.json draft, shared mechanism with
@@ -3668,6 +3775,8 @@ async function openGameOptions(r, coreContext = null){
       if (b.dataset.govisualmode === "arcade") b.hidden = !arcadeAllowed;
       b.setAttribute("aria-pressed", String(b.dataset.govisualmode === visualMode));
     });
+    mappingBtn.hidden = !(arcadeAllowed && mapIsNeoGeo());
+    if (mapWindow) renderMappingWindow();
     applyDmPreview();
     if (activeEntry._general)
       visual.querySelectorAll("[data-go-button],[data-go-key]").forEach(el => {
@@ -3749,6 +3858,308 @@ async function openGameOptions(r, coreContext = null){
     if (focusKey) (focusKind === "other" ? otherBox.querySelector(`[data-go-other="${focusKey}"]`)
       : visual.querySelector(focusKind === "button" ? `[data-go-button="${focusKey}"]` : `[data-go-key="${focusKey}"]`))?.focus();
   };
+
+  /* Neo Geo mapping window (Syl, 2026-12-16), admin only and
+     localized to Neo Geo A-D entries while the form is evaluated.
+     Its own window, two columns, one device selector per column:
+     Neo Geo layout variants, Analogue Pocket, 6-button pad and
+     the arcade cabinet. Hover/focus highlights the correspondence
+     in both columns; clicking two buttons swaps/moves controls in
+     the same draft as the Settings visuals behind it. */
+  const MAP_DEVICE_GROUPS = [
+    ["Neo Geo layouts", Object.keys(NEO_GEO_LAYOUTS)],
+    ["Other devices", ["pocket", "pad", "arcade"]],
+  ];
+  const mapDeviceLabel = id => NEO_GEO_LAYOUTS[id]?.label
+    || { pocket: "Analogue Pocket", pad: "6-button pad", arcade: "Arcade cabinet" }[id] || id;
+  const mapIsNeoGeo = () => !activeEntry._general && ["A", "B", "C", "D"].every(label =>
+    authorItems.some(item => goShortControlName(item.name).toUpperCase() === label));
+  const mapTargetOf = idx => Object.keys(controlAssign)
+    .find(k => k !== "__other" && controlAssign[k].includes(idx)) || null;
+  const mapSlotLabel = (device, key) => device === "pad"
+    ? { X: "upper-left button", Y: "upper-middle button", Z: "upper-right button",
+        B: "lower-left button", A: "lower-middle button", C: "lower-right button",
+        L: "left shoulder", R: "right shoulder", Start: "Start", Select: "Select" }[key] || key
+    : { X: "left button", Y: "top button", A: "right button", B: "bottom button",
+        L: "left shoulder", R: "right shoulder", Z: "dock-only upper-right button",
+        C: "dock-only lower-right button", Start: "Start", Select: "Select" }[key] || key;
+  function mapPhysicalControls(device){
+    if (NEO_GEO_LAYOUTS[device])
+      return ["A", "B", "C", "D", "Start", "Select"].map(label => {
+        const idx = authorItems.findIndex(item =>
+          goShortControlName(item.name).toUpperCase() === label.toUpperCase());
+        return idx < 0 ? null : { device, label, item: idx, items: [idx], target: mapTargetOf(idx) };
+      }).filter(Boolean);
+    if (device === "arcade"){
+      const norm = s => String(s || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+      return authorItems.map((item, idx) => ({ device, label: goShortControlName(item.name),
+          item: idx, items: [idx], target: mapTargetOf(idx) }))
+        .filter(control => !/^(up|down|left|right)$/.test(norm(authorItems[control.item].name))
+          && !/^unused( |$)/.test(norm(authorItems[control.item].name)));
+    }
+    const keys = device === "pad"
+      ? ["X", "Y", "Z", "B", "A", "C", "L", "R", "Select", "Start"]
+      : ["X", "Y", "A", "B", "L", "R", "Select", "Start"];
+    return keys.map(key => ({ device, label: mapSlotLabel(device, key), slot: key,
+      items: [...(controlAssign[key] || [])] }));
+  }
+  function mapCounterpart(control, otherDevice){
+    const others = mapPhysicalControls(otherDevice);
+    const labelsFor = idx => others
+      .filter(other => other.item === idx || (other.items || []).includes(idx))
+      .map(other => other.label);
+    if (control.item != null){
+      const labels = [...new Set(labelsFor(control.item))];
+      if (labels.length) return labels.join(" / ");
+      const target = mapTargetOf(control.item);
+      if (!target) return "not mapped";
+      if (otherDevice === "pocket" && (target === "Z" || target === "C"))
+        return "dock only — no Pocket button";
+      return `no button on ${mapDeviceLabel(otherDevice)}`;
+    }
+    if (!control.items.length) return "empty";
+    const labels = [...new Set(control.items.flatMap(labelsFor))];
+    return labels.length ? labels.join(" / ") : `no button on ${mapDeviceLabel(otherDevice)}`;
+  }
+  function mapVisualHtml(device){
+    const displayRatio = goDisplayRatio(currentR, activeC.vars, dipMap);
+    const selected = mapWindow?.selected;
+    const selectedTarget = !selected ? null
+      : selected.kind === "slot" ? selected.key : mapTargetOf(selected.idx);
+    if (NEO_GEO_LAYOUTS[device])
+      return neoGeoStickSvg(currentR, activeC, authorItems, controlAssign, controlNames, device);
+    if (device === "pad")
+      return padVisualSvg(currentR, activeC, controlMap, selectedTarget, renamedControls, displayRatio);
+    if (device === "arcade")
+      return arcadeVisualSvg(currentR, activeC, controlMap, selectedTarget, renamedControls,
+        displayRatio, authorItems, controlAssign, controlNames);
+    return pocketVisualSvg(currentR, activeC, controlMap, selectedTarget, renamedControls, displayRatio);
+  }
+  function mapColumnHtml(side, device, otherDevice){
+    const options = MAP_DEVICE_GROUPS.map(([group, ids]) =>
+      `<optgroup label="${esc(group)}">${ids.map(id =>
+        `<option value="${id}"${id === device ? " selected" : ""}>${esc(mapDeviceLabel(id))}</option>`).join("")}</optgroup>`).join("");
+    const controls = mapPhysicalControls(device);
+    const rows = controls.map(control => {
+      const assigned = control.item != null
+        ? (controlNames[control.item] !== authorItems[control.item].name
+            ? ` · ${controlNames[control.item]}` : "")
+        : control.items.length
+          ? ` · ${control.items.map(idx => controlNames[idx]).join(" / ")}` : " · empty";
+      return `<div class="go-mapcorrrow"><span>${esc(control.label)}${esc(assigned)}</span>`
+        + `<span aria-hidden="true">→</span><strong>${esc(mapCounterpart(control, otherDevice))}</strong></div>`;
+    }).join("");
+    const represented = new Set(controls.flatMap(control => control.items || []));
+    const norm = s => String(s || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+    const missing = authorItems.map((item, idx) => ({ item, idx }))
+      .filter(({ item, idx }) => !represented.has(idx)
+        && !/^(up|down|left|right)$/.test(norm(item.name))
+        && !/^unused( |$)/.test(norm(item.name)))
+      .map(({ idx }) => controlNames[idx]);
+    return `<div class="go-mapcol" data-map-side="${side}" data-map-device="${device}">`
+      + `<label class="go-mapdevice"><span>${side === "left" ? "Left device" : "Right device"}</span>`
+      + `<select data-map-select="${side}" data-map-focus="${side}:select" aria-label="${side === "left" ? "Left" : "Right"} mapping device">${options}</select></label>`
+      + `<div class="go-mapvisual">${mapVisualHtml(device)}</div>`
+      + `<div class="go-mapcorr" aria-label="Correspondences from ${esc(mapDeviceLabel(device))} to ${esc(mapDeviceLabel(otherDevice))}">${rows}</div>`
+      + (missing.length ? `<div class="go-mapnote">Not on this device: ${esc(missing.join(" · "))}</div>` : "")
+      + `</div>`;
+  }
+  function mapTokenName(token, side){
+    if (!token) return "";
+    if (token.kind === "item") return controlNames[token.idx] || authorItems[token.idx]?.name || "Control";
+    const device = side === "left" ? mapWindow.left : mapWindow.right;
+    const occupants = (controlAssign[token.key] || []).map(idx => controlNames[idx]).join(" / ");
+    return `${mapDeviceLabel(device)} ${mapSlotLabel(device, token.key)}${occupants ? ` (${occupants})` : " (empty)"}`;
+  }
+  function mapSwapTokens(first, second, firstSide, secondSide){
+    const firstName = mapTokenName(first, firstSide), secondName = mapTokenName(second, secondSide);
+    const removeItem = idx => {
+      for (const key of Object.keys(controlAssign)){
+        controlAssign[key] = controlAssign[key].filter(i => i !== idx);
+        if (!controlAssign[key].length) delete controlAssign[key];
+      }
+    };
+    const addItem = (idx, slot) => {
+      const key = slot || "__other";
+      (controlAssign[key] = controlAssign[key] || []).push(idx);
+    };
+    if (first.kind === "slot" && second.kind === "slot"){
+      const a = [...(controlAssign[first.key] || [])], b = [...(controlAssign[second.key] || [])];
+      if (b.length) controlAssign[first.key] = b; else delete controlAssign[first.key];
+      if (a.length) controlAssign[second.key] = a; else delete controlAssign[second.key];
+      return a.length && b.length ? `Swapped ${firstName} and ${secondName}`
+        : `Moved ${a.length ? firstName : secondName} to the empty button`;
+    }
+    if (first.kind === "item" && second.kind === "item"){
+      const a = mapTargetOf(first.idx), b = mapTargetOf(second.idx);
+      if (a === b) return `${firstName} and ${secondName} are already on the same button`;
+      removeItem(first.idx); removeItem(second.idx);
+      addItem(first.idx, b); addItem(second.idx, a);
+      return `Swapped ${firstName} and ${secondName}`;
+    }
+    const itemToken = first.kind === "item" ? first : second;
+    const slotToken = first.kind === "slot" ? first : second;
+    const itemName = mapTokenName(itemToken, first.kind === "item" ? firstSide : secondSide);
+    const slotName = mapTokenName(slotToken, first.kind === "slot" ? firstSide : secondSide);
+    const from = mapTargetOf(itemToken.idx);
+    if (from === slotToken.key) return `${itemName} is already on ${slotName}`;
+    const occupants = [...(controlAssign[slotToken.key] || [])].filter(idx => idx !== itemToken.idx);
+    removeItem(itemToken.idx);
+    occupants.forEach(removeItem);
+    addItem(itemToken.idx, slotToken.key);
+    occupants.forEach(idx => addItem(idx, from));
+    return occupants.length ? `Swapped ${itemName} with ${slotName}`
+      : `Moved ${itemName} to ${slotName}`;
+  }
+  function chooseMapControl(token, side){
+    if (!mapWindow) return;
+    const selected = mapWindow.selected;
+    if (!selected){
+      mapWindow.selected = { ...token, side };
+      mapWindow.status = `${mapTokenName(token, side)} selected — choose a button in either column to swap or move it, or choose it again to cancel.`;
+      renderMappingWindow(true);
+      return;
+    }
+    if (selected.kind === token.kind
+        && (selected.kind === "item" ? selected.idx === token.idx : selected.key === token.key)){
+      mapWindow.selected = null;
+      mapWindow.status = "Choose a device in each column. Hover a button to see its correspondence; click two buttons to swap or move a control.";
+      renderMappingWindow(true);
+      return;
+    }
+    const result = mapSwapTokens(selected, token, selected.side, side);
+    mapWindow.selected = null;
+    mapWindow.status = `${result} for ${entryLabel(activeEntry)} (draft only — press Save in Settings to write it to the card).`;
+    syncControlMap();
+    renderControls(mapWindow.status);
+    renderMappingWindow(true);
+  }
+  function renderMappingWindow(force = false){
+    if (!mapWindow) return;
+    if (!(typeof IS_ADMIN !== "undefined" && IS_ADMIN) || !mapIsNeoGeo()){
+      closeMappingWindow(false);
+      return;
+    }
+    const dm = dmDraft();
+    const signature = JSON.stringify([activeEntry._id, mapWindow.left, mapWindow.right,
+      mapWindow.selected, mapWindow.status, currentR.title, currentR.snap || currentR.tsnap,
+      authorItems.map(item => item.name), controlAssign, controlNames,
+      dm?.previewId, dm?.previewUrl]);
+    if (!force && signature === mapWindow.signature) return;
+    mapWindow.signature = signature;
+    const panelEl = mapWindow.el.querySelector(".go-mappanel");
+    const activeFocus = panelEl.contains(document.activeElement)
+      ? document.activeElement.dataset.mapFocus : null;
+    panelEl.innerHTML = `<div class="go-maphead"><h3>Mapping</h3>`
+      + `<button type="button" class="go-mapclose" data-map-close aria-label="Close mapping">×</button></div>`
+      + `<div class="go-mapsub">${esc(entryLabel(activeEntry))} · prototype, admin only. `
+      + `The Neo Geo variants differ only in where A, B, C and D sit; the correspondence lists under each device say where every button lands on the other device.</div>`
+      + `<div class="go-mapgrid">${mapColumnHtml("left", mapWindow.left, mapWindow.right)}`
+      + `${mapColumnHtml("right", mapWindow.right, mapWindow.left)}</div>`
+      + `<div class="go-mapstatus" data-map-status aria-live="polite">${esc(mapWindow.status)}</div>`
+      + `<div class="go-mapactions"><button type="button" data-map-close>Done</button></div>`;
+    panelEl.querySelectorAll(".go-mapcol").forEach(col => {
+      const side = col.dataset.mapSide, device = col.dataset.mapDevice;
+      col.querySelectorAll("[data-go-arcade]").forEach(group => {
+        const el = group.querySelector("circle");
+        if (el && !el.dataset.mapItem) el.dataset.mapItem = group.dataset.goArcade;
+      });
+      col.querySelectorAll("[data-go-button]").forEach(el => {
+        el.dataset.mapSlot = el.dataset.goButton;
+        el.dataset.mapSide = side;
+        el.dataset.mapFocus = `${side}:${device}:slot:${el.dataset.goButton}`;
+        const group = el.closest("[data-go-arcade]");
+        if (group) el.dataset.mapItem = group.dataset.goArcade;
+      });
+      col.querySelectorAll("[data-map-item]").forEach(el => {
+        el.dataset.mapSide = side;
+        el.dataset.mapFocus = `${side}:${device}:item:${el.dataset.mapItem}`;
+      });
+      col.querySelectorAll("[data-go-key]").forEach(el => {
+        el.dataset.mapLabelSlot = el.dataset.goKey;
+        el.removeAttribute("data-go-key"); el.removeAttribute("tabindex");
+        el.removeAttribute("role"); el.removeAttribute("aria-label");
+        el.classList.remove("rename");
+      });
+      col.querySelectorAll(".go-arcadecorr,.go-systemcorr").forEach(el => el.remove());
+      if (dm && dm.previewId != null)
+        col.querySelectorAll(".go-shot").forEach(img => {
+          if (dm.previewUrl){ img.removeAttribute("onload"); img.setAttribute("href", dm.previewUrl); img.setAttribute("class", "go-shot"); }
+          else if (dm.previewCls) img.setAttribute("class", "go-shot " + dm.previewCls);
+        });
+    });
+    const selected = mapWindow.selected;
+    if (selected)
+      panelEl.querySelectorAll("[data-map-item],[data-map-slot],[data-map-label-slot]").forEach(el => {
+        const item = el.dataset.mapItem != null ? Number(el.dataset.mapItem) : null;
+        const slot = el.dataset.mapSlot || el.dataset.mapLabelSlot;
+        const hit = selected.kind === "item"
+          ? item === selected.idx || (slot && (controlAssign[slot] || []).includes(selected.idx))
+          : slot === selected.key;
+        if (hit) el.classList.add("map-selected");
+        if (el.dataset.mapItem != null || el.dataset.mapSlot)
+          el.setAttribute("aria-pressed", String(!!hit));
+      });
+    const highlight = (el, on) => {
+      const item = el.dataset.mapItem != null ? Number(el.dataset.mapItem) : null;
+      const slot = el.dataset.mapSlot;
+      const items = new Set(item != null ? [item] : [...(controlAssign[slot] || [])]);
+      const target = item != null ? mapTargetOf(item) : slot;
+      panelEl.querySelectorAll("[data-map-item],[data-map-slot],[data-map-label-slot]").forEach(other => {
+        const otherItem = other.dataset.mapItem != null ? Number(other.dataset.mapItem) : null;
+        const otherSlot = other.dataset.mapSlot || other.dataset.mapLabelSlot;
+        const hit = (otherItem != null && items.has(otherItem))
+          || (otherSlot && otherSlot === target)
+          || (otherSlot && (controlAssign[otherSlot] || []).some(idx => items.has(idx)));
+        other.classList.toggle("map-hl", !!on && !!hit);
+      });
+    };
+    panelEl.querySelectorAll("[data-map-item],[data-map-slot]").forEach(el => {
+      const side = el.dataset.mapSide;
+      const token = el.dataset.mapItem != null
+        ? { kind: "item", idx: Number(el.dataset.mapItem) }
+        : { kind: "slot", key: el.dataset.mapSlot };
+      el.addEventListener("click", () => chooseMapControl(token, side));
+      el.addEventListener("keydown", e => {
+        if (e.key === "Enter" || e.key === " "){ e.preventDefault(); chooseMapControl(token, side); }
+      });
+      el.addEventListener("pointerenter", () => highlight(el, true));
+      el.addEventListener("pointerleave", () => highlight(el, false));
+      el.addEventListener("focus", () => highlight(el, true));
+      el.addEventListener("blur", () => highlight(el, false));
+    });
+    panelEl.querySelectorAll("[data-map-select]").forEach(sel =>
+      sel.addEventListener("change", () => {
+        mapWindow[sel.dataset.mapSelect] = sel.value;
+        mapWindow.selected = null;
+        mapWindow.status = `${mapDeviceLabel(mapWindow.left)} ↔ ${mapDeviceLabel(mapWindow.right)}. Hover a button to see its correspondence; click two buttons to swap or move a control.`;
+        renderMappingWindow(true);
+      }));
+    panelEl.querySelectorAll("[data-map-close]").forEach(btn =>
+      btn.addEventListener("click", () => closeMappingWindow()));
+    if (activeFocus)
+      panelEl.querySelector(`[data-map-focus="${CSS.escape(activeFocus)}"]`)?.focus();
+  }
+  function openMappingWindow(){
+    if (!(typeof IS_ADMIN !== "undefined" && IS_ADMIN) || !mapIsNeoGeo()) return;
+    if (mapWindow){ renderMappingWindow(true); return; }
+    const el = document.createElement("div");
+    el.className = "go-mapback";
+    el.innerHTML = `<div class="go-mappanel" role="dialog" aria-modal="true" aria-label="Mapping: ${esc(entryLabel(activeEntry))}"></div>`;
+    el.addEventListener("click", e => { if (e.target === el) closeMappingWindow(); });
+    back.appendChild(el);
+    mapWindow = { el, left: "neogeo-arc", right: visualMode === "pad" ? "pad" : "pocket",
+      selected: null, signature: "",
+      status: "Choose a device in each column. Hover a button to see its correspondence; click two buttons to swap or move a control." };
+    renderMappingWindow(true);
+    el.querySelector("[data-map-select='left']")?.focus();
+  }
+  function closeMappingWindow(focus = true){
+    if (!mapWindow) return;
+    mapWindow.el.remove();
+    mapWindow = null;
+    if (focus) mappingBtn?.focus();
+  }
   const wireDips = () => dipBox.querySelectorAll("[data-godip]").forEach(sel => {
     const v = activeC.vars[Number(sel.dataset.godip)];
     sel.classList.toggle("changed", Number(sel.value) !== Number(savedDips[sel.dataset.godip]));
@@ -4008,12 +4419,13 @@ async function openGameOptions(r, coreContext = null){
   onKey = e => {
     if (e.key === "Escape"){
       e.preventDefault(); e.stopPropagation();
-      if (renameEditor) closeRename(false);
+      if (mapWindow) closeMappingWindow();
+      else if (renameEditor) closeRename(false);
       else if (selectedControl !== null){ selectedControl = null; stopCarry(); renderControls(swapHint); }
       else done();
     } else if ((e.key === "ArrowLeft" || e.key === "ArrowRight") && !e.altKey && !e.ctrlKey && !e.metaKey){
       const target = e.target;
-      if (renameEditor || target?.closest?.("input,select,textarea,[contenteditable]")) return;
+      if (mapWindow || renameEditor || target?.closest?.("input,select,textarea,[contenteditable]")) return;
       e.preventDefault(); e.stopPropagation();
       const modes = ["pocket", "pad",
         ...(typeof IS_ADMIN !== "undefined" && IS_ADMIN ? ["arcade"] : [])];
@@ -4027,6 +4439,7 @@ async function openGameOptions(r, coreContext = null){
     setVisualMode(b.dataset.govisualmode);
     if (b.blur) b.blur();
   }));
+  mappingBtn.addEventListener("click", openMappingWindow);
   loadEntry(activeEntry, currentHint());
 }
 function openCoreSettings(pid, core){
@@ -5620,7 +6033,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-16 22:23";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-16 22:43";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
 // The version used to live only in the Games table Screenshot header:
 // invisible in the Cores view, in grid mode, and with the Screenshot
 // column hidden (Syl, 2026-12-16: "je vois plus le numéro de version").
