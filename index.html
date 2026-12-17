@@ -6123,7 +6123,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-17 12:35";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-17 12:53";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
 // The version used to live only in the Games table Screenshot header:
 // invisible in the Cores view, in grid mode, and with the Screenshot
 // column hidden (Syl, 2026-12-16: "je vois plus le numéro de version").
@@ -14386,9 +14386,11 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   // Space Invaders): 8 versions across bazset, finn2k1 and
   // opengateware, 11 version x core copies in all. A copy is
   // installed only when its core, its exact instance JSON and its
-  // ROM are present on that core's platform. Checked copies will
-  // be present; unchecked installed copies lose only their JSON,
-  // ROM and finn2k1 .sys annex. Multicores and settings stay.
+  // ROM are present on that core's platform. Like the normal
+  // versions popup, (Re)install selected installs/repairs every
+  // checked copy and Remove selected removes only checked
+  // installed copies (their JSON, ROM and finn2k1 .sys annex).
+  // Multicores and settings stay.
   // Non-admin behaviour is unchanged.
   const VC_PROTO_CORES = [
     { pid: "segasystem12", realPid: "segasys12", coreId: "bazset.SegaSystem12",
@@ -14469,12 +14471,19 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       const finish = value => { if (!settled){ settled = true; resolve(value); } };
       const pop = openPilotPopup("Versions × cores — " + g.title,
         [{ label: "Cancel" }], () => finish(null));
+      const anyInstalled = states.some(x => x.installed);
+      const removeBtn = document.createElement("button");
+      removeBtn.type = "button"; removeBtn.className = "pp-verremove pp-protoremove danger";
       const go = document.createElement("button");
-      go.type = "button"; go.className = "pp-vergo pp-protogo";
+      go.type = "button"; go.className = "pp-vergo pp-verinstall pp-protogo";
+      if (anyInstalled) pop.acts.append(removeBtn);
       pop.acts.append(go);
       const intro = document.createElement("div"); intro.className = "pp-note";
-      intro.textContent = "Admin prototype. Checked copies will be present; unchecked installed copies will be removed. "
-        + "Each copy is one version on one core: removing it deletes only that copy's instance JSON and ROM. "
+      intro.textContent = "Admin prototype. Each copy is one version on one core. "
+        + (anyInstalled
+          ? "Installed copies are selected. Check any other copies to install, then use (Re)install selected; or use Remove selected to remove the selected installed copies. "
+          : "All copies are selected. Uncheck any you do not want to install. ")
+        + "Removing a copy deletes only that copy's instance JSON and ROM. "
         + "The multicores and their settings stay on the card."
         + (scopePid ? " This core page shows only this core's copies." : "");
       pop.body.appendChild(intro);
@@ -14484,7 +14493,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       const boxes = states.map(state => {
         const lab = document.createElement("label"); lab.className = "ask-check pp-protorow";
         const cb = document.createElement("input"); cb.type = "checkbox";
-        cb.checked = state.installed;
+        cb.checked = !anyInstalled || state.installed;
         cb.dataset.coreid = state.coreId;
         cb.dataset.set = state.v.set || "";
         cb.setAttribute("aria-label", g.title + " " + (state.v.label || state.v.set)
@@ -14510,22 +14519,29 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
         return { state, cb };
       });
       const sync = () => {
-        const changes = boxes.filter(({ state, cb }) =>
-          cb.checked !== state.installed || (cb.checked && state.installed && !state.complete)).length;
-        go.textContent = "Apply changes" + (changes ? " (" + changes + ")" : "");
-        go.disabled = !changes;
+        const selected = boxes.filter(({ cb }) => cb.checked);
+        const installN = selected.length;
+        const removeN = selected.filter(({ state }) => state.installed).length;
+        go.textContent = (anyInstalled ? "(Re)install selected" : "Install selected")
+          + (installN ? " (" + installN + ")" : "");
+        go.disabled = !installN;
+        removeBtn.textContent = "Remove selected" + (removeN ? " (" + removeN + ")" : "");
+        removeBtn.disabled = !removeN;
       };
       boxes.forEach(({ cb }) => cb.addEventListener("change", sync));
-      go.addEventListener("click", () => {
-        finish(boxes.filter(({ cb }) => cb.checked).map(({ state }) => state));
+      const choose = mode => {
+        const selected = boxes.filter(({ state, cb }) =>
+          cb.checked && (mode !== "remove" || state.installed)).map(({ state }) => state);
+        finish({ mode, selected });
         pop.dismiss();
-      });
+      };
+      removeBtn.addEventListener("click", () => choose("remove"));
+      go.addEventListener("click", () => choose("install"));
       sync();
     });
   }
-  async function removeVcProtoCopies(g, states, desired){
-    const keyOfState = x => x.v.set + "|" + x.coreId;
-    const toRemove = states.filter(x => x.installed && !desired.has(keyOfState(x)));
+  async function removeVcProtoCopies(g, selected){
+    const toRemove = selected.filter(x => x.installed);
     for (const state of toRemove){
       batchLog("— Removing " + g.title + " " + (state.v.label || state.v.set)
         + " copy on " + state.coreId + " —");
@@ -14759,16 +14775,14 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     if (vcProto(g)){
       const states = await vcProtoStates(g, scopePid);
       const choice = await chooseVersionCores(g, states, scopePid);
-      if (choice){
-        const keyOfState = x => x.v.set + "|" + x.coreId;
-        const desired = new Set(choice.map(keyOfState));
-        const toInstall = states.filter(x => desired.has(keyOfState(x))
-          && (!x.installed || !x.complete));
-        if (toInstall.length && !LIB && toInstall.some(x => !x.romThere)){
+      if (choice && choice.selected.length){
+        if (choice.mode === "remove"){
+          await removeVcProtoCopies(g, choice.selected);
+        } else if (!LIB && choice.selected.some(x => !x.romThere)){
           askAlert("Pick your ROM library in the sidebar first.");
         } else {
           const failed = [];
-          for (const state of toInstall){
+          for (const state of choice.selected){
             const version = { ...state.v, cores: [state.platform],
               label: (state.v.label || state.v.set) + " · " + state.coreId,
               _protoPid: state.pid, _protoCoreId: state.coreId };
@@ -14777,8 +14791,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
               failed.push({ v: version, errs: cap.errs });
             for (const core of VC_PROTO_CORES) invalidateScan(core.pid, true);
           }
-          installFailedPopups(g, failed, toInstall.length);
-          await removeVcProtoCopies(g, states, desired);
+          installFailedPopups(g, failed, choice.selected.length);
         }
       }
     } else if (versions.length >= 1){
