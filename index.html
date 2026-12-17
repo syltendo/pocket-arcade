@@ -6015,7 +6015,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-17 08:28";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-17 08:34";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
 // The version used to live only in the Games table Screenshot header:
 // invisible in the Cores view, in grid mode, and with the Screenshot
 // column hidden (Syl, 2026-12-16: "je vois plus le numéro de version").
@@ -7762,7 +7762,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
         catch (e) {
           if (++probeFails.sd >= 2){
             probeFails.sd = 0;
-            batchLog("SD card disconnected — pick it again in the sidebar when it is back.", "err");
+            askAlert("SD card disconnected — pick it again in the sidebar when it is back.");
             unmountSD(false);
           }
         }
@@ -7775,7 +7775,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
             LIB = null; LIBINDEX = null; LIBNEOSTEMS = null;
             setStatus(); refreshRowStates();
             if (CUR) window.pilotOnShow(CUR);
-            batchLog("ROM library folder disconnected — pick it again in the sidebar when it is back.", "err");
+            askAlert("ROM library folder disconnected — pick it again in the sidebar when it is back.");
           }
         }
       }
