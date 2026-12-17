@@ -6130,7 +6130,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-17 13:49";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-17 14:17";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
 // The version used to live only in the Games table Screenshot header:
 // invisible in the Cores view, in grid mode, and with the Screenshot
 // column hidden (Syl, 2026-12-16: "je vois plus le numéro de version").
@@ -7586,6 +7586,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   .pp-protovermain{flex:1;min-width:0}
   .pp-protosummary{color:var(--muted);font-size:12.5px;margin:6px 2px 0;line-height:1.45}
   .ask-actions button[hidden]{display:none}
+  .ask-actions .pp-protoback{margin-right:auto}
   .ask-actions .pp-vergo{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
   .ask-actions .pp-vergo.danger,.ask-actions .pp-verremove.danger{background:#c0392b;border-color:#c0392b;color:#fff;font-weight:600}
   .ask-actions .pp-vergo:disabled,.ask-actions .pp-verremove:disabled{opacity:.45;cursor:default}
@@ -14424,6 +14425,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   // versions popup, Install selected installs/repairs every
   // checked copy and Remove selected removes only checked
   // installed copies (their JSON, ROM and finn2k1 .sys annex).
+  // A ROM shared by another installed core is kept.
   // Multicores and settings stay.
   // Non-admin behaviour is unchanged.
   const VC_PROTO_CORES = [
@@ -14510,6 +14512,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
         : "Choose a core — " + g.title,
         [{ label: "Cancel" }], () => finish(null));
       const titleEl = pop.panel.querySelector(".pp-head h3");
+      const cancelBtn = pop.acts.querySelector(".ask-cancel");
       const anyCoreInstalled = states.some(x => x.coreInstalled);
       const backBtn = document.createElement("button");
       backBtn.type = "button"; backBtn.className = "pp-protoback";
@@ -14548,6 +14551,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
         .filter(x => selectionByCore.get(selectedCoreId).has(x.v.set));
       function sync(){
         if (step === "core"){
+          cancelBtn.hidden = false;
           backBtn.hidden = true; removeBtn.hidden = true;
           go.hidden = false; go.textContent = "Next";
           go.disabled = !selectedCoreId;
@@ -14556,6 +14560,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
         const selected = selectedStates();
         const installN = selected.length;
         const removeN = selected.filter(x => x.installed).length;
+        cancelBtn.hidden = true;
         backBtn.hidden = !!scopedCore;
         removeBtn.hidden = !coreStates().some(x => x.installed);
         go.hidden = false;
@@ -14581,10 +14586,8 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
         const stepEl = document.createElement("div"); stepEl.className = "pp-protostep";
         stepEl.textContent = "Step 1 of 2 · Core";
         const intro = document.createElement("div"); intro.className = "pp-note";
-        intro.textContent = "Admin prototype. Choose the core first; "
-          + "the next step lists only the versions available on that core. "
-          + "Some versions exist on several cores — each core keeps its own copy, "
-          + "so come back here to manage another core.";
+        intro.textContent = "This game is available on several cores, "
+          + "so choose a core first.";
         pop.body.append(stepEl, intro);
         if (!anyCoreInstalled){
           const ask = document.createElement("div"); ask.className = "pp-corefirstask";
@@ -14657,7 +14660,6 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
         const core = cores.find(c => c.coreId === selectedCoreId);
         const list = coreStates();
         const coreThere = list.some(x => x.coreInstalled);
-        const anyInstalled = list.some(x => x.installed);
         titleEl.textContent = "Versions — " + g.title + " · " + core.label;
         pop.body.innerHTML = "";
         const stepEl = document.createElement("div"); stepEl.className = "pp-protostep";
@@ -14665,13 +14667,10 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
           ? "Core page · Versions on " + core.label
           : "Step 2 of 2 · Versions on " + core.label;
         const intro = document.createElement("div"); intro.className = "pp-note";
-        intro.textContent = "Admin prototype. Only the versions available on "
-          + core.label + " (" + core.coreId + ") are listed. "
-          + (anyInstalled
-            ? "Installed copies are selected. Check any other versions to install them too, then use Install selected; or use Remove selected to remove the selected installed copies. "
-            : "No copy is installed on this core yet, so every version is selected. Uncheck any you do not want. ")
+        intro.textContent = "Only the versions available on "
+          + core.coreId + " are listed. "
           + "Removing a copy deletes only that copy's instance JSON and ROM. "
-          + "The multicores and their settings stay on the card.";
+          + "A ROM shared by another installed core is kept.";
         pop.body.append(stepEl, intro);
         if (!coreThere){
           const ask = document.createElement("div"); ask.className = "pp-corefirstask";
@@ -14734,6 +14733,18 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   }
   async function removeVcProtoCopies(g, selected){
     const toRemove = selected.filter(x => x.installed);
+    const removing = new Set(toRemove.map(x => x.coreId + "|" + x.v.set));
+    const allStates = await vcProtoStates(g, null).catch(() => selected);
+    const sharedRomPaths = new Set();
+    for (const state of allStates){
+      if (!state.installed || removing.has(state.coreId + "|" + state.v.set)) continue;
+      for (const path of state.romPaths || []){
+        sharedRomPaths.add(("Assets/" + state.realPid + "/" + path).toLowerCase());
+        if (state.coreId === "finn2k1.SEGASYS1")
+          sharedRomPaths.add(("Assets/" + state.realPid + "/"
+            + path.replace(/\.rom$/i, ".sys")).toLowerCase());
+      }
+    }
     for (const state of toRemove){
       batchLog("— Removing " + g.title + " " + (state.v.label || state.v.set)
         + " copy on " + state.coreId + " —");
@@ -14742,6 +14753,11 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
         ...(state.coreId === "finn2k1.SEGASYS1"
           ? state.romPaths.map(p => p.replace(/\.rom$/i, ".sys")) : [])];
       for (const rel of [...new Set(paths)]){
+        if (sharedRomPaths.has(("Assets/" + state.realPid + "/" + rel).toLowerCase())){
+          batchLog("Kept shared ROM file: Assets/" + state.realPid + "/" + rel
+            + " (another installed core uses it).", "ok");
+          continue;
+        }
         const parts = ["Assets", state.realPid, ...rel.split("/")];
         const dir = await getDir(SD, parts.slice(0, -1), false);
         const fh = dir && await getFileH(dir, parts[parts.length - 1]);
