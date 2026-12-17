@@ -2978,7 +2978,6 @@ function pocketVisualSvg(r, c, mapOverride, selectedKey, renamedMap, displayRati
       : `<text class="go-screentitle" x="380" y="216">${esc(title)}</text>`)
     + `<path class="go-divider" d="M230 346h300"/>`
     + `<path class="go-dpad" d="M281.5 373.5h25v25h25v25h-25v25h-25v-25h-25v-25h25z"/>`
-    + `<line class="go-leader fixed" x1="256.5" y1="411" x2="202" y2="411"/><text class="go-lab fixed" x="194" y="412" text-anchor="end">${esc((c.stick || "Joystick").replace(" joystick", ""))}</text>`
     + btn("Y", 459, 380) + btn("X", 429, 410) + btn("A", 489, 410) + btn("B", 459, 440)
     + (map.Y ? leader(470, 369, 548, 352, "Y") + lab("Y", 556, 353, "start") : "")
     + (map.X ? leader(417, 421, 376, 462, "X") + lab("X", 368, 463, "end") : "")
@@ -3037,7 +3036,6 @@ function padVisualSvg(r, c, mapOverride, selectedKey, renamedMap, displayRatio){
     + `<path class="go-body" d="M128 72C200 58 320 74 380 74C440 74 560 58 632 72C685 100 718 170 716 262C714 340 678 396 606 397C528 398 468 338 380 333C292 338 232 398 154 397C82 396 46 340 44 262C42 170 75 100 128 72Z"/>`
     + `<circle class="go-ring" cx="202" cy="209" r="74"/>`
     + `<path class="go-dpad" d="M181 145h42v43h43v42h-43v43h-42v-43h-43v-42h43z"/>`
-    + `<line class="go-leader fixed" x1="138" y1="209" x2="100" y2="209"/><text class="go-lab fixed" x="92" y="210" text-anchor="end">${esc((c.stick || "Joystick").replace(" joystick", ""))}</text>`
     + `<rect class="go-btn${map.Start ? " on" : " empty"} swap${selectedKey === "Start" ? " selected" : ""}"${btnAttrs("Start", "start")} x="354" y="200" width="52" height="19" rx="9"/>`
     + (map.Start ? leader(380, 200, 380, 178, "Start") + lab("Start", 380, 164, "middle") : "")
     + `<circle class="go-btn unavailable" cx="333" cy="278" r="17"/><circle class="go-btn unavailable" cx="427" cy="278" r="17"/>`
@@ -6033,7 +6031,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-16 22:43";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-16 22:59";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
 // The version used to live only in the Games table Screenshot header:
 // invisible in the Cores view, in grid mode, and with the Screenshot
 // column hidden (Syl, 2026-12-16: "je vois plus le numéro de version").
