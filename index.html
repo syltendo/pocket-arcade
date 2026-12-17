@@ -739,6 +739,13 @@
   .go-dip select{font:inherit;font-size:13px;font-weight:600;max-width:52%;text-align:right;background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:7px;padding:3px 6px;cursor:pointer}
   .go-dip select:hover,.go-dip select:focus{border-color:var(--accent);outline:none}
   .go-dip select.changed{border-color:var(--accent);color:var(--accent)}
+  /* Display Modes inside Settings, under DIP (Syl, 2026-12-16):
+     admin only while reworked; hover previews on the Pocket /
+     monitor screen at right, Save writes the core video.json. */
+  .go-dm{margin-top:20px;border-top:1px solid var(--line);padding-top:16px}
+  .go-dmintro{color:var(--muted);font-size:12.5px;line-height:1.5;margin:0 0 10px}
+  .go-dm .pp-dmlist{max-height:none;overflow:visible}
+  .go-dm .pp-dmrow input:disabled{cursor:default}
   .go-src{margin-top:11px;color:var(--muted);font-size:12px}
   .go-actions{display:flex;justify-content:space-between;gap:12px;margin-top:16px}.go-actions-right{display:flex;gap:10px}
   .go-actions button{font:inherit;font-size:14px;font-weight:600;padding:9px 18px;border-radius:9px;border:1px solid var(--accent);background:var(--accent);color:#fff;cursor:pointer}
@@ -3097,6 +3104,7 @@ async function openGameOptions(r){
     + `</div>`
     + `<div class="go-sec"><label class="go-version"><span>Version / core</span><select data-goversion aria-label="Version / core">${entries.map(e => `<option value="${e._id}"${e === activeEntry ? " selected" : ""}>${esc(entryLabel(e))}</option>`).join("")}</select></label>`
     + `<div class="go-dipscroll"><h4>DIP switches / core options <span class="go-secscope" data-godipscope></span></h4><div class="go-grid" data-godips></div>`
+    + `<div data-godisplaymodes></div>`
     + `<div class="go-src" data-gosrc></div><div class="go-src" data-gocard></div></div></div></div>`
     + `<div class="go-actions"><button type="button" class="go-reset" data-goreset disabled>Reset options</button><span class="go-actions-right"><button type="button" class="go-cancel" data-goclose>Cancel</button><button type="button" class="go-save" data-gosave disabled title="Mount your SD card and install this game/core to save">Save</button></span></div>`;
   const visual = panel.querySelector("[data-govisual]"), dipBox = panel.querySelector("[data-godips]"),
@@ -3104,7 +3112,138 @@ async function openGameOptions(r){
         versionSel = panel.querySelector("[data-goversion]"), srcBox = panel.querySelector("[data-gosrc]"),
         cardBox = panel.querySelector("[data-gocard]"), scopeBox = panel.querySelector("[data-goscope]"),
         dipScopeBox = panel.querySelector("[data-godipscope]"), otherBox = panel.querySelector("[data-goother]"),
+        dmBox = panel.querySelector("[data-godisplaymodes]"),
         saveBtn = panel.querySelector("[data-gosave]");
+  /* Display Modes under DIP (Syl, 2026-12-16), admin only while
+     reworked. Core-level video.json draft, shared mechanism with
+     the core-page popup through the pilot bridges; hover previews
+     directly in the Pocket / monitor screen at right. */
+  const dmDrafts = new Map();
+  let dmLoadToken = 0, dmPreviewToken = 0;
+  const dmCoreId = () => activeEntry.coreDir || activeEntry.core;
+  const dmDraft = () => dmDrafts.get(dmCoreId()) || null;
+  const dmTotal = d => d && d.state ? d.active.size + d.state.unknownCount : 0;
+  const dmIsDirty = d => !!d && !!d.state && ((d.state.inferred && d.touched)
+    || d.active.size !== d.original.size || [...d.active].some(id => !d.original.has(id)));
+  const applyDmPreview = () => {
+    const d = dmDraft(), img = visual.querySelector(".go-shot");
+    if (!img || !d || d.previewId == null) return;
+    img.dataset.dmMode = "0x" + d.previewId.toString(16).padStart(2, "0");
+    if (d.previewUrl){ img.removeAttribute("onload"); img.setAttribute("href", d.previewUrl); img.setAttribute("class", "go-shot"); }
+    else if (d.previewCls) img.setAttribute("class", "go-shot " + d.previewCls);
+  };
+  const dmSummaryHtml = d => {
+    const total = dmTotal(d);
+    return `<b>${total}</b> of 16 display modes selected`
+      + (d.state.unknownCount ? ` (including ${d.state.unknownCount} unknown mode${d.state.unknownCount === 1 ? "" : "s"} kept as-is)` : "")
+      + (total > 16 ? `<br><span class="pp-dmwarn">Cores only support up to 16 display modes.</span>` : "");
+  };
+  const updateDmSummary = () => {
+    const d = dmDraft(), el = dmBox.querySelector("[data-godmsummary]");
+    if (d && el) el.innerHTML = dmSummaryHtml(d);
+  };
+  const previewDm = async mode => {
+    const d = dmDraft(); if (!d || !mode) return;
+    d.previewId = mode.id; d.previewCls = mode.cls;
+    dmBox.querySelectorAll(".pp-dmrow").forEach(row =>
+      row.classList.toggle("previewing", Number(row.dataset.godm) === mode.id));
+    const token = ++dmPreviewToken;
+    const snap = (r.snap || r.tsnap) ? snapUrl(r.snap || r.tsnap) : "";
+    let result = null;
+    try { result = snap && typeof window.pilotDisplayModePreview === "function"
+      ? await window.pilotDisplayModePreview(dmCoreId(), snap, r.dar || "", mode.id) : null; } catch (e) {}
+    if (token !== dmPreviewToken || dmDraft() !== d || !back.isConnected) return;
+    d.previewUrl = result?.url || null;
+    const note = dmBox.querySelector("[data-godmnote]");
+    if (note && result?.note) note.textContent = result.note;
+    applyDmPreview();
+    swapStatus.textContent = `${mode.name} preview — ${d.active.has(mode.id) ? "enabled" : "disabled"} for ${dmCoreId()} (whole core). Hover another mode, tick modes, then Save.`;
+  };
+  const renderDmSection = () => {
+    if (!(typeof IS_ADMIN !== "undefined" && IS_ADMIN) || typeof window.pilotDisplayModesState !== "function"){
+      dmBox.innerHTML = ""; return;
+    }
+    const d = dmDraft();
+    if (!d || !d.state){
+      dmBox.innerHTML = `<div class="go-dm"><h4>Display modes <span class="go-secscope">· whole core</span></h4><div class="go-empty">Loading display modes…</div></div>`;
+      return;
+    }
+    const st = d.state, ro = st.fileState !== "ok";
+    let lastGroup = "", groups = "";
+    for (const mode of st.modes){
+      if (mode.group !== lastGroup){
+        if (lastGroup) groups += `</div>`;
+        lastGroup = mode.group;
+        groups += `<div class="pp-dmgroup" data-group="${esc(mode.group)}"><h4>${esc(mode.group)}</h4>`;
+      }
+      groups += `<div class="pp-dmrow${d.previewId === mode.id ? " previewing" : ""}" tabindex="0" data-godm="${mode.id}" data-name="${esc(mode.name.toLowerCase())}" aria-label="Preview ${esc(mode.name)}"><input type="checkbox" data-godmcheck="${mode.id}" aria-label="Enable ${esc(mode.name)}"${d.active.has(mode.id) ? " checked" : ""}${ro ? " disabled" : ""}><span class="pp-dmname">${esc(mode.name)}</span><span class="pp-dmid">0x${mode.id.toString(16).padStart(2, "0")}</span></div>`;
+    }
+    if (lastGroup) groups += `</div>`;
+    const fileNote = st.fileState === "nosd" ? "Preview only: pick the SD card first to save display modes for this core."
+      : st.fileState === "missing" ? "This core has no video.json on the card, so display modes cannot be saved for it. Preview only."
+      : st.fileState === "invalid" ? "This core's video.json could not be read as a valid video definition, so nothing will be overwritten. Preview only."
+      : `Written to Cores/${dmCoreId()}/video.json on Save, for the whole core. Preview follows Analogue's documented display-mode behaviour; exact shader values are not published.`
+        + (st.inferred ? " No display_modes list is declared yet; the current selection is inferred from the scaler modes." : "");
+    dmBox.innerHTML = `<div class="go-dm"><h4>Display modes <span class="go-secscope">· whole core</span></h4>`
+      + `<p class="go-dmintro">Hover a mode to preview it on the Pocket / monitor screen. Tick the modes this core should offer, then Save. Nothing is written before Save.</p>`
+      + `<input class="pp-dmsearch" type="search" placeholder="Filter display modes…" aria-label="Filter display modes" data-godmsearch>`
+      + `<div class="pp-dmlist">${groups}</div>`
+      + `<div class="pp-dmsummary" data-godmsummary>${dmSummaryHtml(d)}</div>`
+      + `<div class="pp-dmnote" data-godmnote></div>`
+      + `<div class="pp-dmnote${ro ? " pp-dmwarn" : ""}">${esc(fileNote)}</div></div>`;
+    const modeOf = id => st.modes.find(m => m.id === Number(id));
+    dmBox.querySelectorAll(".pp-dmrow").forEach(row => {
+      const mode = modeOf(row.dataset.godm), cb = row.querySelector("[data-godmcheck]");
+      row.addEventListener("pointermove", e => {
+        if ((e.pointerType === "mouse" || e.pointerType === "pen") && d.previewId !== mode.id) previewDm(mode);
+      });
+      row.addEventListener("focusin", () => previewDm(mode));
+      row.addEventListener("click", e => { if (e.target !== cb) previewDm(mode); });
+      row.addEventListener("keydown", e => {
+        if (e.target === cb) return;
+        if (e.key === "Enter" || e.key === " "){ e.preventDefault(); previewDm(mode); }
+      });
+      cb.addEventListener("change", () => {
+        if (cb.checked) d.active.add(mode.id); else d.active.delete(mode.id);
+        d.touched = true; updateDmSummary(); previewDm(mode); renderControls();
+      });
+    });
+    dmBox.querySelector("[data-godmsearch]").addEventListener("input", e => {
+      const q = e.target.value.trim().toLowerCase();
+      dmBox.querySelectorAll(".pp-dmgroup").forEach(box => {
+        let any = false;
+        box.querySelectorAll(".pp-dmrow").forEach(row => {
+          const show = !q || row.dataset.name.includes(q) || box.dataset.group.toLowerCase().includes(q);
+          row.style.display = show ? "" : "none"; if (show) any = true;
+        });
+        box.style.display = any ? "" : "none";
+      });
+    });
+  };
+  const loadDm = async entry => {
+    const token = ++dmLoadToken;
+    if (!(typeof IS_ADMIN !== "undefined" && IS_ADMIN) || typeof window.pilotDisplayModesState !== "function"){
+      dmBox.innerHTML = ""; return;
+    }
+    const coreId = entry.coreDir || entry.core;
+    let d = dmDrafts.get(coreId);
+    if (!d){ d = { state: null, active: new Set(), original: new Set(), touched: false, previewId: null, previewUrl: null, previewCls: "" };
+      dmDrafts.set(coreId, d); }
+    renderDmSection();
+    if (!d.state){
+      let state = null;
+      try { state = await window.pilotDisplayModesState(coreId); } catch (e) {}
+      if (token !== dmLoadToken || activeEntry !== entry || !back.isConnected) return;
+      if (!state){ dmBox.innerHTML = ""; return; }
+      d.state = state; d.active = new Set(state.active); d.original = new Set(state.active);
+    }
+    renderDmSection();
+    const initial = d.state.modes.find(m => m.id === 0x10 && d.active.has(0x10))
+      || d.state.modes.find(m => d.active.has(m.id)) || d.state.modes[0];
+    if (d.previewId == null) previewDm(initial);
+    else { applyDmPreview(); const cur = d.state.modes.find(m => m.id === d.previewId); if (cur) previewDm(cur); }
+    renderControls();
+  };
   const closeRename = (commit = true) => {
     if (!renameEditor) return;
     const { key, oldName, input, wrap } = renameEditor;
@@ -3156,18 +3295,25 @@ async function openGameOptions(r){
       : pocketVisualSvg(r, activeC, controlMap, selectedControl, renamedControls, displayRatio);
     panel.querySelectorAll("[data-govisualmode]").forEach(b =>
       b.setAttribute("aria-pressed", String(b.dataset.govisualmode === visualMode)));
+    applyDmPreview();
     if (status) swapStatus.textContent = status;
     const controlsDirty = JSON.stringify(controlAssign) !== JSON.stringify(savedAssign)
       || JSON.stringify(controlNames) !== JSON.stringify(savedNames);
     const dipsDirty = JSON.stringify(dipMap) !== JSON.stringify(savedDips);
-    const dirty = controlsDirty || dipsDirty || resetRequested;
+    const settingsDirty = controlsDirty || dipsDirty || resetRequested;
+    const dmD = dmDraft(), dmDirty = dmIsDirty(dmD), dmOver = dmDirty && dmTotal(dmD) > 16;
+    const dirty = settingsDirty || dmDirty;
     const needsInstance = (activeEntry.input?.[1] === 2 || activeEntry.interact?.[1] === 2);
     const canWrite = !!(cardState && cardState.mounted && !cardState.legacy
       && (needsInstance ? cardState.instanceExists : cardState.coreInstalled));
-    saveBtn.disabled = saving || !dirty || !canWrite;
+    const canWriteDm = !!(dmD && dmD.state && dmD.state.fileState === "ok"
+      && cardState && cardState.mounted && cardState.coreInstalled && !dmOver);
+    saveBtn.disabled = saving || !dirty || (settingsDirty && !canWrite) || (dmDirty && !canWriteDm);
     saveBtn.title = saving ? "Saving…"
+      : dmOver ? "Cores only support up to 16 display modes"
+      : dmDirty && dmD.state.fileState !== "ok" ? "Display modes cannot be saved for this core"
       : !cardState?.mounted ? "Mount your SD card to save"
-      : needsInstance && !cardState.instanceExists ? "Install this version on the SD card to save its settings"
+      : settingsDirty && needsInstance && !cardState.instanceExists ? "Install this version on the SD card to save its settings"
       : !cardState.coreInstalled ? "Install this core on the SD card to save its settings"
       : dirty ? "Write these settings to the SD card" : "No changes to save";
     resetBtn.disabled = saving || (selectedControl === null && !resetRequested
@@ -3356,6 +3502,7 @@ async function openGameOptions(r){
     selectedControl = null; stopCarry();
     versionSel.value = entry._id;
     dipBox.innerHTML = dipsHtml(); wireDips();
+    loadDm(entry);
     const inScope = entry.input?.[1] || 0, dipScope = entry.interact?.[1] || 0;
     scopeBox.textContent = inScope === 2 || dipScope === 2
       ? (inScope === 1 || dipScope === 1 ? "Version + whole core" : "This version")
@@ -3404,6 +3551,15 @@ async function openGameOptions(r){
     const controlsDirty = resetRequested
       || JSON.stringify(controlAssign) !== JSON.stringify(savedAssign)
       || JSON.stringify(controlNames) !== JSON.stringify(savedNames);
+    const dipsDirtySave = resetRequested || JSON.stringify(dipMap) !== JSON.stringify(savedDips);
+    const settingsDirtySave = controlsDirty || dipsDirtySave;
+    const dmD = dmDraft(), dmDirtySave = dmIsDirty(dmD);
+    if (dmDirtySave){
+      const newlyNeedsCore = dmD.state.modes.filter(m => m.needsCore && dmD.active.has(m.id) && !dmD.original.has(m.id));
+      if (newlyNeedsCore.length && !(await askConfirm(
+        newlyNeedsCore.map(m => m.name).join(" and ") + " requires the core to be updated. Turn "
+        + (newlyNeedsCore.length === 1 ? "it" : "them") + " on anyway?", "Turn on"))) return;
+    }
     saving = true; versionSel.disabled = true; renderControls("Saving settings to the SD card…");
     try {
       const targetOf = idx => Object.keys(controlAssign).find(k => k !== "__other" && controlAssign[k].includes(idx)) || null;
@@ -3420,18 +3576,31 @@ async function openGameOptions(r){
           val: Number(dipMap[i]), savedVal: Number(savedDips[i]),
           defaultVal: Number(defaultDips[i]), persist: !!v[5], options: v[4].length })),
       };
-      const result = await window.pilotSaveSettings(payload);
-      if (!result?.ok) throw new Error(result?.message || "Save failed.");
-      savedAssign = cloneAssign(controlAssign); savedNames = { ...controlNames };
-      savedControls = { ...controlMap }; savedDips = { ...dipMap };
-      resetRequested = false; syncControlMap();
-      cardNote = result.message; cardBox.textContent = result.message;
+      const messages = [];
+      let result = null;
+      if (settingsDirtySave){
+        result = await window.pilotSaveSettings(payload);
+        if (!result?.ok) throw new Error(result?.message || "Save failed.");
+        savedAssign = cloneAssign(controlAssign); savedNames = { ...controlNames };
+        savedControls = { ...controlMap }; savedDips = { ...dipMap };
+        resetRequested = false; syncControlMap();
+        messages.push(result.message);
+      }
+      if (dmDirtySave){
+        const dmResult = await window.pilotSaveDisplayModes(dmCoreId(), [...dmD.active]);
+        if (!dmResult?.ok) throw new Error((dmResult?.message || "Display modes were not saved.")
+          + (messages.length ? " Settings already saved: " + messages.join(" ") : ""));
+        dmD.original = new Set(dmD.active); dmD.state.inferred = false; dmD.touched = false;
+        updateDmSummary();
+        messages.push(dmResult.message);
+      }
+      cardNote = messages.join(" "); cardBox.textContent = cardNote;
       const draft = drafts.get(activeEntry._id);
       if (draft) Object.assign(draft, snapshotDraft());
       dipBox.innerHTML = dipsHtml(); wireDips();
-      if (cardState && typeof result.hasPersist === "boolean") cardState.hasPersist = result.hasPersist;
+      if (cardState && result && typeof result.hasPersist === "boolean") cardState.hasPersist = result.hasPersist;
       saving = false; versionSel.disabled = false;
-      renderControls(result.message);
+      renderControls(cardNote);
     } catch (e) {
       saving = false; versionSel.disabled = false;
       renderControls("Save failed: " + (e.message || e));
@@ -5046,7 +5215,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-16 19:18";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-16 19:29";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
 // The version used to live only in the Games table Screenshot header:
 // invisible in the Cores view, in grid mode, and with the Screenshot
 // column hidden (Syl, 2026-12-16: "je vois plus le numéro de version").
@@ -14878,71 +15047,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     ["Other", "Vacuum Fluorescent", 0xe1, false, "dmf-vf"]
   ];
   const isAdminUser = () => typeof IS_ADMIN !== "undefined" && !!IS_ADMIN;
-  async function openDisplayModesPopup(pid, core, collect){
-    if (!isAdminUser()) return;
-    if (document.querySelector(".pp-dmpop")) return;
-    let finish;
-    const closed = new Promise(resolve => { finish = resolve; });
-    let saveDraft = async () => false;
-    const pop = openPilotPopup("Display Modes — " + core.coreId, [
-      { label: "Cancel" },
-      { label: "Save", primary: true, onClick: () => saveDraft() }
-    ], () => finish());
-    pop.panel.classList.add("pp-dmpop");
-    const saveBtn = pop.acts.querySelector(".pilot-imgpop-done");
-    saveBtn.disabled = true;
-    pop.body.innerHTML = '<div class="pp-dmintro">Loading the core video settings…</div>';
-    const parts = ["Cores", core.coreId, "video.json"];
-    let vj = null, video = null, fileState = "missing";
-    if (SD){
-      const text = await readCardText(parts);
-      if (text !== null){
-        try {
-          vj = JSON.parse(text);
-          if (vj && vj.video && typeof vj.video === "object" && !Array.isArray(vj.video)){
-            video = vj.video; fileState = "ok";
-          } else fileState = "invalid";
-        } catch (e) { fileState = "invalid"; }
-      }
-    } else fileState = "nosd";
-    const knownIds = new Set(DMODES.map(m => m[2]));
-    const declared = video && Array.isArray(video.display_modes) ? video.display_modes : null;
-    const unknownModes = [];
-    const active = new Set();
-    if (declared){
-      for (const entry of declared){
-        const id = entry && typeof entry === "object" ? parseInt(entry.id) : NaN;
-        if (knownIds.has(id)) active.add(id);
-        else unknownModes.push(entry);
-      }
-    } else if (video && (video.scaler_modes || []).some(s => s && s.height > 200 && s.height < 400)){
-      active.add(0x10);
-    }
-    const original = new Set(active);
-    const inferred = !!video && !declared;
-    let snap = null, snapTitle = "", snapDar = "";
-    if (typeof DATA !== "undefined" && DATA){
-      const rec = DATA.find(r => (r.platforms || []).some(p => ppid(p) === pid) && r.snap);
-      if (rec){ snap = snapUrl(rec.snap); snapTitle = rec.title; snapDar = rec.dar || ""; }
-    }
-    pop.body.innerHTML =
-      '<div class="pp-dmintro">Hover a mode to preview it. Tick the modes this core should offer, then Save. Nothing is written before Save.</div>' +
-      '<div class="pp-dmlayout"><div><div class="pp-dmprev"><div class="pp-dmimgwrap">' +
-      (snap ? '<img alt="" crossorigin="anonymous"><canvas class="pp-dmcanvas" hidden></canvas>' : '<div class="pp-dmempty">No screenshot available for preview</div>') +
-      '<div class="scan"></div><div class="pp-dmcap"></div></div></div><div class="pp-dmsummary"></div><div class="pp-dmsim"></div></div>' +
-      '<div><input class="pp-dmsearch" type="search" placeholder="Filter display modes…" aria-label="Filter display modes">' +
-      '<div class="pp-dmlist"></div><div class="pp-dmnote"></div></div></div>';
-    const imgWrap = pop.body.querySelector(".pp-dmimgwrap");
-    if (snapDar) imgWrap.style.aspectRatio = snapDar;
-    const pimg = pop.body.querySelector(".pp-dmprev img");
-    if (pimg) pimg.src = snap;
-    const scan = pop.body.querySelector(".pp-dmprev .scan");
-    const cap = pop.body.querySelector(".pp-dmcap");
-    const summary = pop.body.querySelector(".pp-dmsummary");
-    const list = pop.body.querySelector(".pp-dmlist");
-    const note = pop.body.querySelector(".pp-dmnote");
-    const simNote = pop.body.querySelector(".pp-dmsim");
-    const pcanvas = pop.body.querySelector(".pp-dmcanvas");
+  function dmPreviewer(snap, snapDar, video){
     /* Faithful-as-possible preview (Syl, 2026-12-16), from
        Analogue's video.json doc + Pocket user guide. The doc
        publishes behaviour, not shader values: CRT quantizes the
@@ -15019,16 +15124,37 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       0x23: [[8,52,54],[28,110,108],[96,188,178],[178,238,224]],
       0x61: [[30,32,34],[88,92,94],[154,158,158],[210,214,210]]
     };
-    let dmPixels = null;
+    let dmPixels = null, dmReady = null;
     const clamp255 = v => v < 0 ? 0 : v > 255 ? 255 : v;
-    function renderDmPreview(entry){
-      if (!pcanvas) return;
-      const id = entry[2];
+    const note = id => (DM_SIM[id] || "") +
+      (id !== 0x10 ? " LCD modes integer-scale both axes on Pocket, so they suit square pixels best." : "") +
+      " Preview grid: " + gridW + "×" + gridH + (scaler ? " from the core scaler mode" : " (no scaler mode read)") + ".";
+    const ensure = () => {
+      if (!snap) return Promise.resolve(false);
+      if (!dmReady) dmReady = new Promise(resolve => {
+        const im = new Image(); im.crossOrigin = "anonymous";
+        im.onload = () => {
+          try {
+            const off = document.createElement("canvas");
+            off.width = gridW; off.height = gridH;
+            const octx = off.getContext("2d", { willReadFrequently: true });
+            octx.imageSmoothingEnabled = true;
+            octx.drawImage(im, 0, 0, gridW, gridH);
+            dmPixels = octx.getImageData(0, 0, gridW, gridH).data;
+          } catch (e) { dmPixels = null; }
+          resolve(!!dmPixels);
+        };
+        im.onerror = () => resolve(false);
+        im.src = snap;
+      });
+      return dmReady;
+    };
+    async function render(entry){
+      const id = Array.isArray(entry) ? entry[2] : entry;
+      await ensure();
+      if (!dmPixels) return null;
+      const pcanvas = document.createElement("canvas");
       pcanvas.dataset.mode = "0x" + id.toString(16).padStart(2, "0");
-      simNote.textContent = (DM_SIM[id] || "") +
-        (id !== 0x10 ? " LCD modes integer-scale both axes on Pocket, so they suit square pixels best." : "") +
-        " Preview grid: " + gridW + "×" + gridH + (scaler ? " from the core scaler mode" : " (no scaler mode read)") + ".";
-      if (!dmPixels){ pcanvas.hidden = true; return; }
       const cellH = Math.max(1.5, Math.min(4, 780 / gridH, 960 / (darNum * gridH)));
       const cellW = Math.max(1, cellH * darNum * gridH / gridW);
       const W = Math.round(gridW * cellW), H = gridH * cellH;
@@ -15106,21 +15232,64 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
         grad.addColorStop(0.45, "rgba(255,255,240,0)");
         ctx.fillStyle = grad; ctx.fillRect(0, 0, W, H);
       }
-      pcanvas.hidden = false;
       pcanvas.dataset.rendered = "1";
+      return pcanvas;
     }
-    if (pimg && pcanvas){
-      pimg.addEventListener("load", () => {
-        try {
-          const off = document.createElement("canvas");
-          off.width = gridW; off.height = gridH;
-          const octx = off.getContext("2d", { willReadFrequently: true });
-          octx.imageSmoothingEnabled = true;
-          octx.drawImage(pimg, 0, 0, gridW, gridH);
-          dmPixels = octx.getImageData(0, 0, gridW, gridH).data;
-        } catch (e) { dmPixels = null; }
-        if (preview) renderDmPreview(preview);
-      });
+    return { gridW, gridH, scaler, note, ensure, render, hasPixels: () => !!dmPixels };
+  }
+  async function openDisplayModesPopup(pid, core, collect){
+    if (!isAdminUser()) return;
+    if (document.querySelector(".pp-dmpop")) return;
+    let finish;
+    const closed = new Promise(resolve => { finish = resolve; });
+    let saveDraft = async () => false;
+    const pop = openPilotPopup("Display Modes — " + core.coreId, [
+      { label: "Cancel" },
+      { label: "Save", primary: true, onClick: () => saveDraft() }
+    ], () => finish());
+    pop.panel.classList.add("pp-dmpop");
+    const saveBtn = pop.acts.querySelector(".pilot-imgpop-done");
+    saveBtn.disabled = true;
+    pop.body.innerHTML = '<div class="pp-dmintro">Loading the core video settings…</div>';
+    const dmState = await readDisplayModesState(core.coreId);
+    const { parts, vj, video, fileState, knownIds, unknownModes, active, original, inferred } = dmState;
+    let snap = null, snapTitle = "", snapDar = "";
+    if (typeof DATA !== "undefined" && DATA){
+      const rec = DATA.find(r => (r.platforms || []).some(p => ppid(p) === pid) && r.snap);
+      if (rec){ snap = snapUrl(rec.snap); snapTitle = rec.title; snapDar = rec.dar || ""; }
+    }
+    pop.body.innerHTML =
+      '<div class="pp-dmintro">Hover a mode to preview it. Tick the modes this core should offer, then Save. Nothing is written before Save.</div>' +
+      '<div class="pp-dmlayout"><div><div class="pp-dmprev"><div class="pp-dmimgwrap">' +
+      (snap ? '<img alt="" crossorigin="anonymous"><canvas class="pp-dmcanvas" hidden></canvas>' : '<div class="pp-dmempty">No screenshot available for preview</div>') +
+      '<div class="scan"></div><div class="pp-dmcap"></div></div></div><div class="pp-dmsummary"></div><div class="pp-dmsim"></div></div>' +
+      '<div><input class="pp-dmsearch" type="search" placeholder="Filter display modes…" aria-label="Filter display modes">' +
+      '<div class="pp-dmlist"></div><div class="pp-dmnote"></div></div></div>';
+    const imgWrap = pop.body.querySelector(".pp-dmimgwrap");
+    if (snapDar) imgWrap.style.aspectRatio = snapDar;
+    const pimg = pop.body.querySelector(".pp-dmprev img");
+    if (pimg) pimg.src = snap;
+    const scan = pop.body.querySelector(".pp-dmprev .scan");
+    const cap = pop.body.querySelector(".pp-dmcap");
+    const summary = pop.body.querySelector(".pp-dmsummary");
+    const list = pop.body.querySelector(".pp-dmlist");
+    const note = pop.body.querySelector(".pp-dmnote");
+    const simNote = pop.body.querySelector(".pp-dmsim");
+    const pcanvas = pop.body.querySelector(".pp-dmcanvas");
+    const dmPrev = dmPreviewer(snap, snapDar, video);
+    let dmRenderToken = 0;
+    async function renderDmPreview(entry){
+      if (!pcanvas) return;
+      const token = ++dmRenderToken;
+      pcanvas.dataset.mode = "0x" + entry[2].toString(16).padStart(2, "0");
+      simNote.textContent = dmPrev.note(entry[2]);
+      const rendered = await dmPrev.render(entry);
+      if (token !== dmRenderToken || !pcanvas.isConnected) return;
+      if (!rendered){ pcanvas.hidden = true; delete pcanvas.dataset.rendered; return; }
+      pcanvas.width = rendered.width; pcanvas.height = rendered.height;
+      pcanvas.getContext("2d").drawImage(rendered, 0, 0);
+      pcanvas.hidden = false; pcanvas.dataset.rendered = "1";
+      scan.style.display = "none";
     }
     const rows = new Map();
     let preview = null;
@@ -15140,7 +15309,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       if (!same){
         if (pimg) pimg.className = entry[4];
         renderDmPreview(entry);
-        scan.style.display = entry[2] === 0x10 && !dmPixels ? "" : "none";
+        scan.style.display = entry[2] === 0x10 && !dmPrev.hasPixels() ? "" : "none";
         rows.forEach((row, id) => row.classList.toggle("previewing", id === entry[2]));
       }
       sync();
@@ -15230,17 +15399,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
         (newlyNeedsCore.length === 1 ? "it" : "them") + " on anyway?", "Turn on"))) return false;
       saveBtn.disabled = true;
       try {
-        const out = JSON.parse(JSON.stringify(vj));
-        out.video.display_modes = [...active].sort((a, b) => a - b)
-          .map(id => ({ id: "0x" + id.toString(16).padStart(2, "0") }))
-          .concat(unknownModes);
-        await writeFile(SD, parts, new TextEncoder().encode(JSON.stringify(out, null, 2) + "\n"));
-        const back = await readCardJSON(parts);
-        const backModes = back && back.video && Array.isArray(back.video.display_modes) ? back.video.display_modes : null;
-        const backKnown = new Set((backModes || []).map(m => parseInt(m && m.id)).filter(id => knownIds.has(id)));
-        const backUnknown = (backModes || []).filter(m => !knownIds.has(parseInt(m && m.id))).length;
-        if (!backModes || backKnown.size !== active.size || [...active].some(id => !backKnown.has(id)) || backUnknown !== unknownModes.length)
-          throw new Error("the written video.json could not be verified");
+        await writeDisplayModes(dmState, active);
         collect("✓ Display modes updated in Cores/" + core.coreId + "/video.json (" + totalActive() + " active, verified).", "ok");
         return true;
       } catch (e) {
@@ -15254,6 +15413,79 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     search.focus();
     await closed;
   }
+  async function readDisplayModesState(coreId){
+    const parts = ["Cores", coreId, "video.json"];
+    let vj = null, video = null, fileState = "missing";
+    if (SD){
+      const text = await readCardText(parts);
+      if (text !== null){
+        try {
+          vj = JSON.parse(text);
+          if (vj && vj.video && typeof vj.video === "object" && !Array.isArray(vj.video)){
+            video = vj.video; fileState = "ok";
+          } else fileState = "invalid";
+        } catch (e) { fileState = "invalid"; }
+      }
+    } else fileState = "nosd";
+    const knownIds = new Set(DMODES.map(m => m[2]));
+    const declared = video && Array.isArray(video.display_modes) ? video.display_modes : null;
+    const unknownModes = [], active = new Set();
+    if (declared){
+      for (const entry of declared){
+        const id = entry && typeof entry === "object" ? parseInt(entry.id) : NaN;
+        if (knownIds.has(id)) active.add(id); else unknownModes.push(entry);
+      }
+    } else if (video && (video.scaler_modes || []).some(m => m && m.height > 200 && m.height < 400)) active.add(0x10);
+    return { coreId, parts, vj, video, fileState, knownIds, unknownModes,
+      active, original: new Set(active), inferred: !!video && !declared };
+  }
+  async function writeDisplayModes(state, active){
+    const total = active.size + state.unknownModes.length;
+    if (!isAdminUser()) throw new Error("Display Modes is admin only.");
+    if (!SD || !state.video) throw new Error("Display modes cannot be saved for this core.");
+    if (total > 16) throw new Error("Cores only support up to 16 display modes.");
+    const out = JSON.parse(JSON.stringify(state.vj));
+    out.video.display_modes = [...active].sort((a, b) => a - b)
+      .map(id => ({ id: "0x" + id.toString(16).padStart(2, "0") })).concat(state.unknownModes);
+    await writeFile(SD, state.parts, new TextEncoder().encode(JSON.stringify(out, null, 2) + "\n"));
+    const back = await readCardJSON(state.parts);
+    const backModes = back && back.video && Array.isArray(back.video.display_modes) ? back.video.display_modes : null;
+    const backKnown = new Set((backModes || []).map(m => parseInt(m && m.id)).filter(id => state.knownIds.has(id)));
+    const backUnknown = (backModes || []).filter(m => !state.knownIds.has(parseInt(m && m.id))).length;
+    if (!backModes || backKnown.size !== active.size || [...active].some(id => !backKnown.has(id)) || backUnknown !== state.unknownModes.length)
+      throw new Error("the written video.json could not be verified");
+    return total;
+  }
+  /* Bridges for the Settings popup (Syl, 2026-12-16): same state,
+     preview renderer and verified write as the core-page popup. */
+  const dmPreviewers = new Map();
+  window.pilotDisplayModesState = async coreId => {
+    if (!isAdminUser()) return null;
+    const st = await readDisplayModesState(coreId);
+    return { coreId, fileState: st.fileState, inferred: st.inferred,
+      active: [...st.active], unknownCount: st.unknownModes.length,
+      modes: DMODES.map(m => ({ group: m[0], name: m[1], id: m[2], needsCore: m[3], cls: m[4] })) };
+  };
+  window.pilotDisplayModePreview = async (coreId, snap, dar, modeId) => {
+    if (!isAdminUser() || !snap) return null;
+    const key = coreId + "|" + snap + "|" + dar;
+    if (!dmPreviewers.has(key)){
+      const st = await readDisplayModesState(coreId);
+      dmPreviewers.set(key, dmPreviewer(snap, dar, st.video));
+    }
+    const prev = dmPreviewers.get(key);
+    const canvas = await prev.render(modeId);
+    return canvas ? { url: canvas.toDataURL("image/png"), note: prev.note(modeId) } : { url: null, note: prev.note(modeId) };
+  };
+  window.pilotSaveDisplayModes = async (coreId, activeIds) => {
+    try {
+      const st = await readDisplayModesState(coreId);
+      const active = new Set((activeIds || []).filter(id => st.knownIds.has(id)));
+      const total = await writeDisplayModes(st, active);
+      dmPreviewers.forEach((v, k) => { if (k.startsWith(coreId + "|")) dmPreviewers.delete(k); });
+      return { ok: true, total, message: "Display modes updated in Cores/" + coreId + "/video.json (" + total + " active, verified)." };
+    } catch (e) { return { ok: false, message: "Display modes were not saved: " + (e.message || e) }; }
+  };
   function ppSection(wrap, title){
     const sec = document.createElement("div");
     sec.className = "pp-sec";
