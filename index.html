@@ -163,6 +163,10 @@
   .pill:hover{color:var(--text);border-color:var(--muted)}
   .pill.on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
   #f-special .pill.on[data-sp="pat"],#f-special .pill.on[data-sp="proto"],#f-special .pill.on[data-sp="hacks"]{background:var(--hl);border-color:var(--hl);color:var(--hl-text)}
+  #f-adminonly-wrap{margin-top:6px}
+  #f-adminonly-wrap[hidden]{display:none}
+  #f-adminonly{border-color:#ff922e;color:#ff922e}
+  #f-adminonly.on{background:#ff922e;border-color:#ff922e;color:#fff}
   .flink{cursor:pointer}
   .flink:hover{color:var(--accent)}
   #sortsel,#cv-sortsel{width:auto;background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:6px;font-size:13px;height:30px;padding:0 6px;cursor:pointer}
@@ -554,7 +558,8 @@
   .card-body{padding:8px 10px 10px;display:flex;flex-direction:column;gap:2px}
   .card-title{font-weight:600;font-size:14.5px;line-height:1.3}
   .card-meta{color:var(--muted);font-size:12.5px}
-  /* Fiches admin_only (Syl, 2026-12-17) : bordure orange, le meme
+  /* Fiches cachees du public, admin_only / hidden (Syl, 2026-12-17) :
+     bordure orange, le meme
      #ff922e que le toggle Admin mode, pour les distinguer partout
      ou elles apparaissent (tableau, grille, lightbox, cores). */
   tr.adminonly td{border-top:2px solid #ff922e;border-bottom:2px solid #ff922e}
@@ -1051,6 +1056,9 @@
       <button type="button" class="pill" data-sp="proto">Prototypes</button>
       <button type="button" class="pill" data-sp="hacks">Hacks &amp; homebrews</button>
     </div>
+    <div class="pills" id="f-adminonly-wrap" hidden>
+      <button type="button" class="pill" id="f-adminonly" aria-pressed="false" title="Show only games hidden from the public (admin only)">Admin only</button>
+    </div>
     <button id="reset">Reset all filters</button>
   </aside>
   <div class="head">
@@ -1324,12 +1332,16 @@ function portYearKey(r, p){ const y = (r.port_years || {})[p]; const m = y != nu
 function portsByYear(r){ return [...(r.home_ports || [])].sort((a, b) => portYearKey(r, a) - portYearKey(r, b)); }
 PORT_MACHINES.forEach(([f, a]) => { if (a !== f) PORT_ABBREV[f] = a; });
 let DATA = [], DATA_ALL = [];
-// Fiches admin_only (Salamander / Salam3, Syl 2026-12-17) : presentes
-// dans games.json mais exclues de DATA tant qu'un admin verifie n'est
-// pas connecte. DATA est donc derive de DATA_ALL a chaque changement
-// d'etat admin ; recherche, listes, pages cores et compteurs lisent
-// DATA et suivent automatiquement, dans les deux sens.
-function recordVisible(r){ return !r.hidden && (!r.admin_only || (typeof IS_ADMIN !== "undefined" && IS_ADMIN)); }
+// Fiches cachees du public (Syl, 2026-12-17) : admin_only
+// (Salamander / Salam3) et hidden (Monster Maulers en attente du
+// core pre-GX). Presentes dans games.json mais exclues de DATA tant
+// qu'un admin verifie n'est pas connecte ; en admin elles
+// apparaissent avec la bordure orange et le filtre "Admin only" de
+// la barre laterale les isole. DATA est derive de DATA_ALL a chaque
+// changement d'etat admin ; recherche, listes, pages cores et
+// compteurs lisent DATA et suivent automatiquement, dans les deux sens.
+function adminHidden(r){ return !!(r.admin_only || r.hidden); }
+function recordVisible(r){ return !adminHidden(r) || (typeof IS_ADMIN !== "undefined" && IS_ADMIN); }
 function refillFilterSelects(){
   if (!DATA_ALL.length) return;
   fillSelect("f-genre", DATA.flatMap(r => r.genres || []));
@@ -1354,7 +1366,7 @@ function refreshVisibleData(){
 function visibleCoreCount(){
   if (!CORES) return "\u2026";
   const extra = new Set();
-  for (const r of DATA) if (r.admin_only) for (const a of coreAssocs(r)) if (!CORES[a.pid]) extra.add(a.pid);
+  for (const r of DATA) if (adminHidden(r)) for (const a of coreAssocs(r)) if (!CORES[a.pid]) extra.add(a.pid);
   return Object.keys(CORES).length + extra.size;
 }
 let sortKey = "added", sortDir = -1;   // tri par defaut : derniers ajouts d'abord (Syl, 2026-12-09 ; remplace le defaut par nom du 2026-12-07)
@@ -1469,7 +1481,7 @@ function coreInfoMap(){
     for (const [pid, t] of targets) {
       const e = m.get(pid); if (!e || e.keys.has(keyOf(r))) continue;
       e.keys.add(keyOf(r));
-      if (r.admin_only) e._adminGames = (e._adminGames || 0) + 1;
+      if (adminHidden(r)) e._adminGames = (e._adminGames || 0) + 1;
       // Verrou seulement si TOUTES les versions du jeu sur ce core
       // sont Patreon pour CE core (patreon_cores) : un set offert
       // gratuitement par EmDav et en Patreon par Jotego ne verrouille
@@ -2408,7 +2420,7 @@ function cardHtml(r){
   const playersPart = playersHtml(r) + (r.coop ? ' <span class="badge b-coop">CO-OP</span>' : "") + (r.comp ? ' <span class="badge b-vs">VERSUS</span>' : "");
   const meta2 = [DISP.cols.genre ? ((r.genres && r.genres.length ? r.genres : (r.genre ? [r.genre] : [])).map(g => `<span class="flink" data-genre="${esc(g)}" title="Show only this genre">${esc(g)}</span>`).join(", ") || "—") : "", DISP.cols.players ? playersPart.trim() : ""].filter(Boolean).join(" · ");
   const coreLineHtml = DISP.cols.core ? `<div class="card-meta">${coreLine}</div>` : "";
-  return `<div class="card${r.admin_only ? " adminonly" : ""}" data-pkey="${esc(rowKeyOf(r))}">
+  return `<div class="card${adminHidden(r) ? " adminonly" : ""}" data-pkey="${esc(rowKeyOf(r))}">
     ${DISP.cols.snap ? `<div class="card-snap"${r.dar?` style="aspect-ratio:${r.dar}"`:""}>${thumbOf(r) ? `<img class="snap${r.dar?" dar":""}"${r.dar?` data-dar="${r.dar}"`:""}${r.snap_crop?` data-snap-crop="1"`:""} loading="lazy" src="${esc(snapUrl(thumbOf(r)))}" data-lbi="${r._lbi}" alt="" title="Click to enlarge">${vid}` : `<span class="card-nosnap">No screenshot</span>`}${thumbOf(r) ? favBtn : favBtnStatic}</div>` : ""}
     <div class="card-body">
       <div class="card-title">${ts.headHtml}${wikiHtml}${kindHtml}${gameOptionsBtnHtml(r)}${adminBtnHtml(r)}</div>
@@ -2434,6 +2446,7 @@ function gamePass(r){
   if (port && !(r._ports || []).includes(port)) return false;
   if (year && decade(r.year) !== year) return false;
   if (YEARF !== null && r.year !== YEARF) return false;
+  if (ADMINONLY && !adminHidden(r)) return false;
   if (SPECIAL.size) {
     const cat = (SPECIAL.has("off") && !(r.hack || r.brew))
       || (SPECIAL.has("hacks") && (r.hack || r.brew))
@@ -2452,7 +2465,7 @@ function gamePass(r){
   return true;
 }
 function sideFiltersActive(){
-  return !!($("f-genre").value || $("f-pub").value || $("f-year").value || $("f-board").value || $("f-screen").value || $("f-scroll").value || $("f-port").value || $("f-core").value || $("f-author").value || YEARF !== null || COREF || SPECIAL || CARDF);
+  return !!($("f-genre").value || $("f-pub").value || $("f-year").value || $("f-board").value || $("f-screen").value || $("f-scroll").value || $("f-port").value || $("f-core").value || $("f-author").value || YEARF !== null || COREF || SPECIAL || CARDF || ADMINONLY);
 }
 function apply(){
 
@@ -2515,7 +2528,7 @@ function apply(){
     const kindHtml = (r.hack ? ' <span class="badge b-hack">HACK</span>'
       : r.brew ? ' <span class="badge b-brew">HOMEBREW</span>' : "")
       + (r.proto ? ' <span class="badge b-proto">PROTO</span>' : "");
-    return `<tr${r.admin_only ? ' class="adminonly"' : ""} data-pkey="${esc(rowKeyOf(r))}">
+    return `<tr${adminHidden(r) ? ' class="adminonly"' : ""} data-pkey="${esc(rowKeyOf(r))}">
     <td class="snapcell c-snap">${thumbOf(r)?`<span class="snapwrap"><img class="snap ${r.vertical?"snap-v":"snap-h"}${r.dar?" dar":""}"${r.dar?` data-dar="${r.dar}" style="aspect-ratio:${r.dar}"`:""}${r.snap_crop?` data-snap-crop="1"`:""} loading="lazy" src="${esc(snapUrl(thumbOf(r)))}" data-title="${esc(r.title)}" data-lbi="${r._lbi}" alt="" title="Click to enlarge">${favBtn}</span>`:`${favBtnStatic}`}</td>
     <td class="title"><span class="gtitle">${ts.headHtml}</span>${wikiHtml}${kindHtml}${gameOptionsBtnHtml(r)}${ts.subsHtml}${noteHtml}${myNoteHtml(r)}${myNoteBtn(r)}${adminBtnHtml(r)}</td>
     <td class="c-year">${r.year ? `<span class="flink" data-year="${r.year}" title="Show only ${r.year}">${r.year}</span>` : "—"}</td>
@@ -2543,6 +2556,16 @@ function setSpecial(v){
   apply();
   if (CVIEW === "index") renderCoreIndex();
 }
+// Filtre "Admin only" (Syl, 2026-12-17) : pastille orange dans les
+// Options de la barre laterale, visible en admin seulement ; quand
+// elle est active, seules les fiches cachees du public passent
+// (gamePass, donc aussi la vue Cores). Effacee a la deconnexion.
+let ADMINONLY = false;
+function setAdminOnly(v){
+  ADMINONLY = !!v && typeof IS_ADMIN !== "undefined" && IS_ADMIN;
+  const b = $("f-adminonly");
+  if (b) { b.classList.toggle("on", ADMINONLY); b.setAttribute("aria-pressed", String(ADMINONLY)); }
+}
 let YEARF = null, COREF = "";
 function setYearF(y){ YEARF = (YEARF === y ? null : y); apply(); if (CVIEW === "index") renderCoreIndex(); }
 const selDef = (id, label) => ({ id, label,
@@ -2567,6 +2590,10 @@ const FILTER_DEFS = [
     active: () => [...SPECIAL].some(v => v !== "off"),
     text: () => [...SPECIAL].filter(v => v !== "off").map(v => v === "pat" ? "Patreon cores" : v === "proto" ? "Prototypes" : "Hacks & homebrews").join(" + "),
     clear: () => setSpecial("") },
+  { id: "f-adminonly", label: "Admin only", plain: true,
+    active: () => ADMINONLY,
+    text: () => "Admin only",
+    clear: () => setAdminOnly(false) },
   { id: "f-yearq", label: "Year", noel: true,
     active: () => YEARF !== null,
     text: () => String(YEARF),
@@ -4730,7 +4757,7 @@ function showLBMedia(){
     lb.className = r.vertical ? "lb-v" : "";
   }
   $("lb-cap").textContent = titleSet(r).head;
-  $("lightbox").classList.toggle("adminonly", !!r.admin_only);
+  $("lightbox").classList.toggle("adminonly", adminHidden(r));
   if (LB2) renderLbInfo(r);
   const lm = $("lb-media");
   lm.hidden = LB_MEDIA.length <= 1;
@@ -6068,7 +6095,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-17 11:32";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-17 11:40";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
 // The version used to live only in the Games table Screenshot header:
 // invisible in the Cores view, in grid mode, and with the Screenshot
 // column hidden (Syl, 2026-12-16: "je vois plus le numéro de version").
@@ -6208,6 +6235,8 @@ function refreshAdminUI(verified = true){
   if (verified) { try { if (IS_ADMIN) localStorage.setItem("padb_admin", "1"); else localStorage.removeItem("padb_admin"); } catch (e) {} }
   syncSiteVersion();
   const sec = $("admin-sec"); if (sec) sec.hidden = !IS_ADMIN;
+  const aw = $("f-adminonly-wrap"); if (aw) aw.hidden = !IS_ADMIN;
+  if (!IS_ADMIN) setAdminOnly(false);
   // Appearance selector is admin-only for now (Syl, 2026-12-15). The
   // padb_admin hint lets the head script paint the admin's stored mode
   // without a flash; non-admins stay on Night (see applyMode).
@@ -6625,12 +6654,11 @@ document.addEventListener("click", e => {
   const al = $("admin-list"); if (al) al.addEventListener("click", () => { const sp = $("authmenu"); if (sp) sp.hidden = true; openAdminList(); }); }
 
 fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
-  // Fiches preparees mais pas encore disponibles (hidden, ex.
-  // Monster Maulers avant son arrivee dans le core pre-GX) : exclues
-  // de tout le site, compteurs et pages cores compris. Les fiches
-  // admin_only restent dans DATA_ALL ; DATA (visible) en est derive
-  // selon l'etat admin verifie (refreshVisibleData).
-  d = d.filter(r => !r.hidden);
+  // Fiches cachees du public (hidden : Monster Maulers avant son
+  // arrivee dans le core pre-GX ; admin_only : Salamander) : elles
+  // restent dans DATA_ALL ; DATA (visible) en est derive selon
+  // l'etat admin verifie (refreshVisibleData), donc exclues de tout
+  // le site pour le public, bordure orange + filtre en admin.
   OVERRIDES = await OV_PROMISE;
   for (const k in OVERRIDES) { const f = OVERRIDES[k].fields; if (f && f.note !== undefined) OVERRIDE_NOTES[k] = f.note; }
   { const byKey = new Map(d.map(r => [r.set || ("title:" + normTitle(r.title)), r]));
@@ -6673,6 +6701,9 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   $("f-special").addEventListener("click", e => {
     const p = e.target.closest(".pill"); if (!p) return;
     setSpecial(p.dataset.sp);
+  });
+  $("f-adminonly").addEventListener("click", () => {
+    setAdminOnly(!ADMINONLY); apply(); if (CVIEW === "index") renderCoreIndex();
   });
   document.addEventListener("click", e => {
     const f = e.target.closest(".flink"); if (!f) return;
@@ -7065,6 +7096,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   };
   document.querySelector(".filters").addEventListener("change", closeMobileFilters);
   $("f-special").addEventListener("click", closeMobileFilters);
+  $("f-adminonly").addEventListener("click", closeMobileFilters);
   // Screenshot lightbox: click a snap to see it large, click anywhere
   // (or Esc) to close. (Syl, 2026-11-24)
   const LB = $("lightbox");
