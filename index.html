@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&display=swap" rel="stylesheet">
 <meta name="description" content="Pocket Arcade: a searchable catalog of arcade games playable on the Analogue Pocket via openFPGA cores. One entry per game, with all its versions and every platform/core that runs it. Filter by genre, players, publisher, year, core and screen orientation.">
-<script>try{var _t=localStorage.getItem("padb_theme");if(_t==="konami")_t="sf2";if(_t==="don")_t="kon";if(_t==="pit")_t="mak";if(_t==="inv")_t="capcom";if(["capcom","outrun","sf2","pacman","kon","mak","dig","har","neogeo"].indexOf(_t)<0)_t="kon";if(_t!=="capcom")document.documentElement.dataset.theme=_t;var _m=localStorage.getItem("padb_mode");if(_m!=="auto"&&_m!=="day"&&_m!=="night")_m="night";if(localStorage.getItem("padb_admin")!=="1")_m="night";document.documentElement.dataset.modePref=_m;document.documentElement.dataset.mode=(_m==="day"||(_m==="auto"&&matchMedia("(prefers-color-scheme: light)").matches))?"light":"dark";}catch(e){}</script>
+<script>try{var _t=localStorage.getItem("padb_theme");if(_t==="konami")_t="sf2";if(_t==="kon")_t="don";if(_t==="pit")_t="mak";if(_t==="inv")_t="capcom";if(["capcom","outrun","sf2","pacman","don","mak","dig","har","neogeo"].indexOf(_t)<0)_t="don";if(_t!=="capcom")document.documentElement.dataset.theme=_t;var _m=localStorage.getItem("padb_mode");if(_m!=="auto"&&_m!=="day"&&_m!=="night")_m="night";if(localStorage.getItem("padb_admin")!=="1")_m="night";document.documentElement.dataset.modePref=_m;document.documentElement.dataset.mode=(_m==="day"||(_m==="auto"&&matchMedia("(prefers-color-scheme: light)").matches))?"light":"dark";}catch(e){}</script>
 <style>
   :root{
     --bg:#0d1117; --panel:#161b22; --panel2:#1c2330; --line:#2a3242;
@@ -29,7 +29,7 @@
   html[data-theme="dig"]{--accent:#F96A25;--accent-rgb:249,106,37;--hl:#FFB52E;--hl-rgb:255,181,46;--hl-deep:#E09E1A;--bg:#150f08;--panel:#1f160c;--panel2:#291d10;--line:#4c3719}
   html[data-theme="dig"] .titleswitch button.on,html[data-theme="dig"] .viewswitch button.on,html[data-theme="dig"] .pill.on{color:#2a1a00}
   html[data-theme="dig"] #auth-theme .titleswitch button.on{color:#2a1a00}
-  html[data-theme="kon"]{--accent:#E4205C;--accent-rgb:228,32,92;--hl:#15EFFF;--hl-rgb:21,239,255;--hl-deep:#0ECFE8;--bg:#101216;--panel:#181b21;--panel2:#21252e;--line:#3a4152}
+  html[data-theme="don"]{--accent:#E4205C;--accent-rgb:228,32,92;--hl:#15EFFF;--hl-rgb:21,239,255;--hl-deep:#0ECFE8;--bg:#101216;--panel:#181b21;--panel2:#21252e;--line:#3a4152}
   html[data-theme="mak"]{--ok:#2ABBD1;--accent:#7FA933;--accent-rgb:127,169,51;--hl:#886644;--hl-rgb:136,102,68;--hl-deep:#715538;--hl-text:#fff;--bg:#100d08;--panel:#181209;--panel2:#211a0f;--line:#47381f}
   html[data-theme="mak"] .titleswitch button.on,html[data-theme="mak"] .viewswitch button.on,html[data-theme="mak"] .pill.on{color:#0e240a}
   html[data-theme="mak"] #auth-theme .titleswitch button.on{color:#0e240a}
@@ -47,7 +47,7 @@
   html[data-mode="light"][data-theme="neogeo"]{--bg:#f4efe3;--panel:#fffdf6;--panel2:#ece1c9;--line:#d6c49c;--text:#2b2110;--muted:#6e5f45}
   html[data-mode="light"][data-theme="sf2"]{--bg:#f7eee5;--panel:#fffaf3;--panel2:#f0dcc7;--line:#dcbd9c;--text:#331a0c;--muted:#795b43}
   html[data-mode="light"][data-theme="dig"]{--bg:#f5ece0;--panel:#fffaf1;--panel2:#eeddc6;--line:#dabf9a;--text:#2f1d0d;--muted:#746049}
-  html[data-mode="light"][data-theme="kon"]{--bg:#f0f1f5;--panel:#ffffff;--panel2:#e2e5ec;--line:#c3cad6;--text:#1c1f26;--muted:#5b636f}
+  html[data-mode="light"][data-theme="don"]{--bg:#f0f1f5;--panel:#ffffff;--panel2:#e2e5ec;--line:#c3cad6;--text:#1c1f26;--muted:#5b636f}
   html[data-mode="light"][data-theme="mak"]{--bg:#eff2e2;--panel:#fdfef6;--panel2:#e2e7cb;--line:#c7cf9f;--text:#232b10;--muted:#5e6944;--accent2:#4d7a24;--ok:#0e7d8f}
   html[data-mode="light"][data-theme="har"]{--bg:#f0ecf8;--panel:#fcfaff;--panel2:#e1d8f1;--line:#c7b9e2;--text:#24163d;--muted:#63557e;--accent2:#1e7a45;--ok:#1e7a45}
   html[data-mode="light"] #aboutbtn,html[data-mode="light"] #statsbtn{color:var(--text)}
@@ -69,7 +69,7 @@
   #auth-theme [data-theme-v="outrun"]{--pv:#16B5BD}
   #auth-theme [data-theme-v="sf2"]{--pv:#FF3542}
   #auth-theme [data-theme-v="pacman"]{--pv:#6E7FFF}
-  #auth-theme [data-theme-v="kon"]{--pv:#E4205C}
+  #auth-theme [data-theme-v="don"]{--pv:#E4205C}
   #auth-theme [data-theme-v="mak"]{--pv:#7FA933}
   #auth-theme [data-theme-v="dig"]{--pv:#F96A25}
   #auth-theme [data-theme-v="har"]{--pv:#B07FE8}
@@ -324,6 +324,7 @@
   #scanbtn:hover{background:rgba(var(--accent-rgb),.12)}
   #scanbtn:disabled{border-color:var(--line);color:var(--muted);cursor:default}
   .scanstatus{font-size:12px;color:var(--muted);margin-top:7px;line-height:1.5}
+  .cb-lastseen{color:var(--muted);font-size:12px;font-weight:400;white-space:nowrap}
   .scanstatus button{background:none;border:none;color:var(--accent);cursor:pointer;font:inherit;padding:0;text-decoration:underline}
   .scanbar{height:8px;border:1px solid rgba(var(--hl-rgb),.55);background:transparent;border-radius:2px;overflow:hidden}
   .scanfill{height:100%;width:0;background:repeating-linear-gradient(45deg,var(--hl) 0 10px,var(--hl-deep) 10px 20px);background-size:28.28px 100%;animation:scanpole .7s linear infinite;transition:width .12s linear}
@@ -874,7 +875,7 @@
     #qpop.open,#cv-qpop.open{display:block}
     #qpop #q,#cv-qpop #cv-q{height:38px;font-size:16px}
     #toolbar,#cv-toolbar{flex-wrap:wrap;height:auto;min-height:54px;padding:8px 0;row-gap:8px}
-    #toolbar #countbar,#toolbar .listmenuwrap,#cv-toolbar #cv-count,#toolbar .sitever,#cv-toolbar .sitever{order:1}
+    #toolbar #countbar,#toolbar .listmenuwrap,#cv-toolbar #cv-count{order:1}
     #toolbar #apbtn,#toolbar .setwrap,#cv-toolbar .setwrap{order:2} /* last buttons on row 2, right-aligned */
     #toolbar #apbtn,#cv-toolbar .setwrap{margin-left:auto}
     #qpop,#cv-qpop{top:calc(100% - 2px)}
@@ -898,7 +899,7 @@
     .headmain{display:contents}
     .titlerow{display:contents}
     header{align-items:center;row-gap:8px}
-    #aboutbtn,#statsbtn{order:1}
+    #aboutbtn,#statsbtn,.titlerow .sitever{order:1}
     #authbox{order:2;padding-top:0}
     .titlerow h1{order:3;flex:0 0 100%}
     header .sub{order:4;flex:0 0 100%}
@@ -978,7 +979,7 @@
   <div class="head">
 <header>
   <div class="headmain">
-    <div class="titlerow"><h1><svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><rect x="13" y="3" width="38" height="58" rx="3" fill="#262c38" stroke="#4a5468" stroke-width="1.5"/><rect x="17" y="7" width="30" height="9" rx="2" fill="var(--accent)"/><rect x="17" y="20" width="30" height="17" rx="2" fill="#10131a"/><rect x="19.5" y="22.5" width="25" height="12" rx="1" fill="color-mix(in srgb,var(--accent) 72%,#fff)"/><polygon points="15,41 49,41 51,47 13,47" fill="#39404d"/><line x1="23" y1="44" x2="23" y2="39" stroke="#c6cfd9" stroke-width="2"/><circle cx="23" cy="37.5" r="2.6" fill="#d9534f"/><circle cx="36" cy="43.5" r="2.2" fill="var(--ok)"/><circle cx="43" cy="43.5" r="2.2" fill="#f5a623"/><rect x="24" y="51" width="16" height="7" rx="1" fill="#171b23"/></svg>Pocket <span class="title-accent">Arcade</span></h1><button id="aboutbtn" type="button" title="About Pocket Arcade" aria-label="About Pocket Arcade"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="8.6"/><line x1="12" y1="11" x2="12" y2="16" stroke-linecap="round"/><circle cx="12" cy="7.7" r="1.2" fill="currentColor" stroke="none"/></svg></button><button id="statsbtn" type="button" title="Statistics" aria-label="Statistics"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="5" y1="6" x2="14" y2="6" stroke-linecap="round"/><line x1="5" y1="12" x2="19" y2="12" stroke-linecap="round"/><line x1="5" y1="18" x2="10" y2="18" stroke-linecap="round"/></svg></button></div>
+    <div class="titlerow"><h1><svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><rect x="13" y="3" width="38" height="58" rx="3" fill="#262c38" stroke="#4a5468" stroke-width="1.5"/><rect x="17" y="7" width="30" height="9" rx="2" fill="var(--accent)"/><rect x="17" y="20" width="30" height="17" rx="2" fill="#10131a"/><rect x="19.5" y="22.5" width="25" height="12" rx="1" fill="color-mix(in srgb,var(--accent) 72%,#fff)"/><polygon points="15,41 49,41 51,47 13,47" fill="#39404d"/><line x1="23" y1="44" x2="23" y2="39" stroke="#c6cfd9" stroke-width="2"/><circle cx="23" cy="37.5" r="2.6" fill="#d9534f"/><circle cx="36" cy="43.5" r="2.2" fill="var(--ok)"/><circle cx="43" cy="43.5" r="2.2" fill="#f5a623"/><rect x="24" y="51" width="16" height="7" rx="1" fill="#171b23"/></svg>Pocket <span class="title-accent">Arcade</span></h1><button id="aboutbtn" type="button" title="About Pocket Arcade" aria-label="About Pocket Arcade"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="8.6"/><line x1="12" y1="11" x2="12" y2="16" stroke-linecap="round"/><circle cx="12" cy="7.7" r="1.2" fill="currentColor" stroke="none"/></svg></button><button id="statsbtn" type="button" title="Statistics" aria-label="Statistics"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="5" y1="6" x2="14" y2="6" stroke-linecap="round"/><line x1="5" y1="12" x2="19" y2="12" stroke-linecap="round"/><line x1="5" y1="18" x2="10" y2="18" stroke-linecap="round"/></svg></button><span class="sitever" hidden></span></div>
     <p class="sub">Every arcade game your Analogue Pocket can play through openFPGA – one entry per game, with all of its versions and every core that run it.</p>
   </div>
   <div id="authbox" hidden>
@@ -1003,7 +1004,7 @@
       </div>
       <div id="auth-theme">
         <label>Theme <span style="text-transform:none;letter-spacing:0">(because black &amp; white is boring)</span></label>
-        <div class="titleswitch themeswitch" role="group" aria-label="Theme"><button type="button" data-theme-v="capcom">CAP</button><button type="button" data-theme-v="outrun">OUT</button><button type="button" data-theme-v="sf2">SF2</button><button type="button" data-theme-v="pacman">PAC</button><button type="button" data-theme-v="kon" class="on">KON</button><button type="button" data-theme-v="mak">MAK</button><button type="button" data-theme-v="dig">DIG</button><button type="button" data-theme-v="har">HAR</button><button type="button" data-theme-v="neogeo">NEO</button></div>
+        <div class="titleswitch themeswitch" role="group" aria-label="Theme"><button type="button" data-theme-v="capcom">CAP</button><button type="button" data-theme-v="outrun">OUT</button><button type="button" data-theme-v="sf2">SF2</button><button type="button" data-theme-v="pacman">PAC</button><button type="button" data-theme-v="don" class="on">DON</button><button type="button" data-theme-v="mak">MAK</button><button type="button" data-theme-v="dig">DIG</button><button type="button" data-theme-v="har">HAR</button><button type="button" data-theme-v="neogeo">NEO</button></div>
         <div id="auth-appearance" hidden>
         <label style="margin-top:12px">Appearance</label>
         <div class="titleswitch modeswitch" role="group" aria-label="Appearance"><button type="button" data-mode-v="auto">Auto</button><button type="button" data-mode-v="day" title="Day" aria-label="Day"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></button><button type="button" data-mode-v="night" class="on" title="Night" aria-label="Night"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button></div>
@@ -1024,7 +1025,7 @@
       </div>
       <p id="listdesc" hidden></p>
     </div>
-    <div id="toolbar"><button id="sbtoggle" type="button" title="Hide filters" aria-label="Hide filters" aria-expanded="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="9.5" y1="4" x2="9.5" y2="20"/></svg></button><div class="titleswitch secswitch-toolbar" role="group" aria-label="Site section"><button type="button" data-sec="games" class="on">Games</button><button type="button" data-sec="cores">Cores</button></div><button id="corebackbtn" type="button" title="Back to all games" hidden>&#8592; Back</button><span id="countbar" class="count"></span><span class="sitever" hidden></span><span class="listmenuwrap"><button id="listmenu-btn" type="button" title="Lists" aria-label="Lists">Lists ▾</button><div id="listmenu" hidden></div></span><button id="coresbtn" type="button" title="Browse all cores" hidden>Cores</button><select id="sortsel" title="Sort by"><option value="" disabled>Sort by…</option><option value="added">Added</option><option value="updated">Updated</option><option value="title">Name</option><option value="year">Year</option><option value="installed" id="sort-installed" hidden>Installed</option></select><span id="qwrap"><button id="qbtn" type="button" title="Search" aria-label="Search" aria-expanded="false"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="21" y2="21"/></svg></button><span id="qpop"><input type="search" id="q" placeholder="Title or MAME set (e.g. sf2ce)…" aria-label="Search"></span></span><div class="viewswitch" role="group" aria-label="View mode"><button type="button" data-view="table" class="on" title="Table view" aria-label="Table view"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="3" y1="9.5" x2="21" y2="9.5"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="9" y1="9.5" x2="9" y2="20"/></svg></button><button type="button" data-view="grid" title="Grid view" aria-label="Grid view"><svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg></button></div>
+    <div id="toolbar"><button id="sbtoggle" type="button" title="Hide filters" aria-label="Hide filters" aria-expanded="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="9.5" y1="4" x2="9.5" y2="20"/></svg></button><div class="titleswitch secswitch-toolbar" role="group" aria-label="Site section"><button type="button" data-sec="games" class="on">Games</button><button type="button" data-sec="cores">Cores</button></div><button id="corebackbtn" type="button" title="Back to all games" hidden>&#8592; Back</button><span id="countbar" class="count"></span><span class="listmenuwrap"><button id="listmenu-btn" type="button" title="Lists" aria-label="Lists">Lists ▾</button><div id="listmenu" hidden></div></span><button id="coresbtn" type="button" title="Browse all cores" hidden>Cores</button><select id="sortsel" title="Sort by"><option value="" disabled>Sort by…</option><option value="added">Added</option><option value="updated">Updated</option><option value="title">Name</option><option value="year">Year</option><option value="installed" id="sort-installed" hidden>Installed</option></select><span id="qwrap"><button id="qbtn" type="button" title="Search" aria-label="Search" aria-expanded="false"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="21" y2="21"/></svg></button><span id="qpop"><input type="search" id="q" placeholder="Title or MAME set (e.g. sf2ce)…" aria-label="Search"></span></span><div class="viewswitch" role="group" aria-label="View mode"><button type="button" data-view="table" class="on" title="Table view" aria-label="Table view"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="3" y1="9.5" x2="21" y2="9.5"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="9" y1="9.5" x2="9" y2="20"/></svg></button><button type="button" data-view="grid" title="Grid view" aria-label="Grid view"><svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg></button></div>
       <button id="apbtn" type="button" title="Play every video in the current list, one after another">▶ <span class="aplab">Autoplay</span></button><span class="setwrap"><button id="setbtn" type="button" title="Display settings" aria-label="Display settings"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button><div id="setpanel" hidden><h4 id="tm-h">Title names</h4><div class="titleswitch" id="tmodeswitch" role="group" aria-label="Title names"><button type="button" data-tmode="mix" class="on" title="Best-known title for each game, regional variants below">Auto</button><button type="button" data-tmode="us" title="US title first, strictly"><svg class="rflag" viewBox="0 0 24 18" aria-hidden="true"><rect width="24" height="18" fill="#fff"/><path fill="#B22234" d="M0 0h24v1.39H0zM0 2.77h24v1.39H0zM0 5.54h24v1.39H0zM0 8.31h24v1.39H0zM0 11.08h24v1.39H0zM0 13.85h24v1.39H0zM0 16.62h24v1.38H0z"/><rect width="11" height="9.7" fill="#3C3B6E"/></svg> <span class="tmlab">US</span></button><button type="button" data-tmode="jp" title="Japanese title first"><svg class="rflag" viewBox="0 0 24 18" aria-hidden="true"><rect width="24" height="18" fill="#fff"/><circle cx="12" cy="9" r="4.3" fill="#BC002D"/></svg> <span class="tmlab">JP</span></button></div><h4>Columns</h4><label><input type="checkbox" data-col="snap" checked> Screenshot:</label><div class="titleswitch" id="shotswitch" role="group" aria-label="Screenshot size" style="margin:2px 0 8px"><button type="button" data-shot="s">Small</button><button type="button" data-shot="m" class="on">Medium</button><button type="button" data-shot="l">Large</button></div><div class="titleswitch" id="thumbswitch" role="group" aria-label="Table screenshots" style="margin:2px 0 8px"><button type="button" data-thumb="title" class="on">Title screen</button><button type="button" data-thumb="snap">Gameplay</button></div><label><input type="checkbox" data-col="year" checked> Year</label><label><input type="checkbox" data-col="pub" checked> Publisher</label><label><input type="checkbox" data-col="genre" checked> Genre</label><label><input type="checkbox" data-col="players" checked> Players</label><label><input type="checkbox" data-col="core" checked> Core</label><label><input type="checkbox" data-col="ports" checked> Ports</label><h4>Notes</h4><label><input type="checkbox" id="dc-notes" checked> Public notes</label><label><input type="checkbox" id="dc-mynotes" checked> Private notes</label><h4>Lightbox</h4><div class="crtrow">CRT filter:<div class="titleswitch crtsep" id="crtswitch" role="group" aria-label="CRT filter in lightbox" style="margin:2px 0 8px"><button type="button" data-crt="snap">Screenshot</button><button type="button" data-crt="vid">Videos</button></div></div><div id="admin-sec" hidden><h4>Admin</h4><label style="color:#ff922e"><input type="checkbox" id="admin-mode" style="accent-color:#ff922e"> Admin mode</label><button id="admin-list" type="button">My corrections…</button></div><button id="setreset" type="button">Reset to defaults</button></div></span></div>
     <div class="tablewrap" id="tablewrap"><table>
       <thead><tr>
@@ -1474,7 +1475,7 @@ function cvIsSubCorePid(pid){ return cvSubCorePids().has(pid); }
 // ===== Cores accordions + batch (Syl, 2026-12-16) : tableau Cores
 // en accordeons selon le Sort by, categories de plateforme renommables,
 // core deplacable de categorie, selection + actions batch.
-let CB_PLAT = null, CB_PLAT_LOADING = false, CB_SELECT_MODE = false;
+let CB_PLAT = null, CB_PLAT_LIVE = false, CB_PLAT_LOADING = false, CB_SELECT_MODE = false;
 const CB_COLLAPSED = new Set(), CB_SELECTED = new Set();
 let CB_GROUPS = {};
 { try { const _cvp = JSON.parse(localStorage.getItem("padb_cv") || "null"); if (!_cvp || (_cvp.view !== "grid" && _cvp.view !== "table")) CV_VIEW = "table"; } catch (e) { CV_VIEW = "table"; } CV_SORT = { k: "category", d: 1 }; document.body.classList.add("coresbatch"); }
@@ -1508,8 +1509,10 @@ function cbPlat(e){
 function cbField(e, field){
   // Carte montee : le fichier plateforme fait foi. Les overrides
   // locaux ne servent qu'au mode sans SD ; un ancien override ne
-  // doit pas masquer la categorie reelle de la carte.
-  if (!CB_PLAT){
+  // doit pas masquer la categorie reelle de la carte. Hors ligne,
+  // CB_PLAT vient du cache derniere carte vue (Syl, 2026-12-16) :
+  // un override navigateur (move/rename sans SD) passe devant.
+  if (!CB_PLAT || !CB_PLAT_LIVE){
     const ov = cbOverrides()[e.pid];
     if (ov && typeof ov === "object" && ov[field] !== undefined) return ov[field];
     if (field === "category" && typeof ov === "string" && ov) return ov;
@@ -1524,13 +1527,28 @@ function cbCategory(e){ return cbField(e, "category"); }
 function cbName(e){ return String(cbField(e, "name") || e.platform || ""); }   // nom affiche : renommage carte prioritaire sur le nom d'origine (Syl, 2026-12-16)
 function cbNameCmp(a, b){ return cbName(a).localeCompare(cbName(b), undefined, { sensitivity: "base", numeric: true }); }
 function cbManufacturer(e){ return cbField(e, "manufacturer") || "Unknown manufacturer"; }
-async function cbLoadPlat(){
-  if (CB_PLAT || CB_PLAT_LOADING || typeof window.pilotPlatInfo !== "function") return;
+async function cbLoadPlat(force){
+  if ((CB_PLAT && !force) || CB_PLAT_LOADING) return;
   CB_PLAT_LOADING = true;
-  try { const m = await window.pilotPlatInfo(); if (m){ CB_PLAT = m; if (CVIEW === "index") renderCoreIndex(); } } catch (e) {}
+  try {
+    const cached = (typeof window.cachedPlatInfo === "function") ? window.cachedPlatInfo() : null;
+    if (!CB_PLAT && cached){ CB_PLAT = cached; CB_PLAT_LIVE = false; }
+    const m = (typeof window.pilotPlatInfo === "function") ? await window.pilotPlatInfo() : null;
+    if (m){ CB_PLAT = m; CB_PLAT_LIVE = true; }
+    else if (cached){ CB_PLAT = cached; CB_PLAT_LIVE = false; }
+    if (CB_PLAT && CVIEW === "index") renderCoreIndex();
+    else if (CB_PLAT && typeof COREVIEW !== "undefined" && COREVIEW) renderCoreHead();
+  } catch (e) {}
   CB_PLAT_LOADING = false;
 }
-window.cbRefreshPlat = () => { CB_PLAT = null; cbLoadPlat(); };
+window.cbRefreshPlat = () => cbLoadPlat(true);
+window.cbForgetPlat = () => { CB_PLAT = null; CB_PLAT_LIVE = false; };
+window.cbNotePlatField = (realPid, field, value) => {
+  if (!CB_PLAT) return;
+  const k = String(realPid).toLowerCase();
+  CB_PLAT[k] = { ...(CB_PLAT[k] || {}) };
+  if (value === undefined || value === null || value === "") delete CB_PLAT[k][field]; else CB_PLAT[k][field] = value;
+};
 window.cbClearSelection = () => { CB_SELECTED.clear(); cbSyncBar(); };
 window.cbSetCategoryOverride = cbSetOverride;
 window.cbSetFieldOverride = cbSetFieldOverride;
@@ -1656,7 +1674,7 @@ function ensureCoreShell(){
   $("coreview").innerHTML = `
   <div id="cv-main">
   <div id="cv-chips"></div>
-  <div id="cv-toolbar"><button id="cv-sbtoggle" type="button" title="Hide filters" aria-label="Hide filters" aria-expanded="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="9.5" y1="4" x2="9.5" y2="20"/></svg></button><div class="titleswitch secswitch-toolbar" role="group" aria-label="Site section"><button type="button" data-sec="games">Games</button><button type="button" data-sec="cores" class="on">Cores</button></div><select id="cv-sortsel" title="Sort by"><option value="" disabled>Sort by…</option><option value="created">Added</option><option value="updated">Updated</option><option value="platform">Name</option><option value="category">Category</option><option value="manufacturer">Manufacturer</option><option value="author">Author</option><option value="games">Games</option></select><span id="cv-count" class="count"></span><span class="sitever" hidden></span><span id="cv-qwrap"><button id="cv-qbtn" type="button" title="Search" aria-label="Search" aria-expanded="false"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="21" y2="21"/></svg></button><span id="cv-qpop"><input type="search" id="cv-q" placeholder="Search cores or authors\u2026" aria-label="Search cores"></span></span><div class="viewswitch" role="group" aria-label="View mode"><button type="button" data-cvview="table" title="Table view" aria-label="Table view"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="3" y1="9.5" x2="21" y2="9.5"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="9" y1="9.5" x2="9" y2="20"/></svg></button><button type="button" data-cvview="grid" title="Grid view" aria-label="Grid view"><svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg></button></div><span class="setwrap"><button id="cv-setbtn" type="button" title="Display settings" aria-label="Display settings"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button><div id="cv-setpanel" hidden><h4>Display</h4><label title="Hide dedicated one-game cores that are also available in a multi-core from the same author"><input type="checkbox" id="cv-hidesub" checked> Hide sub-cores</label><h4>Columns</h4><label><input type="checkbox" data-ccol="img"> Platform image</label><div class="titleswitch" id="cv-imgswitch" style="margin:2px 0 8px" role="group" aria-label="Platform image size"><button type="button" data-cvimg="s" class="on">Small</button><button type="button" data-cvimg="l">Large</button></div><label><input type="checkbox" data-ccol="author"> Author</label><label><input type="checkbox" data-ccol="manufacturer"> Manufacturer</label><label><input type="checkbox" data-ccol="games"> Games</label><label><input type="checkbox" data-ccol="version"> Version</label><label><input type="checkbox" data-ccol="updated"> Updated</label><label><input type="checkbox" data-ccol="created"> Created</label></div></span></div>
+  <div id="cv-toolbar"><button id="cv-sbtoggle" type="button" title="Hide filters" aria-label="Hide filters" aria-expanded="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="9.5" y1="4" x2="9.5" y2="20"/></svg></button><div class="titleswitch secswitch-toolbar" role="group" aria-label="Site section"><button type="button" data-sec="games">Games</button><button type="button" data-sec="cores" class="on">Cores</button></div><select id="cv-sortsel" title="Sort by"><option value="" disabled>Sort by…</option><option value="created">Added</option><option value="updated">Updated</option><option value="platform">Name</option><option value="category">Category</option><option value="manufacturer">Manufacturer</option><option value="author">Author</option><option value="games">Games</option></select><span id="cv-count" class="count"></span><span id="cv-qwrap"><button id="cv-qbtn" type="button" title="Search" aria-label="Search" aria-expanded="false"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="21" y2="21"/></svg></button><span id="cv-qpop"><input type="search" id="cv-q" placeholder="Search cores or authors\u2026" aria-label="Search cores"></span></span><div class="viewswitch" role="group" aria-label="View mode"><button type="button" data-cvview="table" title="Table view" aria-label="Table view"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="3" y1="9.5" x2="21" y2="9.5"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="9" y1="9.5" x2="9" y2="20"/></svg></button><button type="button" data-cvview="grid" title="Grid view" aria-label="Grid view"><svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg></button></div><span class="setwrap"><button id="cv-setbtn" type="button" title="Display settings" aria-label="Display settings"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button><div id="cv-setpanel" hidden><h4>Display</h4><label title="Hide dedicated one-game cores that are also available in a multi-core from the same author"><input type="checkbox" id="cv-hidesub" checked> Hide sub-cores</label><h4>Columns</h4><label><input type="checkbox" data-ccol="img"> Platform image</label><div class="titleswitch" id="cv-imgswitch" style="margin:2px 0 8px" role="group" aria-label="Platform image size"><button type="button" data-cvimg="s" class="on">Small</button><button type="button" data-cvimg="l">Large</button></div><label><input type="checkbox" data-ccol="author"> Author</label><label><input type="checkbox" data-ccol="manufacturer"> Manufacturer</label><label><input type="checkbox" data-ccol="games"> Games</label><label><input type="checkbox" data-ccol="version"> Version</label><label><input type="checkbox" data-ccol="updated"> Updated</label><label><input type="checkbox" data-ccol="created"> Created</label></div></span></div>
   <div id="cv-body"></div><div id="cb-bar" hidden><span id="cb-selcount"></span><select id="cb-movecat" title="Target category" aria-label="Target category"></select><button type="button" data-cb-action="move">Move to category</button><button type="button" data-cb-action="install">\u2b07 Install</button><button type="button" data-cb-action="uninstall" class="cb-danger">Uninstall</button><button type="button" id="cb-clear">Clear</button></div>
   </div>`;
     window.addEventListener("resize", cbSyncStickyTop);
@@ -1766,7 +1784,7 @@ function renderCoreIndex(){
     // selon leur nom renomme, en tableau comme en grille.
     return primary || cbNameCmp(a, b);
   });
-  $("cv-count").innerHTML = cvCounts(infos);
+  $("cv-count").innerHTML = cvCounts(infos) + (!document.body.classList.contains("sd-mounted") && typeof window.cardLastSeenText === "function" && window.cardLastSeenText() ? ` <span class="cb-lastseen">\u00b7 ${esc(window.cardLastSeenText())}</span>` : "");
   syncSbToggle();
   document.querySelectorAll("#cv-toolbar [data-cvview]").forEach(b => b.classList.toggle("on", b.dataset.cvview === CV_VIEW));
   document.querySelectorAll("#cv-setpanel [data-ccol]").forEach(c => { c.checked = !!CV_COLS[c.dataset.ccol]; });
@@ -1838,9 +1856,10 @@ function renderCoreHead(){
   if (!e) return;
   if (!HIST){ const _hp = COREVIEW.pid; ensureHist().then(() => { if (COREVIEW && COREVIEW.pid === _hp) renderCoreHead(); }); }
   const m = (CORES && CORES[COREVIEW.pid]) || {};
+  cbLoadPlat();
   $("listhead").hidden = false;
   const title = $("listtitle");
-  title.innerHTML = platNameHtml(e.platform) + ' <span class="corepill">CORE</span>' + (e.patreon ? " " + LOCK_ICO : "");
+  title.innerHTML = platNameHtml(cbName(e)) + ' <span class="corepill">CORE</span>' + (e.patreon ? " " + LOCK_ICO : "");
   title.classList.remove("own"); title.title = "";
   $("l-recent").hidden = true; $("l-add").hidden = true; $("l-share").hidden = true; $("l-del").hidden = true;
   const parts = [];
@@ -4461,6 +4480,47 @@ async function initAuth(){
 // result (game keys + date) is kept in localStorage.
 let CARD = null;
 try { CARD = JSON.parse(localStorage.getItem("padb_card") || "null"); } catch (e) { CARD = null; }
+// Cache hors-ligne des infos plateforme (Syl, 2026-12-16) : meme SD
+// deconnectee, le site retient cores installes (CARD.cores), jeux
+// (CARD.games), images plateforme (IndexedDB) et nom/categorie/
+// manufacturer/year de chaque Platforms/<pid>.json (padb_plat),
+// avec mention "SD last seen ...". Seul "forget" efface tout ;
+// l'ejection/deconnexion garde le cache. La carte remontee fait
+// foi et remplace le cache a la lecture.
+let PLAT_CACHE = null;
+try { PLAT_CACHE = JSON.parse(localStorage.getItem("padb_plat") || "null"); } catch (e) { PLAT_CACHE = null; }
+const PLAT_FIELDS = ["name", "category", "manufacturer", "year"];
+function sanitizePlatMap(map){
+  const out = {};
+  if (map && typeof map === "object") for (const [k, v] of Object.entries(map)){
+    if (!v || typeof v !== "object") continue;
+    const o = {};
+    for (const f of PLAT_FIELDS) if (v[f] !== undefined && v[f] !== null && v[f] !== "") o[f] = v[f];
+    out[String(k).toLowerCase()] = o;
+  }
+  return out;
+}
+window.cachePlatInfo = (map, cardName) => {
+  PLAT_CACHE = { ts: Date.now(), name: cardName || (CARD && CARD.name) || "", map: sanitizePlatMap(map) };
+  try { localStorage.setItem("padb_plat", JSON.stringify(PLAT_CACHE)); } catch (e) {}
+  if (typeof refreshCardUI === "function") refreshCardUI();
+};
+window.cachedPlatInfo = () => (PLAT_CACHE && PLAT_CACHE.map && Object.keys(PLAT_CACHE.map).length) ? PLAT_CACHE.map : null;
+window.cachedPlatFor = pid => { const m = window.cachedPlatInfo(); return m ? (m[String(pid).toLowerCase()] ?? null) : null; };
+window.notePlatField = (realPid, field, value) => {
+  const k = String(realPid).toLowerCase();
+  if (!PLAT_CACHE || !PLAT_CACHE.map) PLAT_CACHE = { ts: Date.now(), name: (CARD && CARD.name) || "", map: {} };
+  PLAT_CACHE.map[k] = { ...(PLAT_CACHE.map[k] || {}) };
+  if (value === undefined || value === null || value === "") delete PLAT_CACHE.map[k][field]; else PLAT_CACHE.map[k][field] = value;
+  PLAT_CACHE.ts = Date.now();
+  try { localStorage.setItem("padb_plat", JSON.stringify(PLAT_CACHE)); } catch (e) {}
+  if (window.cbNotePlatField) window.cbNotePlatField(k, field, value);
+};
+function cardLastSeenTs(){ return Math.max((CARD && CARD.ts) || 0, (CARD && CARD.cts) || 0, (PLAT_CACHE && PLAT_CACHE.ts) || 0); }
+window.cardLastSeenText = () => {
+  const ts = cardLastSeenTs();
+  return ts ? "SD last seen " + new Date(ts).toLocaleString([], { dateStyle: "medium", timeStyle: "short" }) : "";
+};
 // ---- Platform images from the scanned SD card (Syl, 2026-12-07):
 // Platforms/_images/<platform_id>.bin — an 8-bit alpha map for BLACK
 // artwork (the Pocket OS shows it dark on its light menu), stored
@@ -4527,14 +4587,14 @@ function fixCardImgBlob(blob, flip){
   });
 }
 async function loadCardImgs(){
-  if (!CARD || !CARD.imgs) return;
+  if ((!CARD || !CARD.imgs) && !PLAT_CACHE) return;
   const all = await idbCardImgsGetAll();
   const blobs = {};
-  for (const k in all) if (all[k] && all[k].ts === CARD.ts && all[k].blob) {
+  for (const k in all) if (all[k] && (!CARD || !CARD.imgs || all[k].ts === CARD.ts) && all[k].blob) {
     if (all[k].v === 3) blobs[k] = all[k].blob;
     else { const fixed = await fixCardImgBlob(all[k].blob, all[k].v !== 2); blobs[k] = fixed; idbCardImgsPutOne(k, { ts: CARD.ts, v: 3, blob: fixed }); }
   }
-  if (Object.keys(blobs).length) { setCardBinImgs(blobs); if (CVIEW === "index") renderCoreIndex(); }
+  if (Object.keys(blobs).length) { setCardBinImgs(blobs); if (CVIEW === "index") renderCoreIndex(); else if (typeof COREVIEW !== "undefined" && COREVIEW) renderCoreHead(); }
 }
 function decodePlatformBin(buf){
   return new Promise(res => {
@@ -4661,29 +4721,37 @@ function coreInstall(pid){
 }
 function refreshCardUI(){
   const has = !!(CARD && CARD.games);
+  const hasCache = has || !!window.cachedPlatInfo();
   const csw = $("cardswitch");
   csw.classList.toggle("off", !has);
   csw.querySelectorAll("button").forEach(b => { b.disabled = !has; });
   const st = $("scanstatus"), btn = $("scanbtn");
+  const seen = window.cardLastSeenText();
   if (!window.showDirectoryPicker) {
     btn.disabled = true;
-    st.textContent = "SD card scan needs Chrome or Edge on a computer.";
+    st.textContent = "SD card scan needs Chrome or Edge on a computer." + (seen ? " " + seen + "." : "");
     return;
   }
   btn.textContent = has ? "Rescan my SD card…" : "Scan my SD card…";
+  const mounted = document.body.classList.contains("sd-mounted");
   st.innerHTML = has
-    ? `<b>${CARD.games.length}</b> game${CARD.games.length === 1 ? "" : "s"} on your card${cardCores() ? ` · <b>${Object.keys(cardCores()).length}</b> cores` : ""} · scanned ${new Date(CARD.ts).toLocaleDateString()}${CARD.dirty ? " · rescan advised" : ""} · <button type="button" id="cardforget">forget</button>`
-    : "Pick your SD card to see your games and install cores. Games install from your own ROMs. None are provided, but your MAME sets are converted for you.";
+    ? `<b>${CARD.games.length}</b> game${CARD.games.length === 1 ? "" : "s"} on your card${cardCores() ? ` · <b>${Object.keys(cardCores()).length}</b> cores` : ""} · ${mounted ? "scanned " + new Date(CARD.ts).toLocaleDateString() : seen}${CARD.dirty ? " · rescan advised" : ""} · <button type="button" id="cardforget">forget</button>`
+    : hasCache
+      ? `${seen} · <button type="button" id="cardforget">forget</button><br>Pick your SD card to see your games and install cores. Games install from your own ROMs. None are provided, but your MAME sets are converted for you.`
+      : "Pick your SD card to see your games and install cores. Games install from your own ROMs. None are provided, but your MAME sets are converted for you.";
   const f = $("cardforget");
   if (f) f.addEventListener("click", () => window.clearCardScan());
 }
 window.clearCardScan = function(){
-  CARD = null; CARDSET = new Set();
+  CARD = null; CARDSET = new Set(); PLAT_CACHE = null;
   localStorage.removeItem("padb_card");
+  localStorage.removeItem("padb_plat");
+  if (window.cbForgetPlat) window.cbForgetPlat();
   setCardBinImgs({}); idbCardImgsClear();
   setCardF("all");
   refreshCardUI(); apply();
   if (CVIEW === "index") renderCoreIndex();
+  else if (typeof COREVIEW !== "undefined" && COREVIEW) renderCoreHead();
 }
 // Locate the Assets folder from wherever the visitor pointed the
 // picker: the card root, a backup folder nesting the card, or Assets
@@ -4742,11 +4810,13 @@ async function scanCardInner(picked){
     }
   }
   try { await collect(assets, false, "Assets/"); } catch (e) { st.textContent = "The scan stopped early — try again."; return; }
-  let imgDir = null;
-  try { imgDir = await (await root.getDirectoryHandle("Platforms")).getDirectoryHandle("_images"); } catch (e) {}
-  const imgFiles = [];
+  let imgDir = null, platDir = null;
+  try { platDir = await root.getDirectoryHandle("Platforms"); } catch (e) {}
+  try { imgDir = platDir && await platDir.getDirectoryHandle("_images"); } catch (e) {}
+  const imgFiles = [], platFiles = [];
   if (imgDir) { try { for await (const h of imgDir.values()) if (h.kind === "file" && /\.bin$/i.test(h.name)) imgFiles.push(h); } catch (e) {} }
-  scanTotal = coreDirs.length + entries.length + imgFiles.length;
+  if (platDir) { try { for await (const h of platDir.values()) if (h.kind === "file" && /\.json$/i.test(h.name)) platFiles.push(h); } catch (e) {} }
+  scanTotal = coreDirs.length + entries.length + imgFiles.length + platFiles.length;
   let coresFound = null;
   try {
     if (coreDirs.length) {
@@ -4920,11 +4990,12 @@ async function scanCardInner(picked){
       }
     }
   }
-  if (!found.size) { st.textContent = `No arcade games found in "${root.name || "that folder"}" — pick the SD card itself.`; return; }
+  if (!found.size && !coresFound && !imgFiles.length && !platFiles.length) { st.textContent = `No arcade games found in "${root.name || "that folder"}" — pick the SD card itself.`; return; }
   const oldCores = CARD && CARD.cores, oldCts = CARD && CARD.cts;
   CARD = { name: root.name || "", ts: Date.now(), games: [...found], v2: true, vers: Object.fromEntries(Object.entries(foundVers).map(([k, s]) => [k, [...s]])) };
   if (Object.keys(foundPaths).length) CARD.paths = foundPaths;
   if (coresFound) { CARD.cores = coresFound; CARD.cts = Date.now(); }
+  else if (cdir) { CARD.cores = {}; CARD.cts = Date.now(); }
   else if (oldCores) { CARD.cores = oldCores; CARD.cts = oldCts; }
   CARDSET = new Set(CARD.games);
   try { localStorage.setItem("padb_card", JSON.stringify(CARD)); } catch (e) {}
@@ -4942,8 +5013,26 @@ async function scanCardInner(picked){
       try { localStorage.setItem("padb_card", JSON.stringify(CARD)); } catch (e) {}
       await idbCardImgsPut(CARD.ts, blobs);
       setCardBinImgs(blobs);
+    } else if (imgDir || cdir) {
+      // Nouvelle carte sans images plateforme : ne pas garder celles
+      // de la carte precedente dans le cache hors-ligne.
+      CARD.imgs = 0;
+      try { localStorage.setItem("padb_card", JSON.stringify(CARD)); } catch (e) {}
+      setCardBinImgs({}); idbCardImgsClear();
     }
   } catch (e) {}
+  if (platDir) {
+    const platMap = {};
+    for (const h of platFiles) {
+      try {
+        const pj = JSON.parse(await (await h.getFile()).text());
+        platMap[h.name.slice(0, -5).toLowerCase()] = (pj && pj.platform) || {};
+      } catch (e) {}
+      scanTick();
+    }
+    window.cachePlatInfo(platMap, root.name || "");
+    if (window.cbRefreshPlat) window.cbRefreshPlat();
+  }
   refreshCardUI(); apply();
   if (CVIEW === "index") renderCoreIndex(); else if (COREVIEW) renderCoreHead();
 }
@@ -4957,11 +5046,12 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-16 16:49";   // bump at each deploy; shown to admins only, in the Games and Cores toolbars, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-16 17:13";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
 // The version used to live only in the Games table Screenshot header:
 // invisible in the Cores view, in grid mode, and with the Screenshot
 // column hidden (Syl, 2026-12-16: "je vois plus le numéro de version").
-// It now sits in both sticky toolbars. The padb_admin hint (set only
+// It now sits beside the Statistics button in the header (Syl,
+// 2026-12-16), visible in every view. The padb_admin hint (set only
 // after a verified admin check, cleared on sign-out / verified
 // non-admin) paints it immediately, before checkAdmin resolves.
 function syncSiteVersion(){
@@ -6142,9 +6232,9 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     saveDisp(); syncCrtSwitch();
   });
   document.querySelectorAll("#cardswitch button").forEach(b => b.addEventListener("click", () => setCardF(b.dataset.card)));
-  // Default theme is KON (Syl, 2026-12-15); a stored theme is kept.
-  let THEME = "kon";
-  try { THEME = localStorage.getItem("padb_theme") || "kon"; if (THEME === "konami") THEME = "sf2"; if (THEME === "don") THEME = "kon"; if (THEME === "pit") THEME = "mak"; if (THEME === "inv") THEME = "capcom"; if (!["capcom", "outrun", "sf2", "pacman", "kon", "mak", "dig", "har", "neogeo"].includes(THEME)) THEME = "kon"; } catch(e) {}
+  // Default theme is DON (Syl, 2026-12-16); a stored theme is kept.
+  let THEME = "don";
+  try { THEME = localStorage.getItem("padb_theme") || "don"; if (THEME === "konami") THEME = "sf2"; if (THEME === "kon") THEME = "don"; if (THEME === "pit") THEME = "mak"; if (THEME === "inv") THEME = "capcom"; if (!["capcom", "outrun", "sf2", "pacman", "don", "mak", "dig", "har", "neogeo"].includes(THEME)) THEME = "don"; } catch(e) {}
   function applyTheme(){
     if (THEME === "capcom") delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = THEME;
     document.querySelectorAll(".themeswitch [data-theme-v]").forEach(b => b.classList.toggle("on", b.dataset.themeV === THEME));
@@ -6572,6 +6662,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       libB.innerHTML = ICO_LIB + esc(LIB ? LIB.name + " ✓" : "ROM library…");
       libB.classList.toggle("mounted", !!LIB);
       libB.title = LIB ? "ROM library: " + LIB.name + (LIBINDEX ? " (" + LIBINDEX.size.toLocaleString("en-US") + " files)" : "") + " — click to pick another folder" : "Pick your ROM library folder";
+      if (typeof refreshCardUI === "function") refreshCardUI();
     };
     setStatus();
     const activateSD = (h, force) => { SD = h; setTimeout(() => probeFolders(), 0); setStatus(); if (typeof renderCoreOpts === "function") renderCoreOpts(); if (CUR) window.pilotOnShow(CUR); decorateRows(); decorateCards(); refreshRowStates(); refreshCvBtns(); if (window.cbRefreshPlat) window.cbRefreshPlat();
@@ -6592,21 +6683,30 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     };
     const unmountSD = async (forget) => {
       SD = null;
-      if (forget) await forgetLIB();
-      if (typeof window.clearCardScan === "function") window.clearCardScan();
+      if (forget){
+        await forgetLIB();
+        if (typeof window.clearCardScan === "function") window.clearCardScan();
+      }
+      // Ejection/deconnexion : le cache derniere carte vue reste
+      // affiche (cores installes, noms, categories, images) avec la
+      // mention "SD last seen ..." ; seul forget efface (Syl,
+      // 2026-12-16).
       delete pending.sd;
       syncReconnect();
       setStatus();
       for (const k of Object.keys(SCANS)) delete SCANS[k];
-      document.querySelectorAll(".pilot-rowbtn[data-key]").forEach(b => {
+      if (forget) document.querySelectorAll(".pilot-rowbtn[data-key]").forEach(b => {
         b.textContent = "⬇ Install";
+        b.style.display = "";
         b.classList.remove("on", "srcmiss", "pilot-remove");
         if (b._neo){ b._neo.style.display = "none"; b._neo.classList.remove("pilot-remove"); }
         if (b._lab) b._lab.style.display = "none";
         if (b._opts) b._opts.hidden = true;
         b.disabled = true;
       });
+      refreshRowStates();
       refreshCvBtns();
+      if (window.cbRefreshPlat) window.cbRefreshPlat();
       if (typeof renderCoreOpts === "function") renderCoreOpts();
       if (CUR) window.pilotOnShow(CUR);
       if (forget) await deleteHandle("sd");
@@ -12825,10 +12925,18 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   // carte et corrige si besoin. Pas sur une page core (le cache est
   // global, pas par core) ni pour Neo Geo (format inconnu du cache).
   function prefillRowBtn(g, b){
-    if (!SD || corePagePid(g)) return;
+    if (corePagePid(g)) return;
     if (typeof CARDSET === "undefined" || !CARDSET.has(keyOf(g))) return;
     if ((g.platforms || []).map(ppid).some(x => x === "neogeo" || x === "neomillie" || x === "ng")) return;
-    if (b._lab) b._lab.style.display = "";
+    if (b._lab){ b._lab.style.display = ""; if (!SD && window.cardLastSeenText) b._lab.title = window.cardLastSeenText(); }
+    if (!SD){
+      // Hors ligne : etat installe du cache, aucune action possible.
+      b.style.display = "none";
+      if (b._neo) b._neo.style.display = "none";
+      if (b._opts) b._opts.hidden = true;
+      return;
+    }
+    b.style.display = "";
     b.textContent = "Remove";
     b.classList.add("on", "pilot-remove");
     if (b._opts) b._opts.hidden = false;
@@ -12865,6 +12973,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       if (cardTitle) cardTitle.after(act); else tdTitle.appendChild(act);
       const g = recByKey(key);
       if (g && SD){ prefillRowBtn(g, b); updateRowBtn(g, b); }
+      else if (g){ prefillRowBtn(g, b); b.disabled = true; }
       else if (!SD) b.disabled = true;
     }
   }
@@ -13387,8 +13496,10 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   // page du core affiche une version perimee (Syl, 2026-12-10).
   function noteCoreVersion(coreId, ver){
     try {
-      if (typeof CARD === "undefined" || !CARD) return;
+      if (typeof CARD === "undefined") return;
+      if (!CARD) CARD = { name: (SD && SD.name) || "", ts: Date.now(), games: [], v2: true, vers: {}, cores: {} };
       CARD.cores = CARD.cores || {};
+      CARD.cts = Date.now();
       if (ver === null) delete CARD.cores[coreId.toLowerCase()];
       else CARD.cores[coreId.toLowerCase()] = ver;
       localStorage.setItem("padb_card", JSON.stringify(CARD));
@@ -15053,7 +15164,8 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     const core = await resolveCore(pid);
     if (token !== coreOptsToken) return;
     if (!core){ if (wrap) wrap.remove(); return; }
-    const inst = SD ? await coreState(core.coreId) : false;
+    const cinst0 = (typeof coreInstall === "function") ? coreInstall(pid) : null;
+    const inst = SD ? await coreState(core.coreId) : !!(cinst0 && cinst0.installed);
     if (token !== coreOptsToken) return;
     // Badge CORE -> bouton d'installation / etat installe
     const pill = document.querySelector("#listtitle .corepill, #listtitle .pilot-corepill-btn, #listtitle .pilot-corepill-inst");
@@ -15084,7 +15196,8 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
         rb.addEventListener("click", async () => { rb.disabled = true; await reinstallCore(pid, core); rb.disabled = false; });
         const cinst = (typeof coreInstall === "function") ? coreInstall(pid) : null;
         if (cinst && cinst.upd && cinst.iv) s.textContent = "✓ Version " + String(cinst.iv).replace(/^v/, "") + " installed";
-        if (cinst && cinst.upd){
+        if (!SD){ s.title = window.cardLastSeenText ? window.cardLastSeenText() : ""; pill.replaceWith(s); }
+        else if (cinst && cinst.upd){
           const m = (typeof CORES !== "undefined" && CORES[pid]) || {};
           const up = document.createElement("button");
           up.type = "button"; up.className = "pilot-corepill-btn pilot-updatebtn";
@@ -15404,10 +15517,10 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     // Au-dessus du titre : avant la rangee flex, pas dedans.
     // Image a gauche, infos de plateforme a droite (Syl, 2026-12-10).
     wrapTop.appendChild(box);
-    const coreInstalled = SD ? await coreState(core.coreId) : false;
+    const coreInstalled = SD ? await coreState(core.coreId) : !!((typeof coreInstall === "function" && coreInstall(dbPid)) || {}).installed;
     if (myToken !== platTopToken) return;
     if (typeof COREVIEW === "undefined" || !COREVIEW || COREVIEW.pid !== dbPid) return;
-    box.classList.toggle("editable", !!coreInstalled);
+    box.classList.toggle("editable", !!(SD && coreInstalled));
     box.title = !SD ? "Pick the SD card to change the platform image" : coreInstalled ? "Change the platform image" : "Install this core to change the platform image";
     const pid = core.pid || dbPid;
     let shown = false;
@@ -15439,7 +15552,8 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     {
       const editable = !!(SD && coreInstalled);
       const pj = editable ? ((await readCardJSON(["Platforms", pid + ".json"])) || { platform: {} }) : { platform: {} };
-      const pf = editable ? (pj.platform || {}) : ((await platDisplayInfo(core, pid, dbPid)) || {});
+      const cachedPf = !SD && window.cachedPlatFor ? window.cachedPlatFor(pid) : null;
+      const pf = editable ? (pj.platform || {}) : (cachedPf !== null ? cachedPf : ((await platDisplayInfo(core, pid, dbPid)) || {}));
       if (myToken !== platTopToken) return;
       if (typeof COREVIEW === "undefined" || !COREVIEW || COREVIEW.pid !== dbPid) return;
       info = document.createElement("div");
@@ -15572,6 +15686,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
                 pj.platform = np;
                 await writeFile(SD, ["Platforms", pid + ".json"], new TextEncoder().encode(JSON.stringify(pj, null, 2)));
                 if (key in np) pf[key] = np[key]; else delete pf[key];
+                if (window.notePlatField) window.notePlatField(pid, key, pf[key]);
                 v = pf[key];
                 const disp2 = (v === undefined || v === null || v === "") ? (key === "name" ? nameFallback : "—") : String(v);
                 if (key === "name") val.querySelector(".platname-text").innerHTML = platNameHtml(disp2);
@@ -15674,6 +15789,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
               hit = new TextEncoder().encode(JSON.stringify({ platform: { name: label, category: "Arcade" } }, null, 2));
             }
             await writeFile(SD, ["Platforms", pid + ".json"], hit);
+            if (window.cbRefreshPlat) window.cbRefreshPlat();
             batchLog("✓ Platform info installed to Platforms/" + pid + ".json.", "ok");
             renderTopPlatImg(dbPid, core);
           } catch (e) {
@@ -15966,10 +16082,13 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
             const keys = [pid.toLowerCase(), dbPid.toLowerCase()];
             const m = (typeof CORES !== "undefined" && CORES[dbPid]) || null;
             if (m && m.img) keys.push(m.img.replace(/\.png$/i, "").toLowerCase());
+            if (typeof CARD === "undefined" || !CARD || !CARD.ts)
+              if (window.cachePlatInfo) window.cachePlatInfo(window.cachedPlatInfo ? (window.cachedPlatInfo() || {}) : {}, SD && SD.name);
+            const imgTs = (typeof CARD !== "undefined" && CARD && CARD.ts) || Date.now();
             for (const k of keys){
               CARD_BIN_IMGS[k] = url;
-              if (typeof CARD !== "undefined" && CARD && CARD.ts && typeof idbCardImgsPutOne === "function")
-                idbCardImgsPutOne(k, { ts: CARD.ts, v: 3, blob });
+              if (typeof idbCardImgsPutOne === "function")
+                idbCardImgsPutOne(k, { ts: imgTs, v: 3, blob });
             }
             if (typeof CVIEW !== "undefined" && CVIEW === "index" && typeof renderCoreIndex === "function") renderCoreIndex();
           }
@@ -16053,7 +16172,21 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     const core = await resolveCore(pid);
     const lab = b._lab;
     if (!core){ b.textContent = "—"; b.disabled = true; b.title = "No downloadable core in the Library"; b.style.display = ""; b.dataset.inst = ""; if (lab) lab.style.display = "none"; if (b._ub) b._ub.style.display = "none"; if (b._up) b._up.style.display = "none"; if (b._iv) b._iv.style.display = "none"; return; }
-    if (!SD){ b.textContent = "⬇ Install core"; b.disabled = true; b.style.display = ""; b.dataset.inst = ""; if (lab) lab.style.display = "none"; if (b._ub) b._ub.style.display = "none"; if (b._up) b._up.style.display = "none"; if (b._iv) b._iv.style.display = "none"; return; }
+    if (!SD){
+      const cinst = (typeof coreInstall === "function") ? coreInstall(pid) : null;
+      if (b._ub) b._ub.style.display = "none";
+      if (b._up) b._up.style.display = "none";
+      if (cinst && cinst.installed){
+        b.style.display = "none"; b.dataset.inst = "1";
+        if (lab){ lab.style.display = ""; lab.title = window.cardLastSeenText ? window.cardLastSeenText() : ""; }
+        if (b._iv){ b._iv.style.display = (cinst.upd && cinst.iv) ? "" : "none"; b._iv.textContent = cinst.iv ? "v" + String(cinst.iv).replace(/^v/, "") + " installed" : ""; }
+      } else {
+        b.textContent = "⬇ Install core"; b.disabled = true; b.style.display = ""; b.dataset.inst = "";
+        if (lab) lab.style.display = "none";
+        if (b._iv) b._iv.style.display = "none";
+      }
+      return;
+    }
     const inst = await coreState(core.coreId);
     b.dataset.inst = inst ? "1" : "";
     if (inst){
@@ -16138,6 +16271,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     const back = await readCardJSON(["Platforms", real + ".json"]);
     if (!back || !back.platform || back.platform.category !== cat)
       throw new Error("Write verification failed for Platforms/" + real + ".json");
+    if (window.notePlatField) window.notePlatField(real, "category", cat);
     platValsCache = null;
     return real;
   }
@@ -16154,6 +16288,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
         } catch (e) {}
       }
     } catch (e) {}
+    if (window.cachePlatInfo) window.cachePlatInfo(map, SD.name);
     return map;
   };
   // Warning shared by every platform-info write: the info lives in
@@ -16195,6 +16330,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     const got = back && back.platform ? back.platform[field] : undefined;
     if ((value === "" || value === null || value === undefined) ? got !== undefined : got !== value)
       throw new Error("Write verification failed for Platforms/" + real + ".json");
+    if (window.notePlatField) window.notePlatField(real, field, value);
     platValsCache = null;
     return real;
   }
