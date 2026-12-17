@@ -3001,6 +3001,19 @@ function padVisualSvg(r, c, mapOverride, selectedKey, renamedMap, displayRatio){
     + (map.C ? leader(634, 242, 634, 278, "C") + lab("C", 634, 296, "middle") : "")
     + `</g></svg>`;
 }
+function settingsCandidatePaths(entry, genres){
+  if (!entry.path) return [];
+  const parts = entry.path.split("/"), file = parts[parts.length - 1];
+  const out = [entry.path];
+  for (const genre of genres || []){
+    if (parts.length >= 3) out.push([parts[0], parts[1], genre, file].join("/"));
+    if (parts.length >= 4 && parts[2] === "_alternatives")
+      out.push([parts[0], parts[1], genre, "_alternatives", file].join("/"));
+    if (parts.length === 2 && entry.coreDir) out.push([parts[0], entry.coreDir, genre, file].join("/"));
+    if (parts.length === 2) out.push([parts[0], genre, file].join("/"));
+  }
+  return [...new Set(out)];
+}
 async function openGameOptions(r, coreContext = null){
   if (!coreContext && (!r || !r.opts)) return;
   const dispTitle = coreContext ? (coreContext.label || coreContext.coreId)
@@ -3027,10 +3040,10 @@ async function openGameOptions(r, coreContext = null){
   if (coreContext){
     // General core Settings (Syl, 2026-12-16): same popup, entered
     // from the core page. The selector starts on a General entry
-    // for whole-core settings (Display modes today), then aggregates
-    // every game/version entry belonging to this core, so controls/
-    // DIP keep their exact per-version or whole-core scope instead
-    // of silently picking one game.
+    // for whole-core settings (Display modes today), then lists
+    // only the game/version entries installed for this core on the
+    // mounted SD card, so controls/DIP keep their exact per-version
+    // or whole-core scope instead of silently picking one game.
     const seen = new Set(); entries = [];
     for (const rec of DATA || []){
       if (!rec.opts || !gameOnCorePage(rec, coreContext.pid)) continue;
@@ -3079,6 +3092,37 @@ async function openGameOptions(r, coreContext = null){
       || String(a.path || "").localeCompare(String(b.path || "")))[0] || null;
     const repRecord = repEntry?._record || r || { title: dispTitle, genres: [], dar: "4/3" };
     const repTitle = repEntry?._gameTitle || repRecord.title || dispTitle;
+    /* Installed-only core selector (Syl, 2026-12-16): General is
+       always listed; a game/version is listed only when its exact
+       instance JSON is on the mounted card (genre-folder variants
+       included), or, for jsonless cores, its ROM/folder is there.
+       No SD card (admin preview) therefore lists General only. */
+    let installedFlags = entries.map(() => false);
+    if (entries.length && typeof window.pilotInstalledSettingsEntries === "function"){
+      const groups = entries.map(e => {
+        const rec = e._record || {};
+        const version = (rec.versions || []).find(v => v.set && e.set && v.set === e.set)
+          || (rec.versions || []).find(v => v.title === e.title || v.label === e.label) || null;
+        const sets = [...new Set([e.set, version?.set, ...(version?.roms || []),
+          !e.set && !version?.set ? rec.set : null].filter(Boolean))];
+        const romNames = e.path ? [] : [...new Set([
+          ...sets.flatMap(set => [set + ".rom", set + ".nes", set + ".neo", set + ".mlz",
+            set + ".bin", set + "-program.bin", set + "_main.bin", set + ".stv"]),
+          ...[e.title, version?.title].filter(Boolean).flatMap(t => [t + ".rom", t + ".nes"]),
+        ])];
+        return { candidates: settingsCandidatePaths(e,
+                   rec.genres?.length ? rec.genres : [rec.genre_top || rec.genre].filter(Boolean)),
+                 romNames, dirNames: e.path ? [] : sets };
+      });
+      try {
+        const flags = await window.pilotInstalledSettingsEntries(
+          coreContext.pid, coreContext.coreId, groups);
+        if (Array.isArray(flags) && flags.length === entries.length)
+          installedFlags = flags.map(Boolean);
+      } catch (e) {}
+      if (!back.isConnected) return;
+    }
+    entries = entries.filter((e, i) => installedFlags[i]);
     entries.unshift({ core: coreContext.coreId, coreDir: coreContext.coreId, path: null,
       label: "General", title: "General", main: false, _general: true,
       _record: { ...repRecord, title: dispTitle, _previewTitle: repTitle },
@@ -3193,7 +3237,11 @@ async function openGameOptions(r, coreContext = null){
     }).join("") + serviceNote;
   };
   const swapHint = "Click a button, then another button to swap or move its control. Click a control label to rename it.";
-  const generalHint = "Whole-core settings. Choose a game / version above for its controls and DIP switches.";
+  const generalHint = coreContext && entries.length === 1
+    ? (typeof window.pilotSdMounted === "function" && window.pilotSdMounted()
+      ? "Whole-core settings. No installed game was found for this core on the SD card."
+      : "Whole-core settings. Mount your SD card to list this core's installed games.")
+    : "Whole-core settings. Choose an installed game / version above for its controls and DIP switches.";
   const currentHint = () => activeEntry._general ? generalHint : swapHint;
   panel.innerHTML = `<div class="go-head"><h3>Settings</h3><span class="go-scope" data-goscope></span></div>`
     + `<div class="go-sub" data-gosub>${esc(dispTitle)}</div>`
@@ -3557,19 +3605,7 @@ async function openGameOptions(r, coreContext = null){
       renderControls(`${v[1]} set to ${v[4][Number(sel.value)]} for ${entryLabel(activeEntry)} (draft only — press Save to write it to the card).`);
     });
   });
-  const candidatePaths = entry => {
-    if (!entry.path) return [];
-    const parts = entry.path.split("/"), file = parts[parts.length - 1];
-    const out = [entry.path];
-    for (const genre of currentR.genres || []){
-      if (parts.length >= 3) out.push([parts[0], parts[1], genre, file].join("/"));
-      if (parts.length >= 4 && parts[2] === "_alternatives")
-        out.push([parts[0], parts[1], genre, "_alternatives", file].join("/"));
-      if (parts.length === 2 && entry.coreDir) out.push([parts[0], entry.coreDir, genre, file].join("/"));
-      if (parts.length === 2) out.push([parts[0], genre, file].join("/"));
-    }
-    return [...new Set(out)];
-  };
+  const candidatePaths = entry => settingsCandidatePaths(entry, currentR.genres);
   const readCardState = async (entry, draft) => {
     if (typeof window.pilotSettingsState !== "function" || !window.pilotSdMounted?.()){
       draft.cardState = { mounted: false };
@@ -5425,7 +5461,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-16 20:10";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-16 21:44";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
 // The version used to live only in the Games table Screenshot header:
 // invisible in the Cores view, in grid mode, and with the Screenshot
 // column hidden (Syl, 2026-12-16: "je vois plus le numéro de version").
@@ -14884,6 +14920,51 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       return k.replace(/_(start|select)$/, "_" + target.toLowerCase());
     return SETTINGS_CANON_KEY[target] || k;
   }
+  async function installedSettingsEntries(pid, coreId, groups){
+    if (!SD) return null;
+    const core = await resolveCore(pid).catch(() => null);
+    const rpid = core ? core.pid : pid;
+    const platDir = await getDir(SD, ["Assets", rpid], false);
+    if (!platDir) return (groups || []).map(() => false);
+    const files = new Set(), dirs = new Set();
+    const walk = async (dir, depth, prefix) => {
+      if (depth > 5) return;
+      for await (const h of dir.values()){
+        const rel = prefix + h.name, low = rel.toLowerCase();
+        if (h.kind === "file"){ if (!h.name.startsWith("._")) files.add(low); }
+        else if (h.kind === "directory"){
+          dirs.add(low);
+          // Darksoft game folders under common/ hold many files and
+          // only their presence matters here; _arcade (Vs. System)
+          // is the one common subfolder whose files are checked.
+          if (depth >= 1 && prefix.toLowerCase() === "common/"
+              && h.name.toLowerCase() !== "_arcade") continue;
+          await walk(h, depth + 1, rel + "/");
+        }
+      }
+    };
+    await walk(platDir, 0, "");
+    const corePrefix = String(coreId || "").toLowerCase() + "/";
+    const scopedFile = name => {
+      const want = String(name || "").toLowerCase();
+      for (const rel of files){
+        if (rel.split("/").pop() !== want) continue;
+        if (!rel.includes("/") || rel.startsWith("common/") || rel.startsWith(corePrefix))
+          return true;
+      }
+      return false;
+    };
+    return (groups || []).map(group => {
+      const instanceThere = (group.candidates || []).some(candidate => {
+        const rel = String(candidate || "").split("/").slice(1).join("/").toLowerCase();
+        return !!rel && files.has(rel);
+      });
+      if (instanceThere) return true;
+      if ((group.romNames || []).some(scopedFile)) return true;
+      return (group.dirNames || []).some(set =>
+        dirs.has("common/" + String(set).toLowerCase()));
+    });
+  }
   async function settingsState(entry, candidates){
     if (!SD) return { mounted: false };
     const coreDir = entry.coreDir;
@@ -15202,6 +15283,8 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   window.pilotSdMounted = () => !!SD;
   window.pilotReadCardJSON = async parts => SD ? readCardJSON(parts) : null;
   window.pilotSettingsState = async (entry, candidates) => settingsState(entry, candidates);
+  window.pilotInstalledSettingsEntries = async (pid, coreId, groups) =>
+    installedSettingsEntries(pid, coreId, groups);
   window.pilotSaveSettings = async payload => pilotSaveSettings(payload);
   window.pilotRefreshCoreOpts = () => { if (typeof COREVIEW !== "undefined" && COREVIEW) renderCoreOpts(); };
   // --- Image plateforme : 521x165, 16-bit monochrome tourne 90 CCW,
