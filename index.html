@@ -6130,7 +6130,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-17 13:44";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-17 13:49";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
 // The version used to live only in the Games table Screenshot header:
 // invisible in the Cores view, in grid mode, and with the Screenshot
 // column hidden (Syl, 2026-12-16: "je vois plus le numéro de version").
@@ -7576,9 +7576,9 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   .pp-corechoice:has(input:checked){border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
   .pp-corechoice input{margin-top:3px;flex:none}
   .pp-corechoice-main{flex:1;min-width:0}
-  .pp-corechoice-name{font-weight:700;font-size:15px}
-  .pp-corechoice-id{color:var(--muted);font-size:12px;overflow-wrap:anywhere}
+  .pp-corechoice-name{display:block;font-weight:700;font-size:15px}
   .pp-corechoice-meta{color:var(--muted);font-size:12.5px;line-height:1.45;margin-top:4px}
+  .pp-corechoice-state{display:block;padding:2px 0 0}
   .pp-protoversions{margin:10px 0 4px;padding:4px 10px;border:1px solid var(--line);border-radius:9px;background:var(--panel2)}
   .pp-protorow{display:flex;gap:9px;align-items:center;padding:7px 0;border-bottom:1px dashed var(--line);cursor:pointer}
   .pp-protorow:last-child{border-bottom:none}
@@ -14598,32 +14598,37 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
         for (const core of cores){
           const list = states.filter(x => x.coreId === core.coreId);
           const coreThere = list.some(x => x.coreInstalled);
-          const installedN = list.filter(x => x.installed).length;
-          const sharedN = list.filter(x =>
-            states.filter(y => y.v.set === x.v.set).length > 1).length;
+          const authorEntry = (g.core_authors || []).find(pa => pa.pid === core.pid);
+          const author = (authorEntry && authorEntry.authors && authorEntry.authors[0])
+            || { name: core.label, url: "" };
+          const platformName = ((authorEntry && authorEntry.platform)
+            || core.platform.split(" · ")[0]).replace(/\s*\/\s*/g, "/");
           const lab = document.createElement("label"); lab.className = "pp-corechoice";
           lab.dataset.coreid = core.coreId;
           const radio = document.createElement("input"); radio.type = "radio";
           radio.name = "vc-proto-core"; radio.value = core.coreId;
           radio.checked = selectedCoreId === core.coreId;
           radio.dataset.coreid = core.coreId;
-          radio.setAttribute("aria-label", core.label + " core for " + g.title);
+          radio.setAttribute("aria-label", platformName + " by " + author.name + " for " + g.title);
           const main = document.createElement("span"); main.className = "pp-corechoice-main";
           const name = document.createElement("span"); name.className = "pp-corechoice-name";
-          name.textContent = core.label;
-          const cid = document.createElement("span"); cid.className = "pp-corechoice-id";
-          cid.textContent = " · " + core.coreId;
+          name.textContent = platformName;
           const meta = document.createElement("div"); meta.className = "pp-corechoice-meta";
-          meta.textContent = core.platform + " · " + list.length
-            + (list.length === 1 ? " version available" : " versions available")
-            + " · " + (installedN
-              ? installedN + (installedN === 1 ? " copy installed" : " copies installed")
-              : "no copy installed")
-            + (sharedN ? " · " + sharedN + " also on other cores" : "");
-          main.append(name, cid, meta);
+          const gh = (author.url || "").match(/^https:\/\/github\.com\/([A-Za-z0-9-]+)/);
+          if (gh){
+            const icon = document.createElement("img");
+            icon.className = "authorico";
+            icon.src = "https://github.com/" + gh[1] + ".png?size=40";
+            icon.alt = ""; icon.loading = "lazy";
+            icon.addEventListener("error", () => icon.remove(), { once: true });
+            meta.appendChild(icon);
+          }
+          meta.append(document.createTextNode(author.name + " · " + list.length
+            + (list.length === 1 ? " version available" : " versions available")));
+          main.append(name, meta);
           if (coreThere){
             const state = document.createElement("span");
-            state.className = "pilot-installed";
+            state.className = "pilot-installed pp-corechoice-state";
             state.textContent = "✓ Core installed";
             main.appendChild(state);
           }
