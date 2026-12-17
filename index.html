@@ -715,6 +715,21 @@
      wide and the pad group is scaled 0.85, so compensate both
      (15.5 / 0.85 / 0.85) instead of shrinking with the pad. */
   .go-pocket.go-pad .go-lab{font-size:21.45px}
+  /* Arcade cabinet layout prototype (Syl, 2026-12-16): admin only
+     while the inferred layouts are evaluated. The cabinet buttons
+     carry the author labels; each one names its current Pocket and
+     6-button pad correspondence underneath. */
+  .go-visualtoggle button[hidden]{display:none}
+  .go-visualtoggle button[data-govisualmode="arcade"]{border-left:0}
+  .go-pocket .go-cabinet,.go-pocket .go-deck,.go-pocket .go-stickbase,.go-pocket .go-stickshaft,.go-pocket .go-stickball{fill:none;stroke:var(--go-line);stroke-width:1.25}
+  .go-pocket .go-cabinet{stroke:var(--go-line-strong);stroke-width:1.5}
+  .go-pocket .go-arcadebtn{stroke-width:2}
+  .go-pocket .go-arcadelab{fill:var(--text);font-size:19px;font-weight:750;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+  .go-pocket .go-arcadelab.long{font-size:14.5px}
+  .go-pocket .go-arcadecorr{fill:var(--muted);font-size:13.5px;font-weight:600;text-anchor:middle;pointer-events:none}
+  .go-pocket .go-arcadenote{fill:var(--muted);font-size:13px;text-anchor:middle}
+  .go-pocket .go-systemlab{fill:var(--text);font-size:13.5px;font-weight:650;text-anchor:middle;pointer-events:none}
+  .go-pocket .go-systemcorr{fill:var(--muted);font-size:11.5px;font-weight:600;text-anchor:middle;pointer-events:none}
   .go-pocket .go-lab.rename{cursor:pointer}.go-pocket .go-btn.swap,.go-pocket .go-shoulder.swap{cursor:pointer;pointer-events:all}
   /* Dashed = unavailable for remapping; solid light ("white") =
      remappable but currently unassigned (Syl, 2026-12-15). */
@@ -3001,6 +3016,133 @@ function padVisualSvg(r, c, mapOverride, selectedKey, renamedMap, displayRatio){
     + (map.C ? leader(634, 242, 634, 278, "C") + lab("C", 634, 296, "middle") : "")
     + `</g></svg>`;
 }
+// Arcade cabinet layout prototype (Syl, 2026-12-16), admin only.
+// There is no cabinet-layout field in the core definitions, so the
+// panel is inferred from the author control labels/order: fighting
+// punch/kick rows, Neo Geo A-D arc, generic Button 1..n, otherwise
+// author order in a conventional 1/2/3/4/6-button arrangement.
+// Each physical arcade button keeps its author label and shows the
+// current draft correspondence on Pocket and on the 6-button pad.
+// Clicking two mapped arcade buttons swaps their assignments through
+// the same draft mechanism as the Pocket/pad visuals.
+function arcadeVisualSvg(r, c, mapOverride, selectedKey, renamedMap, displayRatio, authorItems, controlAssign, controlNames){
+  const items = authorItems || [], assign = controlAssign || {}, names = controlNames || {};
+  const targetOf = idx => Object.keys(assign).find(k => k !== "__other" && assign[k].includes(idx)) || null;
+  const pocketPos = { X: "left", Y: "top", A: "right", B: "bottom",
+    L: "left shoulder", R: "right shoulder", Z: "dock only", C: "dock only",
+    Start: "Start", Select: "Select" };
+  const padPos = { X: "upper-left", Y: "upper-middle", Z: "upper-right",
+    B: "lower-left", A: "lower-middle", C: "lower-right",
+    L: "left shoulder", R: "right shoulder", Start: "Start", Select: "Select" };
+  const norm = s => String(s || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+  // Cabinet label: "Pad 1 Button A" is the Neo Geo A button, "Pad 1
+  // Start" its Start button; the full author label stays in the
+  // title/aria text.
+  const displayName = name => String(name || "")
+    .replace(/^pad \d+ (?:button )?/i, "")
+    .replace(/^button ([a-d])$/i, "$1");
+  const isSystem = item => /^(start|select|coin|credit|service|test|pause|insert coin|insert credit)( |$)/.test(norm(item.name))
+    || /^(1p|2p|p1|p2|player \d) (start|coin|credit)( |$)/.test(norm(item.name))
+    || item.visual === "Start" || item.visual === "Select";
+  // Joystick directions are the stick itself, Unused is no button.
+  const isDirection = item => /^(up|down|left|right)$/.test(norm(item.name));
+  const isUnused = item => /^unused( |$)/.test(norm(item.name));
+  const entries = items.map((item, idx) => ({ item, idx, target: targetOf(idx),
+    name: displayName(item.name), orig: item.name }));
+  const system = entries.filter(e => isSystem(e.item));
+  let actions = entries.filter(e => !isSystem(e.item) && !isDirection(e.item) && !isUnused(e.item));
+  const fightRank = name => ({
+    "lp": 0, "light punch": 0, "jab": 0,
+    "mp": 1, "medium punch": 1, "middle punch": 1, "strong": 1,
+    "hp": 2, "sp": 2, "heavy punch": 2, "strong punch": 2, "fierce": 2,
+    "lk": 3, "light kick": 3, "short": 3,
+    "mk": 4, "medium kick": 4, "middle kick": 4, "forward": 4,
+    "hk": 5, "sk": 5, "heavy kick": 5, "strong kick": 5, "roundhouse": 5,
+  })[norm(name)] ?? null;
+  if (actions.filter(e => fightRank(e.name) !== null).length >= 4)
+    actions = [...actions].sort((a, b) =>
+      (fightRank(a.name) ?? 99) - (fightRank(b.name) ?? 99) || a.idx - b.idx);
+  else if (actions.length && actions.every(e => /^[a-d]$/i.test(e.name.trim())))
+    actions = [...actions].sort((a, b) => a.name.localeCompare(b.name) || a.idx - b.idx);
+  else if (actions.filter(e => /^button \d+$/.test(norm(e.name))).length >= Math.ceil(actions.length / 2))
+    actions = [...actions].sort((a, b) =>
+      (Number(norm(a.name).match(/\d+/)?.[0]) || 99) - (Number(norm(b.name).match(/\d+/)?.[0]) || 99)
+      || a.idx - b.idx);
+  const neoArc = actions.length === 4 && actions.every(e => /^[a-d]$/i.test(e.name.trim()));
+  const positions = n => {
+    if (n <= 1) return [[535, 545]];
+    if (n === 2) return [[455, 545], [625, 545]];
+    if (n === 3) return [[400, 545], [535, 545], [670, 545]];
+    if (n === 4 && neoArc) return [[350, 560], [465, 520], [580, 520], [685, 560]];
+    if (n === 4) return [[455, 490], [625, 490], [455, 610], [625, 610]];
+    if (n === 5) return [[390, 490], [535, 490], [680, 490], [460, 610], [610, 610]];
+    if (n === 6) return [[390, 490], [535, 490], [680, 490], [390, 610], [535, 610], [680, 610]];
+    if (n <= 8) return [490, 610].flatMap(y => [350, 465, 580, 685].map(x => [x, y])).slice(0, n);
+    const cols = 4, rows = Math.ceil(n / cols);
+    return Array.from({ length: n }, (_, i) =>
+      [350 + (i % cols) * 112, 470 + Math.floor(i / cols) * Math.min(92, 190 / Math.max(1, rows - 1))]);
+  };
+  const pos = positions(actions.length);
+  const radius = actions.length <= 2 ? 46 : actions.length <= 6 ? 40 : actions.length <= 8 ? 36 : 30;
+  const labelLines = name => {
+    const words = String(name || "").trim().split(/\s+/).filter(Boolean);
+    if (words.length <= 1 || String(name).length <= 5) return [String(name || "")];
+    if (words.length <= 3) return words;
+    return [words.slice(0, Math.ceil(words.length / 2)).join(" "),
+            words.slice(Math.ceil(words.length / 2)).join(" ")];
+  };
+  const corr = e => e.target
+    ? [`Pocket: ${pocketPos[e.target] || e.target}`, `Pad: ${padPos[e.target] || e.target}`]
+    : ["Pocket: not mapped", "Pad: not mapped"];
+  const actionSvg = actions.map((e, i) => {
+    const [x, y] = pos[i], lines = labelLines(e.name), [pocket, pad] = corr(e);
+    const renamed = names[e.idx] && names[e.idx] !== e.orig ? `, renamed ${names[e.idx]}` : "";
+    const attrs = e.target
+      ? ` data-go-button="${e.target}" tabindex="0" role="button" aria-pressed="${selectedKey === e.target}" aria-label="Swap ${esc(e.orig)}${esc(renamed)}; ${esc(pocket)}; ${esc(pad)}"`
+      : ` aria-label="${esc(e.orig)}${esc(renamed)}; not mapped"`;
+    return `<g class="go-arcadecontrol" data-go-arcade="${e.idx}" data-go-arcade-name="${esc(e.orig)}" data-go-target="${e.target || ""}">`
+      + `<title>${esc(e.orig)}${esc(renamed)} — ${esc(pocket)} · ${esc(pad)}</title>`
+      + `<circle class="go-btn go-arcadebtn${e.target ? " on swap" : " unavailable"}${selectedKey && selectedKey === e.target ? " selected" : ""}"${attrs} cx="${x}" cy="${y}" r="${radius}"/>`
+      + `<text class="go-arcadelab${e.name.length > 7 ? " long" : ""}" x="${x}" y="${y - (lines.length - 1) * 9}">${lines.map((line, li) =>
+          `<tspan x="${x}" dy="${li ? 18 : 0}">${esc(line)}</tspan>`).join("")}</text>`
+      + `<text class="go-arcadecorr" x="${x}" y="${y + radius + 19}">${esc(pocket)}</text>`
+      + `<text class="go-arcadecorr" x="${x}" y="${y + radius + 37}">${esc(pad)}</text></g>`;
+  }).join("");
+  const systemShown = system.slice(0, 6);
+  const systemGap = systemShown.length <= 4 ? 105 : 88;
+  const systemSvg = systemShown.map((e, i) => {
+    const x = 720 - (systemShown.length - 1) * systemGap + i * systemGap, y = 405, [pocket, pad] = corr(e);
+    const attrs = e.target
+      ? ` data-go-button="${e.target}" tabindex="0" role="button" aria-pressed="${selectedKey === e.target}" aria-label="Swap ${esc(e.orig)}; ${esc(pocket)}; ${esc(pad)}"`
+      : ` aria-label="${esc(e.orig)}; not mapped"`;
+    return `<g class="go-arcadecontrol go-arcadesystem" data-go-arcade="${e.idx}" data-go-arcade-name="${esc(e.orig)}" data-go-target="${e.target || ""}">`
+      + `<title>${esc(e.orig)} — ${esc(pocket)} · ${esc(pad)}</title>`
+      + `<circle class="go-btn go-arcadebtn${e.target ? " on swap" : " unavailable"}${selectedKey && selectedKey === e.target ? " selected" : ""}"${attrs} cx="${x}" cy="${y}" r="17"/>`
+      + `<text class="go-systemlab" x="${x}" y="${y - 24}">${esc(e.name)}</text>`
+      + `<text class="go-systemcorr" x="${x}" y="${y + 34}">${esc(pocket)} · ${esc(pad)}</text></g>`;
+  }).join("");
+  const title = r.title.length > 27 ? r.title.slice(0, 26) + "…" : r.title;
+  const shot = (r.snap || r.tsnap) ? snapUrl(r.snap || r.tsnap) : "";
+  const darParts = String(r.dar || "4/3").split("/").map(Number);
+  const dar = darParts.length === 2 && darParts[1] ? darParts[0] / darParts[1] : 4 / 3;
+  const shotGeo = goShotGeometry(215, 52, 330, 247.5, dar, displayRatio);
+  return `<svg class="go-pocket go-arcade" viewBox="0 0 760 736" role="img" aria-label="Arcade cabinet layout prototype for ${esc(r.title)}">`
+    + `<defs><clipPath id="go-arcade-screen-clip"><rect x="215" y="52" width="330" height="247.5"/></clipPath></defs>`
+    + `<rect class="go-cabinet" x="190" y="28" width="380" height="300" rx="18"/>`
+    + `<rect class="go-screen" x="215" y="52" width="330" height="247.5"/>`
+    + (shot ? `<image class="go-shot" href="${esc(shot)}" x="${shotGeo.x}" y="${shotGeo.y}" width="${shotGeo.w}" height="${shotGeo.h}" preserveAspectRatio="none" data-go-display-ratio="${displayRatio ?? ""}" data-go-screen="215 52 330 247.5"${displayRatio === "square" && !r.snap_crop ? ` onload="goFitSquareShot(this)"` : r.snap_crop ? ` onload="snapCropSvg(this,${shotGeo.ratio})"` : ""} clip-path="url(#go-arcade-screen-clip)"/>`
+      : `<text class="go-screentitle" x="380" y="182">${esc(title)}</text>`)
+    + `<path class="go-deck" d="M95 365h570l35 340H60z"/>`
+    + systemSvg
+    + `<ellipse class="go-stickbase" cx="190" cy="590" rx="58" ry="28"/>`
+    + `<line class="go-stickshaft" x1="190" y1="588" x2="190" y2="492"/>`
+    + `<circle class="go-stickball" cx="190" cy="468" r="34"/>`
+    + `<text class="go-lab fixed" x="190" y="642" text-anchor="middle">${esc((c.stick || "Joystick").replace(" joystick", ""))}</text>`
+    + (actions.length ? actionSvg
+      : `<text class="go-arcadenote" x="535" y="535">Choose an installed game / version</text><text class="go-arcadenote" x="535" y="558">to see its arcade controls.</text>`)
+    + `<text class="go-arcadenote" x="380" y="724">Prototype layout inferred from control labels — exact cabinets vary.</text>`
+    + `</svg>`;
+}
 function settingsCandidatePaths(entry, genres){
   if (!entry.path) return [];
   const parts = entry.path.split("/"), file = parts[parts.length - 1];
@@ -3139,7 +3281,9 @@ async function openGameOptions(r, coreContext = null){
   entries.forEach((e, i) => { e._id = String(i); });
   let activeEntry = coreContext ? entries[0] : (entries.find(e => e.main) || entries[0]);
   let visualMode = "pocket";
-  try { if (localStorage.getItem("padb_settings_visual") === "pad") visualMode = "pad"; } catch (e) {}
+  try { const storedVisual = localStorage.getItem("padb_settings_visual");
+    if (storedVisual === "pad" || storedVisual === "arcade") visualMode = storedVisual; } catch (e) {}
+  if (visualMode === "arcade" && !(typeof IS_ADMIN !== "undefined" && IS_ADMIN)) visualMode = "pocket";
   let currentR = activeEntry._record || entries[0]._record || r
     || { title: dispTitle, genres: [], dar: "4/3" };
   const entryLabel = e => {
@@ -3242,10 +3386,12 @@ async function openGameOptions(r, coreContext = null){
       ? "Whole-core settings. No installed game was found for this core on the SD card."
       : "Whole-core settings. Mount your SD card to list this core's installed games.")
     : "Whole-core settings. Choose an installed game / version above for its controls and DIP switches.";
-  const currentHint = () => activeEntry._general ? generalHint : swapHint;
+  const arcadeHint = "Click a button, then another button to swap or move its control. Rename labels in the Pocket or 6-button pad view.";
+  const currentHint = () => activeEntry._general ? generalHint
+    : visualMode === "arcade" ? arcadeHint : swapHint;
   panel.innerHTML = `<div class="go-head"><h3>Settings</h3><span class="go-scope" data-goscope></span></div>`
     + `<div class="go-sub" data-gosub>${esc(dispTitle)}</div>`
-    + `<div class="go-layout"><div class="go-left"><div class="go-visualtoggle" role="group" aria-label="Controls visual"><button type="button" data-govisualmode="pocket" aria-pressed="${visualMode === "pocket"}">Analogue Pocket</button><button type="button" data-govisualmode="pad" aria-pressed="${visualMode === "pad"}" title="6-button pad (docked): face buttons match Pocket positions; L/R shoulders match">6-button pad</button></div><div data-govisual></div>`
+    + `<div class="go-layout"><div class="go-left"><div class="go-visualtoggle" role="group" aria-label="Controls visual"><button type="button" data-govisualmode="pocket" aria-pressed="${visualMode === "pocket"}">Analogue Pocket</button><button type="button" data-govisualmode="pad" aria-pressed="${visualMode === "pad"}" title="6-button pad (docked): face buttons match Pocket positions; L/R shoulders match">6-button pad</button><button type="button" data-govisualmode="arcade" aria-pressed="${visualMode === "arcade"}" title="Arcade cabinet layout prototype (admin only)" hidden>Arcade layout</button></div><div data-govisual></div>`
     + `<div class="go-other" data-goother></div>`
     + `<div class="go-swapbar"><span data-goswapstatus aria-live="polite">${swapHint}</span>`
     + (entries.some(e => e.input) ? `<div class="go-updatenote" data-goupdatenote>A core update may overwrite control remapping; DIP/options survive core updates.</div>` : "")
@@ -3510,11 +3656,18 @@ async function openGameOptions(r, coreContext = null){
   const renderControls = (status, focusKey, focusKind) => {
     visual.dataset.goPreviewGame = activeEntry._general ? (activeEntry._previewTitle || "") : "";
     const displayRatio = goDisplayRatio(currentR, activeC.vars, dipMap);
-    visual.innerHTML = visualMode === "pad"
+    const arcadeAllowed = typeof IS_ADMIN !== "undefined" && IS_ADMIN;
+    if (visualMode === "arcade" && !arcadeAllowed) visualMode = "pocket";
+    visual.innerHTML = visualMode === "arcade"
+      ? arcadeVisualSvg(currentR, activeC, controlMap, selectedControl, renamedControls, displayRatio,
+          authorItems, controlAssign, controlNames)
+      : visualMode === "pad"
       ? padVisualSvg(currentR, activeC, controlMap, selectedControl, renamedControls, displayRatio)
       : pocketVisualSvg(currentR, activeC, controlMap, selectedControl, renamedControls, displayRatio);
-    panel.querySelectorAll("[data-govisualmode]").forEach(b =>
-      b.setAttribute("aria-pressed", String(b.dataset.govisualmode === visualMode)));
+    panel.querySelectorAll("[data-govisualmode]").forEach(b => {
+      if (b.dataset.govisualmode === "arcade") b.hidden = !arcadeAllowed;
+      b.setAttribute("aria-pressed", String(b.dataset.govisualmode === visualMode));
+    });
     applyDmPreview();
     if (activeEntry._general)
       visual.querySelectorAll("[data-go-button],[data-go-key]").forEach(el => {
@@ -3844,10 +3997,12 @@ async function openGameOptions(r, coreContext = null){
   });
   panel.querySelectorAll("[data-goclose]").forEach(b => b.addEventListener("click", done));
   const setVisualMode = (mode, focusSegment = false) => {
+    if (mode === "arcade" && !(typeof IS_ADMIN !== "undefined" && IS_ADMIN)) return;
     if (visualMode === mode) return;
     visualMode = mode;
     try { localStorage.setItem("padb_settings_visual", visualMode); } catch (e) {}
-    renderControls();
+    renderControls([swapHint, arcadeHint, generalHint].includes(swapStatus.textContent)
+      ? currentHint() : undefined);
     if (focusSegment) panel.querySelector(`[data-govisualmode="${mode}"]`)?.focus();
   };
   onKey = e => {
@@ -3860,7 +4015,11 @@ async function openGameOptions(r, coreContext = null){
       const target = e.target;
       if (renameEditor || target?.closest?.("input,select,textarea,[contenteditable]")) return;
       e.preventDefault(); e.stopPropagation();
-      setVisualMode(e.key === "ArrowLeft" ? "pocket" : "pad", !!target?.closest?.("[data-govisualmode]"));
+      const modes = ["pocket", "pad",
+        ...(typeof IS_ADMIN !== "undefined" && IS_ADMIN ? ["arcade"] : [])];
+      const next = Math.min(modes.length - 1, Math.max(0,
+        modes.indexOf(visualMode) + (e.key === "ArrowLeft" ? -1 : 1)));
+      setVisualMode(modes[next], !!target?.closest?.("[data-govisualmode]"));
     }
   };
   document.addEventListener("keydown", onKey, true);
@@ -5461,7 +5620,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-16 21:44";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-16 22:23";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
 // The version used to live only in the Games table Screenshot header:
 // invisible in the Cores view, in grid mode, and with the Screenshot
 // column hidden (Syl, 2026-12-16: "je vois plus le numéro de version").
