@@ -751,6 +751,7 @@
   .go-dmhead[aria-expanded="true"] .go-dmchev{transform:rotate(90deg)}
   .go-dmbody{padding-top:12px}
   .go-dmbody[hidden]{display:none}
+  .go-panel [hidden]{display:none!important}
   .go-dmintro{color:var(--muted);font-size:12.5px;line-height:1.5;margin:0 0 10px}
   .go-dm .pp-dmlist{max-height:none;overflow:visible}
   .go-dm .pp-dmrow input:disabled{cursor:default}
@@ -3025,10 +3026,11 @@ async function openGameOptions(r, coreContext = null){
   let entries;
   if (coreContext){
     // General core Settings (Syl, 2026-12-16): same popup, entered
-    // from the core page. The selector aggregates every game/version
-    // entry belonging to this core, so controls/DIP keep their exact
-    // per-version or whole-core scope instead of silently picking
-    // one game; Display modes remain whole-core in the accordion.
+    // from the core page. The selector starts on a General entry
+    // for whole-core settings (Display modes today), then aggregates
+    // every game/version entry belonging to this core, so controls/
+    // DIP keep their exact per-version or whole-core scope instead
+    // of silently picking one game.
     const seen = new Set(); entries = [];
     for (const rec of DATA || []){
       if (!rec.opts || !gameOnCorePage(rec, coreContext.pid)) continue;
@@ -3044,10 +3046,11 @@ async function openGameOptions(r, coreContext = null){
     entries.sort((a, b) => Number(!!b.main) - Number(!!a.main)
       || a._gameTitle.localeCompare(b._gameTitle)
       || String(a.label || a.title).localeCompare(String(b.label || b.title)));
-    if (!entries.length)
-      entries = [{ core: coreContext.coreId, coreDir: coreContext.coreId, path: null,
-        label: coreContext.coreId, title: coreContext.label || coreContext.coreId,
-        main: true, _record: r, _gameTitle: dispTitle }];
+    const repEntry = entries.find(e => e.main) || entries[0] || null;
+    const repRecord = repEntry?._record || r || { title: dispTitle, genres: [], dar: "4/3" };
+    entries.unshift({ core: coreContext.coreId, coreDir: coreContext.coreId, path: null,
+      label: "General", title: "General", main: false, _general: true,
+      _record: { ...repRecord, title: dispTitle }, _gameTitle: "General" });
   } else {
     entries = (settings?.games?.[r.opts_key || keyOf(r)] || [])
       .map(e => ({ ...e, _record: r, _gameTitle: dispTitle }));
@@ -3058,12 +3061,13 @@ async function openGameOptions(r, coreContext = null){
     return;
   }
   entries.forEach((e, i) => { e._id = String(i); });
-  let activeEntry = entries.find(e => e.main) || entries[0];
+  let activeEntry = coreContext ? entries[0] : (entries.find(e => e.main) || entries[0]);
   let visualMode = "pocket";
   try { if (localStorage.getItem("padb_settings_visual") === "pad") visualMode = "pad"; } catch (e) {}
-  let currentR = entries.find(e => e.main)?._record || entries[0]._record || r
+  let currentR = activeEntry._record || entries[0]._record || r
     || { title: dispTitle, genres: [], dar: "4/3" };
   const entryLabel = e => {
+    if (e._general) return "General · whole core";
     const version = e.label || e.title;
     const game = coreContext && e._gameTitle && e._gameTitle !== version
       ? `${e._gameTitle} — ` : "";
@@ -3072,14 +3076,18 @@ async function openGameOptions(r, coreContext = null){
   const entryOptionsHtml = () => {
     const option = e => `<option value="${e._id}"${e === activeEntry ? " selected" : ""}>${esc(entryLabel(e))}</option>`;
     if (!coreContext) return entries.map(option).join("");
+    const general = entries.find(e => e._general);
+    const gameEntries = entries.filter(e => !e._general);
+    const generalHtml = general ? option(general) : "";
+    if (!gameEntries.length) return generalHtml;
     const groups = new Map();
-    for (const e of entries){
+    for (const e of gameEntries){
       const g = e._gameTitle || dispTitle;
       if (!groups.has(g)) groups.set(g, []);
       groups.get(g).push(e);
     }
-    if (groups.size < 2) return entries.map(option).join("");
-    return [...groups].map(([g, es]) =>
+    if (groups.size < 2) return generalHtml + gameEntries.map(option).join("");
+    return generalHtml + [...groups].map(([g, es]) =>
       `<optgroup label="${esc(g)}">${es.map(option).join("")}</optgroup>`).join("");
   };
   const scopeName = s => s === 2 ? "this version" : s === 1 ? "whole core" : "not exposed";
@@ -3137,6 +3145,7 @@ async function openGameOptions(r, coreContext = null){
              cardState: null, resetRequested: false };
   };
   const dipsHtml = () => {
+    if (activeEntry._general) return "";
     // Jotego CPS1/CPS1.5/CPS2/Pang: DIP settings live in the game's own
     // service menu (soft DIP in the save file), not in core options.
     const serviceNote = ["jotego.jtcps1", "jotego.jtcps15", "jotego.jtcps2", "jotego.jtpang"].includes(activeEntry.core)
@@ -3152,6 +3161,8 @@ async function openGameOptions(r, coreContext = null){
     }).join("") + serviceNote;
   };
   const swapHint = "Click a button, then another button to swap or move its control. Click a control label to rename it.";
+  const generalHint = "Whole-core settings. Choose a game / version above for its controls and DIP switches.";
+  const currentHint = () => activeEntry._general ? generalHint : swapHint;
   panel.innerHTML = `<div class="go-head"><h3>Settings</h3><span class="go-scope" data-goscope></span></div>`
     + `<div class="go-sub" data-gosub>${esc(dispTitle)}</div>`
     + `<div class="go-layout"><div class="go-left"><div class="go-visualtoggle" role="group" aria-label="Controls visual"><button type="button" data-govisualmode="pocket" aria-pressed="${visualMode === "pocket"}">Analogue Pocket</button><button type="button" data-govisualmode="pad" aria-pressed="${visualMode === "pad"}" title="6-button pad (docked): face buttons match Pocket positions; L/R shoulders match">6-button pad</button></div><div data-govisual></div>`
@@ -3160,8 +3171,8 @@ async function openGameOptions(r, coreContext = null){
     + (entries.some(e => e.input) ? `<div class="go-updatenote" data-goupdatenote>A core update may overwrite control remapping; DIP/options survive core updates.</div>` : "")
     + `</div>`
     + `</div>`
-    + `<div class="go-sec"><label class="go-version"><span>${coreContext ? "Game / version" : "Version / core"}</span><select data-goversion aria-label="${coreContext ? "Game / version" : "Version / core"}">${entryOptionsHtml()}</select></label>`
-    + `<div class="go-dipscroll"><h4>DIP switches / core options <span class="go-secscope" data-godipscope></span></h4><div class="go-grid" data-godips></div>`
+    + `<div class="go-sec"><label class="go-version"><span>${coreContext ? "Settings for" : "Version / core"}</span><select data-goversion aria-label="${coreContext ? "Settings for" : "Version / core"}">${entryOptionsHtml()}</select></label>`
+    + `<div class="go-dipscroll"><h4 data-godiphead>DIP switches / core options <span class="go-secscope" data-godipscope></span></h4><div class="go-grid" data-godips></div>`
     + `<div data-godisplaymodes></div>`
     + `<div class="go-src" data-gosrc></div><div class="go-src" data-gocard></div></div></div></div>`
     + `<div class="go-actions"><button type="button" class="go-reset" data-goreset disabled>Reset options</button><span class="go-actions-right"><button type="button" class="go-cancel" data-goclose>Cancel</button><button type="button" class="go-save" data-gosave disabled title="Mount your SD card and install this game/core to save">Save</button></span></div>`;
@@ -3170,6 +3181,7 @@ async function openGameOptions(r, coreContext = null){
         versionSel = panel.querySelector("[data-goversion]"), srcBox = panel.querySelector("[data-gosrc]"),
         cardBox = panel.querySelector("[data-gocard]"), scopeBox = panel.querySelector("[data-goscope]"),
         dipScopeBox = panel.querySelector("[data-godipscope]"), otherBox = panel.querySelector("[data-goother]"),
+        dipHead = panel.querySelector("[data-godiphead]"), updateNote = panel.querySelector("[data-goupdatenote]"),
         dmBox = panel.querySelector("[data-godisplaymodes]"),
         subBox = panel.querySelector("[data-gosub]"),
         saveBtn = panel.querySelector("[data-gosave]");
@@ -3212,7 +3224,7 @@ async function openGameOptions(r, coreContext = null){
     dmBox.querySelectorAll(".pp-dmrow.previewing").forEach(row => row.classList.remove("previewing"));
     const note = dmBox.querySelector("[data-godmnote]");
     if (note) note.textContent = "";
-    swapStatus.textContent = swapHint;
+    swapStatus.textContent = currentHint();
     if (render) renderControls();
   };
   const previewDm = async mode => {
@@ -3423,6 +3435,14 @@ async function openGameOptions(r, coreContext = null){
     panel.querySelectorAll("[data-govisualmode]").forEach(b =>
       b.setAttribute("aria-pressed", String(b.dataset.govisualmode === visualMode)));
     applyDmPreview();
+    if (activeEntry._general)
+      visual.querySelectorAll("[data-go-button],[data-go-key]").forEach(el => {
+        el.removeAttribute("data-go-button"); el.removeAttribute("data-go-key");
+        el.removeAttribute("tabindex"); el.removeAttribute("role");
+        el.removeAttribute("aria-pressed"); el.removeAttribute("aria-label");
+        el.classList.remove("swap");
+      });
+    resetBtn.hidden = !!activeEntry._general;
     if (status) swapStatus.textContent = status;
     const controlsDirty = JSON.stringify(controlAssign) !== JSON.stringify(savedAssign)
       || JSON.stringify(controlNames) !== JSON.stringify(savedNames);
@@ -3520,11 +3540,16 @@ async function openGameOptions(r, coreContext = null){
   const readCardState = async (entry, draft) => {
     if (typeof window.pilotSettingsState !== "function" || !window.pilotSdMounted?.()){
       draft.cardState = { mounted: false };
-      return "Author defaults shown. Mount your SD card to read and save its Presets/Settings state.";
+      return entry._general
+        ? "Mount your SD card to save whole-core settings for this core."
+        : "Author defaults shown. Mount your SD card to read and save its Presets/Settings state.";
     }
     const state = await window.pilotSettingsState(entry, candidatePaths(entry));
     draft.cardState = state;
     if (!state?.mounted) return "Author defaults shown. Mount your SD card to read and save its Presets/Settings state.";
+    if (entry._general) return state.coreInstalled
+      ? "SD mounted; whole-core settings for this core."
+      : "SD mounted; this core is not installed on the card.";
     const notes = [];
     const inputDoc = entry.input?.[1] === 2 ? state.presetInputDoc : state.coreInputDoc;
     let cardAssign = null, cardNames = null;
@@ -3623,7 +3648,10 @@ async function openGameOptions(r, coreContext = null){
     activeEntry = entry;
     currentR = entry._record || currentR;
     if (subBox) subBox.textContent = coreContext
-      ? `${entry._gameTitle || dispTitle} · ${coreContext.coreId}` : dispTitle;
+      ? (entry._general
+        ? (dispTitle === coreContext.coreId ? coreContext.coreId
+          : `${dispTitle} · ${coreContext.coreId}`)
+        : `${entry._gameTitle || dispTitle} · ${coreContext.coreId}`) : dispTitle;
     const draft = drafts.get(entry._id) || makeDraft(entry);
     ({ activeC, defaultControls, defaultDips, savedControls, savedDips, controlMap, dipMap,
        otherControls, controllerCount, cardNote, renamedControls, authorItems, controlAssign,
@@ -3632,13 +3660,20 @@ async function openGameOptions(r, coreContext = null){
     selectedControl = null; stopCarry();
     versionSel.value = entry._id;
     dipBox.innerHTML = dipsHtml(); wireDips();
+    dipHead.hidden = !!entry._general;
+    dipBox.hidden = !!entry._general;
+    otherBox.hidden = !!entry._general;
+    if (updateNote) updateNote.hidden = !!entry._general;
     loadDm(entry);
     const inScope = entry.input?.[1] || 0, dipScope = entry.interact?.[1] || 0;
-    scopeBox.textContent = inScope === 2 || dipScope === 2
+    scopeBox.textContent = entry._general ? "Whole core"
+      : inScope === 2 || dipScope === 2
       ? (inScope === 1 || dipScope === 1 ? "Version + whole core" : "This version")
       : "Whole core";
-    dipScopeBox.textContent = dipScope ? `· ${scopeName(dipScope)}` : "";
-    srcBox.textContent = `Controls: ${scopeName(inScope)} · DIP/options: ${scopeName(dipScope)}`
+    dipScopeBox.textContent = !entry._general && dipScope ? `· ${scopeName(dipScope)}` : "";
+    srcBox.textContent = entry._general
+      ? "Whole core · Display modes apply to every game on this core."
+      : `Controls: ${scopeName(inScope)} · DIP/options: ${scopeName(dipScope)}`
       + (controllerCount > 1 ? ` · player 1 of ${controllerCount} controllers` : "")
       + ` · Source: ${entry.core} release ${inScope === 2 || dipScope === 2 ? "Presets" : "core definitions"}${entry.path ? " · " + entry.path : ""}`;
     cardBox.textContent = cardNote || "Reading card state…";
@@ -3670,6 +3705,7 @@ async function openGameOptions(r, coreContext = null){
       loadEntry(entry, `Settings for ${entryLabel(entry)}. Draft edits stay in this popup until Save or Cancel.`);
   });
   resetBtn.addEventListener("click", () => {
+    if (activeEntry._general) return;
     controlAssign = cloneAssign(defaultAssign); controlNames = { ...defaultNames };
     dipMap = { ...defaultDips }; resetRequested = true; syncControlMap();
     dipBox.innerHTML = dipsHtml(); wireDips(); selectedControl = null; stopCarry();
@@ -3762,7 +3798,7 @@ async function openGameOptions(r, coreContext = null){
     setVisualMode(b.dataset.govisualmode);
     if (b.blur) b.blur();
   }));
-  loadEntry(activeEntry, swapHint);
+  loadEntry(activeEntry, currentHint());
 }
 function openCoreSettings(pid, core){
   const coreId = core?.coreId || pid;
@@ -5355,7 +5391,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-16 19:46";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-16 19:59";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
 // The version used to live only in the Games table Screenshot header:
 // invisible in the Cores view, in grid mode, and with the Screenshot
 // column hidden (Syl, 2026-12-16: "je vois plus le numéro de version").
