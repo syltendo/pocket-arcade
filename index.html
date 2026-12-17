@@ -6121,7 +6121,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-17 12:10";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-17 12:25";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
 // The version used to live only in the Games table Screenshot header:
 // invisible in the Cores view, in grid mode, and with the Screenshot
 // column hidden (Syl, 2026-12-16: "je vois plus le numéro de version").
@@ -7555,8 +7555,8 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   .pp-verstate{color:var(--muted);font-size:12px;white-space:nowrap}
   .pp-verstate.on{color:var(--ok);font-weight:600}
   .ask-actions .pp-vergo{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
-  .ask-actions .pp-vergo.danger{background:#c0392b;border-color:#c0392b}
-  .ask-actions .pp-vergo:disabled{opacity:.45;cursor:default}
+  .ask-actions .pp-vergo.danger,.ask-actions .pp-verremove.danger{background:#c0392b;border-color:#c0392b;color:#fff;font-weight:600}
+  .ask-actions .pp-vergo:disabled,.ask-actions .pp-verremove:disabled{opacity:.45;cursor:default}
   .pp-recentnote{color:var(--muted);font-size:13px;line-height:1.5;margin:8px 0 0}
   .pp-recentrow{padding:5px 0;font-size:13.5px}
   .pp-recentsub{color:var(--muted);font-size:12px;overflow-wrap:anywhere}
@@ -14127,13 +14127,13 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       return;
     }
     b.style.display = "";
-    b.textContent = siProto(g) ? "Manage" : "Remove";
+    b.textContent = "Manage";
     b.classList.add("on");
-    b.classList.toggle("pilot-remove", !siProto(g));
+    b.classList.remove("pilot-remove");
     if (b._opts) b._opts.hidden = false;
   }
   // Meme bloc d'actions en tableau et en grille (Syl, 2026-12-15) :
-  // ✓ Installed, puis Settings (installe seulement) + Install/Remove.
+  // ✓ Installed, puis Settings (installe seulement) + Install/Manage.
   function decorateGameItems(container, itemSel, hostSel){
     if (!container) return;
     wireGameEvents(container, itemSel);
@@ -14213,8 +14213,8 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     const mainSets = [main.set, ...(g.versions || []).map(v => v.set)].filter(Boolean);
     const hasFolder = instScan && mainSets.some(s => instScan.dirs && instScan.dirs.has(s.toLowerCase()));
     const mainInst = isNgGame ? hasFolder : inst;
-    b.classList.toggle("pilot-remove", !!mainInst && !siProto(g));
-    b.textContent = isNgGame ? (mainInst ? "Remove folder" : srcMissing ? "⬇ Install folder ⚠" : "⬇ Install folder") : (inst ? (siProto(g) ? "Manage" : "Remove") : srcMissing ? "⬇ Install ⚠" : "⬇ Install");
+    b.classList.toggle("pilot-remove", !!mainInst && isNgGame);
+    b.textContent = isNgGame ? (mainInst ? "Remove folder" : srcMissing ? "⬇ Install folder ⚠" : "⬇ Install folder") : (inst ? "Manage" : srcMissing ? "⬇ Install ⚠" : "⬇ Install");
     if (b._lab) b._lab.style.display = inst ? "" : "none";
     if (b._opts) b._opts.hidden = !inst;
     if (b._neo){
@@ -14470,12 +14470,13 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   }
 
   // --- Popup versions (Syl, 2026-12-14) ---------------------------
-  // Plusieurs versions : toutes cochees par defaut a
-  // l'installation ; a l'ouverture directe du retrait, toutes les
-  // versions installees sont preselectionnees (Syl, 2026-12-16 ;
-  // on decoche celles a garder), versions sur la carte marquees,
-  // region/revision (label) + setname affiches. Une seule version :
-  // meme popup, juste pour info, sans coche (Syl, 2026-12-14).
+  // Plusieurs versions : si aucune n'est installee, toutes sont
+  // cochees et seul Install est propose. Des qu'une version est
+  // installee, seules les versions installees sont preselectionnees
+  // et (Re)install + Remove coexistent (Syl, 2026-12-17) ; cocher
+  // une version absente l'ajoute a (Re)install sans la faire
+  // cibler par Remove. Region/revision (label) + setname affiches.
+  // Une seule version : meme popup, sans coche (Syl, 2026-12-14).
   // Neo Geo garde le comportement direct (formats Darksoft/.neo
   // inchanges, boutons separes).
   function relevantVersions(g, scopePid){
@@ -14537,42 +14538,43 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       return { v, installed, path };
     });
   }
-  function chooseVersions(g, states, initialMode){
+  function chooseVersions(g, states){
     return new Promise(resolve => {
-      let mode = initialMode, settled = false,
-        carryRemove = initialMode === "remove" ? new Set(states.filter(x => x.installed).map(x => x.v)) : null;
+      let settled = false;
       const single = states.length === 1;
+      const anyInstalled = states.some(x => x.installed);
       const finish = value => { if (!settled){ settled = true; resolve(value); } };
       const pop = openPilotPopup("Versions — " + g.title, [{ label: "Cancel" }], () => finish(null));
       const main = (g.versions || [])[0];
+      const removeBtn = document.createElement("button");
+      removeBtn.type = "button"; removeBtn.className = "pp-verremove danger";
       const go = document.createElement("button");
-      go.type = "button"; go.className = "pp-vergo";
-      const swap = document.createElement("button");
-      swap.type = "button"; swap.className = "ask-cancel";
-      pop.acts.append(swap, go);
+      go.type = "button"; go.className = "pp-vergo pp-verinstall";
+      if (anyInstalled) pop.acts.append(removeBtn);
+      pop.acts.append(go);
       let boxes = [];
+      const selectedBoxes = () => single ? boxes : boxes.filter(x => x.cb.checked);
       const sync = () => {
-        // En mode Install, les versions deja installees cochees sont
-        // conservees telles quelles, pas reinstallees : le compteur
-        // ne porte que sur les nouvelles.
-        const n = boxes.filter(x => x.cb.checked && (mode === "remove" || !x.installed)).length;
-        go.textContent = single ? (mode === "install" ? "Install" : "Remove")
-          : (mode === "install" ? "Install selected" : "Remove selected") + (n ? " (" + n + ")" : "");
-        go.classList.toggle("danger", mode === "remove");
-        go.disabled = !n;
-        swap.textContent = mode === "install" ? "Remove versions" : "Install more versions";
-        // "Install more versions" seulement s'il reste une version a installer,
-        // "Remove versions" seulement si une version est installee.
-        swap.style.display = !single && (mode === "install" ? states.some(x => x.installed) : states.some(x => !x.installed)) ? "" : "none";
+        const selected = selectedBoxes();
+        const installN = selected.length;
+        const removeN = selected.filter(x => x.installed).length;
+        go.textContent = single
+          ? (anyInstalled ? "(Re)install" : "Install")
+          : (anyInstalled ? "(Re)install selected" : "Install selected") + (installN ? " (" + installN + ")" : "");
+        go.disabled = !installN;
+        removeBtn.textContent = single ? "Remove" : "Remove selected" + (removeN ? " (" + removeN + ")" : "");
+        removeBtn.disabled = !removeN;
       };
       const render = () => {
         pop.body.innerHTML = "";
         const intro = document.createElement("div"); intro.className = "pp-note";
         intro.textContent = single
-          ? (mode === "install" ? "This game has one version." : "Remove this version from the card? The core stays.")
-          : mode === "install"
-          ? "All versions are selected. Uncheck any you do not want to install. Versions already on the card stay unless you remove them."
-          : "Versions checked will be removed. Uncheck any you want to keep. The core and the other versions stay.";
+          ? (anyInstalled
+            ? "This game has one version. (Re)install it or remove it from the card. The core stays."
+            : "This game has one version.")
+          : anyInstalled
+          ? "Installed versions are selected. Check any other versions to install, then use (Re)install selected; or use Remove selected to remove the selected installed versions. The core stays."
+          : "All versions are selected. Uncheck any you do not want to install.";
         pop.body.appendChild(intro);
         const list = document.createElement("div"); list.className = "pp-updlist pp-verlist";
         pop.body.appendChild(list);
@@ -14580,8 +14582,12 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
           const lab = document.createElement("label"); lab.className = "ask-check";
           if (single) lab.style.cursor = "default";
           const cb = document.createElement("input"); cb.type = "checkbox";
-          cb.checked = single || mode === "install" || !!(carryRemove && carryRemove.has(v));
-          if (mode === "remove" && !installed) cb.disabled = true;
+          // Nothing installed: every version starts selected, as
+          // before. Once at least one version is installed, only
+          // installed versions start selected; checking a missing
+          // version adds it to the (Re)install selection without
+          // making Remove target it.
+          cb.checked = single || !anyInstalled || installed;
           cb.dataset.set = v.set || "";
           const mainEl = document.createElement("span"); mainEl.className = "pp-vermain";
           const name = document.createElement("span"); name.className = "pp-vername";
@@ -14608,22 +14614,15 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
         });
         sync();
       };
-      swap.addEventListener("click", () => {
-        if (mode === "install"){
-          // "Remove versions" garde la selection en cours pour les
-          // versions installees : sinon toutes les cases se
-          // decochaient et Remove selected restait desactive
-          // (Bubble Bobble, Syl 2026-12-15).
-          carryRemove = new Set(boxes.filter(x => x.cb.checked && x.installed).map(x => x.v));
-          mode = "remove";
-        } else { carryRemove = null; mode = "install"; }
-        render();
-      });
-      go.addEventListener("click", () => {
-        const selected = boxes.filter(x => x.cb.checked).map(x => x.v);
+      const choose = mode => {
+        const selected = selectedBoxes()
+          .filter(x => mode !== "remove" || x.installed)
+          .map(x => x.v);
         finish({ mode, selected });
         pop.dismiss();
-      });
+      };
+      removeBtn.addEventListener("click", () => choose("remove"));
+      go.addEventListener("click", () => choose("install"));
       render();
     });
   }
@@ -14717,14 +14716,16 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
         const mainState = states.find(x => x.v === (g.versions || [])[0]) || states[0];
         if (mainState) mainState.installed = true;
       }
-      const choice = await chooseVersions(g, states, inst ? "remove" : "install");
+      const choice = await chooseVersions(g, states);
       if (choice && choice.selected.length){
         if (choice.mode === "remove") await uninstall(g, batchLog, scopePid, choice.selected);
         else if (!LIB) askAlert("Pick your ROM library in the sidebar first.");
         else {
           const failed = [];
-          const already = new Set(states.filter(x => x.installed).map(x => x.v));
-          const todo = choice.selected.filter(v => !already.has(v));
+          // (Re)install means exactly that: selected installed
+          // versions are written again, selected missing versions
+          // are added.
+          const todo = choice.selected;
           for (const v of todo){
             const cap = errCapture(batchLog);
             if (!(await install(g, cap.log, barProg, v))) failed.push({ v, errs: cap.errs });
