@@ -1065,20 +1065,41 @@
 <script>
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-// Les 16 premiers caracteres (espaces compris) sont ceux que le
-// menu Pocket affiche ; la suite garde la meme graisse mais passe
-// en couleur attenuee pour simuler la coupure (Syl, 2026-12-16).
-// Applique a la categorie dans la table des cores, et garde pour
-// le nom de plateforme (son nombre de caracteres changera).
-const cut16Html = (text, cls) => {
-  const chars = [...String(text ?? "")];
-  if (chars.length <= 16) return esc(chars.join(""));
-  return esc(chars.slice(0, 16).join("")) +
-    '<span class="' + cls + '" title="Beyond the 16 characters shown in the Pocket menu">' +
-    esc(chars.slice(16).join("")) + "</span>";
+// Simulation de la coupure du menu de selection Pocket : ce
+// n'est pas un nombre de caracteres mais un budget de largeur.
+// Avances (en centiemes d'em, ASCII 32-126) de la recreation
+// communautaire AnalogueOS (AbFarid/analogue-os-font). Budget
+// calibre sur les exemples hardware de Syl (2026-12-16) :
+// 7,80 em au total, ellipse "..." (0,45 em) comprise quand le
+// texte est coupe, donc prefixe visible <= 7,35 em. Ce budget
+// reproduit exactement ses 7 exemples categories/cores. La
+// suite garde la meme graisse, couleur attenuee. Applique a la
+// categorie dans la table des cores et au nom sur la page d'un
+// core (la page elle-meme a plus de place ; c'est la coupure du
+// menu de selection qui est simulee).
+const POCKET_ADV = [15,15,30,55,55,75,65,15,30,30,30,55,15,40,15,50,50,30,50,50,50,50,50,50,50,50,15,15,55,50,55,50,75,60,60,65,60,55,55,65,60,15,45,55,50,70,55,65,55,65,60,60,55,55,60,90,60,55,55,25,50,25,35,55,20,50,50,50,50,50,35,50,50,15,25,50,15,75,45,50,50,50,35,55,30,45,55,70,55,55,45,35,10,35,50];
+const pocketAdv = ch => {
+  const code = ch.codePointAt(0);
+  if (code >= 32 && code <= 126) return POCKET_ADV[code - 32];
+  if (ch === "\u2018" || ch === "\u2019") return 15;
+  if (ch === "\u201c" || ch === "\u201d") return 30;
+  // Accentue : avance de la lettre de base ; inconnu : 0,50 em.
+  const base = ch.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  if (base && base !== ch) return pocketAdv([...base][0]);
+  return 50;
 };
-const platNameHtml = name => cut16Html(name, "platname-cut");
-const platCatHtml = cat => cut16Html(cat, "platcat-cut");
+const pocketCutHtml = (text, cls) => {
+  const chars = [...String(text ?? "")];
+  const widths = chars.map(pocketAdv);
+  if (widths.reduce((a, b) => a + b, 0) <= 780) return esc(chars.join(""));
+  let cut = 0, acc = 0;
+  while (cut < chars.length && acc + widths[cut] <= 735) acc += widths[cut++];
+  return esc(chars.slice(0, cut).join("")) +
+    '<span class="' + cls + '" title="Beyond what the Pocket selection menu shows">' +
+    esc(chars.slice(cut).join("")) + "</span>";
+};
+const platNameHtml = name => pocketCutHtml(name, "platname-cut");
+const platCatHtml = cat => pocketCutHtml(cat, "platcat-cut");
 // Modale de confirmation maison (Syl, 2026-12-10) : remplace les
 // confirm()/alert() natifs de Chrome par des popups du site.
 function askModal(message, okLabel, cancelLabel, danger){
@@ -4936,7 +4957,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-16 16:09";   // bump at each deploy; shown to admins only, in the Games and Cores toolbars, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-16 16:49";   // bump at each deploy; shown to admins only, in the Games and Cores toolbars, so Syl can tell whether Pages cache served the new code
 // The version used to live only in the Games table Screenshot header:
 // invisible in the Cores view, in grid mode, and with the Screenshot
 // column hidden (Syl, 2026-12-16: "je vois plus le numéro de version").
