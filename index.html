@@ -720,7 +720,6 @@
      carry the author labels; each one names its current Pocket and
      6-button pad correspondence underneath. */
   .go-visualtoggle button[hidden]{display:none}
-  .go-visualtoggle button[data-govisualmode="arcade"]{border-left:0}
   .go-pocket .go-cabinet,.go-pocket .go-deck,.go-pocket .go-stickbase,.go-pocket .go-stickshaft,.go-pocket .go-stickball{fill:none;stroke:var(--go-line);stroke-width:1.25}
   .go-pocket .go-cabinet{stroke:var(--go-line-strong);stroke-width:1.5}
   .go-pocket .go-arcadebtn{stroke-width:2}
@@ -3386,8 +3385,7 @@ async function openGameOptions(r, coreContext = null){
   let activeEntry = coreContext ? entries[0] : (entries.find(e => e.main) || entries[0]);
   let visualMode = "pocket";
   try { const storedVisual = localStorage.getItem("padb_settings_visual");
-    if (storedVisual === "pad" || storedVisual === "arcade") visualMode = storedVisual; } catch (e) {}
-  if (visualMode === "arcade" && !(typeof IS_ADMIN !== "undefined" && IS_ADMIN)) visualMode = "pocket";
+    if (storedVisual === "pad") visualMode = storedVisual; } catch (e) {}
   let currentR = activeEntry._record || entries[0]._record || r
     || { title: dispTitle, genres: [], dar: "4/3" };
   const entryLabel = e => {
@@ -3490,12 +3488,10 @@ async function openGameOptions(r, coreContext = null){
       ? "Whole-core settings. No installed game was found for this core on the SD card."
       : "Whole-core settings. Mount your SD card to list this core's installed games.")
     : "Whole-core settings. Choose an installed game / version above for its controls and DIP switches.";
-  const arcadeHint = "Click a button, then another button to swap or move its control. Rename labels in the Pocket or 6-button pad view.";
-  const currentHint = () => activeEntry._general ? generalHint
-    : visualMode === "arcade" ? arcadeHint : swapHint;
+  const currentHint = () => activeEntry._general ? generalHint : swapHint;
   panel.innerHTML = `<div class="go-head"><h3>Settings</h3><span class="go-scope" data-goscope></span></div>`
     + `<div class="go-sub" data-gosub>${esc(dispTitle)}</div>`
-    + `<div class="go-layout"><div class="go-left"><div class="go-visualbar"><div class="go-visualtoggle" role="group" aria-label="Controls visual"><button type="button" data-govisualmode="pocket" aria-pressed="${visualMode === "pocket"}">Analogue Pocket</button><button type="button" data-govisualmode="pad" aria-pressed="${visualMode === "pad"}" title="6-button pad (docked): face buttons match Pocket positions; L/R shoulders match">6-button pad</button><button type="button" data-govisualmode="arcade" aria-pressed="${visualMode === "arcade"}" title="Arcade cabinet layout prototype (admin only)" hidden>Arcade layout</button></div><button type="button" class="go-mappingbtn" data-gomapping title="Two-column mapping window (Neo Geo prototype, admin only)" hidden>Mapping</button></div><div data-govisual></div>`
+    + `<div class="go-layout"><div class="go-left"><div class="go-visualbar"><div class="go-visualtoggle" role="group" aria-label="Controls visual"><button type="button" data-govisualmode="pocket" aria-pressed="${visualMode === "pocket"}">Analogue Pocket</button><button type="button" data-govisualmode="pad" aria-pressed="${visualMode === "pad"}" title="6-button pad (docked): face buttons match Pocket positions; L/R shoulders match">6-button pad</button></div><button type="button" class="go-mappingbtn" data-gomapping title="Two-column mapping window (Neo Geo prototype, admin only)" hidden>Mapping</button></div><div data-govisual></div>`
     + `<div class="go-other" data-goother></div>`
     + `<div class="go-swapbar"><span data-goswapstatus aria-live="polite">${swapHint}</span>`
     + (entries.some(e => e.input) ? `<div class="go-updatenote" data-goupdatenote>A core update may overwrite control remapping; DIP/options survive core updates.</div>` : "")
@@ -3761,19 +3757,14 @@ async function openGameOptions(r, coreContext = null){
   const renderControls = (status, focusKey, focusKind) => {
     visual.dataset.goPreviewGame = activeEntry._general ? (activeEntry._previewTitle || "") : "";
     const displayRatio = goDisplayRatio(currentR, activeC.vars, dipMap);
-    const arcadeAllowed = typeof IS_ADMIN !== "undefined" && IS_ADMIN;
-    if (visualMode === "arcade" && !arcadeAllowed) visualMode = "pocket";
-    visual.innerHTML = visualMode === "arcade"
-      ? arcadeVisualSvg(currentR, activeC, controlMap, selectedControl, renamedControls, displayRatio,
-          authorItems, controlAssign, controlNames)
-      : visualMode === "pad"
+    const adminAllowed = typeof IS_ADMIN !== "undefined" && IS_ADMIN;
+    visual.innerHTML = visualMode === "pad"
       ? padVisualSvg(currentR, activeC, controlMap, selectedControl, renamedControls, displayRatio)
       : pocketVisualSvg(currentR, activeC, controlMap, selectedControl, renamedControls, displayRatio);
     panel.querySelectorAll("[data-govisualmode]").forEach(b => {
-      if (b.dataset.govisualmode === "arcade") b.hidden = !arcadeAllowed;
       b.setAttribute("aria-pressed", String(b.dataset.govisualmode === visualMode));
     });
-    mappingBtn.hidden = !(arcadeAllowed && mapIsNeoGeo());
+    mappingBtn.hidden = !(adminAllowed && mapIsNeoGeo());
     if (mapWindow) renderMappingWindow();
     applyDmPreview();
     if (activeEntry._general)
@@ -4406,11 +4397,10 @@ async function openGameOptions(r, coreContext = null){
   });
   panel.querySelectorAll("[data-goclose]").forEach(b => b.addEventListener("click", done));
   const setVisualMode = (mode, focusSegment = false) => {
-    if (mode === "arcade" && !(typeof IS_ADMIN !== "undefined" && IS_ADMIN)) return;
     if (visualMode === mode) return;
     visualMode = mode;
     try { localStorage.setItem("padb_settings_visual", visualMode); } catch (e) {}
-    renderControls([swapHint, arcadeHint, generalHint].includes(swapStatus.textContent)
+    renderControls([swapHint, generalHint].includes(swapStatus.textContent)
       ? currentHint() : undefined);
     if (focusSegment) panel.querySelector(`[data-govisualmode="${mode}"]`)?.focus();
   };
@@ -4425,8 +4415,7 @@ async function openGameOptions(r, coreContext = null){
       const target = e.target;
       if (mapWindow || renameEditor || target?.closest?.("input,select,textarea,[contenteditable]")) return;
       e.preventDefault(); e.stopPropagation();
-      const modes = ["pocket", "pad",
-        ...(typeof IS_ADMIN !== "undefined" && IS_ADMIN ? ["arcade"] : [])];
+      const modes = ["pocket", "pad"];
       const next = Math.min(modes.length - 1, Math.max(0,
         modes.indexOf(visualMode) + (e.key === "ArrowLeft" ? -1 : 1)));
       setVisualMode(modes[next], !!target?.closest?.("[data-govisualmode]"));
@@ -6031,7 +6020,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-16 22:59";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-16 23:05";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
 // The version used to live only in the Games table Screenshot header:
 // invisible in the Cores view, in grid mode, and with the Screenshot
 // column hidden (Syl, 2026-12-16: "je vois plus le numéro de version").
