@@ -3046,11 +3046,43 @@ async function openGameOptions(r, coreContext = null){
     entries.sort((a, b) => Number(!!b.main) - Number(!!a.main)
       || a._gameTitle.localeCompare(b._gameTitle)
       || String(a.label || a.title).localeCompare(String(b.label || b.title)));
-    const repEntry = entries.find(e => e.main) || entries[0] || null;
+    /* General preview image (Syl, 2026-12-16): one defined,
+       stable representative game for the whole core, never random
+       and never merely the first entry. Prefer a screenshot, then
+       the best-known game by a deterministic fame score: iconic
+       franchise/title, Wikipedia article, home ports, versions,
+       platforms and regional titles. Exact ties break by main
+       entry, title, set and path, so reopening General always
+       shows the same image until the underlying data changes. */
+    const iconicTitle = /\b(street fighter|mortal kombat|pac-man|ms\. pac-man|donkey kong|mario bros\.?|super mario|sonic|metal slug|king of fighters|samurai shodown|fatal fury|art of fighting|virtua fighter|radiant silvergun|gradius|salamander|r-type|raiden|darius|galaga|galaxian|space invaders|bubble bobble|puzzle bobble|bust-a-move|tetris|columns|final fight|teenage mutant ninja turtles|tmnt|x-men|marvel vs\.? capcom|tekken|soul ?calibur|ridge racer|daytona usa|out ?run|after burner|golden axe|shinobi|double dragon|contra|castlevania|mega man|bomberman|puyo puyo|1942|1943|ghosts?'?n goblins|ghouls?'?n ghosts|strider|altered beast|fantasy zone|hang-on|power drift|sega rally|virtua racing|virtua cop|house of the dead|time crisis|point blank|dodonpachi|donpachi|ikaruga|espgaluda|mushihimesama|battle garegga|dimahoo|progear|giga wing|mars matrix|darkstalkers|vampire savior|alien vs\.? predator|dungeons & dragons|cadillacs and dinosaurs|the punisher|knights of the round|super puzzle fighter|neo turf masters|windjammers|magical drop|twinkle star sprites|blazing star|pulstar|shock troopers|waku waku 7|svc chaos|snk vs\.? capcom|capcom vs\.? snk)\b/i;
+    const fameScore = e => {
+      const rec = e._record || {};
+      const titles = [rec.title, e._gameTitle,
+        ...(rec.regional || []).map(x => x?.t)].filter(Boolean).join(" / ");
+      let score = (rec.snap || rec.tsnap) ? 1000 : 0;
+      if (iconicTitle.test(titles)) score += 45;
+      if (rec.wiki) score += 30;
+      score += Math.min((rec.home_ports || []).length, 6) * 8;
+      score += Math.min((rec.versions || []).length, 10) * 2;
+      score += Math.min((rec.platforms || []).length, 5) * 3;
+      score += Math.min((rec.regional || []).length, 4);
+      if (e.main) score += 3;
+      if (rec.hack || rec.brew) score -= 80;
+      if (rec.patreon) score -= 15;
+      return score;
+    };
+    const repEntry = [...entries].sort((a, b) =>
+      fameScore(b) - fameScore(a)
+      || Number(!!b.main) - Number(!!a.main)
+      || String(a._gameTitle || a._record?.title || "").localeCompare(String(b._gameTitle || b._record?.title || ""))
+      || String(a._record?.set || a.set || "").localeCompare(String(b._record?.set || b.set || ""))
+      || String(a.path || "").localeCompare(String(b.path || "")))[0] || null;
     const repRecord = repEntry?._record || r || { title: dispTitle, genres: [], dar: "4/3" };
+    const repTitle = repEntry?._gameTitle || repRecord.title || dispTitle;
     entries.unshift({ core: coreContext.coreId, coreDir: coreContext.coreId, path: null,
       label: "General", title: "General", main: false, _general: true,
-      _record: { ...repRecord, title: dispTitle }, _gameTitle: "General" });
+      _record: { ...repRecord, title: dispTitle, _previewTitle: repTitle },
+      _gameTitle: "General", _previewTitle: repTitle });
   } else {
     entries = (settings?.games?.[r.opts_key || keyOf(r)] || [])
       .map(e => ({ ...e, _record: r, _gameTitle: dispTitle }));
@@ -3428,6 +3460,7 @@ async function openGameOptions(r, coreContext = null){
     swapStatus.textContent = `Rename ${controlMap[key]} — Enter to keep it as a draft, Escape to cancel. Save is required; nothing is saved automatically.`;
   };
   const renderControls = (status, focusKey, focusKind) => {
+    visual.dataset.goPreviewGame = activeEntry._general ? (activeEntry._previewTitle || "") : "";
     const displayRatio = goDisplayRatio(currentR, activeC.vars, dipMap);
     visual.innerHTML = visualMode === "pad"
       ? padVisualSvg(currentR, activeC, controlMap, selectedControl, renamedControls, displayRatio)
@@ -3673,6 +3706,7 @@ async function openGameOptions(r, coreContext = null){
     dipScopeBox.textContent = !entry._general && dipScope ? `· ${scopeName(dipScope)}` : "";
     srcBox.textContent = entry._general
       ? "Whole core · Display modes apply to every game on this core."
+        + (entry._previewTitle ? ` Preview image: ${entry._previewTitle}.` : "")
       : `Controls: ${scopeName(inScope)} · DIP/options: ${scopeName(dipScope)}`
       + (controllerCount > 1 ? ` · player 1 of ${controllerCount} controllers` : "")
       + ` · Source: ${entry.core} release ${inScope === 2 || dipScope === 2 ? "Presets" : "core definitions"}${entry.path ? " · " + entry.path : ""}`;
@@ -5391,7 +5425,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-16 19:59";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-16 20:10";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
 // The version used to live only in the Games table Screenshot header:
 // invisible in the Cores view, in grid mode, and with the Screenshot
 // column hidden (Syl, 2026-12-16: "je vois plus le numéro de version").
