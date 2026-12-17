@@ -6015,7 +6015,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-16 23:16";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-16 23:48";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
 // The version used to live only in the Games table Screenshot header:
 // invisible in the Cores view, in grid mode, and with the Screenshot
 // column hidden (Syl, 2026-12-16: "je vois plus le numéro de version").
@@ -9277,8 +9277,15 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   })) Object.assign(REMOTE_MRA[coreId].files, files);
   REMOTE_MRA["EmDav.NamcoS2"].expect.valkyrie = [18874368, null];
   const REMOTE_MRA_CACHE = new Map();
+  // Le dossier Assets d'une release peut differer du coreId par la
+  // seule casse (ericlewis.donkeykong vs ericlewis.DonkeyKong) : la
+  // recette se resout sans tenir compte de la casse du coreId.
+  function remoteEntryFor(coreId){
+    return REMOTE_MRA[coreId] || REMOTE_MRA[Object.keys(REMOTE_MRA)
+      .find(k => k.toLowerCase() === String(coreId || "").toLowerCase())];
+  }
   async function remoteMra(coreId, main, g){
-    const entry = REMOTE_MRA[coreId];
+    const entry = remoteEntryFor(coreId);
     if (!entry) return null;
     let url, file;
     if (typeof entry === "string") url = entry + encodeURIComponent(main.title + ".mra");
@@ -9342,7 +9349,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   // dans la release du core mais dans le pack ; on l'en extrait,
   // avec la taille et le SHA-256 attendus publies par l'auteur.
   async function remoteHackPack(coreId, main, g){
-    const entry = REMOTE_MRA[coreId];
+    const entry = remoteEntryFor(coreId);
     if (!entry || typeof entry === "string" || !entry.zip || !entry.instances) return null;
     const set = main.set || (g && g.set);
     const instPath = set && entry.instances[set];
@@ -12423,7 +12430,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       const want = ("/" + main.title + ".json").toLowerCase();
       for (const k of files.keys()){
         const parts = k.split("/");
-        if (parts[0] === "Assets" && parts[1] === pid && parts.length === 4 && k.toLowerCase().endsWith(want) && parts[2] !== core.coreId){
+        if (parts[0] === "Assets" && parts[1] === pid && parts.length === 4 && k.toLowerCase().endsWith(want) && parts[2].toLowerCase() !== core.coreId.toLowerCase()){
           L("This game runs on " + parts[2] + " (same platform).");
           core = { ...core, coreId: parts[2] };
           break;
@@ -12496,12 +12503,19 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     let jsonName = main.title + ".json";
     let relKey = "Assets/" + pid + "/" + core.coreId + "/" + jsonName;
     let altKey = "Assets/" + pid + "/" + core.coreId + "/_alternatives/" + jsonName;
-    let srcJson = files.get(relKey) || files.get(altKey);
+    // Dossier core de la release parfois en minuscules alors que le
+    // coreId est mixte (ericlewis.donkeykong) : chercher l'instance
+    // sans tenir compte de la casse, garder le chemin reel du zip.
+    const fileKeyCI = want => files.has(want) ? want
+      : [...files.keys()].find(k => k.toLowerCase() === want.toLowerCase());
+    let srcJson = null;
+    const srcKey = fileKeyCI(relKey) || fileKeyCI(altKey);
+    if (srcKey){ srcJson = files.get(srcKey); relKey = srcKey; altKey = srcKey; }
     if (!srcJson){
       // Instances a la racine de la plateforme, sans dossier core
       // (EmDav Sega X Board : Assets/segaxmulti/<titre>.json).
-      const rootKey = "Assets/" + pid + "/" + jsonName;
-      if (files.has(rootKey)){ srcJson = files.get(rootKey); relKey = rootKey; altKey = rootKey; }
+      const rootKey = fileKeyCI("Assets/" + pid + "/" + jsonName);
+      if (rootKey){ srcJson = files.get(rootKey); relKey = rootKey; altKey = rootKey; }
     }
     let hackExpect = null;
     if (!srcJson){
@@ -12523,8 +12537,8 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       // (nom de fichier different du titre de la base).
       const prefix = "Assets/" + pid + "/" + core.coreId + "/";
       const rootPrefix = "Assets/" + pid + "/";
-      const candidates = [...files.keys()].filter(k => (k.startsWith(prefix)
-        || (k.startsWith(rootPrefix) && !k.slice(rootPrefix.length).includes("/"))) && k.endsWith(".json"));
+      const candidates = [...files.keys()].filter(k => (k.toLowerCase().startsWith(prefix.toLowerCase())
+        || (k.toLowerCase().startsWith(rootPrefix.toLowerCase()) && !k.slice(rootPrefix.length).includes("/"))) && k.toLowerCase().endsWith(".json"));
       for (const k of candidates){
         try {
           const inst = (JSON.parse(new TextDecoder().decode(files.get(k))) || {}).instance || {};
@@ -12645,7 +12659,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       // Recette distante avec taille/SHA publies (PGM, NamcoS2,
       // Alpha96V, longue traine) : meme garde-fou exact.
       {
-        const re2 = REMOTE_MRA[core.coreId];
+        const re2 = remoteEntryFor(core.coreId);
         const exp2 = re2 && re2.expect && (re2.expect[main.set]
           || (main.roms || []).map(r => re2.expect[r]).find(Boolean));
         if (exp2 && exp2[0])
@@ -13185,7 +13199,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
         // le MRA de la release peut ne couvrir que la version
         // principale (releaseMra retombe alors dessus).
         const romStem = (romName || "").replace(/\.[^.]+$/, "").toLowerCase();
-        const entry0 = REMOTE_MRA[core.coreId];
+        const entry0 = remoteEntryFor(core.coreId);
         const remoteExact = !!(entry0 && typeof entry0 === "object" && entry0.files
           && [romStem, main.set, ...(main.roms || [])].some(k => k && entry0.files[k]));
         const remoteRecipe = await remoteMra(core.coreId, { ...main, romStem }, g);
@@ -13196,7 +13210,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
                 : "Ready-made " + romName + " not in your library — trying conversion from your MAME zips…");
         if (main.set === "umk3te42")
           L("Note: umk3te42.zip must contain the IPS-patched chips (apply UMK3TE_2-0-042_Patch to u54, u63, u118, u119, u120, u121 of your umk3 set, then zip the six patched files); umk3.zip supplies the rest.");
-        const remoteEntry = REMOTE_MRA[core.coreId];
+        const remoteEntry = remoteEntryFor(core.coreId);
         const emdavMra = ["EmDav.MK2", "EmDav.WolfUnit", "EmDav.NBAHangtime",
           "EmDav.RampageWT", "EmDav.WWFMania"].includes(core.coreId);
         let bytes = await convertFromMame(main, L, hackExpect ? recipe
@@ -13298,7 +13312,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
         const presetParts = ["Presets", core.coreId, kind, ...assetRel.split("/")];
         const key = presetParts.join("/");
         const data = files.get(key) || (() => {
-          const hits = [...files.keys()].filter(k => k.endsWith("/" + key)).sort((a, b) => a.length - b.length);
+          const hits = [...files.keys()].filter(k => k.toLowerCase().endsWith("/" + key.toLowerCase())).sort((a, b) => a.length - b.length);
           return hits.length ? files.get(hits[0]) : null;
         })();
         if (!data) continue;
