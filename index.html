@@ -5046,7 +5046,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-16 19:16";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-16 19:18";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
 // The version used to live only in the Games table Screenshot header:
 // invisible in the Cores view, in grid mode, and with the Screenshot
 // column hidden (Syl, 2026-12-16: "je vois plus le numéro de version").
@@ -14926,7 +14926,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       if (rec){ snap = snapUrl(rec.snap); snapTitle = rec.title; snapDar = rec.dar || ""; }
     }
     pop.body.innerHTML =
-      '<div class="pp-dmintro">Click a mode to preview it. Tick the modes this core should offer, then Save. Nothing is written before Save.</div>' +
+      '<div class="pp-dmintro">Hover a mode to preview it. Tick the modes this core should offer, then Save. Nothing is written before Save.</div>' +
       '<div class="pp-dmlayout"><div><div class="pp-dmprev"><div class="pp-dmimgwrap">' +
       (snap ? '<img alt="" crossorigin="anonymous"><canvas class="pp-dmcanvas" hidden></canvas>' : '<div class="pp-dmempty">No screenshot available for preview</div>') +
       '<div class="scan"></div><div class="pp-dmcap"></div></div></div><div class="pp-dmsummary"></div><div class="pp-dmsim"></div></div>' +
@@ -15135,11 +15135,14 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       saveBtn.disabled = !(isAdminUser() && SD && video && changed() && total <= 16);
     };
     const showPreview = entry => {
+      const same = preview && preview[2] === entry[2];
       preview = entry;
-      if (pimg) pimg.className = entry[4];
-      renderDmPreview(entry);
-      scan.style.display = entry[2] === 0x10 && !dmPixels ? "" : "none";
-      rows.forEach((row, id) => row.classList.toggle("previewing", id === entry[2]));
+      if (!same){
+        if (pimg) pimg.className = entry[4];
+        renderDmPreview(entry);
+        scan.style.display = entry[2] === 0x10 && !dmPixels ? "" : "none";
+        rows.forEach((row, id) => row.classList.toggle("previewing", id === entry[2]));
+      }
       sync();
     };
     let lastGroup = null, groupBox = null;
@@ -15169,6 +15172,16 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       const idLab = document.createElement("span");
       idLab.className = "pp-dmid"; idLab.textContent = "0x" + id.toString(16).padStart(2, "0");
       row.append(cb, label, idLab);
+      /* Hover previews (Syl, 2026-12-16); click stays as the
+         touch fallback, focus gives keyboard users the same.
+         pointermove, not pointerenter: the popup can open under
+         a stationary cursor, and that row must not steal the
+         initial preview before the mouse actually moves. */
+      row.addEventListener("pointermove", e => {
+        if ((e.pointerType === "mouse" || e.pointerType === "pen") &&
+            (!preview || preview[2] !== entry[2])) showPreview(entry);
+      });
+      row.addEventListener("focusin", () => showPreview(entry));
       row.addEventListener("click", e => { if (e.target !== cb) showPreview(entry); });
       row.addEventListener("keydown", e => {
         if (e.target === cb) return;
