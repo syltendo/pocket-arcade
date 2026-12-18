@@ -1586,6 +1586,40 @@ function corePageAssocOf(r){
     || assocs.find(a => assocBoardPids(r, a).includes(COREVIEW.pid))
     || null;
 }
+// Settings entries for a game opened from an individual core page:
+// only the versions that page's core delivers (Syl, 2026-12-18).
+// The association pid is the delivering core (CPS Changer sets on
+// the CPS-1.5 board page are delivered by jotego.jtcps1), and the
+// scoped version list separates boards sharing one core (CPS-1 /
+// CPS-1.5, System 16A / 16B). Entry identity is the exact coreDir
+// listed for that pid in cores.json -- the instance path pid is the
+// real platform_id and can differ (segasys12 vs segasystem12, ng vs
+// neogeo). Author matching is only a fallback for cores absent from
+// cores.json (hidden/admin cores). The general list keeps every
+// version/core.
+function scopedSettingsEntries(r, entries){
+  const assoc = corePageAssocOf(r);
+  if (!assoc) return entries;
+  const scoped = versionsForView(r);
+  const scopedSets = new Set(scoped.map(v => v.set).filter(Boolean));
+  const scopedTitles = new Set(scoped.flatMap(v => [v.title, v.mtitle]).filter(Boolean));
+  const coreIds = new Set(((CORES && CORES[assoc.pid] && CORES[assoc.pid].cs) || [])
+    .map(c => String(c.i || "").toLowerCase()).filter(Boolean));
+  const authors = new Set((assoc.authors || []).map(a => String(a.name || "").toLowerCase()).filter(Boolean));
+  return entries.filter(e => {
+    const entryCore = String(e.coreDir || e.core || "");
+    const pathPid = String(e.path || "").split("/")[0].toLowerCase();
+    const belongs = coreIds.has(entryCore.toLowerCase())
+      || pathPid === assoc.pid
+      || (!coreIds.size && authors.has(entryCore.split(".")[0].toLowerCase()));
+    if (!belongs) return false;
+    if (e.set && scopedSets.size && !scopedSets.has(e.set)
+        && !scopedTitles.has(e.title)) return false;
+    if (!e.set && scopedSets.size && !scopedTitles.has(e.title)
+        && !scoped.some(v => !v.set)) return false;
+    return true;
+  });
+}
 function gameOnCorePage(r, pid){
   pid = String(pid || "").toLowerCase();
   return coreAssocs(r).some(a => a.pid === pid || assocBoardPids(r, a).includes(pid));
@@ -3651,8 +3685,15 @@ async function openGameOptions(r, coreContext = null){
       _record: { ...repRecord, title: dispTitle, _previewTitle: repTitle },
       _gameTitle: "General", _previewTitle: repTitle });
   } else {
-    entries = (settings?.games?.[r.opts_key || keyOf(r)] || [])
-      .map(e => ({ ...e, _record: r, _gameTitle: dispTitle }));
+    // On an individual core page, a game's Settings/DIP selector
+    // proposes only that core's versions (Syl, 2026-12-18); the
+    // general list and lightbox outside a core page keep all cores.
+    if (typeof COREVIEW !== "undefined" && COREVIEW && !CORES)
+      await new Promise(resolve => ensureCores(resolve));
+    if (!back.isConnected) return;
+    entries = scopedSettingsEntries(r,
+      (settings?.games?.[r.opts_key || keyOf(r)] || [])
+        .map(e => ({ ...e, _record: r, _gameTitle: dispTitle })));
     if (typeof IS_ADMIN !== "undefined" && IS_ADMIN && r.set === "wboy"
         && typeof window.pilotVersionCoreStates === "function"){
       try {
@@ -6392,7 +6433,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-18 13:49";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-18 13:54";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
 // The version used to live only in the Games table Screenshot header:
 // invisible in the Cores view, in grid mode, and with the Screenshot
 // column hidden (Syl, 2026-12-16: "je vois plus le numéro de version").
