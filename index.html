@@ -311,6 +311,12 @@
   .b-proto{background:var(--hl);color:var(--hl-text)}
   .snapwrap{position:relative;display:inline-block;line-height:0}
   .snapvid{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000;pointer-events:none}
+  /* Games list: once an SD scan is known, screenshots of games not
+     installed in the current view are black and white; installed
+     games and the no-scan unknown state stay in color. The hover/tap
+     preview video (.snapvid) deliberately stays in color (Syl,
+     2026-12-18). */
+  tr.game-notinstalled img.snap,.card.game-notinstalled img.snap{filter:grayscale(1)}
   .snap-sound{position:absolute;right:6px;top:6px;z-index:5;width:26px;height:26px;display:flex;align-items:center;justify-content:center;padding:0;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:rgba(10,14,20,.68);color:#fff;cursor:pointer;backdrop-filter:blur(3px);opacity:0;pointer-events:none;transition:opacity .15s ease}
   .snap-sound:hover{background:rgba(10,14,20,.85);color:var(--hl)}
   .snap-sound:focus{outline:none;box-shadow:none}
@@ -444,6 +450,8 @@
   .cv-card:hover{border-color:var(--accent)}
   .cv-card img{width:100%;height:auto;display:block;border-radius:4px;margin-bottom:8px}
   .cv-card img.authorico{width:18px;height:18px;display:inline-block;margin:0 5px 0 0;vertical-align:-4px}
+  /* Cores index: dim platform images of cores known not to be on the card (Syl, 2026-12-18). No scan = unknown, keep full opacity. */
+  #coreview tr.cv-notinstalled .pimg,#coreview .cv-card.cv-notinstalled>img:not(.authorico){opacity:.45}
   
   .cv-card .cv-name{font-weight:600}
   .cv-card .cv-sub{color:var(--muted);font-size:12.5px;margin-top:2px}
@@ -1839,6 +1847,65 @@ function cvCounts(infos){
   for (const r of DATA) if (keys.has(keyOf(r))) vers += (r.versions || []).length;
   return `<b>${infos.length}</b> cores`;
 }
+// Scoped card-cache proof for one delivering core pid, shared by
+// the Cores Games counter and the games-list screenshot state.
+// CARD.vers is global to the game: when paths are known, they
+// decide per copy. An entry for this platform proves the copy
+// even if vers is empty (cache written before the effective-set
+// identity, Donkey Kong Jr. obsidian 0/1 on 2026-12-18); an entry
+// for another platform alone does not count here. common/ stays
+// shared between installed cores of the platform. Key "" is a
+// version without a set.
+function scopedCardCtx(r, pid){
+  const meta = (typeof CORES !== "undefined" && CORES && CORES[pid]) || {};
+  const coreIds = new Set((meta.cs || []).map(c => String(c.i || "").toLowerCase()).filter(Boolean));
+  const folders = new Set([pid]);
+  for (const c of meta.cs || []) for (const p of c.p || []) folders.add(String(p).toLowerCase());
+  if (pid === "neogeo" || pid === "neomillie") folders.add("ng");
+  return {
+    cardVers: (typeof cardVersOf === "function") ? cardVersOf(r) : null,
+    paths: (typeof CARD !== "undefined" && CARD && CARD.paths && CARD.paths[keyOf(r)]) || null,
+    coreIds, folders,
+  };
+}
+function scopedVersionOnCard(r, v, vs, ctx){
+  const { cardVers, paths, coreIds, folders } = ctx;
+  const effSet = v.set || (v === (r.versions || [])[0] ? r.set : null);
+  const sets = [effSet, ...(v.roms || [])].filter(Boolean).map(x => String(x).toLowerCase());
+  let onCard = cardVers
+    ? (sets.some(x => cardVers.has(x)) || (!v.set && typeof cardHas === "function" && cardHas(r)))
+    : (vs.length === 1 && typeof cardHas === "function" && cardHas(r));
+  if (paths){
+    const entries = Object.entries(paths).filter(([pk]) => {
+      const set = pk.includes(":") ? pk.slice(pk.lastIndexOf(":") + 1) : pk;
+      return sets.includes(set.toLowerCase()) || (!set && !v.set);
+    });
+    if (entries.length) onCard = entries.some(([pk, path]) => {
+      const keyCore = pk.includes(":") ? pk.slice(0, pk.lastIndexOf(":")).toLowerCase() : "";
+      if (keyCore) return coreIds.has(keyCore) || folders.has(keyCore);
+      const seg = String(path || "").split("/").filter(Boolean).map(x => x.toLowerCase());
+      if (seg[0] === "cores") return coreIds.has(seg[1]);
+      const ai = seg.indexOf("assets");
+      const folder = ai >= 0 ? seg[ai + 1] : seg[0];
+      const owner = ai >= 0 ? seg[ai + 2] : seg[1];
+      return folders.has(folder) && (!seg[ai + 3] || owner === "common" || coreIds.has(owner));
+    });
+  }
+  return onCard;
+}
+// Known-not-installed state for the screenshot grayscale: false
+// (color) while no SD scan is known. On an individual core page
+// the state is scoped to that page's delivering core, like the
+// Installed label and Install/Manage; in the general list any
+// installed copy keeps the screenshot in color.
+function gameKnownNotInstalled(r){
+  if (typeof CARD === "undefined" || !CARD || (!CARD.games && !coreOnlyGame(r))) return false;
+  const assoc = corePageAssocOf(r);
+  if (!assoc || coreOnlyGame(r)) return !cardHas(r);
+  const vs = versionsForView(r);
+  const ctx = scopedCardCtx(r, assoc.pid);
+  return !vs.some(v => scopedVersionOnCard(r, v, vs, ctx));
+}
 function cvGamesText(e){
   // Colonne Games du tableau Cores (Syl, 2026-12-18) : totaux seuls
   // pour un core non installe, installes/total pour un core installe.
@@ -1848,11 +1915,6 @@ function cvGamesText(e){
   const keys = e._fk || [...e.keys];
   const si = (typeof coreInstall === "function") ? coreInstall(e.pid) : null;
   const coreInstalled = !!(si && si.installed);
-  const meta = (typeof CORES !== "undefined" && CORES && CORES[e.pid]) || {};
-  const coreIds = new Set((meta.cs || []).map(c => String(c.i || "").toLowerCase()).filter(Boolean));
-  const folders = new Set([e.pid]);
-  for (const c of meta.cs || []) for (const p of c.p || []) folders.add(String(p).toLowerCase());
-  if (e.pid === "neogeo" || e.pid === "neomillie") folders.add("ng");
   let totalVersions = 0, installedGames = 0, installedVersions = 0;
   for (const k of keys){
     const scoped = e._scoped && e._scoped.get(k);
@@ -1860,39 +1922,10 @@ function cvGamesText(e){
     const { r, vs } = scoped;
     totalVersions += vs.length;
     if (!coreInstalled) continue;
-    const cardVers = (typeof cardVersOf === "function") ? cardVersOf(r) : null;
-    const paths = (typeof CARD !== "undefined" && CARD && CARD.paths && CARD.paths[k]) || null;
+    const ctx = scopedCardCtx(r, e.pid);
     let gameInstalled = false;
     for (const v of vs){
-      const effSet = v.set || (v === (r.versions || [])[0] ? r.set : null);
-      const sets = [effSet, ...(v.roms || [])].filter(Boolean).map(s => String(s).toLowerCase());
-      let onCard = cardVers
-        ? (sets.some(s => cardVers.has(s)) || (!v.set && typeof cardHas === "function" && cardHas(r)))
-        : (vs.length === 1 && typeof cardHas === "function" && cardHas(r));
-      if (paths){
-        // CARD.vers est global au jeu : quand les chemins sont connus,
-        // ils tranchent par copie. Une entree de cette plateforme
-        // prouve la copie meme si vers est vide (cache ecrit avant
-        // l'identite effective, Donkey Kong Jr. obsidian 0/1 le
-        // 2026-12-18) ; une entree d'une autre plateforme seule ne
-        // compte pas ici. common/ reste partage entre les cores
-        // installes de la plateforme. Cle "" = version sans set.
-        const entries = Object.entries(paths).filter(([pk]) => {
-          const set = pk.includes(":") ? pk.slice(pk.lastIndexOf(":") + 1) : pk;
-          return sets.includes(set.toLowerCase()) || (!set && !v.set);
-        });
-        if (entries.length) onCard = entries.some(([pk, path]) => {
-          const keyCore = pk.includes(":") ? pk.slice(0, pk.lastIndexOf(":")).toLowerCase() : "";
-          if (keyCore) return coreIds.has(keyCore) || folders.has(keyCore);
-          const seg = String(path || "").split("/").filter(Boolean).map(s => s.toLowerCase());
-          if (seg[0] === "cores") return coreIds.has(seg[1]);
-          const ai = seg.indexOf("assets");
-          const folder = ai >= 0 ? seg[ai + 1] : seg[0];
-          const owner = ai >= 0 ? seg[ai + 2] : seg[1];
-          return folders.has(folder) && (!seg[ai + 3] || owner === "common" || coreIds.has(owner));
-        });
-      }
-      if (onCard){ installedVersions++; gameInstalled = true; }
+      if (scopedVersionOnCard(r, v, vs, ctx)){ installedVersions++; gameInstalled = true; }
     }
     if (gameInstalled) installedGames++;
   }
@@ -2078,8 +2111,8 @@ function renderCoreIndex(){
     const groups = new Map();
     if (!flat) for (const e of infos){ const g = cbGroupKey(e); if (!groups.has(g)) groups.set(g, []); groups.get(g).push(e); }
     CB_GROUPS = {}; for (const [g, list] of groups) CB_GROUPS[g] = list.map(e => e.pid);
-    const cardHtml = (e, g) => { const m = CORES[e.pid] || {}; const parts = []; if (CV_COLS.games) parts.push(`${e._fg ?? e.games} game${(e._fg ?? e.games) === 1 ? "" : "s"}`); if (CV_COLS.version && m.v && /^v?\d+\.\d+/.test(m.v)) parts.push("v" + esc(m.v.replace(/^v/, ""))); if (CV_COLS.updated && m.u) parts.push(fmtDate(m.u));
-      return `<a class="cv-card${e.adminOnly ? " adminonly" : ""}${CB_SELECTED.has(e.pid) ? " cb-selected" : ""}" data-cb-group="${esc(g)}" href="#c=${encodeURIComponent(e.pid)}">${CB_SELECT_MODE ? `<input type="checkbox" class="cb-check cb-cardcheck" data-pid="${esc(e.pid)}" data-group="${esc(g)}"${CB_SELECTED.has(e.pid) ? " checked" : ""} aria-label="Select ${esc(e.platform)}">` : ""}${CV_COLS.img ? `<img src="${cardImgSrc(e.pid, m)}" alt="" loading="lazy">` : ""}<div class="cv-name">${esc(String(cbField(e, "name")))}${e.patreon ? " " + LOCK_ICO : ""}</div>${CV_COLS.author ? `<div class="cv-sub">${authorLinks(e.authors)}</div>` : ""}${parts.length ? `<div class="cv-sub">${parts.join(" \u00b7 ")}</div>` : ""}</a>`; };
+    const cardHtml = (e, g) => { const m = CORES[e.pid] || {}; const si = coreInstall(e.pid); const notInstalled = !!(si && !si.installed); const parts = []; if (CV_COLS.games) parts.push(`${e._fg ?? e.games} game${(e._fg ?? e.games) === 1 ? "" : "s"}`); if (CV_COLS.version && m.v && /^v?\d+\.\d+/.test(m.v)) parts.push("v" + esc(m.v.replace(/^v/, ""))); if (CV_COLS.updated && m.u) parts.push(fmtDate(m.u));
+      return `<a class="cv-card${e.adminOnly ? " adminonly" : ""}${notInstalled ? " cv-notinstalled" : ""}${CB_SELECTED.has(e.pid) ? " cb-selected" : ""}" data-cb-group="${esc(g)}" href="#c=${encodeURIComponent(e.pid)}">${CB_SELECT_MODE ? `<input type="checkbox" class="cb-check cb-cardcheck" data-pid="${esc(e.pid)}" data-group="${esc(g)}"${CB_SELECTED.has(e.pid) ? " checked" : ""} aria-label="Select ${esc(e.platform)}">` : ""}${CV_COLS.img ? `<img src="${cardImgSrc(e.pid, m)}" alt="" loading="lazy">` : ""}<div class="cv-name">${esc(String(cbField(e, "name")))}${e.patreon ? " " + LOCK_ICO : ""}</div>${CV_COLS.author ? `<div class="cv-sub">${authorLinks(e.authors)}</div>` : ""}${parts.length ? `<div class="cv-sub">${parts.join(" \u00b7 ")}</div>` : ""}</a>`; };
     const sections = flat ? `<div class="cv-grid">${infos.map(e => cardHtml(e, "")).join("")}</div>` : [...groups.entries()].map(([g, list]) => {
       const inst = list.filter(e => { const si = coreInstall(e.pid); return si && si.installed; }).length;
       const upd = list.filter(e => { const si = coreInstall(e.pid); return si && si.installed && si.upd; }).length;
@@ -2100,9 +2133,9 @@ function renderCoreIndex(){
     const groups = new Map();
     if (!flat) for (const e of infos){ const g = cbGroupKey(e); if (!groups.has(g)) groups.set(g, []); groups.get(g).push(e); }
     CB_GROUPS = {}; for (const [g, list] of groups) CB_GROUPS[g] = list.map(e => e.pid);
-    const rowHtml = (e, g) => { const m = CORES[e.pid] || {};
+    const rowHtml = (e, g) => { const m = CORES[e.pid] || {}; const si = coreInstall(e.pid); const rowCls = [e.adminOnly ? "adminonly" : "", si && !si.installed ? "cv-notinstalled" : ""].filter(Boolean).join(" ");
       const nameField = `<a class="cb-name" href="#c=${encodeURIComponent(e.pid)}">${esc(String(cbField(e, "name")))}</a>`;   // nom non editable dans le tableau (Syl, 2026-12-16)
-      return `<tr${e.adminOnly ? ' class="adminonly"' : ""} data-cb-group="${esc(g)}"${CB_COLLAPSED.has(g) ? ' style="display:none"' : ""}><td class="snapcell"><a href="#c=${encodeURIComponent(e.pid)}"><img class="pimg" src="${cardImgSrc(e.pid, m)}" alt="" loading="lazy"></a></td><td class="title">${CB_SELECT_MODE ? `<input type="checkbox" class="cb-check" data-pid="${esc(e.pid)}" data-group="${esc(g)}"${CB_SELECTED.has(e.pid) ? " checked" : ""} aria-label="Select ${esc(e.platform)}">` : ""}${nameField}${e.patreon ? " " + LOCK_ICO : ""}</td><td>${authorLinks(e.authors)}</td><td>${esc(cbManufacturer(e))}</td><td class="cv-games">${cvGamesText(e)}</td><td>${esc(verLabel(m.v))}</td><td class="cv-date">${m.u ? fmtDate(m.u) : "\u2014"}</td><td class="cv-date">${m.r ? fmtDate(m.r) : "\u2014"}</td></tr>`; };
+      return `<tr${rowCls ? ` class="${rowCls}"` : ""} data-cb-group="${esc(g)}"${CB_COLLAPSED.has(g) ? ' style="display:none"' : ""}><td class="snapcell"><a href="#c=${encodeURIComponent(e.pid)}"><img class="pimg" src="${cardImgSrc(e.pid, m)}" alt="" loading="lazy"></a></td><td class="title">${CB_SELECT_MODE ? `<input type="checkbox" class="cb-check" data-pid="${esc(e.pid)}" data-group="${esc(g)}"${CB_SELECTED.has(e.pid) ? " checked" : ""} aria-label="Select ${esc(e.platform)}">` : ""}${nameField}${e.patreon ? " " + LOCK_ICO : ""}</td><td>${authorLinks(e.authors)}</td><td>${esc(cbManufacturer(e))}</td><td class="cv-games">${cvGamesText(e)}</td><td>${esc(verLabel(m.v))}</td><td class="cv-date">${m.u ? fmtDate(m.u) : "\u2014"}</td><td class="cv-date">${m.r ? fmtDate(m.r) : "\u2014"}</td></tr>`; };
     const body = flat ? `<tbody>${infos.map(e => rowHtml(e, "")).join("")}</tbody>` : [...groups.entries()].map(([g, list]) => {
       const inst = list.filter(e => { const si = coreInstall(e.pid); return si && si.installed; }).length;
       const upd = list.filter(e => { const si = coreInstall(e.pid); return si && si.installed && si.upd; }).length;
@@ -2632,7 +2665,7 @@ function cardHtml(r){
   const playersPart = playersHtml(r) + (r.coop ? ' <span class="badge b-coop">CO-OP</span>' : "") + (r.comp ? ' <span class="badge b-vs">VERSUS</span>' : "");
   const meta2 = [DISP.cols.genre ? ((r.genres && r.genres.length ? r.genres : (r.genre ? [r.genre] : [])).map(g => `<span class="flink" data-genre="${esc(g)}" title="Show only this genre">${esc(g)}</span>`).join(", ") || "—") : "", DISP.cols.players ? playersPart.trim() : ""].filter(Boolean).join(" · ");
   const coreLineHtml = (DISP.cols.core && coreLine) ? `<div class="card-meta">${coreLine}</div>` : "";
-  return `<div class="card${adminHidden(r) ? " adminonly" : ""}" data-pkey="${esc(rowKeyOf(r))}">
+  return `<div class="card${adminHidden(r) ? " adminonly" : ""}${gameKnownNotInstalled(r) ? " game-notinstalled" : ""}" data-pkey="${esc(rowKeyOf(r))}">
     ${DISP.cols.snap ? `<div class="card-snap"${r.dar?` style="aspect-ratio:${r.dar}"`:""}>${thumbOf(r) ? `<img class="snap${r.dar?" dar":""}"${r.dar?` data-dar="${r.dar}"`:""}${r.snap_crop?` data-snap-crop="1"`:""} loading="lazy" src="${esc(snapUrl(thumbOf(r)))}" data-lbi="${r._lbi}" alt="" title="Click to enlarge">${vid}` : `<span class="card-nosnap">No screenshot</span>`}${thumbOf(r) ? favBtn : favBtnStatic}</div>` : ""}
     <div class="card-body">
       <div class="card-title">${ts.headHtml}${wikiHtml}${kindHtml}${gameOptionsBtnHtml(r)}${adminBtnHtml(r)}</div>
@@ -2739,7 +2772,8 @@ function apply(){
     const favBtn = `<button class="favbtn${inAnyList(keyOf(r)) ? " on" : ""}" data-key="${esc(keyOf(r))}" title="Add to a list" type="button">${inAnyList(keyOf(r)) ? "★" : "☆"}</button>`;
     const favBtnStatic = `<button class="favbtn favstatic${inAnyList(keyOf(r)) ? " on" : ""}" data-key="${esc(keyOf(r))}" title="Add to a list" type="button">${inAnyList(keyOf(r)) ? "★" : "☆"}</button>`;
     const kindHtml = kindBadgesHtml(r);
-    return `<tr${adminHidden(r) ? ' class="adminonly"' : ""} data-pkey="${esc(rowKeyOf(r))}">
+    const rowCls = [adminHidden(r) ? "adminonly" : "", gameKnownNotInstalled(r) ? "game-notinstalled" : ""].filter(Boolean).join(" ");
+    return `<tr${rowCls ? ` class="${rowCls}"` : ""} data-pkey="${esc(rowKeyOf(r))}">
     <td class="snapcell c-snap">${thumbOf(r)?`<span class="snapwrap"><img class="snap ${r.vertical?"snap-v":"snap-h"}${r.dar?" dar":""}"${r.dar?` data-dar="${r.dar}" style="aspect-ratio:${r.dar}"`:""}${r.snap_crop?` data-snap-crop="1"`:""} loading="lazy" src="${esc(snapUrl(thumbOf(r)))}" data-title="${esc(r.title)}" data-lbi="${r._lbi}" alt="" title="Click to enlarge">${favBtn}</span>`:`${favBtnStatic}`}</td>
     <td class="title"><span class="gtitle">${ts.headHtml}</span>${wikiHtml}${kindHtml}${gameOptionsBtnHtml(r)}${ts.subsHtml}${noteHtml}${myNoteHtml(r)}${myNoteBtn(r)}${adminBtnHtml(r)}</td>
     <td class="c-year">${r.year ? `<span class="flink" data-year="${r.year}" title="Show only ${r.year}">${r.year}</span>` : "—"}</td>
@@ -6433,7 +6467,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-18 13:54";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-18 13:59";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
 // The version used to live only in the Games table Screenshot header:
 // invisible in the Cores view, in grid mode, and with the Screenshot
 // column hidden (Syl, 2026-12-16: "je vois plus le numéro de version").
@@ -15241,6 +15275,12 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       if (await gameInstalled(g, scan, scopePid)){ inst = true; instPid = p; instScan = scan; break; }
     }
     if (b._scopeToken !== token || corePagePid(g) !== scopePid) return;
+    // Live SD proof corrects the screenshot grayscale in place
+    // (install/remove, stale cache, core-page scope). Without a
+    // known scan the state stays unknown and in color.
+    const item = b.closest("tr[data-pkey],.card[data-pkey]");
+    if (item && typeof CARD !== "undefined" && CARD && (CARD.games || coreOnlyGame(g)))
+      item.classList.toggle("game-notinstalled", !inst);
     if (inst && b._lab){
       const core = await resolveCore(instPid).catch(() => null);
       const rpid = core ? core.pid : instPid;
