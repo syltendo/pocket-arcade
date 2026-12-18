@@ -6165,7 +6165,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-18 08:41";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-18 08:52";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
 // The version used to live only in the Games table Screenshot header:
 // invisible in the Cores view, in grid mode, and with the Screenshot
 // column hidden (Syl, 2026-12-16: "je vois plus le numéro de version").
@@ -9434,16 +9434,16 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     "finn2k1.RallyBike": { base: "https://raw.githubusercontent.com/finner/openFPGA-RallyBike/main/mra/", applyPatch: true, files: {
       rallybik: "Rally Bike - Dash Yarou.mra" } },
     // Gradius Japan (syltendo v0.2.4) : recette MRA embarquee dans
-    // Assets/gradius/common de la release ; entree exacte par set
+    // Assets/gradius/syltendo.gradius de la release ; entree exacte par set
     // pour le garde-fou taille/SHA-256 (l'instance ne declare ni
     // l'un ni l'autre) et repli si la release telechargee ne la
     // contient pas. Le MRA declare nemesis.zip, convertFromMame
     // cherche aussi gradius.zip (set split) et verifie les CRC.
-    "syltendo.gradius": { zip: "https://github.com/syltendo/openfpga-gradius/releases/download/v0.2.4/gradius-pocket-v0.2.4.zip", files: { gradius: "Assets/gradius/common/Gradius (Japan, ROM version).mra" }, expect: { gradius: [336384, "391c5cb4a93dc0c45a90d404d0d515c4553b1019e33b87298fdc4fa4f59dcde6"] } },
+    "syltendo.gradius": { zip: "https://github.com/syltendo/openfpga-gradius/releases/download/v0.2.4/gradius-pocket-v0.2.4.zip", files: { gradius: "Assets/gradius/syltendo.gradius/Gradius (Japan, ROM version).mra" }, expect: { gradius: [336384, "391c5cb4a93dc0c45a90d404d0d515c4553b1019e33b87298fdc4fa4f59dcde6"] } },
   // Salamander (syltendo, v0.1.0, 2026-12-17) : les 5 versions du
   // core, recettes MRA du zip de release. Les MRA ne declarent pas
   // de MD5 : taille + SHA-256 exacts de l'assemblage de reference.
-  "syltendo.salamander": { zip: "https://github.com/syltendo/openfpga-salamander/releases/download/v0.1.0/salamander-pocket-v0.1.0-release.zip", files: { salamand: "Assets/salamander/common/Salamander (version D).mra", salamandj: "Assets/salamander/common/Salamander (version J).mra", lifefrce: "Assets/salamander/common/Life Force (US).mra", lifefrcej: "Assets/salamander/common/Life Force (Japan).mra", salamandt: "Assets/salamander/common/Salamander (Tecfri license).mra" }, expect: { salamand: [704512, "531b6f5d56bc1767919b5fe07aeed913c8188ae95cced5a9817ac7d1f2c929de"], salamandj: [704512, "1a7827c39b0d9869e704d98d5327ecd37dd6fdde70b18337f440d41151e10fbd"], lifefrce: [704512, "cc7e3dc79d268bc149700bcc78a0bf63b692caeca0f31b1a5320404774183235"], lifefrcej: [704512, "af3ec793ce02261829ddcdad30e5d0b24a3b23743926ae166d04b0e88821a18e"], salamandt: [704544, "34a4cfe86b47329d9573f66b63e3160d2facf37f702d355e5a2044049c715092"] } },
+  "syltendo.salamander": { zip: "https://github.com/syltendo/openfpga-salamander/releases/download/v0.1.0/salamander-pocket-v0.1.0-release.zip", files: { salamand: "Assets/salamander/syltendo.salamander/Salamander (version D).mra", salamandj: "Assets/salamander/syltendo.salamander/_alternatives/Salamander (version J).mra", lifefrce: "Assets/salamander/syltendo.salamander/Life Force (US).mra", lifefrcej: "Assets/salamander/syltendo.salamander/Life Force (Japan).mra", salamandt: "Assets/salamander/syltendo.salamander/_alternatives/Salamander (Tecfri license).mra" }, expect: { salamand: [704512, "531b6f5d56bc1767919b5fe07aeed913c8188ae95cced5a9817ac7d1f2c929de"], salamandj: [704512, "1a7827c39b0d9869e704d98d5327ecd37dd6fdde70b18337f440d41151e10fbd"], lifefrce: [704512, "cc7e3dc79d268bc149700bcc78a0bf63b692caeca0f31b1a5320404774183235"], lifefrcej: [704512, "af3ec793ce02261829ddcdad30e5d0b24a3b23743926ae166d04b0e88821a18e"], salamandt: [704544, "34a4cfe86b47329d9573f66b63e3160d2facf37f702d355e5a2044049c715092"] } },
     "EmDav.IGSPGM": { zip: "https://github.com/emdavfpga-code/openFPGA-PolyGameMaster/releases/download/v2026.12.08/EmDav-PGM-Pocket-2026-12-08.zip", files: { "dmnfrnt": "rom_builder/manifests/Demon Front (ver. 105).mra" }, expect: { "dmnfrnt": [63062108, "3a591b6818532713b10ce90b147e84c68db20d6e367400610c1287cf8b55af89"] } },
     "EmDav.PGMBeeStorm": { zip: "https://github.com/emdavfpga-code/openFPGA-PolyGameMaster/releases/download/v2026.12.08/EmDav-PGM-Pocket-2026-12-08.zip", files: { "ddp2": "rom_builder/manifests/DoDonPachi II - Bee Storm (World, ver. 102).mra" }, expect: { "ddp2": [44318812, "87fc79d939583c5d1e7cc018d0a0077eff5eaab787ed64690372d0d52ec6b12a"] } },
     "EmDav.PGMCave": { zip: "https://github.com/emdavfpga-code/openFPGA-PolyGameMaster/releases/download/v2026.12.08/EmDav-PGM-Pocket-2026-12-08.zip", files: { "ddp3": "rom_builder/manifests/DoDonPachi III (World, 2002.05.15 Master Ver).mra", "espgal": "rom_builder/manifests/Espgaluda (2003.10.15 Master Ver).mra", "ket": "rom_builder/manifests/Ketsui - Kizuna Jigoku Tachi (2003.01.01. Master Ver.).mra" }, expect: { "ddp3": [44580947, "4d4377c0ba23e6240747b2ef165e15b6b5651b26ee7babe8223456568374f3e4"], "espgal": [44187731, "6eb63d4db907f3494368a1754d4338a5ee85b4f36b5470e8b4d596536faebe82"], "ket": [44187731, "b9cca6b2ddda9e91780a973dfee9aac7f7813772afb6368b284a9c8df6331b60"] } },
