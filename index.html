@@ -6319,7 +6319,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-18 13:00";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-18 13:10";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
 // The version used to live only in the Games table Screenshot header:
 // invisible in the Cores view, in grid mode, and with the Screenshot
 // column hidden (Syl, 2026-12-16: "je vois plus le numéro de version").
@@ -7671,15 +7671,21 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   .pilot-side #pilot-librescan,.pilot-side #pilot-sdrescan{width:auto;padding:5px 7px;font-size:12.5px}
   .pilot-side .pilot-librow,.pilot-side .pilot-sdrow{display:flex;gap:6px}
   /* Remote library mini-prototype (admin only, Syl 2026-12-18):
-     generic user-supplied base URL, empty by default, local first. */
-  #pilot-remote-lib{border:1px solid rgba(255,146,46,.65);border-radius:9px;padding:8px;display:flex;flex-direction:column;gap:6px}
-  #pilot-remote-lib[hidden]{display:none}
-  #pilot-remote-lib .prl-title{font-size:12.5px;font-weight:700;color:#ff922e}
-  #pilot-remote-lib input{width:100%;box-sizing:border-box;font:inherit;font-size:12.5px;padding:6px 7px;border-radius:7px;border:1px solid var(--line);background:var(--panel2);color:var(--text)}
+     generic user-supplied base URL, empty by default, local first.
+     The sidebar carries only the orange admin button; the form
+     itself lives in a popup. */
+  .pilot-side #pilot-remote-open{border-color:rgba(255,146,46,.75);color:#ff922e}
+  .pilot-side #pilot-remote-open:hover:not(:disabled){background:rgba(255,146,46,.12)}
+  .pilot-side #pilot-remote-open.configured{background:rgba(255,146,46,.12)}
+  .pilot-side #pilot-remote-open.has-error{border-color:var(--danger);color:var(--danger)}
+  #pilot-remote-lib{display:flex;flex-direction:column;gap:8px}
+  #pilot-remote-lib input{width:100%;box-sizing:border-box;font:inherit;font-size:14px;padding:8px 9px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);color:var(--text)}
   #pilot-remote-lib input:focus{outline:1px solid #ff922e;border-color:#ff922e}
-  #pilot-remote-lib .prl-actions{display:flex;gap:6px}
-  #pilot-remote-lib .prl-actions button{flex:1;width:auto;padding:4px 6px;font-size:12.5px;border-color:rgba(255,146,46,.75);color:#ff922e}
-  #pilot-remote-lib .prl-note,#pilot-remote-status{font-size:11.5px;line-height:1.35;color:var(--muted)}
+  #pilot-remote-lib .prl-actions{display:flex;gap:8px}
+  #pilot-remote-lib .prl-actions button{flex:1;width:auto;padding:7px 8px;border-radius:8px;border:1px solid rgba(255,146,46,.75);background:transparent;color:#ff922e;cursor:pointer;font:inherit;font-size:13.5px}
+  #pilot-remote-lib .prl-actions button:hover:not(:disabled){background:rgba(255,146,46,.12)}
+  #pilot-remote-lib .prl-actions button:disabled{border-color:var(--line);color:var(--muted);cursor:default}
+  #pilot-remote-lib .prl-note,#pilot-remote-status{font-size:12.5px;line-height:1.4;color:var(--muted)}
   #pilot-remote-status.ok{color:var(--ok)} #pilot-remote-status.err{color:var(--danger)}
   .pilot-side #pilot-reconnect{background:none;border:none;padding:2px 0;color:var(--accent);text-decoration:underline;text-underline-offset:2px;font-size:13px;text-align:left;cursor:pointer}
   .pilot-side #pilot-reconnect:hover{filter:brightness(1.2)}
@@ -8009,15 +8015,28 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   let REMOTE_LIB_URL = "";
   try { REMOTE_LIB_URL = localStorage.getItem(REMOTE_LIB_KEY) || ""; } catch (e) {}
   const REMOTE_LIB_CACHE = new Map();
+  let REMOTE_LIB_UNAVAILABLE = ""; // base URL stopped by CORS/network: local candidates continue without retrying it
   let remoteLibStatusEl = null;
+  let remoteLibButtonEl = null;
   function remoteLibraryEnabled(){
     return typeof IS_ADMIN !== "undefined" && !!IS_ADMIN && !!REMOTE_LIB_URL;
   }
   function hasLibrarySource(){ return !!LIB || remoteLibraryEnabled(); }
+  function syncRemoteLibButton(){
+    if (!remoteLibButtonEl) return;
+    const err = !!(remoteLibStatusEl && remoteLibStatusEl.classList.contains("err"));
+    remoteLibButtonEl.textContent = "Remote library (Admin)" + (err ? " !" : REMOTE_LIB_URL ? " \u2713" : "");
+    remoteLibButtonEl.classList.toggle("configured", !!REMOTE_LIB_URL && !err);
+    remoteLibButtonEl.classList.toggle("has-error", err);
+    remoteLibButtonEl.title = (remoteLibStatusEl && remoteLibStatusEl.textContent) ||
+      (REMOTE_LIB_URL ? "Remote library fallback is configured" : "Configure the admin remote library fallback");
+  }
   function setRemoteLibStatus(msg, cls){
-    if (!remoteLibStatusEl) return;
-    remoteLibStatusEl.textContent = msg || "";
-    remoteLibStatusEl.className = cls || "";
+    if (remoteLibStatusEl){
+      remoteLibStatusEl.textContent = msg || "";
+      remoteLibStatusEl.className = cls || "";
+    }
+    syncRemoteLibButton();
   }
   function normalizeRemoteLibraryUrl(raw){
     const text = String(raw || "").trim();
@@ -8175,12 +8194,11 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     updB.title = "Download and install every available core update";
     updB.style.display = "none";
     updB.addEventListener("click", () => updateAllCores());
+    const remoteOpenB = mk("pilot-remote-open", "Remote library (Admin)");
+    remoteOpenB.hidden = true;
+    remoteLibButtonEl = remoteOpenB;
     const remoteBox = document.createElement("div");
     remoteBox.id = "pilot-remote-lib";
-    remoteBox.hidden = true;
-    const remoteTitle = document.createElement("div");
-    remoteTitle.className = "prl-title";
-    remoteTitle.textContent = "Remote library (Admin)";
     const remoteInput = document.createElement("input");
     remoteInput.id = "pilot-remote-url";
     remoteInput.type = "url";
@@ -8200,21 +8218,46 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     const remoteStatus = document.createElement("div");
     remoteStatus.id = "pilot-remote-status";
     remoteLibStatusEl = remoteStatus;
-    remoteBox.append(remoteTitle, remoteInput, remoteActions, remoteNote, remoteStatus);
+    remoteBox.append(remoteInput, remoteActions, remoteNote, remoteStatus);
+    let remotePopupDismiss = null;
+    let remoteDraftDirty = false;
     const syncRemoteLib = () => {
       const admin = typeof IS_ADMIN !== "undefined" && !!IS_ADMIN;
-      remoteBox.hidden = !(admin && SD);
+      const show = admin && !!SD;
+      remoteOpenB.hidden = !show;
+      if (!show && remotePopupDismiss) remotePopupDismiss();
       if (!admin){
         remoteInput.value = "";
+        remoteDraftDirty = false;
         REMOTE_LIB_CACHE.clear();
+        REMOTE_LIB_UNAVAILABLE = "";
         setRemoteLibStatus("");
-      } else if (document.activeElement !== remoteInput) {
+      } else if (!remoteDraftDirty && document.activeElement !== remoteInput) {
         remoteInput.value = REMOTE_LIB_URL;
       }
       remoteForgetB.disabled = !REMOTE_LIB_URL && !remoteInput.value;
+      syncRemoteLibButton();
     };
     window.pilotRefreshRemoteLib = syncRemoteLib;
-    remoteInput.addEventListener("input", syncRemoteLib);
+    const openRemoteLibraryPopup = () => {
+      if (remotePopupDismiss){ remoteInput.focus(); return; }
+      syncRemoteLib();
+      if (remoteOpenB.hidden) return;
+      const pop = openPilotPopup("Remote library (Admin)", [{ label: "Done", primary: true }], () => {
+        remotePopupDismiss = null;
+        syncRemoteLib();
+      });
+      pop.panel.classList.add("pilot-remote-pop");
+      pop.body.appendChild(remoteBox);
+      remotePopupDismiss = pop.dismiss;
+      syncRemoteLib();
+      remoteInput.focus();
+    };
+    remoteOpenB.addEventListener("click", openRemoteLibraryPopup);
+    remoteInput.addEventListener("input", () => {
+      remoteDraftDirty = remoteInput.value !== REMOTE_LIB_URL;
+      syncRemoteLib();
+    });
     remoteUseB.addEventListener("click", async () => {
       let next = "";
       try { next = normalizeRemoteLibraryUrl(remoteInput.value); }
@@ -8228,11 +8271,13 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       }
       REMOTE_LIB_URL = next;
       REMOTE_LIB_CACHE.clear();
+      REMOTE_LIB_UNAVAILABLE = "";
       try {
         if (next) localStorage.setItem(REMOTE_LIB_KEY, next);
         else localStorage.removeItem(REMOTE_LIB_KEY);
       } catch (e) {}
       remoteInput.value = next;
+      remoteDraftDirty = false;
       setRemoteLibStatus(next ? "Remote fallback ready. File access and CORS are proven during a conversion." : "Remote library off.", next ? "ok" : "");
       syncRemoteLib();
       refreshRowStates();
@@ -8240,8 +8285,10 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     remoteForgetB.addEventListener("click", () => {
       REMOTE_LIB_URL = "";
       REMOTE_LIB_CACHE.clear();
+      REMOTE_LIB_UNAVAILABLE = "";
       try { localStorage.removeItem(REMOTE_LIB_KEY); } catch (e) {}
       remoteInput.value = "";
+      remoteDraftDirty = false;
       setRemoteLibStatus("Remote library forgotten.", "");
       syncRemoteLib();
       refreshRowStates();
@@ -8256,13 +8303,16 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       try {
         const res = await fetch(base, { method: "HEAD", mode: "cors",
           credentials: "omit", referrerPolicy: "no-referrer", cache: "no-store" });
-        if (res.ok) setRemoteLibStatus("Base URL reachable with CORS. A real file is still proven during conversion.", "ok");
+        if (res.ok){
+          if (base === REMOTE_LIB_URL) REMOTE_LIB_UNAVAILABLE = "";
+          setRemoteLibStatus("Base URL reachable with CORS. A real file is still proven during conversion.", "ok");
+        }
         else setRemoteLibStatus("Base URL answered HTTP " + res.status + ". That can be normal for a file-only base; conversion is the real test.", "err");
       } catch (e) {
         setRemoteLibStatus("Base URL could not be read from this site. CORS or the network blocked it; conversion would fail the same way.", "err");
       } finally { remoteTestB.disabled = false; }
     });
-    b.append(sdRow, libRow, remoteBox, recRow, updB);
+    b.append(sdRow, libRow, remoteOpenB, recRow, updB);
     // Le statut vit dans les boutons eux-memes (Syl, 2026-12-10) :
     // "SD Test \u2713" une fois le dossier choisi.
     // Icones monochromes (currentColor), bouton rempli quand monte.
@@ -8570,11 +8620,14 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   // the admin remote fallback. A remote hit is a FileSystemFileHandle
   // look-alike, so conversions keep their existing getFile() flow and
   // their CRC/hash checks. 404 means "not there" and lets candidate
-  // lists move on; CORS/HTTP failures throw instead of masquerading
-  // as a missing local file.
+  // lists move on. Remote failures are also non-fatal: this is only
+  // a fallback, so a CORS/network failure must not stop the install
+  // before later local candidates (for example shtngmst.zip after an
+  // absent ready-made shtngmst.rom) have had their chance.
   async function fetchRemoteLibraryFile(filename){
     if (!remoteLibraryEnabled() || !filename) return null;
     const base = REMOTE_LIB_URL;
+    if (REMOTE_LIB_UNAVAILABLE === base) return null;
     const key = base + "\n" + String(filename).toLowerCase();
     if (REMOTE_LIB_CACHE.has(key)) return REMOTE_LIB_CACHE.get(key);
     const job = (async () => {
@@ -8587,9 +8640,11 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
         res = await fetch(url, { mode: "cors", credentials: "omit",
           referrerPolicy: "no-referrer", cache: "no-store", signal: ctrl.signal });
       } catch (e) {
-        throw new Error(e && e.name === "AbortError"
+        const err = new Error(e && e.name === "AbortError"
           ? "Remote library timed out while requesting " + filename + "."
           : "Remote library could not be read for " + filename + ". CORS or the network blocked the request.");
+        err.remoteUnavailable = true;
+        throw err;
       } finally { clearTimeout(timer); }
       if (res.status === 404 || res.status === 410){
         setRemoteLibStatus(filename + " is not in the remote library.", "");
@@ -8639,8 +8694,18 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       return hit;
     } catch (e) {
       REMOTE_LIB_CACHE.delete(key);
-      setRemoteLibStatus(e.message, "err");
-      throw e;
+      if (e && (e.remoteUnavailable || e instanceof TypeError)){
+        // CORS/network failure is a property of the base, not of this
+        // filename. Stop asking it for every later candidate and let
+        // the ordinary local/missing-source flow finish the install.
+        REMOTE_LIB_UNAVAILABLE = base;
+        setRemoteLibStatus(((e && e.message) || "Remote library could not be read.") +
+          " Continuing with local files only.", "err");
+      } else {
+        setRemoteLibStatus(((e && e.message) || "Remote library file could not be used.") +
+          " Continuing with other candidate files.", "err");
+      }
+      return null;
     }
   }
   async function findLibraryFile(filename){
