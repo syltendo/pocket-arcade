@@ -6165,7 +6165,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-18 09:24";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-18 09:42";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
 // The version used to live only in the Games table Screenshot header:
 // invisible in the Cores view, in grid mode, and with the Screenshot
 // column hidden (Syl, 2026-12-16: "je vois plus le numéro de version").
@@ -7641,6 +7641,22 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   .pp-vermeta code{font-family:ui-monospace,Menlo,Consolas,monospace}
   .pp-verstate{color:var(--muted);font-size:12px;white-space:nowrap}
   .pp-verstate.on{color:var(--ok);font-weight:600}
+  /* Clean orphan JSONs uses the Manage popup shell and boxed
+     lists, only wider than the generic confirmation (Syl,
+     2026-12-18). */
+  .pp-cleansec{margin-top:16px}
+  .pp-cleansec h4{margin:0 0 4px;font-size:14px}
+  .pp-cleansec .pp-note,.pp-cleansummary{color:var(--muted);font-size:13.5px;line-height:1.5}
+  .pp-cleanlist{max-height:none;overflow:visible}
+  .pp-cleanrow{display:flex;align-items:center;gap:12px;padding:6px 0;border-bottom:1px dashed var(--line)}
+  .pp-cleanrow:last-child{border-bottom:none}
+  .pp-cleanmain{flex:1;min-width:0}
+  .pp-cleanname{font-weight:600;overflow-wrap:anywhere}
+  .pp-cleanmeta{color:var(--muted);font-size:12px;margin-top:1px;overflow-wrap:anywhere}
+  .pp-cleanstate{color:#d9534f;font-size:12px;font-weight:600;white-space:nowrap}
+  .pp-cleanstate.ok{color:var(--ok)}
+  .pp-cleanmore{color:var(--muted);font-size:12.5px;padding:6px 0 2px}
+  .pp-cleansummary{margin-top:16px}
   /* Version x core prototype, core first (Wonder Boy, admin,
      Syl 2026-12-17): step 1 chooses one core, step 2 lists only
      that core's versions. A shared version says which other cores
@@ -17493,31 +17509,120 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       await walkInput(inputBase, [realPid], 0);
     }
     presetOrphans.sort((a, b) => a.rel.localeCompare(b.rel));
+    const dupOnly = duplicates.filter(e => !romOrphans.includes(e));
+    // Same wide shell, title, boxed lists and action row as the
+    // Manage popup (Syl, 2026-12-18), instead of the narrow
+    // generic confirmation. The removal rules and exact counts
+    // are unchanged; Cancel, Escape, the outside X and clicking
+    // outside all leave every file in place.
+    const cleanPopup = (introText, sections, summaryText, removeLabel) =>
+      new Promise(resolve => {
+        let settled = false;
+        const finish = value => { if (!settled){ settled = true; resolve(value); } };
+        const pop = openPilotPopup("Clean orphan JSONs — " + core.coreId,
+          removeLabel ? [{ label: "Cancel" }] : [{ label: "Done", primary: true }],
+          () => finish(false));
+        pop.panel.classList.add("pp-cleanpop");
+        pop.panel.setAttribute("role", "alertdialog");
+        pop.panel.setAttribute("aria-modal", "true");
+        const intro = document.createElement("div");
+        intro.className = "pp-note";
+        intro.textContent = introText;
+        pop.body.appendChild(intro);
+        for (const section of sections){
+          const box = document.createElement("section");
+          box.className = "pp-cleansec";
+          const h = document.createElement("h4");
+          h.textContent = section.title;
+          const note = document.createElement("div");
+          note.className = "pp-note";
+          note.textContent = section.note;
+          const list = document.createElement("div");
+          list.className = "pp-updlist pp-verlist pp-cleanlist";
+          for (const row of section.rows.slice(0, 5)){
+            const item = document.createElement("div");
+            item.className = "pp-cleanrow";
+            const main = document.createElement("span");
+            main.className = "pp-cleanmain";
+            const name = document.createElement("span");
+            name.className = "pp-cleanname";
+            name.textContent = row.name;
+            const meta = document.createElement("div");
+            meta.className = "pp-cleanmeta";
+            meta.textContent = row.meta;
+            main.append(name, meta);
+            const state = document.createElement("span");
+            state.className = "pp-cleanstate" + (row.ok ? " ok" : "");
+            state.textContent = row.state;
+            item.append(main, state);
+            list.appendChild(item);
+          }
+          if (section.rows.length > 5){
+            const more = document.createElement("div");
+            more.className = "pp-cleanmore";
+            more.textContent = "+ " + (section.rows.length - 5) + " more";
+            list.appendChild(more);
+          }
+          box.append(h, note, list);
+          pop.body.appendChild(box);
+        }
+        if (summaryText){
+          const summary = document.createElement("div");
+          summary.className = "pp-cleansummary";
+          summary.textContent = summaryText;
+          pop.body.appendChild(summary);
+        }
+        if (removeLabel){
+          const removeBtn = document.createElement("button");
+          removeBtn.type = "button";
+          removeBtn.className = "pp-verremove danger";
+          removeBtn.textContent = removeLabel;
+          removeBtn.addEventListener("click", () => { finish(true); pop.dismiss(); });
+          pop.acts.appendChild(removeBtn);
+          pop.acts.querySelector(".ask-cancel").focus();
+        } else {
+          pop.acts.querySelector(".pilot-imgpop-done").focus();
+        }
+      });
     if (!removal.length && !presetOrphans.length){
-      askAlert("No orphan game JSONs, Controls/DIP presets or saved control mappings — every JSON on the card has its ROM present, no duplicate copy of a filed version was found, and every preset/mapping matches a game JSON at its real path.");
+      await cleanPopup(
+        "No orphan game JSONs, Controls/DIP presets or saved control mappings — every JSON on the card has its ROM present, no duplicate copy of a filed version was found, and every preset/mapping matches a game JSON at its real path.",
+        [{ title: "Nothing to remove",
+           note: "Every game JSON, preset and saved control mapping checked for this core is in place.",
+           rows: [{ name: core.coreId, meta: "Assets/" + realPid + "/" + core.coreId + "/",
+                    state: "✓ Clean", ok: true }] }],
+        "", null);
       return;
     }
-    const sampleOf = list => list.slice(0, 5).map(o => o.rel.replace(/\.json$/, "")).join(", ")
-      + (list.length > 5 ? ", …" : "");
+    const gameRows = (list, state) => list.map(e => ({
+      name: e.rel.replace(/\.json$/, ""),
+      meta: "Assets/" + assetOf(e).join("/"),
+      state,
+    }));
     const sections = [];
-    if (romOrphans.length) sections.push(
-      romOrphans.length + " game JSON(s) on the card have no ROM in Assets/" + realPid + "/ — those games cannot run, but the Pocket lists them anyway.\n\n"
-      + sampleOf(romOrphans));
-    const dupOnly = duplicates.filter(e => !romOrphans.includes(e));
-    if (dupOnly.length) sections.push(
-      dupOnly.length + " duplicate game JSON(s) are older copies of a version already on the card (for example Euro beside the filed Europe copy). The current copy stays; only these duplicates go.\n\n"
-      + sampleOf(dupOnly));
-    if (presetOrphans.length) sections.push(
-      presetOrphans.length + " orphan Controls/DIP preset(s) / saved control mapping(s) in Presets/" + core.coreId
-      + "/Input and Interact and Settings/" + core.coreId + "/Input match no game JSON at its real path, match a JSON being removed above, or are stale copies at an old path. Files for installed games at their real path stay untouched.\n\n"
-      + presetOrphans.slice(0, 5).map(o => o.rel).join(", ")
-      + (presetOrphans.length > 5 ? ", …" : ""));
-    const yes = await askConfirm(
-      sections.join("\n\n") + "\n\n"
-      + kept.length + " JSON(s) with their ROM present stay untouched. Installing a game again brings its JSON and presets back.",
+    if (romOrphans.length) sections.push({
+      title: "Game JSONs without a ROM (" + romOrphans.length + ")",
+      note: romOrphans.length + " game JSON(s) on the card have no ROM in Assets/" + realPid + "/ — those games cannot run, but the Pocket lists them anyway.",
+      rows: gameRows(romOrphans, "No ROM"),
+    });
+    if (dupOnly.length) sections.push({
+      title: "Duplicate game JSONs (" + dupOnly.length + ")",
+      note: dupOnly.length + " duplicate game JSON(s) are older copies of a version already on the card (for example Euro beside the filed Europe copy). The current copy stays; only these duplicates go.",
+      rows: gameRows(dupOnly, "Duplicate"),
+    });
+    if (presetOrphans.length) sections.push({
+      title: "Orphan presets and saved mappings (" + presetOrphans.length + ")",
+      note: presetOrphans.length + " orphan Controls/DIP preset(s) / saved control mapping(s) in Presets/" + core.coreId
+        + "/Input and Interact and Settings/" + core.coreId + "/Input match no game JSON at its real path, match a JSON being removed above, or are stale copies at an old path. Files for installed games at their real path stay untouched.",
+      rows: presetOrphans.map(o => ({ name: o.name, meta: o.rel, state: "Orphan" })),
+    });
+    const yes = await cleanPopup(
+      "Review the files that will be removed. Nothing is deleted until you confirm.",
+      sections,
+      kept.length + " JSON(s) with their ROM present stay untouched. Installing a game again brings its JSON and presets back.",
       presetOrphans.length
         ? "Remove " + removal.length + " JSON(s) and " + presetOrphans.length + " preset/mapping file(s)"
-        : "Remove " + removal.length + (dupOnly.length ? " orphan/duplicate JSON(s)" : " orphan JSON(s)"), true);
+        : "Remove " + removal.length + (dupOnly.length ? " orphan/duplicate JSON(s)" : " orphan JSON(s)"));
     if (!yes) return;
     showBar();
     let n = 0;
