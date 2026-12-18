@@ -451,7 +451,7 @@
   .cv-card img{width:100%;height:auto;display:block;border-radius:4px;margin-bottom:8px}
   .cv-card img.authorico{width:18px;height:18px;display:inline-block;margin:0 5px 0 0;vertical-align:-4px}
   /* Cores index: dim platform images of cores known not to be on the card (Syl, 2026-12-18). No scan = unknown, keep full opacity. */
-  #coreview tr.cv-notinstalled .pimg,#coreview .cv-card.cv-notinstalled>img:not(.authorico){opacity:.45}
+  #coreview tr.cv-notinstalled .pimg,#coreview .cv-card.cv-notinstalled>img:not(.authorico){opacity:.25}
   
   .cv-card .cv-name{font-weight:600}
   .cv-card .cv-sub{color:var(--muted);font-size:12.5px;margin-top:2px}
@@ -6467,7 +6467,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-18 13:59";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-18 14:23";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
 // The version used to live only in the Games table Screenshot header:
 // invisible in the Cores view, in grid mode, and with the Screenshot
 // column hidden (Syl, 2026-12-16: "je vois plus le numéro de version").
