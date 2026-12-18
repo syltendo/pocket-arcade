@@ -6226,7 +6226,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-18 10:05";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-18 10:07";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
 // The version used to live only in the Games table Screenshot header:
 // invisible in the Cores view, in grid mode, and with the Screenshot
 // column hidden (Syl, 2026-12-16: "je vois plus le numéro de version").
@@ -7770,6 +7770,35 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
      Syl, 2026-12-16): preview left, grouped mode list right. */
   #pilot-coreopts .pp-actions button.pilot-displaymodes-btn{border-color:#ff922e;color:#ff922e;font-weight:600}
   #pilot-coreopts .pp-actions button.pilot-displaymodes-btn:hover:not(:disabled){border-color:#ffb02e;color:#ffb02e}
+  /* Test Center mini-prototype (admin, System32 only, Syl
+     2026-12-18): dry-run conversions + local launch checklist. */
+  #pilot-coreopts .pp-actions button.pilot-testcenter-btn{border-color:#ff922e;color:#ff922e;font-weight:600}
+  #pilot-coreopts .pp-actions button.pilot-testcenter-btn:hover:not(:disabled){border-color:#ffb02e;color:#ffb02e}
+  .ask-panel.pilot-imgpop.pp-testpop{max-width:920px}
+  .pp-testintro{color:var(--muted);font-size:13px;line-height:1.5;margin:2px 0 10px}
+  .pp-testsummary{font-size:13px;line-height:1.55;margin:8px 0;color:var(--muted)}
+  .pp-testsummary b{color:var(--text)}
+  .pp-testprogress{color:var(--muted);font-size:12.5px;line-height:1.5;margin:6px 0 10px;min-height:1.5em}
+  .pp-testprogress.err{color:var(--danger)}
+  .pp-testlist{border:1px solid var(--line);border-radius:10px;background:var(--panel2);padding:2px 10px;max-height:min(58vh,560px);overflow-y:auto}
+  .pp-testrow{display:grid;grid-template-columns:minmax(210px,1.35fr) minmax(145px,.8fr) 145px minmax(150px,1fr);gap:10px;align-items:center;padding:8px 0;border-bottom:1px dashed var(--line)}
+  .pp-testrow:last-child{border-bottom:none}
+  .pp-testmain{min-width:0}
+  .pp-testname{font-weight:600;font-size:13.5px;overflow-wrap:anywhere}
+  .pp-testmeta,.pp-testdetail{color:var(--muted);font-size:11.5px;line-height:1.4;margin-top:2px;overflow-wrap:anywhere}
+  .pp-testmeta code{font-family:ui-monospace,Menlo,Consolas,monospace}
+  .pp-teststate{font-size:12.5px;font-weight:600;color:var(--muted)}
+  .pp-teststate.ok{color:var(--ok)}
+  .pp-teststate.warn{color:#ffb02e}
+  .pp-teststate.err{color:var(--danger)}
+  .pp-testrow select,.pp-testrow input{width:100%;box-sizing:border-box;font:inherit;font-size:13px;padding:7px 8px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--text)}
+  .pp-testrow select:disabled,.pp-testrow input:disabled{opacity:.45}
+  .pp-testrow select:focus,.pp-testrow input:focus{outline:1px solid var(--accent);border-color:var(--accent)}
+  @media (max-width:720px){
+    .pp-testrow{grid-template-columns:1fr 145px}
+    .pp-testmain{grid-column:1/-1}
+    .pp-testnote{grid-column:1/-1}
+  }
   .ask-panel.pilot-imgpop.pp-dmpop{max-width:880px}
   .pp-dmintro{color:var(--muted);font-size:13px;line-height:1.5;margin:2px 0 12px}
   .pp-dmlayout{display:grid;grid-template-columns:minmax(240px,.9fr) minmax(280px,1.1fr);gap:18px;align-items:start}
@@ -17712,6 +17741,445 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       + " " + kept.length + " installed game(s) kept.", "ok");
     refreshRowStates();
   }
+  // --- Test Center mini-prototype (admin only, mmnbass.System32,
+  // Syl 2026-12-18) ---------------------------------------------
+  // Dry-run the 21 System32 conversions from the ROM library
+  // without writing to the SD card, then keep a launch checklist
+  // in this browser only. A result is tied to the core version
+  // that produced it: after a core update it reads Retest needed
+  // instead of silently staying Works / Conversion OK.
+  const S32_TEST_KEY = "padb_testcenter_system32_v1";
+  const S32_TEST_PARENTS = { ga2u: "ga2", ga2j: "ga2",
+    spidmanu: "spidman", spidmanj: "spidman", sonicp: "sonic",
+    alien3u: "alien3", alien3j: "alien3", svfo: "svf", svs: "svf",
+    jleague: "svf", jleagueo: "svf", darkedgej: "darkedge",
+    brivalj: "brival" };
+  const S32_TEST_CONV_LABELS = { untested: "Not tested", ok: "Conversion OK",
+    "source-missing": "Source missing", "recipe-missing": "Recipe missing",
+    "hash-mismatch": "Hash mismatch", failed: "Failed", retest: "Retest needed" };
+  const S32_TEST_LAUNCH_LABELS = { untested: "Untested", works: "Works",
+    issue: "Issue", retest: "Retest needed" };
+  let s32TestOpen = false;
+  function s32TestCopies(){
+    const info = coreInfoMap().get("system32");
+    const out = [];
+    if (info && info._scoped)
+      for (const { r, vs } of info._scoped.values())
+        for (const v of vs){
+          const set = versionSet(r, v);
+          out.push({ game: r, version: v, set,
+            gameTitle: r.title,
+            versionTitle: v.title || v.label || set || r.title });
+        }
+    return out;
+  }
+  function s32TestLoadState(){
+    try {
+      const s = JSON.parse(localStorage.getItem(S32_TEST_KEY) || "null");
+      if (s && typeof s === "object")
+        return { conversions: (s.conversions && typeof s.conversions === "object") ? s.conversions : {},
+                 launches: (s.launches && typeof s.launches === "object") ? s.launches : {} };
+    } catch (e) {}
+    return { conversions: {}, launches: {} };
+  }
+  function s32TestSaveState(state){
+    try { localStorage.setItem(S32_TEST_KEY, JSON.stringify(state)); } catch (e) {}
+  }
+  function s32TestCoreVersion(core){
+    const ci = (typeof coreInstall === "function") ? coreInstall("system32") : null;
+    const meta = (typeof CORES !== "undefined" && CORES && CORES.system32) || {};
+    const cs = (meta.cs || []).find(c => String(c.i || "").toLowerCase() === "mmnbass.system32");
+    const latest = String((cs && cs.v) || (core.releases && core.releases[0] && core.releases[0].v) || "")
+      .replace(/^v/i, "");
+    const installedVersion = String((ci && ci.iv) || "").replace(/^v/i, "");
+    return { version: installedVersion || latest || "unknown",
+             installed: !!(ci && ci.installed), installedVersion, latest };
+  }
+  function s32TestEffective(entry, coreVersion){
+    if (!entry || !entry.status) return { status: "untested" };
+    if (entry.coreVersion && coreVersion && entry.coreVersion !== coreVersion)
+      return { ...entry, status: "retest", previousStatus: entry.status };
+    return entry;
+  }
+  async function s32TestInstalled(copies){
+    const out = new Map();
+    const byGame = new Map();
+    for (const copy of copies){
+      if (!byGame.has(copy.game)) byGame.set(copy.game, []);
+      byGame.get(copy.game).push(copy);
+    }
+    for (const [game, list] of byGame){
+      let states = null;
+      if (SD){
+        try { states = await versionStates(game, list.map(c => c.version), "system32"); }
+        catch (e) { states = null; }
+      }
+      if (states){
+        const byVersion = new Map(states.map(s => [s.v, !!s.installed]));
+        for (const copy of list) out.set(copy.set, byVersion.get(copy.version) ?? false);
+      } else {
+        const cv = (typeof cardVersOf === "function") ? cardVersOf(game) : null;
+        for (const copy of list) out.set(copy.set, cv ? cv.has(copy.set) : null);
+      }
+    }
+    return out;
+  }
+  async function s32TestConvert(copy, idx){
+    const recipe = S32_TABLES[copy.set];
+    if (!recipe)
+      return { status: "recipe-missing",
+               detail: "No conversion recipe for " + copy.set + "." };
+    const sources = [copy.set, S32_TEST_PARENTS[copy.set]].filter(Boolean);
+    const found = sources.filter(s => idx.found.has(s));
+    if (!found.length)
+      return { status: "source-missing",
+               detail: "Looked for " + sources.map(s => s + ".zip").join(" or ") + " in your ROM library." };
+    const chip = crc => {
+      const meta = recipe.parts[crc];
+      const data = idx.byCrc.get(crc);
+      if (!data || (meta && data.length !== meta.size))
+        throw new Error("Missing " + ((meta && meta.name) || "chip")
+          + " (CRC32 " + crc + ") in " + found.map(s => s + ".zip").join(" + ")
+          + (found.length < sources.length
+            ? "; also looked for " + sources.filter(s => !idx.found.has(s)).map(s => s + ".zip").join(", ")
+            : "") + ".");
+      return data;
+    };
+    let total = 0;
+    for (const kind of ["main", "tiles", "sprites", "sound"]){
+      const image = recipe.images[kind], chunks = [];
+      for (const step of image.steps){
+        if (step[0] === "part") chunks.push(chip(step[1]));
+        else if (step[0] === "fill") chunks.push(new Uint8Array(step[1]).fill(step[2]));
+        else if (step[0] === "inter")
+          chunks.push(s32Interleave(step[1], step[2].map(([crc, map]) => [chip(crc), map])));
+        else throw new Error("Unknown recipe step " + step[0] + " for " + kind + ".");
+      }
+      const bytes = concatBytes(chunks);
+      if (bytes.length !== image.size)
+        throw new Error(kind + " size mismatch: assembled " + bytes.length
+          + " bytes, expected " + image.size + ".");
+      if (await sha256hex(bytes) !== image.sha256)
+        return { status: "hash-mismatch",
+                 detail: "The " + kind + " image does not match the author's tested SHA-256. Sources: "
+                   + found.map(s => s + ".zip").join(" + ") + "." };
+      total += bytes.length;
+    }
+    return { status: "ok",
+             detail: "4 images verified (" + total.toLocaleString("en-US") + " bytes) from "
+               + found.map(s => s + ".zip").join(" + ") + "." };
+  }
+  function s32TestSummary(copies, state, coreVersion, installed){
+    const conv = {}, launch = {};
+    let installedCount = 0;
+    for (const copy of copies){
+      const c = s32TestEffective(state.conversions[copy.set], coreVersion).status;
+      const l = s32TestEffective(state.launches[copy.set], coreVersion).status;
+      conv[c] = (conv[c] || 0) + 1;
+      launch[l] = (launch[l] || 0) + 1;
+      if (installed && installed.get(copy.set)) installedCount++;
+    }
+    const convBad = (conv["source-missing"] || 0) + (conv["recipe-missing"] || 0)
+      + (conv["hash-mismatch"] || 0) + (conv.failed || 0);
+    return { conv, launch, convBad, installedCount,
+      text: "Conversions: " + (conv.ok || 0) + " OK · " + convBad + " problem"
+        + (convBad === 1 ? "" : "s") + " · "
+        + ((conv.untested || 0) + (conv.retest || 0)) + " not tested"
+        + " — Launch: " + (launch.works || 0) + " works · "
+        + (launch.issue || 0) + " issue" + ((launch.issue || 0) === 1 ? "" : "s")
+        + " · " + ((launch.untested || 0) + (launch.retest || 0)) + " untested"
+        + " — " + installedCount + "/" + copies.length + " installed" };
+  }
+  function s32TestReport(copies, state, core, coreInfo, installed){
+    const summary = s32TestSummary(copies, state, coreInfo.version, installed);
+    const lines = [
+      "Pocket Arcade Test Center — " + core.coreId,
+      "Site version: " + (typeof SITE_VERSION !== "undefined" ? SITE_VERSION : "unknown"),
+      "Core version: " + coreInfo.version
+        + (coreInfo.installedVersion ? " (installed)"
+           : coreInfo.installed ? " (installed version unknown; latest known)"
+           : " (latest known; core not installed)"),
+      "Generated: " + new Date().toISOString(),
+      "Summary: " + summary.text,
+      "",
+    ];
+    for (const copy of copies){
+      const conv = s32TestEffective(state.conversions[copy.set], coreInfo.version);
+      const launch = s32TestEffective(state.launches[copy.set], coreInfo.version);
+      const inst = installed ? installed.get(copy.set) : null;
+      lines.push("- " + copy.versionTitle + " (" + copy.set + ")"
+        + " — " + (inst === true ? "Installed" : inst === false ? "Not installed" : "Installed state unknown")
+        + " — Conversion: " + (S32_TEST_CONV_LABELS[conv.status] || conv.status)
+        + (conv.status === "retest" && conv.previousStatus
+            ? " (previously " + (S32_TEST_CONV_LABELS[conv.previousStatus] || conv.previousStatus)
+              + " on core " + (conv.coreVersion || "?") + ")" : "")
+        + " — Launch: " + (S32_TEST_LAUNCH_LABELS[launch.status] || launch.status)
+        + (launch.status === "retest" && launch.previousStatus
+            ? " (previously " + (S32_TEST_LAUNCH_LABELS[launch.previousStatus] || launch.previousStatus)
+              + " on core " + (launch.coreVersion || "?") + ")" : ""));
+      if (conv.detail) lines.push("  Conversion detail: " + conv.detail);
+      if (launch.note) lines.push("  Launch note: " + launch.note);
+    }
+    return lines.join("\n");
+  }
+  async function openSystem32TestCenter(pid, core){
+    if (!isAdminUser() || pid !== "system32" || core.coreId !== "mmnbass.System32" || s32TestOpen)
+      return;
+    s32TestOpen = true;
+    const copies = s32TestCopies();
+    const state = s32TestLoadState();
+    const coreInfo = s32TestCoreVersion(core);
+    let installed = new Map(copies.map(c => [c.set, null]));
+    let running = false, cancelled = false;
+    const pop = openPilotPopup("Test Center — " + core.coreId,
+      [{ label: "Done", primary: true }],
+      () => { cancelled = true; s32TestOpen = false; });
+    pop.panel.classList.add("pp-testpop");
+    const intro = document.createElement("div");
+    intro.className = "pp-testintro";
+    intro.textContent = "Admin prototype for the " + copies.length
+      + " System32 versions. Test conversions reads your ROM library and writes nothing to the SD card. "
+      + "Launch results and notes are saved only in this browser, for core version " + coreInfo.version + ".";
+    const summaryEl = document.createElement("div");
+    summaryEl.className = "pp-testsummary";
+    const progressEl = document.createElement("div");
+    progressEl.className = "pp-testprogress";
+    progressEl.setAttribute("aria-live", "polite");
+    const list = document.createElement("div");
+    list.className = "pp-testlist";
+    pop.body.append(intro, summaryEl, progressEl, list);
+
+    const testBtn = document.createElement("button");
+    testBtn.type = "button";
+    testBtn.className = "pp-testrun";
+    testBtn.textContent = "Test conversions";
+    const copyBtn = document.createElement("button");
+    copyBtn.type = "button";
+    copyBtn.className = "pp-testcopy";
+    copyBtn.textContent = "Copy report";
+    pop.acts.prepend(testBtn, copyBtn);
+    testBtn.disabled = true; copyBtn.disabled = true;
+
+    const rows = new Map();
+    const statusClass = status => status === "ok" || status === "works" ? "ok"
+      : status === "source-missing" || status === "retest" ? "warn"
+      : status === "untested" ? "" : "err";
+    const syncSummary = () => {
+      summaryEl.innerHTML = "";
+      const b = document.createElement("b");
+      b.textContent = s32TestSummary(copies, state, coreInfo.version, installed).text;
+      summaryEl.appendChild(b);
+    };
+    const syncRow = copy => {
+      const row = rows.get(copy.set);
+      if (!row) return;
+      const conv = s32TestEffective(state.conversions[copy.set], coreInfo.version);
+      const launch = s32TestEffective(state.launches[copy.set], coreInfo.version);
+      const inst = installed.get(copy.set);
+      row.meta.textContent = "";
+      const code = document.createElement("code");
+      code.textContent = copy.set;
+      row.meta.append(code, document.createTextNode(" · "
+        + (inst === true ? "✓ Installed" : inst === false ? "Not installed" : "Installed state unknown")));
+      row.convState.textContent = S32_TEST_CONV_LABELS[conv.status] || conv.status;
+      row.convState.className = "pp-teststate " + statusClass(conv.status);
+      const detailBits = [];
+      if (conv.status === "retest" && conv.previousStatus)
+        detailBits.push("Previously " + (S32_TEST_CONV_LABELS[conv.previousStatus] || conv.previousStatus)
+          + " on core " + (conv.coreVersion || "?") + ".");
+      if (conv.detail) detailBits.push(conv.detail);
+      if (conv.checkedAt) detailBits.push("Checked " + String(conv.checkedAt).slice(0, 10) + ".");
+      row.convDetail.textContent = detailBits.join(" ");
+      row.launchSel.innerHTML = "";
+      if (launch.status === "retest"){
+        const o = document.createElement("option");
+        o.value = "retest";
+        o.textContent = "Retest needed";
+        row.launchSel.appendChild(o);
+      }
+      for (const value of ["untested", "works", "issue"]){
+        const o = document.createElement("option");
+        o.value = value;
+        o.textContent = S32_TEST_LAUNCH_LABELS[value];
+        row.launchSel.appendChild(o);
+      }
+      row.launchSel.value = launch.status;
+      row.launchSel.disabled = inst !== true;
+      row.launchSel.title = inst === true ? "Launch result on core " + coreInfo.version
+        : "Install this version and scan the SD card before marking its launch result";
+      if (document.activeElement !== row.note) row.note.value = launch.note || "";
+      row.note.disabled = inst !== true && !launch.note;
+      row.note.placeholder = launch.status === "issue" ? "What happens?" : "Note (optional)";
+    };
+    for (const copy of copies){
+      const rowEl = document.createElement("div");
+      rowEl.className = "pp-testrow";
+      rowEl.dataset.set = copy.set;
+      const main = document.createElement("div");
+      main.className = "pp-testmain";
+      const name = document.createElement("div");
+      name.className = "pp-testname";
+      name.textContent = copy.versionTitle;
+      const meta = document.createElement("div");
+      meta.className = "pp-testmeta";
+      main.append(name, meta);
+      const convBox = document.createElement("div");
+      const convState = document.createElement("div");
+      const convDetail = document.createElement("div");
+      convDetail.className = "pp-testdetail";
+      convBox.append(convState, convDetail);
+      const launchSel = document.createElement("select");
+      launchSel.className = "pp-testlaunch";
+      launchSel.setAttribute("aria-label", "Launch result for " + copy.versionTitle);
+      const note = document.createElement("input");
+      note.className = "pp-testnote";
+      note.type = "text";
+      note.maxLength = 240;
+      note.setAttribute("aria-label", "Launch note for " + copy.versionTitle);
+      launchSel.addEventListener("change", () => {
+        if (launchSel.value === "retest") return;
+        const old = state.launches[copy.set] || {};
+        state.launches[copy.set] = { status: launchSel.value,
+          note: note.value.trim(), coreVersion: coreInfo.version,
+          updatedAt: new Date().toISOString() };
+        if (launchSel.value === "untested" && !state.launches[copy.set].note)
+          delete state.launches[copy.set];
+        s32TestSaveState(state);
+        syncRow(copy); syncSummary();
+      });
+      note.addEventListener("change", () => {
+        const old = state.launches[copy.set] || { status: "untested",
+          coreVersion: coreInfo.version };
+        old.note = note.value.trim();
+        old.updatedAt = new Date().toISOString();
+        if (old.status === "untested" && !old.note) delete state.launches[copy.set];
+        else state.launches[copy.set] = old;
+        s32TestSaveState(state);
+        syncRow(copy); syncSummary();
+      });
+      rowEl.append(main, convBox, launchSel, note);
+      list.appendChild(rowEl);
+      rows.set(copy.set, { meta, convState, convDetail, launchSel, note });
+      syncRow(copy);
+    }
+    syncSummary();
+    progressEl.textContent = LIB
+      ? "Ready. The dry run reads each needed MAME zip once and keeps only the chips the recipes need."
+      : "Pick your ROM library in the sidebar first, then reopen Test Center to run conversions.";
+    installed = await s32TestInstalled(copies);
+    if (!s32TestOpen) return;
+    for (const copy of copies) syncRow(copy);
+    syncSummary();
+    testBtn.disabled = false; copyBtn.disabled = false;
+
+    copyBtn.addEventListener("click", async () => {
+      const report = s32TestReport(copies, state, core, coreInfo, installed);
+      let copied = false;
+      try {
+        await navigator.clipboard.writeText(report);
+        copied = true;
+      } catch (e) {
+        const ta = document.createElement("textarea");
+        ta.value = report;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        try { copied = document.execCommand("copy"); } catch (err) {}
+        ta.remove();
+      }
+      progressEl.classList.toggle("err", !copied);
+      progressEl.textContent = copied ? "Report copied."
+        : "The report could not be copied automatically.";
+    });
+
+    testBtn.addEventListener("click", async () => {
+      if (running){ cancelled = true; testBtn.disabled = true; return; }
+      if (!LIB){
+        progressEl.classList.add("err");
+        progressEl.textContent = "Pick your ROM library in the sidebar first, then reopen Test Center.";
+        return;
+      }
+      running = true; cancelled = false;
+      testBtn.textContent = "Cancel test";
+      progressEl.classList.remove("err");
+      const neededBySource = new Map(), usesBySource = new Map();
+      for (const copy of copies){
+        const sources = [copy.set, S32_TEST_PARENTS[copy.set]].filter(Boolean);
+        for (const source of sources){
+          usesBySource.set(source, (usesBySource.get(source) || 0) + 1);
+          if (!neededBySource.has(source)) neededBySource.set(source, new Map());
+          const needed = neededBySource.get(source);
+          const recipe = S32_TABLES[copy.set];
+          if (recipe) for (const [crc, meta] of Object.entries(recipe.parts)){
+            if (!needed.has(crc)) needed.set(crc, new Set());
+            needed.get(crc).add(meta.size);
+          }
+        }
+      }
+      const sourceCache = new Map(), foundSources = new Set();
+      const loadSource = async source => {
+        if (sourceCache.has(source)) return sourceCache.get(source);
+        const chips = new Map();
+        const fh = await findFile(LIB, source + ".zip", 0);
+        if (fh){
+          foundSources.add(source);
+          const entries = await unzip(await (await fh.getFile()).arrayBuffer());
+          const needed = neededBySource.get(source) || new Map();
+          for (const data of entries.values()){
+            const crc = crc32hex(data);
+            if (needed.has(crc) && needed.get(crc).has(data.length) && !chips.has(crc))
+              chips.set(crc, data);
+          }
+        }
+        sourceCache.set(source, chips);
+        return chips;
+      };
+      let done = 0;
+      try {
+        for (const copy of copies){
+          if (cancelled) break;
+          progressEl.textContent = "Testing " + (done + 1) + "/" + copies.length
+            + " — " + copy.versionTitle + " (" + copy.set + ")…";
+          await new Promise(r => setTimeout(r, 0));
+          const sources = [copy.set, S32_TEST_PARENTS[copy.set]].filter(Boolean);
+          const byCrc = new Map();
+          for (const source of sources){
+            if (cancelled) break;
+            const chips = await loadSource(source);
+            for (const [crc, data] of chips) if (!byCrc.has(crc)) byCrc.set(crc, data);
+          }
+          if (cancelled) break;
+          let result;
+          try {
+            result = await s32TestConvert(copy, { byCrc, found: foundSources });
+          } catch (e) {
+            result = { status: "failed", detail: e && e.message ? e.message : String(e) };
+          }
+          state.conversions[copy.set] = { ...result,
+            coreVersion: coreInfo.version, checkedAt: new Date().toISOString() };
+          s32TestSaveState(state);
+          done++;
+          syncRow(copy); syncSummary();
+          for (const source of sources){
+            usesBySource.set(source, (usesBySource.get(source) || 1) - 1);
+            if (usesBySource.get(source) <= 0) sourceCache.delete(source);
+          }
+        }
+        progressEl.textContent = cancelled
+          ? "Test cancelled after " + done + "/" + copies.length + " versions. Finished results are saved in this browser."
+          : "Dry run finished: " + s32TestSummary(copies, state, coreInfo.version, installed).text
+            + ". Nothing was written to the SD card.";
+      } catch (e) {
+        progressEl.classList.add("err");
+        progressEl.textContent = "The dry run stopped: " + (e && e.message ? e.message : String(e));
+      } finally {
+        running = false;
+        testBtn.disabled = false;
+        testBtn.textContent = "Test conversions";
+      }
+    });
+  }
   let coreOptsToken = 0;
   async function renderCoreOpts(){
     const token = ++coreOptsToken;
@@ -17824,6 +18292,11 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       });
     }
     if (admin){
+      if (pid === "system32" && core.coreId === "mmnbass.System32"){
+        const tc = mk("Test Center", () => openSystem32TestCenter(pid, core));
+        tc.classList.add("pilot-testcenter-btn");
+        tc.title = "Admin only — dry-run System32 conversions and mark launch results";
+      }
       const dm = mk("Display Modes", () => openDisplayModesPopup(pid, core, collect));
       dm.classList.add("pilot-displaymodes-btn");
       dm.title = "Admin only — choose this core's display modes";
