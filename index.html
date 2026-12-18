@@ -6226,7 +6226,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-18 10:07";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-18 10:16";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
 // The version used to live only in the Games table Screenshot header:
 // invisible in the Cores view, in grid mode, and with the Screenshot
 // column hidden (Syl, 2026-12-16: "je vois plus le numéro de version").
@@ -8553,9 +8553,16 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     // pas le titre regional (Tenchi wo Kurau -> _Dynasty Wars).
     // Certaines recettes portent un x final que le titre
     // d'instance n'a pas (Dynasty Wars ...89624B-x, SF2CE UPL
-    // bootlegx) : on essaie aussi cette variante.
+    // bootlegx) : on essaie aussi cette variante. Les deux
+    // versions Fast de Double Dragon portent au contraire leur
+    // marqueur en prefixe du nom de fichier, sans espace :
+    // "(Fast)Double Dragon II The Revenge (World).mra" (Syl,
+    // 2026-12-18 : sans cette variante, la recette exacte
+    // etait introuvable et la derivation depuis la version
+    // principale etait refusee, faute de zip clone).
     const titles = [title];
-    if (title.endsWith(")")) titles.push(title.slice(0, -1) + "x)");
+    if (title.endsWith(" (Fast)")) titles.push("(Fast)" + title.slice(0, -7));
+    else if (title.endsWith(")")) titles.push(title.slice(0, -1) + "x)");
     const bases = [];
     for (const t of [parentTitle, title]){
       if (!t) continue;
@@ -8570,11 +8577,10 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
         base.replace(/ /g, "")];
       for (const v of variants) if (!folders.includes(v)) folders.push(v);
     }
-    const candidates = [[titles[0] + ".mra"]];
-    for (const folder of folders) candidates.push(["_alternatives", "_" + folder, titles[0] + ".mra"]);
-    if (titles[1]){
-      candidates.push([titles[1] + ".mra"]);
-      for (const folder of folders) candidates.push(["_alternatives", "_" + folder, titles[1] + ".mra"]);
+    const candidates = [];
+    for (const t of titles){
+      candidates.push([t + ".mra"]);
+      for (const folder of folders) candidates.push(["_alternatives", "_" + folder, t + ".mra"]);
     }
     let lastStatus = 404;
     for (const parts of candidates){
