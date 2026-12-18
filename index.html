@@ -6319,7 +6319,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-18 12:34";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-18 12:49";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
 // The version used to live only in the Games table Screenshot header:
 // invisible in the Cores view, in grid mode, and with the Screenshot
 // column hidden (Syl, 2026-12-16: "je vois plus le numéro de version").
@@ -6483,6 +6483,7 @@ function refreshAdminUI(verified = true){
   if (dataChanged && typeof CVIEW !== "undefined" && CVIEW === "index") renderCoreIndex();
   else if (dataChanged && typeof COREVIEW !== "undefined" && COREVIEW) renderCoreHead();
   if (window.pilotRefreshCoreOpts) window.pilotRefreshCoreOpts();
+  if (window.pilotRefreshRemoteLib) window.pilotRefreshRemoteLib();
 }
 // ---- Editor modal ----
 let EDIT = null;   // {key, rec, base, baseNote, baseNoteIsObj}
@@ -7669,6 +7670,17 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   .pilot-side #pilot-lib,.pilot-side #pilot-sd{flex:1}
   .pilot-side #pilot-librescan,.pilot-side #pilot-sdrescan{width:auto;padding:5px 7px;font-size:12.5px}
   .pilot-side .pilot-librow,.pilot-side .pilot-sdrow{display:flex;gap:6px}
+  /* Remote library mini-prototype (admin only, Syl 2026-12-18):
+     generic user-supplied base URL, empty by default, local first. */
+  #pilot-remote-lib{border:1px solid rgba(255,146,46,.65);border-radius:9px;padding:8px;display:flex;flex-direction:column;gap:6px}
+  #pilot-remote-lib[hidden]{display:none}
+  #pilot-remote-lib .prl-title{font-size:12.5px;font-weight:700;color:#ff922e}
+  #pilot-remote-lib input{width:100%;box-sizing:border-box;font:inherit;font-size:12.5px;padding:6px 7px;border-radius:7px;border:1px solid var(--line);background:var(--panel2);color:var(--text)}
+  #pilot-remote-lib input:focus{outline:1px solid #ff922e;border-color:#ff922e}
+  #pilot-remote-lib .prl-actions{display:flex;gap:6px}
+  #pilot-remote-lib .prl-actions button{flex:1;width:auto;padding:4px 6px;font-size:12.5px;border-color:rgba(255,146,46,.75);color:#ff922e}
+  #pilot-remote-lib .prl-note,#pilot-remote-status{font-size:11.5px;line-height:1.35;color:var(--muted)}
+  #pilot-remote-status.ok{color:var(--ok)} #pilot-remote-status.err{color:var(--danger)}
   .pilot-side #pilot-reconnect{background:none;border:none;padding:2px 0;color:var(--accent);text-decoration:underline;text-underline-offset:2px;font-size:13px;text-align:left;cursor:pointer}
   .pilot-side #pilot-reconnect:hover{filter:brightness(1.2)}
   .pilot-recrow{display:flex;gap:10px;align-items:baseline}
@@ -7988,6 +8000,37 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   const LIB_API = "https://openfpga-library.github.io/analogue-pocket/api/v3/cores.json";
   let SD = null, LIB = null, CUR = null, PLAT2CORE = null, busy = false;
   let LIBINDEX = null; // noms de fichiers (minuscules) de la bibliotheque, indexes a la selection
+  // Remote library prototype (admin only): the URL is supplied by
+  // Syl, starts empty, and is never a preset. Local files win; the
+  // remote base is only a fallback for exact filenames a recipe asks
+  // for. Bytes live in this session's memory only.
+  const REMOTE_LIB_KEY = "padb_remote_library_url_admin_v1";
+  let REMOTE_LIB_URL = "";
+  try { REMOTE_LIB_URL = localStorage.getItem(REMOTE_LIB_KEY) || ""; } catch (e) {}
+  const REMOTE_LIB_CACHE = new Map();
+  let remoteLibStatusEl = null;
+  function remoteLibraryEnabled(){
+    return typeof IS_ADMIN !== "undefined" && !!IS_ADMIN && !!REMOTE_LIB_URL;
+  }
+  function hasLibrarySource(){ return !!LIB || remoteLibraryEnabled(); }
+  function setRemoteLibStatus(msg, cls){
+    if (!remoteLibStatusEl) return;
+    remoteLibStatusEl.textContent = msg || "";
+    remoteLibStatusEl.className = cls || "";
+  }
+  function normalizeRemoteLibraryUrl(raw){
+    const text = String(raw || "").trim();
+    if (!text) return "";
+    let u;
+    try { u = new URL(text); } catch (e) { throw new Error("Enter a complete base URL."); }
+    const loopback = ["localhost", "127.0.0.1", "[::1]"].includes(u.hostname.toLowerCase());
+    if (u.protocol !== "https:" && !(u.protocol === "http:" && loopback))
+      throw new Error("Use an https base URL (http is only accepted for this computer).");
+    if (u.username || u.password) throw new Error("Remove the username and password from the URL.");
+    if (u.search || u.hash) throw new Error("Remove the query and fragment from the base URL.");
+    if (!u.pathname.endsWith("/")) u.pathname += "/";
+    return u.href;
+  }
   let LIBNEOSTEMS = null; // stems normalises tries des .neo/.mlz/.zip, pour libHasNeoFile sans reparcourir LIBINDEX par ligne
   async function indexLibrary(){
     LIBINDEX = null; LIBNEOSTEMS = null;
@@ -8014,7 +8057,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     el.appendChild(d);
     el.scrollTop = el.scrollHeight;
   }
-  function ready(){ return !!(SD && LIB); }
+  function ready(){ return !!(SD && hasLibrarySource()); }
   function syncBtn(){
     const b = document.getElementById("lb2-install");
     if (b) b.style.display = "none"; // pas d'installation depuis la lightbox (Syl, 2026-12-10)
@@ -8121,7 +8164,94 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     updB.title = "Download and install every available core update";
     updB.style.display = "none";
     updB.addEventListener("click", () => updateAllCores());
-    b.append(sdRow, libRow, recRow, updB);
+    const remoteBox = document.createElement("div");
+    remoteBox.id = "pilot-remote-lib";
+    remoteBox.hidden = true;
+    const remoteTitle = document.createElement("div");
+    remoteTitle.className = "prl-title";
+    remoteTitle.textContent = "Remote library (Admin)";
+    const remoteInput = document.createElement("input");
+    remoteInput.id = "pilot-remote-url";
+    remoteInput.type = "url";
+    remoteInput.autocomplete = "off";
+    remoteInput.spellcheck = false;
+    remoteInput.placeholder = "Base URL (files by name)";
+    remoteInput.setAttribute("aria-label", "Remote library base URL");
+    const remoteActions = document.createElement("div");
+    remoteActions.className = "prl-actions";
+    const remoteUseB = mk("pilot-remote-use", "Use");
+    const remoteTestB = mk("pilot-remote-test", "Test");
+    const remoteForgetB = mk("pilot-remote-forget", "Forget");
+    remoteActions.append(remoteUseB, remoteTestB, remoteForgetB);
+    const remoteNote = document.createElement("div");
+    remoteNote.className = "prl-note";
+    remoteNote.textContent = "Local files are tried first. Only exact filenames needed for a conversion are requested; that server sees those names.";
+    const remoteStatus = document.createElement("div");
+    remoteStatus.id = "pilot-remote-status";
+    remoteLibStatusEl = remoteStatus;
+    remoteBox.append(remoteTitle, remoteInput, remoteActions, remoteNote, remoteStatus);
+    const syncRemoteLib = () => {
+      const admin = typeof IS_ADMIN !== "undefined" && !!IS_ADMIN;
+      remoteBox.hidden = !(admin && SD);
+      if (!admin){
+        remoteInput.value = "";
+        REMOTE_LIB_CACHE.clear();
+        setRemoteLibStatus("");
+      } else if (document.activeElement !== remoteInput) {
+        remoteInput.value = REMOTE_LIB_URL;
+      }
+      remoteForgetB.disabled = !REMOTE_LIB_URL && !remoteInput.value;
+    };
+    window.pilotRefreshRemoteLib = syncRemoteLib;
+    remoteInput.addEventListener("input", syncRemoteLib);
+    remoteUseB.addEventListener("click", async () => {
+      let next = "";
+      try { next = normalizeRemoteLibraryUrl(remoteInput.value); }
+      catch (e) { setRemoteLibStatus(e.message, "err"); return; }
+      if (next && next !== REMOTE_LIB_URL){
+        const host = new URL(next).host;
+        const ok = await askConfirm(
+          "Use the remote library at " + host + "?\n\nLocal files stay first. When a file is missing locally, Pocket Arcade will request its exact filename from this server, so the server will see which files are needed.",
+          "Use remote library");
+        if (!ok) return;
+      }
+      REMOTE_LIB_URL = next;
+      REMOTE_LIB_CACHE.clear();
+      try {
+        if (next) localStorage.setItem(REMOTE_LIB_KEY, next);
+        else localStorage.removeItem(REMOTE_LIB_KEY);
+      } catch (e) {}
+      remoteInput.value = next;
+      setRemoteLibStatus(next ? "Remote fallback ready. File access and CORS are proven during a conversion." : "Remote library off.", next ? "ok" : "");
+      syncRemoteLib();
+      refreshRowStates();
+    });
+    remoteForgetB.addEventListener("click", () => {
+      REMOTE_LIB_URL = "";
+      REMOTE_LIB_CACHE.clear();
+      try { localStorage.removeItem(REMOTE_LIB_KEY); } catch (e) {}
+      remoteInput.value = "";
+      setRemoteLibStatus("Remote library forgotten.", "");
+      syncRemoteLib();
+      refreshRowStates();
+    });
+    remoteTestB.addEventListener("click", async () => {
+      let base = "";
+      try { base = normalizeRemoteLibraryUrl(remoteInput.value || REMOTE_LIB_URL); }
+      catch (e) { setRemoteLibStatus(e.message, "err"); return; }
+      if (!base){ setRemoteLibStatus("Enter a base URL first.", "err"); return; }
+      remoteTestB.disabled = true;
+      setRemoteLibStatus("Testing " + new URL(base).host + "…", "");
+      try {
+        const res = await fetch(base, { method: "HEAD", mode: "cors",
+          credentials: "omit", referrerPolicy: "no-referrer", cache: "no-store" });
+        if (res.ok) setRemoteLibStatus("Base URL reachable with CORS. A real file is still proven during conversion.", "ok");
+        else setRemoteLibStatus("Base URL answered HTTP " + res.status + ". That can be normal for a file-only base; conversion is the real test.", "err");
+      } catch (e) {
+        setRemoteLibStatus("Base URL could not be read from this site. CORS or the network blocked it; conversion would fail the same way.", "err");
+      } finally { remoteTestB.disabled = false; }
+    });
+    b.append(sdRow, libRow, remoteBox, recRow, updB);
     // Le statut vit dans les boutons eux-memes (Syl, 2026-12-10) :
     // "SD Test \u2713" une fois le dossier choisi.
     // Icones monochromes (currentColor), bouton rempli quand monte.
@@ -8138,6 +8268,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       libB.classList.toggle("mounted", !!LIB);
       libB.title = LIB ? "ROM library: " + LIB.name + (LIBINDEX ? " (" + LIBINDEX.size.toLocaleString("en-US") + " files)" : "") + " — click to pick another folder" : "Pick your ROM library folder";
       if (typeof refreshCardUI === "function") refreshCardUI();
+      syncRemoteLib();
     };
     setStatus();
     const activateSD = (h, force) => { SD = h; setTimeout(() => probeFolders(), 0); setStatus(); if (typeof renderCoreOpts === "function") renderCoreOpts(); if (CUR) window.pilotOnShow(CUR); decorateRows(); decorateCards(); refreshRowStates(); refreshCvBtns(); if (window.cbRefreshPlat) window.cbRefreshPlat();
@@ -8411,6 +8542,91 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       if (h.kind === "directory"){ const hit = await findFile(h, filename, depth + 1); if (hit) return hit; }
     }
     return null;
+  }
+
+  // One library source for every packer: local folder first, then
+  // the admin remote fallback. A remote hit is a FileSystemFileHandle
+  // look-alike, so conversions keep their existing getFile() flow and
+  // their CRC/hash checks. 404 means "not there" and lets candidate
+  // lists move on; CORS/HTTP failures throw instead of masquerading
+  // as a missing local file.
+  async function fetchRemoteLibraryFile(filename){
+    if (!remoteLibraryEnabled() || !filename) return null;
+    const base = REMOTE_LIB_URL;
+    const key = base + "\n" + String(filename).toLowerCase();
+    if (REMOTE_LIB_CACHE.has(key)) return REMOTE_LIB_CACHE.get(key);
+    const job = (async () => {
+      const url = base + encodeURIComponent(filename);
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 180000);
+      let res;
+      try {
+        setRemoteLibStatus("Requesting " + filename + " from the remote library…", "");
+        res = await fetch(url, { mode: "cors", credentials: "omit",
+          referrerPolicy: "no-referrer", cache: "no-store", signal: ctrl.signal });
+      } catch (e) {
+        throw new Error(e && e.name === "AbortError"
+          ? "Remote library timed out while requesting " + filename + "."
+          : "Remote library could not be read for " + filename + ". CORS or the network blocked the request.");
+      } finally { clearTimeout(timer); }
+      if (res.status === 404 || res.status === 410){
+        setRemoteLibStatus(filename + " is not in the remote library.", "");
+        return null;
+      }
+      if (!res.ok)
+        throw new Error("Remote library returned HTTP " + res.status + " for " + filename + ".");
+      const MAX = 512 * 1024 * 1024;
+      const declared = Number(res.headers.get("content-length") || 0);
+      if (declared > MAX)
+        throw new Error(filename + " is too large for the remote-library prototype (" + declared.toLocaleString("en-US") + " bytes).");
+      const chunks = [];
+      let total = 0, shownMb = -1;
+      if (res.body && res.body.getReader){
+        const reader = res.body.getReader();
+        for (;;){
+          const { done, value } = await reader.read();
+          if (done) break;
+          total += value.length;
+          if (total > MAX){
+            try { await reader.cancel(); } catch (e) {}
+            throw new Error(filename + " is too large for the remote-library prototype.");
+          }
+          chunks.push(value);
+          const mb = Math.floor(total / 1048576);
+          if (mb !== shownMb){ shownMb = mb; setRemoteLibStatus("Downloading " + filename + " — " + mb + " MB…", ""); }
+        }
+      } else {
+        const buf = new Uint8Array(await res.arrayBuffer());
+        total = buf.length;
+        if (total > MAX) throw new Error(filename + " is too large for the remote-library prototype.");
+        chunks.push(buf);
+      }
+      const bytes = new Uint8Array(total);
+      let off = 0;
+      for (const chunk of chunks){ bytes.set(chunk, off); off += chunk.length; }
+      if (/\.zip$/i.test(filename) && !(bytes[0] === 0x50 && bytes[1] === 0x4b))
+        throw new Error("Remote library returned a non-zip file for " + filename + ".");
+      setRemoteLibStatus(filename + " received from the remote library (" + total.toLocaleString("en-US") + " bytes).", "ok");
+      return { kind: "file", name: filename, remote: true,
+        getFile: async () => new File([bytes], filename) };
+    })();
+    REMOTE_LIB_CACHE.set(key, job);
+    try {
+      const hit = await job;
+      if (!hit) REMOTE_LIB_CACHE.delete(key); // absence may change; do not cache it
+      return hit;
+    } catch (e) {
+      REMOTE_LIB_CACHE.delete(key);
+      setRemoteLibStatus(e.message, "err");
+      throw e;
+    }
+  }
+  async function findLibraryFile(filename){
+    if (LIB){
+      const local = await findFile(LIB, filename, 0);
+      if (local) return local;
+    }
+    return fetchRemoteLibraryFile(filename);
   }
 
   // --- Minimal ZIP reader (stored + deflate) ---
@@ -8758,7 +8974,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     const index = new Map();
     const foundZips = [];
     for (const zipName of zipNames){
-      const fh = await findFile(LIB, zipName, 0);
+      const fh = await findLibraryFile(zipName);
       if (!fh) continue;
       foundZips.push(zipName);
       let entries;
@@ -9217,15 +9433,15 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       } catch (e) {}
       return null;
     };
-    if (LIB){
-      const direct = await findFile(LIB, "dvi_decrypt.bin", 0);
+    if (hasLibrarySource()){
+      const direct = await findLibraryFile("dvi_decrypt.bin");
       if (direct){
         const data = new Uint8Array(await (await direct.getFile()).arrayBuffer());
         if (await lutOk(data)) lut = data;
       }
       for (const zn of ["dragngun.zip", "dragngunj.zip", "lockload.zip", "lockloadu.zip"]){
         if (lut) break;
-        const fh = await findFile(LIB, zn, 0);
+        const fh = await findLibraryFile(zn);
         if (fh) lut = await lutFromZip(await (await fh.getFile()).arrayBuffer());
       }
     }
@@ -9356,14 +9572,14 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   }
   async function sc01TrailerFromLibrary(cfg, L){
     let raw = null;
-    const zfh = await findFile(LIB, cfg.zipName, 0);
+    const zfh = await findLibraryFile(cfg.zipName);
     if (zfh){
       const entries = await unzip(await (await zfh.getFile()).arrayBuffer());
       for (const [name, data] of entries)
         if (name.split("/").pop().toLowerCase() === cfg.member.toLowerCase()){ raw = data; break; }
     }
     if (!raw){
-      const fh = await findFile(LIB, cfg.member, 0);
+      const fh = await findLibraryFile(cfg.member);
       if (fh) raw = new Uint8Array(await (await fh.getFile()).arrayBuffer());
     }
     if (!raw){
@@ -9950,7 +10166,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     const zipNames = [...new Set([main.set + ".zip", item.parent + ".zip"])];
     const index = new Map(), foundZips = [];
     for (const zn of zipNames){
-      const fh = await findFile(LIB, zn, 0);
+      const fh = await findLibraryFile(zn);
       if (!fh) continue;
       foundZips.push(zn);
       const entries = await unzip(await (await fh.getFile()).arrayBuffer());
@@ -10144,7 +10360,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     }
     const zipMaps = [], foundZips = [], zipMapNames = [];
     for (const zn of zipNames){
-      const fh = await findFile(LIB, zn, 0);
+      const fh = await findLibraryFile(zn);
       if (!fh) continue;
       foundZips.push(zn);
       zipMapNames.push(zn);
@@ -10511,7 +10727,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     if (cfg.noCdAlternative) zipNames.push(cfg.noCdAlternative.set + ".zip");
     const sources = [];
     for (const zn of zipNames){
-      const fh = await findFile(LIB, zn, 0);
+      const fh = await findLibraryFile(zn);
       if (fh) sources.push([zn, fh]);
     }
     if (!sources.length){ L("MAME zip not found in your library (looked for: " + zipNames.join(", ") + ").", "err"); return null; }
@@ -10607,7 +10823,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     const zipNames = [game + ".zip", "st010.zip"];
     const sources = [];
     for (const zn of zipNames){
-      const fh = await findFile(LIB, zn, 0);
+      const fh = await findLibraryFile(zn);
       if (fh) sources.push([zn, fh]);
     }
     if (!sources.length){ L("MAME zip not found in your library (looked for: " + zipNames.join(", ") + ").", "err"); return null; }
@@ -10696,7 +10912,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     zipNames.push("coh1000c.zip", "qsound.zip");   // dl-1425.bin (QSound DSP) vit dans qsound.zip, set device MAME
     const sources = [], notFound = [];
     for (const zn of zipNames.concat(["dl-1425.bin"])){
-      const fh = await findFile(LIB, zn, 0);
+      const fh = await findLibraryFile(zn);
       if (fh) sources.push([zn, fh]); else notFound.push(zn);
     }
     if (!sources.length){ L("MAME zip not found in your library (looked for: " + zipNames.join(", ") + ").", "err"); return null; }
@@ -10783,7 +10999,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     const zipNames = [...new Set([cfg.archive, game + ".zip"].filter(z => typeof z === "string" && /\.zip$/i.test(z)).map(z => z.split("/").pop()))];
     const sources = [], notFound = [];
     for (const zn of zipNames){
-      const fh = await findFile(LIB, zn, 0);
+      const fh = await findLibraryFile(zn);
       if (fh) sources.push([zn, fh]); else notFound.push(zn);
     }
     if (!sources.length){ L("MAME zip not found in your library (looked for: " + zipNames.join(", ") + ").", "err"); return null; }
@@ -10871,7 +11087,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     const zipNames = [...new Set(mraZipNames(mraText, { set: game }).concat([game + ".zip"]))];
     const sources = [], notFound = [];
     for (const zn of zipNames){
-      const fh = await findFile(LIB, zn, 0);
+      const fh = await findLibraryFile(zn);
       if (fh) sources.push([zn, fh]); else notFound.push(zn);
     }
     if (!sources.length){ L("MAME zip not found in your library (looked for: " + zipNames.join(", ") + ").", "err"); return null; }
@@ -10931,7 +11147,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       ["k054539", "load", "234a07.1d", 0x200000, 0x200000, "05ee239f", "f4e6e7568dc73666a2b5e0c3fe743432e0436464"],
       ["eeprom", "load", "mtlchamp.nv", 0x0000, 0x80, "cd47858e", "8effdcd631516d537f956509111cb3d4d18040db"],
     ];
-    const fh = await findFile(LIB, "mtlchamp.zip", 0);
+    const fh = await findLibraryFile("mtlchamp.zip");
     if (!fh){ L("MAME zip not found in your library (looked for: mtlchamp.zip).", "err"); return null; }
     L("Packing mtlchamp.rom from mtlchamp.zip…");
     if (prog) prog.update(null, "Reading mtlchamp.zip…");
@@ -11098,7 +11314,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   };
   async function packPregx(set, L, prog){
     const cfg = PREGX_PACKS[set];
-    const fh = await findFile(LIB, set + ".zip", 0);
+    const fh = await findLibraryFile(set + ".zip");
     if (!fh){ L("MAME zip not found in your library (looked for: " + set + ".zip).", "err"); return null; }
     L("Packing " + set + ".rom from " + set + ".zip…");
     if (prog) prog.update(null, "Reading " + set + ".zip…");
@@ -11253,7 +11469,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     const cfg = SPOONELLI_PACKS[set];
     const sources = [];
     for (const zn of cfg.zips){
-      const fh = await findFile(LIB, zn, 0);
+      const fh = await findLibraryFile(zn);
       if (fh) sources.push([zn, fh]);
     }
     if (!sources.length){
@@ -11352,7 +11568,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     "asterix.nv": [0x80, "490085c8", "2a79e7c79db4b4fb0e6a7249cfd6a57e74b170e3"],
   };
   async function packAsterix(L, prog){
-    const fh = await findFile(LIB, "asterix.zip", 0);
+    const fh = await findLibraryFile("asterix.zip");
     if (!fh){ L("MAME zip not found in your library (looked for: asterix.zip).", "err"); return null; }
     L("Packing asterix.rom from asterix.zip…");
     if (prog) prog.update(null, "Reading asterix.zip…");
@@ -11460,7 +11676,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       }
     };
     for (const zn of zipNames){
-      const fh = await findFile(LIB, zn, 0);
+      const fh = await findLibraryFile(zn);
       if (!fh) continue;
       sources.push(zn);
       if (prog) prog.update(null, "Reading " + zn + "…");
@@ -12025,7 +12241,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
           throw new Error("invalid Sega ST-V packing recipe for " + set);
         const config = hexToBytes(entry.config);
         const ready = async (name, size, sha256, exact) => {
-          const fh = await findFile(LIB, name, 0);
+          const fh = await findLibraryFile(name);
           if (!fh) return null;
           const bytes = new Uint8Array(await (await fh.getFile()).arrayBuffer());
           const ok = bytes.length === size && (exact
@@ -12046,7 +12262,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
           ].filter(z => typeof z === "string" && /\.zip$/i.test(z)).map(z => z.split("/").pop()))];
           const sources = [], notFound = [];
           for (const zn of zipNames){
-            const fh = await findFile(LIB, zn, 0);
+            const fh = await findLibraryFile(zn);
             if (fh) sources.push([zn, fh]); else notFound.push(zn);
           }
           if (!sources.length){
@@ -12118,7 +12334,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
         // dans la release (rom index 1), CRC verifiees.
         const recipe = releaseMra(files, main);
         let rom = null;
-        const readyRom = await findFile(LIB, set + ".rom", 0);
+        const readyRom = await findLibraryFile(set + ".rom");
         if (readyRom && (await readyRom.getFile()).size === 4718592)
           rom = new Uint8Array(await (await readyRom.getFile()).arrayBuffer());
         if (!rom){
@@ -12126,7 +12342,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
           const zipNames = mraZipNames(recipe, main);
           const zipMaps = [], foundZips = [];
           for (const zn of zipNames){
-            const fh = await findFile(LIB, zn, 0);
+            const fh = await findLibraryFile(zn);
             if (!fh) continue;
             foundZips.push(zn);
             zipMaps.push(await unzip(await (await fh.getFile()).arrayBuffer()));
@@ -12143,14 +12359,14 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
         // streaming ; un CHD seul n'est pas convertible ici.
         let imgFile = null, imgName = null;
         for (const nm of [set + ".img", set + ".raw"]){
-          const fh = await findFile(LIB, nm, 0);
+          const fh = await findLibraryFile(nm);
           if (fh && (await fh.getFile()).size === imgSize){ imgFile = await fh.getFile(); imgName = nm; break; }
         }
         const cardImgDir = await getDir(SD, ["Assets", pid, "common"], false);
         const cardImg = cardImgDir && await getFileH(cardImgDir, set + ".img");
         const cardImgOk = cardImg && (await cardImg.getFile()).size === imgSize;
         if (!imgFile && !cardImgOk){
-          const chd = await findFile(LIB, set + ".chd", 0);
+          const chd = await findLibraryFile(set + ".chd");
           L(chd
             ? set + ".img is missing: extract it once from your CHD with: chdman extracthd -i " + set + ".chd -o " + set + ".img — then put " + set + ".img in your library and retry. Nothing was installed."
             : set + ".img is missing from your library (" + imgSize.toLocaleString("en-US") + " bytes, from: chdman extracthd -i " + set + ".chd -o " + set + ".img). Nothing was installed.", "err");
@@ -12288,7 +12504,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     const byName = new Map(), byCrc = new Map(), found = [];
     for (const set of [...new Set(sets.filter(Boolean))]){
       const zn = set + ".zip";
-      const fh = await findFile(LIB, zn, 0);
+      const fh = await findLibraryFile(zn);
       if (!fh) continue;
       found.push(zn);
       if (prog) prog.update(null, "Reading " + zn + "…");
@@ -12613,7 +12829,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     }));
     const found = new Map(), sources = [];
     for (const zn of zipNames){
-      const fh = await findFile(LIB, zn, 0);
+      const fh = await findLibraryFile(zn);
       if (!fh) continue;
       sources.push(zn);
       if (prog) prog.update(null, "Reading " + zn + "…");
@@ -12688,7 +12904,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     const zipNames = [set + ".zip", ...(cfg.parent ? [cfg.parent + ".zip"] : [])];
     const sources = [];
     for (const zn of zipNames){
-      const fh = await findFile(LIB, zn, 0);
+      const fh = await findLibraryFile(zn);
       if (fh) sources.push([zn, fh]);
     }
     if (!sources.length){
@@ -12782,7 +12998,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       ["mqj_a-00-.ic97", 0x40000, "7fb0c58f"],
       ["mqj_a-10-.ic95", 0x40000, "3a189205"],
     ];
-    const fh = await findFile(LIB, "kikcubic.zip", 0);
+    const fh = await findLibraryFile("kikcubic.zip");
     if (!fh){
       L("MAME zip not found in your library (looked for: kikcubic.zip).", "err");
       return null;
@@ -12933,7 +13149,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     if (!p){ L("No Vs. System conversion recipe for " + main.set + ".", "err"); return null; }
     const zipNames = [...new Set([main.set + ".zip", parentSet && parentSet + ".zip"].filter(Boolean))];
     const sources = [];
-    for (const zn of zipNames){ const fh = await findFile(LIB, zn, 0); if (fh) sources.push([zn, fh]); }
+    for (const zn of zipNames){ const fh = await findLibraryFile(zn); if (fh) sources.push([zn, fh]); }
     if (!sources.length){ L("MAME zip not found in your library (looked for: " + zipNames.join(", ") + ").", "err"); return null; }
     L("Converting " + main.set + " to NES 2.0 from " + sources.map(s => s[0]).join(" + ") + "…");
     const byKey = new Map();
@@ -13418,7 +13634,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       if (core.coreId === "uniplexed.NeoMillie"){
         for (const nm of [main.set, main.title].filter(Boolean)){
           for (const ext of [".neo", ".mlz"]){
-            const f = await findFile(LIB, nm + ext, 0);
+            const f = await findLibraryFile(nm + ext);
             if (!f) continue;
             const buf = new Uint8Array(await (await f.getFile()).arrayBuffer());
             await writeFile(SD, ["Assets", pid, core.coreId, nm + ext], buf);
@@ -13430,11 +13646,11 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       // Dossier Darksoft pret dans la bibliotheque ?
       let dataPath = null;
       try { dataPath = JSON.parse(new TextDecoder().decode(srcJson)).instance.data_path; } catch (e) {}
-      const folder = await findGameFolder(LIB, [dataPath, main.set, main.title], 0);
+      const folder = LIB ? await findGameFolder(LIB, [dataPath, main.set, main.title], 0) : null;
       if (!folder){
         // Dossier Darksoft zippe dans la bibliotheque ?
         for (const nm of [dataPath, main.set, main.title].filter(Boolean)){
-          const zf = await findFile(LIB, nm + ".zip", 0);
+          const zf = await findLibraryFile(nm + ".zip");
           if (!zf) continue;
           try {
             const entries = await unzip(await (await zf.getFile()).arrayBuffer());
@@ -13469,8 +13685,8 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     })()) { /* dossier copie */ }
     else {
       L(pid === "ng" ? "Looking for the " + (main.set || main.title) + " game folder in your library…" : "Looking for " + (romName || "the game folder") + " in your library…");
-      let found = await findFile(LIB, romName, 0);
-      if (!found && isVsNes) found = await findFile(LIB, main.set + ".nes", 0) || await findFile(LIB, g.title + ".nes", 0);
+      let found = await findLibraryFile(romName);
+      if (!found && isVsNes) found = await findLibraryFile(main.set + ".nes") || await findLibraryFile(g.title + ".nes");
       const foundSize = found ? (await found.getFile()).size : null;
       const readyBad = !!found && !!expect && ((expect.sizeExact && foundSize !== expect.sizeExact) || (expect.sizeMax && foundSize > expect.sizeMax));
       if (isVsNes && VS_NES_EXCLUDED.has(main.set)){
@@ -13918,7 +14134,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
         const name = n + ".raw", parts = [...destParts.slice(0, -1), name];
         const onCard = await getFileH(await getDir(SD, parts.slice(0, -1), false), name);
         if (onCard && (await onCard.getFile()).size === sz) continue;
-        const fh = LIB ? await findFile(LIB, name, 0) : null;
+        const fh = await findLibraryFile(name);
         const file = fh && await fh.getFile();
         if (!file || file.size !== sz){ missing.push(name + " (" + sz + " bytes)"); continue; }
         await writeFile(SD, parts, new Uint8Array(await file.arrayBuffer()));
@@ -14825,7 +15041,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     const srcNames = [...new Set(actionVersions.map(v => versionSet(g, v)).filter(Boolean))];
     const mainSet = srcNames[0] || versionSet(g, main);
     const libHasNeo = mainFolder && LIBINDEX && libHasNeoFile(g);
-    const srcMissing = !mainInst && !coreOnlyGame(g) && LIBINDEX && mainSet
+    const srcMissing = !mainInst && !coreOnlyGame(g) && LIBINDEX && !remoteLibraryEnabled() && mainSet
       && !srcNames.some(s => LIBINDEX.has((s + ".rom").toLowerCase()) || LIBINDEX.has((s + ".zip").toLowerCase()))
       && !libHasNeo;
     b.classList.remove("pilot-remove");
@@ -14876,7 +15092,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     const main = (g.versions || [])[0] || { set: g.set, title: g.title };
     for (const nm of [main.set, main.title].filter(Boolean))
       for (const ext of [".neo", ".mlz"]){
-        const f = await findFile(LIB, nm + ext, 0);
+        const f = await findLibraryFile(nm + ext);
         if (f) return { f, name: nm + ext };
       }
     const norm = s => String(s || "").toLowerCase().replace(/[^a-z0-9]/g, "");
@@ -14950,7 +15166,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   }
   async function installNeoOnly(g, btn){
     if (!SD){ askAlert("Pick the SD card in the sidebar first."); return; }
-    if (!LIB){ askAlert("Pick your ROM library in the sidebar first."); return; }
+    if (!hasLibrarySource()){ askAlert("Pick your ROM library in the sidebar first."); return; }
     const main = (g.versions || [])[0] || { set: g.set, title: g.title };
     btn.disabled = true;
     showBar();
@@ -15810,7 +16026,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       if (choice && choice.selected.length){
         if (choice.mode === "remove"){
           await removeVcProtoCopies(g, choice.selected);
-        } else if (!LIB && choice.selected.some(x => !x.romThere)){
+        } else if (!hasLibrarySource() && choice.selected.some(x => !x.romThere)){
           askAlert("Pick your ROM library in the sidebar first.");
         } else {
           const failed = [];
@@ -15834,7 +16050,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       let inst = false;
       for (const p2 of [...new Set(scopePid ? [scopePid] : (g.platforms || []).map(ppid))])
         if (await gameInstalled(g, await scanPlatform(p2), scopePid)) { inst = true; break; }
-      if (!inst && !LIB && !coreOnlyGame(g)){ askAlert("Pick your ROM library in the sidebar first."); b.disabled = false; return; }
+      if (!inst && !hasLibrarySource() && !coreOnlyGame(g)){ askAlert("Pick your ROM library in the sidebar first."); b.disabled = false; return; }
       const states = await versionStates(g, versions, scopePid);
       // Jeu installe mais aucune version reconnue (nom de ROM libre) :
       // la principale represente l'installation existante.
@@ -15845,7 +16061,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       const choice = await chooseVersions(g, states);
       if (choice && choice.selected.length){
         if (choice.mode === "remove") await uninstall(g, batchLog, scopePid, choice.selected);
-        else if (!LIB && !coreOnlyGame(g)) askAlert("Pick your ROM library in the sidebar first.");
+        else if (!hasLibrarySource() && !coreOnlyGame(g)) askAlert("Pick your ROM library in the sidebar first.");
         else {
           const failed = [];
           // Install means exactly that: selected installed
@@ -15875,7 +16091,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
             for (const p of neoPidsOf(g)) await uninstall(g, batchLog, p, null, true);
           } else await uninstall(g, batchLog, scopePid);
         } else if (choice === "install"){
-          if (!LIB) askAlert("Pick your ROM library in the sidebar first.");
+          if (!hasLibrarySource()) askAlert("Pick your ROM library in the sidebar first.");
           else {
             const cap = errCapture(batchLog);
             const main = (g.versions || [])[0];
@@ -15886,7 +16102,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
         }
       } else if (await askConfirm("Remove " + g.title + " from the card?\n\nIts instance JSON and ROM — the core stays.", "Remove", true)) await uninstall(g, batchLog, scopePid);
     } else {
-      if (!LIB){ askAlert("Pick your ROM library in the sidebar first."); b.disabled = false; return; }
+      if (!hasLibrarySource()){ askAlert("Pick your ROM library in the sidebar first."); b.disabled = false; return; }
       const cap = errCapture(batchLog);
       const main = (g.versions || [])[0];
       const ngCores = folderAction && main ? (main.cores || []).filter(c => isNeoPid(ppid(c))) : [];
@@ -16018,7 +16234,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       const rootZip = await getFileH(SD, "jtbeta.zip");
       if (rootZip) zipBytes = new Uint8Array(await (await rootZip.getFile()).arrayBuffer());
       else {
-        const src = LIB ? await findFile(LIB, "jtbeta.zip", 0) : null;
+        const src = await findLibraryFile("jtbeta.zip");
         if (src){ zipBytes = new Uint8Array(await (await src.getFile()).arrayBuffer()); fromLibrary = true; }
       }
       if (!zipBytes){
@@ -18600,7 +18816,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       syncRow(copy);
     }
     syncSummary();
-    progressEl.textContent = LIB
+    progressEl.textContent = hasLibrarySource()
       ? "Ready. The dry run reads each needed MAME zip once and keeps only the chips the recipes need."
       : "Pick your ROM library in the sidebar first, then reopen Test Center to run conversions.";
     installed = await s32TestInstalled(copies);
@@ -18632,7 +18848,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
 
     testBtn.addEventListener("click", async () => {
       if (running){ cancelled = true; testBtn.disabled = true; return; }
-      if (!LIB){
+      if (!hasLibrarySource()){
         progressEl.classList.add("err");
         progressEl.textContent = "Pick your ROM library in the sidebar first, then reopen Test Center.";
         return;
@@ -18658,7 +18874,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       const loadSource = async source => {
         if (sourceCache.has(source)) return sourceCache.get(source);
         const chips = new Map();
-        const fh = await findFile(LIB, source + ".zip", 0);
+        const fh = await findLibraryFile(source + ".zip");
         if (fh){
           foundSources.add(source);
           const entries = await unzip(await (await fh.getFile()).arrayBuffer());
@@ -18914,9 +19130,9 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       btn.type = "button";
       btn.textContent = present ? "Replace from library" : "Copy from library";
       btn.addEventListener("click", async () => {
-        if (!LIB){ collect("Pick your ROM library in the sidebar first, then retry.", "err"); return; }
+        if (!hasLibrarySource()){ collect("Pick your ROM library in the sidebar first, then retry.", "err"); return; }
         btn.disabled = true;
-        const found = await findFile(LIB, f.name, 0);
+        const found = await findLibraryFile(f.name);
         if (!found){ collect(f.name + " not found in your library.", "err"); btn.disabled = false; return; }
         const data = await (await found.getFile()).arrayBuffer();
         await writeFile(SD, ["Assets", pid, "common", f.name], new Uint8Array(data));
