@@ -380,6 +380,10 @@
   .af-row .af-port-l{width:170px}.af-row .af-port-y{width:70px}.af-row .af-port-a{flex:1;min-width:120px}
   .af-chk{font-size:12px;color:var(--muted)}
   .af-del{border:1px solid var(--line);background:none;color:var(--muted);border-radius:6px;cursor:pointer;padding:2px 7px}
+  .af-imgbtn{border:1px solid var(--line);background:none;color:var(--muted);border-radius:6px;cursor:pointer;padding:3px 8px;font-size:12px}
+  .af-imgbtn:hover{color:var(--text)}
+  .af-imgbtn.danger{color:#e5534b}
+  html[data-mode="light"] .af-imgbtn.danger{color:#c0392b}
   .af-flags{display:flex;gap:16px;margin:12px 0 2px}
   .af-chkwrap{font-size:12.5px;color:var(--text)}
   #af-preview{border:1px dashed var(--line);border-radius:8px;padding:9px 11px}
@@ -6161,7 +6165,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-18 08:32";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-18 08:37";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
 // The version used to live only in the Games table Screenshot header:
 // invisible in the Cores view, in grid mode, and with the Screenshot
 // column hidden (Syl, 2026-12-16: "je vois plus le numéro de version").
@@ -6465,16 +6469,48 @@ function afSetPreview(prev, src){
 }
 function afImageRow(field, label){
   const cur = EDIT.rec[field] || null;
-  const ov = (ovFields(EDIT.key) || {})[field];
-  const div = document.createElement("div"); div.className = "af-imgrow";
-  div.innerHTML = `<span class="af-imglab">${label}</span><span class="af-imgprev">${cur ? `<img alt="" src="${esc(snapUrl(cur))}">` : `<span class="af-imgmsg">No image</span>`}</span>` +
-    `<input type="file" accept="image/*"><span class="af-imgmsg">${ov ? "Custom image active" : ""}</span>` +
-    `<button type="button" class="af-del" title="Remove the custom image" ${ov ? "" : "hidden"}>✕</button>`;
+  const baseImg = EDIT.base[field] || null;
+  const prevF = ovFields(EDIT.key) || {};
+  const hasOv = Object.prototype.hasOwnProperty.call(prevF, field);
+  const ov = prevF[field];
+  const div = document.createElement("div"); div.className = "af-imgrow"; div.dataset.field = field;
+  div.innerHTML = `<span class="af-imglab">${label}</span><span class="af-imgprev"></span>` +
+    `<input type="file" accept="image/*"><span class="af-imgmsg"></span>` +
+    `<button type="button" class="af-imgbtn danger" data-af-img-remove>Remove image</button>` +
+    `<button type="button" class="af-imgbtn" data-af-img-restore>Restore original</button>` +
+    `<button type="button" class="af-imgbtn" data-af-img-undo>Undo</button>`;
   const fileIn = div.querySelector("input[type=file]");
   const prev = div.querySelector(".af-imgprev");
-  const msg = div.querySelectorAll(".af-imgmsg")[div.querySelectorAll(".af-imgmsg").length - 1];
-  const del = div.querySelector(".af-del");
-  if (cur) afSetPreview(prev, snapUrl(cur));
+  const msg = div.querySelector(".af-imgmsg");
+  const removeBtn = div.querySelector("[data-af-img-remove]");
+  const restoreBtn = div.querySelector("[data-af-img-restore]");
+  const undoBtn = div.querySelector("[data-af-img-undo]");
+  const render = () => {
+    const st = AF_IMGS[field];
+    let src = cur, text = "", showRemove = !!cur, showRestore = hasOv, showUndo = false;
+    if (st && st.blob) {
+      src = st.url; text = "Will upload on Save";
+      showRemove = true; showRestore = false; showUndo = true;
+    } else if (st && st.clear) {
+      src = null; text = "Image will be removed on Save";
+      showRemove = false; showRestore = false; showUndo = true;
+    } else if (st && st.remove) {
+      src = baseImg;
+      text = baseImg ? "Original image will be restored on Save" : "Custom image will be removed on Save";
+      showRemove = !!baseImg; showRestore = false; showUndo = true;
+    } else if (hasOv && !ov) {
+      src = null; text = "Image removed";
+      showRemove = false; showRestore = true;
+    } else if (ov) {
+      text = "Custom image active";
+    }
+    afSetPreview(prev, src ? (String(src).startsWith("blob:") ? src : snapUrl(src)) : null);
+    msg.textContent = text;
+    removeBtn.hidden = !showRemove;
+    restoreBtn.hidden = !showRestore;
+    undoBtn.hidden = !showUndo;
+    afPreview();
+  };
   fileIn.addEventListener("change", async () => {
     const f = fileIn.files && fileIn.files[0]; if (!f) return;
     msg.textContent = "Processing…";
@@ -6482,24 +6518,25 @@ function afImageRow(field, label){
       const blob = await afProcessImage(f, field);
       if (!blob) throw new Error("could not read the image");
       AF_IMGS[field] = { blob, url: URL.createObjectURL(blob) };
-      afSetPreview(prev, AF_IMGS[field].url);
-      msg.textContent = "Will upload on Save";
-      del.hidden = false;
+      render();
     } catch (e) { msg.textContent = "Image error: " + e.message; }
   });
-  del.addEventListener("click", () => {
-    if (AF_IMGS[field] && AF_IMGS[field].blob) {
-      delete AF_IMGS[field];
-      afSetPreview(prev, cur ? snapUrl(cur) : null);
-      msg.textContent = ov ? "Custom image active" : "";
-      del.hidden = !ov;
-    } else if (ov) {
-      AF_IMGS[field] = { remove: true };
-      const b = EDIT.base[field];
-      afSetPreview(prev, b ? snapUrl(b) : null);
-      msg.textContent = "Custom image will be removed on Save";
-    }
+  removeBtn.addEventListener("click", () => {
+    // A null override is the durable "no image" state: deleting the
+    // field instead would let the games.json image come back on Save.
+    AF_IMGS[field] = { clear: true };
+    render();
   });
+  restoreBtn.addEventListener("click", () => {
+    AF_IMGS[field] = { remove: true };
+    render();
+  });
+  undoBtn.addEventListener("click", () => {
+    delete AF_IMGS[field];
+    fileIn.value = "";
+    render();
+  });
+  render();
   return div;
 }
 async function afCleanupStoredImages(key){
@@ -6555,12 +6592,20 @@ function afPreview(){
   const form = afReadForm();
   const clone = JSON.parse(JSON.stringify(EDIT.base));
   applyOverrideFields(clone, form);
+  const prevImgF = ovFields(EDIT.key) || {};
+  for (const [fl] of IMG_FIELDS) {
+    const st = AF_IMGS[fl];
+    if (st && st.blob) clone[fl] = st.url;
+    else if (st && st.clear) clone[fl] = null;
+    else if (st && st.remove) clone[fl] = EDIT.base[fl] || null;
+    else if (Object.prototype.hasOwnProperty.call(prevImgF, fl)) clone[fl] = prevImgF[fl] || null;
+  }
   const savedMode = TMODE; TMODE = "mix";
   const ts = titleSet(clone);
   const scr = titleSnapOf(clone) || clone.snap;
   TMODE = savedMode;
   $("af-preview").innerHTML = `<div class="af-pv-title">${ts.headHtml}${ts.subsHtml}</div>` +
-    `<div class="af-pv-meta">Auto screen: ${esc(scr || "—")} · Genres: ${esc((clone.genres || []).join(", ") || "—")} · Publisher: ${esc(clone.manufacturer || "—")} · Year: ${esc(clone.year != null ? String(clone.year) : "—")}</div>` +
+    `<div class="af-pv-meta">Auto screen: ${esc(scr ? (String(scr).startsWith("blob:") ? "new image" : scr) : "—")} · Genres: ${esc((clone.genres || []).join(", ") || "—")} · Publisher: ${esc(clone.manufacturer || "—")} · Year: ${esc(clone.year != null ? String(clone.year) : "—")}</div>` +
     (form.note ? `<div class="gnote">${linkifyGames(form.note, EDIT.key)}</div>` : "");
 }
 async function openAdminEditor(key){
@@ -6650,14 +6695,15 @@ async function afSave(){
   // an earlier session that this session did not touch, or saving
   // would silently wipe it (Syl's Iron Clad report, 2026-12-04).
   const prevF = ovFields(EDIT.key) || {};
-  for (const [fl] of IMG_FIELDS) if (prevF[fl] && !(fl in AF_IMGS)) fields[fl] = prevF[fl];
+  for (const [fl] of IMG_FIELDS) if (Object.prototype.hasOwnProperty.call(prevF, fl) && !(fl in AF_IMGS)) fields[fl] = prevF[fl];
   const imgDel = [];
   if (Object.keys(AF_IMGS).length) {
     afMsg("Uploading images…");
     try {
       for (const [field] of IMG_FIELDS) {
         const st = AF_IMGS[field]; if (!st) continue;
-        if (st.remove) { delete fields[field]; imgDel.push(afImgPath(EDIT.key, field)); continue; }
+        if (st.clear) { fields[field] = null; if (prevF[field]) imgDel.push(afImgPath(EDIT.key, field)); continue; }
+        if (st.remove) { delete fields[field]; if (prevF[field]) imgDel.push(afImgPath(EDIT.key, field)); continue; }
         if (st.blob) {
           if (!sb) throw new Error("not signed in");
           const path = afImgPath(EDIT.key, field);
