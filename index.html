@@ -6165,7 +6165,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-18 09:05";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-18 09:09";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
 // The version used to live only in the Games table Screenshot header:
 // invisible in the Cores view, in grid mode, and with the Screenshot
 // column hidden (Syl, 2026-12-16: "je vois plus le numéro de version").
@@ -7567,7 +7567,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   .pilot-platinfo{display:grid;grid-template-columns:minmax(180px,1fr);gap:8px 22px;flex:1 1 220px;min-width:min(220px,100%);max-width:360px;font-size:14px;line-height:1.35;color:var(--text)}
   .pilot-platinfo>div{min-width:0}
   .pilot-platinfo .pp-ik{display:block;margin-bottom:2px;color:var(--muted);opacity:.6;font-size:9px;font-weight:700;line-height:1.2;letter-spacing:.08em;text-transform:uppercase}
-  .pilot-platinfo .pilot-platval,.pilot-platinfo .pilot-platedit{display:inline-block;max-width:100%;overflow-wrap:anywhere}
+  .pilot-platinfo .pilot-platval,.pilot-platinfo .pilot-platedit{display:inline-block;max-width:100%;overflow-wrap:anywhere;font-size:18px}
   @container (max-width:777px){
     .pilot-platinfo{flex-basis:100%;max-width:none;grid-template-columns:repeat(2,minmax(0,1fr))}
     .pilot-platinfo .pilot-platwarn{grid-column:1/-1}
@@ -7596,7 +7596,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   .pilot-plateditbox .pilot-platreset{margin-left:0}
   .pilot-platinfo .pilot-platsaved{color:var(--ok);font-size:12.5px;font-weight:600;margin-left:6px;opacity:0;transition:opacity .3s;vertical-align:middle}
   .pilot-platinfo .pilot-platsaved.show{opacity:1}
-  .pilot-platinput{font:inherit;font-size:14px;background:var(--panel2);color:var(--text);border:1px solid var(--accent);border-radius:5px;padding:1px 6px;width:min(240px,100%);box-sizing:border-box}
+  .pilot-platinput{font:inherit;font-size:18px;background:var(--panel2);color:var(--text);border:1px solid var(--accent);border-radius:5px;padding:1px 6px;width:min(240px,100%);box-sizing:border-box}
   .pilot-platwarn{border:1px solid #e8a13a;background:rgba(232,161,58,.12);color:var(--text);border-radius:8px;padding:8px 12px;max-width:420px;line-height:1.45}
   #pilot-platimg-top{position:relative;width:min(540px,72vw);max-width:540px;margin:0;flex:none;border-radius:9px;overflow:hidden;border:1px solid var(--line);background:#0a0a0a}
   #pilot-platimg-top canvas,#pilot-platimg-top img{width:100%;aspect-ratio:521/165;object-fit:cover;display:block}
