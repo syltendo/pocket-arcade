@@ -662,6 +662,7 @@
   body.lb2 #lightbox img,body.lb2 #lightbox video{width:min(600px,calc(min(68vh,540px)*var(--lbrn)))}
   body.lb2 #lb2-info{display:block;width:332px;flex:none;overflow-y:auto;padding-right:2px}
   body.lb2 #lb-cap{font-family:"Chakra Petch",-apple-system,"Segoe UI",Roboto,sans-serif;font-size:30px;font-weight:600;color:#fff;margin:0;line-height:1.15}
+  body.lb2 #lb-cap .badge{vertical-align:middle;margin-left:8px}
   body.lb2 #lb2-subs{margin-top:7px;color:var(--muted);font-size:14.5px;line-height:1.45}
   body.lb2 #lb2-meta{margin-top:16px;border-top:1px solid var(--line);padding-top:12px}
   .lb2-metaline{display:none;font-size:13.5px;margin-top:7px;line-height:1.45}
@@ -2410,6 +2411,13 @@ function playersHtml(r){
   const icons = filled.repeat(nFilled) + outline.repeat(r.players - nFilled);
   return `<span class="picons" role="img" aria-label="${esc(label)}" title="${esc(label)}">${icons}</span>`;
 }
+// Badges de nature (Syl, 2026-12-17) : meme rendu tableau, grille
+// et lightbox, a droite du titre.
+function kindBadgesHtml(r){
+  return (r.hack ? ' <span class="badge b-hack">HACK</span>'
+    : r.brew ? ' <span class="badge b-brew">HOMEBREW</span>' : "")
+    + (r.proto ? ' <span class="badge b-proto">PROTO</span>' : "");
+}
 function cardHtml(r){
   const ts = titleSet(r);
   const noteTxt = noteOf(r);
@@ -2417,9 +2425,7 @@ function cardHtml(r){
   const wikiHtml = r.wiki ? `<a class="wiki" href="${esc(r.wiki)}" target="_blank" rel="noopener" title="${r.wiki.includes("wikipedia.org") ? "Wikipedia article" : "Wiki article"}"><svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19 19H5V5h7V3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2v-7h-2v7zM14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3h-7z"/></svg></a>` : "";
   const favBtn = `<button class="favbtn${inAnyList(keyOf(r)) ? " on" : ""}" data-key="${esc(keyOf(r))}" title="Add to a list" type="button">${inAnyList(keyOf(r)) ? "★" : "☆"}</button>`;
   const favBtnStatic = `<button class="favbtn favstatic${inAnyList(keyOf(r)) ? " on" : ""}" data-key="${esc(keyOf(r))}" title="Add to a list" type="button">${inAnyList(keyOf(r)) ? "★" : "☆"}</button>`;
-  const kindHtml = (r.hack ? ' <span class="badge b-hack">HACK</span>'
-    : r.brew ? ' <span class="badge b-brew">HOMEBREW</span>' : "")
-    + (r.proto ? ' <span class="badge b-proto">PROTO</span>' : "");
+  const kindHtml = kindBadgesHtml(r);
   const coreLine = (r.core_authors && r.core_authors.length) ? coreGroupsHtml(r, s => s, "<br>")
     : r.platforms.map(p => `<span class="flink" data-core="${esc(coreLabels().get(pidOfString(p)) || p)}">${esc(p)}</span>`).join("<br>");
   const vid = videoOf(r) ? `<span class="vidtag">▶ Video</span>` : "";
@@ -2532,9 +2538,7 @@ function apply(){
     const noteHtml = (noteTxt && DISP.notes) ? `<div class="gnote">${linkifyGames(noteTxt, keyOf(r))}</div>` : "";
     const favBtn = `<button class="favbtn${inAnyList(keyOf(r)) ? " on" : ""}" data-key="${esc(keyOf(r))}" title="Add to a list" type="button">${inAnyList(keyOf(r)) ? "★" : "☆"}</button>`;
     const favBtnStatic = `<button class="favbtn favstatic${inAnyList(keyOf(r)) ? " on" : ""}" data-key="${esc(keyOf(r))}" title="Add to a list" type="button">${inAnyList(keyOf(r)) ? "★" : "☆"}</button>`;
-    const kindHtml = (r.hack ? ' <span class="badge b-hack">HACK</span>'
-      : r.brew ? ' <span class="badge b-brew">HOMEBREW</span>' : "")
-      + (r.proto ? ' <span class="badge b-proto">PROTO</span>' : "");
+    const kindHtml = kindBadgesHtml(r);
     return `<tr${adminHidden(r) ? ' class="adminonly"' : ""} data-pkey="${esc(rowKeyOf(r))}">
     <td class="snapcell c-snap">${thumbOf(r)?`<span class="snapwrap"><img class="snap ${r.vertical?"snap-v":"snap-h"}${r.dar?" dar":""}"${r.dar?` data-dar="${r.dar}" style="aspect-ratio:${r.dar}"`:""}${r.snap_crop?` data-snap-crop="1"`:""} loading="lazy" src="${esc(snapUrl(thumbOf(r)))}" data-title="${esc(r.title)}" data-lbi="${r._lbi}" alt="" title="Click to enlarge">${favBtn}</span>`:`${favBtnStatic}`}</td>
     <td class="title"><span class="gtitle">${ts.headHtml}</span>${wikiHtml}${kindHtml}${gameOptionsBtnHtml(r)}${ts.subsHtml}${noteHtml}${myNoteHtml(r)}${myNoteBtn(r)}${adminBtnHtml(r)}</td>
@@ -4549,7 +4553,7 @@ function openCoreSettings(pid, core){
 window.openCoreSettings = openCoreSettings;
 function renderLbInfo(r){
   const ts = titleSet(r);
-  $("lb-cap").innerHTML = ts.headHtml;
+  $("lb-cap").innerHTML = ts.headHtml + kindBadgesHtml(r);
   $("lb2-subs").innerHTML = ts.subsHtml || "";
   const rows = [];
   const row = (lab, val) => { if (val) rows.push(`<div class="lb2-row" data-lab="${lab}"><span class="lb2-lab">${lab}</span><span>${val}</span></div>`); };
@@ -4802,7 +4806,7 @@ function showLBMedia(){
     if (r.dar && lb.complete && lb.naturalWidth && lb.onload) lb.onload();
     lb.className = r.vertical ? "lb-v" : "";
   }
-  $("lb-cap").textContent = titleSet(r).head;
+  $("lb-cap").innerHTML = titleSet(r).headHtml + kindBadgesHtml(r);
   $("lightbox").classList.toggle("adminonly", adminHidden(r));
   if (LB2) renderLbInfo(r);
   const lm = $("lb-media");
@@ -6141,7 +6145,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-17 15:35";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-17 16:26";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
 // The version used to live only in the Games table Screenshot header:
 // invisible in the Cores view, in grid mode, and with the Screenshot
 // column hidden (Syl, 2026-12-16: "je vois plus le numéro de version").
@@ -9774,6 +9778,14 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     // bosco3 sans declarer bosco3.zip ; en bibliotheque split ils
     // ne sont que la (le zip fusionne les contient deja).
     if (main.set === "bosco") zipNames.add("bosco3.zip");
+    // Mortal Kombat Trilogy (Syl, 2026-12-17) : mk3trlgy n'est pas
+    // un set MAME, c'est le zip produit par le kit de reconstruction
+    // Arcade Patches. En bibliotheque fusionnee HBMAME, ses chips
+    // peuvent vivre en sous-dossier du parent umk3.zip (l'assembleur
+    // cherche par CRC dans les sous-dossiers) ; mk3.zip couvre les
+    // chips partagees d'un kit split. Sans chips Trilogy, message
+    // explicite ci-dessous plutot que "MAME zip not found".
+    if (main.set === "mk3trlgy"){ zipNames.add("umk3.zip"); zipNames.add("mk3.zip"); }
     // System1 : la recette declare le zip patche de l'auteur ; a
     // defaut on le synthetise depuis le zip du jeu + atarisy1.zip.
     const system1 = SYSTEM1_PATCHES[main.set]
@@ -9789,6 +9801,15 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       foundZips.push(zn);
       zipMapNames.push(zn);
       zipMaps.push(await unzip(await (await fh.getFile()).arrayBuffer()));
+    }
+    if (main.set === "mk3trlgy"){
+      const hasTrilogyChips = zipMaps.some(zm => [...zm.keys()]
+        .some(n => n.split("/").pop().toLowerCase().startsWith("mk3trlgy.")));
+      if (!hasTrilogyChips){
+        L((foundZips.length ? "Found " + foundZips.join(" + ") + ", but they do not contain the Trilogy chips. " : "")
+          + "Mortal Kombat Trilogy is not a MAME set: mk3trlgy.zip is made by the Arcade Patches reconstruction kit from your Mortal Kombat, Mortal Kombat II, Mortal Kombat 3 and Ultimate Mortal Kombat 3 ROMs plus your Mortal Kombat Trilogy (USA) (Rev 1) PlayStation disc image. Put the kit's mk3trlgy.zip (or a ready mk3trlgy.rom) in your library, then install again.", "err");
+        return null;
+      }
     }
     if (!zipMaps.length){
       L("MAME zip not found in your library (looked for: " + [...zipNames].join(", ") + ").", "err");
