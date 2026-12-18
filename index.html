@@ -6165,7 +6165,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-18 09:09";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-18 09:24";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
 // The version used to live only in the Games table Screenshot header:
 // invisible in the Cores view, in grid mode, and with the Screenshot
 // column hidden (Syl, 2026-12-16: "je vois plus le numéro de version").
@@ -8141,6 +8141,47 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     const w = await fh.createWritable();
     await w.write(data);
     await w.close();
+  }
+  // _alternatives ne doit exister que si une version alternative
+  // est installee (Syl, 2026-12-18) : un dossier vide (ou ne
+  // contenant que des recettes .mra, invisibles dans le menu
+  // Pocket) apparait comme une entree inutile. Apres un uninstall,
+  // retirer ces dossiers devenus sans instance JSON. Un dossier
+  // contenant autre chose que des .mra est laisse intact.
+  async function pruneEmptyAlternatives(pid){
+    const platDir = await getDir(SD, ["Assets", pid], false);
+    if (!platDir) return [];
+    const removed = [];
+    const state = async (dir, depth) => {
+      let json = false, other = false;
+      if (depth > 5) return { json: true, other: true };
+      for await (const h of dir.values()){
+        if (h.kind === "directory"){
+          const sub = await state(h, depth + 1);
+          json = json || sub.json; other = other || sub.other;
+        } else if (/\.json$/i.test(h.name)) json = true;
+        else if (!/\.mra$/i.test(h.name)) other = true;
+      }
+      return { json, other };
+    };
+    const walk = async (dir, rel, depth) => {
+      if (depth > 5) return;
+      const entries = [];
+      for await (const h of dir.values()) entries.push(h);
+      for (const h of entries){
+        if (h.kind !== "directory") continue;
+        const childRel = rel ? rel + "/" + h.name : h.name;
+        if (h.name.toLowerCase() === "_alternatives"){
+          const st = await state(h, 0);
+          if (!st.json && !st.other){
+            await removeTree(dir, h.name);
+            removed.push(pid + "/" + childRel + "/");
+          }
+        } else if (h.name.toLowerCase() !== "common") await walk(h, childRel, depth + 1);
+      }
+    };
+    await walk(platDir, "", 0);
+    return removed;
   }
   // Dossier de jeu pret dans la bibliotheque (Darksoft Neo Geo) :
   // chercher un dossier du nom attendu contenant prom, le copier tel quel.
@@ -11955,6 +11996,15 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       if (ex && (await ex.getFile()).size === inst.bytes.length)
         L("Instance JSON already on the card — left as is.");
       else { await writeFile(SD, inst.parts, inst.bytes); L("Instance JSON → " + inst.parts.join("/"), "ok"); }
+      if (inst.parts.some(p => p.toLowerCase() === "_alternatives")){
+        const mraParts = [...inst.parts.slice(0, -1), inst.parts[inst.parts.length - 1].replace(/\.json$/i, ".mra")];
+        const mraKey = [...ctx.files.keys()].find(k => k.toLowerCase() === mraParts.join("/").toLowerCase());
+        if (mraKey){
+          const mdir = await getDir(SD, mraParts.slice(0, -1), false);
+          if (!(mdir && await getFileH(mdir, mraParts[mraParts.length - 1])))
+            await writeFile(SD, mraParts, ctx.files.get(mraKey));
+        }
+      }
       const assetRel = inst.parts.slice(1).join("/");
       for (const kind of ["Input", "Interact"]){
         const presetParts = ["Presets", core.coreId, kind, ...assetRel.split("/")];
@@ -13582,6 +13632,21 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       const ex = await getFileH(await getDir(SD, parts.slice(0, -1), false), jsonName);
       if (ex && (await ex.getFile()).size === srcJson.length) L("Instance JSON already at " + parts.slice(0, -1).join("/") + "/ — left as is.");
       else { await writeFile(SD, parts, srcJson); L("Instance JSON → " + parts.join("/"), "ok"); }
+      // Version alternative choisie : son dossier _alternatives est
+      // cree par l'ecriture du JSON ci-dessus, et sa recette .mra
+      // (sautee a l'installation du core seul) l'accompagne pour
+      // les updaters. Sans alternative choisie, pas de dossier.
+      if (parts.some(p => p.toLowerCase() === "_alternatives")){
+        const mraParts = [...parts.slice(0, -1), jsonName.replace(/\.json$/i, ".mra")];
+        const mraKey = fileKeyCI(mraParts.join("/"));
+        if (mraKey && files.get(mraKey)){
+          const mdir = await getDir(SD, mraParts.slice(0, -1), false);
+          if (!(mdir && await getFileH(mdir, mraParts[mraParts.length - 1]))){
+            await writeFile(SD, mraParts, files.get(mraKey));
+            L("MRA → " + mraParts.join("/"), "ok");
+          }
+        }
+      }
     }
     // AwesomeDolphin Space Invaders : 10 samples .raw requis par le
     // core (tailles exactes data.json), absents du zip MAME. Copies
@@ -13963,6 +14028,12 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
           if (hit){
             await dir.removeEntry(h.name);
             removed.push(rpid2 + "/" + (rel ? rel + "/" : "") + h.name);
+            // Instance alternative retiree : sa recette .mra part
+            // avec elle, sinon _alternatives resterait affiche vide.
+            if (rel.split("/").some(p => p.toLowerCase() === "_alternatives") && /\.json$/i.test(h.name)){
+              const mra = await getFileH(dir, h.name.replace(/\.json$/i, ".mra"));
+              if (mra){ await dir.removeEntry(mra.name); removed.push(rpid2 + "/" + rel + "/" + mra.name); }
+            }
           } else if (h.kind === "directory" && h.name !== "common"){
             await walkRm(h, rel ? rel + "/" + h.name : h.name, depth + 1);
           }
@@ -14003,6 +14074,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
         }
       }
     }
+    for (const rpid4 of seenPids) removed.push(...await pruneEmptyAlternatives(rpid4));
     for (const p2 of (g.platforms || [])) invalidateScan(ppid(p2), true);
     invalidateScan(dbPid, true);
     if (removed.length){ L("Removed for " + g.title + ": " + removed.join(", ") + " (core left in place).", "ok"); return true; }
@@ -14912,6 +14984,10 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
         ? "Removed copy files: " + removed.join(", ") + " (core and settings left in place)."
         : "Nothing to remove for this copy.", removed.length ? "ok" : "err");
     }
+    for (const pid2 of [...new Set(toRemove.map(x => x.realPid))]){
+      const pruned = await pruneEmptyAlternatives(pid2);
+      if (pruned.length) batchLog("Removed empty alternatives folder: " + pruned.join(", "), "ok");
+    }
     for (const core of VC_PROTO_CORES) invalidateScan(core.pid, true);
   }
 
@@ -15388,8 +15464,13 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     // Chaque jeu installe apporte son propre JSON ; seuls les assets
     // communs (common/) du zip sont ecrits.
     const isGameJson = path => path.startsWith("Assets/") && path.endsWith(".json") && !path.includes("/common/");
+    // Pas de dossier _alternatives a l'installation du core seul
+    // (Syl, 2026-12-18) : ni instances ni recettes .mra des
+    // versions alternatives non choisies. Installer une telle
+    // version cree le dossier et y met JSON + MRA.
+    const isAltRecipe = path => /\/_alternatives\//i.test(path) && /\.(json|mra)$/i.test(path);
     const todo = already ? [] : [...files].filter(([path]) => {
-      if (path.startsWith("Presets/") || isGameJson(path)) return false;
+      if (path.startsWith("Presets/") || isGameJson(path) || isAltRecipe(path)) return false;
       if (!ownCore) return path.startsWith("Cores/") || path.startsWith("Assets/");
       return path.startsWith("Cores/" + core.coreId + "/") ||
              path.startsWith("Assets/" + realPid + "/");
@@ -15515,6 +15596,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
         };
         await walkWipe(commonDir, 0);
       }
+      await pruneEmptyAlternatives(rpid);
       invalidateScan(wipe.dbPid);
       L("Deleted " + jsonCount + " instance JSON(s) and " + romCount + " ROM file(s) from Assets/" + rpid + "/.", "ok");
     }
