@@ -435,7 +435,7 @@
   #coreview table.cv-h-version th:nth-child(6),#coreview table.cv-h-version td:nth-child(6),
   #coreview table.cv-h-updated th:nth-child(7),#coreview table.cv-h-updated td:nth-child(7){display:none}
   #coreview table.cv-h-created th:nth-child(8),#coreview table.cv-h-created td:nth-child(8){display:none}
-  #coreview td.cv-date{font-size:13px;color:var(--muted)}
+  #coreview td.cv-date,#coreview td.cv-games{font-size:13px;color:var(--muted);white-space:nowrap}
   .updflag{background:var(--hl);color:var(--hl-text);font-weight:700;border-radius:5px;padding:1px 7px}
   #cv-grid,.cv-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(235px,1fr));gap:12px}
   #coreview.cv-large .pimg{width:260px}
@@ -1459,7 +1459,7 @@ function coreInfoMap(){
   // frequent (jamais la derniere association rencontree, sinon l'ordre
   // des jeux decide si jtcps1 s'appelle CPS-1 ou CPS-1.5).
   for (const r of DATA) for (const a of coreAssocs(r)) {
-    if (!m.has(a.pid)) m.set(a.pid, { pid: a.pid, platform: a.platform, authors: [], games: 0, versions: 0, patreon: false, keys: new Set(), _names: new Map(), _authorsByName: new Map() });
+    if (!m.has(a.pid)) m.set(a.pid, { pid: a.pid, platform: a.platform, authors: [], games: 0, versions: 0, patreon: false, keys: new Set(), _scoped: new Map(), _names: new Map(), _authorsByName: new Map() });
     const e = m.get(a.pid);
     e._names.set(a.platform, (e._names.get(a.platform) || 0) + 1);
     if (a.authors.length && !e._authorsByName.has(a.platform)) e._authorsByName.set(a.platform, a.authors);
@@ -1505,7 +1505,9 @@ function coreInfoMap(){
       // plateformes (Shinobi 16A/16B) ne compte pas toutes ses
       // versions sur chaque page (Syl, 2026-12-14). Repli toutes
       // versions quand aucune ne nomme ce pid (variantes PGM).
-      e.versions += vs.length || (r.versions || []).length;
+      const scopedVs = vs.length ? vs : (r.versions || []);
+      e._scoped.set(keyOf(r), { r, vs: scopedVs });
+      e.versions += scopedVs.length;
       if (vs.length && vs.every(v => (v.patreon_cores || []).includes(t.assoc.pid))) e._patGames = (e._patGames || 0) + 1;
     }
   }
@@ -1761,6 +1763,65 @@ function cvCounts(infos){
   for (const r of DATA) if (keys.has(keyOf(r))) vers += (r.versions || []).length;
   return `<b>${infos.length}</b> cores`;
 }
+function cvGamesText(e){
+  // Colonne Games du tableau Cores (Syl, 2026-12-18) : totaux seuls
+  // pour un core non installe, installes/total pour un core installe.
+  // Les denominateurs suivent les filtres lateraux (_fk) et les
+  // versions scopees a ce core (_scoped, meme perimetre que la page
+  // du core), pas toutes les versions de chaque fiche.
+  const keys = e._fk || [...e.keys];
+  const si = (typeof coreInstall === "function") ? coreInstall(e.pid) : null;
+  const coreInstalled = !!(si && si.installed);
+  const meta = (typeof CORES !== "undefined" && CORES && CORES[e.pid]) || {};
+  const coreIds = new Set((meta.cs || []).map(c => String(c.i || "").toLowerCase()).filter(Boolean));
+  const folders = new Set([e.pid]);
+  for (const c of meta.cs || []) for (const p of c.p || []) folders.add(String(p).toLowerCase());
+  if (e.pid === "neogeo" || e.pid === "neomillie") folders.add("ng");
+  let totalVersions = 0, installedGames = 0, installedVersions = 0;
+  for (const k of keys){
+    const scoped = e._scoped && e._scoped.get(k);
+    if (!scoped) continue;
+    const { r, vs } = scoped;
+    totalVersions += vs.length;
+    if (!coreInstalled) continue;
+    const cardVers = (typeof cardVersOf === "function") ? cardVersOf(r) : null;
+    const paths = (typeof CARD !== "undefined" && CARD && CARD.paths && CARD.paths[k]) || null;
+    let gameInstalled = false;
+    for (const v of vs){
+      const effSet = v.set || (v === (r.versions || [])[0] ? r.set : null);
+      const sets = [effSet, ...(v.roms || [])].filter(Boolean).map(s => String(s).toLowerCase());
+      let onCard = cardVers
+        ? (sets.some(s => cardVers.has(s)) || (!effSet && typeof cardHas === "function" && cardHas(r)))
+        : (vs.length === 1 && typeof cardHas === "function" && cardHas(r));
+      if (onCard && paths){
+        // CARD.vers est global au jeu : quand les chemins sont connus,
+        // ne compter que la copie de cette plateforme, et pas celle
+        // rangee sous le dossier d'un autre core. common/ reste
+        // partage entre les cores installes de la plateforme.
+        const entries = Object.entries(paths).filter(([pk]) => {
+          const set = pk.includes(":") ? pk.slice(pk.lastIndexOf(":") + 1) : pk;
+          return !set || sets.includes(set.toLowerCase());
+        });
+        if (entries.length) onCard = entries.some(([pk, path]) => {
+          const keyCore = pk.includes(":") ? pk.slice(0, pk.lastIndexOf(":")).toLowerCase() : "";
+          if (keyCore) return coreIds.has(keyCore);
+          const seg = String(path || "").split("/").filter(Boolean).map(s => s.toLowerCase());
+          const ai = seg.indexOf("assets");
+          const folder = ai >= 0 ? seg[ai + 1] : seg[0];
+          const owner = ai >= 0 ? seg[ai + 2] : seg[1];
+          return folders.has(folder) && (!seg[ai + 3] || owner === "common" || coreIds.has(owner));
+        });
+      }
+      if (onCard){ installedVersions++; gameInstalled = true; }
+    }
+    if (gameInstalled) installedGames++;
+  }
+  const gameWord = keys.length === 1 ? "game" : "games";
+  const versionWord = totalVersions === 1 ? "version" : "versions";
+  return coreInstalled
+    ? `${installedGames}/${keys.length} ${gameWord}, ${installedVersions}/${totalVersions} ${versionWord}`
+    : `${keys.length} ${gameWord}, ${totalVersions} ${versionWord}`;
+}
 function cvFiltered(infos){
   const q = CV_QUERY.trim().toLowerCase();
   if (!q) return infos;
@@ -1961,7 +2022,7 @@ function renderCoreIndex(){
     CB_GROUPS = {}; for (const [g, list] of groups) CB_GROUPS[g] = list.map(e => e.pid);
     const rowHtml = (e, g) => { const m = CORES[e.pid] || {};
       const nameField = `<a class="cb-name" href="#c=${encodeURIComponent(e.pid)}">${esc(String(cbField(e, "name")))}</a>`;   // nom non editable dans le tableau (Syl, 2026-12-16)
-      return `<tr${e.adminOnly ? ' class="adminonly"' : ""} data-cb-group="${esc(g)}"${CB_COLLAPSED.has(g) ? ' style="display:none"' : ""}><td class="snapcell"><a href="#c=${encodeURIComponent(e.pid)}"><img class="pimg" src="${cardImgSrc(e.pid, m)}" alt="" loading="lazy"></a></td><td class="title">${CB_SELECT_MODE ? `<input type="checkbox" class="cb-check" data-pid="${esc(e.pid)}" data-group="${esc(g)}"${CB_SELECTED.has(e.pid) ? " checked" : ""} aria-label="Select ${esc(e.platform)}">` : ""}${nameField}${e.patreon ? " " + LOCK_ICO : ""}</td><td>${authorLinks(e.authors)}</td><td>${esc(cbManufacturer(e))}</td><td>${e._fg ?? e.games}</td><td>${esc(verLabel(m.v))}</td><td class="cv-date">${m.u ? fmtDate(m.u) : "\u2014"}</td><td class="cv-date">${m.r ? fmtDate(m.r) : "\u2014"}</td></tr>`; };
+      return `<tr${e.adminOnly ? ' class="adminonly"' : ""} data-cb-group="${esc(g)}"${CB_COLLAPSED.has(g) ? ' style="display:none"' : ""}><td class="snapcell"><a href="#c=${encodeURIComponent(e.pid)}"><img class="pimg" src="${cardImgSrc(e.pid, m)}" alt="" loading="lazy"></a></td><td class="title">${CB_SELECT_MODE ? `<input type="checkbox" class="cb-check" data-pid="${esc(e.pid)}" data-group="${esc(g)}"${CB_SELECTED.has(e.pid) ? " checked" : ""} aria-label="Select ${esc(e.platform)}">` : ""}${nameField}${e.patreon ? " " + LOCK_ICO : ""}</td><td>${authorLinks(e.authors)}</td><td>${esc(cbManufacturer(e))}</td><td class="cv-games">${cvGamesText(e)}</td><td>${esc(verLabel(m.v))}</td><td class="cv-date">${m.u ? fmtDate(m.u) : "\u2014"}</td><td class="cv-date">${m.r ? fmtDate(m.r) : "\u2014"}</td></tr>`; };
     const body = flat ? `<tbody>${infos.map(e => rowHtml(e, "")).join("")}</tbody>` : [...groups.entries()].map(([g, list]) => {
       const inst = list.filter(e => { const si = coreInstall(e.pid); return si && si.installed; }).length;
       const upd = list.filter(e => { const si = coreInstall(e.pid); return si && si.installed && si.upd; }).length;
@@ -6165,7 +6226,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-18 09:51";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-18 10:05";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
 // The version used to live only in the Games table Screenshot header:
 // invisible in the Cores view, in grid mode, and with the Screenshot
 // column hidden (Syl, 2026-12-16: "je vois plus le numéro de version").
