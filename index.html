@@ -6226,7 +6226,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-18 10:16";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-18 10:23";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
 // The version used to live only in the Games table Screenshot header:
 // invisible in the Cores view, in grid mode, and with the Screenshot
 // column hidden (Syl, 2026-12-16: "je vois plus le numéro de version").
@@ -8539,8 +8539,19 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       asmMd5: romEl.getAttribute("asm_md5") || (!hasPatch && !(opts && opts.partsMd5) && md5Attr && /^[0-9a-f]{32}$/i.test(md5Attr) ? md5Attr : null) };
   }
   const MRACACHE = new Map();
-  async function fetchMra(title, parentTitle){
-    const cacheKey = title + "|" + (parentTitle || "");
+  // Chemins exacts verifies dans l'arbre jtbin le 2026-12-18.
+  // Les deux recettes Fast sont resolues par set, avant toute
+  // recherche par titre : le titre d'instance porte "(Fast)" en
+  // suffixe, le fichier MRA en prefixe, et la resolution par
+  // titre seul a encore echoue chez Syl apres le premier fix.
+  const JT_MRA_PATHS = {
+    "ddragon2-fast": ["_alternatives", "_Double Dragon II The Revenge",
+      "(Fast)Double Dragon II The Revenge (World).mra"],
+    "ddragonj-fast": ["_alternatives", "_Double Dragon",
+      "(Fast)Double Dragon (Japan set 1).mra"],
+  };
+  async function fetchMra(title, parentTitle, setName){
+    const cacheKey = (setName || "") + "|" + title + "|" + (parentTitle || "");
     if (MRACACHE.has(cacheKey)){
       const v = MRACACHE.get(cacheKey);
       if (v) return v;
@@ -8578,6 +8589,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       for (const v of variants) if (!folders.includes(v)) folders.push(v);
     }
     const candidates = [];
+    if (setName && JT_MRA_PATHS[setName]) candidates.push(JT_MRA_PATHS[setName]);
     for (const t of titles){
       candidates.push([t + ".mra"]);
       for (const folder of folders) candidates.push(["_alternatives", "_" + folder, t + ".mra"]);
@@ -9968,14 +9980,14 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     let derived = false;
     if (!mraText){
       L("Fetching the MRA recipe for " + main.title + "…");
-      try { mraText = await fetchMra(main.title, main.parentTitle); }
+      try { mraText = await fetchMra(main.title, main.parentTitle, main.set); }
       catch (e){
         // Le titre de version fusionne peut perdre le suffixe region
         // que porte le MRA (Meikyu Jima -> "Meikyu Jima (Japan).mra",
         // titre bazset sans region, label Japan) : on essaie aussi
         // titre + label avant la derivation depuis la principale.
         if (main.label && !main.title.endsWith(")")){
-          try { mraText = await fetchMra(main.title + " (" + main.label + ")", main.parentTitle); }
+          try { mraText = await fetchMra(main.title + " (" + main.label + ")", main.parentTitle, main.set); }
           catch (e2) { /* derivation ci-dessous */ }
         }
         if (!mraText){
@@ -13912,6 +13924,28 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     });
     return mine ? COREVIEW.pid : null;
   }
+  // Neo Geo format is a property of the copy/core in scope, not of
+  // the whole fiche. Cabal also runs on jotego.jttoki and Puzzle
+  // Bobble 2 also runs on SpaceFish: on those core pages they are
+  // ordinary Manage/Install games, while the Darksoft folder and
+  // .neo formats belong only to their Neo Geo copies (Syl,
+  // 2026-12-18: Cabal on jttoki said "Install folder" although the
+  // jttoki copy was already installed and verified).
+  const NEO_PIDS = new Set(["neogeo", "neomillie", "ng"]);
+  function isNeoPid(pid){ return NEO_PIDS.has(pid); }
+  function gamePids(g){ return [...new Set((g.platforms || []).map(ppid).filter(Boolean))]; }
+  function neoPidsOf(g){ return gamePids(g).filter(isNeoPid); }
+  function normalPidOf(g){ return gamePids(g).find(p => !isNeoPid(p)) || null; }
+  function mixedNeoGame(g){
+    const pids = gamePids(g);
+    return pids.some(isNeoPid) && pids.some(p => !isNeoPid(p));
+  }
+  function neoVersionSets(g){
+    const sets = (g.versions || [])
+      .filter(v => (v.cores || []).some(c => isNeoPid(ppid(c))))
+      .map(v => versionSet(g, v)).filter(Boolean);
+    return [...new Set(sets.length ? sets : [g.set].filter(Boolean))];
+  }
   async function coreFolderIds(pid){
     if (!pid) return null;
     if ((typeof CORES === "undefined" || !CORES) && typeof ensureCores === "function"){
@@ -14062,7 +14096,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     if (!v || v === main || !(g.versions || []).length){ add(g.title); add(v && v.mtitle); }
     return [...out];
   }
-  async function uninstall(g, logFn, scopePid, selectedVersions){
+  async function uninstall(g, logFn, scopePid, selectedVersions, quietNothing){
     const L = logFn || plog;
     const dbPid = scopePid || ppid((g.platforms || [])[0] || "");
     const coreIds = scopePid ? await coreFolderIds(scopePid) : null;
@@ -14190,7 +14224,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     for (const p2 of (g.platforms || [])) invalidateScan(ppid(p2), true);
     invalidateScan(dbPid, true);
     if (removed.length){ L("Removed for " + g.title + ": " + removed.join(", ") + " (core left in place).", "ok"); return true; }
-    L("Nothing to remove for " + g.title + ".", "err");
+    if (!quietNothing) L("Nothing to remove for " + g.title + ".", "err");
     return false;
   }
 
@@ -14415,6 +14449,17 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     const clearOutline = () => { if (outlineRow){ outlineRow.style.outline = ""; outlineRow = null; } };
     container.addEventListener("click", async e => {
       if (!e.target.closest) return;
+      const fb = e.target.closest(".pilot-folderbtn");
+      if (fb){
+        e.stopPropagation();
+        const tr = fb.closest(itemSel);
+        const mainBtn = tr && tr.querySelector(".pilot-rowbtn[data-key]");
+        if (!mainBtn) return;
+        fb.disabled = true;
+        try { await rowAction(mainBtn.dataset.key, mainBtn, "folder"); }
+        finally { fb.disabled = false; }
+        return;
+      }
       const nb = e.target.closest(".pilot-neobtn");
       if (nb){
         e.stopPropagation();
@@ -14478,12 +14523,14 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   function prefillRowBtn(g, b){
     if (corePagePid(g)) return;
     if (typeof CARDSET === "undefined" || !CARDSET.has(keyOf(g))) return;
-    if ((g.platforms || []).map(ppid).some(x => x === "neogeo" || x === "neomillie" || x === "ng")) return;
+    const pids = gamePids(g);
+    if (pids.length && pids.every(isNeoPid)) return;
     if (b._lab){ b._lab.style.display = ""; if (!SD && window.cardLastSeenText) b._lab.title = window.cardLastSeenText(); }
     if (!SD){
       // Hors ligne : etat installe du cache, aucune action SD
       // possible -- mais Settings reste consultable en lecture seule.
       b.style.display = "none";
+      if (b._folder) b._folder.style.display = "none";
       if (b._neo) b._neo.style.display = "none";
       if (b._opts) b._opts.hidden = false;
       return;
@@ -14514,10 +14561,16 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       nb.type = "button"; nb.className = "pilot-rowbtn pilot-neobtn"; nb.textContent = "⬇ Install .neo"; nb.style.display = "none";
       nb.title = ".neo/.mlz file, for NeoMillie";
       b._neo = nb;
+      const fb = document.createElement("button");
+      fb.type = "button"; fb.className = "pilot-rowbtn pilot-folderbtn";
+      fb.textContent = "⬇ Install folder"; fb.style.display = "none";
+      fb.title = "Darksoft folder format, for the Mazamars312 core or NeoMillie";
+      b._folder = fb;
       const line = document.createElement("div"); line.className = "pilot-rowline";
       const optBtn = tdTitle.querySelector(".gameopts-btn");
       b._opts = optBtn || null;
       if (optBtn) line.appendChild(optBtn);
+      line.appendChild(fb);
       line.appendChild(nb);
       line.appendChild(b);
       act.appendChild(lab);
@@ -14569,40 +14622,74 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       b._lab.title = lines.map(l => "• " + l).join("\n");
     }
     const main = (g.versions || [])[0] || { set: g.set };
-    const libHasNeo = LIBINDEX && libHasNeoFile(g);
-    const srcNames = gameSets(g);
-    const mainSet = versionSet(g, main);
-    const srcMissing = !inst && LIBINDEX && mainSet && !srcNames.some(s => LIBINDEX.has((s + ".rom").toLowerCase()) || LIBINDEX.has((s + ".zip").toLowerCase())) && !libHasNeo;
-    const isNgGame = (g.platforms || []).map(ppid).some(x => x === "neogeo" || x === "neomillie" || x === "ng");
-    const mainSets = [...new Set((g.versions || []).map(v => versionSet(g, v)).filter(Boolean))];
-    const hasFolder = instScan && mainSets.some(s => instScan.dirs && instScan.dirs.has(s.toLowerCase()));
-    const mainInst = isNgGame ? hasFolder : inst;
+    const pids = gamePids(g);
+    const hasNg = pids.some(isNeoPid), hasNormal = pids.some(p => !isNeoPid(p));
+    const mixed = hasNg && hasNormal;
+    // On a core page the page decides the format. In the general
+    // view a mixed fiche gets a normal main button plus separate
+    // folder/.neo buttons; a pure Neo Geo fiche keeps folder main.
+    const mainFolder = scopePid ? isNeoPid(scopePid) : !hasNormal;
+    const normalPid = mainFolder ? null : (scopePid || (mixed ? normalPidOf(g) : null));
+    let normalInst = inst;
+    if (normalPid){
+      normalInst = await gameInstalled(g, await scanPlatform(normalPid), normalPid);
+      if (b._scopeToken !== token || corePagePid(g) !== scopePid) return;
+    }
+    const folderSets = neoVersionSets(g);
+    let folderInst = false, neoInst = false;
+    if (hasNg && (!scopePid || isNeoPid(scopePid))){
+      for (const p of neoPidsOf(g)){
+        const scan = await scanPlatform(p);
+        if (folderSets.some(s => scan.dirs && scan.dirs.has(s.toLowerCase()))) folderInst = true;
+        const coreIds = p === "neomillie" ? await coreFolderIds(p) : null;
+        if (scopedPaths(scan.neoPathList || Object.values(scan.neofiles || {}), coreIds)
+          .some(path => { const n = path.split("/").pop();
+            return folderSets.some(s => n.toLowerCase() === (s + ".neo").toLowerCase() || n.toLowerCase() === (s + ".mlz").toLowerCase())
+              || neoNameMatches(g, n); })) neoInst = true;
+      }
+      if (b._scopeToken !== token || corePagePid(g) !== scopePid) return;
+    }
+    const mainInst = mainFolder ? folderInst : normalInst;
+    const actionVersions = mainFolder
+      ? (g.versions || []).filter(v => (v.cores || []).some(c => isNeoPid(ppid(c))))
+      : normalPid ? relevantVersions(g, normalPid) : (g.versions || []);
+    const srcNames = [...new Set(actionVersions.map(v => versionSet(g, v)).filter(Boolean))];
+    const mainSet = srcNames[0] || versionSet(g, main);
+    const libHasNeo = mainFolder && LIBINDEX && libHasNeoFile(g);
+    const srcMissing = !mainInst && LIBINDEX && mainSet
+      && !srcNames.some(s => LIBINDEX.has((s + ".rom").toLowerCase()) || LIBINDEX.has((s + ".zip").toLowerCase()))
+      && !libHasNeo;
     b.classList.remove("pilot-remove");
-    b.textContent = isNgGame ? (mainInst ? "Manage folder" : srcMissing ? "⬇ Install folder ⚠" : "⬇ Install folder") : (inst ? "Manage" : srcMissing ? "⬇ Install ⚠" : "⬇ Install");
+    b.dataset.format = mainFolder ? "folder" : "normal";
+    b.dataset.scopePid = normalPid || "";
+    b.textContent = mainFolder
+      ? (mainInst ? "Manage folder" : srcMissing ? "⬇ Install folder ⚠" : "⬇ Install folder")
+      : (mainInst ? "Manage" : srcMissing ? "⬇ Install ⚠" : "⬇ Install");
     if (b._lab) b._lab.style.display = inst ? "" : "none";
     if (b._opts) b._opts.hidden = false;
+    if (b._folder){
+      b._folder.style.display = (mixed && !scopePid) ? "" : "none";
+      b._folder.textContent = folderInst ? "Manage folder" : "⬇ Install folder";
+      b._folder.classList.toggle("on", folderInst);
+      b._folder.style.visibility = window.PADB_SCANNING ? "hidden" : "";
+    }
     if (b._neo){
-      const sets2 = mainSets;
-      const neoCoreIds = scopePid ? await coreFolderIds(scopePid) : null;
-      if (b._scopeToken !== token || corePagePid(g) !== scopePid) return;
-      const hasNeo = instScan && scopedPaths(instScan.neoPathList || Object.values(instScan.neofiles || {}), neoCoreIds)
-        .some(path => { const n = path.split("/").pop(); return sets2.some(s => n.toLowerCase() === (s + ".neo").toLowerCase() || n.toLowerCase() === (s + ".mlz").toLowerCase()) || neoNameMatches(g, n); });
-      const isNg = (g.platforms || []).map(ppid).some(x => x === "neogeo" || x === "neomillie" || x === "ng");
-      b._neo.style.display = (isNg && (!scopePid || scopePid === "neomillie")) ? "" : "none";
-      b._neo.dataset.mode = hasNeo ? "manage" : "install";
-      b._neo.textContent = hasNeo ? "Manage .neo" : "⬇ Install .neo";
+      b._neo.style.display = (hasNg && (!scopePid || scopePid === "neomillie")) ? "" : "none";
+      b._neo.dataset.mode = neoInst ? "manage" : "install";
+      b._neo.textContent = neoInst ? "Manage .neo" : "⬇ Install .neo";
       b._neo.classList.remove("pilot-remove");
     }
-    b.classList.toggle("on", inst);
+    b.classList.toggle("on", mainInst);
     b.classList.toggle("srcmiss", !!srcMissing);
-    b.title = srcMissing ? "ROM source not in your library — needs " + mainSet + ".rom (or " + mainSet + ".zip for Jotego cores)" : isNgGame ? "Darksoft folder format, for the Mazamars312 core or NeoMillie" : "";
+    b.title = srcMissing ? "ROM source not in your library — needs " + mainSet + ".rom (or " + mainSet + ".zip for Jotego cores)"
+      : mainFolder ? "Darksoft folder format, for the Mazamars312 core or NeoMillie" : "";
     b.style.visibility = window.PADB_SCANNING ? "hidden" : "";
     if (b._neo) b._neo.style.visibility = window.PADB_SCANNING ? "hidden" : "";
     if (b._opts) b._opts.style.visibility = (window.PADB_SCANNING && SD) ? "hidden" : "";
   }
   window.pilotScanState = () => {
     document.body.classList.toggle("pilot-scanning", !!window.PADB_SCANNING);
-    document.querySelectorAll(".pilot-rowbtn[data-key], .pilot-rowbtn[data-pid], .pilot-neobtn, .pilot-rowline .gameopts-installed").forEach(b => {
+    document.querySelectorAll(".pilot-rowbtn[data-key], .pilot-rowbtn[data-pid], .pilot-folderbtn, .pilot-neobtn, .pilot-rowline .gameopts-installed").forEach(b => {
       if (!b.classList.contains("gameopts-installed")) b.disabled = !SD;
       // Settings reste consultable pendant un scan / sans SD.
       b.style.visibility = (window.PADB_SCANNING && SD
@@ -15300,18 +15387,24 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       });
     if (typeof CARDF !== "undefined" && CARDF !== "all" && typeof apply === "function") apply();
   }
-  async function rowAction(key, b){
+  async function rowAction(key, b, format){
     const g = recByKey(key);
     if (!g) return;
     if (!SD){ askAlert("Pick the SD card in the sidebar first."); return; }
-    const scopePid = corePagePid(g);
-    const pid = scopePid || ppid((g.platforms || [])[0] || "");
+    const pagePid = corePagePid(g);
+    const pids = gamePids(g);
+    const mixed = mixedNeoGame(g);
+    const folderAction = format === "folder"
+      || (pagePid ? isNeoPid(pagePid) : !pids.some(p => !isNeoPid(p)));
+    const scopePid = folderAction ? pagePid : (pagePid || (mixed ? normalPidOf(g) : null));
+    const pid = folderAction
+      ? (pagePid || neoPidsOf(g)[0] || ppid((g.platforms || [])[0] || ""))
+      : (scopePid || ppid((g.platforms || [])[0] || ""));
     const scan = await scanPlatform(pid);
-    const isNgGame = (g.platforms || []).map(ppid).some(x => x === "neogeo" || x === "neomillie" || x === "ng");
-    let versions = isNgGame ? [] : relevantVersions(g, scopePid);
-    if (!isNgGame && !versions.length) versions = [{ set: g.set, title: g.title, cores: g.platforms || [] }];
-    const folderInstalled = isNgGame && !!(scan.dirs && [g.set, ...(g.versions || []).map(v => v.set)]
-      .filter(Boolean).some(set => scan.dirs.has(String(set).toLowerCase())));
+    let versions = folderAction ? [] : relevantVersions(g, scopePid);
+    if (!folderAction && !versions.length) versions = [{ set: g.set, title: g.title, cores: g.platforms || [] }];
+    const folderInstalled = folderAction && !!(scan.dirs
+      && neoVersionSets(g).some(set => scan.dirs.has(String(set).toLowerCase())));
     b.disabled = true;
     showBar();
     if (vcProto(g)){
@@ -15361,7 +15454,11 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
           // Install means exactly that: selected installed
           // versions are written again, selected missing versions
           // are added.
-          const todo = choice.selected;
+          const todo = choice.selected.map(v => {
+            if (!scopePid) return v;
+            const cores = (v.cores || []).filter(c => ppid(c) === scopePid);
+            return cores.length ? { ...v, cores } : v;
+          });
           for (const v of todo){
             const cap = errCapture(batchLog);
             if (!(await install(g, cap.log, barProg, v))) failed.push({ v, errs: cap.errs });
@@ -15370,22 +15467,34 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
           installFailedPopups(g, failed, todo.length);
         }
       }
-    } else if ((!isNgGame || folderInstalled) && await gameInstalled(g, scan, scopePid)){
-      if (isNgGame){
+    } else if ((!folderAction || folderInstalled) && await gameInstalled(g, scan, scopePid)){
+      if (folderAction){
         const choice = await chooseNeoFormat(g, "folder");
-        if (choice === "remove") await uninstall(g, batchLog, scopePid);
-        else if (choice === "install"){
+        if (choice === "remove"){
+          if (scopePid) await uninstall(g, batchLog, scopePid);
+          else if (mixed){
+            // Folder removal must not take the normal-core copy with
+            // it: clean each Neo Geo platform scope separately.
+            for (const p of neoPidsOf(g)) await uninstall(g, batchLog, p, null, true);
+          } else await uninstall(g, batchLog, scopePid);
+        } else if (choice === "install"){
           if (!LIB) askAlert("Pick your ROM library in the sidebar first.");
           else {
             const cap = errCapture(batchLog);
-            if (!(await install(g, cap.log, barProg))) installFailedPopup(g.title, cap.errs);
+            const main = (g.versions || [])[0];
+            const ngCores = main ? (main.cores || []).filter(c => isNeoPid(ppid(c))) : [];
+            const version = main && ngCores.length ? { ...main, cores: ngCores } : undefined;
+            if (!(await install(g, cap.log, barProg, version))) installFailedPopup(g.title, cap.errs);
           }
         }
       } else if (await askConfirm("Remove " + g.title + " from the card?\n\nIts instance JSON and ROM — the core stays.", "Remove", true)) await uninstall(g, batchLog, scopePid);
     } else {
       if (!LIB){ askAlert("Pick your ROM library in the sidebar first."); b.disabled = false; return; }
       const cap = errCapture(batchLog);
-      if (!(await install(g, cap.log, barProg))) installFailedPopup(g.title, cap.errs);
+      const main = (g.versions || [])[0];
+      const ngCores = folderAction && main ? (main.cores || []).filter(c => isNeoPid(ppid(c))) : [];
+      const version = ngCores.length ? { ...main, cores: ngCores } : undefined;
+      if (!(await install(g, cap.log, barProg, version))) installFailedPopup(g.title, cap.errs);
     }
     for (const p2 of (g.platforms || [])) invalidateScan(ppid(p2), true);
     invalidateScan(pid, true);
