@@ -1436,6 +1436,17 @@ function pubHeads(m){
 const INFO_SVG = `<svg class="infoic" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="11" x2="12" y2="16"/><circle cx="12" cy="7.5" r="0.6" fill="currentColor" stroke="none"/></svg>`;
 function fmtDate(d){ if (!d) return ""; const p = d.split("-").map(Number); return new Date(p[0], p[1] - 1, p[2]).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }); }
 function pidOfString(s){ const i = s.lastIndexOf(" \u00b7 "); return (i < 0 ? s : s.slice(i + 3)).toLowerCase(); }
+// _alternatives, Alternatives and alternative are the three author
+// spellings of the same folder (boogermann Dig Dug/Pooyan use
+// Alternatives, opengateware System C uses alternative; Syl,
+// 2026-12-18). Every classification, folder-lifecycle and MRA
+// companion decision goes through this one predicate so the
+// spellings cannot drift apart again. Existing folders keep their
+// spelling -- never renamed -- and Clones/Bootleg/Homebrew are
+// not alternatives.
+const ALT_FOLDER_NAMES = ["_alternatives", "Alternatives", "alternative"];
+function isAltFolderName(name){ return /^_?alternatives?$/i.test(String(name || "")); }
+function pathHasAltFolder(parts){ return (parts || []).some(p => isAltFolderName(p)); }
 function platStringFor(r, name){
   const ln = name.toLowerCase();
   return (r.platforms || []).find(p => { const lp = p.toLowerCase(); return lp === ln || lp.startsWith(ln + " \u00b7 "); });
@@ -3412,8 +3423,8 @@ function settingsCandidatePaths(entry, genres){
   const out = [entry.path];
   for (const genre of genres || []){
     if (parts.length >= 3) out.push([parts[0], parts[1], genre, file].join("/"));
-    if (parts.length >= 4 && parts[2] === "_alternatives")
-      out.push([parts[0], parts[1], genre, "_alternatives", file].join("/"));
+    if (parts.length >= 4 && isAltFolderName(parts[2]))
+      out.push([parts[0], parts[1], genre, parts[2], file].join("/"));
     if (parts.length === 2 && entry.coreDir) out.push([parts[0], entry.coreDir, genre, file].join("/"));
     if (parts.length === 2) out.push([parts[0], genre, file].join("/"));
   }
@@ -6298,7 +6309,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-18 11:16";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-18 11:35";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
 // The version used to live only in the Games table Screenshot header:
 // invisible in the Cores view, in grid mode, and with the Screenshot
 // column hidden (Syl, 2026-12-16: "je vois plus le numéro de version").
@@ -8325,7 +8336,8 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     await w.write(data);
     await w.close();
   }
-  // _alternatives ne doit exister que si une version alternative
+  // Le dossier des alternatives (les trois orthographes auteur) ne
+  // doit exister que si une version alternative
   // est installee (Syl, 2026-12-18) : un dossier vide (ou ne
   // contenant que des recettes .mra, invisibles dans le menu
   // Pocket) apparait comme une entree inutile. Apres un uninstall,
@@ -8354,7 +8366,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       for (const h of entries){
         if (h.kind !== "directory") continue;
         const childRel = rel ? rel + "/" + h.name : h.name;
-        if (h.name.toLowerCase() === "_alternatives"){
+        if (isAltFolderName(h.name)){
           const st = await state(h, 0);
           if (!st.json && !st.other){
             await removeTree(dir, h.name);
@@ -12197,7 +12209,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       if (ex && (await ex.getFile()).size === inst.bytes.length)
         L("Instance JSON already on the card — left as is.");
       else { await writeFile(SD, inst.parts, inst.bytes); L("Instance JSON → " + inst.parts.join("/"), "ok"); }
-      if (inst.parts.some(p => p.toLowerCase() === "_alternatives")){
+      if (pathHasAltFolder(inst.parts)){
         const mraParts = [...inst.parts.slice(0, -1), inst.parts[inst.parts.length - 1].replace(/\.json$/i, ".mra")];
         const mraKey = [...ctx.files.keys()].find(k => k.toLowerCase() === mraParts.join("/").toLowerCase());
         if (mraKey){
@@ -13066,14 +13078,21 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     await ensureJtbeta(core.coreId, dbPid, L, main);
     let jsonName = main.title + ".json";
     let relKey = "Assets/" + pid + "/" + core.coreId + "/" + jsonName;
-    let altKey = "Assets/" + pid + "/" + core.coreId + "/_alternatives/" + jsonName;
+    // Instance alternative : essayer les trois orthographes du
+    // dossier (Alternatives boogermann, alternative System C),
+    // pas seulement _alternatives -- les replis par nom de ROM /
+    // nom normalise plus bas ne couvrent pas les titres qui ne
+    // correspondent ni a l'un ni a l'autre, ni les doublons.
+    const altKeys = ALT_FOLDER_NAMES.map(f =>
+      "Assets/" + pid + "/" + core.coreId + "/" + f + "/" + jsonName);
+    let altKey = altKeys[0];
     // Dossier core de la release parfois en minuscules alors que le
     // coreId est mixte (ericlewis.donkeykong) : chercher l'instance
     // sans tenir compte de la casse, garder le chemin reel du zip.
     const fileKeyCI = want => files.has(want) ? want
       : [...files.keys()].find(k => k.toLowerCase() === want.toLowerCase());
     let srcJson = null;
-    const srcKey = fileKeyCI(relKey) || fileKeyCI(altKey);
+    const srcKey = fileKeyCI(relKey) || altKeys.map(fileKeyCI).find(Boolean);
     if (srcKey){ srcJson = files.get(srcKey); relKey = srcKey; altKey = srcKey; }
     if (!srcJson){
       // Instances a la racine de la plateforme, sans dossier core
@@ -13847,11 +13866,12 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       const ex = await getFileH(await getDir(SD, parts.slice(0, -1), false), jsonName);
       if (ex && (await ex.getFile()).size === srcJson.length) L("Instance JSON already at " + parts.slice(0, -1).join("/") + "/ — left as is.");
       else { await writeFile(SD, parts, srcJson); L("Instance JSON → " + parts.join("/"), "ok"); }
-      // Version alternative choisie : son dossier _alternatives est
-      // cree par l'ecriture du JSON ci-dessus, et sa recette .mra
-      // (sautee a l'installation du core seul) l'accompagne pour
-      // les updaters. Sans alternative choisie, pas de dossier.
-      if (parts.some(p => p.toLowerCase() === "_alternatives")){
+      // Version alternative choisie : son dossier (les trois
+      // orthographes auteur) est cree par l'ecriture du JSON
+      // ci-dessus, et sa recette .mra (sautee a l'installation du
+      // core seul) l'accompagne pour les updaters, a cote du JSON
+      // (Syl, 2026-12-18). Sans alternative choisie, pas de dossier.
+      if (pathHasAltFolder(parts)){
         const mraParts = [...parts.slice(0, -1), jsonName.replace(/\.json$/i, ".mra")];
         const mraKey = fileKeyCI(mraParts.join("/"));
         if (mraKey && files.get(mraKey)){
@@ -14276,8 +14296,9 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
             await dir.removeEntry(h.name);
             removed.push(rpid2 + "/" + (rel ? rel + "/" : "") + h.name);
             // Instance alternative retiree : sa recette .mra part
-            // avec elle, sinon _alternatives resterait affiche vide.
-            if (rel.split("/").some(p => p.toLowerCase() === "_alternatives") && /\.json$/i.test(h.name)){
+            // avec elle, sinon le dossier des alternatives (les
+            // trois orthographes) resterait affiche vide.
+            if (pathHasAltFolder(rel.split("/")) && /\.json$/i.test(h.name)){
               const mra = await getFileH(dir, h.name.replace(/\.json$/i, ".mra"));
               if (mra){ await dir.removeEntry(mra.name); removed.push(rpid2 + "/" + rel + "/" + mra.name); }
             }
@@ -14974,11 +14995,10 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     return pref === null ? !anyInstalled : pref;
   }
   function alternativeOfEntry(entry, v){
-    // _alternatives, Alternatives and alternative are the three
-    // author spellings of the same folder (Dig Dug/Pooyan and
-    // System C were classified main before 2026-12-18).
-    if (entry && (entry.alt || String(entry.path || "").split("/")
-      .some(p => /^_?alternatives?$/i.test(p)))) return true;
+    // Dig Dug/Pooyan and System C were classified main before
+    // 2026-12-18 because only _alternatives was recognised.
+    if (entry && (entry.alt
+      || pathHasAltFolder(String(entry.path || "").split("/")))) return true;
     if (entry && ("alt" in entry || entry.path)) return false;
     return !!(v && v.alt);
   }
@@ -16039,11 +16059,13 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     // Chaque jeu installe apporte son propre JSON ; seuls les assets
     // communs (common/) du zip sont ecrits.
     const isGameJson = path => path.startsWith("Assets/") && path.endsWith(".json") && !path.includes("/common/");
-    // Pas de dossier _alternatives a l'installation du core seul
-    // (Syl, 2026-12-18) : ni instances ni recettes .mra des
-    // versions alternatives non choisies. Installer une telle
-    // version cree le dossier et y met JSON + MRA.
-    const isAltRecipe = path => /\/_alternatives\//i.test(path) && /\.(json|mra)$/i.test(path);
+    // Pas de dossier des alternatives a l'installation du core
+    // seul (Syl, 2026-12-18), quelle que soit son orthographe :
+    // ni instances ni recettes .mra des versions alternatives non
+    // choisies. Installer une telle version cree le dossier et y
+    // met JSON + MRA.
+    const isAltRecipe = path => pathHasAltFolder(path.split("/"))
+      && /\.(json|mra)$/i.test(path);
     const todo = already ? [] : [...files].filter(([path]) => {
       if (path.startsWith("Presets/") || isGameJson(path) || isAltRecipe(path)) return false;
       if (!ownCore) return path.startsWith("Cores/") || path.startsWith("Assets/");
@@ -16317,7 +16339,8 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   }
   function mirrorSourceAssets(pid, coreId, name, genre, alt){
     return alt
-      ? [[pid, coreId, "_alternatives", name], [pid, name], [pid, genre, "_alternatives", name], [pid, coreId, genre, name]]
+      ? [...ALT_FOLDER_NAMES.map(f => [pid, coreId, f, name]), [pid, name],
+         ...ALT_FOLDER_NAMES.map(f => [pid, genre, f, name]), [pid, coreId, genre, name]]
       : [[pid, coreId, name], [pid, name], [pid, genre, name]];
   }
   async function filedGameEntries(dbPid, core){
@@ -16325,23 +16348,31 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     const entries = [];
     const coreDir = await getDir(SD, ["Assets", pid, coreId], false);
     if (coreDir) for await (const e of coreDir.values()){
-      if (e.kind !== "directory" || e.name === "_alternatives" || e.name === "common") continue;
+      // Le dossier des alternatives (les trois orthographes) n'est
+      // pas un dossier de genre : ses JSONs ne sont pas classes.
+      if (e.kind !== "directory" || isAltFolderName(e.name) || e.name === "common") continue;
       for (const name of await listJsons(["Assets", pid, coreId, e.name]))
         entries.push({ name, genre: e.name, alt: false, asset: [pid, coreId, e.name, name] });
-      for (const name of await listJsons(["Assets", pid, coreId, e.name, "_alternatives"]))
-        entries.push({ name, genre: e.name, alt: true, asset: [pid, coreId, e.name, "_alternatives", name] });
+      for await (const sub of e.values()){
+        if (sub.kind !== "directory" || !isAltFolderName(sub.name)) continue;
+        for (const name of await listJsons(["Assets", pid, coreId, e.name, sub.name]))
+          entries.push({ name, genre: e.name, alt: true, asset: [pid, coreId, e.name, sub.name, name] });
+      }
     }
     // Legacy platform-level genre folders (pre-fix pilot layout).
     const platDir = await getDir(SD, ["Assets", pid], false);
     if (platDir) for await (const e of platDir.values()){
-      if (e.kind !== "directory" || e.name === "common" || e.name === "_alternatives"
+      if (e.kind !== "directory" || e.name === "common" || isAltFolderName(e.name)
         || e.name.toLowerCase() === coreId.toLowerCase()) continue;
       for (const name of await listJsons(["Assets", pid, e.name]))
         if (genreOf(name) === e.name)
           entries.push({ name, genre: e.name, alt: false, asset: [pid, e.name, name] });
-      for (const name of await listJsons(["Assets", pid, e.name, "_alternatives"]))
-        if (genreOf(name) === e.name)
-          entries.push({ name, genre: e.name, alt: true, asset: [pid, e.name, "_alternatives", name] });
+      for await (const sub of e.values()){
+        if (sub.kind !== "directory" || !isAltFolderName(sub.name)) continue;
+        for (const name of await listJsons(["Assets", pid, e.name, sub.name]))
+          if (genreOf(name) === e.name)
+            entries.push({ name, genre: e.name, alt: true, asset: [pid, e.name, sub.name, name] });
+      }
     }
     return entries;
   }
@@ -16380,8 +16411,9 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     };
     for (const name of await listJsons(["Assets", pid, coreId]))
       addEntry(name, [pid, coreId, name], false);
-    for (const name of await listJsons(["Assets", pid, coreId, "_alternatives"]))
-      addEntry(name, [pid, coreId, "_alternatives", name], true);
+    for (const f of ALT_FOLDER_NAMES)
+      for (const name of await listJsons(["Assets", pid, coreId, f]))
+        addEntry(name, [pid, coreId, f, name], true);
     for (const name of await platformRootJsons(dbPid, pid, coreId))
       addEntry(name, [pid, name], false);
     if (!entries.length){ L("No games found for " + coreId + " — nothing to repair.", "err"); return; }
@@ -16391,8 +16423,9 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       const sources = [
         [pid, coreId, entry.name], [pid, entry.name],
         ...(g ? [[pid, coreId, g, entry.name], [pid, g, entry.name]] : []),
-        [pid, coreId, "_alternatives", entry.name],
-        ...(g ? [[pid, coreId, g, "_alternatives", entry.name], [pid, g, "_alternatives", entry.name]] : []),
+        ...ALT_FOLDER_NAMES.map(f => [pid, coreId, f, entry.name]),
+        ...(g ? ALT_FOLDER_NAMES.flatMap(f =>
+          [[pid, coreId, g, f, entry.name], [pid, g, f, entry.name]]) : []),
       ];
       try {
         const part = await alignMirrorCandidates(coreId, sources, entry.asset);
@@ -16647,20 +16680,22 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       }
       const filed = filedEntries.length;
       const vsLegacy = coreId === "Spiritualized.NES" ? await vsLegacyRomEntries(pid) : [];
-      const alts = (await listJsons(["Assets", pid, coreId, "_alternatives"])).length;
+      let alts = 0;
+      for (const f of ALT_FOLDER_NAMES)
+        alts += (await listJsons(["Assets", pid, coreId, f])).length;
       pop.body.innerHTML = "";
       const intro = document.createElement("div");
       intro.className = "pp-note";
       intro.textContent = platRoot.length
         ? "This core ships its game JSONs at the platform root, Assets/" + pid + "/. Sorting into genre folders moves the main games into genre folders inside Assets/" + pid + "/" + coreId + "/."
-        : "Game JSONs live in Assets/" + pid + "/" + coreId + "/. Sorting into genre folders moves the main games into genre folders inside that folder; _alternatives always stays at its root.";
+        : "Game JSONs live in Assets/" + pid + "/" + coreId + "/. Sorting into genre folders moves the main games into genre folders inside that folder; the alternatives folder always stays at its root.";
       intro.textContent += " Sorting and restoring also align Controls/DIP files with the game JSONs.";
       pop.body.appendChild(intro);
 
       if (alts){
         const n = document.createElement("div");
         n.className = "pp-note";
-        n.textContent = alts + " alternative version(s) in _alternatives/ — they stay there either way.";
+        n.textContent = alts + " alternative version(s) in the alternatives folder — they stay there either way.";
         pop.body.appendChild(n);
       }
       if (!root.length && !filed){
@@ -16812,7 +16847,9 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       const base = await getDir(SD, baseParts, false);
       if (!base) return;
       for await (const e of base.values()){
-        if (e.kind !== "directory" || e.name === "common" || e.name === "_alternatives") continue;
+        // Le dossier des alternatives (les trois orthographes)
+        // reste a la racine du core, jamais balaye comme un genre.
+        if (e.kind !== "directory" || e.name === "common" || isAltFolderName(e.name)) continue;
         if (baseParts.length === 2 && e.name === coreId) continue;
         for (const name of await listJsons([...baseParts, e.name]))
           if (titles.has(name) && await moveOnCard([...baseParts, e.name, name], ["Assets", pid, coreId, name])){
@@ -16821,13 +16858,17 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
               [[...baseParts.slice(1), e.name, name], [pid, e.name, name], [pid, name]],
               [pid, coreId, name])); } catch (e2) { mirror.failed++; }
           }
-        for (const name of await listJsons([...baseParts, e.name, "_alternatives"]))
-          if (titles.has(name) && await moveOnCard([...baseParts, e.name, "_alternatives", name], ["Assets", pid, coreId, "_alternatives", name])){
-            moved++;
-            try { addMirrorStats(mirror, await alignMirrorCandidates(coreId,
-              [[...baseParts.slice(1), e.name, "_alternatives", name], [pid, e.name, "_alternatives", name]],
-              [pid, coreId, "_alternatives", name])); } catch (e2) { mirror.failed++; }
-          }
+        for await (const sub of e.values()){
+          if (sub.kind !== "directory" || !isAltFolderName(sub.name)) continue;
+          // Orthographe conservee : Alternatives reste Alternatives.
+          for (const name of await listJsons([...baseParts, e.name, sub.name]))
+            if (titles.has(name) && await moveOnCard([...baseParts, e.name, sub.name, name], ["Assets", pid, coreId, sub.name, name])){
+              moved++;
+              try { addMirrorStats(mirror, await alignMirrorCandidates(coreId,
+                [[...baseParts.slice(1), e.name, sub.name, name], [pid, e.name, sub.name, name]],
+                [pid, coreId, sub.name, name])); } catch (e2) { mirror.failed++; }
+            }
+        }
       }
     };
     await sweep(["Assets", pid, coreId]);
@@ -17970,8 +18011,8 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       const parts = e.rel.split("/");
       if (e.source === "platform") score += 10;
       else if (e.source === "platform-extra") score -= 10;
-      else if (parts.length > 2 && parts[1] === "_alternatives") score += 50;
-      else if (parts[0] === "_alternatives") score += e.identity && e.identity.alt ? 35 : 5;
+      else if (parts.length > 2 && isAltFolderName(parts[1])) score += 50;
+      else if (isAltFolderName(parts[0])) score += e.identity && e.identity.alt ? 35 : 5;
       else if (parts.length > 1) score += 45;
       else score += e.identity && e.identity.alt ? 10 : 30;
       return score;
