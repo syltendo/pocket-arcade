@@ -2964,11 +2964,13 @@ const GO_KEYMAP = { pad_btn_a: "A", pad_btn_b: "B", pad_btn_x: "X", pad_btn_y: "
   pad_trig_l1: "L", pad_trig_r1: "R", pad_trig_l2: "Z", pad_trig_r2: "C",
   pad_btn_start: "Start",
   pad_btn_select: "Select", pad_face_start: "Start", pad_face_select: "Select" };
-// input_persist remap values are PAD bit indexes. Visual keys name
-// positions, not letters: X=left, Y=top, A=right, B=bottom (Syl's
-// World Warrior hardware test: LP remap 7 = left, MP remap 6 = top,
-// SP remap 10 / HK remap 11 = dock-only upper/lower-right).
-const GO_REMAP_VISUAL = { 4: "A", 5: "B", 6: "Y", 7: "X", 8: "L", 9: "R",
+// input_persist remap values are PAD bit indexes. Visual keys are
+// the Pocket face-button names: X=top, Y=left, A=right, B=bottom
+// (Analogue Pocket guide; Syl's Salamander/Life Force check,
+// 2026-12-18). His World Warrior file agrees on the bits:
+// LP remap 7 = left, MP remap 6 = top, SP remap 10 / HK remap 11
+// = dock-only upper/lower-right.
+const GO_REMAP_VISUAL = { 4: "A", 5: "B", 6: "X", 7: "Y", 8: "L", 9: "R",
   10: "Z", 11: "C", 14: "Select", 15: "Start" };
 function goNum(v){
   if (typeof v === "number") return Math.trunc(v);
@@ -3039,7 +3041,7 @@ function pocketVisualSvg(r, c, mapOverride, selectedKey, renamedMap, displayRati
   const renamed = renamedMap || {};
   const lab = (key, x, y, anchor) => map[key] ? `<text class="go-lab rename${renamed[key] === map[key] ? " renamed" : ""}${selectedKey === key ? " selected" : ""}" data-go-key="${key}" tabindex="0" role="button" aria-label="Rename ${esc(map[key])}" x="${x}" y="${y}" text-anchor="${anchor}">${esc(map[key])}</text>` : "";
   const leader = (x1, y1, x2, y2, key) => `<line class="go-leader${key && selectedKey === key ? " selected" : ""}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`;
-  const btnPos = { X: "left", Y: "top", A: "right", B: "bottom",
+  const btnPos = { X: "top", Y: "left", A: "right", B: "bottom",
     L: "left shoulder", R: "right shoulder", Start: "Start", Select: "Select" };
   const btnAttrs = key => ` data-go-button="${key}" tabindex="0" role="button" aria-pressed="${selectedKey === key}" aria-label="${map[key] ? `Swap ${esc(map[key])} (${btnPos[key] || key} button)` : `Empty ${btnPos[key] || key} button — choose a control to move here`}"`;
   const btn = (key, cx, cy) => `<circle class="go-btn${map[key] ? " on" : " empty"} swap${selectedKey === key ? " selected" : ""}"${btnAttrs(key)} cx="${cx}" cy="${cy}" r="16"/>`;
@@ -3065,9 +3067,9 @@ function pocketVisualSvg(r, c, mapOverride, selectedKey, renamedMap, displayRati
       : `<text class="go-screentitle" x="380" y="216">${esc(title)}</text>`)
     + `<path class="go-divider" d="M230 346h300"/>`
     + `<path class="go-dpad" d="M281.5 373.5h25v25h25v25h-25v25h-25v-25h-25v-25h25z"/>`
-    + btn("Y", 459, 380) + btn("X", 429, 410) + btn("A", 489, 410) + btn("B", 459, 440)
-    + (map.Y ? leader(470, 369, 548, 352, "Y") + lab("Y", 556, 353, "start") : "")
-    + (map.X ? leader(417, 421, 376, 462, "X") + lab("X", 368, 463, "end") : "")
+    + btn("X", 459, 380) + btn("Y", 429, 410) + btn("A", 489, 410) + btn("B", 459, 440)
+    + (map.X ? leader(470, 369, 548, 352, "X") + lab("X", 556, 353, "start") : "")
+    + (map.Y ? leader(417, 421, 376, 462, "Y") + lab("Y", 368, 463, "end") : "")
     + (map.A ? leader(505, 410, 548, 410, "A") + lab("A", 556, 411, "start") : "")
     + (map.B ? leader(459, 456, 459, 482, "B") + lab("B", 459, 497, "middle") : "")
     + small("Select", 353, 524)
@@ -3083,11 +3085,12 @@ function pocketVisualSvg(r, c, mapOverride, selectedKey, renamedMap, displayRati
 // shoulder caps peeking above the lobes, double-ring d-pad dish and
 // single-ring button dish, X/Y/Z smaller upper row, A/B/C larger
 // lower row, centre start pill and three small buttons below it.
-// Correspondence is by APF key position, not printed button letters
-// (Syl's World Warrior hardware test, 2026-12-15): pad_btn_x/y/a/b
-// are Pocket left/top/right/bottom and pad upper-left/upper-middle/
-// lower-middle/lower-left. The pad
-// shoulders are the Pocket L/R triggers, and the pad upper-right/
+// Correspondence is by physical position, not printed button
+// letters (Syl's World Warrior hardware test, 2026-12-15, and
+// Salamander/Life Force check, 2026-12-18): Pocket top/left/
+// right/bottom (pad_btn_x/y/a/b) are pad upper-middle/upper-left/
+// lower-middle/lower-left. The pad shoulders are the Pocket L/R
+// triggers, and the pad upper-right/
 // lower-right positions are L2/R2 with no Pocket equivalent — they
 // are dock-only (APF keys pad_trig_l2/pad_trig_r2, already used by
 // some author presets), selectable for remapping (Syl, 2026-12-15),
@@ -3128,10 +3131,10 @@ function padVisualSvg(r, c, mapOverride, selectedKey, renamedMap, displayRatio){
     + `<circle class="go-btn unavailable" cx="333" cy="278" r="17"/><circle class="go-btn unavailable" cx="427" cy="278" r="17"/>`
     + `<circle class="go-btn${map.Select ? " on" : " empty"} swap${selectedKey === "Select" ? " selected" : ""}"${btnAttrs("Select", "select")} cx="380" cy="278" r="17"/>`
     + (map.Select ? lab("Select", 380, 324, "middle") : "")
-    + face("X", "upper-left", 480, 194, 26) + face("Y", "upper-middle", 533, 167, 26) + face("Z", "upper-right", 592, 150, 26)
+    + face("Y", "upper-left", 480, 194, 26) + face("X", "upper-middle", 533, 167, 26) + face("Z", "upper-right", 592, 150, 26)
     + face("B", "lower-left", 502, 273, 36) + face("A", "lower-middle", 568, 238, 36) + face("C", "lower-right", 634, 209, 36)
-    + (map.X ? leader(462, 174, 440, 148, "X") + lab("X", 436, 134, "end") : "")
-    + (map.Y ? leader(533, 141, 533, 116, "Y") + lab("Y", 533, 102, "middle") : "")
+    + (map.Y ? leader(462, 174, 440, 148, "Y") + lab("Y", 436, 134, "end") : "")
+    + (map.X ? leader(533, 141, 533, 116, "X") + lab("X", 533, 102, "middle") : "")
     + (map.L ? leader(150, 60, 105, map.L.length > 6 ? 42 : 60, "L") + lab("L", map.L.length > 6 ? 10 : 97, map.L.length > 6 ? 36 : 61, map.L.length > 6 ? "start" : "end") : "")
     + (map.B ? leader(488, 306, 468, 354, "B") + lab("B", 460, 372, "middle") : "")
     + (map.A ? leader(568, 274, 568, 316, "A") + lab("A", 568, 334, "middle") : "")
@@ -3152,10 +3155,10 @@ function padVisualSvg(r, c, mapOverride, selectedKey, renamedMap, displayRatio){
 function arcadeVisualSvg(r, c, mapOverride, selectedKey, renamedMap, displayRatio, authorItems, controlAssign, controlNames){
   const items = authorItems || [], assign = controlAssign || {}, names = controlNames || {};
   const targetOf = idx => Object.keys(assign).find(k => k !== "__other" && assign[k].includes(idx)) || null;
-  const pocketPos = { X: "left", Y: "top", A: "right", B: "bottom",
+  const pocketPos = { X: "top", Y: "left", A: "right", B: "bottom",
     L: "left shoulder", R: "right shoulder", Z: "dock only", C: "dock only",
     Start: "Start", Select: "Select" };
-  const padPos = { X: "upper-left", Y: "upper-middle", Z: "upper-right",
+  const padPos = { X: "upper-middle", Y: "upper-left", Z: "upper-right",
     B: "lower-left", A: "lower-middle", C: "lower-right",
     L: "left shoulder", R: "right shoulder", Start: "Start", Select: "Select" };
   const norm = s => String(s || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
@@ -3988,10 +3991,10 @@ async function openGameOptions(r, coreContext = null){
   const mapTargetOf = idx => Object.keys(controlAssign)
     .find(k => k !== "__other" && controlAssign[k].includes(idx)) || null;
   const mapSlotLabel = (device, key) => device === "pad"
-    ? { X: "upper-left button", Y: "upper-middle button", Z: "upper-right button",
+    ? { X: "upper-middle button", Y: "upper-left button", Z: "upper-right button",
         B: "lower-left button", A: "lower-middle button", C: "lower-right button",
         L: "left shoulder", R: "right shoulder", Start: "Start", Select: "Select" }[key] || key
-    : { X: "left button", Y: "top button", A: "right button", B: "bottom button",
+    : { X: "top button", Y: "left button", A: "right button", B: "bottom button",
         L: "left shoulder", R: "right shoulder", Z: "dock-only upper-right button",
         C: "dock-only lower-right button", Start: "Start", Select: "Select" }[key] || key;
   function mapPhysicalControls(device){
@@ -4009,8 +4012,8 @@ async function openGameOptions(r, coreContext = null){
           && !/^unused( |$)/.test(norm(authorItems[control.item].name)));
     }
     const keys = device === "pad"
-      ? ["X", "Y", "Z", "B", "A", "C", "L", "R", "Select", "Start"]
-      : ["X", "Y", "A", "B", "L", "R", "Select", "Start"];
+      ? ["Y", "X", "Z", "B", "A", "C", "L", "R", "Select", "Start"]
+      : ["Y", "X", "A", "B", "L", "R", "Select", "Start"];
     return keys.map(key => ({ device, label: mapSlotLabel(device, key), slot: key,
       items: [...(controlAssign[key] || [])] }));
   }
@@ -6158,7 +6161,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-18 00:08";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-18 00:21";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
 // The version used to live only in the Games table Screenshot header:
 // invisible in the Cores view, in grid mode, and with the Screenshot
 // column hidden (Syl, 2026-12-16: "je vois plus le numéro de version").
@@ -16162,7 +16165,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   const SETTINGS_CANON_KEY = { A: "pad_btn_a", B: "pad_btn_b", X: "pad_btn_x", Y: "pad_btn_y",
     L: "pad_trig_l", R: "pad_trig_r", Z: "pad_trig_l2", C: "pad_trig_r2",
     Start: "pad_btn_start", Select: "pad_btn_select" };
-  const SETTINGS_VISUAL_REMAP = { A: 4, B: 5, Y: 6, X: 7, L: 8, R: 9,
+  const SETTINGS_VISUAL_REMAP = { A: 4, B: 5, X: 6, Y: 7, L: 8, R: 9,
     Z: 10, C: 11, Select: 14, Start: 15 };
   function settingsTargetKey(item, target){
     if (!target || target === item.visual) return item.key;
