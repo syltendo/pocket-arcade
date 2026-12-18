@@ -6165,7 +6165,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-18 08:52";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-18 09:05";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
 // The version used to live only in the Games table Screenshot header:
 // invisible in the Cores view, in grid mode, and with the Screenshot
 // column hidden (Syl, 2026-12-16: "je vois plus le numéro de version").
@@ -13770,13 +13770,27 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     }
     return null;
   }
+  // Certaines fiches portent le set MAME au niveau du jeu, mais
+  // leur version principale a set:null (Macross, Macross II,
+  // Space Invaders...). Le scan global reconnait alors la ROM via
+  // g.set et pre-remplit Installed, puis la verification par ligne
+  // ne cherchait que versions[].set et retombait sur Install
+  // (Syl, 2026-12-18). Une seule identite effective partout :
+  // la version principale herite du set du jeu, les autres
+  // versions gardent le leur.
+  function versionSet(g, v){
+    return (v && v.set) || (v && v === (g.versions || [])[0] ? g.set : null) || null;
+  }
+  function gameSets(g){
+    return [...new Set([g.set, ...(g.versions || []).flatMap(v => [versionSet(g, v), ...(v.roms || [])])].filter(Boolean))];
+  }
   // Jeu multi-fichiers : installe seulement si l'instance ET tous
   // les fichiers requis sont la, aux tailles exactes.
   function multiInstalled(g, scan, v){
     const coreId = multiCoreIdFor(g, v);
     if (!coreId) return null;
     const main = v || (g.versions || [])[0] || {};
-    const mMain = coreId === "auricom79.OpenIce" ? { ...main, set: "openice" } : main;
+    const mMain = { ...main, set: versionSet(g, main) };
     const expected = multiExpected(coreId, mMain);
     if (!expected) return null;
     const sizes = scan.fileSizes || {};
@@ -13784,7 +13798,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   }
   function isInstalled(g, scan, coreIds){
     const main = (g.versions || [])[0] || { set: g.set, title: g.title };
-    const sets = [main.set, ...(g.versions || []).flatMap(v => [v.set, ...(v.roms || [])])].filter(Boolean);
+    const sets = gameSets(g);
     // Instance JSON present + une ROM quelconque dans common/ sur une
     // plateforme mono-jeu : le jeu est installe (nom de ROM libre).
     // En perimetre core, le JSON doit etre sous le dossier de ce core
@@ -13827,7 +13841,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     const main = (g.versions || [])[0] || { set: g.set, title: g.title };
     const romNames = scopedPaths(scan.romPathList || Object.values(scan.romPaths || {}), coreIds, true)
       .map(p => p.split("/").pop().toLowerCase());
-    const sets = [main.set, ...(g.versions || []).flatMap(v => [v.set, ...(v.roms || [])])].filter(Boolean);
+    const sets = gameSets(g);
     const romThere = sets.some(s => romNames.includes(s.toLowerCase() + ".rom") || romNames.includes(s.toLowerCase() + ".c2") || romNames.includes(s.toLowerCase() + ".nes"))
       || (g.versions || []).some(v => VS_NES_PACKS[v.set] && romNames.includes(vsNesName(v).toLowerCase()))
       || romNames.some(n => sets.some(s => n.startsWith(s.toLowerCase() + "-")) && /\.rom$/i.test(n))
@@ -13883,12 +13897,12 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     // ROM et instances des versions cochees partent, les autres
     // versions installees restent jouables.
     const sel = Array.isArray(selectedVersions) && selectedVersions.length ? selectedVersions : null;
-    const romNames = [...new Set((sel ? sel.flatMap(v => [v.set, ...(v.roms || [])])
-      : [main.set, ...(g.versions || []).flatMap(v => [v.set, ...(v.roms || [])])]).filter(Boolean).map(s => s + ".rom")
+    const romNames = [...new Set((sel ? sel.flatMap(v => [versionSet(g, v), ...(v.roms || [])])
+      : gameSets(g)).filter(Boolean).map(s => s + ".rom")
       .concat(core && core.coreId === "bazset.GalaxianHardware"
         ? (sel || g.versions || [main]).map(v => v.title + ".rom") : [])
-      .concat((sel || g.versions || [main]).filter(v => VS_NES_PACKS[v.set])
-        .flatMap(v=>[vsNesName(v),v.set+".nes"])))];
+      .concat((sel || g.versions || [main]).filter(v => VS_NES_PACKS[versionSet(g, v)])
+        .flatMap(v=>[vsNesName(v),versionSet(g, v)+".nes"])))];
     const removed = [];
     const titles = new Set((sel
       ? sel.flatMap(v => versionJsonTitles(g, v))
@@ -13915,8 +13929,8 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       }
     }
     const gameStem = String(g.title || "").toLowerCase().replace(/[^a-z0-9]/g, "");
-    const dirSets = [...new Set([...(sel ? sel.flatMap(v => [v.set, ...(v.roms || [])])
-      : [main.set]).filter(Boolean).map(x => String(x).toLowerCase()), ...multiDirs])];
+    const dirSets = [...new Set([...(sel ? sel.flatMap(v => [versionSet(g, v), ...(v.roms || [])])
+      : [versionSet(g, main)]).filter(Boolean).map(x => String(x).toLowerCase()), ...multiDirs])];
     const seenPids = new Set();
     for (const p2 of (scopePid ? [scopePid] : (g.platforms || []))){
       const c2 = await resolveCore(ppid(p2)).catch(() => null);
@@ -14350,7 +14364,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       const core = await resolveCore(instPid).catch(() => null);
       const rpid = core ? core.pid : instPid;
       const main2 = (g.versions || [])[0] || { set: g.set, title: g.title };
-      const sets = [main2.set, g.set, ...(g.versions || []).flatMap(v => [v.set, ...(v.roms || [])])].filter(Boolean);
+      const sets = gameSets(g);
       const coreIds = scopePid ? await coreFolderIds(scopePid) : null;
       if (b._scopeToken !== token || corePagePid(g) !== scopePid) return;
       const romPath = scopedPaths(instScan.romPathList || Object.values(instScan.romPaths || {}), coreIds, true)
@@ -14372,10 +14386,11 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     }
     const main = (g.versions || [])[0] || { set: g.set };
     const libHasNeo = LIBINDEX && libHasNeoFile(g);
-    const srcNames = [main.set, g.set, ...(g.versions || []).flatMap(v => [v.set, ...(v.roms || [])])].filter(Boolean);
-    const srcMissing = !inst && LIBINDEX && main.set && !srcNames.some(s => LIBINDEX.has((s + ".rom").toLowerCase()) || LIBINDEX.has((s + ".zip").toLowerCase())) && !libHasNeo;
+    const srcNames = gameSets(g);
+    const mainSet = versionSet(g, main);
+    const srcMissing = !inst && LIBINDEX && mainSet && !srcNames.some(s => LIBINDEX.has((s + ".rom").toLowerCase()) || LIBINDEX.has((s + ".zip").toLowerCase())) && !libHasNeo;
     const isNgGame = (g.platforms || []).map(ppid).some(x => x === "neogeo" || x === "neomillie" || x === "ng");
-    const mainSets = [main.set, ...(g.versions || []).map(v => v.set)].filter(Boolean);
+    const mainSets = [...new Set((g.versions || []).map(v => versionSet(g, v)).filter(Boolean))];
     const hasFolder = instScan && mainSets.some(s => instScan.dirs && instScan.dirs.has(s.toLowerCase()));
     const mainInst = isNgGame ? hasFolder : inst;
     b.classList.remove("pilot-remove");
@@ -14383,7 +14398,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     if (b._lab) b._lab.style.display = inst ? "" : "none";
     if (b._opts) b._opts.hidden = false;
     if (b._neo){
-      const sets2 = [main.set, ...(g.versions || []).map(v => v.set)].filter(Boolean);
+      const sets2 = mainSets;
       const neoCoreIds = scopePid ? await coreFolderIds(scopePid) : null;
       if (b._scopeToken !== token || corePagePid(g) !== scopePid) return;
       const hasNeo = instScan && scopedPaths(instScan.neoPathList || Object.values(instScan.neofiles || {}), neoCoreIds)
@@ -14396,7 +14411,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     }
     b.classList.toggle("on", inst);
     b.classList.toggle("srcmiss", !!srcMissing);
-    b.title = srcMissing ? "ROM source not in your library — needs " + main.set + ".rom (or " + main.set + ".zip for Jotego cores)" : isNgGame ? "Darksoft folder format, for the Mazamars312 core or NeoMillie" : "";
+    b.title = srcMissing ? "ROM source not in your library — needs " + mainSet + ".rom (or " + mainSet + ".zip for Jotego cores)" : isNgGame ? "Darksoft folder format, for the Mazamars312 core or NeoMillie" : "";
     b.style.visibility = window.PADB_SCANNING ? "hidden" : "";
     if (b._neo) b._neo.style.visibility = window.PADB_SCANNING ? "hidden" : "";
     if (b._opts) b._opts.style.visibility = (window.PADB_SCANNING && SD) ? "hidden" : "";
@@ -14936,7 +14951,8 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     const norm = s => String(s || "").toLowerCase().replace(/[^a-z0-9]/g, "");
     return versions.map(v => {
       const vpids = (v.cores || []).map(ppid).filter(p => gamePids.includes(p));
-      const sets = [v.set, ...(v.roms || [])].filter(Boolean);
+      const effSet = versionSet(g, v);
+      const sets = [effSet, ...(v.roms || [])].filter(Boolean);
       let installed = false, path = null;
       for (const p of (vpids.length ? vpids : gamePids)){
         const scan = scans.get(p), coreIds = coreIdsByPid.get(p);
@@ -14947,7 +14963,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
         const romPath = romPaths.find(x => sets.some(s => x.split("/").pop().toLowerCase() === String(s).toLowerCase() + ".rom"
           || x.split("/").pop().toLowerCase() === String(s).toLowerCase() + ".nes"
           || (x.split("/").pop().toLowerCase().startsWith(String(s).toLowerCase() + "-") && /\.rom$/i.test(x)))
-          || (VS_NES_PACKS[v.set] && x.split("/").pop().toLowerCase() === vsNesName(v).toLowerCase()));
+          || (VS_NES_PACKS[effSet] && x.split("/").pop().toLowerCase() === vsNesName(v).toLowerCase()));
         const romThere = !!romPath;
         const dirSet = sets.map(s => String(s).toLowerCase()).find(s => scan.dirs && scan.dirs.has(s));
         const jsonThere = [...versionJsonTitles(g, v), v.mtitle].filter(Boolean).some(t => jsonNames.has(norm(t)));
@@ -14959,7 +14975,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
         }
         // JSON + ROM de cette version, dossier Darksoft, ou ROM seule
         // sur une plateforme sans aucun JSON (core jsonless).
-        if (dirSet || (romThere && (jsonThere || !jsonNames.size || VS_NES_PACKS[v.set]))) {
+        if (dirSet || (romThere && (jsonThere || !jsonNames.size || VS_NES_PACKS[effSet]))) {
           installed = true;
           path = romPath ? "Assets/" + realPids.get(p) + "/" + romPath
             : "Assets/" + realPids.get(p) + "/common/" + dirSet + "/";
@@ -15019,19 +15035,19 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
           // version adds it to the Install selection without
           // making Remove target it.
           cb.checked = single || !anyInstalled || installed;
-          cb.dataset.set = v.set || "";
+          cb.dataset.set = versionSet(g, v) || "";
           const mainEl = document.createElement("span"); mainEl.className = "pp-vermain";
           const name = document.createElement("span"); name.className = "pp-vername";
           name.textContent = v.label || v.title || v.set || "Version";
           if (!single && v === main) name.textContent += " · main version";
           const meta = document.createElement("div"); meta.className = "pp-vermeta";
           const bits = [];
-          if (v.title && v.title !== v.label && v.title !== v.set) bits.push(v.title);
+          if (v.title && v.title !== v.label && v.title !== versionSet(g, v)) bits.push(v.title);
           if ((v.cores || []).length) bits.push(v.cores.join(", "));
           meta.textContent = bits.join(" · ");
-          if (v.set){
+          if (versionSet(g, v)){
             if (bits.length) meta.appendChild(document.createTextNode(" · "));
-            const code = document.createElement("code"); code.textContent = v.set;
+            const code = document.createElement("code"); code.textContent = versionSet(g, v);
             meta.appendChild(code);
           }
           mainEl.append(name, meta);
@@ -15077,9 +15093,9 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       CARD.games = CARD.games.filter(k => k !== cardKey);
       if (nowInst) CARD.games.push(cardKey);
       CARD.vers = CARD.vers || {}; CARD.paths = CARD.paths || {};
-      CARD.vers[cardKey] = [...new Set(states.filter(x => x.installed).map(x => x.v.set || g.set).filter(Boolean))];
+      CARD.vers[cardKey] = [...new Set(states.filter(x => x.installed).map(x => versionSet(g, x.v)).filter(Boolean))];
       const paths = {};
-      for (const x of states) if (x.installed && x.path) paths[x.coreId ? x.coreId + ":" + (x.v.set || "") : (x.v.set || "")] = x.path;
+      for (const x of states) if (x.installed && x.path) paths[x.coreId ? x.coreId + ":" + (versionSet(g, x.v) || "") : (versionSet(g, x.v) || "")] = x.path;
       if (Object.keys(paths).length) CARD.paths[cardKey] = paths; else delete CARD.paths[cardKey];
       try { localStorage.setItem("padb_card", JSON.stringify(CARD)); } catch (e) {}
     }
@@ -15448,10 +15464,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       const wanted = new Set();
       if (typeof DATA !== "undefined" && DATA) for (const g of DATA){
         if (ppid((g.platforms || [])[0] || "") !== wipe.dbPid) continue;
-        for (const v of (g.versions || [])){
-          if (v.set) wanted.add((v.set + ".rom").toLowerCase());
-          for (const stem of (v.roms || [])) wanted.add((stem + ".rom").toLowerCase());
-        }
+        for (const s of gameSets(g)) wanted.add((s + ".rom").toLowerCase());
       }
       let jsonCount = 0;
       // Capture avant suppression du dossier core : le garde-fou de
