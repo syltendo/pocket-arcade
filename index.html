@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&display=swap" rel="stylesheet">
-<meta name="description" content="Pocket Arcade: a searchable catalog of arcade games playable on the Analogue Pocket via openFPGA cores. One entry per game, with all its versions and every platform/core that runs it. Filter by genre, players, publisher, year, core and screen orientation.">
+<meta name="description" content="Pocket Arcade: a searchable catalog of arcade games playable on the Analogue Pocket via openFPGA cores. One entry per game, with all its variants and every platform/core that runs it. Filter by genre, players, publisher, year, core and screen orientation.">
 <script>try{var _t=localStorage.getItem("padb_theme");if(_t==="konami")_t="sf2";if(_t==="kon")_t="don";if(_t==="pit")_t="mak";if(_t==="inv")_t="capcom";if(["capcom","outrun","sf2","pacman","don","mak","dig","har","neogeo"].indexOf(_t)<0)_t="don";if(_t!=="capcom")document.documentElement.dataset.theme=_t;var _m=localStorage.getItem("padb_mode");if(_m!=="auto"&&_m!=="day"&&_m!=="night")_m="night";if(localStorage.getItem("padb_admin")!=="1")_m="night";document.documentElement.dataset.modePref=_m;document.documentElement.dataset.mode=(_m==="day"||(_m==="auto"&&matchMedia("(prefers-color-scheme: light)").matches))?"light":"dark";}catch(e){}</script>
 <style>
   :root{
@@ -841,13 +841,13 @@
   .go-actions .go-reset:hover:not(:disabled){border-color:var(--accent);color:var(--accent)}
   .go-actions .go-reset:disabled,.go-actions .go-save:disabled{opacity:.45;cursor:default}
   .go-actions .go-cancel{background:transparent;border-color:var(--line);color:var(--text)}
-  /* Left column (Version + DIP) scrolls on its own; the Pocket column
+  /* Left column (Variant + DIP) scrolls on its own; the Pocket column
      and the actions stay put (Syl, 2026-12-15). Desktop only: on
      mobile the stacked panel keeps scrolling as a whole. */
   @media (min-width:721px){
     .ask-panel.go-panel{display:flex;flex-direction:column;overflow:hidden}
     .go-layout{flex:1;min-height:0;align-items:stretch}
-    /* Version / core is a fixed header OUTSIDE the scroll area; only
+    /* Variant / core is a fixed header OUTSIDE the scroll area; only
        the DIP switches below it scroll (Syl, 2026-12-15). Sticky was
        not enough on his machine, so the column is a flex column with
        the scroll on the inner DIP container only. */
@@ -857,7 +857,7 @@
        scrollbar-gutter does not help there): give the scroll box a
        14px right padding lane for the bar, pulled back with a negative
        margin into the column padding so the selects keep their
-       alignment with Version / core and the bar sits clear of them,
+       alignment with Variant / core and the bar sits clear of them,
        before the divider. Classic scrollbars sit in the same lane. */
     .go-dipscroll{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:0 14px 6px 0;margin-right:-14px}
     .go-left{min-height:0;overflow:hidden}
@@ -1078,7 +1078,7 @@
 <header>
   <div class="headmain">
     <div class="titlerow"><h1><svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><rect x="13" y="3" width="38" height="58" rx="3" fill="#262c38" stroke="#4a5468" stroke-width="1.5"/><rect x="17" y="7" width="30" height="9" rx="2" fill="var(--accent)"/><rect x="17" y="20" width="30" height="17" rx="2" fill="#10131a"/><rect x="19.5" y="22.5" width="25" height="12" rx="1" fill="color-mix(in srgb,var(--accent) 72%,#fff)"/><polygon points="15,41 49,41 51,47 13,47" fill="#39404d"/><line x1="23" y1="44" x2="23" y2="39" stroke="#c6cfd9" stroke-width="2"/><circle cx="23" cy="37.5" r="2.6" fill="#d9534f"/><circle cx="36" cy="43.5" r="2.2" fill="var(--ok)"/><circle cx="43" cy="43.5" r="2.2" fill="#f5a623"/><rect x="24" y="51" width="16" height="7" rx="1" fill="#171b23"/></svg>Pocket <span class="title-accent">Arcade</span></h1><button id="aboutbtn" type="button" title="About Pocket Arcade" aria-label="About Pocket Arcade"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="8.6"/><line x1="12" y1="11" x2="12" y2="16" stroke-linecap="round"/><circle cx="12" cy="7.7" r="1.2" fill="currentColor" stroke="none"/></svg></button><button id="statsbtn" type="button" title="Statistics" aria-label="Statistics"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="5" y1="6" x2="14" y2="6" stroke-linecap="round"/><line x1="5" y1="12" x2="19" y2="12" stroke-linecap="round"/><line x1="5" y1="18" x2="10" y2="18" stroke-linecap="round"/></svg></button><span class="sitever" hidden></span></div>
-    <p class="sub">Every arcade game your Analogue Pocket can play through openFPGA – one entry per game, with all of its versions and every core that run it.</p>
+    <p class="sub">Every arcade game your Analogue Pocket can play through openFPGA – one entry per game, with all of its variants and every core that run it.</p>
   </div>
   <div id="authbox" hidden>
     <button id="auth-btn" type="button" title="Sign in">
@@ -1146,9 +1146,9 @@
   (e.g. a “Versus” category = versus; a simultaneous beat ’em up / shooter / platformer = co-op; simultaneous sports &amp; puzzle games = versus) — a derivation, not per-game documentation.
   Patreon cores are included and marked with a lock icon.
   Player counts are the arcade cabinet's: “(alternating)” means the players take turns instead of playing at the same time.
-  All versions of a game (regions, revisions, bootlegs, hacks) are grouped under a single entry.
-  “Home ports” are the home versions of the same game on consoles, handhelds and computers that also have an openFPGA core on the Pocket,
-  matched by exact title (arcade or regional name) against the MAME software lists, plus a short curated exceptions list — a home version is an adaptation, not the arcade original.
+  All variants of a game (regions, revisions, bootlegs, hacks) are grouped under a single entry.
+  “Home ports” are the home variants of the same game on consoles, handhelds and computers that also have an openFPGA core on the Pocket,
+  matched by exact title (arcade or regional name) against the MAME software lists, plus a short curated exceptions list — a home variant is an adaptation, not the arcade original.
   Screenshots and title screens: in-game snaps and title screens from the <a href="https://www.progettosnaps.net/snapshots/">progettoSNAPS</a> MAME collection, via <a href="https://github.com/libretro-thumbnails/MAME">libretro-thumbnails</a>, with additional screenshots from <a href="https://adb.arcadeitalia.net">Arcade Database</a>.<br>
   Gameplay videos (in the lightbox, for most games): trimmed from the classic MAME video-snaps collection preserved on the <a href="https://archive.org/details/uncompressed">Internet Archive</a>, re-encoded as short clips with their original game sound, streamed from Cloudflare R2 — the Autoplay button in the toolbar plays the videos of the current list one after another.
   Your lists (☆ on any game): sign in and they sync with your account on every device; as a guest they are stored only in this browser. Either way, a list's Share button sends it to someone or moves it to another device.
@@ -1930,10 +1930,10 @@ function cvGamesText(e){
     if (gameInstalled) installedGames++;
   }
   const gameWord = keys.length === 1 ? "game" : "games";
-  const versionWord = totalVersions === 1 ? "version" : "versions";
+  const variantWord = totalVersions === 1 ? "variant" : "variants";
   return coreInstalled
-    ? `${installedGames}/${keys.length} ${gameWord}, ${installedVersions}/${totalVersions} ${versionWord}`
-    : `${keys.length} ${gameWord}, ${totalVersions} ${versionWord}`;
+    ? `${installedGames}/${keys.length} ${gameWord}, ${installedVersions}/${totalVersions} ${variantWord}`
+    : `${keys.length} ${gameWord}, ${totalVersions} ${variantWord}`;
 }
 function cvFiltered(infos){
   const q = CV_QUERY.trim().toLowerCase();
@@ -2339,7 +2339,7 @@ function statsHtml(){
   const cor = grp(r => [...new Set((r.platforms || []).map(x => { const p = x.split(" \u00b7 ")[0]; return p === "NeoMillie" ? "Neo Geo" : p; }))]).slice(0, 8);
   const versions = DATA.reduce((n, r) => n + (r.versions || []).length, 0);
   const cores = visibleCoreCount();
-  return `<p class="count stats-counts"><b>${DATA.length}</b> games \u00b7 <b>${versions}</b> versions \u00b7 <b id="stats-cores">${cores}</b> cores</p><div class="stats-grid">` + sec("Games by decade", dec) + sec("Top genres", gen) + sec("Top publishers", pub) + sec("Most games per platform", cor) + "</div>";
+  return `<p class="count stats-counts"><b>${DATA.length}</b> games \u00b7 <b>${versions}</b> variants \u00b7 <b id="stats-cores">${cores}</b> cores</p><div class="stats-grid">` + sec("Games by decade", dec) + sec("Top genres", gen) + sec("Top publishers", pub) + sec("Most games per platform", cor) + "</div>";
 }
 function ensureAbout(){
   if ($("aboutmodal")) return;
@@ -2347,8 +2347,8 @@ function ensureAbout(){
   <div id="aboutmodal" hidden>
     <div class="af-card">
       <div class="af-head"><span>About Pocket Arcade</span></div>
-      <p>Pocket Arcade lists every arcade game playable on the Analogue Pocket through openFPGA \u2013 one entry per game, with all of its versions and every core that can run it. It currently covers <b id="ab-games"></b> games across <b id="ab-cores"></b> cores.</p>
-      <p>It is built for two things. <strong>Discovery</strong>: hundreds of arcade games are available on the Pocket, many of them tucked inside multi-game cores, and new cores are released all the time \u2013 browsing by genre, publisher, year or core surfaces games you didn't know you could play. <strong>Finding</strong>: when a game you want is one of dozens carried by a single core, Pocket Arcade tells you exactly which core runs it, and in which versions.</p>
+      <p>Pocket Arcade lists every arcade game playable on the Analogue Pocket through openFPGA \u2013 one entry per game, with all of its variants and every core that can run it. It currently covers <b id="ab-games"></b> games across <b id="ab-cores"></b> cores.</p>
+      <p>It is built for two things. <strong>Discovery</strong>: hundreds of arcade games are available on the Pocket, many of them tucked inside multi-game cores, and new cores are released all the time \u2013 browsing by genre, publisher, year or core surfaces games you didn't know you could play. <strong>Finding</strong>: when a game you want is one of dozens carried by a single core, Pocket Arcade tells you exactly which core runs it, and in which variants.</p>
       <p>Sign in to build your own lists and sync them across devices.</p>
       <h3>Managing your SD card</h3>
       <p>In Chrome or Edge, you can also manage your card right from this site: pick your SD card in the sidebar to see what is already on it, then install or remove cores and games, update cores, organize games into genre folders, and change platform images. Games install from your own ROM library \u2013 no ROMs are provided, but your MAME sets are converted for you, locally in your browser. This feature is experimental: keep a backup of your card.</p>
@@ -2447,7 +2447,7 @@ const _rhi = setInterval(() => { if (DATA.length) { clearInterval(_rhi); $("core
     else if (COREVIEW) { COREVIEW = null; COREF = ""; refreshListHead(); apply(); }
   });
   routeHash(); } }, 120);
-function westTip(r){ if (r.title_tip) return r.title_tip; return `Not a US arcade title \u2014 '${r.west || r.title}' is the name of the console versions.`; }
+function westTip(r){ if (r.title_tip) return r.title_tip; return `Not a US arcade title \u2014 '${r.west || r.title}' is the name of the console variants.`; }
 function westSpan(r){ return `<span class="westcon" data-tip="${esc(westTip(r))}">${esc(r.west)}</span>`; } // subtitle only: no info icon beside an unofficial western name (Syl, 2026-12-15)
 
 const LOCK_ICO = '<span class="pat-ico" title="Patreon core"><svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"/></svg></span>';
@@ -3499,7 +3499,7 @@ function arcadeVisualSvg(r, c, mapOverride, selectedKey, renamedMap, displayRati
     + `<circle class="go-stickball" cx="190" cy="468" r="34"/>`
     + `<text class="go-lab fixed" x="190" y="642" text-anchor="middle">${esc((c.stick || "Joystick").replace(" joystick", ""))}</text>`
     + (actions.length ? actionSvg
-      : `<text class="go-arcadenote" x="535" y="535">Choose an installed game / version</text><text class="go-arcadenote" x="535" y="558">to see its arcade controls.</text>`)
+      : `<text class="go-arcadenote" x="535" y="535">Choose an installed game / variant</text><text class="go-arcadenote" x="535" y="558">to see its arcade controls.</text>`)
     + `<text class="go-arcadenote" x="380" y="724">Prototype layout inferred from control labels — exact cabinets vary.</text>`
     + `</svg>`;
 }
@@ -3777,7 +3777,7 @@ async function openGameOptions(r, coreContext = null){
     return generalHtml + [...groups].map(([g, es]) =>
       `<optgroup label="${esc(g)}">${es.map(option).join("")}</optgroup>`).join("");
   };
-  const scopeName = s => s === 2 ? "this version" : s === 1 ? "whole core" : "not exposed";
+  const scopeName = s => s === 2 ? "this variant" : s === 1 ? "whole core" : "not exposed";
   const defOf = sec => sec ? settings.defs[sec[0]]?.[1] : null;
   const drafts = new Map();
   let activeC = { stick: "Joystick" }, defaultControls = {}, defaultDips = {},
@@ -3852,7 +3852,7 @@ async function openGameOptions(r, coreContext = null){
     ? (typeof window.pilotSdMounted === "function" && window.pilotSdMounted()
       ? "Whole-core settings. No installed game was found for this core on the SD card."
       : "Whole-core settings. Mount your SD card to list this core's installed games.")
-    : "Whole-core settings. Choose an installed game / version above for its controls and DIP switches.";
+    : "Whole-core settings. Choose an installed game / variant above for its controls and DIP switches.";
   const readOnlyHint = "Read-only: author defaults shown. Mount your SD card to edit and save these settings.";
   const currentHint = () => readOnly ? readOnlyHint
     : activeEntry._general ? generalHint : swapHint;
@@ -3864,7 +3864,7 @@ async function openGameOptions(r, coreContext = null){
     + (entries.some(e => e.input) ? `<div class="go-updatenote" data-goupdatenote>A core update may overwrite control remapping; DIP/options survive core updates.</div>` : "")
     + `</div>`
     + `</div>`
-    + `<div class="go-sec"><label class="go-version"><span>${coreContext ? "Settings for" : "Version / core"}</span><select data-goversion aria-label="${coreContext ? "Settings for" : "Version / core"}">${entryOptionsHtml()}</select></label>`
+    + `<div class="go-sec"><label class="go-version"><span>${coreContext ? "Settings for" : "Variant / core"}</span><select data-goversion aria-label="${coreContext ? "Settings for" : "Variant / core"}">${entryOptionsHtml()}</select></label>`
     + `<div class="go-dipscroll"><h4 data-godiphead>DIP switches / core options <span class="go-secscope" data-godipscope></span></h4><div class="go-grid" data-godips></div>`
     + `<div data-godisplaymodes></div>`
     + `<div class="go-src" data-gosrc></div><div class="go-src" data-gocard></div></div></div></div>`
@@ -4157,7 +4157,7 @@ async function openGameOptions(r, coreContext = null){
       : dmOver ? "Cores only support up to 16 display modes"
       : dmDirty && dmD.state.fileState !== "ok" ? "Display modes cannot be saved for this core"
       : !cardState?.mounted ? "Mount your SD card to save"
-      : settingsDirty && needsInstance && !cardState.instanceExists ? "Install this version on the SD card to save its settings"
+      : settingsDirty && needsInstance && !cardState.instanceExists ? "Install this variant on the SD card to save its settings"
       : !cardState.coreInstalled ? "Install this core on the SD card to save its settings"
       : dirty ? "Write these settings to the SD card" : "No changes to save";
     resetBtn.disabled = readOnly || saving || (selectedControl === null && !resetRequested
@@ -4623,7 +4623,7 @@ async function openGameOptions(r, coreContext = null){
       draft.savedDips = { ...draft.defaultDips, ...cardDips };
     if (!state.coreInstalled) notes.push("core not installed on card");
     else if ((entry.input?.[1] === 2 || entry.interact?.[1] === 2) && !state.instanceExists)
-      notes.push("this version is not installed on card");
+      notes.push("this variant is not installed on card");
     return notes.length
       ? `Card state read: ${[...new Set(notes)].join(", ")}.`
       : "SD mounted; no saved Presets/Settings state found for this entry — author defaults shown.";
@@ -4659,7 +4659,7 @@ async function openGameOptions(r, coreContext = null){
     const inScope = entry.input?.[1] || 0, dipScope = entry.interact?.[1] || 0;
     scopeBox.textContent = (entry._general ? "Whole core"
       : inScope === 2 || dipScope === 2
-      ? (inScope === 1 || dipScope === 1 ? "Version + whole core" : "This version")
+      ? (inScope === 1 || dipScope === 1 ? "Variant + whole core" : "This variant")
       : "Whole core") + (readOnly ? " · Read-only" : "");
     dipScopeBox.textContent = !entry._general && dipScope ? `· ${scopeName(dipScope)}` : "";
     srcBox.textContent = entry._general
@@ -6102,10 +6102,10 @@ function versionsTipHTML(r){
 function vcountText(r){
   const vs = versionsForView(r);
   const n = vs.length;
-  if (n === 1) return "1 version";
+  if (n === 1) return "1 variant";
   const cv = cardVersOf(r);
-  if (!cv) return `${n} versions`;
-  return `${vs.filter(v => vOnCard(r, v, cv)).length}/${n} versions`;
+  if (!cv) return `${n} variants`;
+  return `${vs.filter(v => vOnCard(r, v, cv)).length}/${n} variants`;
 }
 function cardCores(){ return (CARD && CARD.cores && Object.keys(CARD.cores).length) ? CARD.cores : null; }
 function coreInstall(pid){
@@ -6269,6 +6269,13 @@ async function scanCardInner(picked){
   DATA.forEach(r => {
     const k = keyOf(r);
     (r.versions || []).forEach(v => (v.roms || []).forEach(stem => {
+      // Annexes declared beside the ROM (ST-V BIOS, System 32
+      // EEPROM/config, Model 1 settings/cheats/input) never prove
+      // a game by themselves: Die Hard Arcade was the only ST-V
+      // game recognized, through its unique BIOS name, while the
+      // shared BIOS names were ambiguous and every .stv image was
+      // missed by the scan matcher below (Syl, 2026-12-18).
+      if (/bios|_(eeprom|u1cfg|settings|cheats|input)$/i.test(stem)) return;
       if (romAmb.has(stem)) return;
       const e = rom2ver[stem];
       if (e && e.k !== k) { delete rom2ver[stem]; romAmb.add(stem); return; }
@@ -6336,8 +6343,17 @@ async function scanCardInner(picked){
           if (t.length > bestLen && stem.startsWith(t) && !/^[0-9x]/.test(stem.slice(t.length))) { best = g.k; bestLen = t.length; }
         if (best) addEv(neoEv, best, null, path);
       }
-      const m = name.match(/^(.+)\.(zip|rom|nes)$/i);
-      if (m) { if (set2key[m[1].toLowerCase()]) note(m[1].toLowerCase(), path); else noteTitle(m[1], path); }
+      // Primary ROM images are not all .rom: EmDav ST-V writes
+      // <set>.stv and Chainy Model 1 writes <set>.bin (its .m1g
+      // companion and ST-V .stvcfg config alone prove nothing).
+      // Title matching stays limited to zip/rom/nes; the custom
+      // extensions count only on an exact MAME set stem, in the
+      // game's platform folder, with its instance JSON (below).
+      const m = name.match(/^(.+)\.(zip|rom|nes|stv|bin)$/i);
+      if (m) {
+        if (set2key[m[1].toLowerCase()]) note(m[1].toLowerCase(), path);
+        else if (/^(zip|rom|nes)$/i.test(m[2])) noteTitle(m[1], path);
+      }
       const rm = name.match(/^(.+)\.[a-z0-9]+$/i);
       if (rm && !/\.(json|neo|mlz)$/i.test(name)) noteRom(rm[1].toLowerCase(), path);
     } else if (inCommon) { if (set2key[name.toLowerCase()]) note(name.toLowerCase(), path, true); else noteTitle(name, path, true); }
@@ -6467,7 +6483,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-18 14:23";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-18 14:54";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
 // The version used to live only in the Games table Screenshot header:
 // invisible in the Cores view, in grid mode, and with the Screenshot
 // column hidden (Syl, 2026-12-16: "je vois plus le numéro de version").
@@ -9036,7 +9052,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
                && data.length === 524288 && crc32hex(data) === "5d384c3b"))
         // Gang Wars : chip graphique C1 precoce accepte par le
         // packer de l'auteur (meme socket/taille, CRC alternatif).
-        throw new Error("CRC mismatch for " + name + " — the zip part does not match the recipe (wrong MAME set version?)");
+        throw new Error("CRC mismatch for " + name + " — the zip part does not match the recipe (wrong MAME set variant?)");
       usedCrcs.add(crc32hex(data));
       return data;
     };
@@ -9300,7 +9316,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
         for (const d of cands) if (await sha1Hex(d) === String(part.sha1 || "").toLowerCase()) matches.push(d);
         if (!matches.length){
           L("Missing/wrong ROM member " + part.member + " for " + main.set
-            + " in " + foundZips.join(" + ") + " — wrong MAME set version?", "err");
+            + " in " + foundZips.join(" + ") + " — wrong MAME set variant?", "err");
           return null;
         }
         if (matches.some(d => d.some((b, i) => b !== matches[0][i]))){
@@ -9447,12 +9463,13 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       }
       if (!/rom_builder\.exe$/i.test(name)) continue;
       const text = new TextDecoder("latin1").decode(data);
-      const re = /"output":\s*"([^"]+)"[\s\S]*?"recipe":\s*("(?:[^"\\]|\\.)*")/g;
+      const re = /"output":\s*"([^"]+)"([\s\S]*?)"recipe":\s*("(?:[^"\\]|\\.)*")/g;
       let m;
       while ((m = re.exec(text))){
         if (m[1].toLowerCase() === romName.toLowerCase()){
           try {
-            let recipe = JSON.parse(m[2]);
+            let recipe = JSON.parse(m[3]);
+            const archives = [...m[2].matchAll(/"([a-z0-9_]+\.zip)"/gi)].map(x => x[1].toLowerCase());
             if (!/<rom[^>]*index=/.test(recipe))
               recipe = recipe.replace(/<rom(\s|>)/, '<rom index="0" zip="' + romName.replace(/\.rom$/i, ".zip") + '"$1');
             // Champs du manifest apres la recette : taille finale,
@@ -9475,7 +9492,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
                   layout: num("layout"), half: num("half"), invert: num("invert") || 0,
                   dips: [+dipsM[1], +dipsM[2], +dipsM[3]], flip: num("flip") || 0 }
               : null;
-            return { recipe, patches: [], size: num("size"), legacySize: num("legacy_size"), header: str("header"),
+            return { recipe, patches: [], archives, size: num("size"), legacySize: num("legacy_size"), header: str("header"),
                      sha256: seta ? null : str("sha256"), payloadMd5: str("payload_md5"),
                      assetDir: assetM ? assetM[1] : null, seta };
           } catch (e) { return null; }
@@ -9506,7 +9523,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     if (!expect) return true;
     expect = { ...expect, sizeExact: apfSize(expect.sizeExact), sizeMax: apfSize(expect.sizeMax) };
     if (expect.sizeExact && bytes.length !== expect.sizeExact){
-      L("ROM size mismatch for " + romName + ": the core expects exactly " + expect.sizeExact.toLocaleString("en-US") + " bytes, got " + bytes.length.toLocaleString("en-US") + " — not written. Wrong MAME set version, or this ROM needs the core author's builder.", "err");
+      L("ROM size mismatch for " + romName + ": the core expects exactly " + expect.sizeExact.toLocaleString("en-US") + " bytes, got " + bytes.length.toLocaleString("en-US") + " — not written. Wrong MAME set variant, or this ROM needs the core author's builder.", "err");
       return false;
     }
     if (expect.sizeMax && bytes.length > expect.sizeMax){
@@ -9516,7 +9533,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     if (expect.md5){
       const actual = md5hex(bytes);
       if (actual !== expect.md5.toLowerCase()){
-        L("ROM MD5 mismatch for " + romName + " (" + actual + " vs expected " + expect.md5.toLowerCase() + ") — not written. Wrong MAME set version?", "err");
+        L("ROM MD5 mismatch for " + romName + " (" + actual + " vs expected " + expect.md5.toLowerCase() + ") — not written. Wrong MAME set variant?", "err");
         return false;
       }
     }
@@ -10033,7 +10050,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     out[out.length - 2] = checksum & 255;
     out[out.length - 1] = checksum >> 8;
     if (await sha256hex(out) !== "912b5399c7c67c7f94f1c097d94539988e7f6ec53a2b7baa69f23d95d395dca0")
-      return fail("Final B.Rap Boys ROM SHA-256 mismatch — not written. Wrong MAME set version?");
+      return fail("Final B.Rap Boys ROM SHA-256 mismatch — not written. Wrong MAME set variant?");
     return out;
   }
   // MRA embarque dans la release (HarpMudd, antongale, plasticbugs...) :
@@ -10226,6 +10243,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     // l'un ni l'autre) et repli si la release telechargee ne la
     // contient pas. Le MRA declare nemesis.zip, convertFromMame
     // cherche aussi gradius.zip (set split) et verifie les CRC.
+    "bazset.Rally2": { base: "https://raw.githubusercontent.com/bazset/OpenFPGA_BAZSET/main/Great_1000_Miles_Rally_2/mra/", files: { gtmr2: "gtmr2a.mra", gtmr2a: "gtmr2a.mra" }, expect: { gtmr2: [43122688, "f9f4f41eeeaf690ee1ebbb1c21a45a8a23303952cd918dbff18ed7f5819fa280"], gtmr2a: [43122688, "f9f4f41eeeaf690ee1ebbb1c21a45a8a23303952cd918dbff18ed7f5819fa280"] } },
     "syltendo.gradius": { zip: "https://github.com/syltendo/openfpga-gradius/releases/download/v0.2.4/gradius-pocket-v0.2.4.zip", files: { gradius: "Assets/gradius/syltendo.gradius/Gradius (Japan, ROM version).mra" }, expect: { gradius: [336384, "391c5cb4a93dc0c45a90d404d0d515c4553b1019e33b87298fdc4fa4f59dcde6"] } },
   // Salamander (syltendo, v0.1.0, 2026-12-17) : les 5 versions du
   // core, recettes MRA du zip de release. Les MRA ne declarent pas
@@ -10439,7 +10457,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       if (matches.length !== 1) throw new Error(chip.name + ": expected precisely one root ZIP member, found " + matches.length);
       const data = matches[0];
       if (data.length !== chip.size || crc32hex(data) !== chip.crc || await sha1Hex(data) !== chip.sha1)
-        throw new Error(chip.name + ": size, CRC32 or SHA-1 mismatch — wrong MAME set version?");
+        throw new Error(chip.name + ": size, CRC32 or SHA-1 mismatch — wrong MAME set variant?");
       out.set(data, chip.offset);
     }
     return { bytes: out, asmMd5: null };
@@ -10632,12 +10650,13 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
         try { mraText = await fetchMra(main.parentTitle, main.parentTitle); derived = true; }
         catch (e2){ L("MRA recipe not found for this game (" + e.message + ").", "err"); return null; }
         mraText = mraText.replace(/\sasm_md5="[^"]*"/, "");
-        L("No recipe for this version — deriving it from " + main.parentTitle + " (same board layout).");
+        L("No recipe for this variant — deriving it from " + main.parentTitle + " (same board layout).");
         }
       }
     }
     const zipNames = new Set(mraZipNames(mraText, main));
     if (main.set) zipNames.add((main.set + ".zip").toLowerCase());
+    for (const z of (givenRecipe && givenRecipe.archives) || []) zipNames.add(String(z).toLowerCase());
     // Split sets : la recette peut nommer un clone/parent dont les
     // chips vivent dans son propre zip (Bosconian : recette bosco3,
     // version DB bosco, bibliotheque split sans zip fusionne).
@@ -10757,7 +10776,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
             partsMd5: !!(givenRecipe && givenRecipe.partsMd5),
             nvFill: !!(givenRecipe && givenRecipe.nvFill) });
       if (givenRecipe && givenRecipe.partsMd5 && res.md5Attr && res.partsMd5 !== res.md5Attr)
-        throw new Error("parts MD5 mismatch (" + res.partsMd5 + " vs " + res.md5Attr + ") — wrong MAME set version?");
+        throw new Error("parts MD5 mismatch (" + res.partsMd5 + " vs " + res.md5Attr + ") — wrong MAME set variant?");
       if (givenRecipe && givenRecipe.partsMd5 && res.md5Attr) res.partsMd5Verified = true;
       // asm_md5 (recettes Pocket) porte sur l'assemblage rom
       // index 0 AVANT le transform (repack Technos, padding
@@ -10771,7 +10790,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       if (givenRecipe && givenRecipe.transform && res.asmMd5 && res.asmMd5 !== "None"){
         const actual = md5hex(res.bytes);
         if (actual !== res.asmMd5.toLowerCase())
-          throw new Error("assembled ROM does not match the recipe MD5 (" + actual + " vs " + res.asmMd5 + ") — wrong MAME set version?");
+          throw new Error("assembled ROM does not match the recipe MD5 (" + actual + " vs " + res.asmMd5 + ") — wrong MAME set variant?");
         res.asmMd5Verified = true;
       }
       if (givenRecipe && givenRecipe.transform === "technos")
@@ -10805,7 +10824,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
         // de la recette) : controle inapplicable, on saute.
         const cloneIdx = zipMapNames.indexOf((main.set + ".zip").toLowerCase());
         if (cloneIdx < 0 && !main._mraSubstitutions){
-          L("No recipe for this version and no " + main.set + ".zip to derive it from — not written.", "err");
+          L("No recipe for this variant and no " + main.set + ".zip to derive it from — not written.", "err");
           return null;
         }
         if (cloneIdx >= 0){
@@ -10824,7 +10843,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       // Builder Python bazset : MD5 du programme combine AVANT le
       // patch de substitution (ex. Gorf raw[0x33fb]=0x14).
       if (info && info.prePatchMd5 && md5hex(res.bytes) !== info.prePatchMd5){
-        L("Assembled program does not match the builder MD5 (" + md5hex(res.bytes) + " vs " + info.prePatchMd5 + ") — wrong MAME set version?", "err");
+        L("Assembled program does not match the builder MD5 (" + md5hex(res.bytes) + " vs " + info.prePatchMd5 + ") — wrong MAME set variant?", "err");
         return null;
       }
       for (const [off, val] of patches) res.bytes[off] = val;
@@ -10848,14 +10867,14 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     if (info && info.sha256 && !info.header){
       const actual = await sha256hex(res.bytes);
       if (actual && actual !== info.sha256.toLowerCase()){
-        L("Assembled ROM does not match the recipe SHA-256 (" + actual + " vs " + info.sha256.toLowerCase() + ") — wrong MAME set version?", "err");
+        L("Assembled ROM does not match the recipe SHA-256 (" + actual + " vs " + info.sha256.toLowerCase() + ") — wrong MAME set variant?", "err");
         return null;
       }
       L("Assembled " + main.set + ".rom (" + res.bytes.length.toLocaleString("en-US") + " bytes" + (actual ? ", SHA-256 verified" : "; SHA-256 unavailable in this browser") + ").", "ok");
     } else if (info && info.payloadMd5){
       const actual = md5hex(res.bytes);
       if (actual !== info.payloadMd5.toLowerCase()){
-        L("Assembled ROM does not match the recipe payload MD5 (" + actual + " vs " + info.payloadMd5.toLowerCase() + ") — wrong MAME set version?", "err");
+        L("Assembled ROM does not match the recipe payload MD5 (" + actual + " vs " + info.payloadMd5.toLowerCase() + ") — wrong MAME set variant?", "err");
         return null;
       }
       L("Assembled " + main.set + ".rom (" + res.bytes.length.toLocaleString("en-US") + " bytes, MD5 verified).", "ok");
@@ -10870,7 +10889,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     } else if (res.asmMd5 && res.asmMd5 !== "None"){
       const actual = md5hex(res.bytes);
       if (actual !== res.asmMd5.toLowerCase()){
-        L("Assembled ROM does not match the recipe MD5 (" + actual + " vs " + res.asmMd5 + ") — wrong MAME set version?", "err");
+        L("Assembled ROM does not match the recipe MD5 (" + actual + " vs " + res.asmMd5 + ") — wrong MAME set variant?", "err");
         return null;
       }
       L("Assembled " + main.set + ".rom (" + res.bytes.length.toLocaleString("en-US") + " bytes, MD5 verified).", "ok");
@@ -11176,7 +11195,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     }
     const hash = await sha256hex(img);
     if (hash !== cfg.imageSha256.toLowerCase()){
-      L("Packed SSV image does not match the author's tested one (SHA-256 " + hash + ") — not written. Wrong MAME set version?", "err");
+      L("Packed SSV image does not match the author's tested one (SHA-256 " + hash + ") — not written. Wrong MAME set variant?", "err");
       return null;
     }
     L("Assembled " + game + ".rom (" + img.length.toLocaleString("en-US") + " bytes, all " + cfg.chips.length + " chips CRC32 verified, SHA-256 verified).", "ok");
@@ -11274,7 +11293,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     put(parts[parts.length - 1]);
     const hash = await sha256hex(img);
     if (pos !== img.length || hash !== expM[1]){
-      L("Packed Capcom ZN-1 image does not match the author's tested one (SHA-256 " + hash + ") — not written. Wrong MAME set version?", "err");
+      L("Packed Capcom ZN-1 image does not match the author's tested one (SHA-256 " + hash + ") — not written. Wrong MAME set variant?", "err");
       return null;
     }
     L("Assembled " + game + ".rom (" + img.length.toLocaleString("en-US") + " bytes, all " + need.size + " chips CRC32 verified, SHA-256 verified).", "ok");
@@ -11359,7 +11378,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     for (const buf of regionBufs){ img.set(buf, pos); pos += buf.length; }
     const hash = await sha256hex(img);
     if (hash !== cfg.sha256.toLowerCase()){
-      L("Packed Sega X Board image does not match the author's tested one (SHA-256 " + hash + ") — not written. Wrong MAME set version?", "err");
+      L("Packed Sega X Board image does not match the author's tested one (SHA-256 " + hash + ") — not written. Wrong MAME set variant?", "err");
       return null;
     }
     L("Assembled " + game + ".rom (" + img.length.toLocaleString("en-US") + " bytes, all " + chips.length + " chips CRC32 verified, SHA-256 verified).", "ok");
@@ -11416,7 +11435,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     const hash = await sha256hex(img);
     if (img.length !== cfg[1] || hash !== cfg[2].toLowerCase()){
       L("Packed Sega Y Board image does not match the author's tested one ("
-        + img.length.toLocaleString("en-US") + " bytes, SHA-256 " + hash + ") — not written. Wrong MAME set version?", "err");
+        + img.length.toLocaleString("en-US") + " bytes, SHA-256 " + hash + ") — not written. Wrong MAME set variant?", "err");
       return null;
     }
     L("Assembled " + game + ".rom (" + img.length.toLocaleString("en-US") + " bytes, every chip CRC32 verified, SHA-256 verified).", "ok");
@@ -12319,7 +12338,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       if (core.coreId === "McNast13.NamcoSystem11" || core.coreId === "McNast13.Tekken3"){
         const isT3 = core.coreId === "McNast13.Tekken3";
         const set = isT3 ? "tekken3" : s11SetFor(main);
-        if (!set){ L("No conversion recipe for this version.", "err"); return null; }
+        if (!set){ L("No conversion recipe for this variant.", "err"); return null; }
         const spec = isT3 ? null : S11_TABLES[set];
         const zipSets = isT3 ? ["tekken3"] : [set, spec[1], "namcoc76"];
         const idx = await zipEntriesForSets(zipSets, L, prog);
@@ -12337,11 +12356,11 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
           for (const [name, [crc, size]] of Object.entries(TEKKEN3_PARTS)) P[name] = chip(name, crc, size);
           const h8src = P["tet1vere.11s"];
           if (h8src.subarray(0x40000).some(b => b !== 0xFF))
-            throw new Error("tet1vere.11s: expected 0xFF above 256 KB — wrong MAME set version?");
+            throw new Error("tet1vere.11s: expected 0xFF above 256 KB — wrong MAME set variant?");
           const h8 = new Uint8Array(0x40000);
           for (let i = 0; i < 0x20000; i++){ h8[2 * i] = h8src[2 * i + 1]; h8[2 * i + 1] = h8src[2 * i]; }
           if (!(h8[0] === 0 && h8[1] === 0 && h8[2] === 1 && h8[3] === 0))
-            throw new Error("Tekken 3 H8 reset vector mismatch — wrong MAME set version?");
+            throw new Error("Tekken 3 H8 reset vector mismatch — wrong MAME set variant?");
           built.push(["rom_0.bin", 1, interleave2(P["tet2vere1.2e"], P["tet2vere1.2j"])]);
           built.push(["rom_1.bin", 2, new Uint8Array([0x14, 0, 0, 0])]);
           built.push(["rom_3.bin", 4, concatBytes([interleave2(P["tet1rom0l.6"], P["tet1rom0u.9"]), interleave2(P["tet1rom1l.7"], P["tet1rom1u.10"])])]);
@@ -12433,7 +12452,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
           const bytes = concatBytes(chunks);
           if (bytes.length !== im.size) throw new Error(kind + " size mismatch");
           if (await sha256hex(bytes) !== im.sha256)
-            throw new Error(kind + " image does not match the author's tested SHA-256 — wrong MAME set version?");
+            throw new Error(kind + " image does not match the author's tested SHA-256 — wrong MAME set variant?");
           out.push({ parts: ["Assets", pid, "common", main.set + "_" + kind + ".bin"],
             bytes, size: bytes.length, kind: "rom", sha256: im.sha256 });
         }
@@ -12619,7 +12638,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
               } else img.set(chip.subarray(0, Math.min(size, e.size - offset)), offset);
             }
             if (await sha256hex(img) !== e.sha256.toLowerCase())
-              throw new Error(label + " does not match the author's tested SHA-256 — wrong MAME set version?");
+              throw new Error(label + " does not match the author's tested SHA-256 — wrong MAME set variant?");
             L("Assembled " + label + " (" + img.length.toLocaleString("en-US")
               + " bytes, all " + e.chips.length + " chips CRC32 verified, SHA-256 verified).", "ok");
             return img;
@@ -13352,9 +13371,12 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   }
 
   const coreInstallDecisions = new Map();
-  function errCapture(logFn){
+  function errCapture(logFn, holdErrors){
     const errs = [];
-    return { errs, log: (msg, cls) => { if (cls === "err") errs.push(msg); logFn(msg, cls); } };
+    return { errs, log: (msg, cls) => {
+      if (cls === "err"){ errs.push(msg); if (holdErrors) return; }
+      logFn(msg, cls);
+    } };
   }
   function installFailedPopup(title, errs){
     const lines = errs.filter(m => !/install skipped|Install incomplete/.test(m));
@@ -13380,10 +13402,10 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       installFailedPopup(g.title + (vs[0].label ? " — " + vs[0].label : ""), [reason]);
       return;
     }
-    const head = n + " versions of " + g.title + " were not installed"
+    const head = n + " variants of " + g.title + " were not installed"
       + (attempted && attempted > n ? " (" + (attempted - n) + " installed)." : ".");
     const sections = [...groups.entries()].map(([reason, vs]) =>
-      vs.map(v => "• " + (v.label || v.title || v.set || "Version")
+      vs.map(v => "• " + (v.label || v.title || v.set || "Variant")
         + (v.set && v.label ? " (" + v.set + ")" : "")).join("\n")
       + "\n" + reason);
     askAlert(head + "\n\n" + sections.join("\n\n"));
@@ -13568,6 +13590,17 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       // titre exact du profil, dans common/ (pas <set>.rom).
       const profile = galaxianHwProfile(files, main.set);
       if (profile) romName = profile.title + ".rom";
+    }
+    if (core.coreId.startsWith("bazset.") && main.title){
+      // Certains builders bazset lisibles nomment la sortie par le
+      // titre exact, sans recette <set>.rom (Rally2 : la variante
+      // principale set:null herite gtmr2, mais l'auteur produit
+      // "Great 1000 Miles Rally 2.rom"). Le manifeste auteur tranche :
+      // titre seulement si sa recette existe et celle du set non.
+      const titleRom = main.title + ".rom";
+      if (titleRom.toLowerCase() !== String(romName || "").toLowerCase()
+          && bazsetRecipe(files, titleRom) && !bazsetRecipe(files, romName))
+        romName = titleRom;
     }
     if (!romName){
       // Ni set de version ni set de jeu : le data.json du core fixe
@@ -13803,7 +13836,16 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       // Alpha96V, longue traine) : meme garde-fou exact.
       {
         const re2 = remoteEntryFor(core.coreId);
-        const exp2 = re2 && re2.expect && (re2.expect[main.set]
+        // L'attente suit la meme cle que la recette (remoteMra) :
+        // le stem ROM reel de l'instance prime sur le set fusionne
+        // (Puzzli 2 : instance Taiwan puzzli2-tw.rom, set puzzli2 —
+        // sinon la ROM TW assemblee etait comparee au SHA WORLD).
+        const romStem2 = (romName || "").replace(/\.[^.]+$/, "").toLowerCase();
+        const recipeKey2 = re2 && re2.files
+          ? [romStem2, main.set, ...(main.roms || [])].find(k => k && re2.files[k])
+          : null;
+        const exp2 = re2 && re2.expect && (recipeKey2 ? re2.expect[recipeKey2]
+          : re2.expect[main.set]
           || (main.roms || []).map(r => re2.expect[r]).find(Boolean));
         if (exp2 && exp2[0])
           expect = { ...(expect || {}), sizeExact: exp2[0], sizeMax: exp2[0], sha256: exp2[1] || null };
@@ -14276,7 +14318,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
         const failedErrs = [];
         for (const cand of candidates){
           if (cand !== candidates[0]) L("Trying the " + cand.set + " variant instead, which your library may hold…");
-          const cap = errCapture(L);
+          const cap = errCapture(L, true);
           let b = await convertFromMame({ ...main, set: cand.set }, cap.log, cand.info);
           if (b && cand.info.header && cand.info.size && b.length < cand.info.size){
             const fin = await finalizeBazsetRom(b, cand.info, cand.slot && cand.slot.md5);
@@ -14284,7 +14326,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
               L("Core header added (" + (fin.length - b.length) + " bytes, checksum verified) — " + fin.length.toLocaleString("en-US") + " bytes total.", "ok");
               b = fin;
             } else {
-              cap.log("This core's ROM header/trailer did not verify against the recipe checksum (expected " + cand.info.size.toLocaleString("en-US") + " bytes, assembled payload " + b.length.toLocaleString("en-US") + ") — not written. Wrong MAME set version, or build it with the core author's ROM Builder and put the ready .rom in your library.", "err");
+              cap.log("This core's ROM header/trailer did not verify against the recipe checksum (expected " + cand.info.size.toLocaleString("en-US") + " bytes, assembled payload " + b.length.toLocaleString("en-US") + ") — not written. Wrong MAME set variant, or build it with the core author's ROM Builder and put the ready .rom in your library.", "err");
               b = null;
             }
           }
@@ -14294,7 +14336,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
               L("ST69 container built (sprite prepack + header, payload SHA-256 verified) — " + fin.length.toLocaleString("en-US") + " bytes total.", "ok");
               b = fin;
             } else {
-              cap.log("Seta ST69 prepack did not verify against the recipe payload SHA-256 (expected " + cand.info.size.toLocaleString("en-US") + " bytes, assembled payload " + b.length.toLocaleString("en-US") + ") — not written. Wrong MAME set version, or build it with the core author's ROM Builder and put the ready .rom in your library.", "err");
+              cap.log("Seta ST69 prepack did not verify against the recipe payload SHA-256 (expected " + cand.info.size.toLocaleString("en-US") + " bytes, assembled payload " + b.length.toLocaleString("en-US") + ") — not written. Wrong MAME set variant, or build it with the core author's ROM Builder and put the ready .rom in your library.", "err");
               b = null;
             }
           }
@@ -14311,6 +14353,30 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
           }
           if (b){ bytes = b; chosen = cand; break; }
           failedErrs.push(...cap.errs);
+        }
+        if (!bytes){
+          // Le manifeste builder peut ne nommer qu'une archive
+          // (Rally2 : gtmr2.zip) alors que la recette MRA auteur
+          // accepte aussi le clone split (gtmr2a.zip). Repli exact
+          // seulement, erreurs tenues comme les candidates bazset.
+          const remoteRecipe = await remoteMra(core.coreId,
+            { ...main, romStem: (romName || "").replace(/\.[^.]+$/, "").toLowerCase() }, g);
+          if (remoteRecipe){
+            L("Trying the core author's MRA recipe instead…");
+            const cap = errCapture(L, true);
+            let b = await convertFromMame(main, cap.log, { recipe: remoteRecipe });
+            const info = candidates[0].info;
+            if (b && info.size && b.length !== info.size){
+              cap.log("Assembled ROM size mismatch for " + romName + ": the core author's recipe expects " + info.size.toLocaleString("en-US") + " bytes, got " + b.length.toLocaleString("en-US") + " — not written.", "err");
+              b = null;
+            }
+            if (b && info.sha256 && await sha256hex(b) !== info.sha256.toLowerCase()){
+              cap.log("Assembled ROM does not match the recipe SHA-256 — wrong MAME set variant?", "err");
+              b = null;
+            }
+            if (b){ bytes = b; chosen = candidates[0]; }
+            else failedErrs.push(...cap.errs);
+          }
         }
         if (!bytes) for (const e of failedErrs) L(e, "err");
         if (bytes && chosen){
@@ -14373,21 +14439,21 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
             bytes = fin;
           } else if (fin !== false) {
             L("The " + core.coreId + " container did not verify against the author's SHA-256 (assembled payload "
-              + bytes.length.toLocaleString("en-US") + " bytes) — not written. Wrong MAME set version, or build it with the core author's ROM Builder and put the ready .rom in your library.", "err");
+              + bytes.length.toLocaleString("en-US") + " bytes) — not written. Wrong MAME set variant, or build it with the core author's ROM Builder and put the ready .rom in your library.", "err");
             bytes = null;
           } else bytes = null;
         }
         if (bytes && expect && expect.sha256){
           const actual = await sha256hex(bytes);
           if (actual !== expect.sha256){
-            L("Assembled ROM does not match the author's tested one (SHA-256 " + actual + ") — not written. Wrong MAME set version?", "err");
+            L("Assembled ROM does not match the author's tested one (SHA-256 " + actual + ") — not written. Wrong MAME set variant?", "err");
             bytes = null;
           } else L("Author SHA-256 verified.", "ok");
         }
         if (bytes && hackExpect && hackExpect.sha256){
           const actual = await sha256hex(bytes);
           if (actual !== hackExpect.sha256){
-            L("Assembled ROM does not match the hack pack author's tested one (SHA-256 " + actual + ") — not written. Wrong MAME set version?", "err");
+            L("Assembled ROM does not match the hack pack author's tested one (SHA-256 " + actual + ") — not written. Wrong MAME set variant?", "err");
             bytes = null;
           } else L("Hack pack SHA-256 verified.", "ok");
         }
@@ -14658,6 +14724,16 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   function versionSet(g, v){
     return (v && v.set) || (v && v === (g.versions || [])[0] ? g.set : null) || null;
   }
+  // ROM nommee par le titre exact : Galaxian Hardware (toutes ses
+  // variantes) et variantes principales set:null dont le builder
+  // auteur produit "<titre>.rom" (Rally2). Meme identite pour
+  // detection, popup variantes et Remove.
+  function titleRomNames(g, versions){
+    const galaxian = (g.platforms || []).some(p => String(p).includes("GalaxianHardware"));
+    return [...new Set((versions || g.versions || [])
+      .filter(v => v && v.title && (galaxian || !v.set))
+      .map(v => v.title + ".rom"))];
+  }
   function gameSets(g){
     return [...new Set([g.set, ...(g.versions || []).flatMap(v => [versionSet(g, v), ...(v.roms || [])])].filter(Boolean))];
   }
@@ -14696,8 +14772,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     if (jsonThere && jsonNames.size === 1 && romNames.some(n => /\.(rom|c2)$/i.test(n))) return true;
     const romThere = sets.some(s => romNames.includes(s.toLowerCase() + ".rom") || romNames.includes(s.toLowerCase() + ".c2") || romNames.includes(s.toLowerCase() + ".nes") || (scan.dirs && scan.dirs.has(s.toLowerCase())))
       || (g.versions || []).some(v => VS_NES_PACKS[v.set] && romNames.includes(vsNesName(v).toLowerCase())) || romNames.some(n => sets.some(s => n.startsWith(s.toLowerCase() + "-")) && /\.(rom|c2)$/i.test(n))
-      || ((g.platforms || []).some(p => String(p).includes("GalaxianHardware"))
-        && (g.versions || []).some(v => romNames.some(n => n.toLowerCase() === (v.title + ".rom").toLowerCase())));
+      || titleRomNames(g).some(t => romNames.includes(t.toLowerCase()));
     if (jsonThere && romThere) return true;
     // Vs. .nes dans common/_arcade/ (ancien common/ aussi) : pas d'instance.
     if (romThere && (g.versions || []).some(v => VS_NES_PACKS[v.set])
@@ -14726,8 +14801,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     const romThere = sets.some(s => romNames.includes(s.toLowerCase() + ".rom") || romNames.includes(s.toLowerCase() + ".c2") || romNames.includes(s.toLowerCase() + ".nes"))
       || (g.versions || []).some(v => VS_NES_PACKS[v.set] && romNames.includes(vsNesName(v).toLowerCase()))
       || romNames.some(n => sets.some(s => n.startsWith(s.toLowerCase() + "-")) && /\.rom$/i.test(n))
-      || ((g.platforms || []).some(p => String(p).includes("GalaxianHardware"))
-        && (g.versions || []).some(v => romNames.some(n => n.toLowerCase() === (v.title + ".rom").toLowerCase())));
+      || titleRomNames(g).some(t => romNames.includes(t.toLowerCase()));
     const jsonCount = scopedPaths(scan.jsonPathList || Object.values(scan.jsonPaths || {}), coreIds, false, true).length;
     const vsNesThere = romThere && (g.versions || []).some(v => VS_NES_PACKS[v.set]) && romNames.some(n => n.endsWith(".nes"));
     if (!romThere || (jsonCount && !vsNesThere)) return false;
@@ -14786,8 +14860,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     const sel = Array.isArray(selectedVersions) && selectedVersions.length ? selectedVersions : null;
     const romNames = [...new Set((sel ? sel.flatMap(v => [versionSet(g, v), ...(v.roms || [])])
       : gameSets(g)).filter(Boolean).map(s => s + ".rom")
-      .concat(core && core.coreId === "bazset.GalaxianHardware"
-        ? (sel || g.versions || [main]).map(v => v.title + ".rom") : [])
+      .concat(titleRomNames(g, sel || g.versions || [main]))
       .concat((sel || g.versions || [main]).filter(v => VS_NES_PACKS[versionSet(g, v)])
         .flatMap(v=>[vsNesName(v),versionSet(g, v)+".nes"])))];
     const removed = [];
@@ -15535,7 +15608,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     } finally { btn.disabled = false; }
   }
 
-  // Include alternative versions (Syl, 2026-12-18): one persistent
+  // Include alternative variants (Syl, 2026-12-18): one persistent
   // preference in the Install/Manage popup. Unset keeps the old
   // behaviour (alternatives selected on a fresh install, absent
   // versions unselected in Manage); an explicit choice then applies
@@ -15665,7 +15738,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       const cores = VC_PROTO_CORES.filter(c => states.some(x => x.coreId === c.coreId));
       const scopedCore = scopePid ? cores.find(c => c.pid === scopePid) : null;
       const pop = openPilotPopup(scopedCore
-        ? "Versions — " + g.title + " · " + scopedCore.label
+        ? "Variants — " + g.title + " · " + scopedCore.label
         : "Choose a core — " + g.title,
         [{ label: "Cancel" }], () => finish(null));
       const titleEl = pop.panel.querySelector(".pp-head h3");
@@ -15746,7 +15819,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
           const core = cores.find(c => c.coreId === selectedCoreId);
           const coreMissing = !coreStates().some(x => x.coreInstalled);
           summary.textContent = installN
-            ? "Selected: " + installN + (installN === 1 ? " version" : " versions")
+            ? "Selected: " + installN + (installN === 1 ? " variant" : " variants")
               + " on " + core.label
               + (coreMissing ? " · Install will install this core first." : ".")
             : "Nothing selected yet.";
@@ -15801,7 +15874,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
             meta.appendChild(icon);
           }
           meta.append(document.createTextNode(author.name + " · " + list.length
-            + (list.length === 1 ? " version available" : " versions available")));
+            + (list.length === 1 ? " variant available" : " variants available")));
           main.append(name, meta);
           if (coreThere){
             const state = document.createElement("span");
@@ -15813,7 +15886,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
           choices.appendChild(lab);
           radio.addEventListener("change", () => {
             selectedCoreId = core.coreId;
-            summary.textContent = "Next: choose versions for " + core.label + "."
+            summary.textContent = "Next: choose variants for " + core.label + "."
               + (coreThere ? "" : " Install will install this core first.");
             sync();
           });
@@ -15822,7 +15895,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
         const summary = document.createElement("div"); summary.className = "pp-protosummary";
         const chosen = cores.find(c => c.coreId === selectedCoreId);
         summary.textContent = chosen
-          ? "Next: choose versions for " + chosen.label + "."
+          ? "Next: choose variants for " + chosen.label + "."
             + (states.some(x => x.coreId === chosen.coreId && x.coreInstalled)
               ? "" : " Install will install this core first.")
           : "Choose a core to continue.";
@@ -15834,14 +15907,14 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
         const core = cores.find(c => c.coreId === selectedCoreId);
         const list = coreStates();
         const coreThere = list.some(x => x.coreInstalled);
-        titleEl.textContent = "Versions — " + g.title + " · " + core.label;
+        titleEl.textContent = "Variants — " + g.title + " · " + core.label;
         pop.body.innerHTML = "";
         const stepEl = document.createElement("div"); stepEl.className = "pp-protostep";
         stepEl.textContent = scopedCore
-          ? "Core page · Versions on " + core.label
-          : "Step 2 of 2 · Versions on " + core.label;
+          ? "Core page · Variants on " + core.label
+          : "Step 2 of 2 · Variants on " + core.label;
         const intro = document.createElement("div"); intro.className = "pp-note";
-        intro.textContent = "Only the versions available on "
+        intro.textContent = "Only the variants available on "
           + core.coreId + " are listed. "
           + "Removing a copy deletes only that copy's instance JSON and ROM. "
           + "A ROM shared by another installed core is kept.";
@@ -15849,7 +15922,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
         if (!coreThere){
           const ask = document.createElement("div"); ask.className = "pp-corefirstask";
           ask.textContent = "This core is not installed yet. Install selected will install "
-            + core.label + " first, then the checked versions.";
+            + core.label + " first, then the checked variants.";
           pop.body.appendChild(ask);
         }
         if (!touchedCores.has(core.coreId)){
@@ -15870,9 +15943,9 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
           altOption = document.createElement("input");
           altOption.type = "checkbox";
           altOption.dataset.includeAlternatives = "1";
-          altOption.setAttribute("aria-label", "Include alternative versions");
+          altOption.setAttribute("aria-label", "Include alternative variants");
           const text = document.createElement("span");
-          text.textContent = "Include alternative versions (" + altStates.length + ")";
+          text.textContent = "Include alternative variants (" + altStates.length + ")";
           lab.append(altOption, text);
           pop.body.appendChild(lab);
           altOption.addEventListener("change", () => {
@@ -16073,7 +16146,8 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
         const romPath = romPaths.find(x => sets.some(s => x.split("/").pop().toLowerCase() === String(s).toLowerCase() + ".rom"
           || x.split("/").pop().toLowerCase() === String(s).toLowerCase() + ".nes"
           || (x.split("/").pop().toLowerCase().startsWith(String(s).toLowerCase() + "-") && /\.rom$/i.test(x)))
-          || (VS_NES_PACKS[effSet] && x.split("/").pop().toLowerCase() === vsNesName(v).toLowerCase()));
+          || (VS_NES_PACKS[effSet] && x.split("/").pop().toLowerCase() === vsNesName(v).toLowerCase())
+          || titleRomNames(g, [v]).some(t => x.split("/").pop().toLowerCase() === t.toLowerCase()));
         const romThere = !!romPath;
         const dirSet = sets.map(s => String(s).toLowerCase()).find(s => scan.dirs && scan.dirs.has(s));
         const jsonThere = [...versionJsonTitles(g, v), v.mtitle].filter(Boolean).some(t => jsonNames.has(norm(t)));
@@ -16135,8 +16209,8 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
         ? ((typeof COREVIEW !== "undefined" && COREVIEW && scopeAssoc) ? COREVIEW.platform
           : (typeof coreLabels === "function" && coreLabels().get(scopePid)) || scopePid)
         : "";
-      const pop = openPilotPopup("Versions — " + g.title + (scopeLabel ? " · " + scopeLabel : ""), [{ label: "Cancel" }], () => finish(null));
-      // "main version" is the parent set when it is in this popup's
+      const pop = openPilotPopup("Variants — " + g.title + (scopeLabel ? " · " + scopeLabel : ""), [{ label: "Cancel" }], () => finish(null));
+      // "main variant" is the parent set when it is in this popup's
       // scope, else the first main-section version; never merely
       // versions[0], which sorted Dig Dug (Atari, Rev 1) first
       // although it lives in Alternatives (Syl, 2026-12-18).
@@ -16178,15 +16252,15 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
           const hasMain = states.some(x => !x.alt);
           introEl.textContent = selectedAbsent === absentAlts.length
             ? (hasMain
-              ? "Main and alternative versions are selected. Uncheck any you do not want to install."
-              : "Alternative versions are selected. Uncheck any you do not want to install.")
+              ? "Main and alternative variants are selected. Uncheck any you do not want to install."
+              : "Alternative variants are selected. Uncheck any you do not want to install.")
             : selectedAbsent === 0
               ? (hasMain
-                ? "Main versions are selected. Alternative versions are not selected."
-                : "Alternative versions are not selected.")
+                ? "Main variants are selected. Alternative variants are not selected."
+                : "Alternative variants are not selected.")
               : (hasMain
-                ? "Main versions and some alternative versions are selected. Uncheck any you do not want to install."
-                : "Some alternative versions are selected. Uncheck any you do not want to install.");
+                ? "Main variants and some alternative variants are selected. Uncheck any you do not want to install."
+                : "Some alternative variants are selected. Uncheck any you do not want to install.");
         }
       };
       const render = () => {
@@ -16199,11 +16273,11 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
             : "This game is built into the core. Install installs the core; no ROM is needed.")
           : single
           ? (anyInstalled
-            ? "This game has one version. Install it or remove it from the card. The core stays."
-            : "This game has one version.")
+            ? "This game has one variant. Install it or remove it from the card. The core stays."
+            : "This game has one variant.")
           : anyInstalled
-          ? "Installed versions are selected. Check any other versions to install, then use Install selected; or use Remove selected to remove the selected installed versions. The core stays."
-          : "All versions are selected. Uncheck any you do not want to install.";
+          ? "Installed variants are selected. Check any other variants to install, then use Install selected; or use Remove selected to remove the selected installed variants. The core stays."
+          : "All variants are selected. Uncheck any you do not want to install.";
         pop.body.appendChild(intro);
         altOption = null;
         if (!single && altStates.length){
@@ -16212,9 +16286,9 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
           altOption = document.createElement("input");
           altOption.type = "checkbox";
           altOption.dataset.includeAlternatives = "1";
-          altOption.setAttribute("aria-label", "Include alternative versions");
+          altOption.setAttribute("aria-label", "Include alternative variants");
           const text = document.createElement("span");
-          text.textContent = "Include alternative versions (" + altStates.length + ")";
+          text.textContent = "Include alternative variants (" + altStates.length + ")";
           lab.append(altOption, text);
           pop.body.appendChild(lab);
           altOption.addEventListener("change", () => {
@@ -16244,10 +16318,10 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
           lab.dataset.alt = alt ? "1" : "0";
           if (single) lab.style.cursor = "default";
           const cb = document.createElement("input"); cb.type = "checkbox";
-          // Fresh install: main versions start selected and absent
+          // Fresh install: main variants start selected and absent
           // alternatives follow the persistent option (selected by
           // default). In Manage, installed versions start selected
-          // and absent main versions stay unselected; absent
+          // and absent main variants stay unselected; absent
           // alternatives are preselected only after the user has
           // explicitly turned the option on. Checking a missing
           // version adds it to Install without making Remove target
@@ -16259,8 +16333,8 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
           cb.dataset.alt = alt ? "1" : "0";
           const mainEl = document.createElement("span"); mainEl.className = "pp-vermain";
           const name = document.createElement("span"); name.className = "pp-vername";
-          name.textContent = v.label || v.title || v.set || "Version";
-          if (!single && v === main) name.textContent += " · main version";
+          name.textContent = v.label || v.title || v.set || "Variant";
+          if (!single && v === main) name.textContent += " · main variant";
           const meta = document.createElement("div"); meta.className = "pp-vermeta";
           const bits = [];
           if (v.title && v.title !== v.label && v.title !== versionSet(g, v)) bits.push(v.title);
@@ -17107,7 +17181,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     // principaux partent dans les dossiers de genre (Syl, 2026-12-10).
     if (!moved && !left) L("No instance JSONs found for " + coreId + " — nothing to file.", "err");
     else L("Filed " + moved + " JSON(s) by genre for " + coreId
-      + (left ? " (" + left + " left in place" + (duplicateLeft ? " — " + duplicateLeft + " duplicate(s) of an already filed version; Clean orphan JSONs can remove them" : " — no genre known") + ")" : "") + "."
+      + (left ? " (" + left + " left in place" + (duplicateLeft ? " — " + duplicateLeft + " duplicate(s) of an already filed variant; Clean orphan JSONs can remove them" : " — no genre known") + ")" : "") + "."
       + (moved ? mirrorLogSuffix(mirror) : "")
       + (mirror.missing ? " Use Repair Controls/DIP presets in Organize to fetch missing author presets." : ""),
       moved ? "ok" : undefined);
@@ -17279,7 +17353,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       if (alts){
         const n = document.createElement("div");
         n.className = "pp-note";
-        n.textContent = alts + " alternative version(s) in the alternatives folder — they stay there either way.";
+        n.textContent = alts + " alternative variant(s) in the alternatives folder — they stay there either way.";
         pop.body.appendChild(n);
       }
       if (!root.length && !filed){
@@ -17365,7 +17439,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
         const grp = document.createElement("div");
         grp.className = "pp-org-group";
         const h = document.createElement("h5");
-        h.textContent = "Duplicate of an already filed version — stays in place (" + duplicates.length + ")";
+        h.textContent = "Duplicate of an already filed variant — stays in place (" + duplicates.length + ")";
         const ul = document.createElement("ul");
         for (const t of duplicates.sort()){
           const li = document.createElement("li");
@@ -17376,7 +17450,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
         cols.appendChild(grp);
         const n = document.createElement("div");
         n.className = "pp-note";
-        n.textContent = "These are older copies of a version already filed (for example Euro beside Europe). Clean orphan JSONs can remove the duplicates; the filed copy stays.";
+        n.textContent = "These are older copies of a variant already filed (for example Euro beside Europe). Clean orphan JSONs can remove the duplicates; the filed copy stays.";
         pop.body.appendChild(n);
       }
       const row = document.createElement("div");
@@ -17706,7 +17780,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       if (!state.coreInstalled) return { ok: false, message: "Core " + coreDir + " is not installed on this card." };
       const needsInstance = inputScope === 2 || interactScope === 2;
       if (needsInstance && !state.instanceExists)
-        return { ok: false, message: "This version is not installed on this card — install it first, then save its settings." };
+        return { ok: false, message: "This variant is not installed on this card — install it first, then save its settings." };
       const rel = state.actualRel || entry.path;
       const controlsDirty = reset || payload.controls.some(c =>
         c.target !== c.savedTarget || c.name !== c.savedName);
@@ -17737,7 +17811,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
           const ensured = await settingsEnsurePreset("Input", coreDir, rel, entry.path, releaseRef, report, state.presetInputRel);
           parts = ensured.parts; doc = ensured.doc;
           if (!doc){
-            if (ensured.missing) return { ok: false, message: "The author release has no Input preset for this version, so controls cannot be saved safely." + (report.written.length ? " Already written: " + report.written.join(", ") + "." : "") };
+            if (ensured.missing) return { ok: false, message: "The author release has no Input preset for this variant, so controls cannot be saved safely." + (report.written.length ? " Already written: " + report.written.join(", ") + "." : "") };
             return { ok: false, message: "The Input preset on the card is not valid JSON — left untouched: " + parts.join("/") };
           }
         } else {
@@ -17827,7 +17901,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
             return { ok: false, message: "The Interact preset on the card is not valid JSON — left untouched: " + ensured.parts.join("/")
               + (report.written.length ? " Already written: " + report.written.join(", ") + "." : "") };
           if (ensured.missing)
-            return { ok: false, message: "The author release has no Interact preset for this version, so DIP/options cannot be saved safely."
+            return { ok: false, message: "The author release has no Interact preset for this variant, so DIP/options cannot be saved safely."
               + (report.written.length ? " Already written: " + report.written.join(", ") + "." : "") };
         }
         const targets = interactScope === 2
@@ -18774,7 +18848,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       });
     if (!removal.length && !presetOrphans.length){
       await cleanPopup(
-        "No orphan game JSONs, Controls/DIP presets or saved control mappings — every JSON on the card has its ROM present, no duplicate copy of a filed version was found, and every preset/mapping matches a game JSON at its real path.",
+        "No orphan game JSONs, Controls/DIP presets or saved control mappings — every JSON on the card has its ROM present, no duplicate copy of a filed variant was found, and every preset/mapping matches a game JSON at its real path.",
         [{ title: "Nothing to remove",
            note: "Every game JSON, preset and saved control mapping checked for this core is in place.",
            rows: [{ name: core.coreId, meta: "Assets/" + realPid + "/" + core.coreId + "/",
@@ -18795,7 +18869,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     });
     if (dupOnly.length) sections.push({
       title: "Duplicate game JSONs (" + dupOnly.length + ")",
-      note: dupOnly.length + " duplicate game JSON(s) are older copies of a version already on the card (for example Euro beside the filed Europe copy). The current copy stays; only these duplicates go.",
+      note: dupOnly.length + " duplicate game JSON(s) are older copies of a variant already on the card (for example Euro beside the filed Europe copy). The current copy stays; only these duplicates go.",
       rows: gameRows(dupOnly, "Duplicate"),
     });
     if (presetOrphans.length) sections.push({
@@ -19036,7 +19110,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     const intro = document.createElement("div");
     intro.className = "pp-testintro";
     intro.textContent = "Admin prototype for the " + copies.length
-      + " System32 versions. Test conversions reads your ROM library and writes nothing to the SD card. "
+      + " System32 variants. Test conversions reads your ROM library and writes nothing to the SD card. "
       + "Launch results and notes are saved only in this browser, for core version " + coreInfo.version + ".";
     const summaryEl = document.createElement("div");
     summaryEl.className = "pp-testsummary";
@@ -19104,7 +19178,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       row.launchSel.value = launch.status;
       row.launchSel.disabled = inst !== true;
       row.launchSel.title = inst === true ? "Launch result on core " + coreInfo.version
-        : "Install this version and scan the SD card before marking its launch result";
+        : "Install this variant and scan the SD card before marking its launch result";
       if (document.activeElement !== row.note) row.note.value = launch.note || "";
       row.note.disabled = inst !== true && !launch.note;
       row.note.placeholder = launch.status === "issue" ? "What happens?" : "Note (optional)";
@@ -19265,7 +19339,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
           }
         }
         progressEl.textContent = cancelled
-          ? "Test cancelled after " + done + "/" + copies.length + " versions. Finished results are saved in this browser."
+          ? "Test cancelled after " + done + "/" + copies.length + " variants. Finished results are saved in this browser."
           : "Dry run finished: " + s32TestSummary(copies, state, coreInfo.version, installed).text
             + ". Nothing was written to the SD card.";
       } catch (e) {
