@@ -6309,7 +6309,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-18 11:35";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-18 11:54";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
 // The version used to live only in the Games table Screenshot header:
 // invisible in the Cores view, in grid mode, and with the Screenshot
 // column hidden (Syl, 2026-12-16: "je vois plus le numéro de version").
@@ -8638,6 +8638,13 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       "(Fast)Double Dragon II The Revenge (World).mra"],
     "ddragonj-fast": ["_alternatives", "_Double Dragon",
       "(Fast)Double Dragon (Japan set 1).mra"],
+    // jtsys1 (2026-12-18) : recettes dont le nom jtbin porte des x
+    // que le titre d'instance n'a pas, introuvables par les variantes
+    // generiques de fetchMra.
+    "gardiab": ["_alternatives", "_Gardia",
+      "Gardia (317-0007x, bootleg).mra"],
+    "nprincesb": ["_alternatives", "_Sega Ninja",
+      "Ninja Princess (Japan, 315-5051x, 128k Ver. bootlegx).mra"],
   };
   async function fetchMra(title, parentTitle, setName){
     const cacheKey = (setName || "") + "|" + title + "|" + (parentTitle || "");
@@ -10443,7 +10450,12 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     // Salamander (syltendo, v0.1.0 publie le 2026-12-17) : pas encore
     // ingere par la Library (issue openFPGA #2403) -- installable
     // depuis la release GitHub en attendant, comme Boogie Wings.
-    salamander: { coreId: "syltendo.salamander", url: "https://github.com/syltendo/openfpga-salamander/releases/download/v0.1.0/salamander-pocket-v0.1.0-release.zip", pids: ["salamander"], releases: [{ v: "0.1.0", url: "https://github.com/syltendo/openfpga-salamander/releases/download/v0.1.0/salamander-pocket-v0.1.0-release.zip" }] }
+    salamander: { coreId: "syltendo.salamander", url: "https://github.com/syltendo/openfpga-salamander/releases/download/v0.1.0/salamander-pocket-v0.1.0-release.zip", pids: ["salamander"], releases: [{ v: "0.1.0", url: "https://github.com/syltendo/openfpga-salamander/releases/download/v0.1.0/salamander-pocket-v0.1.0-release.zip" }] },
+    // Jotego Sega System 1 / Wonder Boy Monster Land (beta Patreon
+    // 2026-12-18) : pas encore ingere par la Library -- le zip jtbin
+    // public est installable en attendant ; la cle beta.bin reste
+    // geree par ensureJtbeta (patreon_cores contient jtsys1).
+    jtsys1: { coreId: "jotego.jtsys1", url: "https://raw.githubusercontent.com/jotego/jtbin/master/pocket/zips/jotego.jtsys1.zip", pids: ["jtsys1"], releases: [{ v: "8956118", url: "https://raw.githubusercontent.com/jotego/jtbin/master/pocket/zips/jotego.jtsys1.zip" }] }
   };
   async function resolveCore(pid){
     const map = await loadPlat2Core();
