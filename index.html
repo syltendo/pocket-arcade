@@ -690,7 +690,8 @@
   .go-other{margin-top:8px;color:var(--muted);font-size:12.5px;line-height:1.45}
   .go-other:empty{display:none}
   .go-other-btn{font:inherit;font-weight:650;background:var(--panel2);color:var(--text);border:1px solid var(--accent);border-radius:999px;padding:3px 9px;margin:2px 0;cursor:pointer}
-  .go-other-btn:hover,.go-other-btn:focus-visible{color:var(--accent);outline:none}
+  .go-other-btn:hover:not(:disabled),.go-other-btn:focus-visible{color:var(--accent);outline:none}
+  .go-other-btn:disabled{opacity:.65;cursor:default}
   .go-other-btn.selected{background:var(--hl);border-color:var(--hl);color:var(--hl-text)}
   .go-panel.carrying .go-other-btn{cursor:grabbing}
   .go-ro{font-style:normal;font-size:10px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;opacity:.75}
@@ -1340,7 +1341,7 @@ function portsByYear(r){ return [...(r.home_ports || [])].sort((a, b) => portYea
 PORT_MACHINES.forEach(([f, a]) => { if (a !== f) PORT_ABBREV[f] = a; });
 let DATA = [], DATA_ALL = [];
 // Fiches cachees du public (Syl, 2026-12-17) : admin_only
-// (Salamander / Salam3) et hidden (Monster Maulers en attente du
+// (Gals Panic II, Chase H.Q.) et hidden (Monster Maulers en attente du
 // core pre-GX). Presentes dans games.json mais exclues de DATA tant
 // qu'un admin verifie n'est pas connecte ; en admin elles
 // apparaissent avec la bordure orange et le filtre "Admin only" de
@@ -2952,10 +2953,11 @@ function ensureSettings(){
 }
 function gameOptionsBtnHtml(r){
   if (!r.opts) return "";
-  // Table and grid (Syl, 2026-12-15): "Settings", shown only once
-  // the game is installed on the mounted card (updateRowBtn
-  // unhides it next to Remove, in both views).
-  return `<button class="gameopts-btn gameopts-installed" type="button" data-key="${esc(keyOf(r))}" data-opts-key="${esc(r.opts_key || keyOf(r))}" title="Settings" hidden>Settings</button>`;
+  // Table and grid (Syl, 2026-12-18): "Settings" is always shown
+  // for a game with options, installed or not. Without a mounted
+  // SD card the popup is read-only author defaults; with the card
+  // mounted it reads/saves the card state as before.
+  return `<button class="gameopts-btn gameopts-installed" type="button" data-key="${esc(keyOf(r))}" data-opts-key="${esc(r.opts_key || keyOf(r))}" title="Settings">Settings</button>`;
 }
 const GO_KEYMAP = { pad_btn_a: "A", pad_btn_b: "B", pad_btn_x: "X", pad_btn_y: "Y",
   pad_trig_l: "L", pad_trig_r: "R", pad_btn_l1: "L", pad_btn_r1: "R",
@@ -3349,12 +3351,17 @@ async function openGameOptions(r, coreContext = null){
   if (!coreContext && (!r || !r.opts)) return;
   const dispTitle = coreContext ? (coreContext.label || coreContext.coreId)
     : titleSet(r).head; // nom selon le mode regional actuel, comme table/lightbox (Syl, 2026-12-16)
+  // Consultation sans SD (Syl, 2026-12-18) : sans carte montee, les
+  // options de chaque jeu restent consultables en lecture seule
+  // (valeurs auteur, versions/cores et visuels navigables, aucune
+  // edition ni sauvegarde). Carte montee = comportement inchange.
+  const readOnly = !(typeof window.pilotSdMounted === "function" && window.pilotSdMounted());
   document.querySelector(".go-back")?.remove();
   const back = document.createElement("div"); back.className = "ask-back go-back";
-  const panel = document.createElement("div"); panel.className = "ask-panel go-panel";
+  const panel = document.createElement("div"); panel.className = "ask-panel go-panel" + (readOnly ? " go-readonly" : "");
   const closeBtn = document.createElement("button"); closeBtn.type = "button"; closeBtn.className = "go-x"; closeBtn.setAttribute("aria-label", "Close"); closeBtn.innerHTML = '<svg width="15" height="15" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M2 2 L10 10 M10 2 L2 10"/></svg>';
   panel.setAttribute("role", "dialog"); panel.setAttribute("aria-modal", "true");
-  panel.setAttribute("aria-label", `Settings: ${dispTitle}`);
+  panel.setAttribute("aria-label", `Settings: ${dispTitle}${readOnly ? " (read-only)" : ""}`);
   panel.innerHTML = `<div class="go-head"><h3>Settings</h3></div><div class="go-sub">${esc(dispTitle)}</div><div class="go-empty">Loading settings…</div>`;
   let carryEl = null, selectedControl = null, onKey = null, renameEditor = null, mapWindow = null;
   const stopCarry = () => { carryEl?.remove(); carryEl = null; panel.classList.remove("carrying"); document.removeEventListener("pointermove", moveCarry, true); };
@@ -3591,7 +3598,7 @@ async function openGameOptions(r, coreContext = null){
     return activeC.vars.map((v, i) => {
       const ro = !v[5] || !v[4].length;
       const control = v[4].length
-        ? `<select data-godip="${i}" aria-label="${esc(v[1])}"${ro ? " disabled title=\"Read-only\"" : ""}>${v[4].map((o, oi) => `<option value="${oi}"${Number(dipMap[i]) === oi ? " selected" : ""}>${esc(o)}</option>`).join("")}</select>`
+        ? `<select data-godip="${i}" aria-label="${esc(v[1])}"${ro || readOnly ? " disabled title=\"Read-only\"" : ""}>${v[4].map((o, oi) => `<option value="${oi}"${Number(dipMap[i]) === oi ? " selected" : ""}>${esc(o)}</option>`).join("")}</select>`
         : `<span class="go-rovalue">${esc(v[3])}</span>`;
       return `<label class="go-dip"><span>${esc(v[1])}${ro ? " <em class=\"go-ro\">read-only</em>" : ""}</span>${control}</label>`;
     }).join("") + serviceNote;
@@ -3602,12 +3609,14 @@ async function openGameOptions(r, coreContext = null){
       ? "Whole-core settings. No installed game was found for this core on the SD card."
       : "Whole-core settings. Mount your SD card to list this core's installed games.")
     : "Whole-core settings. Choose an installed game / version above for its controls and DIP switches.";
-  const currentHint = () => activeEntry._general ? generalHint : swapHint;
+  const readOnlyHint = "Read-only: author defaults shown. Mount your SD card to edit and save these settings.";
+  const currentHint = () => readOnly ? readOnlyHint
+    : activeEntry._general ? generalHint : swapHint;
   panel.innerHTML = `<div class="go-head"><h3>Settings</h3><span class="go-scope" data-goscope></span></div>`
     + `<div class="go-sub" data-gosub>${esc(dispTitle)}</div>`
     + `<div class="go-layout"><div class="go-left"><div class="go-visualbar"><div class="go-visualtoggle" role="group" aria-label="Controls visual"><button type="button" data-govisualmode="pocket" aria-pressed="${visualMode === "pocket"}">Analogue Pocket</button><button type="button" data-govisualmode="pad" aria-pressed="${visualMode === "pad"}" title="6-button pad (docked): face buttons match Pocket positions; L/R shoulders match">6-button pad</button></div></div><div data-govisual></div>`
     + `<div class="go-other" data-goother></div>`
-    + `<div class="go-swapbar"><span data-goswapstatus aria-live="polite">${swapHint}</span>`
+    + `<div class="go-swapbar"><span data-goswapstatus aria-live="polite">${readOnly ? readOnlyHint : swapHint}</span>`
     + (entries.some(e => e.input) ? `<div class="go-updatenote" data-goupdatenote>A core update may overwrite control remapping; DIP/options survive core updates.</div>` : "")
     + `</div>`
     + `</div>`
@@ -3615,7 +3624,7 @@ async function openGameOptions(r, coreContext = null){
     + `<div class="go-dipscroll"><h4 data-godiphead>DIP switches / core options <span class="go-secscope" data-godipscope></span></h4><div class="go-grid" data-godips></div>`
     + `<div data-godisplaymodes></div>`
     + `<div class="go-src" data-gosrc></div><div class="go-src" data-gocard></div></div></div></div>`
-    + `<div class="go-actions"><button type="button" class="go-reset" data-goreset disabled>Reset options</button><span class="go-actions-right"><button type="button" class="go-cancel" data-goclose>Cancel</button><button type="button" class="go-save" data-gosave disabled title="Mount your SD card and install this game/core to save">Save</button></span></div>`;
+    + `<div class="go-actions"><button type="button" class="go-reset" data-goreset disabled${readOnly ? " hidden" : ""}>Reset options</button><span class="go-actions-right"><button type="button" class="go-cancel" data-goclose>${readOnly ? "Close" : "Cancel"}</button><button type="button" class="go-save" data-gosave disabled${readOnly ? " hidden" : ""} title="Mount your SD card and install this game/core to save">Save</button></span></div>`;
   const visual = panel.querySelector("[data-govisual]"), dipBox = panel.querySelector("[data-godips]"),
         swapStatus = panel.querySelector("[data-goswapstatus]"), resetBtn = panel.querySelector("[data-goreset]"),
         versionSel = panel.querySelector("[data-goversion]"), srcBox = panel.querySelector("[data-gosrc]"),
@@ -3716,7 +3725,7 @@ async function openGameOptions(r, coreContext = null){
       wireDmToggle();
       return;
     }
-    const st = d.state, ro = st.fileState !== "ok";
+    const st = d.state, ro = readOnly || st.fileState !== "ok";
     let lastGroup = "", groups = "";
     for (const mode of st.modes){
       if (mode.group !== lastGroup){
@@ -3734,7 +3743,7 @@ async function openGameOptions(r, coreContext = null){
         + (st.inferred ? " No display_modes list is declared yet; the current selection is inferred from the scaler modes." : "");
     dmBox.innerHTML = `<div class="go-dm">${dmHeaderHtml(d, `${dmTotal(d)} / 16`)}`
       + `<div class="go-dmbody" id="go-display-modes-body" data-godmbody${d.open ? "" : " hidden"}>`
-      + `<p class="go-dmintro">Hover a mode to preview it on the Pocket / monitor screen. Move away to return to the original screenshot. Tick the modes this core should offer, then Save. Nothing is written before Save.</p>`
+      + `<p class="go-dmintro">${readOnly ? "Read-only without an SD card: hover a mode to preview it on the Pocket / monitor screen. Move away to return to the original screenshot." : "Hover a mode to preview it on the Pocket / monitor screen. Move away to return to the original screenshot. Tick the modes this core should offer, then Save. Nothing is written before Save."}</p>`
       + `<input class="pp-dmsearch" type="search" placeholder="Filter display modes…" aria-label="Filter display modes" data-godmsearch>`
       + `<div class="pp-dmlist">${groups}</div>`
       + `<div class="pp-dmsummary" data-godmsummary>${dmSummaryHtml(d)}</div>`
@@ -3768,6 +3777,7 @@ async function openGameOptions(r, coreContext = null){
         }
       });
       cb.addEventListener("change", () => {
+        if (readOnly) return;
         if (cb.checked) d.active.add(mode.id); else d.active.delete(mode.id);
         d.touched = true;
         d.focusId = cb.matches?.(":focus-visible") ? mode.id : null;
@@ -3837,7 +3847,7 @@ async function openGameOptions(r, coreContext = null){
     renderControls(`Renamed ${oldName} to ${newName} for ${entryLabel(activeEntry)} (draft only — press Save to write it to the card).`, key, "label");
   };
   const openRename = key => {
-    if (!controlMap[key]) return;
+    if (readOnly || !controlMap[key]) return;
     if ((controlAssign[key] || []).length !== 1){
       renderControls("This label combines several controls and cannot be renamed as one.", key, "label"); return;
     }
@@ -3878,14 +3888,14 @@ async function openGameOptions(r, coreContext = null){
     });
     if (mapWindow) renderMappingWindow();
     applyDmPreview();
-    if (activeEntry._general)
+    if (activeEntry._general || readOnly)
       visual.querySelectorAll("[data-go-button],[data-go-key]").forEach(el => {
         el.removeAttribute("data-go-button"); el.removeAttribute("data-go-key");
         el.removeAttribute("tabindex"); el.removeAttribute("role");
         el.removeAttribute("aria-pressed"); el.removeAttribute("aria-label");
         el.classList.remove("swap");
       });
-    resetBtn.hidden = !!activeEntry._general;
+    resetBtn.hidden = readOnly || !!activeEntry._general;
     if (status) swapStatus.textContent = status;
     const controlsDirty = JSON.stringify(controlAssign) !== JSON.stringify(savedAssign)
       || JSON.stringify(controlNames) !== JSON.stringify(savedNames);
@@ -3898,7 +3908,7 @@ async function openGameOptions(r, coreContext = null){
       && (needsInstance ? cardState.instanceExists : cardState.coreInstalled));
     const canWriteDm = !!(dmD && dmD.state && dmD.state.fileState === "ok"
       && cardState && cardState.mounted && cardState.coreInstalled && !dmOver);
-    saveBtn.disabled = saving || !dirty || (settingsDirty && !canWrite) || (dmDirty && !canWriteDm);
+    saveBtn.disabled = readOnly || saving || !dirty || (settingsDirty && !canWrite) || (dmDirty && !canWriteDm);
     saveBtn.title = saving ? "Saving…"
       : dmOver ? "Cores only support up to 16 display modes"
       : dmDirty && dmD.state.fileState !== "ok" ? "Display modes cannot be saved for this core"
@@ -3906,7 +3916,7 @@ async function openGameOptions(r, coreContext = null){
       : settingsDirty && needsInstance && !cardState.instanceExists ? "Install this version on the SD card to save its settings"
       : !cardState.coreInstalled ? "Install this core on the SD card to save its settings"
       : dirty ? "Write these settings to the SD card" : "No changes to save";
-    resetBtn.disabled = saving || (selectedControl === null && !resetRequested
+    resetBtn.disabled = readOnly || saving || (selectedControl === null && !resetRequested
       && JSON.stringify(controlAssign) === JSON.stringify(defaultAssign)
       && JSON.stringify(controlNames) === JSON.stringify(defaultNames)
       && JSON.stringify(dipMap) === JSON.stringify(defaultDips)
@@ -3917,7 +3927,7 @@ async function openGameOptions(r, coreContext = null){
     // Pocket button to swap/move them back (Syl, 2026-12-15).
     const dockOnly = visualMode === "pocket"
       ? ["Z", "C"].filter(k => controlMap[k]) : [];
-    const dockChips = dockOnly.map(k => `<button type="button" class="go-other-btn${selectedControl === k ? " selected" : ""}" data-go-other="${k}" aria-pressed="${selectedControl === k}" aria-label="Select ${esc(controlMap[k])} (pad ${k === "Z" ? "upper-right" : "lower-right"}, dock only), then choose a Pocket button" title="Select, then click a Pocket button to swap or move it there">${esc(controlMap[k])}</button>`);
+    const dockChips = dockOnly.map(k => `<button type="button" class="go-other-btn${selectedControl === k ? " selected" : ""}" data-go-other="${k}" aria-pressed="${selectedControl === k}" aria-label="${readOnly ? esc(controlMap[k]) + " (pad " + (k === "Z" ? "upper-right" : "lower-right") + ", dock only)" : "Select " + esc(controlMap[k]) + " (pad " + (k === "Z" ? "upper-right" : "lower-right") + ", dock only), then choose a Pocket button"}" title="${readOnly ? "Read-only" : "Select, then click a Pocket button to swap or move it there"}"${readOnly ? " disabled" : ""}>${esc(controlMap[k])}</button>`);
     const otherSegments = [
       ...(dockChips.length ? [`<strong>Not mapped:</strong> ${dockChips.join(" · ")}`] : []),
       ...(otherControls.length ? [`<strong>Other controls:</strong> ${otherControls.map(esc).join(" · ")}`] : [])];
@@ -3930,6 +3940,7 @@ async function openGameOptions(r, coreContext = null){
       });
     });
     const chooseButton = (key, e, focusKind) => {
+      if (readOnly) return;
       if (selectedControl === null){ selectedControl = key;
         if (controlMap[key]){ renderControls((key === "Z" || key === "C") && visualMode === "pocket"
             ? `${controlMap[key]} selected — choose a Pocket button to swap or move it there.`
@@ -4266,6 +4277,7 @@ async function openGameOptions(r, coreContext = null){
     const v = activeC.vars[Number(sel.dataset.godip)];
     sel.classList.toggle("changed", Number(sel.value) !== Number(savedDips[sel.dataset.godip]));
     sel.addEventListener("change", () => {
+      if (readOnly) return;
       dipMap[sel.dataset.godip] = Number(sel.value);
       sel.classList.toggle("changed", Number(sel.value) !== Number(savedDips[sel.dataset.godip]));
       renderControls(`${v[1]} set to ${v[4][Number(sel.value)]} for ${entryLabel(activeEntry)} (draft only — press Save to write it to the card).`);
@@ -4276,8 +4288,8 @@ async function openGameOptions(r, coreContext = null){
     if (typeof window.pilotSettingsState !== "function" || !window.pilotSdMounted?.()){
       draft.cardState = { mounted: false };
       return entry._general
-        ? "Mount your SD card to save whole-core settings for this core."
-        : "Author defaults shown. Mount your SD card to read and save its Presets/Settings state.";
+        ? "Read-only: mount your SD card to edit and save whole-core settings for this core."
+        : "Author defaults shown, read-only. Mount your SD card to read, edit and save its Presets/Settings state.";
     }
     const state = await window.pilotSettingsState(entry, candidatePaths(entry));
     draft.cardState = state;
@@ -4398,13 +4410,13 @@ async function openGameOptions(r, coreContext = null){
     dipHead.hidden = !!entry._general;
     dipBox.hidden = !!entry._general;
     otherBox.hidden = !!entry._general;
-    if (updateNote) updateNote.hidden = !!entry._general;
+    if (updateNote) updateNote.hidden = readOnly || !!entry._general;
     loadDm(entry);
     const inScope = entry.input?.[1] || 0, dipScope = entry.interact?.[1] || 0;
-    scopeBox.textContent = entry._general ? "Whole core"
+    scopeBox.textContent = (entry._general ? "Whole core"
       : inScope === 2 || dipScope === 2
       ? (inScope === 1 || dipScope === 1 ? "Version + whole core" : "This version")
-      : "Whole core";
+      : "Whole core") + (readOnly ? " · Read-only" : "");
     dipScopeBox.textContent = !entry._general && dipScope ? `· ${scopeName(dipScope)}` : "";
     srcBox.textContent = entry._general
       ? "Whole core · Display modes apply to every game on this core."
@@ -4438,17 +4450,18 @@ async function openGameOptions(r, coreContext = null){
   versionSel.addEventListener("change", () => {
     const entry = entries.find(e => e._id === versionSel.value);
     if (entry && entry !== activeEntry)
-      loadEntry(entry, `Settings for ${entryLabel(entry)}. Draft edits stay in this popup until Save or Cancel.`);
+      loadEntry(entry, readOnly ? readOnlyHint
+        : `Settings for ${entryLabel(entry)}. Draft edits stay in this popup until Save or Cancel.`);
   });
   resetBtn.addEventListener("click", () => {
-    if (activeEntry._general) return;
+    if (readOnly || activeEntry._general) return;
     controlAssign = cloneAssign(defaultAssign); controlNames = { ...defaultNames };
     dipMap = { ...defaultDips }; resetRequested = true; syncControlMap();
     dipBox.innerHTML = dipsHtml(); wireDips(); selectedControl = null; stopCarry();
     renderControls(`Options reset to author defaults for ${entryLabel(activeEntry)} (draft only — press Save to remove saved persist values and restore the author preset).`);
   });
   saveBtn.addEventListener("click", async () => {
-    if (saving || saveBtn.disabled) return;
+    if (readOnly || saving || saveBtn.disabled) return;
     closeRename(true);
     const controlsDirty = resetRequested
       || JSON.stringify(controlAssign) !== JSON.stringify(savedAssign)
@@ -4522,7 +4535,7 @@ async function openGameOptions(r, coreContext = null){
       e.preventDefault(); e.stopPropagation();
       if (mapWindow) closeMappingWindow();
       else if (renameEditor) closeRename(false);
-      else if (selectedControl !== null){ selectedControl = null; stopCarry(); renderControls(swapHint); }
+      else if (selectedControl !== null){ selectedControl = null; stopCarry(); renderControls(currentHint()); }
       else done();
     } else if ((e.key === "ArrowLeft" || e.key === "ArrowRight") && !e.altKey && !e.ctrlKey && !e.metaKey){
       const target = e.target;
@@ -4571,7 +4584,7 @@ function renderLbInfo(r){
   st.hidden = false; st.dataset.key = keyOf(r); st.classList.toggle("on", inL); st.innerHTML = (inL ? "\u2605" : "\u2606") + " Lists";
   st.title = inL ? "Lists" : "Add to a list"; st.setAttribute("aria-label", st.title);
   const gs = $("lb2-settings");
-  if (gs){ gs.hidden = true; gs.dataset.key = keyOf(r); gs.dataset.optsKey = r.opts_key || keyOf(r); }
+  if (gs){ gs.hidden = !r.opts; gs.dataset.key = keyOf(r); gs.dataset.optsKey = r.opts_key || keyOf(r); }
   if (window.pilotOnShow) window.pilotOnShow(r);
 }
 if (LB2) document.body.classList.add("lb2");
@@ -6145,7 +6158,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-17 22:33";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-18 00:08";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
 // The version used to live only in the Games table Screenshot header:
 // invisible in the Cores view, in grid mode, and with the Screenshot
 // column hidden (Syl, 2026-12-16: "je vois plus le numéro de version").
@@ -7758,7 +7771,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     const inst = document.getElementById("lb2-installed");
     if (inst) inst.hidden = true;
     const gs = document.getElementById("lb2-settings");
-    if (gs) gs.hidden = true;
+    if (gs) gs.hidden = !r.opts;
     syncBtn();
     if (!SD) return;
     if (vcProto(r)){
@@ -7767,7 +7780,6 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       const on = states.filter(x => x.installed);
       if (on.length){
         if (inst){ inst.textContent = "\u2713 Installed \u00b7 " + on.length + (on.length === 1 ? " copy" : " copies") + " \u00b7 " + [...new Set(on.map(x => x.label))].join(" + "); inst.hidden = false; }
-        if (gs && r.opts) gs.hidden = false;
       }
       return;
     }
@@ -7776,7 +7788,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     for (const pid of pids){
       const scan = await scanPlatform(pid);
       if (CUR !== r) return;
-      if (await gameInstalled(r, scan, scopePid)){ if (inst){ inst.textContent = "\u2713 Installed"; inst.hidden = false; } if (gs && r.opts) gs.hidden = false; break; }
+      if (await gameInstalled(r, scan, scopePid)){ if (inst){ inst.textContent = "\u2713 Installed"; inst.hidden = false; } break; }
     }
   };
   // --- Barre jaune : boutons SD / bibliotheque ---
@@ -9379,6 +9391,10 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     // contient pas. Le MRA declare nemesis.zip, convertFromMame
     // cherche aussi gradius.zip (set split) et verifie les CRC.
     "syltendo.gradius": { zip: "https://github.com/syltendo/openfpga-gradius/releases/download/v0.2.4/gradius-pocket-v0.2.4.zip", files: { gradius: "Assets/gradius/common/Gradius (Japan, ROM version).mra" }, expect: { gradius: [336384, "391c5cb4a93dc0c45a90d404d0d515c4553b1019e33b87298fdc4fa4f59dcde6"] } },
+  // Salamander (syltendo, v0.1.0, 2026-12-17) : les 5 versions du
+  // core, recettes MRA du zip de release. Les MRA ne declarent pas
+  // de MD5 : taille + SHA-256 exacts de l'assemblage de reference.
+  "syltendo.salamander": { zip: "https://github.com/syltendo/openfpga-salamander/releases/download/v0.1.0/salamander-pocket-v0.1.0-release.zip", files: { salamand: "Assets/salamander/common/Salamander (version D).mra", salamandj: "Assets/salamander/common/Salamander (version J).mra", lifefrce: "Assets/salamander/common/Life Force (US).mra", lifefrcej: "Assets/salamander/common/Life Force (Japan).mra", salamandt: "Assets/salamander/common/Salamander (Tecfri license).mra" }, expect: { salamand: [704512, "531b6f5d56bc1767919b5fe07aeed913c8188ae95cced5a9817ac7d1f2c929de"], salamandj: [704512, "1a7827c39b0d9869e704d98d5327ecd37dd6fdde70b18337f440d41151e10fbd"], lifefrce: [704512, "cc7e3dc79d268bc149700bcc78a0bf63b692caeca0f31b1a5320404774183235"], lifefrcej: [704512, "af3ec793ce02261829ddcdad30e5d0b24a3b23743926ae166d04b0e88821a18e"], salamandt: [704544, "34a4cfe86b47329d9573f66b63e3160d2facf37f702d355e5a2044049c715092"] } },
     "EmDav.IGSPGM": { zip: "https://github.com/emdavfpga-code/openFPGA-PolyGameMaster/releases/download/v2026.12.08/EmDav-PGM-Pocket-2026-12-08.zip", files: { "dmnfrnt": "rom_builder/manifests/Demon Front (ver. 105).mra" }, expect: { "dmnfrnt": [63062108, "3a591b6818532713b10ce90b147e84c68db20d6e367400610c1287cf8b55af89"] } },
     "EmDav.PGMBeeStorm": { zip: "https://github.com/emdavfpga-code/openFPGA-PolyGameMaster/releases/download/v2026.12.08/EmDav-PGM-Pocket-2026-12-08.zip", files: { "ddp2": "rom_builder/manifests/DoDonPachi II - Bee Storm (World, ver. 102).mra" }, expect: { "ddp2": [44318812, "87fc79d939583c5d1e7cc018d0a0077eff5eaab787ed64690372d0d52ec6b12a"] } },
     "EmDav.PGMCave": { zip: "https://github.com/emdavfpga-code/openFPGA-PolyGameMaster/releases/download/v2026.12.08/EmDav-PGM-Pocket-2026-12-08.zip", files: { "ddp3": "rom_builder/manifests/DoDonPachi III (World, 2002.05.15 Master Ver).mra", "espgal": "rom_builder/manifests/Espgaluda (2003.10.15 Master Ver).mra", "ket": "rom_builder/manifests/Ketsui - Kizuna Jigoku Tachi (2003.01.01. Master Ver.).mra" }, expect: { "ddp3": [44580947, "4d4377c0ba23e6240747b2ef165e15b6b5651b26ee7babe8223456568374f3e4"], "espgal": [44187731, "6eb63d4db907f3494368a1754d4338a5ee85b4f36b5470e8b4d596536faebe82"], "ket": [44187731, "b9cca6b2ddda9e91780a973dfee9aac7f7813772afb6368b284a9c8df6331b60"] } },
@@ -10120,7 +10136,11 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   // Cores absents de la Library mais installables depuis leur release
   // GitHub (le relais couvre github.com/releases/download/).
   const EXTRA_CORES = {
-    boogiewings: { coreId: "rmonic79.BoogieWings", url: "https://github.com/rmonic79/rm-BoogieWings_Pocket/releases/download/v1.8/BoogieWings_Pocket_1.8.zip", pids: ["boogiewings"], releases: [{ v: "1.8", url: "https://github.com/rmonic79/rm-BoogieWings_Pocket/releases/download/v1.8/BoogieWings_Pocket_1.8.zip" }] }
+    boogiewings: { coreId: "rmonic79.BoogieWings", url: "https://github.com/rmonic79/rm-BoogieWings_Pocket/releases/download/v1.8/BoogieWings_Pocket_1.8.zip", pids: ["boogiewings"], releases: [{ v: "1.8", url: "https://github.com/rmonic79/rm-BoogieWings_Pocket/releases/download/v1.8/BoogieWings_Pocket_1.8.zip" }] },
+    // Salamander (syltendo, v0.1.0 publie le 2026-12-17) : pas encore
+    // ingere par la Library (issue openFPGA #2403) -- installable
+    // depuis la release GitHub en attendant, comme Boogie Wings.
+    salamander: { coreId: "syltendo.salamander", url: "https://github.com/syltendo/openfpga-salamander/releases/download/v0.1.0/salamander-pocket-v0.1.0-release.zip", pids: ["salamander"], releases: [{ v: "0.1.0", url: "https://github.com/syltendo/openfpga-salamander/releases/download/v0.1.0/salamander-pocket-v0.1.0-release.zip" }] }
   };
   async function resolveCore(pid){
     const map = await loadPlat2Core();
@@ -12707,6 +12727,18 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       const pdir = await getDir(SD, ["Platforms"], false);
       if (!(pdir && await getFileH(pdir, fn))) todo.push([platPath, files.get(platPath)]);
     }
+    // Image plateforme : meme regle que l'installation du core
+    // depuis la page core -- creee si absente, jamais ecrasee
+    // (Syl, 2026-12-16). Sans ceci, installer un jeu d'un core
+    // absent laissait la plateforme sans image sur la Pocket.
+    const imgPaths = ownCore ? ["Platforms/_images/" + pid + ".bin"]
+      : [...files.keys()].filter(p => p.startsWith("Platforms/_images/") && p.endsWith(".bin"));
+    for (const imgPath of imgPaths){
+      if (!files.has(imgPath)) continue;
+      const fn = imgPath.split("/").pop();
+      const idir = await getDir(SD, ["Platforms", "_images"], false);
+      if (!(idir && await getFileH(idir, fn))) todo.push([imgPath, files.get(imgPath)]);
+    }
     if (todo.length){
       let n = 0;
       for (const [path, data] of todo){
@@ -14200,10 +14232,11 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     if ((g.platforms || []).map(ppid).some(x => x === "neogeo" || x === "neomillie" || x === "ng")) return;
     if (b._lab){ b._lab.style.display = ""; if (!SD && window.cardLastSeenText) b._lab.title = window.cardLastSeenText(); }
     if (!SD){
-      // Hors ligne : etat installe du cache, aucune action possible.
+      // Hors ligne : etat installe du cache, aucune action SD
+      // possible -- mais Settings reste consultable en lecture seule.
       b.style.display = "none";
       if (b._neo) b._neo.style.display = "none";
-      if (b._opts) b._opts.hidden = true;
+      if (b._opts) b._opts.hidden = false;
       return;
     }
     b.style.display = "";
@@ -14213,7 +14246,8 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     if (b._opts) b._opts.hidden = false;
   }
   // Meme bloc d'actions en tableau et en grille (Syl, 2026-12-15) :
-  // ✓ Installed, puis Settings (installe seulement) + Install/Manage.
+  // ✓ Installed, puis Settings (toujours, lecture seule sans SD)
+  // + Install/Manage.
   function decorateGameItems(container, itemSel, hostSel){
     if (!container) return;
     wireGameEvents(container, itemSel);
@@ -14234,7 +14268,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       const line = document.createElement("div"); line.className = "pilot-rowline";
       const optBtn = tdTitle.querySelector(".gameopts-btn");
       b._opts = optBtn || null;
-      if (optBtn && !document.body.classList.contains("no-fsa")) line.appendChild(optBtn);
+      if (optBtn) line.appendChild(optBtn);
       line.appendChild(nb);
       line.appendChild(b);
       act.appendChild(lab);
@@ -14296,7 +14330,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     b.classList.remove("pilot-remove");
     b.textContent = isNgGame ? (mainInst ? "Manage folder" : srcMissing ? "⬇ Install folder ⚠" : "⬇ Install folder") : (inst ? "Manage" : srcMissing ? "⬇ Install ⚠" : "⬇ Install");
     if (b._lab) b._lab.style.display = inst ? "" : "none";
-    if (b._opts) b._opts.hidden = !inst;
+    if (b._opts) b._opts.hidden = false;
     if (b._neo){
       const sets2 = [main.set, ...(g.versions || []).map(v => v.set)].filter(Boolean);
       const neoCoreIds = scopePid ? await coreFolderIds(scopePid) : null;
@@ -14314,13 +14348,15 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     b.title = srcMissing ? "ROM source not in your library — needs " + main.set + ".rom (or " + main.set + ".zip for Jotego cores)" : isNgGame ? "Darksoft folder format, for the Mazamars312 core or NeoMillie" : "";
     b.style.visibility = window.PADB_SCANNING ? "hidden" : "";
     if (b._neo) b._neo.style.visibility = window.PADB_SCANNING ? "hidden" : "";
-    if (b._opts) b._opts.style.visibility = window.PADB_SCANNING ? "hidden" : "";
+    if (b._opts) b._opts.style.visibility = (window.PADB_SCANNING && SD) ? "hidden" : "";
   }
   window.pilotScanState = () => {
     document.body.classList.toggle("pilot-scanning", !!window.PADB_SCANNING);
     document.querySelectorAll(".pilot-rowbtn[data-key], .pilot-rowbtn[data-pid], .pilot-neobtn, .pilot-rowline .gameopts-installed").forEach(b => {
       if (!b.classList.contains("gameopts-installed")) b.disabled = !SD;
-      b.style.visibility = window.PADB_SCANNING ? "hidden" : "";
+      // Settings reste consultable pendant un scan / sans SD.
+      b.style.visibility = (window.PADB_SCANNING && SD
+        && !b.classList.contains("gameopts-installed")) ? "hidden" : "";
     });
     if (!window.PADB_SCANNING && SD){ refreshRowStates(); refreshCvBtns(); }
   };
