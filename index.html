@@ -6392,7 +6392,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-18 13:34";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-18 13:49";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
 // The version used to live only in the Games table Screenshot header:
 // invisible in the Cores view, in grid mode, and with the Screenshot
 // column hidden (Syl, 2026-12-16: "je vois plus le numéro de version").
@@ -9082,6 +9082,15 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       "Wonder Boy Monster Land (English, Virtual Console).mra"],
     "wbmlvcd": ["_alternatives", "_Wonder Boy Monster Land",
       "Wonder Boy Monster Land (decrypted bootleg of English, Virtual Console release).mra"],
+    // I'm Sorry / My Hero: les titres fusionnes sont nus
+    // ("I'm Sorry [imsorry]", "My Hero [myhero]") ou portent le
+    // titre bazset source-only (imsorryj), alors que les recettes
+    // jtbin portent le suffixe complet. Chemins verifies dans
+    // l'arbre jtbin le 2026-12-18 (Syl : les trois en 404).
+    "imsorry": ["I'm Sorry (315-5110, US).mra"],
+    "imsorryj": ["_alternatives", "_I'm Sorry",
+      "Gonbee no I'm Sorry (315-5110, Japan).mra"],
+    "myhero": ["My Hero (US, not encrypted).mra"],
   };
   async function fetchMra(title, parentTitle, setName){
     // Le titre fusionne peut porter un suffixe [set] venu d'un autre
@@ -10524,9 +10533,18 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
         // que porte le MRA (Meikyu Jima -> "Meikyu Jima (Japan).mra",
         // titre bazset sans region, label Japan) : on essaie aussi
         // titre + label avant la derivation depuis la principale.
-        if (main.label && !main.title.endsWith(")")){
-          try { mraText = await fetchMra(main.title + " (" + main.label + ")", main.parentTitle, main.set); }
-          catch (e2) { /* derivation ci-dessous */ }
+        // Le suffixe [set] fusionne doit partir d'abord, sinon il se
+        // retrouve au milieu du titre reconstruit ("My Hero [myhero]
+        // (US, not encrypted)", Syl 2026-12-18) ; mtitle + label
+        // couvre les titres fusionnes d'un autre core (imsorryj).
+        if (main.label){
+          const bases = [String(main.title || "").replace(/\s*\[[^\]]+\]\s*$/, ""),
+            main.mtitle].filter(Boolean);
+          for (const base of [...new Set(bases)]){
+            if (base.endsWith(")")) continue;
+            try { mraText = await fetchMra(base + " (" + main.label + ")", main.parentTitle, main.set); break; }
+            catch (e2) { /* candidat suivant, puis derivation */ }
+          }
         }
         if (!mraText){
         // Jotego ne publie souvent la recette que pour la version
