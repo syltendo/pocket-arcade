@@ -1116,7 +1116,7 @@
       <p id="listdesc" hidden></p>
     </div>
     <div id="toolbar"><button id="sbtoggle" type="button" title="Hide filters" aria-label="Hide filters" aria-expanded="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="9.5" y1="4" x2="9.5" y2="20"/></svg></button><div class="titleswitch secswitch-toolbar" role="group" aria-label="Site section"><button type="button" data-sec="games" class="on">Games</button><button type="button" data-sec="cores">Cores</button></div><button id="corebackbtn" type="button" title="Back to all games" hidden>&#8592; Back</button><span id="countbar" class="count"></span><span class="listmenuwrap"><button id="listmenu-btn" type="button" title="Lists" aria-label="Lists">Lists ▾</button><div id="listmenu" hidden></div></span><button id="coresbtn" type="button" title="Browse all cores" hidden>Cores</button><select id="sortsel" title="Sort by"><option value="" disabled>Sort by…</option><option value="added">Added</option><option value="updated">Updated</option><option value="title">Name</option><option value="year">Year</option><option value="installed" id="sort-installed" hidden>Installed</option></select><span id="qwrap"><button id="qbtn" type="button" title="Search" aria-label="Search" aria-expanded="false"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="21" y2="21"/></svg></button><span id="qpop"><input type="search" id="q" placeholder="Title or MAME set (e.g. sf2ce)…" aria-label="Search"></span></span><div class="viewswitch" role="group" aria-label="View mode"><button type="button" data-view="table" class="on" title="Table view" aria-label="Table view"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="3" y1="9.5" x2="21" y2="9.5"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="9" y1="9.5" x2="9" y2="20"/></svg></button><button type="button" data-view="grid" title="Grid view" aria-label="Grid view"><svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg></button></div>
-      <button id="apbtn" type="button" title="Play every video in the current list, one after another">▶ <span class="aplab">Autoplay</span></button><span class="setwrap"><button id="setbtn" type="button" title="Display settings" aria-label="Display settings"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button><div id="setpanel" hidden><h4 id="tm-h">Title names</h4><div class="titleswitch" id="tmodeswitch" role="group" aria-label="Title names"><button type="button" data-tmode="mix" class="on" title="Best-known title for each game, regional variants below">Auto</button><button type="button" data-tmode="us" title="US title first, strictly"><svg class="rflag" viewBox="0 0 24 18" aria-hidden="true"><rect width="24" height="18" fill="#fff"/><path fill="#B22234" d="M0 0h24v1.39H0zM0 2.77h24v1.39H0zM0 5.54h24v1.39H0zM0 8.31h24v1.39H0zM0 11.08h24v1.39H0zM0 13.85h24v1.39H0zM0 16.62h24v1.38H0z"/><rect width="11" height="9.7" fill="#3C3B6E"/></svg> <span class="tmlab">US</span></button><button type="button" data-tmode="jp" title="Japanese title first"><svg class="rflag" viewBox="0 0 24 18" aria-hidden="true"><rect width="24" height="18" fill="#fff"/><circle cx="12" cy="9" r="4.3" fill="#BC002D"/></svg> <span class="tmlab">JP</span></button></div><h4>Columns</h4><label><input type="checkbox" data-col="snap" checked> Screenshot:</label><div class="titleswitch" id="shotswitch" role="group" aria-label="Screenshot size" style="margin:2px 0 8px"><button type="button" data-shot="s">Small</button><button type="button" data-shot="m" class="on">Medium</button><button type="button" data-shot="l">Large</button></div><div class="titleswitch" id="thumbswitch" role="group" aria-label="Table screenshots" style="margin:2px 0 8px"><button type="button" data-thumb="title" class="on">Title screen</button><button type="button" data-thumb="snap">Gameplay</button></div><label><input type="checkbox" data-col="year" checked> Year</label><label><input type="checkbox" data-col="pub" checked> Publisher</label><label><input type="checkbox" data-col="genre" checked> Genre</label><label><input type="checkbox" data-col="players" checked> Players</label><label><input type="checkbox" data-col="core" checked> Core</label><label><input type="checkbox" data-col="ports" checked> Ports</label><h4>Notes</h4><label><input type="checkbox" id="dc-notes" checked> Public notes</label><label><input type="checkbox" id="dc-mynotes" checked> Private notes</label><h4>Lightbox</h4><div class="crtrow">CRT filter:<div class="titleswitch crtsep" id="crtswitch" role="group" aria-label="CRT filter in lightbox" style="margin:2px 0 8px"><button type="button" data-crt="snap">Screenshot</button><button type="button" data-crt="vid">Videos</button></div></div><div id="admin-sec" hidden><h4>Admin</h4><label style="color:#ff922e"><input type="checkbox" id="admin-mode" style="accent-color:#ff922e"> Admin mode</label><button id="admin-list" type="button">My corrections…</button></div><button id="setreset" type="button">Reset to defaults</button></div></span></div>
+      <button id="apbtn" type="button" title="Play every video in the current list, one after another">▶ <span class="aplab">Autoplay</span></button><span class="setwrap"><button id="setbtn" type="button" title="Display settings" aria-label="Display settings"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button><div id="setpanel" hidden><h4 id="tm-h">Title names</h4><div class="titleswitch" id="tmodeswitch" role="group" aria-label="Title names"><button type="button" data-tmode="mix" class="on" title="Best-known title for each game, regional variants below">Auto</button><button type="button" data-tmode="us" title="US title first, strictly"><svg class="rflag" viewBox="0 0 24 18" aria-hidden="true"><rect width="24" height="18" fill="#fff"/><path fill="#B22234" d="M0 0h24v1.39H0zM0 2.77h24v1.39H0zM0 5.54h24v1.39H0zM0 8.31h24v1.39H0zM0 11.08h24v1.39H0zM0 13.85h24v1.39H0zM0 16.62h24v1.38H0z"/><rect width="11" height="9.7" fill="#3C3B6E"/></svg> <span class="tmlab">US</span></button><button type="button" data-tmode="jp" title="Japanese title first"><svg class="rflag" viewBox="0 0 24 18" aria-hidden="true"><rect width="24" height="18" fill="#fff"/><circle cx="12" cy="9" r="4.3" fill="#BC002D"/></svg> <span class="tmlab">JP</span></button></div><h4>Columns</h4><label><input type="checkbox" data-col="snap" checked> Screenshot:</label><div class="titleswitch" id="shotswitch" role="group" aria-label="Screenshot size" style="margin:2px 0 8px"><button type="button" data-shot="s">Small</button><button type="button" data-shot="m" class="on">Medium</button><button type="button" data-shot="l">Large</button></div><div class="titleswitch" id="thumbswitch" role="group" aria-label="Table screenshots" style="margin:2px 0 8px"><button type="button" data-thumb="title" class="on">Title screen</button><button type="button" data-thumb="snap">Gameplay</button></div><label><input type="checkbox" data-col="year" checked> Year</label><label><input type="checkbox" data-col="pub" checked> Publisher</label><label><input type="checkbox" data-col="genre" checked> Genre</label><label><input type="checkbox" data-col="players" checked> Players</label><label><input type="checkbox" data-col="core" checked> <span id="corecollabel">Core</span></label><label><input type="checkbox" data-col="ports" checked> Ports</label><h4>Notes</h4><label><input type="checkbox" id="dc-notes" checked> Public notes</label><label><input type="checkbox" id="dc-mynotes" checked> Private notes</label><h4>Lightbox</h4><div class="crtrow">CRT filter:<div class="titleswitch crtsep" id="crtswitch" role="group" aria-label="CRT filter in lightbox" style="margin:2px 0 8px"><button type="button" data-crt="snap">Screenshot</button><button type="button" data-crt="vid">Videos</button></div></div><div id="admin-sec" hidden><h4>Admin</h4><label style="color:#ff922e"><input type="checkbox" id="admin-mode" style="accent-color:#ff922e"> Admin mode</label><button id="admin-list" type="button">My corrections…</button></div><button id="setreset" type="button">Reset to defaults</button></div></span></div>
     <div class="tablewrap" id="tablewrap"><table>
       <thead><tr>
         <th class="c-snap"></th><th class="sortable" data-sort="title">Game</th><th class="sortable c-year" data-sort="year">Year</th><th class="sortable c-pub" data-sort="pub">Publisher</th><th class="sortable c-genre" data-sort="genre">Genre</th>
@@ -1389,14 +1389,30 @@ const SORTVAL = {
   genre:   r => ((r.genres && r.genres[0]) || "").toLowerCase() || null,
   players: r => r.players,
   screen:  r => r.vertical === null ? null : (r.vertical ? 1 : 0),
-  core:    r => ((r.core_authors && r.core_authors[0] && r.core_authors[0].platform) || "").toLowerCase() || null,
+  core:    r => { if (typeof COREVIEW !== "undefined" && COREVIEW) { const e = alsoInEntries(r)[0]; return e ? (e.platform + " " + e.authors.join(", ")).toLowerCase() : null; } return ((r.core_authors && r.core_authors[0] && r.core_authors[0].platform) || "").toLowerCase() || null; },
   ports:   r => (r.home_ports || []).length,
   added:   r => r.added || null,
   updated: r => r.updated || null,
   installed: r => (typeof cardHas === "function" && cardHas(r)) ? 1 : 0,
 };
 function syncSortSel(){ const s = $("sortsel"); if (!s) return; const oi = $("sort-installed"); if (oi) oi.hidden = !(typeof CARD !== "undefined" && CARD); s.value = ["added", "updated", "title", "year", "installed"].includes(sortKey) ? sortKey : ""; }
+function syncCoreColumnLabel(){
+  // Individual core pages only (Syl, 2026-12-18): the Core column
+  // becomes "Also in" -- the other cores supporting each game --
+  // since the page itself already names the current core. The
+  // general list keeps "Core".
+  const label = (typeof COREVIEW !== "undefined" && COREVIEW) ? "Also in" : "Core";
+  const th = document.querySelector("th.c-core");
+  if (th) {
+    th.dataset.label = label;
+    th.title = label === "Also in" ? "Other cores that support this game" : "";
+    th.innerHTML = esc(label) + (th.dataset.sort === sortKey ? ` <span class="arr">${sortDir === 1 ? "\u25b2" : "\u25bc"}</span>` : "");
+  }
+  const lab = $("corecollabel");
+  if (lab) lab.textContent = label;
+}
 function markHeaders(){
+  syncCoreColumnLabel();
   syncSortSel();
   if (typeof syncSiteVersion === "function") syncSiteVersion();
   document.querySelectorAll("th.sortable").forEach(th => {
@@ -1554,6 +1570,21 @@ function assocBoardPids(r, pa){
   const pid = paPid(r, pa), canon = _corePlatforms.get(pid);
   if (!canon || platNorm(pa.platform) === platNorm(canon)) return [];
   return (_corePidsByPlatform.get(platNorm(pa.platform)) || []).filter(p => p !== pid);
+}
+// The association that puts a game on the current individual core
+// page: a direct association with the page pid (whatever the
+// platform-name spelling or case -- "galaga" vs the canonical
+// "Galaga" label), or a board association delivered by another
+// core (CPS-1.5 games shipped in the CPS-1 core, shown on the
+// CPS-1.5 board page). Its pid is the ONLY core an install from
+// this page may target (Syl, 2026-12-18: on a core page, install
+// only that core's games, never ask which core).
+function corePageAssocOf(r){
+  if (typeof COREVIEW === "undefined" || !COREVIEW) return null;
+  const assocs = coreAssocs(r);
+  return assocs.find(a => a.pid === COREVIEW.pid)
+    || assocs.find(a => assocBoardPids(r, a).includes(COREVIEW.pid))
+    || null;
 }
 function gameOnCorePage(r, pid){
   pid = String(pid || "").toLowerCase();
@@ -2472,13 +2503,54 @@ function titleSet(r){
   return { head: want, headHtml, subsHtml: lines.map(l => l.html).join("") };
 }
 
+// "Also in" entries for an individual core page (Syl, 2026-12-18):
+// every OTHER core supporting the game, by delivering-core pid.
+// The current page pid is excluded; a board association delivered
+// by another core (CPS-1.5 games shipped in the CPS-1 core) counts
+// as that delivering core and is shown under its canonical platform
+// name, linking to its own page -- never back to the board page.
+function alsoInEntries(r){
+  if (typeof COREVIEW === "undefined" || !COREVIEW) return [];
+  coreLabels();
+  const seen = new Set(), out = [];
+  const push = (pid, platform, authors) => {
+    pid = String(pid || "").toLowerCase();
+    if (!pid || pid === COREVIEW.pid || seen.has(pid)) return;
+    seen.add(pid);
+    out.push({ pid, platform, authors: authors || [], label: coreLabels().get(pid) || platform });
+  };
+  if (r.core_authors && r.core_authors.length) {
+    for (const pa of r.core_authors) {
+      const pid = paPid(r, pa);
+      const platform = assocBoardPids(r, pa).length ? (_corePlatforms.get(pid) || pa.platform) : pa.platform;
+      push(pid, platform, (pa.authors || []).map(a => a.name));
+    }
+  } else {
+    for (const p of r.platforms || []) push(pidOfString(p), String(p).split(" \u00b7 ")[0], []);
+  }
+  return out;
+}
+function alsoInHtml(r, wrap, sep){
+  const entries = alsoInEntries(r);
+  if (!entries.length) return "";
+  const groups = new Map();
+  for (const e of entries){
+    if (!groups.has(e.platform)) groups.set(e.platform, []);
+    groups.get(e.platform).push(e);
+  }
+  const lock = lockedPlatforms(r);
+  return [...groups.entries()].map(([plat, es]) => {
+    if (es.length === 1){
+      const e = es[0];
+      return wrap(`<span class="flink" data-core="${esc(e.label)}">${esc(plat)}</span>${e.authors.length ? ` (${esc(e.authors.join(", "))})` : ""}${lock.has(e.pid) ? LOCK_ICO : ""}`);
+    }
+    const authors = es.map(e => `<span class="flink" data-core="${esc(e.label)}">${esc(e.authors.join(", ") || e.pid)}</span>${lock.has(e.pid) ? LOCK_ICO : ""}`).join(" \u00b7 ");
+    return wrap(`${esc(plat)}<div class="core-authors">${authors}</div>`);
+  }).join(sep || "");
+}
 function coreGroupsHtml(r, wrap, sep){
   const groups = new Map();
   let list = r.core_authors || [];
-  if (typeof COREVIEW !== "undefined" && COREVIEW){
-    const mine = list.filter(pa => paPid(r, pa) === COREVIEW.pid || assocBoardPids(r, pa).includes(COREVIEW.pid));
-    if (mine.length) list = mine;
-  }
   for (const pa of list){
     if (!groups.has(pa.platform)) groups.set(pa.platform, []);
     groups.get(pa.platform).push(pa);
@@ -2517,13 +2589,15 @@ function cardHtml(r){
   const favBtn = `<button class="favbtn${inAnyList(keyOf(r)) ? " on" : ""}" data-key="${esc(keyOf(r))}" title="Add to a list" type="button">${inAnyList(keyOf(r)) ? "★" : "☆"}</button>`;
   const favBtnStatic = `<button class="favbtn favstatic${inAnyList(keyOf(r)) ? " on" : ""}" data-key="${esc(keyOf(r))}" title="Add to a list" type="button">${inAnyList(keyOf(r)) ? "★" : "☆"}</button>`;
   const kindHtml = kindBadgesHtml(r);
-  const coreLine = (r.core_authors && r.core_authors.length) ? coreGroupsHtml(r, s => s, "<br>")
+  const alsoIn = (typeof COREVIEW !== "undefined" && COREVIEW) ? alsoInHtml(r, s => s, "<br>") : "";
+  const coreLine = (typeof COREVIEW !== "undefined" && COREVIEW) ? (alsoIn ? `Also in: ${alsoIn}` : "")
+    : (r.core_authors && r.core_authors.length) ? coreGroupsHtml(r, s => s, "<br>")
     : r.platforms.map(p => `<span class="flink" data-core="${esc(coreLabels().get(pidOfString(p)) || p)}">${esc(p)}</span>`).join("<br>");
   const vid = videoOf(r) ? `<span class="vidtag">▶ Video</span>` : "";
   const meta1 = [DISP.cols.year ? (r.year ? `<span class="flink" data-year="${r.year}" title="Show only ${r.year}">${r.year}</span>` : "—") : "", DISP.cols.pub ? (r.manufacturer ? `<span class="flink" data-pub="${esc(r.manufacturer)}" title="Show only this publisher">${esc(r.manufacturer)}</span>` : "—") : ""].filter(Boolean).join(" · ");
   const playersPart = playersHtml(r) + (r.coop ? ' <span class="badge b-coop">CO-OP</span>' : "") + (r.comp ? ' <span class="badge b-vs">VERSUS</span>' : "");
   const meta2 = [DISP.cols.genre ? ((r.genres && r.genres.length ? r.genres : (r.genre ? [r.genre] : [])).map(g => `<span class="flink" data-genre="${esc(g)}" title="Show only this genre">${esc(g)}</span>`).join(", ") || "—") : "", DISP.cols.players ? playersPart.trim() : ""].filter(Boolean).join(" · ");
-  const coreLineHtml = DISP.cols.core ? `<div class="card-meta">${coreLine}</div>` : "";
+  const coreLineHtml = (DISP.cols.core && coreLine) ? `<div class="card-meta">${coreLine}</div>` : "";
   return `<div class="card${adminHidden(r) ? " adminonly" : ""}" data-pkey="${esc(rowKeyOf(r))}">
     ${DISP.cols.snap ? `<div class="card-snap"${r.dar?` style="aspect-ratio:${r.dar}"`:""}>${thumbOf(r) ? `<img class="snap${r.dar?" dar":""}"${r.dar?` data-dar="${r.dar}"`:""}${r.snap_crop?` data-snap-crop="1"`:""} loading="lazy" src="${esc(snapUrl(thumbOf(r)))}" data-lbi="${r._lbi}" alt="" title="Click to enlarge">${vid}` : `<span class="card-nosnap">No screenshot</span>`}${thumbOf(r) ? favBtn : favBtnStatic}</div>` : ""}
     <div class="card-body">
@@ -2575,6 +2649,7 @@ function apply(){
 
   syncSecSwitch();
   if (COREVIEW && (!COREF || $("f-core").value === "")) { COREVIEW = null; COREF = ""; $("f-core").value = ""; refreshListHead(); }
+  syncCoreColumnLabel();
   const q = $("q").value.trim().toLowerCase();
   const genre = $("f-genre").value, pub = $("f-pub").value,
         year = $("f-year").value, core = $("f-core").value, author = $("f-author").value,
@@ -2637,7 +2712,7 @@ function apply(){
     <td class="c-pub">${r.manufacturer ? `<span class="flink" data-pub="${esc(r.manufacturer)}" title="Show only this publisher">${esc(r.manufacturer)}</span>` : "—"}</td>
     <td class="c-genre">${(r.genres && r.genres.length ? r.genres : (r.genre ? [r.genre] : [])).map(g => `<span class="flink" data-genre="${esc(g)}" title="Show only this genre">${esc(g)}</span>`).join(", ") || "—"}</td>
     <td class="c-players">${playersHtml(r) || "—"}${r.coop?' <span class="badge b-coop">CO-OP</span>':""}${r.comp?' <span class="badge b-vs">VERSUS</span>':""}</td>
-    <td class="ports c-core">${(r.core_authors && r.core_authors.length) ? coreGroupsHtml(r, s => `<div>${s}</div>`) : r.platforms.map(p => `<span class="flink" data-core="${esc(coreLabels().get(pidOfString(p)) || p)}">${esc(p)}</span>`).join(", ")}${r.versions.length ? `<div class="vcount" data-tiphtml="${esc(versionsTipHTML(r))}">${vcountText(r)}</div>` : ""}</td>
+    <td class="ports c-core">${COREVIEW ? (alsoInHtml(r, s => `<div>${s}</div>`) || "\u2014") : (r.core_authors && r.core_authors.length) ? coreGroupsHtml(r, s => `<div>${s}</div>`) : r.platforms.map(p => `<span class="flink" data-core="${esc(coreLabels().get(pidOfString(p)) || p)}">${esc(p)}</span>`).join(", ")}${r.versions.length ? `<div class="vcount" data-tiphtml="${esc(versionsTipHTML(r))}">${vcountText(r)}</div>` : ""}</td>
     <td class="ports c-ports">${(r.home_ports || []).length ? portsByYear(r).map(p => { const a = (r.ports_aka || {})[p]; const ab = (r.home_ports || []).length > 3 ? PORT_ABBREV[p] : null; const isNp = (r.ports_np || []).includes(p); const disp = ab ? `<span title="${esc(isNp ? "Unplayable on the Analogue Pocket" : p)}">${esc(ab)}</span>` : esc(p); const lab = isNp ? `<span class="portnp"${ab ? "" : ` title="Unplayable on the Analogue Pocket"`}>${disp}</span>` : disp; return `<span class="flink" data-port="${esc(canonPort(p))}" title="Show only games ported to ${esc(p)}">${lab}</span>` + (a ? ` <span class="aka">(${esc(a)})</span>` : ""); }).join(", ") : "—"}</td>
   </tr>`;
   }).join(""); }
@@ -5919,18 +5994,16 @@ function vOnCard(r, v, cv){
 function versionsForView(r){
   const vs = r.versions || [];
   if (!COREVIEW) return vs;
-  const label = COREVIEW.platform || "";
-  const exact = (r.platforms || []).some(p => {
-    if (pidOfString(p) !== COREVIEW.pid) return false;
-    const name = String(p).split(" \u00b7 ")[0];
-    return !label || name === label || label.startsWith(name + " (");
-  });
-  if (!exact) return vs;
-  const scoped = vs.filter(v => (v.cores || []).some(c => {
-    if (pidOfString(c) !== COREVIEW.pid) return false;
-    const name = String(c).split(" \u00b7 ")[0];
-    return !label || name === label || label.startsWith(name + " (");
-  }));
+  // Scope by the association that puts the game on this page, not
+  // by the page label: CPS-1.5 sets delivered by the CPS-1 core
+  // count on both the CPS-1 and CPS-1.5 pages (3 versions, not
+  // the 18 of both cores), and case-only platform spellings
+  // ("galaga" vs "Galaga") still scope.
+  const assoc = corePageAssocOf(r);
+  if (!assoc) return vs;
+  const scoped = vs.filter(v => (v.cores || []).some(c =>
+    pidOfString(c) === assoc.pid
+    && String(c).split(" \u00b7 ")[0].toLowerCase() === assoc.platform.toLowerCase()));
   return scoped.length ? scoped : vs;
 }
 function versionsTipHTML(r){
@@ -6319,7 +6392,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-18 13:23";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-18 13:34";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
 // The version used to live only in the Games table Screenshot header:
 // invisible in the Cores view, in grid mode, and with the Screenshot
 // column hidden (Syl, 2026-12-16: "je vois plus le numéro de version").
@@ -13360,7 +13433,10 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     const verPids = version ? (version.cores || []).map(ppid).filter(p => gamePids.includes(p)) : [];
     const pids = verPids.length ? verPids : gamePids;
     let dbPid = pids[0] || "";
+    const pageAssoc = (typeof COREVIEW !== "undefined" && COREVIEW && typeof corePageAssocOf === "function")
+      ? corePageAssocOf(g) : null;
     if (version && version._protoPid && pids.includes(version._protoPid) && vcProto(g)) dbPid = version._protoPid;
+    else if (pageAssoc && pids.includes(pageAssoc.pid)) dbPid = pageAssoc.pid;
     else if (typeof COREVIEW !== "undefined" && COREVIEW && pids.includes(COREVIEW.pid)) dbPid = COREVIEW.pid;
     else {
       for (const cand of pids){
@@ -14411,20 +14487,15 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   // Red Earth (ni SSV/ZN-1 de leurs dedies), sinon le bouton dit
   // Remove et le clic installe en fait la copie manquante.
   function corePagePid(g){
-    if (typeof COREVIEW === "undefined" || !COREVIEW) return null;
-    // Le pid seul ne suffit pas : les sets CPS Changer de SFA sont
-    // livres dans le core CPS-1 (pid jtcps1) mais leur plateforme est
-    // CPS-1.5. Sur la page CPS-1, scoper au pid ne proposait que ces
-    // versions CPS-1.5 au retrait (Syl, 2026-12-14) : le nom de
-    // plateforme doit aussi correspondre a la page (label eventuel
-    // suffixe de l'auteur quand plusieurs cores partagent un nom).
-    const label = COREVIEW.platform || "";
-    const mine = (g.platforms || []).some(p => {
-      if (ppid(p) !== COREVIEW.pid) return false;
-      const name = String(p).split(" \u00b7 ")[0];
-      return !label || name === label || label.startsWith(name + " (");
-    });
-    return mine ? COREVIEW.pid : null;
+    // Scope = the delivering core of the association that puts the
+    // game on this page (corePageAssocOf): direct pid whatever the
+    // platform-name case, or the CPS-1 core behind a CPS-1.5 board
+    // page. Install/Manage from a core page therefore only ever
+    // targets that core's copies and never asks which core (Syl,
+    // 2026-12-18). The association platform name still separates
+    // CPS-1 from CPS-1.5 versions inside relevantVersions.
+    const assoc = (typeof corePageAssocOf === "function") ? corePageAssocOf(g) : null;
+    return assoc ? assoc.pid : null;
   }
   // Neo Geo format is a property of the copy/core in scope, not of
   // the whole fiche. Cabal also runs on jotego.jttoki and Puzzle
@@ -15844,15 +15915,23 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   function relevantVersions(g, scopePid){
     const vs = g.versions || [];
     if (!scopePid) return vs;
-    // Meme garde que corePagePid : plateforme exacte (nom + pid),
-    // pas le pid seul (CPS Changer / CPS-1, Syl 2026-12-14).
-    const label = (typeof COREVIEW !== "undefined" && COREVIEW && COREVIEW.pid === scopePid) ? (COREVIEW.platform || "") : "";
+    // Only this core's versions: delivering pid + association
+    // platform name (CPS-1 vs CPS-1.5 inside the same pid),
+    // case-insensitive ("galaga" vs "Galaga"). On an individual
+    // core page there is no all-versions fallback: an empty scope
+    // must never leak another core's versions into Install.
+    const assoc = (typeof COREVIEW !== "undefined" && COREVIEW
+      && typeof corePageAssocOf === "function") ? corePageAssocOf(g) : null;
+    const label = (assoc && assoc.pid === scopePid) ? assoc.platform
+      : (typeof COREVIEW !== "undefined" && COREVIEW && COREVIEW.pid === scopePid)
+        ? (COREVIEW.platform || "") : "";
     const scoped = vs.filter(v => (v.cores || []).some(c => {
       if (ppid(c) !== scopePid) return false;
       const name = String(c).split(" \u00b7 ")[0];
-      return !label || name === label || label.startsWith(name + " (");
+      return !label || name.toLowerCase() === label.toLowerCase()
+        || label.toLowerCase().startsWith(name.toLowerCase() + " (");
     }));
-    return scoped.length ? scoped : vs;
+    return (scoped.length || assoc) ? scoped : vs;
   }
   async function versionStates(g, versions, scopePid){
     const coreOnly = coreOnlyGame(g);
@@ -15944,14 +16023,20 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       return { v, installed, path, alt, pid: matchedPid };
     });
   }
-  function chooseVersions(g, states){
+  function chooseVersions(g, states, scopePid){
     return new Promise(resolve => {
       let settled = false;
       const single = states.length === 1;
       const coreOnly = states.some(x => x.coreOnly);
       const anyInstalled = states.some(x => x.installed);
       const finish = value => { if (!settled){ settled = true; resolve(value); } };
-      const pop = openPilotPopup("Versions — " + g.title, [{ label: "Cancel" }], () => finish(null));
+      const scopeAssoc = (scopePid && typeof COREVIEW !== "undefined" && COREVIEW
+        && typeof corePageAssocOf === "function") ? corePageAssocOf(g) : null;
+      const scopeLabel = scopePid
+        ? ((typeof COREVIEW !== "undefined" && COREVIEW && scopeAssoc) ? COREVIEW.platform
+          : (typeof coreLabels === "function" && coreLabels().get(scopePid)) || scopePid)
+        : "";
+      const pop = openPilotPopup("Versions — " + g.title + (scopeLabel ? " · " + scopeLabel : ""), [{ label: "Cancel" }], () => finish(null));
       // "main version" is the parent set when it is in this popup's
       // scope, else the first main-section version; never merely
       // versions[0], which sorted Dig Dug (Atari, Rev 1) first
@@ -16080,7 +16165,11 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
           const meta = document.createElement("div"); meta.className = "pp-vermeta";
           const bits = [];
           if (v.title && v.title !== v.label && v.title !== versionSet(g, v)) bits.push(v.title);
-          if ((v.cores || []).length) bits.push(v.cores.join(", "));
+          const shownCores = scopePid
+            ? (v.cores || []).filter(c => ppid(c) === scopePid
+                && (!scopeAssoc || String(c).split(" \u00b7 ")[0].toLowerCase() === scopeAssoc.platform.toLowerCase()))
+            : (v.cores || []);
+          if (shownCores.length) bits.push(shownCores.join(", "));
           meta.textContent = bits.join(" · ");
           if (versionSet(g, v)){
             if (bits.length) meta.appendChild(document.createTextNode(" · "));
@@ -16215,7 +16304,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
         const mainState = states.find(x => x.v === (g.versions || [])[0]) || states[0];
         if (mainState) mainState.installed = true;
       }
-      const choice = await chooseVersions(g, states);
+      const choice = await chooseVersions(g, states, scopePid);
       if (choice && choice.selected.length){
         if (choice.mode === "remove") await uninstall(g, batchLog, scopePid, choice.selected);
         else if (!hasLibrarySource() && !coreOnlyGame(g)) askAlert("Pick your ROM library in the sidebar first.");
