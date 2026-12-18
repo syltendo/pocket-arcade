@@ -6309,7 +6309,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-18 11:54";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-18 12:29";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
 // The version used to live only in the Games table Screenshot header:
 // invisible in the Cores view, in grid mode, and with the Screenshot
 // column hidden (Syl, 2026-12-16: "je vois plus le numéro de version").
@@ -7729,12 +7729,12 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
      de champ NAME dans les infos (Syl, 2026-12-16). */
   #listtitle .pilot-platname-title{cursor:text;padding:1px 6px;margin-left:-6px;border-radius:6px}
   #listtitle .pilot-platname-title:hover,#listtitle .pilot-platname-title.revealed{background:rgba(var(--accent-rgb),.14)}
-  #listtitle .pilot-platname-title .mn-ico{color:var(--accent);margin-left:8px;font-size:16px;opacity:0;transition:opacity .15s;vertical-align:6px}
-  #listtitle .pilot-platname-title:hover .mn-ico,#listtitle .pilot-platname-title.revealed .mn-ico{opacity:1}
-  #listtitle .pilot-platreset{opacity:0;transition:opacity .15s,border-color .15s,color .15s;vertical-align:6px}
-  #listtitle .pilot-platname-title:hover .pilot-platreset,#listtitle .pilot-platname-title.revealed .pilot-platreset,#listtitle .pilot-plateditbox .pilot-platreset{opacity:1}
-  #listtitle .pilot-platsaved{color:var(--ok);font-size:12.5px;font-weight:600;margin-left:8px;opacity:0;transition:opacity .3s;vertical-align:8px}
-  #listtitle .pilot-platsaved.show{opacity:1}
+  #listtitle .pilot-platname-title .mn-ico{display:none;color:var(--accent);margin-left:8px;font-size:16px;opacity:0;transition:opacity .15s;vertical-align:6px}
+  #listtitle .pilot-platname-title:hover .mn-ico,#listtitle .pilot-platname-title.revealed .mn-ico{display:inline;opacity:1}
+  #listtitle .pilot-platreset{display:none;opacity:0;transition:opacity .15s,border-color .15s,color .15s;vertical-align:6px}
+  #listtitle .pilot-platname-title:hover .pilot-platreset,#listtitle .pilot-platname-title.revealed .pilot-platreset,#listtitle .pilot-plateditbox .pilot-platreset{display:inline-block;opacity:1}
+  #listtitle .pilot-platsaved{display:none;color:var(--ok);font-size:12.5px;font-weight:600;margin-left:8px;opacity:0;transition:opacity .3s;vertical-align:8px}
+  #listtitle .pilot-platsaved.show{display:inline;opacity:1}
   #listtitle .pilot-platinput{font-size:inherit;width:min(480px,80vw)}
   .pilot-plateditbox{display:inline-flex;align-items:center;gap:4px}
   .pilot-plateditbox .pilot-platreset{margin-left:0}
