@@ -6226,7 +6226,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-18 10:23";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-18 10:37";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
 // The version used to live only in the Games table Screenshot header:
 // invisible in the Cores view, in grid mode, and with the Screenshot
 // column hidden (Syl, 2026-12-16: "je vois plus le numéro de version").
@@ -7702,6 +7702,11 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   .pp-vermeta code{font-family:ui-monospace,Menlo,Consolas,monospace}
   .pp-verstate{color:var(--muted);font-size:12px;white-space:nowrap}
   .pp-verstate.on{color:var(--ok);font-weight:600}
+  .pp-includealts{display:flex;gap:8px;align-items:center;font-size:14px;font-weight:600;line-height:1.45;margin:12px 0 0;cursor:pointer}
+  .pp-includealts input{flex:none}
+  .pp-includealts:has(input:disabled){color:var(--muted);cursor:default}
+  .pp-versechead{color:var(--muted);font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;margin:10px 0 2px}
+  .pp-versechead:first-child{margin-top:2px}
   /* Clean orphan JSONs uses the Manage popup shell and boxed
      lists, only wider than the generic confirmation (Syl,
      2026-12-18). */
@@ -14828,6 +14833,33 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     } finally { btn.disabled = false; }
   }
 
+  // Include alternative versions (Syl, 2026-12-18): one persistent
+  // preference in the Install/Manage popup. Unset keeps the old
+  // behaviour (alternatives selected on a fresh install, absent
+  // versions unselected in Manage); an explicit choice then applies
+  // to absent alternatives in both cases. Installed alternatives
+  // are never deselected by this option, so Remove is unaffected.
+  const INCLUDE_ALTS_KEY = "padb_include_alternatives";
+  function includeAltsPref(){
+    try {
+      const v = localStorage.getItem(INCLUDE_ALTS_KEY);
+      return v === "1" ? true : v === "0" ? false : null;
+    } catch (e) { return null; }
+  }
+  function setIncludeAltsPref(value){
+    try { localStorage.setItem(INCLUDE_ALTS_KEY, value ? "1" : "0"); } catch (e) {}
+  }
+  function includeAltsInitially(anyInstalled){
+    const pref = includeAltsPref();
+    return pref === null ? !anyInstalled : pref;
+  }
+  function alternativeOfEntry(entry, v){
+    if (entry && (entry.alt || String(entry.path || "").split("/")
+      .some(p => p.toLowerCase() === "_alternatives"))) return true;
+    if (entry && ("alt" in entry || entry.path)) return false;
+    return !!(v && v.alt);
+  }
+
   // --- Prototype version × core (Wonder Boy, admin only) -------
   // Wonder Boy is the prototype case (Syl, 2026-12-17, replacing
   // Space Invaders): 8 versions across bazset, finn2k1 and
@@ -14908,7 +14940,8 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
         annexComplete = romPaths.some(path => Object.keys(sizes).some(k =>
           k.toLowerCase() === path.replace(/\.rom$/i, ".sys").toLowerCase()));
       }
-      out.push({ v, entry, ...core, coreInstalled, jsonThere, romThere,
+      out.push({ v, entry, ...core, alt: alternativeOfEntry(entry, v),
+        coreInstalled, jsonThere, romThere,
         jsonPaths, romPaths, installed, annexComplete,
         complete: installed && annexComplete,
         path: romPaths.length ? "Assets/" + core.realPid + "/" + romPaths[0] : null });
@@ -14958,10 +14991,15 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       // chosen core (the core choice itself was explicit).
       const selectionByCore = new Map(cores.map(core => {
         const coreStates = states.filter(x => x.coreId === core.coreId);
-        const installed = coreStates.filter(x => x.installed);
-        return [core.coreId, new Set((installed.length ? installed : coreStates)
+        const anyInstalled = coreStates.some(x => x.installed);
+        const includeAlts = includeAltsInitially(anyInstalled);
+        return [core.coreId, new Set(coreStates
+          .filter(x => x.installed || (!anyInstalled && !x.alt)
+            || (x.alt && includeAlts))
           .map(x => x.v.set))];
       }));
+      const touchedCores = new Set();
+      let altOption = null;
       const coreStates = () => states.filter(x => x.coreId === selectedCoreId);
       const selectedStates = () => coreStates()
         .filter(x => selectionByCore.get(selectedCoreId).has(x.v.set));
@@ -14984,6 +15022,17 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
         go.disabled = !installN;
         removeBtn.textContent = "Remove selected" + (removeN ? " (" + removeN + ")" : "");
         removeBtn.disabled = !removeN;
+        if (altOption && altOption.isConnected){
+          const absentAlts = coreStates().filter(x => x.alt && !x.installed);
+          const selectedAbsent = absentAlts.filter(x =>
+            selectionByCore.get(selectedCoreId).has(x.v.set));
+          altOption.checked = absentAlts.length
+            ? selectedAbsent.length === absentAlts.length
+            : includeAltsPref() !== false;
+          altOption.indeterminate = selectedAbsent.length > 0
+            && selectedAbsent.length < absentAlts.length;
+          altOption.disabled = !absentAlts.length;
+        }
         const summary = pop.body.querySelector(".pp-protosummary");
         if (summary){
           const core = cores.find(c => c.coreId === selectedCoreId);
@@ -15094,13 +15143,65 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
             + core.label + " first, then the checked versions.";
           pop.body.appendChild(ask);
         }
+        if (!touchedCores.has(core.coreId)){
+          const anyInstalled = list.some(x => x.installed);
+          const includeAlts = includeAltsInitially(anyInstalled);
+          const selected = selectionByCore.get(core.coreId);
+          for (const state of list)
+            if (state.alt && !state.installed){
+              if (includeAlts) selected.add(state.v.set);
+              else selected.delete(state.v.set);
+            }
+        }
+        const altStates = list.filter(x => x.alt);
+        altOption = null;
+        if (altStates.length){
+          const lab = document.createElement("label");
+          lab.className = "pp-includealts";
+          altOption = document.createElement("input");
+          altOption.type = "checkbox";
+          altOption.dataset.includeAlternatives = "1";
+          altOption.setAttribute("aria-label", "Include alternative versions");
+          const text = document.createElement("span");
+          text.textContent = "Include alternative versions (" + altStates.length + ")";
+          lab.append(altOption, text);
+          pop.body.appendChild(lab);
+          altOption.addEventListener("change", () => {
+            setIncludeAltsPref(altOption.checked);
+            const selected = selectionByCore.get(core.coreId);
+            for (const state of altStates)
+              if (!state.installed){
+                if (altOption.checked) selected.add(state.v.set);
+                else selected.delete(state.v.set);
+              }
+            touchedCores.add(core.coreId);
+            for (const other of cores)
+              if (other.coreId !== core.coreId) touchedCores.delete(other.coreId);
+            renderVersionStep();
+          });
+        }
         const wrap = document.createElement("div"); wrap.className = "pp-protoversions";
-        for (const state of list){
+        const ordered = altStates.length
+          ? [...list.filter(x => !x.alt), ...altStates] : list;
+        let section = null;
+        for (const state of ordered){
+          if (altStates.length){
+            const nextSection = state.alt ? "Alternative versions" : "Main versions";
+            if (nextSection !== section && (state.alt || list.some(x => !x.alt))){
+              section = nextSection;
+              const head = document.createElement("div");
+              head.className = "pp-versechead";
+              head.textContent = section;
+              wrap.appendChild(head);
+            }
+          }
           const lab = document.createElement("label"); lab.className = "pp-protorow";
+          lab.dataset.alt = state.alt ? "1" : "0";
           const cb = document.createElement("input"); cb.type = "checkbox";
           cb.checked = selectionByCore.get(core.coreId).has(state.v.set);
           cb.dataset.coreid = state.coreId;
           cb.dataset.set = state.v.set || "";
+          cb.dataset.alt = state.alt ? "1" : "0";
           cb.setAttribute("aria-label", g.title + " " + (state.v.label || state.v.set)
             + " on " + state.coreId);
           const main = document.createElement("span"); main.className = "pp-protovermain";
@@ -15124,6 +15225,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
           cb.addEventListener("change", () => {
             const set = selectionByCore.get(core.coreId);
             if (cb.checked) set.add(state.v.set); else set.delete(state.v.set);
+            touchedCores.add(core.coreId);
             sync();
           });
         }
@@ -15224,6 +15326,12 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       realPids.set(p, core ? core.pid : p);
     }
     const norm = s => String(s || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+    let settings = null;
+    if (typeof ensureSettings === "function"){
+      try { settings = await ensureSettings(); } catch (e) {}
+    }
+    const settingEntries = (settings && settings.games
+      && settings.games[g.opts_key || keyOf(g)]) || [];
     return versions.map(v => {
       const vpids = (v.cores || []).map(ppid).filter(p => gamePids.includes(p));
       const effSet = versionSet(g, v);
@@ -15257,7 +15365,34 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
           break;
         }
       }
-      return { v, installed, path };
+      // Alternative means the author's instance lives in
+      // _alternatives for this copy, not merely that MAME calls the
+      // set a clone: Life Force US is a main-menu version although
+      // games.json marks it alt. Settings entries carry that exact
+      // instance path; v.alt is only the fallback when no entry
+      // exists. A version main on one relevant core and alternative
+      // on another stays main in this unscoped row.
+      const relevantPids = new Set((vpids.length ? vpids : gamePids)
+        .flatMap(p => [p, realPids.get(p)]).filter(Boolean)
+        .map(p => String(p).toLowerCase()));
+      const scopedCoreIds = scopePid ? coreIdsByPid.get(scopePid) : null;
+      let matches = settingEntries.filter(entry => {
+        if (!entry || (entry.set !== effSet && entry.set !== v.set)) return false;
+        const pathPid = String(entry.path || "").split("/")[0].toLowerCase();
+        if (pathPid && relevantPids.size && !relevantPids.has(pathPid)) return false;
+        if (scopedCoreIds && scopedCoreIds.length
+          && !scopedCoreIds.some(id => String(id).toLowerCase()
+            === String(entry.coreDir || entry.core || "").toLowerCase()))
+          return false;
+        return true;
+      });
+      const titles = new Set([v.title, ...versionJsonTitles(g, v)].filter(Boolean));
+      const titleMatches = matches.filter(entry => titles.has(entry.title));
+      if (titleMatches.length) matches = titleMatches;
+      const alt = matches.length
+        ? matches.every(entry => alternativeOfEntry(entry, v))
+        : !!v.alt;
+      return { v, installed, path, alt };
     });
   }
   function chooseVersions(g, states){
@@ -15274,7 +15409,8 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       go.type = "button"; go.className = "pp-vergo pp-verinstall";
       if (anyInstalled) pop.acts.append(removeBtn);
       pop.acts.append(go);
-      let boxes = [];
+      let boxes = [], altOption = null, introEl = null;
+      const altStates = states.filter(x => x.alt);
       const selectedBoxes = () => single ? boxes : boxes.filter(x => x.cb.checked);
       const sync = () => {
         const selected = selectedBoxes();
@@ -15286,10 +15422,37 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
         go.disabled = !installN;
         removeBtn.textContent = single ? "Remove" : "Remove selected" + (removeN ? " (" + removeN + ")" : "");
         removeBtn.disabled = !removeN;
+        if (altOption){
+          const absentAlts = boxes.filter(x => x.alt && !x.installed);
+          const selectedAbsent = absentAlts.filter(x => x.cb.checked);
+          altOption.checked = absentAlts.length
+            ? selectedAbsent.length === absentAlts.length
+            : includeAltsPref() !== false;
+          altOption.indeterminate = selectedAbsent.length > 0
+            && selectedAbsent.length < absentAlts.length;
+          altOption.disabled = !absentAlts.length;
+        }
+        if (introEl && !single && !anyInstalled && altStates.length){
+          const absentAlts = boxes.filter(x => x.alt && !x.installed);
+          const selectedAbsent = absentAlts.filter(x => x.cb.checked).length;
+          const hasMain = states.some(x => !x.alt);
+          introEl.textContent = selectedAbsent === absentAlts.length
+            ? (hasMain
+              ? "Main and alternative versions are selected. Uncheck any you do not want to install."
+              : "Alternative versions are selected. Uncheck any you do not want to install.")
+            : selectedAbsent === 0
+              ? (hasMain
+                ? "Main versions are selected. Alternative versions are not selected."
+                : "Alternative versions are not selected.")
+              : (hasMain
+                ? "Main versions and some alternative versions are selected. Uncheck any you do not want to install."
+                : "Some alternative versions are selected. Uncheck any you do not want to install.");
+        }
       };
       const render = () => {
         pop.body.innerHTML = "";
         const intro = document.createElement("div"); intro.className = "pp-note";
+        introEl = intro;
         intro.textContent = single
           ? (anyInstalled
             ? "This game has one version. Install it or remove it from the card. The core stays."
@@ -15298,19 +15461,58 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
           ? "Installed versions are selected. Check any other versions to install, then use Install selected; or use Remove selected to remove the selected installed versions. The core stays."
           : "All versions are selected. Uncheck any you do not want to install.";
         pop.body.appendChild(intro);
+        altOption = null;
+        if (!single && altStates.length){
+          const lab = document.createElement("label");
+          lab.className = "pp-includealts";
+          altOption = document.createElement("input");
+          altOption.type = "checkbox";
+          altOption.dataset.includeAlternatives = "1";
+          altOption.setAttribute("aria-label", "Include alternative versions");
+          const text = document.createElement("span");
+          text.textContent = "Include alternative versions (" + altStates.length + ")";
+          lab.append(altOption, text);
+          pop.body.appendChild(lab);
+          altOption.addEventListener("change", () => {
+            setIncludeAltsPref(altOption.checked);
+            for (const box of boxes)
+              if (box.alt && !box.installed) box.cb.checked = altOption.checked;
+            sync();
+          });
+        }
         const list = document.createElement("div"); list.className = "pp-updlist pp-verlist";
         pop.body.appendChild(list);
-        boxes = states.map(({ v, installed }) => {
+        const ordered = altStates.length && !single
+          ? [...states.filter(x => !x.alt), ...altStates] : states;
+        let section = null;
+        boxes = ordered.map(({ v, installed, alt }) => {
+          if (!single && altStates.length){
+            const nextSection = alt ? "Alternative versions" : "Main versions";
+            if (nextSection !== section && (alt || states.some(x => !x.alt))){
+              section = nextSection;
+              const head = document.createElement("div");
+              head.className = "pp-versechead";
+              head.textContent = section;
+              list.appendChild(head);
+            }
+          }
           const lab = document.createElement("label"); lab.className = "ask-check";
+          lab.dataset.alt = alt ? "1" : "0";
           if (single) lab.style.cursor = "default";
           const cb = document.createElement("input"); cb.type = "checkbox";
-          // Nothing installed: every version starts selected, as
-          // before. Once at least one version is installed, only
-          // installed versions start selected; checking a missing
-          // version adds it to the Install selection without
-          // making Remove target it.
-          cb.checked = single || !anyInstalled || installed;
+          // Fresh install: main versions start selected and absent
+          // alternatives follow the persistent option (selected by
+          // default). In Manage, installed versions start selected
+          // and absent main versions stay unselected; absent
+          // alternatives are preselected only after the user has
+          // explicitly turned the option on. Checking a missing
+          // version adds it to Install without making Remove target
+          // it, and the bulk option never deselects an installed
+          // alternative.
+          cb.checked = single || installed
+            || (alt ? includeAltsInitially(anyInstalled) : !anyInstalled);
           cb.dataset.set = versionSet(g, v) || "";
+          cb.dataset.alt = alt ? "1" : "0";
           const mainEl = document.createElement("span"); mainEl.className = "pp-vermain";
           const name = document.createElement("span"); name.className = "pp-vername";
           name.textContent = v.label || v.title || v.set || "Version";
@@ -15332,7 +15534,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
           if (single) lab.append(mainEl, state); else lab.append(cb, mainEl, state);
           list.appendChild(lab);
           cb.addEventListener("change", sync);
-          return { v, installed, cb };
+          return { v, installed, alt: !!alt, cb };
         });
         sync();
       };
