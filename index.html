@@ -6319,7 +6319,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-18 12:49";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-18 13:00";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
 // The version used to live only in the Games table Screenshot header:
 // invisible in the Cores view, in grid mode, and with the Screenshot
 // column hidden (Syl, 2026-12-16: "je vois plus le numéro de version").
@@ -8000,6 +8000,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   const LIB_API = "https://openfpga-library.github.io/analogue-pocket/api/v3/cores.json";
   let SD = null, LIB = null, CUR = null, PLAT2CORE = null, busy = false;
   let LIBINDEX = null; // noms de fichiers (minuscules) de la bibliotheque, indexes a la selection
+  let LIBFILES = null, LIBDIRS = null; // handles indexes : une installation ne reparcourt pas toute la bibliotheque pour chaque candidat absent
   // Remote library prototype (admin only): the URL is supplied by
   // Syl, starts empty, and is never a preset. Local files win; the
   // remote base is only a fallback for exact filenames a recipe asks
@@ -8033,19 +8034,29 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   }
   let LIBNEOSTEMS = null; // stems normalises tries des .neo/.mlz/.zip, pour libHasNeoFile sans reparcourir LIBINDEX par ligne
   async function indexLibrary(){
-    LIBINDEX = null; LIBNEOSTEMS = null;
+    LIBINDEX = null; LIBNEOSTEMS = null; LIBFILES = null; LIBDIRS = null;
     if (!LIB) return;
-    const set = new Set();
+    const set = new Set(), fileHandles = new Map(), dirHandles = new Map();
     const walk = async (dir, depth) => {
       for await (const e of dir.values()){
-        if (e.kind === "file") set.add(e.name.toLowerCase());
-        else if (e.kind === "directory" && depth < 6) await walk(e, depth + 1);
+        if (e.kind === "file"){
+          const key = e.name.toLowerCase();
+          set.add(key);
+          if (!fileHandles.has(key)) fileHandles.set(key, e);
+        } else if (e.kind === "directory" && depth < 6){
+          const key = e.name.toLowerCase().replace(/[^a-z0-9]/g, "");
+          if (key){
+            if (!dirHandles.has(key)) dirHandles.set(key, []);
+            dirHandles.get(key).push(e);
+          }
+          await walk(e, depth + 1);
+        }
       }
     };
     try {
-      await walk(LIB, 0); LIBINDEX = set;
+      await walk(LIB, 0); LIBINDEX = set; LIBFILES = fileHandles; LIBDIRS = dirHandles;
       LIBNEOSTEMS = [...set].filter(n => /\.(neo|mlz|zip)$/.test(n)).map(n => n.replace(/\.(neo|mlz|zip)$/, "").replace(/[^a-z0-9]/g, "")).sort();
-    } catch (e) { LIBINDEX = null; LIBNEOSTEMS = null; }
+    } catch (e) { LIBINDEX = null; LIBNEOSTEMS = null; LIBFILES = null; LIBDIRS = null; }
   }
 
   function logEl(){ return document.getElementById("lb2-pilotlog"); }
@@ -8282,7 +8293,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     // "forget" oublie les deux dossiers d'un coup (Syl, 2026-12-15) :
     // plus de bouton X separe pour le dossier ROMs.
     const forgetLIB = async () => {
-      LIB = null; LIBINDEX = null; LIBNEOSTEMS = null;
+      LIB = null; LIBINDEX = null; LIBNEOSTEMS = null; LIBFILES = null; LIBDIRS = null;
       delete pending.lib;
       rescanB.disabled = true;
       await deleteHandle("lib");
@@ -8349,7 +8360,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
         catch (e) {
           if (++probeFails.lib >= 2){
             probeFails.lib = 0;
-            LIB = null; LIBINDEX = null; LIBNEOSTEMS = null;
+            LIB = null; LIBINDEX = null; LIBNEOSTEMS = null; LIBFILES = null; LIBDIRS = null;
             setStatus(); refreshRowStates();
             if (CUR) window.pilotOnShow(CUR);
             askAlert("ROM library folder disconnected — pick it again in the sidebar when it is back.");
@@ -8525,6 +8536,17 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   async function findGameFolder(dir, names, depth){
     if (!dir || depth > 4) return null;
     const want = names.filter(Boolean).map(n => n.toLowerCase().replace(/[^a-z0-9]/g, ""));
+    // Bibliotheque indexee a la selection : chercher les dossiers
+    // candidats dans l'index plutot que reparcourir recursivement
+    // toute la bibliotheque en silence avant le premier log ROM
+    // (Shooting Master / 4-D Warriors, Syl 2026-12-18).
+    if (depth === 0 && LIBDIRS){
+      for (const key of want)
+        for (const h of (LIBDIRS.get(key) || [])){
+          try { await h.getFileHandle("prom"); return h; } catch (e) {}
+        }
+      return null;
+    }
     for await (const h of dir.values()){
       if (h.kind !== "directory" || h.name.startsWith(".")) continue;
       if (want.includes(h.name.toLowerCase().replace(/[^a-z0-9]/g, ""))){
@@ -8623,8 +8645,16 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   }
   async function findLibraryFile(filename){
     if (LIB){
-      const local = await findFile(LIB, filename, 0);
-      if (local) return local;
+      // Index construit a la selection (et au rescan) : un candidat
+      // absent ne declenche plus un parcours complet de la
+      // bibliotheque, repete pour .rom, .zip, beta.zip, etc.
+      if (LIBFILES){
+        const local = LIBFILES.get(String(filename || "").toLowerCase());
+        if (local) return local;
+      } else {
+        const local = await findFile(LIB, filename, 0);
+        if (local) return local;
+      }
     }
     return fetchRemoteLibraryFile(filename);
   }
@@ -8874,6 +8904,11 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       "Ninja Princess (Japan, 315-5051x, 128k Ver. bootlegx).mra"],
   };
   async function fetchMra(title, parentTitle, setName){
+    // Le titre fusionne peut porter un suffixe [set] venu d'un autre
+    // core (4-D Warriors (315-5162) [4dwarrio]) : la recette jtbin
+    // porte le titre d'instance sans ce suffixe.
+    const cleanTitle = t => String(t || "").replace(/\s*\[[^\]]+\]\s*$/, "");
+    title = cleanTitle(title); parentTitle = cleanTitle(parentTitle);
     const cacheKey = (setName || "") + "|" + title + "|" + (parentTitle || "");
     if (MRACACHE.has(cacheKey)){
       const v = MRACACHE.get(cacheKey);
@@ -10336,7 +10371,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     // Chercher aussi le setname de la recette, le parent et les
     // stems de ROM fusionnes ; l'assembleur verifie noms/CRC.
     const recipeSet = (mraText.match(/<setname>\s*([^<\s]+)\s*<\/setname>/i) || [])[1];
-    for (const s of [recipeSet, main.parentSet, ...(main.roms || [])])
+    for (const s of [recipeSet, main.parentSet, ...(main.roms || []).filter(r => String(r).toLowerCase() !== "beta")])
       if (s) zipNames.add((String(s).toLowerCase() + ".zip"));
     // Bosconian : la recette utilise les chips "new version"
     // bosco3 sans declarer bosco3.zip ; en bibliotheque split ils
@@ -13184,6 +13219,16 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     return out;
   }
   async function install(g, logFn, prog, version){
+    try { return await installInner(g, logFn, prog, version); }
+    catch (e) {
+      const L = logFn || plog;
+      L("Install failed for " + g.title + ": " + ((e && e.message) || e), "err");
+      L("Install incomplete for " + g.title + " — see above.", "err");
+      if (prog) prog.done();
+      return false;
+    }
+  }
+  async function installInner(g, logFn, prog, version){
     const L = logFn || plog;
     const coreOnly = coreOnlyGame(g);
     if (coreOnly){
@@ -13630,6 +13675,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       }
     }
     else if (!isVsNes && await (async () => {
+      L(pid === "ng" ? "Looking for the " + (main.set || main.title) + " game folder in your library…" : "Looking for " + (romName || "the game folder") + " in your library…");
       // NeoMillie 0.6.2+ : fichier .neo/.mlz pret dans la bibliotheque ?
       if (core.coreId === "uniplexed.NeoMillie"){
         for (const nm of [main.set, main.title].filter(Boolean)){
@@ -13684,7 +13730,6 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       return true;
     })()) { /* dossier copie */ }
     else {
-      L(pid === "ng" ? "Looking for the " + (main.set || main.title) + " game folder in your library…" : "Looking for " + (romName || "the game folder") + " in your library…");
       let found = await findLibraryFile(romName);
       if (!found && isVsNes) found = await findLibraryFile(main.set + ".nes") || await findLibraryFile(g.title + ".nes");
       const foundSize = found ? (await found.getFile()).size : null;
