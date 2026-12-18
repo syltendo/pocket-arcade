@@ -6319,7 +6319,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-18 13:10";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-18 13:23";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
 // The version used to live only in the Games table Screenshot header:
 // invisible in the Cores view, in grid mode, and with the Screenshot
 // column hidden (Syl, 2026-12-16: "je vois plus le numéro de version").
@@ -8015,7 +8015,9 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   let REMOTE_LIB_URL = "";
   try { REMOTE_LIB_URL = localStorage.getItem(REMOTE_LIB_KEY) || ""; } catch (e) {}
   const REMOTE_LIB_CACHE = new Map();
-  let REMOTE_LIB_UNAVAILABLE = ""; // base URL stopped by CORS/network: local candidates continue without retrying it
+  let REMOTE_LIB_UNAVAILABLE = ""; // base URL stopped after repeated CORS/network failures
+  let REMOTE_LIB_FAILURES = 0; // one absent file can fail extraction without proving the next candidate will
+  const REMOTE_LIB_FAILED = new Set(); // exact filenames already unreadable this session; Use/Test & use retries them
   let remoteLibStatusEl = null;
   let remoteLibButtonEl = null;
   function remoteLibraryEnabled(){
@@ -8209,7 +8211,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     const remoteActions = document.createElement("div");
     remoteActions.className = "prl-actions";
     const remoteUseB = mk("pilot-remote-use", "Use");
-    const remoteTestB = mk("pilot-remote-test", "Test");
+    const remoteTestB = mk("pilot-remote-test", "Test & use");
     const remoteForgetB = mk("pilot-remote-forget", "Forget");
     remoteActions.append(remoteUseB, remoteTestB, remoteForgetB);
     const remoteNote = document.createElement("div");
@@ -8229,8 +8231,9 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       if (!admin){
         remoteInput.value = "";
         remoteDraftDirty = false;
-        REMOTE_LIB_CACHE.clear();
+        REMOTE_LIB_CACHE.clear(); REMOTE_LIB_FAILED.clear();
         REMOTE_LIB_UNAVAILABLE = "";
+        REMOTE_LIB_FAILURES = 0;
         setRemoteLibStatus("");
       } else if (!remoteDraftDirty && document.activeElement !== remoteInput) {
         remoteInput.value = REMOTE_LIB_URL;
@@ -8258,34 +8261,43 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       remoteDraftDirty = remoteInput.value !== REMOTE_LIB_URL;
       syncRemoteLib();
     });
-    remoteUseB.addEventListener("click", async () => {
-      let next = "";
-      try { next = normalizeRemoteLibraryUrl(remoteInput.value); }
-      catch (e) { setRemoteLibStatus(e.message, "err"); return; }
+    const activateRemoteLibrary = async (next, readyStatus) => {
       if (next && next !== REMOTE_LIB_URL){
         const host = new URL(next).host;
         const ok = await askConfirm(
           "Use the remote library at " + host + "?\n\nLocal files stay first. When a file is missing locally, Pocket Arcade will request its exact filename from this server, so the server will see which files are needed.",
           "Use remote library");
-        if (!ok) return;
+        if (!ok){
+          setRemoteLibStatus("Base URL tested but not active. Click Use to make it the remote library.", "err");
+          return false;
+        }
       }
       REMOTE_LIB_URL = next;
-      REMOTE_LIB_CACHE.clear();
+      REMOTE_LIB_CACHE.clear(); REMOTE_LIB_FAILED.clear();
       REMOTE_LIB_UNAVAILABLE = "";
+      REMOTE_LIB_FAILURES = 0;
       try {
         if (next) localStorage.setItem(REMOTE_LIB_KEY, next);
         else localStorage.removeItem(REMOTE_LIB_KEY);
       } catch (e) {}
       remoteInput.value = next;
       remoteDraftDirty = false;
-      setRemoteLibStatus(next ? "Remote fallback ready. File access and CORS are proven during a conversion." : "Remote library off.", next ? "ok" : "");
+      setRemoteLibStatus(readyStatus || (next ? "Remote fallback ready. File access and CORS are proven during a conversion." : "Remote library off."), next ? "ok" : "");
       syncRemoteLib();
       refreshRowStates();
+      return true;
+    };
+    remoteUseB.addEventListener("click", async () => {
+      let next = "";
+      try { next = normalizeRemoteLibraryUrl(remoteInput.value); }
+      catch (e) { setRemoteLibStatus(e.message, "err"); return; }
+      await activateRemoteLibrary(next);
     });
     remoteForgetB.addEventListener("click", () => {
       REMOTE_LIB_URL = "";
-      REMOTE_LIB_CACHE.clear();
+      REMOTE_LIB_CACHE.clear(); REMOTE_LIB_FAILED.clear();
       REMOTE_LIB_UNAVAILABLE = "";
+      REMOTE_LIB_FAILURES = 0;
       try { localStorage.removeItem(REMOTE_LIB_KEY); } catch (e) {}
       remoteInput.value = "";
       remoteDraftDirty = false;
@@ -8304,8 +8316,11 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
         const res = await fetch(base, { method: "HEAD", mode: "cors",
           credentials: "omit", referrerPolicy: "no-referrer", cache: "no-store" });
         if (res.ok){
-          if (base === REMOTE_LIB_URL) REMOTE_LIB_UNAVAILABLE = "";
-          setRemoteLibStatus("Base URL reachable with CORS. A real file is still proven during conversion.", "ok");
+          // A successful test of an edited URL must activate that
+          // URL (after the domain confirmation), otherwise the
+          // next conversion silently keeps using the previous base.
+          await activateRemoteLibrary(base,
+            "Base URL reachable with CORS and now active. A real file is still proven during conversion.");
         }
         else setRemoteLibStatus("Base URL answered HTTP " + res.status + ". That can be normal for a file-only base; conversion is the real test.", "err");
       } catch (e) {
@@ -8629,7 +8644,14 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     const base = REMOTE_LIB_URL;
     if (REMOTE_LIB_UNAVAILABLE === base) return null;
     const key = base + "\n" + String(filename).toLowerCase();
-    if (REMOTE_LIB_CACHE.has(key)) return REMOTE_LIB_CACHE.get(key);
+    if (REMOTE_LIB_FAILED.has(key)) return null;
+    if (REMOTE_LIB_CACHE.has(key)){
+      try {
+        const hit = await REMOTE_LIB_CACHE.get(key);
+        if (hit) setRemoteLibStatus(filename + " received from the remote library (cached).", "ok");
+        return hit;
+      } catch (e) { return null; }
+    }
     const job = (async () => {
       const url = base + encodeURIComponent(filename);
       const ctrl = new AbortController();
@@ -8646,6 +8668,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
         err.remoteUnavailable = true;
         throw err;
       } finally { clearTimeout(timer); }
+      REMOTE_LIB_FAILURES = 0; // any readable response proves CORS for this base
       if (res.status === 404 || res.status === 410){
         setRemoteLibStatus(filename + " is not in the remote library.", "");
         return null;
@@ -8695,12 +8718,18 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     } catch (e) {
       REMOTE_LIB_CACHE.delete(key);
       if (e && (e.remoteUnavailable || e instanceof TypeError)){
-        // CORS/network failure is a property of the base, not of this
-        // filename. Stop asking it for every later candidate and let
-        // the ordinary local/missing-source flow finish the install.
-        REMOTE_LIB_UNAVAILABLE = base;
+        // An absent ready-made file can fail extraction/CORS while
+        // the MAME zip beside it is readable (Shooting Master:
+        // shtngmst.rom, then shtngmst.zip). Do not circuit-break
+        // the whole base on the first candidate; stop only after
+        // repeated consecutive unreadable requests.
+        REMOTE_LIB_FAILURES++;
+        REMOTE_LIB_FAILED.add(key);
+        if (REMOTE_LIB_FAILURES >= 4) REMOTE_LIB_UNAVAILABLE = base;
         setRemoteLibStatus(((e && e.message) || "Remote library could not be read.") +
-          " Continuing with local files only.", "err");
+          (REMOTE_LIB_UNAVAILABLE === base
+            ? " Continuing with local files only."
+            : " Continuing with other candidate files."), "err");
       } else {
         setRemoteLibStatus(((e && e.message) || "Remote library file could not be used.") +
           " Continuing with other candidate files.", "err");
@@ -8967,6 +8996,19 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       "Gardia (317-0007x, bootleg).mra"],
     "nprincesb": ["_alternatives", "_Sega Ninja",
       "Ninja Princess (Japan, 315-5051x, 128k Ver. bootlegx).mra"],
+    // Wonder Boy Monster Land: les titres fusionnes portent
+    // "in"/"_" ou perdent le suffixe que portent l'instance et la
+    // recette jtbin (Syl, 2026-12-18 : Japan New Ver. en 404).
+    // Chemins verifies dans l'arbre jtbin le meme jour.
+    "wbml": ["Wonder Boy Monster Land (Japan New Ver., MC-8123, 317-0043).mra"],
+    "wbmlb": ["_alternatives", "_Wonder Boy Monster Land",
+      "Wonder Boy Monster Land (English bootleg set 1).mra"],
+    "wbmljo": ["_alternatives", "_Wonder Boy Monster Land",
+      "Wonder Boy Monster Land (Japan Old Ver., MC-8123, 317-0043).mra"],
+    "wbmlvc": ["_alternatives", "_Wonder Boy Monster Land",
+      "Wonder Boy Monster Land (English, Virtual Console).mra"],
+    "wbmlvcd": ["_alternatives", "_Wonder Boy Monster Land",
+      "Wonder Boy Monster Land (decrypted bootleg of English, Virtual Console release).mra"],
   };
   async function fetchMra(title, parentTitle, setName){
     // Le titre fusionne peut porter un suffixe [set] venu d'un autre
@@ -15354,8 +15396,9 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
 
   // --- Prototype version × core (Wonder Boy, admin only) -------
   // Wonder Boy is the prototype case (Syl, 2026-12-17, replacing
-  // Space Invaders): 8 versions across bazset, finn2k1 and
-  // opengateware, 11 version x core copies in all. A copy is
+  // Space Invaders): 14 versions across bazset, finn2k1,
+  // opengateware and jotego (jtsys1 added 2026-12-18), 25
+  // version x core copies in all. A copy is
   // installed only when its core, its exact instance JSON and its
   // ROM are present on that core's platform. The popup asks for
   // the core first (Syl, 2026-12-17, replacing the matrix), then
@@ -15375,6 +15418,9 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       label: "finn2k1", platform: "Sega System 1/2 · SEGASYS1" },
     { pid: "segasystem1", realPid: "segasystem1", coreId: "opengateware.segasystem1",
       label: "opengateware", platform: "Sega System 1/2 · segasystem1" },
+    { pid: "jtsys1", realPid: "jtsys1", coreId: "jotego.jtsys1",
+      label: "jotego", platform: "jtsys1",
+      displayPlatform: "Sega System 1/2" },
   ];
   function vcProto(g){
     return isAdminUser() && !!g && g.set === "wboy";
@@ -15561,7 +15607,8 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
           const authorEntry = (g.core_authors || []).find(pa => pa.pid === core.pid);
           const author = (authorEntry && authorEntry.authors && authorEntry.authors[0])
             || { name: core.label, url: "" };
-          const platformName = ((authorEntry && authorEntry.platform)
+          const platformName = (core.displayPlatform
+            || (authorEntry && authorEntry.platform)
             || core.platform.split(" · ")[0]).replace(/\s*\/\s*/g, "/");
           const lab = document.createElement("label"); lab.className = "pp-corechoice";
           lab.dataset.coreid = core.coreId;
