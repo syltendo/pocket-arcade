@@ -1806,6 +1806,7 @@ function cvGamesText(e){
           const keyCore = pk.includes(":") ? pk.slice(0, pk.lastIndexOf(":")).toLowerCase() : "";
           if (keyCore) return coreIds.has(keyCore);
           const seg = String(path || "").split("/").filter(Boolean).map(s => s.toLowerCase());
+          if (seg[0] === "cores") return coreIds.has(seg[1]);
           const ai = seg.indexOf("assets");
           const folder = ai >= 0 ? seg[ai + 1] : seg[0];
           const owner = ai >= 0 ? seg[ai + 2] : seg[1];
@@ -3518,7 +3519,8 @@ async function openGameOptions(r, coreContext = null){
         ])];
         return { candidates: settingsCandidatePaths(e,
                    rec.genres?.length ? rec.genres : [rec.genre_top || rec.genre].filter(Boolean)),
-                 romNames, dirNames: e.path ? [] : sets };
+                 romNames, dirNames: e.path ? [] : sets,
+                 coreOnly: !!coreOnlyGame(rec) };
       });
       try {
         const flags = await window.pilotInstalledSettingsEntries(
@@ -5805,7 +5807,41 @@ function cardImgSrc(pid, m){
 }
 loadCardImgs();
 let CARDSET = new Set(CARD && CARD.games ? CARD.games : []);
-function cardHas(r){ return CARDSET.has(keyOf(r)); }
+// Discrete-logic games built into their core (Syl, 2026-12-18):
+// agg23.Pong and ericlewis.SpaceRace declare data_slots: [], ship no
+// ROM and no instance JSON, and launch from the core itself. Their
+// installed state is therefore exactly the core's installed state;
+// a stray <set>.rom or a stale CARD.games entry must not create or
+// preserve a separate game copy. This is the whole class in the
+// current database (the only other empty-slot Library cores are a
+// memory tester and a Flappy Bird core with no Pocket Arcade fiche).
+const CORE_ONLY_GAMES = {
+  pong: { pid: "pong", coreId: "agg23.Pong" },
+  spacerace: { pid: "spacerace", coreId: "ericlewis.SpaceRace" },
+};
+function coreOnlyGame(r){
+  const info = r && CORE_ONLY_GAMES[keyOf(r)];
+  if (!info) return null;
+  return (r.platforms || []).some(p => pidOfString(p) === info.pid) ? info : null;
+}
+function coreOnlyOnCard(r){
+  const info = coreOnlyGame(r);
+  return !!(info && CARD && CARD.cores
+    && Object.prototype.hasOwnProperty.call(CARD.cores, info.coreId.toLowerCase()));
+}
+function cardHas(r){
+  return coreOnlyGame(r) ? coreOnlyOnCard(r) : CARDSET.has(keyOf(r));
+}
+function cardGameCount(){
+  if (!CARD || !CARD.games) return 0;
+  const keys = new Set(CARD.games);
+  for (const [key, info] of Object.entries(CORE_ONLY_GAMES)){
+    if (CARD.cores && Object.prototype.hasOwnProperty.call(CARD.cores, info.coreId.toLowerCase()))
+      keys.add(key);
+    else keys.delete(key);
+  }
+  return keys.size;
+}
 // Cache du scan SD (Syl, 2026-12-15) : le dernier scan vit deja dans
 // localStorage (padb_card) et s'affiche instantanement au reload ;
 // le pilote ne relance donc plus un scan complet a chaque ouverture
@@ -5815,7 +5851,7 @@ function cardHas(r){ return CARDSET.has(keyOf(r)); }
 // changent l'etat scanne sans le resynchroniser marquent dirty, et
 // la prochaine activation rescane une fois.
 function cardCacheFresh(name){
-  return !!(CARD && CARD.games && CARD.games.length && !CARD.dirty
+  return !!(CARD && CARD.games && cardGameCount() && !CARD.dirty
     && (!CARD.name || !name || CARD.name === name));
 }
 function markCardDirty(){
@@ -5834,9 +5870,20 @@ function markCardDirty(){
 // set of this game's version set names found on the card (maybe empty).
 function cardVersOf(r){
   if (!CARD || !CARD.v2) return null;
-  return new Set((CARD.vers && CARD.vers[keyOf(r)]) || []);
+  const vers = new Set((CARD.vers && CARD.vers[keyOf(r)]) || []);
+  if (coreOnlyGame(r)){
+    // Derive from the core even for a cache written before this
+    // rule existed, and drop stale version entries after the core
+    // has been removed.
+    if (coreOnlyOnCard(r)) vers.add(r.set);
+    else vers.delete(r.set);
+  }
+  return vers;
 }
-function vOnCard(r, v, cv){ return cv.has(v.set) || (!v.set && cardHas(r)); }
+function vOnCard(r, v, cv){
+  return coreOnlyGame(r) ? cv.has(r.set)
+    : cv.has(v.set) || (!v.set && cardHas(r));
+}
 // Versions du perimetre affiche : sur la page d'un core, compteur,
 // tooltip et popup install doivent raconter la meme chose. Shinobi
 // a 7 versions au total, mais 2 sur System 16A et 5 sur System 16B :
@@ -5915,7 +5962,7 @@ function refreshCardUI(){
   btn.textContent = has ? "Rescan my SD card…" : "Scan my SD card…";
   const mounted = document.body.classList.contains("sd-mounted");
   st.innerHTML = has
-    ? `<b>${CARD.games.length}</b> game${CARD.games.length === 1 ? "" : "s"} on your card${cardCores() ? ` · <b>${Object.keys(cardCores()).length}</b> cores` : ""} · ${mounted ? "scanned " + new Date(CARD.ts).toLocaleDateString() : seen}${CARD.dirty ? " · rescan advised" : ""} · <button type="button" id="cardforget">forget</button>`
+    ? `<b>${cardGameCount()}</b> game${cardGameCount() === 1 ? "" : "s"} on your card${cardCores() ? ` · <b>${Object.keys(cardCores()).length}</b> cores` : ""} · ${mounted ? "scanned " + new Date(CARD.ts).toLocaleDateString() : seen}${CARD.dirty ? " · rescan advised" : ""} · <button type="button" id="cardforget">forget</button>`
     : hasCache
       ? `${seen} · <button type="button" id="cardforget">forget</button><br>Pick your SD card to see your games and install cores. Games install from your own ROMs. None are provided, but your MAME sets are converted for you.`
       : "Pick your SD card to see your games and install cores. Games install from your own ROMs. None are provided, but your MAME sets are converted for you.";
@@ -5998,12 +6045,18 @@ async function scanCardInner(picked){
   if (platDir) { try { for await (const h of platDir.values()) if (h.kind === "file" && /\.json$/i.test(h.name)) platFiles.push(h); } catch (e) {} }
   scanTotal = coreDirs.length + entries.length + imgFiles.length + platFiles.length;
   let coresFound = null;
+  const validCores = new Set();
   try {
     if (coreDirs.length) {
       const cf = {};
       for (const h of coreDirs) {
         let ver = "";
-        try { const fh = await h.getFileHandle("core.json"); const j = JSON.parse(await (await fh.getFile()).text()); ver = ((j.core || {}).metadata || {}).version || (j.core || {}).version || ""; } catch (e) {}
+        try {
+          const fh = await h.getFileHandle("core.json");
+          validCores.add(h.name.toLowerCase());
+          const j = JSON.parse(await (await fh.getFile()).text());
+          ver = ((j.core || {}).metadata || {}).version || (j.core || {}).version || "";
+        } catch (e) {}
         cf[h.name.toLowerCase()] = ver;
         scanTick();
       }
@@ -6125,6 +6178,9 @@ async function scanCardInner(picked){
   const coresOn = new Set(Object.keys(coresFound || {}));
   for (const r of DATA) {
     const k = keyOf(r);
+    // Core-only games are resolved from the core folder below;
+    // stray ROM/JSON evidence must not install them on its own.
+    if (coreOnlyGame(r)) continue;
     if (!romEv[k] && !neoEv[k]) continue;
     // Nom d'instance reconstruit depuis le label (Flashgal
     // (set 1).json, Syl 2026-12-15) + variantes Euro/Europe,
@@ -6169,6 +6225,16 @@ async function scanCardInner(picked){
         done = true; break;
       }
     }
+  }
+  // Built-in discrete-logic games have no Assets evidence to find:
+  // a valid core folder is the complete installation.
+  for (const r of DATA) {
+    const info = coreOnlyGame(r);
+    if (!info || !validCores.has(info.coreId.toLowerCase())) continue;
+    const k = keyOf(r);
+    found.add(k);
+    (foundVers[k] || (foundVers[k] = new Set())).add(r.set);
+    notePath(k, r.set, "Cores/" + info.coreId + "/");
   }
   if (!found.size && !coresFound && !imgFiles.length && !platFiles.length) { st.textContent = `No arcade games found in "${root.name || "that folder"}" — pick the SD card itself.`; return; }
   const oldCores = CARD && CARD.cores, oldCts = CARD && CARD.cts;
@@ -6226,7 +6292,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-18 10:54";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-18 11:04";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
 // The version used to live only in the Games table Screenshot header:
 // invisible in the Cores view, in grid mode, and with the Screenshot
 // column hidden (Syl, 2026-12-16: "je vois plus le numéro de version").
@@ -12862,6 +12928,20 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   }
   async function install(g, logFn, prog, version){
     const L = logFn || plog;
+    const coreOnly = coreOnlyGame(g);
+    if (coreOnly){
+      L("— Installing " + g.title + " (" + coreOnly.pid + ") —");
+      L(g.title + " is built into the " + coreOnly.coreId
+        + " core — no ROM or instance JSON is needed.");
+      const ok = await installCore(coreOnly.pid, L, prog);
+      if (ok){
+        const cached = (typeof CARD !== "undefined" && CARD && CARD.cores)
+          ? CARD.cores[coreOnly.coreId.toLowerCase()] : undefined;
+        noteCoreVersion(coreOnly.coreId, cached === undefined ? "" : cached);
+        L("✓ " + g.title + " installed and verified.", "ok");
+      }
+      return ok;
+    }
     const gamePids = (g.platforms || []).map(ppid);
     // Version choisie dans le popup : ne proposer que les plateformes
     // qui la portent. Repli sur les plateformes du jeu quand le core
@@ -14050,6 +14130,10 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     return !!neoThere;
   }
   async function gameInstalled(g, scan, scopePid){
+    const coreOnly = coreOnlyGame(g);
+    if (coreOnly)
+      return (!scopePid || scopePid === coreOnly.pid)
+        && !!(await coreState(coreOnly.coreId));
     if (vcProto(g)) return (await vcProtoStates(g, scopePid)).some(x => x.installed);
     const coreIds = scopePid ? await coreFolderIds(scopePid) : null;
     if (isInstalled(g, scan, coreIds)) return true;
@@ -14103,6 +14187,12 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   }
   async function uninstall(g, logFn, scopePid, selectedVersions, quietNothing){
     const L = logFn || plog;
+    const coreOnly = coreOnlyGame(g);
+    if (coreOnly){
+      L(g.title + " is built into the " + coreOnly.coreId
+        + " core, so there is no separate game copy to remove. Remove the core from its core page to remove the game.", "err");
+      return false;
+    }
     const dbPid = scopePid || ppid((g.platforms || [])[0] || "");
     const coreIds = scopePid ? await coreFolderIds(scopePid) : null;
     const core = await resolveCore(dbPid).catch(() => null);
@@ -14526,8 +14616,8 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   // carte et corrige si besoin. Pas sur une page core (le cache est
   // global, pas par core) ni pour Neo Geo (format inconnu du cache).
   function prefillRowBtn(g, b){
-    if (corePagePid(g)) return;
-    if (typeof CARDSET === "undefined" || !CARDSET.has(keyOf(g))) return;
+    if (corePagePid(g) && !coreOnlyGame(g)) return;
+    if (typeof cardHas !== "function" || !cardHas(g)) return;
     const pids = gamePids(g);
     if (pids.length && pids.every(isNeoPid)) return;
     if (b._lab){ b._lab.style.display = ""; if (!SD && window.cardLastSeenText) b._lab.title = window.cardLastSeenText(); }
@@ -14618,6 +14708,8 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       const jsonPath = scopedPaths(instScan.jsonPathList || Object.values(instScan.jsonPaths || {}), coreIds, false, true)
         .find(path => titles.includes(norm(path.split("/").pop().replace(/\.json$/i, ""))));
       const lines = [];
+      const coreOnly = coreOnlyGame(g);
+      if (coreOnly) lines.push("Cores/" + coreOnly.coreId + "/ (built into the core)");
       if (romPath) lines.push("Assets/" + rpid + "/" + romPath);
       if (dir) lines.push("Assets/" + rpid + "/common/" + dir + "/ (Darksoft)");
       const neoPath = scopedPaths(instScan.neoPathList || Object.values(instScan.neofiles || {}), coreIds)
@@ -14661,7 +14753,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     const srcNames = [...new Set(actionVersions.map(v => versionSet(g, v)).filter(Boolean))];
     const mainSet = srcNames[0] || versionSet(g, main);
     const libHasNeo = mainFolder && LIBINDEX && libHasNeoFile(g);
-    const srcMissing = !mainInst && LIBINDEX && mainSet
+    const srcMissing = !mainInst && !coreOnlyGame(g) && LIBINDEX && mainSet
       && !srcNames.some(s => LIBINDEX.has((s + ".rom").toLowerCase()) || LIBINDEX.has((s + ".zip").toLowerCase()))
       && !libHasNeo;
     b.classList.remove("pilot-remove");
@@ -14854,8 +14946,11 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     return pref === null ? !anyInstalled : pref;
   }
   function alternativeOfEntry(entry, v){
+    // _alternatives, Alternatives and alternative are the three
+    // author spellings of the same folder (Dig Dug/Pooyan and
+    // System C were classified main before 2026-12-18).
     if (entry && (entry.alt || String(entry.path || "").split("/")
-      .some(p => p.toLowerCase() === "_alternatives"))) return true;
+      .some(p => /^_?alternatives?$/i.test(p)))) return true;
     if (entry && ("alt" in entry || entry.path)) return false;
     return !!(v && v.alt);
   }
@@ -15316,6 +15411,16 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     return scoped.length ? scoped : vs;
   }
   async function versionStates(g, versions, scopePid){
+    const coreOnly = coreOnlyGame(g);
+    if (coreOnly){
+      const installed = (!scopePid || scopePid === coreOnly.pid)
+        && !!(await coreState(coreOnly.coreId));
+      return versions.map(v => ({
+        v, installed,
+        path: installed ? "Cores/" + coreOnly.coreId + "/" : null,
+        alt: false, coreOnly: true,
+      }));
+    }
     if (vcProto(g)) return vcProtoStates(g, scopePid);
     const gamePids = [...new Set(scopePid ? [scopePid] : (g.platforms || []).map(ppid))];
     const scans = new Map(), coreIdsByPid = new Map(), realPids = new Map();
@@ -15365,8 +15470,8 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
           break;
         }
       }
-      // Alternative means the author's instance lives in
-      // _alternatives for this copy, not merely that MAME calls the
+      // Alternative means the author's instance lives in an
+      // alternatives folder for this copy, not merely that MAME calls the
       // set a clone: Life Force US is a main-menu version although
       // games.json marks it alt. Settings entries carry that exact
       // instance path; v.alt is only the fallback when no entry
@@ -15399,15 +15504,22 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     return new Promise(resolve => {
       let settled = false;
       const single = states.length === 1;
+      const coreOnly = states.some(x => x.coreOnly);
       const anyInstalled = states.some(x => x.installed);
       const finish = value => { if (!settled){ settled = true; resolve(value); } };
       const pop = openPilotPopup("Versions — " + g.title, [{ label: "Cancel" }], () => finish(null));
-      const main = (g.versions || [])[0];
+      // "main version" is the parent set when it is in this popup's
+      // scope, else the first main-section version; never merely
+      // versions[0], which sorted Dig Dug (Atari, Rev 1) first
+      // although it lives in Alternatives (Syl, 2026-12-18).
+      const mainState = states.find(x => !x.alt && versionSet(g, x.v) === g.set)
+        || states.find(x => !x.alt);
+      const main = mainState ? mainState.v : null;
       const removeBtn = document.createElement("button");
       removeBtn.type = "button"; removeBtn.className = "pp-verremove danger";
       const go = document.createElement("button");
       go.type = "button"; go.className = "pp-vergo pp-verinstall";
-      if (anyInstalled) pop.acts.append(removeBtn);
+      if (anyInstalled && !coreOnly) pop.acts.append(removeBtn);
       pop.acts.append(go);
       let boxes = [], altOption = null, introEl = null;
       const altStates = states.filter(x => x.alt);
@@ -15453,7 +15565,11 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
         pop.body.innerHTML = "";
         const intro = document.createElement("div"); intro.className = "pp-note";
         introEl = intro;
-        intro.textContent = single
+        intro.textContent = coreOnly
+          ? (anyInstalled
+            ? "This game is built into the core, so it is installed. Install repairs the core. To remove the game, remove the core from its core page."
+            : "This game is built into the core. Install installs the core; no ROM is needed.")
+          : single
           ? (anyInstalled
             ? "This game has one version. Install it or remove it from the card. The core stays."
             : "This game has one version.")
@@ -15639,7 +15755,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       let inst = false;
       for (const p2 of [...new Set(scopePid ? [scopePid] : (g.platforms || []).map(ppid))])
         if (await gameInstalled(g, await scanPlatform(p2), scopePid)) { inst = true; break; }
-      if (!inst && !LIB){ askAlert("Pick your ROM library in the sidebar first."); b.disabled = false; return; }
+      if (!inst && !LIB && !coreOnlyGame(g)){ askAlert("Pick your ROM library in the sidebar first."); b.disabled = false; return; }
       const states = await versionStates(g, versions, scopePid);
       // Jeu installe mais aucune version reconnue (nom de ROM libre) :
       // la principale represente l'installation existante.
@@ -15650,7 +15766,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       const choice = await chooseVersions(g, states);
       if (choice && choice.selected.length){
         if (choice.mode === "remove") await uninstall(g, batchLog, scopePid, choice.selected);
-        else if (!LIB) askAlert("Pick your ROM library in the sidebar first.");
+        else if (!LIB && !coreOnlyGame(g)) askAlert("Pick your ROM library in the sidebar first.");
         else {
           const failed = [];
           // Install means exactly that: selected installed
@@ -16744,10 +16860,13 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   }
   async function installedSettingsEntries(pid, coreId, groups){
     if (!SD) return null;
+    if ((groups || []).some(group => group && group.coreOnly)
+        && !(await coreState(coreId)))
+      return (groups || []).map(() => false);
     const core = await resolveCore(pid).catch(() => null);
     const rpid = core ? core.pid : pid;
     const platDir = await getDir(SD, ["Assets", rpid], false);
-    if (!platDir) return (groups || []).map(() => false);
+    if (!platDir) return (groups || []).map(group => !!(group && group.coreOnly));
     const files = new Set(), dirs = new Set();
     const walk = async (dir, depth, prefix) => {
       if (depth > 5) return;
@@ -16777,6 +16896,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       return false;
     };
     return (groups || []).map(group => {
+      if (group && group.coreOnly) return true;
       const instanceThere = (group.candidates || []).some(candidate => {
         const rel = String(candidate || "").split("/").slice(1).join("/").toLowerCase();
         return !!rel && files.has(rel);
