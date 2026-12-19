@@ -3446,7 +3446,7 @@ function padVisualSvg(r, c, mapOverride, selectedKey, renamedMap, displayRatio){
 // the same logical keys and shared swap/rename draft as Pocket and
 // 6-button pad (X/Y/A/B by physical position; Z/C are dock-only
 // L2/R2). Sticks are annotations, not remappable buttons: support
-// is claimed only for the documented representative variant/core
+// is claimed only for the documented variant/core
 // cases below, and the annotation reacts to the draft core option
 // that enables analog input. Other variants/cores stay neutral.
 function goAnalogInfo(entry, vars, dipMap, record){
@@ -3465,12 +3465,24 @@ function goAnalogInfo(entry, vars, dipMap, record){
       label: role + " (analog)" };
     info.note = note;
   };
-  if (["aburner", "aburner2"].includes(set) && core.startsWith("EmDav.SegaX")){
+  const segaXRole = { aburner: "Flight", aburner2: "Flight",
+    abcop: "Steering", gpriders: "Steering", lastsurv: "Move",
+    loffire: "Aim", rachero: "Steering", smgp: "Steering",
+    thndrbld: "Flight" }[set];
+  const segaYRole = { gloc: "Flight", gforce2: "Flight",
+    pdrift: "Steering", strkfgtr: "Flight" }[set];
+  if (segaXRole && core.startsWith("EmDav.SegaX")){
     const on = /analog/i.test(selected("Stick Input"));
-    setStick("left", "Flight", on, on
-      ? "Left stick analog flight is on."
+    setStick("left", segaXRole, on, on
+      ? `Left stick analog ${segaXRole.toLowerCase()} is on.`
       : "Analog available — set Stick Input to Analog.");
-  } else if (set === "smashtv" && core === "pram0d.smashtv"){
+  } else if (segaYRole && core.startsWith("EmDav.SegaY")){
+    const on = /analog/i.test(selected("Stick"));
+    setStick("left", segaYRole, on, on
+      ? `Left stick analog ${segaYRole.toLowerCase()} is on.`
+      : "Analog available — set Stick to Analog.");
+  } else if ((set === "smashtv" && core === "pram0d.smashtv")
+      || (set === "totcarn" && core === "pram0d.totalcarnage")){
     const on = /^on$/i.test(selected("Analog Controls"));
     setStick("left", "Move", on, on
       ? "Both sticks are on: left to move, right to fire."
@@ -3481,11 +3493,22 @@ function goAnalogInfo(entry, vars, dipMap, record){
     setStick("left", "Steering", on, on
       ? "Left stick analog steering is on."
       : "Analog available — set Steering to Analog stick.");
-  } else if (core === "jotego.jtwc" && set.startsWith("tehkanwc")){
+  } else if (core === "jotego.jtwc"
+      && (set.startsWith("tehkanwc") || set === "gridiron")){
     const on = /analog stick/i.test(selected("Controls"));
     setStick("left", "Move", on, on
       ? "Left stick analog movement is on."
       : "Analog available — set Controls to Analog stick.");
+  } else if (set === "sbrkout" && core === "ericlewis.SuperBreakout"){
+    const on = /analog stick/i.test(selected("Control"));
+    setStick("left", "Paddle", on, on
+      ? "Left stick analog paddle is on."
+      : "Analog available — set Control to Analog Stick.");
+  } else if (set === "tempest" && core === "mcbeefy34.Tempest"){
+    const on = /^on$/i.test(selected("Spin with Analog Stick"));
+    setStick("left", "Spin", on, on
+      ? "Left stick analog spin is on."
+      : "Analog available — set Spin with Analog Stick to On.");
   } else if (core === "jotego.jtcps1"
       && (set.includes("right-stick") || /right stick/i.test(entry.label || entry.title || ""))){
     setStick("right", "Aim", true,
@@ -6729,7 +6752,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-19 11:58";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-19 12:34";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
 // The version used to live only in the Games table Screenshot header:
 // invisible in the Cores view, in grid mode, and with the Screenshot
 // column hidden (Syl, 2026-12-16: "je vois plus le numéro de version").
