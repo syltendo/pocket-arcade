@@ -2979,16 +2979,22 @@ const ANALOG_REGISTRY = [
     core: "obsidian.System1", pid: "system1",
     adjust: "Analog Sensitivity",
     adjustNote: "Analog Sensitivity adjusts sensitivity" },
+  { roles: { alien3: "Aim", alien3j: "Aim", alien3u: "Aim",
+      sonic: "Roll", sonicp: "Roll" },
+    core: "mmnbass.System32", pid: "system32",
+    on: "Dock analog stick control is on." },
   { core: "jotego.jtcps1", pid: "jtcps1", role: "Aim", side: "right",
     variantPattern: /right-stick|right stick/i,
     on: "Right stick aiming is part of this Right stick variant." },
 ];
 // Twin-stick and mouse annotations (Syl, 2026-12-19) are
 // deliberately separate from ANALOG_REGISTRY: they describe the
-// original two-stick layout or a dock mouse, not proportional
-// analog control, so they must never feed the Analog support
-// filter. Smash T.V. and Total Carnage therefore stay out of
-// that filter while still getting a twin-stick annotation here.
+// original two-stick layout or a dock mouse, so those registries
+// themselves never feed the Analog support filter. Smash T.V.
+// and Total Carnage therefore stay out of that filter while
+// still getting a twin-stick annotation here. Alien 3 and
+// SegaSonic are separately in ANALOG_REGISTRY because their
+// dock-stick aiming/rolling is proportional analog control.
 // A "twin" stick state means original-layout annotation only;
 // "active" is reserved for documented dock-stick support or an
 // enabling core option that is on, and "available" for that
@@ -3712,8 +3718,9 @@ function padVisualSvg(r, c, mapOverride, selectedKey, renamedMap, displayRatio){
 // cases in ANALOG_REGISTRY (shared with the Analog support
 // filter), and the annotation reacts to the draft core option
 // that enables analog input. Twin-stick layout and dock-mouse
-// annotations come from their own registries and never feed
-// that filter. Other variants/cores stay neutral.
+// annotations come from their own registries; only
+// ANALOG_REGISTRY feeds that filter. Other variants/cores stay
+// neutral.
 function goAnalogInfo(entry, vars, dipMap, record){
   const neutral = () => ({ state: "neutral", label: "" });
   const info = { left: neutral(), right: neutral(), mouse: null,
@@ -7189,7 +7196,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-19 14:31";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-19 14:56";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
 // The version used to live only in the Games table Screenshot header:
 // invisible in the Cores view, in grid mode, and with the Screenshot
 // column hidden (Syl, 2026-12-16: "je vois plus le numéro de version").
