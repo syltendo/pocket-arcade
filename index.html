@@ -726,6 +726,7 @@
   .go-version{display:flex;flex-direction:column;align-items:stretch;gap:6px;margin:0 0 20px;color:var(--muted);font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
   .go-version select{flex:1;min-width:0;font:inherit;font-size:13.5px;font-weight:600;letter-spacing:normal;text-transform:none;background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:7px 9px;cursor:pointer}
   .go-version select:hover,.go-version select:focus{border-color:var(--accent);outline:none}
+  .go-version-static{font-size:13.5px;font-weight:600;letter-spacing:normal;text-transform:none;color:var(--text);padding:7px 0}
   /* Front elevation in the line style of Syl's blueprint: 88.5 x 149.5 mm
      body, glass to 52.8% height, 10:9 active screen, measured controls.
      No printed button labels, as on the Pocket itself. */
@@ -3799,6 +3800,10 @@ async function openGameOptions(r, coreContext = null){
     return generalHtml + [...groups].map(([g, es]) =>
       `<optgroup label="${esc(g)}">${es.map(option).join("")}</optgroup>`).join("");
   };
+  const entrySelectorLabel = coreContext ? "Settings for" : "Variant / core";
+  const entrySelectorHtml = entries.length === 1
+    ? `<div class="go-version"><span>${entrySelectorLabel}</span><span class="go-version-static" data-goversion-static>${esc(entryLabel(activeEntry))}</span></div>`
+    : `<label class="go-version"><span>${entrySelectorLabel}</span><select data-goversion aria-label="${entrySelectorLabel}">${entryOptionsHtml()}</select></label>`;
   const scopeName = s => s === 2 ? "this variant" : s === 1 ? "whole core" : "not exposed";
   const defOf = sec => sec ? settings.defs[sec[0]]?.[1] : null;
   const drafts = new Map();
@@ -3886,7 +3891,7 @@ async function openGameOptions(r, coreContext = null){
     + (entries.some(e => e.input) ? `<div class="go-updatenote" data-goupdatenote>A core update may overwrite control remapping; DIP/options survive core updates.</div>` : "")
     + `</div>`
     + `</div>`
-    + `<div class="go-sec"><label class="go-version"><span>${coreContext ? "Settings for" : "Variant / core"}</span><select data-goversion aria-label="${coreContext ? "Settings for" : "Variant / core"}">${entryOptionsHtml()}</select></label>`
+    + `<div class="go-sec">${entrySelectorHtml}`
     + `<div class="go-dipscroll"><h4 data-godiphead>DIP switches / core options <span class="go-secscope" data-godipscope></span></h4><div class="go-grid" data-godips></div>`
     + `<div data-godisplaymodes></div>`
     + `<div class="go-src" data-gosrc></div><div class="go-src" data-gocard></div></div></div></div>`
@@ -4671,7 +4676,7 @@ async function openGameOptions(r, coreContext = null){
        controlNames, defaultAssign, defaultNames, savedAssign, savedNames, cardState,
        resetRequested } = draft);
     selectedControl = null; stopCarry();
-    versionSel.value = entry._id;
+    if (versionSel) versionSel.value = entry._id;
     dipBox.innerHTML = dipsHtml(); wireDips();
     dipHead.hidden = !!entry._general;
     dipBox.hidden = !!entry._general;
@@ -4713,7 +4718,7 @@ async function openGameOptions(r, coreContext = null){
       renderControls();
     }).catch(() => { if (token === loadToken) cardBox.textContent = "Author defaults shown; card state could not be read."; });
   };
-  versionSel.addEventListener("change", () => {
+  versionSel?.addEventListener("change", () => {
     const entry = entries.find(e => e._id === versionSel.value);
     if (entry && entry !== activeEntry)
       loadEntry(entry, readOnly ? readOnlyHint
@@ -4741,7 +4746,7 @@ async function openGameOptions(r, coreContext = null){
         newlyNeedsCore.map(m => m.name).join(" and ") + " requires the core to be updated. Turn "
         + (newlyNeedsCore.length === 1 ? "it" : "them") + " on anyway?", "Turn on"))) return;
     }
-    saving = true; versionSel.disabled = true; renderControls("Saving settings to the SD card…");
+    saving = true; if (versionSel) versionSel.disabled = true; renderControls("Saving settings to the SD card…");
     try {
       const targetOf = idx => Object.keys(controlAssign).find(k => k !== "__other" && controlAssign[k].includes(idx)) || null;
       const savedTargetOf = idx => Object.keys(savedAssign).find(k => k !== "__other" && savedAssign[k].includes(idx)) || null;
@@ -4780,10 +4785,10 @@ async function openGameOptions(r, coreContext = null){
       if (draft) Object.assign(draft, snapshotDraft());
       dipBox.innerHTML = dipsHtml(); wireDips();
       if (cardState && result && typeof result.hasPersist === "boolean") cardState.hasPersist = result.hasPersist;
-      saving = false; versionSel.disabled = false;
+      saving = false; if (versionSel) versionSel.disabled = false;
       renderControls(cardNote);
     } catch (e) {
-      saving = false; versionSel.disabled = false;
+      saving = false; if (versionSel) versionSel.disabled = false;
       renderControls("Save failed: " + (e.message || e));
     }
   });
@@ -6537,7 +6542,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-19 11:00";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-19 11:06";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
 // The version used to live only in the Games table Screenshot header:
 // invisible in the Cores view, in grid mode, and with the Screenshot
 // column hidden (Syl, 2026-12-16: "je vois plus le numéro de version").
