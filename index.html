@@ -2932,9 +2932,12 @@ function setAdminOnly(v){
 // Analogizer) : chaque regle est curee a la main, avec le set, le
 // core (coreDir cote Settings, pid cote filtre), le role de chaque
 // stick et l'option qui active l'analogique quand il y en a une.
+// Smash T.V. et Total Carnage (twin-stick numerique) et Last
+// Survivor (rotatif discret) sont volontairement exclus ;
+// Forgotten Worlds reste inclus (Syl, 2026-12-19).
 const ANALOG_REGISTRY = [
   { roles: { aburner: "Flight", aburner2: "Flight", abcop: "Steering",
-      gpriders: "Steering", lastsurv: "Move", loffire: "Aim",
+      gpriders: "Steering", loffire: "Aim",
       rachero: "Steering", smgp: "Steering", thndrbld: "Flight" },
     corePrefix: "EmDav.SegaX", pidPrefix: "segax",
     option: "Stick Input", value: /analog/i,
@@ -2944,16 +2947,6 @@ const ANALOG_REGISTRY = [
     corePrefix: "EmDav.SegaY", pidPrefix: "segay",
     option: "Stick", value: /analog/i,
     off: "Analog available — set Stick to Analog." },
-  { sets: ["smashtv"], core: "pram0d.smashtv", pid: "pram0d.smashtv",
-    sticks: [{ side: "left", role: "Move" }, { side: "right", role: "Fire" }],
-    option: "Analog Controls", value: /^on$/i,
-    off: "Analog available — set Analog Controls to On.",
-    on: "Both sticks are on: left to move, right to fire." },
-  { sets: ["totcarn"], core: "pram0d.totalcarnage", pid: "totalcarnage",
-    sticks: [{ side: "left", role: "Move" }, { side: "right", role: "Fire" }],
-    option: "Analog Controls", value: /^on$/i,
-    off: "Analog available — set Analog Controls to On.",
-    on: "Both sticks are on: left to move, right to fire." },
   { setPrefix: ["polepos"], core: "jotego.jtpole", pid: "jtpole",
     role: "Steering", option: "Steering", value: /analog stick/i,
     off: "Analog available — set Steering to Analog stick." },
@@ -3005,8 +2998,8 @@ function analogRuleFor(set, coreId, pid, label){
 // Support analogique documente d'une fiche. Sans pid : au moins une
 // variante sur au moins un core du registre. Avec pid (page d'un
 // core, vue Cores) : seulement les variantes livrees par ce core,
-// donc Total Carnage passe sur la page pram0d mais pas sur la page
-// EmDav Wolf Unit. Sur une page de core sans pid explicite, le
+// donc Forgotten Worlds passe sur la page CPS-1 mais pas sur la
+// page CPS-2. Sur une page de core sans pid explicite, le
 // perimetre est l'association qui met le jeu sur la page.
 function analogSupport(r, pid){
   let versions = r.versions || [];
@@ -7019,7 +7012,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-19 14:08";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-19 14:17";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
 // The version used to live only in the Games table Screenshot header:
 // invisible in the Cores view, in grid mode, and with the Screenshot
 // column hidden (Syl, 2026-12-16: "je vois plus le numéro de version").
