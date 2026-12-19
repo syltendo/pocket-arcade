@@ -780,6 +780,17 @@
   .go-pocket .go-analoglab.active{fill:var(--accent)}
   .go-pocket .go-analoglab.available{fill:var(--text)}
   .go-pocket .go-analognote{fill:var(--muted);font-size:13px;text-anchor:middle}
+  .go-pocket .go-analogstick.twin{stroke:var(--text);stroke-width:1.9;stroke-dasharray:2 4}
+  .go-pocket .go-analoglab.twin{fill:var(--text);font-size:16.5px}
+  .go-pocket .go-mousebadge{fill:var(--panel);stroke:var(--go-line);stroke-width:1.4}
+  .go-pocket .go-mousebadge.active{stroke:var(--accent);stroke-width:2.2}
+  .go-pocket .go-mousebadge.available{stroke:var(--accent);stroke-width:1.8;stroke-dasharray:5 4}
+  .go-pocket .go-mousebody{fill:var(--panel2);stroke:var(--go-line-strong);stroke-width:1.6}
+  .go-pocket .go-mousebody.active{stroke:var(--accent)}
+  .go-pocket .go-mousewheel{stroke:var(--go-line-strong);stroke-width:2;stroke-linecap:round}
+  .go-pocket .go-mouselab{fill:var(--muted);font-size:15px;font-weight:650;text-anchor:middle}
+  .go-pocket .go-mouselab.active{fill:var(--accent)}
+  .go-pocket .go-mouselab.available{fill:var(--text)}
   /* Arcade stick prototype (Syl, 2026-12-19): admin only. The
      deck follows Syl's 8BitDo Arcade Stick reference: pale
      rectangular case, segmented utility strip, P1/P2 buttons,
@@ -2972,6 +2983,94 @@ const ANALOG_REGISTRY = [
     variantPattern: /right-stick|right stick/i,
     on: "Right stick aiming is part of this Right stick variant." },
 ];
+// Twin-stick and mouse annotations (Syl, 2026-12-19) are
+// deliberately separate from ANALOG_REGISTRY: they describe the
+// original two-stick layout or a dock mouse, not proportional
+// analog control, so they must never feed the Analog support
+// filter. Smash T.V. and Total Carnage therefore stay out of
+// that filter while still getting a twin-stick annotation here.
+// A "twin" stick state means original-layout annotation only;
+// "active" is reserved for documented dock-stick support or an
+// enabling core option that is on, and "available" for that
+// option being off. Robotron and Splat! have no Settings entry,
+// so they cannot be annotated until Settings data exists;
+// Waku Waku Sonic Patrol Car is excluded because its second
+// 2-way input is a steering wheel, not a second stick.
+const TWIN_STICK_REGISTRY = [
+  { sets: ["smashtv"], cores: ["pram0d.smashtv"],
+    left: "Move", right: "Fire", mode: "option" },
+  { sets: ["totcarn"], cores: ["pram0d.totalcarnage"],
+    left: "Move", right: "Fire", mode: "option" },
+  { sets: ["smashtv"], cores: ["EmDav.smashtv", "EmDav.YUnit", "plasticbugs.smashtv"],
+    left: "Move", right: "Fire", mode: "face" },
+  { sets: ["totcarn"], cores: ["EmDav.totcarn", "EmDav.YUnit"],
+    left: "Move", right: "Fire", mode: "face" },
+  { sets: ["cloak"], cores: ["plasticbugs.cloak"],
+    left: "Move", right: "Fire", mode: "dock-right",
+    note: "Twin-stick layout: the D-pad walks; the dock right stick or the face buttons fire." },
+  { sets: ["vindctr2"], cores: ["obsidian.Gauntlet"],
+    left: "Left track", right: "Right track", mode: "dock-both",
+    note: "Dock twin-stick tank controls: the sticks drive the tracks, L/R rotate the turret and L2/R2 fire." },
+  { sets: ["bullet"], cores: ["jotego.jts16b"],
+    left: "Move", right: "Fire", mode: "face" },
+  { sets: ["idsoccer", "asoccer"], cores: ["bazset.DoCastleFamily"],
+    left: "Move", right: "Kick", mode: "face" },
+  { sets: ["kchamp", "kchampvs", "kchamptec", "kchamp2p", "kchampvs2",
+      "kchampvs3", "kchampvs4", "karateda", "karatedo", "karatevs"],
+    cores: ["jotego.jtkchamp"], left: "Moves", right: "Moves", mode: "face",
+    note: "Twin-stick layout: the second-stick directions are on the face buttons; Link joysticks is a core option." },
+  { sets: ["krull"], cores: ["bazset.Krull"],
+    left: "Move", right: "Shoot", mode: "face" },
+  { sets: ["wmatch"], cores: ["bazset.SegaSystem12", "jotego.jtsys1"],
+    left: "Stroke", right: "Stroke", mode: "face",
+    note: "Twin-stick layout: waggle both sticks; the second-stick directions are on the face buttons in this core." },
+  { sets: ["wmatch"], cores: ["finn2k1.SEGASYS1", "opengateware.segasystem1"],
+    left: "Stroke", right: "Stroke", mode: "original",
+    note: "Twin-stick layout: waggle both sticks; this core does not label the second-stick directions explicitly." },
+  { sets: ["assault"], cores: ["EmDav.NamcoS2"],
+    left: "Left track", right: "Right track", mode: "original",
+    note: "Original twin-stick tank layout; this core does not document dock right-stick support." },
+  { sets: ["faceoff"], cores: ["jotego.jtshouse"],
+    left: "Skate", right: "Aim", mode: "original",
+    note: "Original twin-stick layout; this core does not document dock right-stick support." },
+  { sets: ["inferno"], cores: ["obsidian.Joust2"],
+    left: "Move", right: "Aim", mode: "original",
+    note: "Original twin-stick layout; Diagonal Controls and Auto-fire on Aim are core options." },
+  { sets: ["roishtar"], cores: ["jotego.jtthundr"],
+    left: "Ki", right: "Gilgamesh", mode: "original",
+    note: "Original twin-stick layout: Ki and Gilgamesh. This core exposes a Swap button." },
+  { sets: ["sheriff", "bandido"], cores: ["bazset.Nintendo8080"],
+    left: "Move", right: "Aim", mode: "original",
+    note: "Original move and aim-dial layout; this core maps Aim CW/CCW and Fire to buttons." },
+  { sets: ["wwestern"], cores: ["antongale.taitosj"],
+    left: "Move", right: "Aim", mode: "original",
+    note: "Original move and aim-dial layout; this core maps Fire 1 and Fire 2 to buttons." },
+];
+function twinStickRuleFor(set, coreId){
+  set = String(set || ""); coreId = String(coreId || "");
+  return TWIN_STICK_REGISTRY.find(rule =>
+    rule.sets.includes(set) && rule.cores.includes(coreId)) || null;
+}
+// The four documented dock-mouse games. Other System32 games
+// inherit the Mouse speed option but are not annotated: mouse
+// use is documented only for Alien3 and SegaSonic. Terminator 2
+// is annotated only on pram0d.terminator2, whose Control Type
+// option names the mouse; the EmDav entries have no such option.
+const MOUSE_REGISTRY = [
+  { sets: ["alien3", "alien3j", "alien3u"], core: "mmnbass.System32",
+    kind: "alien3", label: "Aim (mouse)" },
+  { sets: ["sonic", "sonicp"], core: "mmnbass.System32",
+    kind: "segasonic", label: "Roll (mouse)" },
+  { sets: ["sbrkout"], core: "ericlewis.SuperBreakout",
+    kind: "superbreakout", label: "Paddle (mouse)" },
+  { sets: ["terminator2"], core: "pram0d.terminator2",
+    kind: "terminator2", label: "Aim (mouse)" },
+];
+function mouseRuleFor(set, coreId){
+  set = String(set || ""); coreId = String(coreId || "");
+  return MOUSE_REGISTRY.find(rule =>
+    rule.sets.includes(set) && rule.core === coreId) || null;
+}
 function analogRuleFor(set, coreId, pid, label){
   set = String(set || ""); coreId = String(coreId || "");
   pid = String(pid || "").toLowerCase(); label = String(label || "");
@@ -3612,38 +3711,92 @@ function padVisualSvg(r, c, mapOverride, selectedKey, renamedMap, displayRatio){
 // is claimed only for the documented variant/core
 // cases in ANALOG_REGISTRY (shared with the Analog support
 // filter), and the annotation reacts to the draft core option
-// that enables analog input. Other variants/cores stay neutral.
+// that enables analog input. Twin-stick layout and dock-mouse
+// annotations come from their own registries and never feed
+// that filter. Other variants/cores stay neutral.
 function goAnalogInfo(entry, vars, dipMap, record){
   const neutral = () => ({ state: "neutral", label: "" });
-  const info = { left: neutral(), right: neutral(),
+  const info = { left: neutral(), right: neutral(), mouse: null,
     note: "No documented analog stick support for this variant/core in this prototype." };
   if (!entry || entry._general) return info;
   const set = String(entry.set || record?.set || "");
   const core = String(entry.coreDir || entry.core || "");
-  const rule = analogRuleFor(set, core, "",
-    [entry.label, entry.title].filter(Boolean).join(" "));
-  if (!rule) return info;
   const selected = name => {
     const i = (vars || []).findIndex(v => String(v[1]).trim().toLowerCase() === name.toLowerCase());
     return i < 0 ? "" : String(vars[i][4]?.[Number(dipMap?.[i])] || "");
   };
-  const sticks = rule.sticks
-    || [{ side: rule.side || "left", role: (rule.roles && rule.roles[set]) || rule.role }];
-  let active = true, note = rule.on || "";
-  if (rule.option) {
-    active = rule.value.test(selected(rule.option));
-    note = active
-      ? (rule.on || `Left stick analog ${sticks[0].role.toLowerCase()} is on.`)
-      : rule.off;
-  } else if (rule.adjust) {
-    const setting = selected(rule.adjust);
-    note = `Left stick analog ${sticks[0].role.toLowerCase()} is on. `
-      + `${rule.adjustNote}${setting ? ` (${setting})` : ""}.`;
+  const rule = analogRuleFor(set, core, "",
+    [entry.label, entry.title].filter(Boolean).join(" "));
+  if (rule) {
+    const sticks = rule.sticks
+      || [{ side: rule.side || "left", role: (rule.roles && rule.roles[set]) || rule.role }];
+    let active = true, note = rule.on || "";
+    if (rule.option) {
+      active = rule.value.test(selected(rule.option));
+      note = active
+        ? (rule.on || `Left stick analog ${sticks[0].role.toLowerCase()} is on.`)
+        : rule.off;
+    } else if (rule.adjust) {
+      const setting = selected(rule.adjust);
+      note = `Left stick analog ${sticks[0].role.toLowerCase()} is on. `
+        + `${rule.adjustNote}${setting ? ` (${setting})` : ""}.`;
+    }
+    for (const stick of sticks)
+      info[stick.side] = { state: active ? "active" : "available",
+        label: stick.role + " (analog)" };
+    info.note = note;
   }
-  for (const stick of sticks)
-    info[stick.side] = { state: active ? "active" : "available",
-      label: stick.role + " (analog)" };
-  info.note = note;
+  const twin = twinStickRuleFor(set, core);
+  if (twin) {
+    let leftState = "twin", rightState = "twin";
+    let note = twin.note || "";
+    if (twin.mode === "dock-both") {
+      leftState = rightState = "active";
+    } else if (twin.mode === "dock-right") {
+      rightState = "active";
+    } else if (twin.mode === "option") {
+      const on = /^on$/i.test(selected("Analog Controls"));
+      leftState = rightState = on ? "active" : "available";
+      note = on
+        ? "Twin-stick layout: Analog Controls is On for the dock sticks."
+        : "Twin-stick layout: set Analog Controls to On for the dock sticks; the face buttons fire meanwhile.";
+    } else if (twin.mode === "face" && !note) {
+      note = "Twin-stick layout: the second-stick directions are on the face buttons in this core.";
+    }
+    info.left = { state: leftState, label: twin.left + " (twin-stick)" };
+    info.right = { state: rightState, label: twin.right + " (twin-stick)" };
+    info.note = note;
+  }
+  const mouse = mouseRuleFor(set, core);
+  if (mouse) {
+    if (mouse.kind === "alien3") {
+      info.mouse = { state: "active", label: mouse.label };
+      info.note = "Dock mouse aims: left click trigger, right click second button, middle click coin. "
+        + `Mouse speed: ${selected("Mouse speed") || "Normal"}; `
+        + `Controller 1 + mouse: ${selected("Controller 1 + mouse") || "Shares P1"}. `
+        + "The D-pad or a dock analog stick also aims.";
+    } else if (mouse.kind === "segasonic") {
+      info.mouse = { state: "active", label: mouse.label };
+      info.note = "Dock mouse rolls the trackball: left click button, right click start/join, middle click coin. "
+        + `Mouse speed: ${selected("Mouse speed") || "Normal"}. `
+        + "A dock analog stick also rolls it.";
+    } else if (mouse.kind === "superbreakout") {
+      const control = selected("Control");
+      info.mouse = { state: control === "Dock Mouse" ? "active" : "available",
+        label: mouse.label };
+      info.note = control === "Dock Mouse"
+        ? "Dock Mouse controls the paddle; left click serves. Set Control to Analog Stick for the left-stick paddle."
+        : control === "Analog Stick"
+          ? "Left-stick paddle is on. Set Control to Dock Mouse for the mouse paddle; left click serves."
+          : "Paddle is available with Analog Stick or Dock Mouse; set Control to Analog Stick or Dock Mouse to choose. Left click serves in Dock Mouse mode.";
+    } else if (mouse.kind === "terminator2") {
+      const on = selected("Control Type") === "Joystick / Mouse";
+      info.mouse = { state: on ? "active" : "available", label: mouse.label };
+      info.note = on
+        ? "Mouse aiming is available in Joystick / Mouse mode."
+        : "Set Control Type to Joystick / Mouse for mouse aiming; Gun4IR is selected.";
+    }
+  }
   return info;
 }
 function analogPadVisualSvg(r, c, mapOverride, selectedKey, renamedMap, displayRatio, analogInfo){
@@ -3674,7 +3827,30 @@ function analogPadVisualSvg(r, c, mapOverride, selectedKey, renamedMap, displayR
   const darParts = String(r.dar || "4/3").split("/").map(Number);
   const dar = darParts.length === 2 && darParts[1] ? darParts[0] / darParts[1] : 4 / 3;
   const shotGeo = goShotGeometry(166, 54, 428, 240.75, dar, displayRatio);
-  return `<svg class="go-pocket go-analog" viewBox="0 0 760 736" role="img" aria-label="16:9 monitor and analog pad controls for ${esc(r.title)}">`
+  const mouseBadge = info.mouse ? (() => {
+    const m = info.mouse;
+    const role = m.label.replace(/ \(mouse\)$/, "");
+    return `<g data-go-mouse-annotation data-go-mouse-state="${m.state}">`
+      + `<rect class="go-mousebadge ${m.state}" x="640" y="78" width="92" height="126" rx="14"/>`
+      + `<rect class="go-mousebody ${m.state}" x="668" y="94" width="36" height="58" rx="18"/>`
+      + `<line class="go-mousewheel" x1="686" y1="102" x2="686" y2="118"/>`
+      + `<text class="go-mouselab ${m.state}" x="686" y="174">${esc(role)}</text>`
+      + `<text class="go-mouselab ${m.state}" x="686" y="192">(mouse)</text></g>`;
+  })() : "";
+  const noteLines = (() => {
+    const lines = []; let cur = "";
+    for (const word of String(info.note).split(/\s+/)) {
+      if (cur && (cur + " " + word).length > 96 && lines.length < 1) {
+        lines.push(cur); cur = word;
+      } else cur = cur ? cur + " " + word : word;
+    }
+    if (cur) lines.push(cur);
+    return lines;
+  })();
+  const noteSvg = `<text class="go-analognote" data-go-analognote x="380" y="${noteLines.length > 1 ? 718 : 729}">`
+    + noteLines.map((line, i) => `<tspan x="380" dy="${i ? 17 : 0}">${esc(line)}${i < noteLines.length - 1 ? " " : ""}</tspan>`).join("")
+    + `</text>`;
+  return `<svg class="go-pocket go-analog" viewBox="0 0 760 744" role="img" aria-label="16:9 monitor and analog pad controls for ${esc(r.title)}">`
     + `<defs><clipPath id="go-analog-monitor-screen-clip"><rect x="166" y="54" width="428" height="240.75"/></clipPath></defs>`
     + `<rect class="go-monitor" x="150" y="38" width="460" height="276" rx="14"/>`
     + `<rect class="go-screen" x="166" y="54" width="428" height="240.75"/>`
@@ -3682,6 +3858,7 @@ function analogPadVisualSvg(r, c, mapOverride, selectedKey, renamedMap, displayR
       : `<text class="go-screentitle" x="380" y="180">${esc(title)}</text>`)
     + `<path class="go-monitor-stand" d="M350 314h60l14 32h-88z"/>`
     + `<rect class="go-monitor-stand" x="285" y="346" width="190" height="10" rx="5"/>`
+    + mouseBadge
     // Ultimate-like proportions: the shell is about 1.46x as wide
     // as tall, with a broad, nearly straight shoulder line, long
     // grips angled down to rounded tips, and a shallow concave
@@ -3716,7 +3893,7 @@ function analogPadVisualSvg(r, c, mapOverride, selectedKey, renamedMap, displayR
     + (map.Select ? lab("Select", 338, 238, "middle") : "")
     + (map.Start ? lab("Start", 422, 238, "middle") : "")
     + `<circle class="go-analogrecess" cx="380" cy="292" r="16"/><path class="go-analogseam" d="M371 292l9-8 9 8v10h-6v-6h-6v6h-6z"/>`
-    + `</g><text class="go-analognote" data-go-analognote x="380" y="729">${esc(info.note)}</text></svg>`;
+    + `</g>` + noteSvg + `</svg>`;
 }
 
 // Arcade stick prototype (Syl, 2026-12-19), admin only. A modern
@@ -7012,7 +7189,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-19 14:17";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-19 14:31";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
 // The version used to live only in the Games table Screenshot header:
 // invisible in the Cores view, in grid mode, and with the Screenshot
 // column hidden (Syl, 2026-12-16: "je vois plus le numéro de version").
