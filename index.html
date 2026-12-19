@@ -3508,6 +3508,10 @@ function goAnalogInfo(entry, vars, dipMap, record){
     thndrbld: "Flight" }[set];
   const segaYRole = { gloc: "Flight", gforce2: "Flight",
     pdrift: "Steering", strkfgtr: "Flight" }[set];
+  const atariSystem2Role = { csprint: "Steering", apb: "Steering",
+    ssprint: "Steering", "720": "Move", paperboy: "Steering" }[set];
+  const atariSystem1Role = { marble5: "Move", roadblst: "Steering",
+    roadrunn: "Move" }[set];
   if (segaXRole && core.startsWith("EmDav.SegaX")){
     const on = /analog/i.test(selected("Stick Input"));
     setStick("left", segaXRole, on, on
@@ -3546,6 +3550,14 @@ function goAnalogInfo(entry, vars, dipMap, record){
     setStick("left", "Spin", on, on
       ? "Left stick analog spin is on."
       : "Analog available — set Spin with Analog Stick to On.");
+  } else if (atariSystem2Role && core === "plasticbugs.atarisy2"){
+    const setting = selected("Analog Stick");
+    setStick("left", atariSystem2Role, true,
+      `Left stick analog ${atariSystem2Role.toLowerCase()} is on. Analog Stick adjusts reactivity${setting ? ` (${setting})` : ""}.`);
+  } else if (atariSystem1Role && core === "obsidian.System1"){
+    const setting = selected("Analog Sensitivity");
+    setStick("left", atariSystem1Role, true,
+      `Left stick analog ${atariSystem1Role.toLowerCase()} is on. Analog Sensitivity adjusts sensitivity${setting ? ` (${setting})` : ""}.`);
   } else if (core === "jotego.jtcps1"
       && (set.includes("right-stick") || /right stick/i.test(entry.label || entry.title || ""))){
     setStick("right", "Aim", true,
@@ -6919,7 +6931,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-19 12:52";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-19 13:55";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
 // The version used to live only in the Games table Screenshot header:
 // invisible in the Cores view, in grid mode, and with the Screenshot
 // column hidden (Syl, 2026-12-16: "je vois plus le numéro de version").
