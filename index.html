@@ -3880,7 +3880,7 @@ async function openGameOptions(r, coreContext = null){
       ? "Whole-core settings. No installed game was found for this core on the SD card."
       : "Whole-core settings. Mount your SD card to list this core's installed games.")
     : "Whole-core settings. Choose an installed game / variant above for its controls and DIP switches.";
-  const readOnlyHint = "Read-only: author defaults shown. Mount your SD card to edit and save these settings.";
+  const readOnlyHint = "Mount your SD card to edit and save these settings.";
   const currentHint = () => readOnly ? readOnlyHint
     : activeEntry._general ? generalHint : swapHint;
   panel.innerHTML = `<div class="go-head"><h3>Settings</h3><span class="go-scope" data-goscope></span></div>`
@@ -6542,7 +6542,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-19 11:06";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-19 11:14";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
 // The version used to live only in the Games table Screenshot header:
 // invisible in the Cores view, in grid mode, and with the Screenshot
 // column hidden (Syl, 2026-12-16: "je vois plus le numéro de version").
