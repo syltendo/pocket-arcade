@@ -776,18 +776,38 @@
   .go-pocket .go-analoglab.active{fill:var(--accent)}
   .go-pocket .go-analoglab.available{fill:var(--text)}
   .go-pocket .go-analognote{fill:var(--muted);font-size:13px;text-anchor:middle}
-  /* Arcade stick prototype (Syl, 2026-12-19): admin only, modern
-     eight-button deck inspired by Syl's reference. The logical
-     order is the common docked mapping, not a cabinet panel. */
+  /* Arcade stick prototype (Syl, 2026-12-19): admin only. The
+     deck follows Syl's 8BitDo Arcade Stick reference: pale
+     rectangular case, segmented utility strip, P1/P2 buttons,
+     circular lever recess, dark button panel, staggered red
+     buttons and a broad blank wrist rest. The logical order is
+     the common docked mapping, not a cabinet panel. */
   .go-visualtoggle{flex-wrap:wrap;row-gap:0}
   .go-pocket.go-arcadestick{width:100%}
-  .go-pocket.go-arcadestick .go-lab{font-size:19px}
-  .go-pocket .go-stickdeck{fill:var(--panel);stroke:var(--go-line-strong);stroke-width:1.6}
-  .go-pocket .go-stickseam{fill:none;stroke:var(--go-line);stroke-width:1.2;opacity:.5}
-  .go-pocket .go-stickpanel{fill:var(--panel2);stroke:var(--go-line);stroke-width:1.1;opacity:.72}
-  .go-pocket .go-sticklever{fill:var(--panel2);stroke:var(--go-line-strong);stroke-width:1.5}
-  .go-pocket .go-sticklever.ball{fill:var(--panel)}
-  .go-pocket .go-stickring{fill:none;stroke:var(--go-line);stroke-width:1.1;opacity:.58;pointer-events:none}
+  .go-pocket.go-arcadestick .go-lab{fill:#f4f1f4;font-size:18px}
+  .go-pocket.go-arcadestick .go-lab.go-stick-darklab{fill:#4a454c}
+  .go-pocket.go-arcadestick .go-lab.go-stick-system{fill:#4a454c;font-size:12px;font-weight:700}
+  .go-pocket.go-arcadestick .go-leader{stroke:#d8d2d8;opacity:.72}
+  .go-pocket .go-stickdeck{fill:#d9d4d9;stroke:#8f8a91;stroke-width:1.6}
+  .go-pocket .go-stickseam{fill:none;stroke:#aaa4aa;stroke-width:1.1}
+  .go-pocket .go-stickpanel{fill:#34343c;stroke:#24242b;stroke-width:1.1}
+  .go-pocket .go-sticklever{fill:#d9d4d9;stroke:#9a959c;stroke-width:1.3}
+  .go-pocket .go-sticklever.dust{fill:#2b2b30;stroke:#17171a}
+  .go-pocket .go-sticklever.ball{fill:#151517;stroke:#050506;stroke-width:1.5}
+  .go-pocket .go-stickhighlight{fill:#fff;opacity:.28;pointer-events:none}
+  .go-pocket .go-stickutility{fill:#242428;stroke:#555159;stroke-width:1.2}
+  .go-pocket .go-stickutility.green{fill:#35c759}.go-pocket .go-stickutility.yellow{fill:#ffd60a}.go-pocket .go-stickutility.blue{fill:#32ade6}
+  .go-pocket .go-stickdialmark{stroke:#d71920;stroke-width:2.4;stroke-linecap:round}
+  .go-pocket .go-stickmacro{fill:#17171a;stroke:#555159;stroke-width:1.4}
+  .go-pocket .go-stickbrand{fill:#a51f2d;font-size:21px;font-weight:800;text-anchor:middle}
+  .go-pocket .go-stickbrand.sub{font-size:13px;font-weight:700;letter-spacing:2px}
+  .go-pocket .go-stickbrandline{stroke:#a51f2d;stroke-width:1.2}
+  .go-pocket .go-stickmacrolab{fill:#8c1d2c;font-size:12px;font-weight:700;text-anchor:middle}
+  .go-pocket.go-arcadestick .go-btn.go-stickaction{fill:#cf102d;stroke:#8f0b20;stroke-width:2}
+  .go-pocket.go-arcadestick .go-btn.go-stickaction.empty{fill:#9c3542;opacity:.72}
+  .go-pocket.go-arcadestick .go-btn.go-stickaction:hover,.go-pocket.go-arcadestick .go-btn.go-stickaction:focus{stroke:#fff;stroke-width:2.6}
+  .go-pocket.go-arcadestick .go-btn.go-sticksystembtn{fill:#e7e2e7;stroke:#77717a;stroke-width:1.4}
+  .go-pocket .go-stickring{fill:none;stroke:rgba(255,255,255,.38);stroke-width:1.2;pointer-events:none}
   .go-pocket .go-sticknote{fill:var(--muted);font-size:14px;text-anchor:middle}
   @media (max-width:560px){.go-visualtoggle:has(button[data-govisualmode="arcadestick"]:not([hidden])){display:grid;grid-template-columns:1fr 1fr;width:100%}.go-visualtoggle:has(button[data-govisualmode="arcadestick"]:not([hidden])) button{font-size:11.5px;padding:5px 8px;border-radius:0}.go-visualtoggle:has(button[data-govisualmode="arcadestick"]:not([hidden])) button:nth-child(odd){border-left:1px solid var(--line)}.go-visualtoggle:has(button[data-govisualmode="arcadestick"]:not([hidden])) button:nth-child(-n+2){border-bottom:0}.go-visualtoggle:has(button[data-govisualmode="arcadestick"]:not([hidden])) button:first-child{border-radius:8px 0 0 0}.go-visualtoggle:has(button[data-govisualmode="arcadestick"]:not([hidden])) button:nth-child(2){border-radius:0 8px 0 0}.go-visualtoggle:has(button[data-govisualmode="arcadestick"]:not([hidden])) button:nth-child(3){border-radius:0 0 0 8px}.go-visualtoggle:has(button[data-govisualmode="arcadestick"]:not([hidden])) button:last-child{border-radius:0 0 8px 0}}
   /* Control names keep the Pocket rendered size: the pad SVG is 85%
@@ -3321,15 +3341,18 @@ function goNormInteractDoc(doc){
 }
 // Aspect-ratio / screen-shape core options (After Burner: "4:3
 // Arcade", "Square Pixels", "Fill Pocket") are reflected on the
-// Pocket screen and on the docked monitor: an explicit ratio is
-// fitted inside the display, square pixels use the screenshot's
-// native pixel ratio once loaded, and fill/full stretches to the
-// whole display (10:9 Pocket, 16:9 monitor).
+// Pocket screen and on the docked monitor: an explicit colon ratio
+// is fitted inside the display, square pixels use the screenshot's
+// native pixel ratio once loaded, integer NxM scales that native
+// ratio by N/M (it is not an N:M display ratio), and fill/full
+// stretches to the whole display (10:9 Pocket, 16:9 monitor).
 function goDisplayRatio(r, vars, dipMap){
   const i = (vars || []).findIndex(v => /^(aspect ratio|screen shape|aspect \/ crt)$/i.test(String(v[1]).trim()));
   if (i < 0) return null;
   const label = String(vars[i][4]?.[Number(dipMap?.[i])] || "");
-  const explicit = label.match(/(\d+(?:\.\d+)?)\s*[:x]\s*(\d+(?:\.\d+)?)/i);
+  const integer = label.match(/^integer\s+(\d+)x(\d+)$/i);
+  if (integer && Number(integer[2])) return `integer:${integer[1]}x${integer[2]}`;
+  const explicit = label.match(/(\d+(?:\.\d+)?)\s*:\s*(\d+(?:\.\d+)?)/);
   if (explicit && Number(explicit[2])) return Number(explicit[1]) / Number(explicit[2]);
   if (/\bsquare\b/i.test(label)) return "square";
   if (/\b(fill|full)\b/i.test(label)) return "fill";
@@ -3372,7 +3395,7 @@ function pocketVisualSvg(r, c, mapOverride, selectedKey, renamedMap, displayRati
     + `<path class="go-body" d="M240 72h280q10 0 10 10v470q0 26-26 26H256q-26 0-26-26V82q0-10 10-10z"/>`
     + `<rect class="go-glass" x="237" y="79" width="286" height="267" rx="8"/>`
     + `<rect class="go-screen" x="266" y="106" width="228" height="205"/>`
-    + (shot ? `<image class="go-shot" href="${esc(shot)}" x="${shotX}" y="${shotY}" width="${shotW}" height="${shotH}" preserveAspectRatio="none" data-go-display-ratio="${displayRatio ?? ""}" data-go-screen="266 106 228 205"${displayRatio === "square" && !r.snap_crop ? ` onload="goFitSquareShot(this)"` : r.snap_crop ? ` onload="snapCropSvg(this,${shotGeo.ratio})"` : ""} clip-path="url(#go-screen-clip)"/>`
+    + (shot ? `<image class="go-shot" href="${esc(shot)}" x="${shotX}" y="${shotY}" width="${shotW}" height="${shotH}" preserveAspectRatio="none" data-go-display-ratio="${displayRatio ?? ""}" data-go-screen="266 106 228 205"${r.snap_crop ? ` onload="snapCropSvg(this,${shotGeo.ratio})"` : (displayRatio === "square" || String(displayRatio).startsWith("integer:")) ? ` onload="goFitSquareShot(this)"` : ""} clip-path="url(#go-screen-clip)"/>`
       : `<text class="go-screentitle" x="380" y="216">${esc(title)}</text>`)
     + `<path class="go-divider" d="M230 346h300"/>`
     + `<path class="go-dpad" d="M281.5 373.5h25v25h25v25h-25v25h-25v-25h-25v-25h25z"/>`
@@ -3425,7 +3448,7 @@ function padVisualSvg(r, c, mapOverride, selectedKey, renamedMap, displayRatio){
     + `<defs><clipPath id="go-monitor-screen-clip"><rect x="166" y="54" width="428" height="240.75"/></clipPath></defs>`
     + `<rect class="go-monitor" x="150" y="38" width="460" height="276" rx="14"/>`
     + `<rect class="go-screen" x="166" y="54" width="428" height="240.75"/>`
-    + (shot ? `<image class="go-shot" href="${esc(shot)}" x="${shotX}" y="${shotY}" width="${shotW}" height="${shotH}" preserveAspectRatio="none" data-go-display-ratio="${displayRatio ?? ""}" data-go-screen="166 54 428 240.75"${displayRatio === "square" && !r.snap_crop ? ` onload="goFitSquareShot(this)"` : r.snap_crop ? ` onload="snapCropSvg(this,${shotGeo.ratio})"` : ""} clip-path="url(#go-monitor-screen-clip)"/>`
+    + (shot ? `<image class="go-shot" href="${esc(shot)}" x="${shotX}" y="${shotY}" width="${shotW}" height="${shotH}" preserveAspectRatio="none" data-go-display-ratio="${displayRatio ?? ""}" data-go-screen="166 54 428 240.75"${r.snap_crop ? ` onload="snapCropSvg(this,${shotGeo.ratio})"` : (displayRatio === "square" || String(displayRatio).startsWith("integer:")) ? ` onload="goFitSquareShot(this)"` : ""} clip-path="url(#go-monitor-screen-clip)"/>`
       : `<text class="go-screentitle" x="380" y="180">${esc(title)}</text>`)
     + `<path class="go-monitor-stand" d="M350 314h60l14 32h-88z"/>`
     + `<rect class="go-monitor-stand" x="285" y="346" width="190" height="10" rx="5"/>`
@@ -3562,7 +3585,7 @@ function analogPadVisualSvg(r, c, mapOverride, selectedKey, renamedMap, displayR
     + `<defs><clipPath id="go-analog-monitor-screen-clip"><rect x="166" y="54" width="428" height="240.75"/></clipPath></defs>`
     + `<rect class="go-monitor" x="150" y="38" width="460" height="276" rx="14"/>`
     + `<rect class="go-screen" x="166" y="54" width="428" height="240.75"/>`
-    + (shot ? `<image class="go-shot" href="${esc(shot)}" x="${shotGeo.x}" y="${shotGeo.y}" width="${shotGeo.w}" height="${shotGeo.h}" preserveAspectRatio="none" data-go-display-ratio="${displayRatio ?? ""}" data-go-screen="166 54 428 240.75"${displayRatio === "square" && !r.snap_crop ? ` onload="goFitSquareShot(this)"` : r.snap_crop ? ` onload="snapCropSvg(this,${shotGeo.ratio})"` : ""} clip-path="url(#go-analog-monitor-screen-clip)"/>`
+    + (shot ? `<image class="go-shot" href="${esc(shot)}" x="${shotGeo.x}" y="${shotGeo.y}" width="${shotGeo.w}" height="${shotGeo.h}" preserveAspectRatio="none" data-go-display-ratio="${displayRatio ?? ""}" data-go-screen="166 54 428 240.75"${r.snap_crop ? ` onload="snapCropSvg(this,${shotGeo.ratio})"` : (displayRatio === "square" || String(displayRatio).startsWith("integer:")) ? ` onload="goFitSquareShot(this)"` : ""} clip-path="url(#go-analog-monitor-screen-clip)"/>`
       : `<text class="go-screentitle" x="380" y="180">${esc(title)}</text>`)
     + `<path class="go-monitor-stand" d="M350 314h60l14 32h-88z"/>`
     + `<rect class="go-monitor-stand" x="285" y="346" width="190" height="10" rx="5"/>`
@@ -3614,50 +3637,69 @@ function analogPadVisualSvg(r, c, mapOverride, selectedKey, renamedMap, displayR
 function arcadeStickVisualSvg(r, c, mapOverride, selectedKey, renamedMap, displayRatio){
   const map = mapOverride || Object.fromEntries(c.buttons);
   const renamed = renamedMap || {};
-  const lab = (key, x, y, anchor) => map[key] ? `<text class="go-lab rename${renamed[key] === map[key] ? " renamed" : ""}${selectedKey === key ? " selected" : ""}" data-go-key="${key}" tabindex="0" role="button" aria-label="Rename ${esc(map[key])}" x="${x}" y="${y}" text-anchor="${anchor}">${esc(map[key])}</text>` : "";
+  const lab = (key, x, y, anchor) => map[key] ? `<text class="go-lab rename${key === "Select" || key === "Start" ? " go-stick-system" : ["X", "R", "L", "B"].includes(key) ? " go-stick-darklab" : ""}${renamed[key] === map[key] ? " renamed" : ""}${selectedKey === key ? " selected" : ""}" data-go-key="${key}" tabindex="0" role="button" aria-label="Rename ${esc(map[key])}" x="${x}" y="${y}" text-anchor="${anchor}">${esc(map[key])}</text>` : "";
   const leader = (x1, y1, x2, y2, key) => `<line class="go-leader${key && selectedKey === key ? " selected" : ""}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`;
   const positions = { Y:"top-row first", X:"top-row second", R:"top-row third", L:"top-row fourth",
     B:"bottom-row first", A:"bottom-row second", C:"bottom-row third", Z:"bottom-row fourth",
     Select:"Select", Start:"Start" };
   const btnAttrs = key => ` data-go-button="${key}" tabindex="0" role="button" aria-pressed="${selectedKey === key}" aria-label="${map[key] ? `Swap ${esc(map[key])} (arcade stick ${positions[key]} button)` : `Empty arcade stick ${positions[key]} button — choose a control to move here`}${key === "Z" || key === "C" ? " — dock only, no Pocket button" : ""}"`;
-  const face = (key, cx, cy) => `<circle class="go-btn${map[key] ? " on" : " empty"} swap${selectedKey === key ? " selected" : ""}"${btnAttrs(key)} cx="${cx}" cy="${cy}" r="36"/><circle class="go-stickring" cx="${cx}" cy="${cy}" r="28"/>`;
+  const face = (key, cx, cy) => `<circle class="go-btn go-stickaction${map[key] ? " on" : " empty"} swap${selectedKey === key ? " selected" : ""}"${btnAttrs(key)} cx="${cx}" cy="${cy}" r="40"/><circle class="go-stickring" cx="${cx}" cy="${cy}" r="31"/>`;
   const title = r.title.length > 27 ? r.title.slice(0, 26) + "…" : r.title;
   const shot = (r.snap || r.tsnap) ? snapUrl(r.snap || r.tsnap) : "";
   const darParts = String(r.dar || "4/3").split("/").map(Number);
   const dar = darParts.length === 2 && darParts[1] ? darParts[0] / darParts[1] : 4 / 3;
   const shotGeo = goShotGeometry(166, 54, 428, 240.75, dar, displayRatio);
-  const cols = [355, 450, 545, 640];
+  const cols = [356, 448, 540, 632];
+  const topYs = [560, 520, 520, 520], bottomYs = [652, 612, 612, 612];
   const topKeys = ["Y", "X", "R", "L"], bottomKeys = ["B", "A", "C", "Z"];
-  return `<svg class="go-pocket go-arcadestick" viewBox="0 0 760 736" role="img" aria-label="16:9 monitor and arcade stick controls for ${esc(r.title)}">`
+  return `<svg class="go-pocket go-arcadestick" viewBox="0 0 760 812" role="img" aria-label="16:9 monitor and arcade stick controls for ${esc(r.title)}">`
     + `<defs><clipPath id="go-arcadestick-monitor-screen-clip"><rect x="166" y="54" width="428" height="240.75"/></clipPath></defs>`
     + `<rect class="go-monitor" x="150" y="38" width="460" height="276" rx="14"/>`
     + `<rect class="go-screen" x="166" y="54" width="428" height="240.75"/>`
-    + (shot ? `<image class="go-shot" href="${esc(shot)}" x="${shotGeo.x}" y="${shotGeo.y}" width="${shotGeo.w}" height="${shotGeo.h}" preserveAspectRatio="none" data-go-display-ratio="${displayRatio ?? ""}" data-go-screen="166 54 428 240.75"${displayRatio === "square" && !r.snap_crop ? ` onload="goFitSquareShot(this)"` : r.snap_crop ? ` onload="snapCropSvg(this,${shotGeo.ratio})"` : ""} clip-path="url(#go-arcadestick-monitor-screen-clip)"/>`
+    + (shot ? `<image class="go-shot" href="${esc(shot)}" x="${shotGeo.x}" y="${shotGeo.y}" width="${shotGeo.w}" height="${shotGeo.h}" preserveAspectRatio="none" data-go-display-ratio="${displayRatio ?? ""}" data-go-screen="166 54 428 240.75"${r.snap_crop ? ` onload="snapCropSvg(this,${shotGeo.ratio})"` : (displayRatio === "square" || String(displayRatio).startsWith("integer:")) ? ` onload="goFitSquareShot(this)"` : ""} clip-path="url(#go-arcadestick-monitor-screen-clip)"/>`
       : `<text class="go-screentitle" x="380" y="180">${esc(title)}</text>`)
     + `<path class="go-monitor-stand" d="M350 314h60l14 32h-88z"/>`
     + `<rect class="go-monitor-stand" x="285" y="346" width="190" height="10" rx="5"/>`
-    // Broad low deck with a slightly raised rear edge, rounded
-    // front corners and a recessed control panel.
-    + `<path class="go-stickdeck" d="M92 392h576q34 0 39 34l8 205q2 58-56 58H101q-58 0-56-58l8-205q5-34 39-34z"/>`
-    + `<path class="go-stickseam" d="M76 438h608M64 642q316 24 632 0"/>`
-    + `<rect class="go-stickpanel" x="82" y="450" width="596" height="204" rx="24"/>`
-    + `<circle class="go-stickseam" cx="104" cy="414" r="5"/><circle class="go-stickseam" cx="656" cy="414" r="5"/>`
-    + `<circle class="go-stickseam" cx="104" cy="664" r="5"/><circle class="go-stickseam" cx="656" cy="664" r="5"/>`
-    // Lever: dust washer, shaft and ball top.
-    + `<ellipse class="go-sticklever" cx="178" cy="584" rx="58" ry="20"/>`
-    + `<path class="go-sticklever" d="M169 578l7-104h5l7 104z"/>`
-    + `<circle class="go-sticklever ball" cx="178" cy="450" r="39"/>`
-    + `<path class="go-stickseam" d="M151 430a34 34 0 0 1 43-13"/>`
-    // Small utility buttons along the rear edge.
-    + `<rect class="go-btn${map.Select ? " on" : " empty"} swap${selectedKey === "Select" ? " selected" : ""}"${btnAttrs("Select")} x="238" y="406" width="42" height="20" rx="10"/>`
-    + `<rect class="go-btn${map.Start ? " on" : " empty"} swap${selectedKey === "Start" ? " selected" : ""}"${btnAttrs("Start")} x="300" y="406" width="42" height="20" rx="10"/>`
-    + (map.Select ? lab("Select", 259, 442, "middle") : "")
-    + (map.Start ? lab("Start", 321, 442, "middle") : "")
-    + topKeys.map((key, i) => face(key, cols[i], 512)).join("")
-    + bottomKeys.map((key, i) => face(key, cols[i], 608)).join("")
-    + topKeys.map((key, i) => map[key] ? leader(cols[i], 476, cols[i], 462, key) + lab(key, cols[i], 450, "middle") : "").join("")
-    + bottomKeys.map((key, i) => map[key] ? leader(cols[i], 644, cols[i], 658, key) + lab(key, cols[i], 672, "middle") : "").join("")
-    + `<text class="go-sticknote" data-go-sticknote x="380" y="722">Standard 8-button mapping. Set the lever to D-pad mode.</text></svg>`;
+    // 8BitDo Arcade Stick proportions (303 x 203 mm): pale
+    // rectangular case, utility strip, dark button panel and
+    // broad blank wrist rest.
+    + `<rect class="go-stickdeck" data-go-stickmodel="8bitdo-arcade-stick" x="48" y="372" width="664" height="404" rx="18"/>`
+    + `<rect class="go-stickseam" x="64" y="386" width="632" height="336"/>`
+    + `<path class="go-stickseam" d="M64 426h228M64 466h632M64 692h632M292 386v306"/>`
+    + `<path class="go-stickseam" d="M110 386v40M155 386v40M201 386v40M246 386v40"/>`
+    // Segmented utility cluster: two rotary switches, then the
+    // green/yellow/blue function buttons of the reference model.
+    + `<circle class="go-stickutility" cx="87" cy="406" r="15"/><path class="go-stickdialmark" d="M87 406l-10-11"/>`
+    + `<circle class="go-stickutility" cx="132" cy="406" r="15"/><path class="go-stickdialmark" d="M132 406v-15"/>`
+    + `<circle class="go-stickutility green" data-go-stick-utility="green" cx="178" cy="406" r="15"/>`
+    + `<circle class="go-stickutility yellow" data-go-stick-utility="yellow" cx="224" cy="406" r="15"/>`
+    + `<circle class="go-stickutility blue" data-go-stick-utility="blue" cx="269" cy="406" r="15"/>`
+    + `<circle class="go-stickutility" cx="80" cy="438" r="2.4"/><circle class="go-stickutility" cx="94" cy="438" r="2.4"/><circle class="go-stickutility" cx="80" cy="450" r="2.4"/><circle class="go-stickutility" cx="94" cy="450" r="2.4"/>`
+    + `<rect class="go-stickseam" x="158" y="434" width="40" height="16" rx="8"/><circle class="go-stickutility" cx="170" cy="442" r="7"/>`
+    + `<rect class="go-btn go-sticksystembtn${map.Select ? " on" : " empty"} swap${selectedKey === "Select" ? " selected" : ""}"${btnAttrs("Select")} x="205" y="434" width="38" height="16" rx="8"/>`
+    + `<rect class="go-btn go-sticksystembtn${map.Start ? " on" : " empty"} swap${selectedKey === "Start" ? " selected" : ""}"${btnAttrs("Start")} x="250" y="434" width="38" height="16" rx="8"/>`
+    + (map.Select ? lab("Select", 224, 463, "middle") : "")
+    + (map.Start ? lab("Start", 269, 463, "middle") : "")
+    // Centre branding and the two large black P1/P2 buttons.
+    + `<text class="go-stickbrand" x="430" y="412">8BitDo</text>`
+    + `<path class="go-stickbrandline" d="M386 422h88"/>`
+    + `<text class="go-stickbrand sub" x="430" y="444">ARCADE STICK</text>`
+    + `<text class="go-stickmacrolab" x="596" y="398">P1</text><text class="go-stickmacrolab" x="660" y="398">P2</text>`
+    + `<circle class="go-stickmacro" data-go-stick-macro="P1" cx="596" cy="428" r="27"/><circle class="go-stickring" cx="596" cy="428" r="20"/>`
+    + `<circle class="go-stickmacro" data-go-stick-macro="P2" cx="660" cy="428" r="27"/><circle class="go-stickring" cx="660" cy="428" r="20"/>`
+    // Lever seen from above, inside the large circular recess.
+    + `<circle class="go-sticklever" cx="178" cy="579" r="82"/>`
+    + `<circle class="go-sticklever dust" cx="184" cy="571" r="37"/>`
+    + `<circle class="go-sticklever ball" cx="178" cy="579" r="35"/>`
+    + `<ellipse class="go-stickhighlight" cx="166" cy="565" rx="11" ry="6" transform="rotate(-25 166 565)"/>`
+    // Dark panel and staggered Vewlix-style red buttons: the
+    // first column sits lower, as on the 8BitDo model.
+    + `<rect class="go-stickpanel" x="292" y="466" width="404" height="226"/>`
+    + topKeys.map((key, i) => face(key, cols[i], topYs[i])).join("")
+    + bottomKeys.map((key, i) => face(key, cols[i], bottomYs[i])).join("")
+    + topKeys.map((key, i) => map[key] ? leader(cols[i], topYs[i] - 41, cols[i], topYs[i] - (i ? 50 : 45), key) + lab(key, cols[i], topYs[i] - (i ? 55 : 49), "middle") : "").join("")
+    + bottomKeys.map((key, i) => map[key] ? leader(cols[i], bottomYs[i] + 41, cols[i], bottomYs[i] + 45, key) + lab(key, cols[i], bottomYs[i] + 53, "middle") : "").join("")
+    + `<text class="go-sticknote" data-go-sticknote x="380" y="798">Standard 8-button mapping. Set the lever to D-pad mode.</text></svg>`;
 }
 // Arcade cabinet layout prototype (Syl, 2026-12-16), admin only.
 // There is no cabinet-layout field in the core definitions, so the
@@ -3773,7 +3815,7 @@ function arcadeVisualSvg(r, c, mapOverride, selectedKey, renamedMap, displayRati
     + `<defs><clipPath id="go-arcade-screen-clip"><rect x="215" y="52" width="330" height="247.5"/></clipPath></defs>`
     + `<rect class="go-cabinet" x="190" y="28" width="380" height="300" rx="18"/>`
     + `<rect class="go-screen" x="215" y="52" width="330" height="247.5"/>`
-    + (shot ? `<image class="go-shot" href="${esc(shot)}" x="${shotGeo.x}" y="${shotGeo.y}" width="${shotGeo.w}" height="${shotGeo.h}" preserveAspectRatio="none" data-go-display-ratio="${displayRatio ?? ""}" data-go-screen="215 52 330 247.5"${displayRatio === "square" && !r.snap_crop ? ` onload="goFitSquareShot(this)"` : r.snap_crop ? ` onload="snapCropSvg(this,${shotGeo.ratio})"` : ""} clip-path="url(#go-arcade-screen-clip)"/>`
+    + (shot ? `<image class="go-shot" href="${esc(shot)}" x="${shotGeo.x}" y="${shotGeo.y}" width="${shotGeo.w}" height="${shotGeo.h}" preserveAspectRatio="none" data-go-display-ratio="${displayRatio ?? ""}" data-go-screen="215 52 330 247.5"${r.snap_crop ? ` onload="snapCropSvg(this,${shotGeo.ratio})"` : (displayRatio === "square" || String(displayRatio).startsWith("integer:")) ? ` onload="goFitSquareShot(this)"` : ""} clip-path="url(#go-arcade-screen-clip)"/>`
       : `<text class="go-screentitle" x="380" y="182">${esc(title)}</text>`)
     + `<path class="go-deck" d="M95 365h570l35 340H60z"/>`
     + systemSvg
@@ -4191,7 +4233,13 @@ async function openGameOptions(r, coreContext = null){
     const d = dmDraft(), img = visual.querySelector(".go-shot");
     if (!img || !d || d.previewId == null) return;
     img.dataset.dmMode = "0x" + d.previewId.toString(16).padStart(2, "0");
-    if (d.previewUrl){ img.removeAttribute("onload"); img.setAttribute("href", d.previewUrl); img.setAttribute("class", "go-shot"); }
+    if (d.previewUrl){ img.removeAttribute("onload"); img.setAttribute("href", d.previewUrl); img.setAttribute("class", "go-shot");
+      const frame = String(img.dataset.goFrame || "").split(" ").map(Number);
+      if (frame.length === 4 && frame.every(Number.isFinite)){
+        img.setAttribute("x", frame[0]); img.setAttribute("y", frame[1]);
+        img.setAttribute("width", frame[2]); img.setAttribute("height", frame[3]);
+        img.setAttribute("preserveAspectRatio", "none");
+      } }
     else if (d.previewCls) img.setAttribute("class", "go-shot " + d.previewCls);
   };
   const dmSummaryHtml = d => {
@@ -5672,24 +5720,66 @@ function snapWideCrop(img, dar){
   if (d && img.naturalWidth && img.naturalWidth / img.naturalHeight > d * 1.5)
     img.classList.add("dar-crop");
 }
+function goNativeRatioFactor(el){
+  const d = el.dataset.goDisplayRatio || "";
+  if (d === "square") return 1;
+  const m = d.match(/^integer:(\d+)x(\d+)$/);
+  return m && Number(m[2]) ? Number(m[1]) / Number(m[2]) : null;
+}
+function goFitNativeRatio(el, nativeRatio){
+  const factor = goNativeRatioFactor(el);
+  const [sx, sy, sw, sh] = String(el.dataset.goScreen || "").split(" ").map(Number);
+  if (factor == null || ![sx, sy, sw, sh].every(Number.isFinite)) return null;
+  const ratio = nativeRatio * factor;
+  const w = Math.min(sw, sh * ratio), h = Math.min(sh, sw / ratio);
+  const frame = { x: sx + (sw - w) / 2, y: sy + (sh - h) / 2, w, h, ratio };
+  el.setAttribute("x", frame.x); el.setAttribute("y", frame.y);
+  el.setAttribute("width", frame.w); el.setAttribute("height", frame.h);
+  el.dataset.goRatio = String(ratio);
+  return frame;
+}
 function snapCropSvg(el, dar){
   const im = new Image();
-  im.onload = () => { if (im.naturalWidth / im.naturalHeight > dar * 1.5) el.setAttribute("preserveAspectRatio", "xMidYMid slice"); };
+  im.onload = () => {
+    if (!el.isConnected || el.dataset.dmMode || !im.naturalWidth || !im.naturalHeight) return;
+    const nativeRatio = im.naturalWidth / im.naturalHeight;
+    if (nativeRatio <= dar * 1.5){
+      // A native single-screen replacement needs no crop; only a
+      // square/integer display option refits its frame.
+      goFitNativeRatio(el, nativeRatio);
+      return;
+    }
+    // The padded canvas is twice the single screen's width, with
+    // that screen centred. Map exactly the centre half onto the
+    // display frame: xMidYMid slice instead cropped to the frame
+    // ratio, cutting GP Rider's 320px screen to 299px and leaving
+    // it at square-pixel ratio inside a 4:3 frame (Syl, 2026-12-19).
+    let frame = goFitNativeRatio(el, nativeRatio / 2);
+    if (!frame){
+      frame = { x: Number(el.getAttribute("x")), y: Number(el.getAttribute("y")),
+        w: Number(el.getAttribute("width")), h: Number(el.getAttribute("height")) };
+      if (![frame.x, frame.y, frame.w, frame.h].every(Number.isFinite)) return;
+      frame.ratio = frame.w / frame.h;
+      el.dataset.goRatio = String(frame.ratio);
+    }
+    el.dataset.goFrame = [frame.x, frame.y, frame.w, frame.h].join(" ");
+    el.dataset.goCrop = "center-half";
+    el.setAttribute("preserveAspectRatio", "none");
+    el.setAttribute("x", frame.x - frame.w / 2);
+    el.setAttribute("y", frame.y);
+    el.setAttribute("width", frame.w * 2);
+    el.setAttribute("height", frame.h);
+  };
   im.src = el.getAttribute("href");
 }
-// Square-pixels display option: refit the Settings screenshot to
-// the image's native pixel ratio inside its Pocket/monitor screen.
+// Square-pixels / integer display options: refit the Settings
+// screenshot to its native pixel ratio (scaled by N/M for integer
+// NxM) inside its Pocket/monitor screen.
 function goFitSquareShot(el){
   const im = new Image();
   im.onload = () => {
-    if (!el.isConnected || !im.naturalWidth || !im.naturalHeight) return;
-    const [sx, sy, sw, sh] = String(el.dataset.goScreen || "").split(" ").map(Number);
-    if (![sx, sy, sw, sh].every(Number.isFinite)) return;
-    const ratio = im.naturalWidth / im.naturalHeight;
-    const w = Math.min(sw, sh * ratio), h = Math.min(sh, sw / ratio);
-    el.setAttribute("x", sx + (sw - w) / 2); el.setAttribute("y", sy + (sh - h) / 2);
-    el.setAttribute("width", w); el.setAttribute("height", h);
-    el.dataset.goRatio = String(ratio);
+    if (!el.isConnected || el.dataset.dmMode || !im.naturalWidth || !im.naturalHeight) return;
+    goFitNativeRatio(el, im.naturalWidth / im.naturalHeight);
   };
   im.src = el.getAttribute("href");
 }
@@ -6829,7 +6919,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-19 12:41";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-19 12:52";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
 // The version used to live only in the Games table Screenshot header:
 // invisible in the Cores view, in grid mode, and with the Screenshot
 // column hidden (Syl, 2026-12-16: "je vois plus le numéro de version").
