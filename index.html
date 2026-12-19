@@ -759,15 +759,20 @@
   .go-visualtoggle button+button{border-left:0}
   /* Analog pad prototype (Syl, 2026-12-19): admin only, generic
      name, silhouette inspired by the 8BitDo Ultimate range. */
-  .go-pocket.go-analog{width:96%}
-  .go-pocket.go-analog .go-lab{font-size:19.2px}
+  .go-pocket.go-analog{width:98%}
+  .go-pocket.go-analog .go-lab{font-size:20.4px}
   .go-pocket.go-analog .go-body{fill:var(--panel)}
-  .go-pocket .go-analogstick{fill:none;stroke:var(--go-line);stroke-width:1.4}
-  .go-pocket .go-analogstick.cap{stroke:var(--go-line-strong)}
+  .go-pocket .go-analogseam{fill:none;stroke:var(--go-line);stroke-width:1.2;opacity:.48}
+  .go-pocket .go-analogrecess{fill:var(--panel2);stroke:var(--go-line);stroke-width:1.2}
+  .go-pocket .go-analogstick{fill:var(--panel2);stroke:var(--go-line);stroke-width:1.4}
+  .go-pocket .go-analogstick.cap{fill:var(--panel);stroke:var(--go-line-strong)}
+  .go-pocket .go-analogstick.inner{fill:none}
+  .go-pocket .go-analogstick.tick{fill:none;stroke-width:2;opacity:.62}
   .go-pocket .go-analogstick.active{stroke:var(--accent);stroke-width:2.2}
   .go-pocket .go-analogstick.available{stroke:var(--accent);stroke-width:1.8;stroke-dasharray:5 4}
   .go-pocket .go-analogstick.neutral{opacity:.42}
-  .go-pocket .go-analoglab{fill:var(--muted);font-size:16.5px;font-weight:650;text-anchor:middle}
+  .go-pocket .go-analogface-ring{fill:none;stroke:var(--go-line);stroke-width:1;opacity:.55;pointer-events:none}
+  .go-pocket .go-analoglab{fill:var(--muted);font-size:19px;font-weight:650;text-anchor:middle}
   .go-pocket .go-analoglab.active{fill:var(--accent)}
   .go-pocket .go-analoglab.available{fill:var(--text)}
   .go-pocket .go-analognote{fill:var(--muted);font-size:13px;text-anchor:middle}
@@ -3445,8 +3450,8 @@ function padVisualSvg(r, c, mapOverride, selectedKey, renamedMap, displayRatio){
 // cases below, and the annotation reacts to the draft core option
 // that enables analog input. Other variants/cores stay neutral.
 function goAnalogInfo(entry, vars, dipMap, record){
-  const neutral = side => ({ state: "neutral", label: side + " stick" });
-  const info = { left: neutral("Left"), right: neutral("Right"),
+  const neutral = () => ({ state: "neutral", label: "" });
+  const info = { left: neutral(), right: neutral(),
     note: "No documented analog stick support for this variant/core in this prototype." };
   if (!entry || entry._general) return info;
   const set = String(entry.set || record?.set || "");
@@ -3457,7 +3462,7 @@ function goAnalogInfo(entry, vars, dipMap, record){
   };
   const setStick = (side, role, active, note) => {
     info[side] = { state: active ? "active" : "available",
-      label: (side === "left" ? "Left" : "Right") + " stick · " + role };
+      label: role + " (analog)" };
     info.note = note;
   };
   if (["aburner", "aburner2"].includes(set) && core.startsWith("EmDav.SegaX")){
@@ -3470,7 +3475,7 @@ function goAnalogInfo(entry, vars, dipMap, record){
     setStick("left", "Move", on, on
       ? "Both sticks are on: left to move, right to fire."
       : "Analog available — set Analog Controls to On.");
-    info.right = { state: on ? "active" : "available", label: "Right stick · Fire" };
+    info.right = { state: on ? "active" : "available", label: "Fire (analog)" };
   } else if (core === "jotego.jtpole" && set.startsWith("polepos")){
     const on = /analog stick/i.test(selected("Steering"));
     setStick("left", "Steering", on, on
@@ -3495,14 +3500,20 @@ function analogPadVisualSvg(r, c, mapOverride, selectedKey, renamedMap, displayR
   const lab = (key, x, y, anchor) => map[key] ? `<text class="go-lab rename${renamed[key] === map[key] ? " renamed" : ""}${selectedKey === key ? " selected" : ""}" data-go-key="${key}" tabindex="0" role="button" aria-label="Rename ${esc(map[key])}" x="${x}" y="${y}" text-anchor="${anchor}">${esc(map[key])}</text>` : "";
   const leader = (x1, y1, x2, y2, key) => `<line class="go-leader${key && selectedKey === key ? " selected" : ""}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`;
   const btnAttrs = (key, pos) => ` data-go-button="${key}" tabindex="0" role="button" aria-pressed="${selectedKey === key}" aria-label="${map[key] ? `Swap ${esc(map[key])} (analog pad ${pos} button)` : `Empty analog pad ${pos} button — choose a control to move here`}${key === "Z" || key === "C" ? " — dock only, no Pocket button" : ""}"`;
-  const face = (key, pos, cx, cy) => `<circle class="go-btn${map[key] ? " on" : " empty"} swap${selectedKey === key ? " selected" : ""}"${btnAttrs(key, pos)} cx="${cx}" cy="${cy}" r="24"/>`;
+  const face = (key, pos, cx, cy) => `<circle class="go-btn${map[key] ? " on" : " empty"} swap${selectedKey === key ? " selected" : ""}"${btnAttrs(key, pos)} cx="${cx}" cy="${cy}" r="23"/><circle class="go-analogface-ring" cx="${cx}" cy="${cy}" r="17.5"/>`;
   const shoulder = (key, pos, d) => `<path class="go-shoulder${map[key] ? " on" : " empty"} swap${selectedKey === key ? " selected" : ""}"${btnAttrs(key, pos)} d="${d}"/>`;
   const stick = (side, cx, cy, labelY) => {
     const st = info[side];
+    const ticks = Array.from({ length: 28 }, (_, i) => {
+      const a = i * Math.PI / 14;
+      return `M${(cx + 44 * Math.cos(a)).toFixed(1)} ${(cy + 44 * Math.sin(a)).toFixed(1)}L${(cx + 48.5 * Math.cos(a)).toFixed(1)} ${(cy + 48.5 * Math.sin(a)).toFixed(1)}`;
+    }).join("");
     return `<g data-go-analog-stick="${side}" data-go-analog-state="${st.state}">`
-      + `<circle class="go-analogstick ${st.state}" cx="${cx}" cy="${cy}" r="49"/>`
-      + `<circle class="go-analogstick cap ${st.state}" cx="${cx}" cy="${cy}" r="35"/>`
-      + `<circle class="go-analogstick ${st.state}" cx="${cx}" cy="${cy}" r="21"/>`
+      + `<circle class="go-analogstick ${st.state}" cx="${cx}" cy="${cy}" r="55"/>`
+      + `<path class="go-analogstick tick ${st.state}" d="${ticks}"/>`
+      + `<circle class="go-analogstick cap ${st.state}" cx="${cx}" cy="${cy}" r="41"/>`
+      + `<circle class="go-analogstick inner ${st.state}" cx="${cx}" cy="${cy}" r="29"/>`
+      + `<path class="go-analogstick inner ${st.state}" d="M${cx - 20} ${cy - 18}A27 27 0 0 1 ${cx + 18} ${cy - 21}"/>`
       + `<text class="go-analoglab ${st.state}" x="${cx}" y="${labelY}">${esc(st.label)}</text></g>`;
   };
   const title = r.title.length > 27 ? r.title.slice(0, 26) + "…" : r.title;
@@ -3518,29 +3529,40 @@ function analogPadVisualSvg(r, c, mapOverride, selectedKey, renamedMap, displayR
       : `<text class="go-screentitle" x="380" y="180">${esc(title)}</text>`)
     + `<path class="go-monitor-stand" d="M350 314h60l14 32h-88z"/>`
     + `<rect class="go-monitor-stand" x="285" y="346" width="190" height="10" rx="5"/>`
-    + `<g transform="translate(0 338) translate(380 210) scale(0.84) translate(-380 -210)">`
-    + shoulder("Z", "L2 trigger", "M160 38h115q10 0 10 10v24H150V48q0-10 10-10z")
-    + shoulder("C", "R2 trigger", "M485 38h115q10 0 10 10v24H475V48q0-10 10-10z")
-    + shoulder("L", "L bumper", "M148 62h140q10 0 10 10v20H138V72q0-10 10-10z")
-    + shoulder("R", "R bumper", "M472 62h140q10 0 10 10v20H462V72q0-10 10-10z")
-    + (map.Z ? lab("Z", 217, 24, "middle") : "")
-    + (map.C ? lab("C", 542, 24, "middle") : "")
-    + (map.L ? leader(138, 77, 112, 77, "L") + lab("L", 104, 78, "end") : "")
-    + (map.R ? leader(622, 77, 648, 77, "R") + lab("R", 656, 78, "start") : "")
-    + `<path class="go-body" d="M150 84C240 64 520 64 610 84C665 100 700 165 688 260L665 355C655 398 610 412 575 388C530 358 490 332 380 332C270 332 230 358 185 388C150 412 105 398 95 355L72 260C60 165 95 100 150 84Z"/>`
-    + stick("left", 205, 155, 224)
-    + `<path class="go-dpad" d="M190 242h30v30h30v30h-30v30h-30v-30h-30v-30h30z"/>`
-    + stick("right", 455, 258, 326)
-    + face("X", "top", 590, 150) + face("Y", "left", 545, 195)
-    + face("A", "right", 635, 195) + face("B", "bottom", 590, 240)
-    + (map.X ? leader(590, 126, 590, 108, "X") + lab("X", 590, 96, "middle") : "")
-    + (map.Y ? lab("Y", 512, 196, "end") : "")
-    + (map.A ? lab("A", 668, 196, "start") : "")
-    + (map.B ? leader(590, 264, 590, 282, "B") + lab("B", 590, 298, "middle") : "")
-    + `<circle class="go-btn${map.Select ? " on" : " empty"} swap${selectedKey === "Select" ? " selected" : ""}"${btnAttrs("Select", "Select")} cx="330" cy="192" r="13"/>`
-    + `<circle class="go-btn${map.Start ? " on" : " empty"} swap${selectedKey === "Start" ? " selected" : ""}"${btnAttrs("Start", "Start")} cx="395" cy="192" r="13"/>`
-    + (map.Select ? lab("Select", 330, 224, "middle") : "")
-    + (map.Start ? lab("Start", 395, 224, "middle") : "")
+    // Ultimate-like proportions: the shell is about 1.46x as wide
+    // as tall, with a broad, nearly straight shoulder line, long
+    // grips angled down to rounded tips, and a shallow concave
+    // centre underside. Controls keep the asymmetric Ultimate
+    // layout rather than floating in a wide oval.
+    + `<g transform="translate(0 300) translate(380 215) scale(0.79) translate(-380 -215)">`
+    + shoulder("Z", "L2 trigger", "M154 73C162 49 193 39 240 40L292 46C306 49 311 62 307 79L172 83C158 83 152 80 154 73Z")
+    + shoulder("C", "R2 trigger", "M606 73C598 49 567 39 520 40L468 46C454 49 449 62 453 79L588 83C602 83 608 80 606 73Z")
+    + shoulder("L", "L bumper", "M120 98C126 68 164 55 228 57L312 65C327 67 333 82 328 99C258 88 184 88 120 98Z")
+    + shoulder("R", "R bumper", "M640 98C634 68 596 55 532 57L448 65C433 67 427 82 432 99C502 88 576 88 640 98Z")
+    + (map.Z ? lab("Z", 222, 20, "middle") : "")
+    + (map.C ? lab("C", 538, 20, "middle") : "")
+    + (map.L ? leader(132, 76, 104, 76, "L") + lab("L", 96, 77, "end") : "")
+    + (map.R ? leader(628, 76, 656, 76, "R") + lab("R", 664, 77, "start") : "")
+    + `<rect class="go-analogseam" x="362" y="68" width="36" height="9" rx="4"/>`
+    + `<path class="go-body" d="M145 84C225 70 305 75 380 75C455 75 535 70 615 84C652 92 674 128 674 198C674 282 652 392 622 448C606 479 556 484 522 452C486 418 468 386 380 384C292 386 274 418 238 452C204 484 154 479 138 448C108 392 86 282 86 198C86 128 108 92 145 84Z"/>`
+    + `<path class="go-analogseam" d="M104 154C150 112 250 96 380 96C510 96 610 112 656 154"/>`
+    + `<path class="go-analogseam" d="M112 238C120 330 140 408 184 450M648 238C640 330 620 408 576 450"/>`
+    + `<path class="go-analogseam" d="M132 356l28 18M128 386l30 18M628 356l-28 18M632 386l-30 18"/>`
+    + stick("left", 190, 178, 250)
+    + `<circle class="go-analogrecess" cx="248" cy="318" r="63"/>`
+    + `<path class="go-dpad" d="M230 262h36v38h38v36h-38v38h-36v-38h-38v-36h38z"/>`
+    + stick("right", 465, 318, 406)
+    + face("X", "top", 555, 140) + face("Y", "left", 505, 190)
+    + face("A", "right", 605, 190) + face("B", "bottom", 555, 240)
+    + (map.X ? leader(555, 117, 555, 104, "X") + lab("X", 555, 94, "middle") : "")
+    + (map.Y ? lab("Y", 472, 191, "end") : "")
+    + (map.A ? lab("A", 638, 191, "start") : "")
+    + (map.B ? leader(555, 263, 555, 278, "B") + lab("B", 555, 296, "middle") : "")
+    + `<rect class="go-btn${map.Select ? " on" : " empty"} swap${selectedKey === "Select" ? " selected" : ""}"${btnAttrs("Select", "Select")} x="321" y="196" width="34" height="18" rx="9"/>`
+    + `<rect class="go-btn${map.Start ? " on" : " empty"} swap${selectedKey === "Start" ? " selected" : ""}"${btnAttrs("Start", "Start")} x="405" y="196" width="34" height="18" rx="9"/>`
+    + (map.Select ? lab("Select", 338, 238, "middle") : "")
+    + (map.Start ? lab("Start", 422, 238, "middle") : "")
+    + `<circle class="go-analogrecess" cx="380" cy="292" r="16"/><path class="go-analogseam" d="M371 292l9-8 9 8v10h-6v-6h-6v6h-6z"/>`
     + `</g><text class="go-analognote" data-go-analognote x="380" y="729">${esc(info.note)}</text></svg>`;
 }
 // Arcade cabinet layout prototype (Syl, 2026-12-16), admin only.
@@ -6707,7 +6729,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-19 11:46";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-19 11:58";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
 // The version used to live only in the Games table Screenshot header:
 // invisible in the Cores view, in grid mode, and with the Screenshot
 // column hidden (Syl, 2026-12-16: "je vois plus le numéro de version").
