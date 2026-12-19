@@ -776,6 +776,20 @@
   .go-pocket .go-analoglab.active{fill:var(--accent)}
   .go-pocket .go-analoglab.available{fill:var(--text)}
   .go-pocket .go-analognote{fill:var(--muted);font-size:13px;text-anchor:middle}
+  /* Arcade stick prototype (Syl, 2026-12-19): admin only, modern
+     eight-button deck inspired by Syl's reference. The logical
+     order is the common docked mapping, not a cabinet panel. */
+  .go-visualtoggle{flex-wrap:wrap;row-gap:0}
+  .go-pocket.go-arcadestick{width:100%}
+  .go-pocket.go-arcadestick .go-lab{font-size:19px}
+  .go-pocket .go-stickdeck{fill:var(--panel);stroke:var(--go-line-strong);stroke-width:1.6}
+  .go-pocket .go-stickseam{fill:none;stroke:var(--go-line);stroke-width:1.2;opacity:.5}
+  .go-pocket .go-stickpanel{fill:var(--panel2);stroke:var(--go-line);stroke-width:1.1;opacity:.72}
+  .go-pocket .go-sticklever{fill:var(--panel2);stroke:var(--go-line-strong);stroke-width:1.5}
+  .go-pocket .go-sticklever.ball{fill:var(--panel)}
+  .go-pocket .go-stickring{fill:none;stroke:var(--go-line);stroke-width:1.1;opacity:.58;pointer-events:none}
+  .go-pocket .go-sticknote{fill:var(--muted);font-size:14px;text-anchor:middle}
+  @media (max-width:560px){.go-visualtoggle:has(button[data-govisualmode="arcadestick"]:not([hidden])){display:grid;grid-template-columns:1fr 1fr;width:100%}.go-visualtoggle:has(button[data-govisualmode="arcadestick"]:not([hidden])) button{font-size:11.5px;padding:5px 8px;border-radius:0}.go-visualtoggle:has(button[data-govisualmode="arcadestick"]:not([hidden])) button:nth-child(odd){border-left:1px solid var(--line)}.go-visualtoggle:has(button[data-govisualmode="arcadestick"]:not([hidden])) button:nth-child(-n+2){border-bottom:0}.go-visualtoggle:has(button[data-govisualmode="arcadestick"]:not([hidden])) button:first-child{border-radius:8px 0 0 0}.go-visualtoggle:has(button[data-govisualmode="arcadestick"]:not([hidden])) button:nth-child(2){border-radius:0 8px 0 0}.go-visualtoggle:has(button[data-govisualmode="arcadestick"]:not([hidden])) button:nth-child(3){border-radius:0 0 0 8px}.go-visualtoggle:has(button[data-govisualmode="arcadestick"]:not([hidden])) button:last-child{border-radius:0 0 8px 0}}
   /* Control names keep the Pocket rendered size: the pad SVG is 85%
      wide and the pad group is scaled 0.85, so compensate both
      (15.5 / 0.85 / 0.85) instead of shrinking with the pad. */
@@ -3588,6 +3602,63 @@ function analogPadVisualSvg(r, c, mapOverride, selectedKey, renamedMap, displayR
     + `<circle class="go-analogrecess" cx="380" cy="292" r="16"/><path class="go-analogseam" d="M371 292l9-8 9 8v10h-6v-6h-6v6h-6z"/>`
     + `</g><text class="go-analognote" data-go-analognote x="380" y="729">${esc(info.note)}</text></svg>`;
 }
+
+// Arcade stick prototype (Syl, 2026-12-19), admin only. A modern
+// eight-button deck inspired by Syl's reference, using the common
+// docked logical order by physical position:
+//   top row    Y  X  R  L
+//   bottom row B  A  C  Z
+// C/Z are the dock-only R2/L2 positions. This is deliberately not
+// the original cabinet panel for each game. Buttons share the same
+// swap/rename draft as Pocket, 6-button pad and Analog pad.
+function arcadeStickVisualSvg(r, c, mapOverride, selectedKey, renamedMap, displayRatio){
+  const map = mapOverride || Object.fromEntries(c.buttons);
+  const renamed = renamedMap || {};
+  const lab = (key, x, y, anchor) => map[key] ? `<text class="go-lab rename${renamed[key] === map[key] ? " renamed" : ""}${selectedKey === key ? " selected" : ""}" data-go-key="${key}" tabindex="0" role="button" aria-label="Rename ${esc(map[key])}" x="${x}" y="${y}" text-anchor="${anchor}">${esc(map[key])}</text>` : "";
+  const leader = (x1, y1, x2, y2, key) => `<line class="go-leader${key && selectedKey === key ? " selected" : ""}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`;
+  const positions = { Y:"top-row first", X:"top-row second", R:"top-row third", L:"top-row fourth",
+    B:"bottom-row first", A:"bottom-row second", C:"bottom-row third", Z:"bottom-row fourth",
+    Select:"Select", Start:"Start" };
+  const btnAttrs = key => ` data-go-button="${key}" tabindex="0" role="button" aria-pressed="${selectedKey === key}" aria-label="${map[key] ? `Swap ${esc(map[key])} (arcade stick ${positions[key]} button)` : `Empty arcade stick ${positions[key]} button — choose a control to move here`}${key === "Z" || key === "C" ? " — dock only, no Pocket button" : ""}"`;
+  const face = (key, cx, cy) => `<circle class="go-btn${map[key] ? " on" : " empty"} swap${selectedKey === key ? " selected" : ""}"${btnAttrs(key)} cx="${cx}" cy="${cy}" r="36"/><circle class="go-stickring" cx="${cx}" cy="${cy}" r="28"/>`;
+  const title = r.title.length > 27 ? r.title.slice(0, 26) + "…" : r.title;
+  const shot = (r.snap || r.tsnap) ? snapUrl(r.snap || r.tsnap) : "";
+  const darParts = String(r.dar || "4/3").split("/").map(Number);
+  const dar = darParts.length === 2 && darParts[1] ? darParts[0] / darParts[1] : 4 / 3;
+  const shotGeo = goShotGeometry(166, 54, 428, 240.75, dar, displayRatio);
+  const cols = [355, 450, 545, 640];
+  const topKeys = ["Y", "X", "R", "L"], bottomKeys = ["B", "A", "C", "Z"];
+  return `<svg class="go-pocket go-arcadestick" viewBox="0 0 760 736" role="img" aria-label="16:9 monitor and arcade stick controls for ${esc(r.title)}">`
+    + `<defs><clipPath id="go-arcadestick-monitor-screen-clip"><rect x="166" y="54" width="428" height="240.75"/></clipPath></defs>`
+    + `<rect class="go-monitor" x="150" y="38" width="460" height="276" rx="14"/>`
+    + `<rect class="go-screen" x="166" y="54" width="428" height="240.75"/>`
+    + (shot ? `<image class="go-shot" href="${esc(shot)}" x="${shotGeo.x}" y="${shotGeo.y}" width="${shotGeo.w}" height="${shotGeo.h}" preserveAspectRatio="none" data-go-display-ratio="${displayRatio ?? ""}" data-go-screen="166 54 428 240.75"${displayRatio === "square" && !r.snap_crop ? ` onload="goFitSquareShot(this)"` : r.snap_crop ? ` onload="snapCropSvg(this,${shotGeo.ratio})"` : ""} clip-path="url(#go-arcadestick-monitor-screen-clip)"/>`
+      : `<text class="go-screentitle" x="380" y="180">${esc(title)}</text>`)
+    + `<path class="go-monitor-stand" d="M350 314h60l14 32h-88z"/>`
+    + `<rect class="go-monitor-stand" x="285" y="346" width="190" height="10" rx="5"/>`
+    // Broad low deck with a slightly raised rear edge, rounded
+    // front corners and a recessed control panel.
+    + `<path class="go-stickdeck" d="M92 392h576q34 0 39 34l8 205q2 58-56 58H101q-58 0-56-58l8-205q5-34 39-34z"/>`
+    + `<path class="go-stickseam" d="M76 438h608M64 642q316 24 632 0"/>`
+    + `<rect class="go-stickpanel" x="82" y="450" width="596" height="204" rx="24"/>`
+    + `<circle class="go-stickseam" cx="104" cy="414" r="5"/><circle class="go-stickseam" cx="656" cy="414" r="5"/>`
+    + `<circle class="go-stickseam" cx="104" cy="664" r="5"/><circle class="go-stickseam" cx="656" cy="664" r="5"/>`
+    // Lever: dust washer, shaft and ball top.
+    + `<ellipse class="go-sticklever" cx="178" cy="584" rx="58" ry="20"/>`
+    + `<path class="go-sticklever" d="M169 578l7-104h5l7 104z"/>`
+    + `<circle class="go-sticklever ball" cx="178" cy="450" r="39"/>`
+    + `<path class="go-stickseam" d="M151 430a34 34 0 0 1 43-13"/>`
+    // Small utility buttons along the rear edge.
+    + `<rect class="go-btn${map.Select ? " on" : " empty"} swap${selectedKey === "Select" ? " selected" : ""}"${btnAttrs("Select")} x="238" y="406" width="42" height="20" rx="10"/>`
+    + `<rect class="go-btn${map.Start ? " on" : " empty"} swap${selectedKey === "Start" ? " selected" : ""}"${btnAttrs("Start")} x="300" y="406" width="42" height="20" rx="10"/>`
+    + (map.Select ? lab("Select", 259, 442, "middle") : "")
+    + (map.Start ? lab("Start", 321, 442, "middle") : "")
+    + topKeys.map((key, i) => face(key, cols[i], 512)).join("")
+    + bottomKeys.map((key, i) => face(key, cols[i], 608)).join("")
+    + topKeys.map((key, i) => map[key] ? leader(cols[i], 476, cols[i], 462, key) + lab(key, cols[i], 450, "middle") : "").join("")
+    + bottomKeys.map((key, i) => map[key] ? leader(cols[i], 644, cols[i], 658, key) + lab(key, cols[i], 672, "middle") : "").join("")
+    + `<text class="go-sticknote" data-go-sticknote x="380" y="722">Standard 8-button mapping. Set the lever to D-pad mode.</text></svg>`;
+}
 // Arcade cabinet layout prototype (Syl, 2026-12-16), admin only.
 // There is no cabinet-layout field in the core definitions, so the
 // panel is inferred from the author control labels/order: fighting
@@ -3963,7 +4034,8 @@ async function openGameOptions(r, coreContext = null){
   let visualMode = "pocket";
   try { const storedVisual = localStorage.getItem("padb_settings_visual");
     if (storedVisual === "pad"
-        || (storedVisual === "analog" && typeof IS_ADMIN !== "undefined" && IS_ADMIN))
+        || ((storedVisual === "analog" || storedVisual === "arcadestick")
+          && typeof IS_ADMIN !== "undefined" && IS_ADMIN))
       visualMode = storedVisual; } catch (e) {}
   let currentR = activeEntry._record || entries[0]._record || r
     || { title: dispTitle, genres: [], dar: "4/3" };
@@ -4076,7 +4148,7 @@ async function openGameOptions(r, coreContext = null){
     : activeEntry._general ? generalHint : swapHint;
   panel.innerHTML = `<div class="go-head"><h3>Settings</h3><span class="go-scope" data-goscope></span></div>`
     + `<div class="go-sub" data-gosub>${esc(dispTitle)}</div>`
-    + `<div class="go-layout"><div class="go-left"><div class="go-visualbar"><div class="go-visualtoggle" role="group" aria-label="Controls visual"><button type="button" data-govisualmode="pocket" aria-pressed="${visualMode === "pocket"}">Analogue Pocket</button><button type="button" data-govisualmode="pad" aria-pressed="${visualMode === "pad"}" title="6-button pad (docked): face buttons match Pocket positions; L/R shoulders match">6-button pad</button><button type="button" data-govisualmode="analog" aria-pressed="${visualMode === "analog"}" title="Analog pad prototype (admin only): sticks are annotated only where this variant/core supports them"${typeof IS_ADMIN !== "undefined" && IS_ADMIN ? "" : " hidden"}>Analog pad</button></div></div><div data-govisual></div>`
+    + `<div class="go-layout"><div class="go-left"><div class="go-visualbar"><div class="go-visualtoggle" role="group" aria-label="Controls visual"><button type="button" data-govisualmode="pocket" aria-pressed="${visualMode === "pocket"}">Analogue Pocket</button><button type="button" data-govisualmode="pad" aria-pressed="${visualMode === "pad"}" title="6-button pad (docked): face buttons match Pocket positions; L/R shoulders match">6-button pad</button><button type="button" data-govisualmode="analog" aria-pressed="${visualMode === "analog"}" title="Analog pad prototype (admin only): sticks are annotated only where this variant/core supports them"${typeof IS_ADMIN !== "undefined" && IS_ADMIN ? "" : " hidden"}>Analog pad</button><button type="button" data-govisualmode="arcadestick" aria-pressed="${visualMode === "arcadestick"}" title="Arcade stick prototype (admin only): standard eight-button docked mapping"${typeof IS_ADMIN !== "undefined" && IS_ADMIN ? "" : " hidden"}>Arcade stick</button></div></div><div data-govisual></div>`
     + `<div class="go-other" data-goother></div>`
     + `<div class="go-swapbar"><span data-goswapstatus aria-live="polite">${readOnly ? readOnlyHint : swapHint}</span>`
     + (entries.some(e => e.input) ? `<div class="go-updatenote" data-goupdatenote>A core update may overwrite control remapping; DIP/options survive core updates.</div>` : "")
@@ -4348,16 +4420,19 @@ async function openGameOptions(r, coreContext = null){
   const renderControls = (status, focusKey, focusKind) => {
     visual.dataset.goPreviewGame = activeEntry._general ? (activeEntry._previewTitle || "") : "";
     const displayRatio = goDisplayRatio(currentR, activeC.vars, dipMap);
-    if (visualMode === "analog" && !(typeof IS_ADMIN !== "undefined" && IS_ADMIN))
+    if ((visualMode === "analog" || visualMode === "arcadestick")
+        && !(typeof IS_ADMIN !== "undefined" && IS_ADMIN))
       visualMode = "pocket";
-    visual.innerHTML = visualMode === "analog"
+    visual.innerHTML = visualMode === "arcadestick"
+      ? arcadeStickVisualSvg(currentR, activeC, controlMap, selectedControl, renamedControls, displayRatio)
+      : visualMode === "analog"
       ? analogPadVisualSvg(currentR, activeC, controlMap, selectedControl, renamedControls, displayRatio,
           goAnalogInfo(activeEntry, activeC.vars, dipMap, currentR))
       : visualMode === "pad"
       ? padVisualSvg(currentR, activeC, controlMap, selectedControl, renamedControls, displayRatio)
       : pocketVisualSvg(currentR, activeC, controlMap, selectedControl, renamedControls, displayRatio);
     panel.querySelectorAll("[data-govisualmode]").forEach(b => {
-      if (b.dataset.govisualmode === "analog")
+      if (b.dataset.govisualmode === "analog" || b.dataset.govisualmode === "arcadestick")
         b.hidden = !(typeof IS_ADMIN !== "undefined" && IS_ADMIN);
       b.setAttribute("aria-pressed", String(b.dataset.govisualmode === visualMode));
     });
@@ -4434,6 +4509,8 @@ async function openGameOptions(r, coreContext = null){
             + (key === "Z" || key === "C"
               ? (visualMode === "analog"
                 ? ` Analog pad ${key === "Z" ? "L2" : "R2"} trigger has no Pocket button — dock only.`
+                : visualMode === "arcadestick"
+                ? ` Arcade stick ${key === "Z" ? "bottom-row fourth" : "bottom-row third"} button has no Pocket button — dock only.`
                 : ` Pad ${key === "Z" ? "upper-right" : "lower-right"} button has no Pocket button — dock only.`)
               : "");
         renderControls(`${result} for ${entryLabel(activeEntry)} (draft only — press Save to write it to the card).`, key, focusKind); }
@@ -5022,7 +5099,7 @@ async function openGameOptions(r, coreContext = null){
       if (mapWindow || renameEditor || target?.closest?.("input,select,textarea,[contenteditable]")) return;
       e.preventDefault(); e.stopPropagation();
       const modes = typeof IS_ADMIN !== "undefined" && IS_ADMIN
-        ? ["pocket", "pad", "analog"] : ["pocket", "pad"];
+        ? ["pocket", "pad", "analog", "arcadestick"] : ["pocket", "pad"];
       const next = Math.min(modes.length - 1, Math.max(0,
         modes.indexOf(visualMode) + (e.key === "ArrowLeft" ? -1 : 1)));
       setVisualMode(modes[next], !!target?.closest?.("[data-govisualmode]"));
@@ -6752,7 +6829,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-19 12:34";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-19 12:41";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
 // The version used to live only in the Games table Screenshot header:
 // invisible in the Cores view, in grid mode, and with the Screenshot
 // column hidden (Syl, 2026-12-16: "je vois plus le numéro de version").
