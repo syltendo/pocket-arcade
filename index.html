@@ -165,6 +165,10 @@
   #f-adminonly-wrap[hidden]{display:none}
   #f-adminonly{border-color:#ff922e;color:#ff922e}
   #f-adminonly.on{background:#ff922e;border-color:#ff922e;color:#fff}
+  #f-analog-wrap{margin-top:6px}
+  #f-analog-wrap[hidden]{display:none}
+  #f-analog{border-color:#ff922e;color:#ff922e}
+  #f-analog.on{background:#ff922e;border-color:#ff922e;color:#fff}
   .flink{cursor:pointer}
   .flink:hover{color:var(--accent)}
   #sortsel,#cv-sortsel{width:auto;background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:6px;font-size:13px;height:30px;padding:0 6px;cursor:pointer}
@@ -1152,6 +1156,9 @@
     <div class="pills" id="f-adminonly-wrap" hidden>
       <button type="button" class="pill" id="f-adminonly" aria-pressed="false" title="Show only games hidden from the public (admin only)">Admin only</button>
     </div>
+    <div class="pills" id="f-analog-wrap" hidden>
+      <button type="button" class="pill" id="f-analog" aria-pressed="false" title="Show only games with documented analog stick support (admin only)">Analog support</button>
+    </div>
     <button id="reset">Reset all filters</button>
   </aside>
   <div class="head">
@@ -2050,6 +2057,7 @@ function cvSideFiltered(infos){
   // l'ancien comportement par jeu.
   const ccx = cardCores();
   let pass = null;
+  const byKey = ANALOGSUPPORT ? new Map(DATA.map(r => [keyOf(r), r])) : null;
   if (sideFiltersActive()) {
     pass = new Set();
     const saveCardF = CARDF;
@@ -2064,7 +2072,8 @@ function cvSideFiltered(infos){
     if (author && !e.authors.some(a => a.name === author)) return false;
     if (pass) {
       const fk = [];
-      for (const k of e.keys) if (pass.has(k)) fk.push(k);
+      for (const k of e.keys) if (pass.has(k)
+          && (!ANALOGSUPPORT || analogSupport(byKey.get(k) || {}, e.pid))) fk.push(k);
       if (!fk.length) return false;
       e._fk = fk; e._fg = fk.length;
     } else { delete e._fk; delete e._fg; }
@@ -2787,6 +2796,7 @@ function gamePass(r){
   if (year && decade(r.year) !== year) return false;
   if (YEARF !== null && r.year !== YEARF) return false;
   if (ADMINONLY && !adminHidden(r)) return false;
+  if (ANALOGSUPPORT && !analogSupport(r)) return false;
   if (SPECIAL.size) {
     const cat = (SPECIAL.has("off") && !(r.hack || r.brew))
       || (SPECIAL.has("hacks") && (r.hack || r.brew))
@@ -2805,7 +2815,7 @@ function gamePass(r){
   return true;
 }
 function sideFiltersActive(){
-  return !!($("f-genre").value || $("f-pub").value || $("f-year").value || $("f-board").value || $("f-screen").value || $("f-scroll").value || $("f-port").value || $("f-core").value || $("f-author").value || YEARF !== null || COREF || SPECIAL || CARDF || ADMINONLY);
+  return !!($("f-genre").value || $("f-pub").value || $("f-year").value || $("f-board").value || $("f-screen").value || $("f-scroll").value || $("f-port").value || $("f-core").value || $("f-author").value || YEARF !== null || COREF || SPECIAL || CARDF || ADMINONLY || ANALOGSUPPORT);
 }
 function apply(){
 
@@ -2907,6 +2917,125 @@ function setAdminOnly(v){
   const b = $("f-adminonly");
   if (b) { b.classList.toggle("on", ADMINONLY); b.setAttribute("aria-pressed", String(ADMINONLY)); }
 }
+// Filtre "Analog support" (Syl, 2026-12-19) : pastille orange
+// independante dans les Options, visible en admin seulement tant
+// que la vue Analog pad est un prototype admin-only. Elle se
+// combine en ET avec les autres filtres (Analog support + Racing +
+// On card), contrairement aux pastilles exclusives Official /
+// Patreon / Prototypes / Hacks. Effacee a la deconnexion.
+//
+// Registre analogique partage : source unique de verite pour les
+// annotations de la vue Analog pad (goAnalogInfo) ET pour ce
+// filtre. Ajouter un cas documente ici le fait apparaitre dans les
+// deux, sans divergence possible. Le support n'est jamais deduit
+// des seuls noms d'options des cores (faux positifs SNAC /
+// Analogizer) : chaque regle est curee a la main, avec le set, le
+// core (coreDir cote Settings, pid cote filtre), le role de chaque
+// stick et l'option qui active l'analogique quand il y en a une.
+const ANALOG_REGISTRY = [
+  { roles: { aburner: "Flight", aburner2: "Flight", abcop: "Steering",
+      gpriders: "Steering", lastsurv: "Move", loffire: "Aim",
+      rachero: "Steering", smgp: "Steering", thndrbld: "Flight" },
+    corePrefix: "EmDav.SegaX", pidPrefix: "segax",
+    option: "Stick Input", value: /analog/i,
+    off: "Analog available — set Stick Input to Analog." },
+  { roles: { gloc: "Flight", gforce2: "Flight", pdrift: "Steering",
+      strkfgtr: "Flight" },
+    corePrefix: "EmDav.SegaY", pidPrefix: "segay",
+    option: "Stick", value: /analog/i,
+    off: "Analog available — set Stick to Analog." },
+  { sets: ["smashtv"], core: "pram0d.smashtv", pid: "pram0d.smashtv",
+    sticks: [{ side: "left", role: "Move" }, { side: "right", role: "Fire" }],
+    option: "Analog Controls", value: /^on$/i,
+    off: "Analog available — set Analog Controls to On.",
+    on: "Both sticks are on: left to move, right to fire." },
+  { sets: ["totcarn"], core: "pram0d.totalcarnage", pid: "totalcarnage",
+    sticks: [{ side: "left", role: "Move" }, { side: "right", role: "Fire" }],
+    option: "Analog Controls", value: /^on$/i,
+    off: "Analog available — set Analog Controls to On.",
+    on: "Both sticks are on: left to move, right to fire." },
+  { setPrefix: ["polepos"], core: "jotego.jtpole", pid: "jtpole",
+    role: "Steering", option: "Steering", value: /analog stick/i,
+    off: "Analog available — set Steering to Analog stick." },
+  { sets: ["gridiron"], setPrefix: ["tehkanwc"],
+    core: "jotego.jtwc", pid: "jtwc",
+    role: "Move", option: "Controls", value: /analog stick/i,
+    off: "Analog available — set Controls to Analog stick." },
+  { sets: ["sbrkout"], core: "ericlewis.SuperBreakout", pid: "superbreakout",
+    role: "Paddle", option: "Control", value: /analog stick/i,
+    off: "Analog available — set Control to Analog Stick." },
+  { sets: ["tempest"], core: "mcbeefy34.Tempest", pid: "tempest",
+    role: "Spin", option: "Spin with Analog Stick", value: /^on$/i,
+    off: "Analog available — set Spin with Analog Stick to On." },
+  { roles: { csprint: "Steering", apb: "Steering", ssprint: "Steering",
+      "720": "Move", paperboy: "Steering" },
+    core: "plasticbugs.atarisy2", pid: "atarisy2",
+    adjust: "Analog Stick", adjustNote: "Analog Stick adjusts reactivity" },
+  { roles: { marble5: "Move", roadblst: "Steering", roadrunn: "Move" },
+    core: "obsidian.System1", pid: "system1",
+    adjust: "Analog Sensitivity",
+    adjustNote: "Analog Sensitivity adjusts sensitivity" },
+  { core: "jotego.jtcps1", pid: "jtcps1", role: "Aim", side: "right",
+    variantPattern: /right-stick|right stick/i,
+    on: "Right stick aiming is part of this Right stick variant." },
+];
+function analogRuleFor(set, coreId, pid, label){
+  set = String(set || ""); coreId = String(coreId || "");
+  pid = String(pid || "").toLowerCase(); label = String(label || "");
+  for (const rule of ANALOG_REGISTRY) {
+    if (rule.roles && !(set in rule.roles)) continue;
+    if (rule.sets && !rule.sets.includes(set)
+        && !(rule.setPrefix || []).some(p => set.startsWith(p))) continue;
+    if (!rule.roles && !rule.sets && rule.setPrefix
+        && !rule.setPrefix.some(p => set.startsWith(p))) continue;
+    if (rule.variantPattern && !rule.variantPattern.test(set + " " + label)) continue;
+    if (coreId) {
+      if (rule.core && coreId !== rule.core) continue;
+      if (rule.corePrefix && !coreId.startsWith(rule.corePrefix)) continue;
+    }
+    if (pid) {
+      if (rule.pid && pid !== rule.pid) continue;
+      if (rule.pidPrefix && !pid.startsWith(rule.pidPrefix)) continue;
+    }
+    if (!coreId && !pid) continue;
+    return rule;
+  }
+  return null;
+}
+// Support analogique documente d'une fiche. Sans pid : au moins une
+// variante sur au moins un core du registre. Avec pid (page d'un
+// core, vue Cores) : seulement les variantes livrees par ce core,
+// donc Total Carnage passe sur la page pram0d mais pas sur la page
+// EmDav Wolf Unit. Sur une page de core sans pid explicite, le
+// perimetre est l'association qui met le jeu sur la page.
+function analogSupport(r, pid){
+  let versions = r.versions || [];
+  if (pid === undefined && typeof COREVIEW !== "undefined" && COREVIEW) {
+    const assoc = (typeof corePageAssocOf === "function") ? corePageAssocOf(r) : null;
+    if (!assoc) return false;
+    pid = assoc.pid;
+    versions = (typeof versionsForView === "function") ? versionsForView(r) : versions;
+  }
+  pid = pid ? String(pid).toLowerCase() : "";
+  const candidates = [];
+  for (const v of versions) {
+    const pids = (v.cores || []).map(c => pidOfString(c));
+    if (pids.length) for (const p of pids) candidates.push([v, p]);
+    else candidates.push([v, ""]);
+  }
+  if (!candidates.length) candidates.push([{ set: r.set, title: r.title, label: "" }, ""]);
+  return candidates.some(([v, p]) => {
+    if (pid && p && p !== pid) return false;
+    return !!analogRuleFor(v.set || r.set, "", p || pid,
+      [v.label, v.title, v.mtitle].filter(Boolean).join(" "));
+  });
+}
+let ANALOGSUPPORT = false;
+function setAnalogSupport(v){
+  ANALOGSUPPORT = !!v && typeof IS_ADMIN !== "undefined" && IS_ADMIN;
+  const b = $("f-analog");
+  if (b) { b.classList.toggle("on", ANALOGSUPPORT); b.setAttribute("aria-pressed", String(ANALOGSUPPORT)); }
+}
 let YEARF = null, COREF = "";
 function setYearF(y){ YEARF = (YEARF === y ? null : y); apply(); if (CVIEW === "index") renderCoreIndex(); }
 const selDef = (id, label) => ({ id, label,
@@ -2935,6 +3064,10 @@ const FILTER_DEFS = [
     active: () => ADMINONLY,
     text: () => "Admin only",
     clear: () => setAdminOnly(false) },
+  { id: "f-analog", label: "Analog support", plain: true,
+    active: () => ANALOGSUPPORT,
+    text: () => "Analog support",
+    clear: () => setAnalogSupport(false) },
   { id: "f-yearq", label: "Year", noel: true,
     active: () => YEARF !== null,
     text: () => String(YEARF),
@@ -3484,7 +3617,8 @@ function padVisualSvg(r, c, mapOverride, selectedKey, renamedMap, displayRatio){
 // 6-button pad (X/Y/A/B by physical position; Z/C are dock-only
 // L2/R2). Sticks are annotations, not remappable buttons: support
 // is claimed only for the documented variant/core
-// cases below, and the annotation reacts to the draft core option
+// cases in ANALOG_REGISTRY (shared with the Analog support
+// filter), and the annotation reacts to the draft core option
 // that enables analog input. Other variants/cores stay neutral.
 function goAnalogInfo(entry, vars, dipMap, record){
   const neutral = () => ({ state: "neutral", label: "" });
@@ -3493,76 +3627,30 @@ function goAnalogInfo(entry, vars, dipMap, record){
   if (!entry || entry._general) return info;
   const set = String(entry.set || record?.set || "");
   const core = String(entry.coreDir || entry.core || "");
+  const rule = analogRuleFor(set, core, "",
+    [entry.label, entry.title].filter(Boolean).join(" "));
+  if (!rule) return info;
   const selected = name => {
     const i = (vars || []).findIndex(v => String(v[1]).trim().toLowerCase() === name.toLowerCase());
     return i < 0 ? "" : String(vars[i][4]?.[Number(dipMap?.[i])] || "");
   };
-  const setStick = (side, role, active, note) => {
-    info[side] = { state: active ? "active" : "available",
-      label: role + " (analog)" };
-    info.note = note;
-  };
-  const segaXRole = { aburner: "Flight", aburner2: "Flight",
-    abcop: "Steering", gpriders: "Steering", lastsurv: "Move",
-    loffire: "Aim", rachero: "Steering", smgp: "Steering",
-    thndrbld: "Flight" }[set];
-  const segaYRole = { gloc: "Flight", gforce2: "Flight",
-    pdrift: "Steering", strkfgtr: "Flight" }[set];
-  const atariSystem2Role = { csprint: "Steering", apb: "Steering",
-    ssprint: "Steering", "720": "Move", paperboy: "Steering" }[set];
-  const atariSystem1Role = { marble5: "Move", roadblst: "Steering",
-    roadrunn: "Move" }[set];
-  if (segaXRole && core.startsWith("EmDav.SegaX")){
-    const on = /analog/i.test(selected("Stick Input"));
-    setStick("left", segaXRole, on, on
-      ? `Left stick analog ${segaXRole.toLowerCase()} is on.`
-      : "Analog available — set Stick Input to Analog.");
-  } else if (segaYRole && core.startsWith("EmDav.SegaY")){
-    const on = /analog/i.test(selected("Stick"));
-    setStick("left", segaYRole, on, on
-      ? `Left stick analog ${segaYRole.toLowerCase()} is on.`
-      : "Analog available — set Stick to Analog.");
-  } else if ((set === "smashtv" && core === "pram0d.smashtv")
-      || (set === "totcarn" && core === "pram0d.totalcarnage")){
-    const on = /^on$/i.test(selected("Analog Controls"));
-    setStick("left", "Move", on, on
-      ? "Both sticks are on: left to move, right to fire."
-      : "Analog available — set Analog Controls to On.");
-    info.right = { state: on ? "active" : "available", label: "Fire (analog)" };
-  } else if (core === "jotego.jtpole" && set.startsWith("polepos")){
-    const on = /analog stick/i.test(selected("Steering"));
-    setStick("left", "Steering", on, on
-      ? "Left stick analog steering is on."
-      : "Analog available — set Steering to Analog stick.");
-  } else if (core === "jotego.jtwc"
-      && (set.startsWith("tehkanwc") || set === "gridiron")){
-    const on = /analog stick/i.test(selected("Controls"));
-    setStick("left", "Move", on, on
-      ? "Left stick analog movement is on."
-      : "Analog available — set Controls to Analog stick.");
-  } else if (set === "sbrkout" && core === "ericlewis.SuperBreakout"){
-    const on = /analog stick/i.test(selected("Control"));
-    setStick("left", "Paddle", on, on
-      ? "Left stick analog paddle is on."
-      : "Analog available — set Control to Analog Stick.");
-  } else if (set === "tempest" && core === "mcbeefy34.Tempest"){
-    const on = /^on$/i.test(selected("Spin with Analog Stick"));
-    setStick("left", "Spin", on, on
-      ? "Left stick analog spin is on."
-      : "Analog available — set Spin with Analog Stick to On.");
-  } else if (atariSystem2Role && core === "plasticbugs.atarisy2"){
-    const setting = selected("Analog Stick");
-    setStick("left", atariSystem2Role, true,
-      `Left stick analog ${atariSystem2Role.toLowerCase()} is on. Analog Stick adjusts reactivity${setting ? ` (${setting})` : ""}.`);
-  } else if (atariSystem1Role && core === "obsidian.System1"){
-    const setting = selected("Analog Sensitivity");
-    setStick("left", atariSystem1Role, true,
-      `Left stick analog ${atariSystem1Role.toLowerCase()} is on. Analog Sensitivity adjusts sensitivity${setting ? ` (${setting})` : ""}.`);
-  } else if (core === "jotego.jtcps1"
-      && (set.includes("right-stick") || /right stick/i.test(entry.label || entry.title || ""))){
-    setStick("right", "Aim", true,
-      "Right stick aiming is part of this Right stick variant.");
+  const sticks = rule.sticks
+    || [{ side: rule.side || "left", role: (rule.roles && rule.roles[set]) || rule.role }];
+  let active = true, note = rule.on || "";
+  if (rule.option) {
+    active = rule.value.test(selected(rule.option));
+    note = active
+      ? (rule.on || `Left stick analog ${sticks[0].role.toLowerCase()} is on.`)
+      : rule.off;
+  } else if (rule.adjust) {
+    const setting = selected(rule.adjust);
+    note = `Left stick analog ${sticks[0].role.toLowerCase()} is on. `
+      + `${rule.adjustNote}${setting ? ` (${setting})` : ""}.`;
   }
+  for (const stick of sticks)
+    info[stick.side] = { state: active ? "active" : "available",
+      label: stick.role + " (analog)" };
+  info.note = note;
   return info;
 }
 function analogPadVisualSvg(r, c, mapOverride, selectedKey, renamedMap, displayRatio, analogInfo){
@@ -6931,7 +7019,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-19 13:55";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-19 14:08";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
 // The version used to live only in the Games table Screenshot header:
 // invisible in the Cores view, in grid mode, and with the Screenshot
 // column hidden (Syl, 2026-12-16: "je vois plus le numéro de version").
@@ -7073,6 +7161,8 @@ function refreshAdminUI(verified = true){
   const sec = $("admin-sec"); if (sec) sec.hidden = !IS_ADMIN;
   const aw = $("f-adminonly-wrap"); if (aw) aw.hidden = !IS_ADMIN;
   if (!IS_ADMIN) setAdminOnly(false);
+  const anw = $("f-analog-wrap"); if (anw) anw.hidden = !IS_ADMIN;
+  if (!IS_ADMIN) setAnalogSupport(false);
   // Appearance selector is admin-only for now (Syl, 2026-12-15). The
   // padb_admin hint lets the head script paint the admin's stored mode
   // without a flash; non-admins stay on Night (see applyMode).
@@ -7585,6 +7675,9 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   $("f-adminonly").addEventListener("click", () => {
     setAdminOnly(!ADMINONLY); apply(); if (CVIEW === "index") renderCoreIndex();
   });
+  $("f-analog").addEventListener("click", () => {
+    setAnalogSupport(!ANALOGSUPPORT); apply(); if (CVIEW === "index") renderCoreIndex();
+  });
   document.addEventListener("click", e => {
     const f = e.target.closest(".flink"); if (!f) return;
     if (f.dataset.year) setYearF(+f.dataset.year);
@@ -7977,6 +8070,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   document.querySelector(".filters").addEventListener("change", closeMobileFilters);
   $("f-special").addEventListener("click", closeMobileFilters);
   $("f-adminonly").addEventListener("click", closeMobileFilters);
+  $("f-analog").addEventListener("click", closeMobileFilters);
   // Screenshot lightbox: click a snap to see it large, click anywhere
   // (or Esc) to close. (Syl, 2026-11-24)
   const LB = $("lightbox");
