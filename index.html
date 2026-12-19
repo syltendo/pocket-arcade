@@ -756,6 +756,21 @@
   .go-visualtoggle button:hover:not([aria-pressed="true"]){color:var(--accent);border-color:var(--accent)}
   .go-visualtoggle button:focus-visible{position:relative;z-index:1;outline:2px solid var(--accent);outline-offset:2px}
   .go-pocket.go-pad{width:85%}
+  .go-visualtoggle button+button{border-left:0}
+  /* Analog pad prototype (Syl, 2026-12-19): admin only, generic
+     name, silhouette inspired by the 8BitDo Ultimate range. */
+  .go-pocket.go-analog{width:96%}
+  .go-pocket.go-analog .go-lab{font-size:19.2px}
+  .go-pocket.go-analog .go-body{fill:var(--panel)}
+  .go-pocket .go-analogstick{fill:none;stroke:var(--go-line);stroke-width:1.4}
+  .go-pocket .go-analogstick.cap{stroke:var(--go-line-strong)}
+  .go-pocket .go-analogstick.active{stroke:var(--accent);stroke-width:2.2}
+  .go-pocket .go-analogstick.available{stroke:var(--accent);stroke-width:1.8;stroke-dasharray:5 4}
+  .go-pocket .go-analogstick.neutral{opacity:.42}
+  .go-pocket .go-analoglab{fill:var(--muted);font-size:16.5px;font-weight:650;text-anchor:middle}
+  .go-pocket .go-analoglab.active{fill:var(--accent)}
+  .go-pocket .go-analoglab.available{fill:var(--text)}
+  .go-pocket .go-analognote{fill:var(--muted);font-size:13px;text-anchor:middle}
   /* Control names keep the Pocket rendered size: the pad SVG is 85%
      wide and the pad group is scaled 0.85, so compensate both
      (15.5 / 0.85 / 0.85) instead of shrinking with the pad. */
@@ -3418,6 +3433,116 @@ function padVisualSvg(r, c, mapOverride, selectedKey, renamedMap, displayRatio){
     + (map.C ? leader(634, 242, 634, 278, "C") + lab("C", 634, 296, "middle") : "")
     + `</g></svg>`;
 }
+
+// Analog pad prototype (Syl, 2026-12-19), admin only. Generic
+// name, Ultimate-inspired asymmetric silhouette: left stick upper
+// left, d-pad lower left, right stick lower centre-right, face
+// diamond upper right, L/R bumpers and L2/R2 triggers. Buttons use
+// the same logical keys and shared swap/rename draft as Pocket and
+// 6-button pad (X/Y/A/B by physical position; Z/C are dock-only
+// L2/R2). Sticks are annotations, not remappable buttons: support
+// is claimed only for the documented representative variant/core
+// cases below, and the annotation reacts to the draft core option
+// that enables analog input. Other variants/cores stay neutral.
+function goAnalogInfo(entry, vars, dipMap, record){
+  const neutral = side => ({ state: "neutral", label: side + " stick" });
+  const info = { left: neutral("Left"), right: neutral("Right"),
+    note: "No documented analog stick support for this variant/core in this prototype." };
+  if (!entry || entry._general) return info;
+  const set = String(entry.set || record?.set || "");
+  const core = String(entry.coreDir || entry.core || "");
+  const selected = name => {
+    const i = (vars || []).findIndex(v => String(v[1]).trim().toLowerCase() === name.toLowerCase());
+    return i < 0 ? "" : String(vars[i][4]?.[Number(dipMap?.[i])] || "");
+  };
+  const setStick = (side, role, active, note) => {
+    info[side] = { state: active ? "active" : "available",
+      label: (side === "left" ? "Left" : "Right") + " stick · " + role };
+    info.note = note;
+  };
+  if (["aburner", "aburner2"].includes(set) && core.startsWith("EmDav.SegaX")){
+    const on = /analog/i.test(selected("Stick Input"));
+    setStick("left", "Flight", on, on
+      ? "Left stick analog flight is on."
+      : "Analog available — set Stick Input to Analog.");
+  } else if (set === "smashtv" && core === "pram0d.smashtv"){
+    const on = /^on$/i.test(selected("Analog Controls"));
+    setStick("left", "Move", on, on
+      ? "Both sticks are on: left to move, right to fire."
+      : "Analog available — set Analog Controls to On.");
+    info.right = { state: on ? "active" : "available", label: "Right stick · Fire" };
+  } else if (core === "jotego.jtpole" && set.startsWith("polepos")){
+    const on = /analog stick/i.test(selected("Steering"));
+    setStick("left", "Steering", on, on
+      ? "Left stick analog steering is on."
+      : "Analog available — set Steering to Analog stick.");
+  } else if (core === "jotego.jtwc" && set.startsWith("tehkanwc")){
+    const on = /analog stick/i.test(selected("Controls"));
+    setStick("left", "Move", on, on
+      ? "Left stick analog movement is on."
+      : "Analog available — set Controls to Analog stick.");
+  } else if (core === "jotego.jtcps1"
+      && (set.includes("right-stick") || /right stick/i.test(entry.label || entry.title || ""))){
+    setStick("right", "Aim", true,
+      "Right stick aiming is part of this Right stick variant.");
+  }
+  return info;
+}
+function analogPadVisualSvg(r, c, mapOverride, selectedKey, renamedMap, displayRatio, analogInfo){
+  const map = mapOverride || Object.fromEntries(c.buttons);
+  const renamed = renamedMap || {};
+  const info = analogInfo || goAnalogInfo(null, [], {}, r);
+  const lab = (key, x, y, anchor) => map[key] ? `<text class="go-lab rename${renamed[key] === map[key] ? " renamed" : ""}${selectedKey === key ? " selected" : ""}" data-go-key="${key}" tabindex="0" role="button" aria-label="Rename ${esc(map[key])}" x="${x}" y="${y}" text-anchor="${anchor}">${esc(map[key])}</text>` : "";
+  const leader = (x1, y1, x2, y2, key) => `<line class="go-leader${key && selectedKey === key ? " selected" : ""}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`;
+  const btnAttrs = (key, pos) => ` data-go-button="${key}" tabindex="0" role="button" aria-pressed="${selectedKey === key}" aria-label="${map[key] ? `Swap ${esc(map[key])} (analog pad ${pos} button)` : `Empty analog pad ${pos} button — choose a control to move here`}${key === "Z" || key === "C" ? " — dock only, no Pocket button" : ""}"`;
+  const face = (key, pos, cx, cy) => `<circle class="go-btn${map[key] ? " on" : " empty"} swap${selectedKey === key ? " selected" : ""}"${btnAttrs(key, pos)} cx="${cx}" cy="${cy}" r="24"/>`;
+  const shoulder = (key, pos, d) => `<path class="go-shoulder${map[key] ? " on" : " empty"} swap${selectedKey === key ? " selected" : ""}"${btnAttrs(key, pos)} d="${d}"/>`;
+  const stick = (side, cx, cy, labelY) => {
+    const st = info[side];
+    return `<g data-go-analog-stick="${side}" data-go-analog-state="${st.state}">`
+      + `<circle class="go-analogstick ${st.state}" cx="${cx}" cy="${cy}" r="49"/>`
+      + `<circle class="go-analogstick cap ${st.state}" cx="${cx}" cy="${cy}" r="35"/>`
+      + `<circle class="go-analogstick ${st.state}" cx="${cx}" cy="${cy}" r="21"/>`
+      + `<text class="go-analoglab ${st.state}" x="${cx}" y="${labelY}">${esc(st.label)}</text></g>`;
+  };
+  const title = r.title.length > 27 ? r.title.slice(0, 26) + "…" : r.title;
+  const shot = (r.snap || r.tsnap) ? snapUrl(r.snap || r.tsnap) : "";
+  const darParts = String(r.dar || "4/3").split("/").map(Number);
+  const dar = darParts.length === 2 && darParts[1] ? darParts[0] / darParts[1] : 4 / 3;
+  const shotGeo = goShotGeometry(166, 54, 428, 240.75, dar, displayRatio);
+  return `<svg class="go-pocket go-analog" viewBox="0 0 760 736" role="img" aria-label="16:9 monitor and analog pad controls for ${esc(r.title)}">`
+    + `<defs><clipPath id="go-analog-monitor-screen-clip"><rect x="166" y="54" width="428" height="240.75"/></clipPath></defs>`
+    + `<rect class="go-monitor" x="150" y="38" width="460" height="276" rx="14"/>`
+    + `<rect class="go-screen" x="166" y="54" width="428" height="240.75"/>`
+    + (shot ? `<image class="go-shot" href="${esc(shot)}" x="${shotGeo.x}" y="${shotGeo.y}" width="${shotGeo.w}" height="${shotGeo.h}" preserveAspectRatio="none" data-go-display-ratio="${displayRatio ?? ""}" data-go-screen="166 54 428 240.75"${displayRatio === "square" && !r.snap_crop ? ` onload="goFitSquareShot(this)"` : r.snap_crop ? ` onload="snapCropSvg(this,${shotGeo.ratio})"` : ""} clip-path="url(#go-analog-monitor-screen-clip)"/>`
+      : `<text class="go-screentitle" x="380" y="180">${esc(title)}</text>`)
+    + `<path class="go-monitor-stand" d="M350 314h60l14 32h-88z"/>`
+    + `<rect class="go-monitor-stand" x="285" y="346" width="190" height="10" rx="5"/>`
+    + `<g transform="translate(0 338) translate(380 210) scale(0.84) translate(-380 -210)">`
+    + shoulder("Z", "L2 trigger", "M160 38h115q10 0 10 10v24H150V48q0-10 10-10z")
+    + shoulder("C", "R2 trigger", "M485 38h115q10 0 10 10v24H475V48q0-10 10-10z")
+    + shoulder("L", "L bumper", "M148 62h140q10 0 10 10v20H138V72q0-10 10-10z")
+    + shoulder("R", "R bumper", "M472 62h140q10 0 10 10v20H462V72q0-10 10-10z")
+    + (map.Z ? lab("Z", 217, 24, "middle") : "")
+    + (map.C ? lab("C", 542, 24, "middle") : "")
+    + (map.L ? leader(138, 77, 112, 77, "L") + lab("L", 104, 78, "end") : "")
+    + (map.R ? leader(622, 77, 648, 77, "R") + lab("R", 656, 78, "start") : "")
+    + `<path class="go-body" d="M150 84C240 64 520 64 610 84C665 100 700 165 688 260L665 355C655 398 610 412 575 388C530 358 490 332 380 332C270 332 230 358 185 388C150 412 105 398 95 355L72 260C60 165 95 100 150 84Z"/>`
+    + stick("left", 205, 155, 224)
+    + `<path class="go-dpad" d="M190 242h30v30h30v30h-30v30h-30v-30h-30v-30h30z"/>`
+    + stick("right", 455, 258, 326)
+    + face("X", "top", 590, 150) + face("Y", "left", 545, 195)
+    + face("A", "right", 635, 195) + face("B", "bottom", 590, 240)
+    + (map.X ? leader(590, 126, 590, 108, "X") + lab("X", 590, 96, "middle") : "")
+    + (map.Y ? lab("Y", 512, 196, "end") : "")
+    + (map.A ? lab("A", 668, 196, "start") : "")
+    + (map.B ? leader(590, 264, 590, 282, "B") + lab("B", 590, 298, "middle") : "")
+    + `<circle class="go-btn${map.Select ? " on" : " empty"} swap${selectedKey === "Select" ? " selected" : ""}"${btnAttrs("Select", "Select")} cx="330" cy="192" r="13"/>`
+    + `<circle class="go-btn${map.Start ? " on" : " empty"} swap${selectedKey === "Start" ? " selected" : ""}"${btnAttrs("Start", "Start")} cx="395" cy="192" r="13"/>`
+    + (map.Select ? lab("Select", 330, 224, "middle") : "")
+    + (map.Start ? lab("Start", 395, 224, "middle") : "")
+    + `</g><text class="go-analognote" data-go-analognote x="380" y="729">${esc(info.note)}</text></svg>`;
+}
 // Arcade cabinet layout prototype (Syl, 2026-12-16), admin only.
 // There is no cabinet-layout field in the core definitions, so the
 // panel is inferred from the author control labels/order: fighting
@@ -3792,7 +3917,9 @@ async function openGameOptions(r, coreContext = null){
   let activeEntry = coreContext ? entries[0] : (entries.find(e => e._protoInstalled) || entries.find(e => e.main) || entries[0]);
   let visualMode = "pocket";
   try { const storedVisual = localStorage.getItem("padb_settings_visual");
-    if (storedVisual === "pad") visualMode = storedVisual; } catch (e) {}
+    if (storedVisual === "pad"
+        || (storedVisual === "analog" && typeof IS_ADMIN !== "undefined" && IS_ADMIN))
+      visualMode = storedVisual; } catch (e) {}
   let currentR = activeEntry._record || entries[0]._record || r
     || { title: dispTitle, genres: [], dar: "4/3" };
   const entryLabel = e => {
@@ -3904,7 +4031,7 @@ async function openGameOptions(r, coreContext = null){
     : activeEntry._general ? generalHint : swapHint;
   panel.innerHTML = `<div class="go-head"><h3>Settings</h3><span class="go-scope" data-goscope></span></div>`
     + `<div class="go-sub" data-gosub>${esc(dispTitle)}</div>`
-    + `<div class="go-layout"><div class="go-left"><div class="go-visualbar"><div class="go-visualtoggle" role="group" aria-label="Controls visual"><button type="button" data-govisualmode="pocket" aria-pressed="${visualMode === "pocket"}">Analogue Pocket</button><button type="button" data-govisualmode="pad" aria-pressed="${visualMode === "pad"}" title="6-button pad (docked): face buttons match Pocket positions; L/R shoulders match">6-button pad</button></div></div><div data-govisual></div>`
+    + `<div class="go-layout"><div class="go-left"><div class="go-visualbar"><div class="go-visualtoggle" role="group" aria-label="Controls visual"><button type="button" data-govisualmode="pocket" aria-pressed="${visualMode === "pocket"}">Analogue Pocket</button><button type="button" data-govisualmode="pad" aria-pressed="${visualMode === "pad"}" title="6-button pad (docked): face buttons match Pocket positions; L/R shoulders match">6-button pad</button><button type="button" data-govisualmode="analog" aria-pressed="${visualMode === "analog"}" title="Analog pad prototype (admin only): sticks are annotated only where this variant/core supports them"${typeof IS_ADMIN !== "undefined" && IS_ADMIN ? "" : " hidden"}>Analog pad</button></div></div><div data-govisual></div>`
     + `<div class="go-other" data-goother></div>`
     + `<div class="go-swapbar"><span data-goswapstatus aria-live="polite">${readOnly ? readOnlyHint : swapHint}</span>`
     + (entries.some(e => e.input) ? `<div class="go-updatenote" data-goupdatenote>A core update may overwrite control remapping; DIP/options survive core updates.</div>` : "")
@@ -4176,10 +4303,17 @@ async function openGameOptions(r, coreContext = null){
   const renderControls = (status, focusKey, focusKind) => {
     visual.dataset.goPreviewGame = activeEntry._general ? (activeEntry._previewTitle || "") : "";
     const displayRatio = goDisplayRatio(currentR, activeC.vars, dipMap);
-    visual.innerHTML = visualMode === "pad"
+    if (visualMode === "analog" && !(typeof IS_ADMIN !== "undefined" && IS_ADMIN))
+      visualMode = "pocket";
+    visual.innerHTML = visualMode === "analog"
+      ? analogPadVisualSvg(currentR, activeC, controlMap, selectedControl, renamedControls, displayRatio,
+          goAnalogInfo(activeEntry, activeC.vars, dipMap, currentR))
+      : visualMode === "pad"
       ? padVisualSvg(currentR, activeC, controlMap, selectedControl, renamedControls, displayRatio)
       : pocketVisualSvg(currentR, activeC, controlMap, selectedControl, renamedControls, displayRatio);
     panel.querySelectorAll("[data-govisualmode]").forEach(b => {
+      if (b.dataset.govisualmode === "analog")
+        b.hidden = !(typeof IS_ADMIN !== "undefined" && IS_ADMIN);
       b.setAttribute("aria-pressed", String(b.dataset.govisualmode === visualMode));
     });
     if (mapWindow) renderMappingWindow();
@@ -4252,7 +4386,11 @@ async function openGameOptions(r, coreContext = null){
         selectedControl = null; stopCarry();
         const result = (firstName && targetName ? `Swapped ${targetName} and ${firstName}`
             : `Moved ${firstName || targetName} to the empty button`)
-            + (key === "Z" || key === "C" ? ` Pad ${key === "Z" ? "upper-right" : "lower-right"} button has no Pocket button — dock only.` : "");
+            + (key === "Z" || key === "C"
+              ? (visualMode === "analog"
+                ? ` Analog pad ${key === "Z" ? "L2" : "R2"} trigger has no Pocket button — dock only.`
+                : ` Pad ${key === "Z" ? "upper-right" : "lower-right"} button has no Pocket button — dock only.`)
+              : "");
         renderControls(`${result} for ${entryLabel(activeEntry)} (draft only — press Save to write it to the card).`, key, focusKind); }
     };
     visual.querySelectorAll("[data-go-button]").forEach(target => {
@@ -4838,7 +4976,8 @@ async function openGameOptions(r, coreContext = null){
       const target = e.target;
       if (mapWindow || renameEditor || target?.closest?.("input,select,textarea,[contenteditable]")) return;
       e.preventDefault(); e.stopPropagation();
-      const modes = ["pocket", "pad"];
+      const modes = typeof IS_ADMIN !== "undefined" && IS_ADMIN
+        ? ["pocket", "pad", "analog"] : ["pocket", "pad"];
       const next = Math.min(modes.length - 1, Math.max(0,
         modes.indexOf(visualMode) + (e.key === "ArrowLeft" ? -1 : 1)));
       setVisualMode(modes[next], !!target?.closest?.("[data-govisualmode]"));
@@ -6568,7 +6707,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-19 11:20";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-19 11:46";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
 // The version used to live only in the Games table Screenshot header:
 // invisible in the Cores view, in grid mode, and with the Screenshot
 // column hidden (Syl, 2026-12-16: "je vois plus le numéro de version").
