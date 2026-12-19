@@ -467,13 +467,13 @@
   body.coresbatch .cb-gridgroup{margin:0;padding:0}
   body.coresbatch .cb-gridgroup .cv-grid{padding:12px 0 18px}
   body.coresbatch .cb-gridhead{position:sticky;top:calc(var(--cb-sticky-top,54px) - 1px);z-index:29;background:var(--panel2);font-weight:600;padding:8px 10px;border-top:2px solid var(--line);box-shadow:0 1px 0 var(--line);margin:0}
-  /* Mobile table: .tablewrap scrolls horizontally, so it is the
-     sticky scrollport -- a sticky group title with a viewport-sized
-     top offset gets pushed that far down inside the wrap, over the
-     section's first core row (Syl, 2026-12-19). Column headers are
-     already static on mobile; group titles follow. Grid heads sit
+  /* Mobile table: .tablewrap is the scrollport in both axes and
+     sticks under the toolbar, so the column header sticks at its
+     top and the group title sticks right under that header --
+     a viewport-sized top offset inside the wrap would push them
+     down over the first rows (Syl, 2026-12-19). Grid heads sit
      outside any scroll wrap and keep sticking under the toolbar. */
-  @media (max-width:860px){body.coresbatch tr.cb-group td{position:static}}
+  @media (max-width:860px){body.coresbatch tr.cb-group td{top:calc(var(--mobile-thead-h,31px) - 1px)}}
   body.coresbatch .cv-card{position:relative}
   body.coresbatch .cv-card.cb-selected{border-color:var(--accent)}
   body.coresbatch .cb-cardcheck{position:absolute;top:16px;left:16px;z-index:2;width:18px;height:18px;margin:0;cursor:pointer}
@@ -952,8 +952,14 @@
     body{-webkit-text-size-adjust:100%}
     select,input[type=search],input[type=email]{font-size:16px}
     .head,section,footer,.filters{min-width:0}
-    .tablewrap{overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}
-    thead th{position:static}
+    /* Sticky table headers on mobile too (Syl, 2026-12-19): the
+       wrap scrolls in both axes, sticks under the (variable-height)
+       toolbar and fills the rest of the viewport; the header row
+       sticks at the top of the wrap. --mobile-toolbar-h is synced
+       from the visible toolbar by syncMobileTableTop(). */
+    .tablewrap{overflow:auto;-webkit-overflow-scrolling:touch;max-width:100%;position:sticky;top:var(--mobile-toolbar-h,90px);z-index:25;max-height:calc(100vh - var(--mobile-toolbar-h,90px));max-height:calc(100dvh - var(--mobile-toolbar-h,90px))}
+    thead th{position:sticky;top:0}
+    body.coresbatch #cv-body thead th{top:0}
     table{min-width:680px;font-size:14px}
     th,td{padding:6px 8px}
     .snap-h,.snap-v{max-width:155px}
@@ -1810,10 +1816,22 @@ function cbGroupKey(e){
     default: return ((CORES[e.pid] || {}).u || "").slice(0, 4) || "Unknown year";
   }
 }
+function syncMobileTableTop(){
+  const coreOpen = $("coreview") && !$("coreview").hidden;
+  const tb = coreOpen ? $("cv-toolbar") : $("toolbar");
+  const th = document.querySelector(coreOpen ? "#cv-body thead th" : "#tablewrap thead th");
+  if (tb) document.documentElement.style.setProperty("--mobile-toolbar-h", tb.getBoundingClientRect().height + "px");
+  if (th) document.documentElement.style.setProperty("--mobile-thead-h", th.getBoundingClientRect().height + "px");
+}
+window.addEventListener("resize", syncMobileTableTop);
 function cbSyncStickyTop(){
+  syncMobileTableTop();
   const tb = $("cv-toolbar"), th = document.querySelector("#cv-body thead th");
   if (!tb) return;
-  const headH = th && getComputedStyle(th).position === "sticky" ? th.getBoundingClientRect().height : 0;
+  /* Desktop group titles stick under toolbar + column header;
+     on mobile the wrap is the scrollport, so --cb-sticky-top
+     (grid heads) is the toolbar height alone. */
+  const headH = th && window.innerWidth > 860 ? th.getBoundingClientRect().height : 0;
   document.documentElement.style.setProperty("--cb-sticky-top", (tb.getBoundingClientRect().height + headH) + "px");
 }
 function cbRescueSortSel(){   // keep the real Sort by select alive across cv-body re-renders
@@ -2808,6 +2826,7 @@ function apply(){
   </tr>`;
   }).join(""); }
   syncFilterUI();
+  syncMobileTableTop();
 }
 
 // ---- Active-filter visibility (Syl, 2026-11-24): highlight the controls
@@ -3905,20 +3924,26 @@ async function openGameOptions(r, coreContext = null){
         dmBox = panel.querySelector("[data-godisplaymodes]"),
         subBox = panel.querySelector("[data-gosub]"),
         saveBtn = panel.querySelector("[data-gosave]");
-  /* Display Modes under DIP (Syl, 2026-12-16), admin only while
-     reworked. Core-level video.json draft, shared mechanism with
-     the core-page popup through the pilot bridges. The section is
-     a closed-by-default accordion; hover/focus previews directly
-     in the Pocket / monitor screen at right, and leaving the mode
-     list restores the original screenshot. */
+  /* Display Modes in General whole-core Settings only (Syl,
+     2026-12-19), admin only while reworked. It is not shown in a
+     game's Settings, whether opened from the game or selected
+     from a core's Settings list. Core-level video.json draft,
+     shared mechanism with the core-page popup through the pilot
+     bridges. The section is a closed-by-default accordion;
+     hover/focus previews directly in the Pocket / monitor screen
+     at right, and leaving the mode list restores the original
+     screenshot. A draft made in General is preserved when
+     switching entries, but only General can save it. */
   const dmDrafts = new Map();
   let dmLoadToken = 0, dmPreviewToken = 0;
   const dmCoreId = () => activeEntry.coreDir || activeEntry.core;
+  const dmAllowed = () => !!activeEntry?._general;
   const dmDraft = () => dmDrafts.get(dmCoreId()) || null;
   const dmTotal = d => d && d.state ? d.active.size + d.state.unknownCount : 0;
   const dmIsDirty = d => !!d && !!d.state && ((d.state.inferred && d.touched)
     || d.active.size !== d.original.size || [...d.active].some(id => !d.original.has(id)));
   const applyDmPreview = () => {
+    if (!dmAllowed()) return;
     const d = dmDraft(), img = visual.querySelector(".go-shot");
     if (!img || !d || d.previewId == null) return;
     img.dataset.dmMode = "0x" + d.previewId.toString(16).padStart(2, "0");
@@ -3948,7 +3973,7 @@ async function openGameOptions(r, coreContext = null){
     if (render) renderControls();
   };
   const previewDm = async mode => {
-    const d = dmDraft(); if (!d || !d.open || !mode) return;
+    const d = dmDraft(); if (!dmAllowed() || !d || !d.open || !mode) return;
     d.previewId = mode.id; d.previewCls = mode.cls;
     dmBox.querySelectorAll(".pp-dmrow").forEach(row =>
       row.classList.toggle("previewing", Number(row.dataset.godm) === mode.id));
@@ -3987,7 +4012,7 @@ async function openGameOptions(r, coreContext = null){
     });
   };
   const renderDmSection = () => {
-    if (!(typeof IS_ADMIN !== "undefined" && IS_ADMIN) || typeof window.pilotDisplayModesState !== "function"){
+    if (!dmAllowed() || !(typeof IS_ADMIN !== "undefined" && IS_ADMIN) || typeof window.pilotDisplayModesState !== "function"){
       clearDmPreview(false); dmBox.innerHTML = ""; return;
     }
     const d = dmDraft();
@@ -4084,8 +4109,8 @@ async function openGameOptions(r, coreContext = null){
   };
   const loadDm = async entry => {
     const token = ++dmLoadToken;
-    if (!(typeof IS_ADMIN !== "undefined" && IS_ADMIN) || typeof window.pilotDisplayModesState !== "function"){
-      dmBox.innerHTML = ""; return;
+    if (!entry._general || !(typeof IS_ADMIN !== "undefined" && IS_ADMIN) || typeof window.pilotDisplayModesState !== "function"){
+      clearDmPreview(false); dmBox.innerHTML = ""; return;
     }
     const coreId = entry.coreDir || entry.core;
     let d = dmDrafts.get(coreId);
@@ -4172,7 +4197,8 @@ async function openGameOptions(r, coreContext = null){
       || JSON.stringify(controlNames) !== JSON.stringify(savedNames);
     const dipsDirty = JSON.stringify(dipMap) !== JSON.stringify(savedDips);
     const settingsDirty = controlsDirty || dipsDirty || resetRequested;
-    const dmD = dmDraft(), dmDirty = dmIsDirty(dmD), dmOver = dmDirty && dmTotal(dmD) > 16;
+    const dmD = activeEntry._general ? dmDraft() : null,
+          dmDirty = dmIsDirty(dmD), dmOver = dmDirty && dmTotal(dmD) > 16;
     const dirty = settingsDirty || dmDirty;
     const needsInstance = (activeEntry.input?.[1] === 2 || activeEntry.interact?.[1] === 2);
     const canWrite = !!(cardState && cardState.mounted && !cardState.legacy
@@ -4422,7 +4448,7 @@ async function openGameOptions(r, coreContext = null){
       closeMappingWindow(false);
       return;
     }
-    const dm = dmDraft();
+    const dm = activeEntry._general ? dmDraft() : null;
     const signature = JSON.stringify([activeEntry._id, mapWindow.left, mapWindow.right,
       mapWindow.selected, mapWindow.status, currentR.title, currentR.snap || currentR.tsnap,
       authorItems.map(item => item.name), controlAssign, controlNames,
@@ -4739,7 +4765,7 @@ async function openGameOptions(r, coreContext = null){
       || JSON.stringify(controlNames) !== JSON.stringify(savedNames);
     const dipsDirtySave = resetRequested || JSON.stringify(dipMap) !== JSON.stringify(savedDips);
     const settingsDirtySave = controlsDirty || dipsDirtySave;
-    const dmD = dmDraft(), dmDirtySave = dmIsDirty(dmD);
+    const dmD = activeEntry._general ? dmDraft() : null, dmDirtySave = dmIsDirty(dmD);
     if (dmDirtySave){
       const newlyNeedsCore = dmD.state.modes.filter(m => m.needsCore && dmD.active.has(m.id) && !dmD.original.has(m.id));
       if (newlyNeedsCore.length && !(await askConfirm(
@@ -6542,7 +6568,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-19 11:14";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-19 11:20";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
 // The version used to live only in the Games table Screenshot header:
 // invisible in the Cores view, in grid mode, and with the Screenshot
 // column hidden (Syl, 2026-12-16: "je vois plus le numéro de version").
