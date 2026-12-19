@@ -7192,7 +7192,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-19 21:23";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-19 21:40";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
 // The version used to live only in the Games table Screenshot header:
 // invisible in the Cores view, in grid mode, and with the Screenshot
 // column hidden (Syl, 2026-12-16: "je vois plus le numéro de version").
@@ -8693,9 +8693,6 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   .pp-vermeta code{font-family:ui-monospace,Menlo,Consolas,monospace}
   .pp-verstate{color:var(--muted);font-size:12px;white-space:nowrap}
   .pp-verstate.on{color:var(--ok);font-weight:600}
-  .pp-includealts{display:flex;gap:8px;align-items:center;font-size:14px;font-weight:600;line-height:1.45;margin:12px 0 0;cursor:pointer}
-  .pp-includealts input{flex:none}
-  .pp-includealts:has(input:disabled){color:var(--muted);cursor:default}
   .pp-versechead{color:var(--muted);font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;margin:10px 0 2px}
   .pp-versechead:first-child{margin-top:2px}
   /* Install / Remove mode first, checkboxes second, one Confirm
@@ -16313,11 +16310,11 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
         const mode = modeSwitch.mode;
         intro.textContent = mode === "remove"
           ? (format === "neo"
-            ? "Remove mode: Confirm removes the .neo/.mlz file from the card. The Darksoft folder stays."
-            : "Remove mode: Confirm removes the Darksoft folder from the card. The .neo/.mlz file stays.")
+            ? "Confirm removes the .neo/.mlz file. The Darksoft folder stays."
+            : "Confirm removes the Darksoft folder. The .neo/.mlz file stays.")
           : (format === "neo"
-            ? "Install mode: Confirm installs the .neo/.mlz file again. The Darksoft folder stays."
-            : "Install mode: Confirm installs the Darksoft folder again. The .neo/.mlz file stays.");
+            ? "Confirm installs the .neo/.mlz file again. The Darksoft folder stays."
+            : "Confirm installs the Darksoft folder again. The .neo/.mlz file stays.");
         go.textContent = "Confirm " + mode + " " + label;
         go.classList.toggle("danger", mode === "remove");
       };
@@ -16377,26 +16374,6 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     } finally { btn.disabled = false; }
   }
 
-  // Include alternative variants (Syl, 2026-12-18): one persistent
-  // preference in the Install/Manage popup. Unset keeps the old
-  // behaviour (alternatives selected on a fresh install, absent
-  // versions unselected in Manage); an explicit choice then applies
-  // to absent alternatives in both cases. Installed alternatives
-  // are never deselected by this option, so Remove is unaffected.
-  const INCLUDE_ALTS_KEY = "padb_include_alternatives";
-  function includeAltsPref(){
-    try {
-      const v = localStorage.getItem(INCLUDE_ALTS_KEY);
-      return v === "1" ? true : v === "0" ? false : null;
-    } catch (e) { return null; }
-  }
-  function setIncludeAltsPref(value){
-    try { localStorage.setItem(INCLUDE_ALTS_KEY, value ? "1" : "0"); } catch (e) {}
-  }
-  function includeAltsInitially(anyInstalled){
-    const pref = includeAltsPref();
-    return pref === null ? !anyInstalled : pref;
-  }
   function alternativeOfEntry(entry, v){
     // Dig Dug/Pooyan and System C were classified main before
     // 2026-12-18 because only _alternatives was recognised.
@@ -16537,27 +16514,23 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       let step = scopedCore ? "versions" : "core";
       // Per-core, per-mode selection, kept while going back and
       // forth and while switching Install / Remove: the two modes
-      // never share checked boxes. Install starts with the absent
-      // variants to add (every main variant on a fresh core, whose
-      // choice was explicit; absent alternatives follow the
-      // option); installed copies are only checked by hand, to
-      // repair them. Remove starts empty.
+      // never share checked boxes. On a core with no copy installed,
+      // Install starts with main variants checked and alternatives
+      // unchecked. Once a copy is installed, Install starts empty:
+      // additions and repairs are checked by hand. Remove always
+      // starts empty.
       const selectionByCore = new Map(cores.map(core => {
         const coreStates = states.filter(x => x.coreId === core.coreId);
         const anyInstalled = coreStates.some(x => x.installed);
-        const includeAlts = includeAltsInitially(anyInstalled);
         return [core.coreId, {
-          install: new Set(coreStates
-            .filter(x => !x.installed && (anyInstalled
-              ? (x.alt && includeAlts)
-              : (!x.alt || includeAlts)))
-            .map(x => x.v.set)),
+          install: new Set(anyInstalled ? []
+            : coreStates.filter(x => !x.installed && !x.alt)
+              .map(x => x.v.set)),
           remove: new Set(),
         }];
       }));
       const modeByCore = new Map(cores.map(core => [core.coreId, "install"]));
-      const touchedCores = new Set();
-      let altOption = null, modeSwitch = null;
+      let modeSwitch = null;
       const coreStates = () => states.filter(x => x.coreId === selectedCoreId);
       const currentMode = () => modeByCore.get(selectedCoreId) || "install";
       const selectedStates = () => coreStates()
@@ -16580,19 +16553,6 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
         go.textContent = "Confirm " + mode + (n ? " (" + n + ")" : "");
         go.classList.toggle("danger", mode === "remove");
         go.disabled = !n;
-        if (altOption && altOption.isConnected){
-          const lab = altOption.closest(".pp-includealts");
-          if (lab) lab.hidden = mode === "remove";
-          const absentAlts = coreStates().filter(x => x.alt && !x.installed);
-          const selectedAbsent = absentAlts.filter(x =>
-            selectionByCore.get(selectedCoreId).install.has(x.v.set));
-          altOption.checked = absentAlts.length
-            ? selectedAbsent.length === absentAlts.length
-            : includeAltsPref() !== false;
-          altOption.indeterminate = selectedAbsent.length > 0
-            && selectedAbsent.length < absentAlts.length;
-          altOption.disabled = !absentAlts.length;
-        }
         const summary = pop.body.querySelector(".pp-protosummary");
         if (summary){
           const core = cores.find(c => c.coreId === selectedCoreId);
@@ -16701,56 +16661,15 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
         }, mode);
         const intro = document.createElement("div"); intro.className = "pp-note";
         intro.textContent = mode === "remove"
-          ? "Remove mode: only installed variants can be checked. "
-            + "Removing a copy deletes only that copy's instance JSON and ROM. "
-            + "A ROM shared by another installed core is kept. The core stays."
-          : "Install mode: check variants to install. "
-            + "Checking an installed variant repairs it. "
-            + "Only the variants available on " + core.coreId + " are listed.";
+          ? "Check variants to remove. Only this core's copy is removed. The core stays."
+          : "Check variants to install. Checking an installed variant repairs it.";
         pop.body.append(stepEl, modeSwitch.el, intro);
         if (!coreThere && mode === "install"){
           const ask = document.createElement("div"); ask.className = "pp-corefirstask";
-          ask.textContent = "This core is not installed yet. Confirm install will install "
-            + core.label + " first, then the checked variants.";
+          ask.textContent = "The core will be installed first.";
           pop.body.appendChild(ask);
         }
-        if (!touchedCores.has(core.coreId)){
-          const anyInstalled = list.some(x => x.installed);
-          const includeAlts = includeAltsInitially(anyInstalled);
-          const selected = selectionByCore.get(core.coreId).install;
-          for (const state of list)
-            if (state.alt && !state.installed){
-              if (includeAlts) selected.add(state.v.set);
-              else selected.delete(state.v.set);
-            }
-        }
         const altStates = list.filter(x => x.alt);
-        altOption = null;
-        if (altStates.length){
-          const lab = document.createElement("label");
-          lab.className = "pp-includealts";
-          altOption = document.createElement("input");
-          altOption.type = "checkbox";
-          altOption.dataset.includeAlternatives = "1";
-          altOption.setAttribute("aria-label", "Include alternative variants");
-          const text = document.createElement("span");
-          text.textContent = "Include alternative variants (" + altStates.length + ")";
-          lab.append(altOption, text);
-          pop.body.appendChild(lab);
-          altOption.addEventListener("change", () => {
-            setIncludeAltsPref(altOption.checked);
-            const selected = selectionByCore.get(core.coreId).install;
-            for (const state of altStates)
-              if (!state.installed){
-                if (altOption.checked) selected.add(state.v.set);
-                else selected.delete(state.v.set);
-              }
-            touchedCores.add(core.coreId);
-            for (const other of cores)
-              if (other.coreId !== core.coreId) touchedCores.delete(other.coreId);
-            renderVersionStep();
-          });
-        }
         const wrap = document.createElement("div"); wrap.className = "pp-protoversions";
         const ordered = altStates.length
           ? [...list.filter(x => !x.alt), ...altStates] : list;
@@ -16798,7 +16717,6 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
           cb.addEventListener("change", () => {
             const set = selectionByCore.get(core.coreId)[mode];
             if (cb.checked) set.add(state.v.set); else set.delete(state.v.set);
-            touchedCores.add(core.coreId);
             sync();
           });
         }
@@ -16867,10 +16785,11 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   // --- Popup versions (Syl, 2026-12-14) ---------------------------
   // Mode Install / Remove en haut, cases ensuite, un seul Confirm
   // en bas (Syl, 2026-12-19, replacing the two opposite buttons
-  // sharing one selection that he kept mixing up). Install starts
-  // with the absent variants to add checked; Remove starts empty
-  // and only installed variants can be checked there. The two
-  // modes keep separate selections. Region/revision (label) +
+  // sharing one selection that he kept mixing up). On a fresh
+  // install, main variants start checked and alternatives start
+  // unchecked; in Manage, Install starts empty. Remove always
+  // starts empty and only installed variants can be checked there.
+  // The two modes keep separate selections. Region/revision (label) +
   // setname affiches. Une seule version : meme popup, sans coche,
   // le mode et Confirm suffisent. Neo Geo formats use the same
   // mode + Confirm popup, one format at a time.
@@ -17010,21 +16929,16 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       const go = document.createElement("button");
       go.type = "button"; go.className = "pp-vergo pp-verinstall pp-confirm";
       pop.acts.append(go);
-      let boxes = [], altOption = null, introEl = null;
+      let boxes = [], introEl = null;
       const altStates = states.filter(x => x.alt);
       // One selection per mode, never shared (Syl, 2026-12-19):
-      // Install starts with the absent variants to add — main
-      // variants on a fresh install, absent alternatives following
-      // the persistent option — while installed variants are only
-      // checked by hand, to repair them. Remove starts empty, so
-      // Confirm can never remove a variant nobody checked in
-      // Remove mode.
+      // fresh Install starts with main variants checked and
+      // alternatives unchecked. Manage starts empty, so additions
+      // and repairs are checked by hand. Remove starts empty, so
+      // Confirm can never remove a variant nobody checked there.
       const selection = {
-        install: new Set(states
-          .filter(x => !x.installed && (anyInstalled
-            ? (x.alt && includeAltsInitially(true))
-            : (!x.alt || includeAltsInitially(false))))
-          .map(x => x.v)),
+        install: new Set(anyInstalled ? []
+          : states.filter(x => !x.installed && !x.alt).map(x => x.v)),
         remove: new Set(),
       };
       const modeSwitch = installModeSwitch(anyInstalled && !coreOnly, () => sync());
@@ -17046,49 +16960,17 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
         if (introEl){
           introEl.textContent = coreOnly
             ? (anyInstalled
-              ? "Install mode: this game is built into the core, so it is installed. Confirm repairs the core. To remove the game, remove the core from its core page."
-              : "Install mode: this game is built into the core. Confirm installs the core; no ROM is needed.")
+              ? "This game is built into the core. Confirm repairs the core. To remove the game, remove the core from its core page."
+              : "This game is built into the core. Confirm installs the core; no ROM is needed.")
             : mode === "remove"
             ? (single
-              ? "Remove mode: Confirm removes this variant from the card. The core stays."
-              : "Remove mode: only installed variants can be checked. Check the variants to remove. The core stays.")
+              ? "Confirm removes this variant. The core stays."
+              : "Check variants to remove. The core stays.")
             : single
             ? (anyInstalled
-              ? "Install mode: Confirm installs this variant again. Switch to Remove to remove it. The core stays."
-              : "Install mode: Confirm installs this variant.")
-            : anyInstalled
-            ? "Install mode: check variants to install. Checking an installed variant repairs it."
-            : altStates.length
-            ? introEl.textContent
-            : "Install mode: all variants are checked. Uncheck any you do not want to install.";
-        }
-        if (altOption){
-          const lab = altOption.closest(".pp-includealts");
-          if (lab) lab.hidden = mode === "remove";
-          const absentAlts = boxes.filter(x => x.alt && !x.installed);
-          const selectedAbsent = absentAlts.filter(x => selection.install.has(x.v));
-          altOption.checked = absentAlts.length
-            ? selectedAbsent.length === absentAlts.length
-            : includeAltsPref() !== false;
-          altOption.indeterminate = selectedAbsent.length > 0
-            && selectedAbsent.length < absentAlts.length;
-          altOption.disabled = !absentAlts.length;
-        }
-        if (introEl && mode === "install" && !single && !anyInstalled && altStates.length){
-          const absentAlts = boxes.filter(x => x.alt && !x.installed);
-          const selectedAbsent = absentAlts.filter(x => selection.install.has(x.v)).length;
-          const hasMain = states.some(x => !x.alt);
-          introEl.textContent = selectedAbsent === absentAlts.length
-            ? (hasMain
-              ? "Install mode: main and alternative variants are checked. Uncheck any you do not want to install."
-              : "Install mode: alternative variants are checked. Uncheck any you do not want to install.")
-            : selectedAbsent === 0
-              ? (hasMain
-                ? "Install mode: main variants are checked. Alternative variants are not checked."
-                : "Install mode: alternative variants are not checked.")
-              : (hasMain
-                ? "Install mode: main variants and some alternative variants are checked. Uncheck any you do not want to install."
-                : "Install mode: some alternative variants are checked. Uncheck any you do not want to install.");
+              ? "Confirm installs this variant again. The core stays."
+              : "Confirm installs this variant.")
+            : "Check variants to install. Checking an installed variant repairs it.";
         }
       };
       const render = () => {
@@ -17096,28 +16978,6 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
         const intro = document.createElement("div"); intro.className = "pp-note";
         introEl = intro;
         pop.body.append(modeSwitch.el, intro);
-        altOption = null;
-        if (!single && altStates.length){
-          const lab = document.createElement("label");
-          lab.className = "pp-includealts";
-          altOption = document.createElement("input");
-          altOption.type = "checkbox";
-          altOption.dataset.includeAlternatives = "1";
-          altOption.setAttribute("aria-label", "Include alternative variants");
-          const text = document.createElement("span");
-          text.textContent = "Include alternative variants (" + altStates.length + ")";
-          lab.append(altOption, text);
-          pop.body.appendChild(lab);
-          altOption.addEventListener("change", () => {
-            setIncludeAltsPref(altOption.checked);
-            for (const box of boxes)
-              if (box.alt && !box.installed){
-                if (altOption.checked) selection.install.add(box.v);
-                else selection.install.delete(box.v);
-              }
-            sync();
-          });
-        }
         const list = document.createElement("div"); list.className = "pp-updlist pp-verlist";
         pop.body.appendChild(list);
         const ordered = altStates.length && !single
