@@ -1012,7 +1012,13 @@
     .titlerow h1{order:3;flex:0 0 100%}
     header .sub{order:4;flex:0 0 100%}
   }
-  body.no-fsa .pilot-rowact,body.no-fsa .pilot-cvbox{display:none!important}
+  /* No File System Access (Safari, mobile): SD actions cannot
+     run, but Settings stays consultable read-only under the
+     game title (Syl, 2026-12-19). Hide only Install/Manage,
+     folder/.neo and the Installed label; games without options
+     keep no empty action block. */
+  body.no-fsa .pilot-rowact:not(.pilot-rowact-opts),body.no-fsa .pilot-cvbox{display:none!important}
+  body.no-fsa .pilot-rowact .pilot-installed,body.no-fsa .pilot-rowact .pilot-rowbtn{display:none!important}
 </style>
 </head>
 <body>
@@ -6531,7 +6537,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-19 10:57";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-19 11:00";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
 // The version used to live only in the Games table Screenshot header:
 // invisible in the Cores view, in grid mode, and with the Screenshot
 // column hidden (Syl, 2026-12-16: "je vois plus le numéro de version").
@@ -15367,6 +15373,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       b._folder = fb;
       const line = document.createElement("div"); line.className = "pilot-rowline";
       const optBtn = tdTitle.querySelector(".gameopts-btn");
+      if (optBtn) act.classList.add("pilot-rowact-opts");
       b._opts = optBtn || null;
       line.appendChild(b);
       line.appendChild(fb);
