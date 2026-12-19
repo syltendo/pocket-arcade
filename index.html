@@ -6307,6 +6307,7 @@ async function scanCardInner(picked){
     addEv(romEv, k, ss && ss.size === 1 ? [...ss][0] : null, path, dir);
   };
   const jsonEv = {};   // dossierPlateforme -> {names, count} des JSON d'instance
+  const openIceEv = {}; // dossierPlateforme -> Map(part -> path), les 3 images Open Ice
   const corePlat = {}; // coreId -> dossiers de plateforme où son dossier Assets apparaît
   const neoGames = DATA
     .filter(r => (r.platforms || []).some(p => ["neogeo", "neomillie"].includes(pidOfString(p))))
@@ -6356,6 +6357,18 @@ async function scanCardInner(picked){
       }
       const rm = name.match(/^(.+)\.[a-z0-9]+$/i);
       if (rm && !/\.(json|neo|mlz)$/i.test(name)) noteRom(rm[1].toLowerCase(), path);
+      // Open Ice has no single <set> image: its core loads three
+      // exact streams from the platform common/ folder. Collect
+      // them by platform folder; resolution below requires all
+      // three plus the instance JSON in that same folder, so a
+      // partial copy or stray streams elsewhere prove nothing
+      // (Syl, 2026-12-18).
+      const oi = name.match(/^openice-(program|graphics|sound)\.bin$/i);
+      if (oi && seg.length === 4 && seg[2].toLowerCase() === "common") {
+        const p = seg[1].toLowerCase();
+        const parts = openIceEv[p] || (openIceEv[p] = new Map());
+        if (!parts.has(oi[1].toLowerCase())) parts.set(oi[1].toLowerCase(), path);
+      }
     } else if (inCommon) { if (set2key[name.toLowerCase()]) note(name.toLowerCase(), path, true); else noteTitle(name, path, true); }
     scanTick();
   }
@@ -6369,7 +6382,9 @@ async function scanCardInner(picked){
     // Core-only games are resolved from the core folder below;
     // stray ROM/JSON evidence must not install them on its own.
     if (coreOnlyGame(r)) continue;
-    if (!romEv[k] && !neoEv[k]) continue;
+    const openIceAnywhere = r.set === "openice" &&
+      Object.values(openIceEv).some(parts => parts.size === 3);
+    if (!romEv[k] && !neoEv[k] && !openIceAnywhere) continue;
     // Nom d'instance reconstruit depuis le label (Flashgal
     // (set 1).json, Syl 2026-12-15) + variantes Euro/Europe,
     // comme versionJsonTitles cote pilote.
@@ -6395,16 +6410,32 @@ async function scanCardInner(picked){
       for (const f of folders) {
         const neo = neoEv[k] && neoEv[k][f];
         if (neo) { found.add(k); notePath(k, null, neo[0].path); break; }
-        const roms = romEv[k] && romEv[k][f];
-        if (!roms) continue;
+        const roms = (romEv[k] && romEv[k][f]) || [];
+        // Only the declared platform folder (db pid or a real
+        // platform_id from cores.json) can carry Open Ice; a core
+        // folder discovered under some other Assets folder cannot
+        // make stray streams there count.
+        const openIceFolder = f === dbPid || csEntries.some(c =>
+          (c.p || []).some(p => String(p).toLowerCase() === f));
+        const openIceParts = r.set === "openice" && openIceFolder ? openIceEv[f] : null;
+        const openIceComplete = !!(openIceParts &&
+          ["program", "graphics", "sound"].every(part => openIceParts.has(part)));
+        if (!roms.length && !openIceComplete) continue;
         const je = jsonEv[f];
         const jsonThere = !!(je && titles.some(t => je.names.has(t)));
         const vsNes = dbPid === "nes" && roms.some(ev => /\.nes$/i.test(ev.path)) && cs.some(cid => coresOn.has(cid));
         const jsonless = ((!je || !je.count) || vsNes) && cs.some(cid => coresOn.has(cid));
         const darksoft = (dbPid === "neogeo" || dbPid === "neomillie") && roms.some(ev => ev.dir);
-        if (!jsonThere && !jsonless && !darksoft) continue;
+        // The three Open Ice streams count only with the game's
+        // instance JSON in the same platform folder; the generic
+        // jsonless fallback must not install it from streams alone.
+        if (openIceComplete ? !jsonThere : (!jsonThere && !jsonless && !darksoft)) continue;
         found.add(k);
-        for (const ev of roms) {
+        const evidence = openIceComplete
+          ? [...roms, ...["program", "graphics", "sound"].map(part =>
+              ({ set: "openice", path: openIceParts.get(part) }))]
+          : roms;
+        for (const ev of evidence) {
           if (ev.set) (foundVers[k] || (foundVers[k] = new Set())).add(ev.set);
           // Meme set sur plusieurs cores (Donkey Kong Jr. obsidian +
           // ericlewis) : une entree par dossier plateforme, sinon la
@@ -6483,7 +6514,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-18 14:54";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-18 21:35";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
 // The version used to live only in the Games table Screenshot header:
 // invisible in the Cores view, in grid mode, and with the Screenshot
 // column hidden (Syl, 2026-12-16: "je vois plus le numéro de version").
