@@ -792,37 +792,33 @@
   .go-pocket .go-mouselab.active{fill:var(--accent)}
   .go-pocket .go-mouselab.available{fill:var(--text)}
   /* Arcade stick prototype (Syl, 2026-12-19): admin only. The
-     deck follows Syl's 8BitDo Arcade Stick reference: pale
-     rectangular case, segmented utility strip, P1/P2 buttons,
-     circular lever recess, dark button panel, staggered red
-     buttons and a broad blank wrist rest. The logical order is
+     deck geometry follows Syl's 8BitDo Arcade Stick reference,
+     but like the other pads it is drawn in outlines only: no
+     case, panel, button or branding fills. The logical order is
      the common docked mapping, not a cabinet panel. */
   .go-visualtoggle{flex-wrap:wrap;row-gap:0}
   .go-pocket.go-arcadestick{width:100%}
-  .go-pocket.go-arcadestick .go-lab{fill:#f4f1f4;font-size:18px}
-  .go-pocket.go-arcadestick .go-lab.go-stick-darklab{fill:#4a454c}
-  .go-pocket.go-arcadestick .go-lab.go-stick-system{fill:#4a454c;font-size:12px;font-weight:700}
-  .go-pocket.go-arcadestick .go-leader{stroke:#d8d2d8;opacity:.72}
-  .go-pocket .go-stickdeck{fill:#d9d4d9;stroke:#8f8a91;stroke-width:1.6}
-  .go-pocket .go-stickseam{fill:none;stroke:#aaa4aa;stroke-width:1.1}
-  .go-pocket .go-stickpanel{fill:#34343c;stroke:#24242b;stroke-width:1.1}
-  .go-pocket .go-sticklever{fill:#d9d4d9;stroke:#9a959c;stroke-width:1.3}
-  .go-pocket .go-sticklever.dust{fill:#2b2b30;stroke:#17171a}
-  .go-pocket .go-sticklever.ball{fill:#151517;stroke:#050506;stroke-width:1.5}
-  .go-pocket .go-stickhighlight{fill:#fff;opacity:.28;pointer-events:none}
-  .go-pocket .go-stickutility{fill:#242428;stroke:#555159;stroke-width:1.2}
-  .go-pocket .go-stickutility.green{fill:#35c759}.go-pocket .go-stickutility.yellow{fill:#ffd60a}.go-pocket .go-stickutility.blue{fill:#32ade6}
-  .go-pocket .go-stickdialmark{stroke:#d71920;stroke-width:2.4;stroke-linecap:round}
-  .go-pocket .go-stickmacro{fill:#17171a;stroke:#555159;stroke-width:1.4}
-  .go-pocket .go-stickbrand{fill:#a51f2d;font-size:21px;font-weight:800;text-anchor:middle}
+  .go-pocket.go-arcadestick .go-lab{fill:var(--text);font-size:18px}
+  .go-pocket.go-arcadestick .go-lab.go-stick-system{fill:var(--muted);font-size:12px;font-weight:700}
+  .go-pocket .go-stickdeck{fill:none;stroke:var(--go-line-strong);stroke-width:1.5}
+  .go-pocket .go-stickseam{fill:none;stroke:var(--go-line);stroke-width:1.1;opacity:.48}
+  .go-pocket .go-stickpanel{fill:none;stroke:var(--go-line);stroke-width:1.1}
+  .go-pocket .go-sticklever{fill:none;stroke:var(--go-line);stroke-width:1.3}
+  .go-pocket .go-sticklever.dust,.go-pocket .go-sticklever.ball{fill:none;stroke:var(--go-line-strong);stroke-width:1.5}
+  .go-pocket .go-stickutility{fill:none;stroke:var(--go-line);stroke-width:1.2}
+  .go-pocket .go-stickdialmark{stroke:var(--muted);stroke-width:2.4;stroke-linecap:round}
+  .go-pocket .go-stickmacro{fill:none;stroke:var(--go-line);stroke-width:1.4}
+  .go-pocket .go-stickbrand{fill:var(--muted);font-size:21px;font-weight:800;text-anchor:middle}
   .go-pocket .go-stickbrand.sub{font-size:13px;font-weight:700;letter-spacing:2px}
-  .go-pocket .go-stickbrandline{stroke:#a51f2d;stroke-width:1.2}
-  .go-pocket .go-stickmacrolab{fill:#8c1d2c;font-size:12px;font-weight:700;text-anchor:middle}
-  .go-pocket.go-arcadestick .go-btn.go-stickaction{fill:#cf102d;stroke:#8f0b20;stroke-width:2}
-  .go-pocket.go-arcadestick .go-btn.go-stickaction.empty{fill:#9c3542;opacity:.72}
-  .go-pocket.go-arcadestick .go-btn.go-stickaction:hover,.go-pocket.go-arcadestick .go-btn.go-stickaction:focus{stroke:#fff;stroke-width:2.6}
-  .go-pocket.go-arcadestick .go-btn.go-sticksystembtn{fill:#e7e2e7;stroke:#77717a;stroke-width:1.4}
-  .go-pocket .go-stickring{fill:none;stroke:rgba(255,255,255,.38);stroke-width:1.2;pointer-events:none}
+  .go-pocket .go-stickbrandline{stroke:var(--muted);stroke-width:1.2}
+  .go-pocket .go-stickmacrolab{fill:var(--muted);font-size:12px;font-weight:700;text-anchor:middle}
+  .go-pocket.go-arcadestick .go-btn.go-stickaction{fill:none;stroke:var(--go-line-strong);stroke-width:1.4}
+  .go-pocket.go-arcadestick .go-btn.go-stickaction.empty{opacity:.45}
+  .go-pocket.go-arcadestick .go-btn.go-sticksystembtn{fill:none;stroke:var(--go-line);stroke-width:1.4}
+  .go-pocket.go-arcadestick .go-btn.on{stroke:var(--accent);stroke-width:1.8}
+  .go-pocket.go-arcadestick .go-btn:hover,.go-pocket.go-arcadestick .go-btn:focus{stroke:var(--accent);stroke-width:2.2}
+  .go-pocket.go-arcadestick .go-btn.selected{stroke:var(--hl);stroke-width:2.6}
+  .go-pocket .go-stickring{fill:none;stroke:var(--go-line);stroke-width:1.2;opacity:.55;pointer-events:none}
   .go-pocket .go-sticknote{fill:var(--muted);font-size:14px;text-anchor:middle}
   @media (max-width:560px){.go-visualtoggle:has(button[data-govisualmode="arcadestick"]:not([hidden])){display:grid;grid-template-columns:1fr 1fr;width:100%}.go-visualtoggle:has(button[data-govisualmode="arcadestick"]:not([hidden])) button{font-size:11.5px;padding:5px 8px;border-radius:0}.go-visualtoggle:has(button[data-govisualmode="arcadestick"]:not([hidden])) button:nth-child(odd){border-left:1px solid var(--line)}.go-visualtoggle:has(button[data-govisualmode="arcadestick"]:not([hidden])) button:nth-child(-n+2){border-bottom:0}.go-visualtoggle:has(button[data-govisualmode="arcadestick"]:not([hidden])) button:first-child{border-radius:8px 0 0 0}.go-visualtoggle:has(button[data-govisualmode="arcadestick"]:not([hidden])) button:nth-child(2){border-radius:0 8px 0 0}.go-visualtoggle:has(button[data-govisualmode="arcadestick"]:not([hidden])) button:nth-child(3){border-radius:0 0 0 8px}.go-visualtoggle:has(button[data-govisualmode="arcadestick"]:not([hidden])) button:last-child{border-radius:0 0 8px 0}}
   /* Control names keep the Pocket rendered size: the pad SVG is 85%
@@ -3914,7 +3910,7 @@ function analogPadVisualSvg(r, c, mapOverride, selectedKey, renamedMap, displayR
 function arcadeStickVisualSvg(r, c, mapOverride, selectedKey, renamedMap, displayRatio){
   const map = mapOverride || Object.fromEntries(c.buttons);
   const renamed = renamedMap || {};
-  const lab = (key, x, y, anchor) => map[key] ? `<text class="go-lab rename${key === "Select" || key === "Start" ? " go-stick-system" : ["X", "R", "L", "B"].includes(key) ? " go-stick-darklab" : ""}${renamed[key] === map[key] ? " renamed" : ""}${selectedKey === key ? " selected" : ""}" data-go-key="${key}" tabindex="0" role="button" aria-label="Rename ${esc(map[key])}" x="${x}" y="${y}" text-anchor="${anchor}">${esc(map[key])}</text>` : "";
+  const lab = (key, x, y, anchor) => map[key] ? `<text class="go-lab rename${key === "Select" || key === "Start" ? " go-stick-system" : ""}${renamed[key] === map[key] ? " renamed" : ""}${selectedKey === key ? " selected" : ""}" data-go-key="${key}" tabindex="0" role="button" aria-label="Rename ${esc(map[key])}" x="${x}" y="${y}" text-anchor="${anchor}">${esc(map[key])}</text>` : "";
   const leader = (x1, y1, x2, y2, key) => `<line class="go-leader${key && selectedKey === key ? " selected" : ""}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`;
   const positions = { Y:"top-row first", X:"top-row second", R:"top-row third", L:"top-row fourth",
     B:"bottom-row first", A:"bottom-row second", C:"bottom-row third", Z:"bottom-row fourth",
@@ -3937,15 +3933,15 @@ function arcadeStickVisualSvg(r, c, mapOverride, selectedKey, renamedMap, displa
       : `<text class="go-screentitle" x="380" y="180">${esc(title)}</text>`)
     + `<path class="go-monitor-stand" d="M350 314h60l14 32h-88z"/>`
     + `<rect class="go-monitor-stand" x="285" y="346" width="190" height="10" rx="5"/>`
-    // 8BitDo Arcade Stick proportions (303 x 203 mm): pale
-    // rectangular case, utility strip, dark button panel and
-    // broad blank wrist rest.
+    // 8BitDo Arcade Stick proportions (303 x 203 mm): rectangular
+    // case, utility strip, button panel and broad blank wrist
+    // rest, all in outline only like the other pads.
     + `<rect class="go-stickdeck" data-go-stickmodel="8bitdo-arcade-stick" x="48" y="372" width="664" height="404" rx="18"/>`
     + `<rect class="go-stickseam" x="64" y="386" width="632" height="336"/>`
     + `<path class="go-stickseam" d="M64 426h228M64 466h632M64 692h632M292 386v306"/>`
     + `<path class="go-stickseam" d="M110 386v40M155 386v40M201 386v40M246 386v40"/>`
     // Segmented utility cluster: two rotary switches, then the
-    // green/yellow/blue function buttons of the reference model.
+    // three function buttons of the reference model.
     + `<circle class="go-stickutility" cx="87" cy="406" r="15"/><path class="go-stickdialmark" d="M87 406l-10-11"/>`
     + `<circle class="go-stickutility" cx="132" cy="406" r="15"/><path class="go-stickdialmark" d="M132 406v-15"/>`
     + `<circle class="go-stickutility green" data-go-stick-utility="green" cx="178" cy="406" r="15"/>`
@@ -3957,7 +3953,7 @@ function arcadeStickVisualSvg(r, c, mapOverride, selectedKey, renamedMap, displa
     + `<rect class="go-btn go-sticksystembtn${map.Start ? " on" : " empty"} swap${selectedKey === "Start" ? " selected" : ""}"${btnAttrs("Start")} x="250" y="434" width="38" height="16" rx="8"/>`
     + (map.Select ? lab("Select", 224, 463, "middle") : "")
     + (map.Start ? lab("Start", 269, 463, "middle") : "")
-    // Centre branding and the two large black P1/P2 buttons.
+    // Centre branding and the two large P1/P2 buttons.
     + `<text class="go-stickbrand" x="430" y="412">8BitDo</text>`
     + `<path class="go-stickbrandline" d="M386 422h88"/>`
     + `<text class="go-stickbrand sub" x="430" y="444">ARCADE STICK</text>`
@@ -3968,9 +3964,8 @@ function arcadeStickVisualSvg(r, c, mapOverride, selectedKey, renamedMap, displa
     + `<circle class="go-sticklever" cx="178" cy="579" r="82"/>`
     + `<circle class="go-sticklever dust" cx="184" cy="571" r="37"/>`
     + `<circle class="go-sticklever ball" cx="178" cy="579" r="35"/>`
-    + `<ellipse class="go-stickhighlight" cx="166" cy="565" rx="11" ry="6" transform="rotate(-25 166 565)"/>`
-    // Dark panel and staggered Vewlix-style red buttons: the
-    // first column sits lower, as on the 8BitDo model.
+    // Button panel and staggered Vewlix-style buttons: the first
+    // column sits lower, as on the 8BitDo model.
     + `<rect class="go-stickpanel" x="292" y="466" width="404" height="226"/>`
     + topKeys.map((key, i) => face(key, cols[i], topYs[i])).join("")
     + bottomKeys.map((key, i) => face(key, cols[i], bottomYs[i])).join("")
@@ -7196,7 +7191,7 @@ refreshCardUI();
 // Fail-open: if Supabase is unreachable, the site runs on the base data.
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-19 14:56";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-19 17:28";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
 // The version used to live only in the Games table Screenshot header:
 // invisible in the Cores view, in grid mode, and with the Screenshot
 // column hidden (Syl, 2026-12-16: "je vois plus le numéro de version").
