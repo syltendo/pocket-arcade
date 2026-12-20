@@ -7346,7 +7346,7 @@ refreshCardUI();
 // until corrections load (2026-12-20).
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-20 22:38";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-21 00:27";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
 // The version used to live only in the Games table Screenshot header:
 // invisible in the Cores view, in grid mode, and with the Screenshot
 // column hidden (Syl, 2026-12-16: "je vois plus le numéro de version").
@@ -21192,9 +21192,13 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     const coreInstalled = SD ? await coreState(core.coreId) : !!((typeof coreInstall === "function" && coreInstall(dbPid)) || {}).installed;
     if (myToken !== platTopToken) return;
     if (typeof COREVIEW === "undefined" || !COREVIEW || COREVIEW.pid !== dbPid) return;
-    box.classList.toggle("editable", !!(SD && coreInstalled));
+    const canSavePlatImg = !!(SD && coreInstalled);
+    box.classList.add("editable");
+    box.setAttribute("role", "button");
+    box.tabIndex = 0;
     try { const _ce = (typeof coreInfoMap === "function") ? coreInfoMap().get(dbPid) : null; box.classList.toggle("adminonly", !!(_ce && _ce.adminOnly)); } catch (e) {}
-    box.title = !SD ? "Pick the SD card to change the platform image" : coreInstalled ? "Change the platform image" : "Install this core to change the platform image";
+    box.title = canSavePlatImg ? "Change the platform image" : "Preview platform images";
+    box.setAttribute("aria-label", box.title);
     const pid = core.pid || dbPid;
     let shown = false;
     if (SD){
@@ -21211,12 +21215,19 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     }
     const hint = document.createElement("div");
     hint.className = "pilot-platimg-hint";
-    hint.textContent = !SD ? "Pick the SD card to change the image" : coreInstalled ? "✎ Change image" : "Install this core to change the image";
+    hint.textContent = canSavePlatImg ? "✎ Change image" : "✎ Preview images";
     box.appendChild(hint);
-    box.onclick = () => {
-      if (!SD){ const sdB = document.getElementById("pilot-sd"); if (sdB) sdB.click(); return; }
-      if (!coreInstalled) return;
-      openPlatImgPopup(dbPid, core);
+    const openPlatImg = () => openPlatImgPopup(dbPid, core, {
+      canSave: canSavePlatImg,
+      previewNote: !SD
+        ? "Preview only — pick your SD card to save a platform image."
+        : "Preview only — install this core to save a platform image."
+    });
+    box.onclick = openPlatImg;
+    box.onkeydown = e => {
+      if (e.key !== "Enter" && e.key !== " ") return;
+      e.preventDefault();
+      openPlatImg();
     };
     // Infos de plateforme : fichier carte + edition si le core est
     // installe ; sinon (core absent ou pas de SD) infos Library /
@@ -21532,20 +21543,31 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       btn.type = "button";
       btn.className = b.primary ? "pilot-imgpop-done" : "ask-cancel";
       btn.textContent = b.label;
+      btn.disabled = !!b.disabled;
+      if (b.title) btn.title = b.title;
       btn.addEventListener("click", async () => { if (!b.onClick || (await b.onClick()) !== false) dismiss(); });
       acts.appendChild(btn);
     }
     const collect = (msg, cls) => { batchLog(msg, cls); status.textContent = msg; };
     return { panel, body, acts, collect, dismiss };
   }
-  async function openPlatImgPopup(dbPid, core){
+  async function openPlatImgPopup(dbPid, core, opts = {}){
     const pid = core.pid || dbPid;
+    const canSave = opts.canSave !== undefined ? !!opts.canSave : !!SD;
     let editor = null;
     const { panel, body, collect } = openPilotPopup("Platform image", [
       { label: "Cancel" },
-      { label: "Save", primary: true, onClick: async () => { if (editor) await editor.save(); } }
+      { label: "Save", primary: true, disabled: !canSave,
+        title: canSave ? "" : (opts.previewNote || "Preview only — saving is unavailable."),
+        onClick: async () => { if (canSave && editor) await editor.save(); } }
     ]);
-    const shared = sharedCoresFor(pid);
+    if (!canSave){
+      const n = document.createElement("div");
+      n.className = "pp-note";
+      n.textContent = opts.previewNote || "Preview only — saving is unavailable.";
+      panel.insertBefore(n, body);
+    }
+    const shared = canSave ? sharedCoresFor(pid) : [];
     if (shared.length > 1){
       const installed = [];
       for (const id of shared) if (await coreState(id)) installed.push(id);
@@ -21559,17 +21581,17 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
         panel.insertBefore(n, body);
       }
     }
-    editor = await buildImageEditor(dbPid, core, body, collect, () => renderTopPlatImg(dbPid, core));
+    editor = await buildImageEditor(dbPid, core, body, collect, () => renderTopPlatImg(dbPid, core), canSave);
   }
   // Editeur d'image plateforme (popup) : apercu, galerie des images
   // disponibles, upload, reset vers l'image du repo du core.
-  async function buildImageEditor(dbPid, core, container, collect, onChange){
+  async function buildImageEditor(dbPid, core, container, collect, onChange, canSave = !!SD){
     const pid = core.pid || dbPid;
     const preview = document.createElement("div");
     container.appendChild(preview);
     const showBin = async () => {
       preview.innerHTML = "";
-      const bin = await readCardFile(["Platforms", "_images", pid + ".bin"]);
+      const bin = SD ? await readCardFile(["Platforms", "_images", pid + ".bin"]) : null;
       if (bin && bin.size === 171930){
         const cv = decodePlatBin(new Uint8Array(await bin.arrayBuffer()));
         cv.className = "pp-platimg";
@@ -21582,7 +21604,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
         preview.appendChild(im);
         const n = document.createElement("div");
         n.className = "pp-note";
-        n.textContent = bin ? "The image on the card has an unexpected size (" + bin.size + " B) — showing the Library image instead." : "No image on the card for this platform — showing the Library image.";
+        n.textContent = bin ? "The image on the card has an unexpected size (" + bin.size + " B) — showing the Library image instead." : SD ? "No image on the card for this platform — showing the Library image." : "Showing the Library image.";
         preview.appendChild(n);
       }
     };
@@ -21611,7 +21633,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     // (carte, Library, packs Pocket Sync), cliquer pour appliquer.
     const galHead = document.createElement("div");
     galHead.className = "pp-note";
-    galHead.textContent = "Platform images — click one to select it, then Save:";
+    galHead.textContent = canSave ? "Platform images — click one to select it, then Save:" : "Platform images — click one to preview it:";
     container.appendChild(galHead);
     const gal = document.createElement("div");
     gal.className = "pp-gal";
@@ -21629,7 +21651,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       return { cell, lb };
     };
     (async () => {
-      const cardBin = await readCardFile(["Platforms", "_images", pid + ".bin"]);
+      const cardBin = SD ? await readCardFile(["Platforms", "_images", pid + ".bin"]) : null;
       let cardBytes = null;
       if (cardBin && cardBin.size === 171930){
         cardBytes = new Uint8Array(await cardBin.arrayBuffer());
@@ -21707,7 +21729,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     const resetBtn = document.createElement("button");
     resetBtn.type = "button";
     resetBtn.textContent = "Reset to the core's original image";
-    resetBtn.title = "Preview the platform image shipped in the " + core.coreId + " release, then Save to apply it";
+    resetBtn.title = canSave ? "Preview the platform image shipped in the " + core.coreId + " release, then Save to apply it" : "Preview the platform image shipped in the " + core.coreId + " release";
     let resetCell = null, resetBytes = null;
     resetBtn.addEventListener("click", async () => {
       resetBtn.disabled = true;
@@ -21747,7 +21769,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     container.appendChild(btnrow);
     return {
       save: async () => {
-        if (!pending) return;
+        if (!canSave || !SD || !pending) return;
         await writeFile(SD, ["Platforms", "_images", pid + ".bin"], pending.bytes);
         // La liste des cores lit les images du dernier scan
         // (CARD_BIN_IMGS) : mettre a jour tout de suite, sous le
