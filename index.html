@@ -7055,6 +7055,15 @@ async function scanCardInner(picked){
     const ss = e.sets[k];
     addEv(romEv, k, ss && ss.size === 1 ? [...ss][0] : null, path, dir);
   };
+  // EXPRO02 jsonless : le .bin porte le titre exact auteur, et un
+  // titre (Gals Panic) est partage avec une fiche publique, donc
+  // l'index par titre generique l'ignore. Index exact, perimetre
+  // Assets/expro02/common/ seulement.
+  const expro2ver = {};
+  DATA.forEach(r => {
+    if (!(r.platforms || []).some(p => String(p).includes("EXPRO02"))) return;
+    (r.versions || []).forEach(v => { if (v.title) expro2ver[squish(v.title)] = { k: keyOf(r), set: v.set || null }; });
+  });
   const jsonEv = {};   // dossierPlateforme -> {names, count} des JSON d'instance
   const openIceEv = {}; // dossierPlateforme -> Map(part -> path), les 3 images Open Ice
   const corePlat = {}; // coreId -> dossiers de plateforme où son dossier Assets apparaît
@@ -7099,6 +7108,11 @@ async function scanCardInner(picked){
       // Title matching stays limited to zip/rom/nes; the custom
       // extensions count only on an exact MAME set stem, in the
       // game's platform folder, with its instance JSON (below).
+      if (/\.bin$/i.test(name) && seg.length === 4
+          && seg[1].toLowerCase() === "expro02" && seg[2].toLowerCase() === "common"){
+        const e = expro2ver[squish(name.replace(/\.bin$/i, ""))];
+        if (e) addEv(romEv, e.k, e.set, path);
+      }
       const m = name.match(/^(.+)\.(zip|rom|nes|stv|bin)$/i);
       if (m) {
         if (set2key[m[1].toLowerCase()]) note(m[1].toLowerCase(), path);
@@ -7148,6 +7162,9 @@ async function scanCardInner(picked){
       const dbPid = pidOfString(p);
       const csEntries = (CORES && CORES[dbPid] && CORES[dbPid].cs) || [];
       const cs = csEntries.map(c => c.i.toLowerCase());
+      // Admin-only core absent de cores.json public : le core
+      // reel reste requis pour le cas jsonless.
+      if (dbPid === "expro02" && !cs.length) cs.push("bazset.expro02");
       const folders = new Set([dbPid]);
       if (dbPid === "neogeo" || dbPid === "neomillie") folders.add("ng");
       // Vrai platform_id du core (cores.json cs[].p, derive de la
@@ -7266,7 +7283,7 @@ refreshCardUI();
 // until corrections load (2026-12-20).
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-20 01:18";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-20 18:17";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
 // The version used to live only in the Games table Screenshot header:
 // invisible in the Cores view, in grid mode, and with the Screenshot
 // column hidden (Syl, 2026-12-16: "je vois plus le numéro de version").
@@ -11154,6 +11171,72 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       return fail("Final B.Rap Boys ROM SHA-256 mismatch — not written. Wrong MAME set variant?");
     return out;
   }
+  // bazset EXPRO02 (admin-only, Syl 2026-12-20) : core jsonless,
+  // 34 variantes chargees depuis Assets/expro02/common/<titre exact>.bin.
+  // Le MRA auteur <set>.mra assemble le payload brut (index 0,
+  // exactement 0xB00000 octets) et porte le selecteur de carte en
+  // index 1 ; le fichier Pocket est l'en-tete EXP2 de 16 octets de
+  // l'auteur (exp2_wrap.py) + ce payload, 11 534 352 octets, SHA-256
+  // auteur verifie avant ecriture. Aucune image automatique.
+  const EXPRO02_SIZE = 11534352;
+  const EXPRO02_EXPECT = {
+    fantasia: ["6e1a21c2a05205d2abd5c20b64ee1aa0128d8f5c33a25b2e70fa447e1b000ef2", ["fantasia.zip"]],
+    fantasiaa: ["ec6254569b332ce0ea777ce20fe05310ea4ab4055885b54f40d82f2ce4a6e1a3", ["fantasiaa.zip", "fantasia.zip"]],
+    fantasiab: ["deabaf83acf799a5795ff7451c485b763eab6d5c8d78b30e8278d7b8c95f1128", ["fantasiab.zip", "fantasia.zip"]],
+    fantasian: ["ddce03d1d505d977eaf7f90404553167113bca1c9eeafae9122b27451078f5f5", ["fantasian.zip", "fantasia.zip"]],
+    fantsia2: ["2f8a36f51b3018119349ec1d0e0ae7261b5e1fd78739c5fbd54ed53d9b91013d", ["fantsia2.zip"]],
+    fantsia2a: ["e492fa422ba21acdb0ef1827bf40dd981e287286914d756dfed95cc0d41f511f", ["fantsia2a.zip", "fantsia2.zip"]],
+    fantsia2n: ["a5fc223e5146eee6d00ccc85038a2ee14990dd6a704c87a163ac1324e10e2d7a", ["fantsia2n.zip", "fantsia2.zip"]],
+    newfant: ["6951b9db32e6bf113c7c5bcaf0b94726aaa17824e9c35e0ae02c16adf790c87b", ["newfant.zip"]],
+    newfanta: ["cd2593a4e6ff05924e82001f0b106410939d7fe6f4bd31140b416c8fbc5feca4", ["newfanta.zip", "newfant.zip", "fantsy95.zip"]],
+    fantsy95: ["0a4db13c0109b25be4ecfea61c3030565b815f5471457b223c385fde7b9af679", ["fantsy95.zip", "newfant.zip"]],
+    hotnight: ["aa48c9d353837c635591467d7f566dd8d3df5cfefab91837dc377e3febb1f98c", ["hotnight.zip", "newfant.zip", "fantsy95.zip"]],
+    galsnew: ["456ce559612faf591b52f9a1567cd83690c2b80fde29c42fe736c2481e8c11f6", ["galsnew.zip", "galpanic.zip"]],
+    galsnewj: ["0ac994ca938735d25d38299e05da181f33a0c5d6fe5e5eb5e7ecb89894662cd1", ["galsnewj.zip", "galsnew.zip", "galpanic.zip"]],
+    galsnewk: ["ad47f0fe5f785b17c5f1e1205066bd5b89014cacc2f234a0e4d1dd310e764e00", ["galsnewk.zip", "galsnew.zip", "galpanic.zip"]],
+    galsnewt: ["1f28f1c14b92ff84c3e58715f236fba0222d9c4fc792e025d198691637b20ace", ["galsnewt.zip", "galsnew.zip", "galpanic.zip"]],
+    galsnewu: ["74e7b939300bc77a05c31f6f9cac5d7ccaa8ac68b0fef32cbae808005cba0554", ["galsnewu.zip", "galsnew.zip", "galpanic.zip"]],
+    missw96: ["e43a017a0755e06a38ca98a305530948527b9b476ce6be698ecd4ef41a7ee069", ["missw96.zip"]],
+    missw96a: ["4ac64a8cee3f4ef12f4f1890ac15946b0dbd816633dac9f5f096fa431a8a20a0", ["missw96a.zip", "missw96.zip"]],
+    missw96b: ["351958a9fa5eeac948226d57adb3afbb13f26100a0fc98beb566ea35ca067e95", ["missw96b.zip", "missw96.zip"]],
+    missw96c: ["6b88abe471d9edc885aa707c27768ca9f5332c5aacaf10e9856097dc18ac944f", ["missw96c.zip", "missw96.zip"]],
+    missmw96: ["b87282e708d4984ea03fb284e4a9d8846b4fcf28d6662c218edab1e4911fa84d", ["missmw96.zip", "missw96.zip"]],
+    missw02: ["22526d767791b5cb9df7e580e413f8f3f2a1b9b432c5a001bda9cb74c222e2e3", ["missw02.zip", "fantsia2.zip", "missw02d.zip", "wownfant.zip", "wownfanta.zip"]],
+    missw02d: ["937da21988879867aa1ab97ef8886d93a10fa31e6cbd1c90a5d6c32407c3c71b", ["missw02d.zip", "missw02.zip", "fantsia2.zip"]],
+    pgalvip: ["9197f466cf082d1f14787da4db2ed260834b81e095195d49207e5a8fd3738afb", ["pgalvip.zip", "galhustl.zip"]],
+    pgalvipa: ["9a0317928881af8284ffb3984f548fc3525bfa3b7df28dfcaf354fbc0175e28a", ["pgalvipa.zip", "pgalvip.zip", "galhustl.zip"]],
+    galhustl: ["9a03dff77a1bc03bb6f0676478490b34d492cc30f841fe8286932242b4a166a3", ["galhustl.zip", "pgalvip.zip"]],
+    galhustla: ["41eaa19a1323982cd52d1f5322b562c3cc38a6f3be7b2dc522bede93897e6006", ["galhustla.zip", "pgalvip.zip", "galhustl.zip"]],
+    smissw: ["a06c6f125717e2ad9fe41044d6283cf770712f9a8cc21f0c7478514f9be80abb", ["smissw.zip", "missw96.zip"]],
+    supmodel: ["f6b75b87b2960de3a7475fdcccceae910559b153a0925c9056c6fbec42d4cee6", ["supmodel.zip", "fantsy95.zip"]],
+    supmodl2: ["5fdf2c897f51b91a8d1f7adbc0b249e92725baf133b71c80f864708ddc0c7775", ["supmodl2.zip", "fantsia2.zip"]],
+    wownfant: ["24e4d5373c3a49c7fa42310c8cc873615e4ddc9179b5e08742605b247eea48a6", ["wownfant.zip", "fantsia2.zip", "missw02.zip"]],
+    wownfanta: ["3f2c9efb71587e602e60be115b3f4576f711dd9eaac460ff3af4ce5300ab89f7", ["wownfanta.zip", "wownfant.zip", "fantsia2.zip", "missw02.zip"]],
+    zipzap: ["4d4baec0dca3ac7f98cf7609af707ca5741002b3c5204422a2c4e5afef2b4349", ["zipzap.zip"]],
+    zipzapa: ["4e43a52c6b82490d2692d512164a7e6a4063935079d6682254fc3e0b737b201b", ["zipzapa.zip", "zipzap.zip"]]
+  };
+  function isExpro02Game(g){
+    return !!g && (g.platforms || []).some(p => String(p).includes("EXPRO02"));
+  }
+  function wrapExp2(payload, mraText, L){
+    const fail = msg => { if (L) L(msg, "err"); return null; };
+    if (!payload || payload.length !== 0xB00000)
+      return fail("Assembled EXPRO02 payload has the wrong size ("
+        + (payload ? payload.length.toLocaleString("en-US") : 0)
+        + " bytes, expected 11,534,336) — not written. Wrong MAME set variant?");
+    const m = String(mraText || "").match(/<rom\b[^>]*\bindex="1"[^>]*>([\s\S]*?)<\/rom>/i);
+    const parts = m ? [...m[1].matchAll(/<part\b[^>]*>([\s\S]*?)<\/part>/gi)] : [];
+    const hex = parts.length === 1 ? parts[0][1].replace(/[^0-9a-fA-F]/g, "") : "";
+    if (hex.length !== 2)
+      return fail("The EXPRO02 recipe does not carry exactly one board selector — not written.");
+    const selector = parseInt(hex, 16);
+    if ((selector & 0x30) || (selector & 0x0f) > 8)
+      return fail("The EXPRO02 board selector in the recipe is invalid — not written.");
+    const out = new Uint8Array(EXPRO02_SIZE);
+    out.set([0x45, 0x58, 0x50, 0x32, selector, 0x01, 0, 0, 0, 0xB0, 0, 0, 0, 0, 0, 0]);
+    out.set(payload, 16);
+    return out;
+  }
   // MRA embarque dans la release (HarpMudd, antongale, plasticbugs...) :
   // chercher un .mra dont le nom ou le zip declare correspond au jeu.
   function releaseMra(files, main, g){
@@ -14745,7 +14828,8 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       const profile = galaxianHwProfile(files, main.set);
       if (profile) romName = profile.title + ".rom";
     }
-    if (core.coreId.startsWith("bazset.") && main.title){
+    if (core.coreId === "bazset.EXPRO02" && main.title) romName = main.title + ".bin";
+    if (core.coreId.startsWith("bazset.") && core.coreId !== "bazset.EXPRO02" && main.title){
       // Certains builders bazset lisibles nomment la sortie par le
       // titre exact, sans recette <set>.rom (Rally2 : la variante
       // principale set:null herite gtmr2, mais l'auteur produit
@@ -15047,6 +15131,9 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
           expect = { ...(expect || {}), sizeExact: size, sizeMax: size };
         }
       }
+      if (core.coreId === "bazset.EXPRO02" && EXPRO02_EXPECT[main.set])
+        expect = { ...(expect || {}), sizeExact: EXPRO02_SIZE, sizeMax: EXPRO02_SIZE,
+                   sha256: EXPRO02_EXPECT[main.set][0] };
       // Sega Y Board : taille exacte depuis le manifeste auteur
       // (games.json racine, [titre, taille, sha256] par jeu).
       const yManKey = [...files.keys()].find(k => k.toLowerCase() === "games.json");
@@ -15090,13 +15177,16 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       const sizeBad = expect && ((expect.sizeExact && f.size !== expect.sizeExact) || (expect.sizeMax && f.size > expect.sizeMax));
       const md5Bad = !sizeBad && expect && expect.md5
         && md5hex(new Uint8Array(await f.arrayBuffer())) !== expect.md5.toLowerCase();
-      if (!sizeBad && !md5Bad){
+      const shaBad = !sizeBad && !md5Bad && core.coreId === "bazset.EXPRO02"
+        && expect && expect.sha256
+        && await sha256hex(new Uint8Array(await f.arrayBuffer())) !== expect.sha256;
+      if (!sizeBad && !md5Bad && !shaBad){
         L("ROM already on the card (" + f.size + " bytes) — not overwritten.");
         romOk = true; destOk = true;
       } else {
         L("ROM already on the card is wrong (" + f.size.toLocaleString("en-US") + " bytes"
           + (expect.sizeExact ? ", expected " + expect.sizeExact.toLocaleString("en-US") : "")
-          + (md5Bad ? ", MD5 mismatch" : "") + ") — replacing it.");
+          + (md5Bad ? ", MD5 mismatch" : "") + (shaBad ? ", SHA-256 mismatch" : "") + ") — replacing it.");
       }
     }
     // Annexes embarquees a cote d'une ROM de release (Macross II :
@@ -15205,7 +15295,10 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       let found = await findLibraryFile(romName);
       if (!found && isVsNes) found = await findLibraryFile(main.set + ".nes") || await findLibraryFile(g.title + ".nes");
       const foundSize = found ? (await found.getFile()).size : null;
-      const readyBad = !!found && !!expect && ((expect.sizeExact && foundSize !== expect.sizeExact) || (expect.sizeMax && foundSize > expect.sizeMax));
+      let readyBad = !!found && !!expect && ((expect.sizeExact && foundSize !== expect.sizeExact) || (expect.sizeMax && foundSize > expect.sizeMax));
+      if (found && !readyBad && core.coreId === "bazset.EXPRO02" && expect && expect.sha256
+          && await sha256hex(new Uint8Array(await (await found.getFile()).arrayBuffer())) !== expect.sha256)
+        readyBad = true;
       if (isVsNes && VS_NES_EXCLUDED.has(main.set)){
         L("This bootleg runs on a Z80 board, not NES hardware — it cannot be converted to a .nes for the Spiritualized NES core.", "err");
       }
@@ -15441,7 +15534,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
           }
         }
       }
-      else if ((!found || readyBad) && core.coreId.startsWith("bazset.") && bazsetRecipe(files, romName)){
+      else if ((!found || readyBad) && core.coreId.startsWith("bazset.") && core.coreId !== "bazset.EXPRO02" && bazsetRecipe(files, romName)){
         L("Ready-made " + romName + " not in your library — trying conversion from your MAME zips…");
         // Variantes fusionnees dans la base (versions[].roms) : si la
         // version principale ne s'assemble pas depuis la bibliotheque
@@ -15579,7 +15672,9 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
         const emdavMra = ["EmDav.MK2", "EmDav.WolfUnit", "EmDav.NBAHangtime",
           "EmDav.RampageWT", "EmDav.WWFMania"].includes(core.coreId);
         let bytes = await convertFromMame(main, L, hackExpect ? recipe
-          : { recipe, applyPatch: !!(remoteEntry && remoteEntry.applyPatch) || emdavMra,
+          : { recipe, archives: core.coreId === "bazset.EXPRO02" && EXPRO02_EXPECT[main.set]
+              ? EXPRO02_EXPECT[main.set][1] : undefined,
+              applyPatch: !!(remoteEntry && remoteEntry.applyPatch) || emdavMra,
               partsMd5: emdavMra || !!(remoteEntry && remoteEntry.partsMd5), nvFill: !!(remoteEntry && remoteEntry.nvFill),
               transform: remoteEntry && remoteEntry.transform });
         if (bytes && (core.coreId === "bazset.DragonGun" || core.coreId === "bazset.LockedNLoaded")){
@@ -15596,6 +15691,10 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
               + bytes.length.toLocaleString("en-US") + " bytes) — not written. Wrong MAME set variant, or build it with the core author's ROM Builder and put the ready .rom in your library.", "err");
             bytes = null;
           } else bytes = null;
+        }
+        if (bytes && core.coreId === "bazset.EXPRO02"){
+          bytes = wrapExp2(bytes, recipe, L);
+          if (bytes) L("EXP2 header added — " + bytes.length.toLocaleString("en-US") + " bytes total.", "ok");
         }
         if (bytes && expect && expect.sha256){
           const actual = await sha256hex(bytes);
@@ -15685,8 +15784,9 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
         L("Space Invaders sound samples missing from your library: " + missing.join(", ")
           + " — the ROM is installed, but this core needs them to start. Add them to your library folder and install again.", "err");
     }
-    if (srcJson && romOk) {
-      const parts = (files.get(relKey) ? relKey : altKey).split("/");
+    if ((srcJson || jsonless) && romOk) {
+      const parts = srcJson ? (files.get(relKey) ? relKey : altKey).split("/")
+        : ["Assets", pid, "common", jsonName];
       // Presets for THIS installed game only (Syl, 2026-12-15): the
       // Pocket reads Presets/<core>/Input|Interact/<asset path>.json
       // for per-version controls/DIP. Never bulk-drop presets for
@@ -15884,9 +15984,10 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   // detection, popup variantes et Remove.
   function titleRomNames(g, versions){
     const galaxian = (g.platforms || []).some(p => String(p).includes("GalaxianHardware"));
+    const expro02 = (g.platforms || []).some(p => String(p).includes("EXPRO02"));
     return [...new Set((versions || g.versions || [])
-      .filter(v => v && v.title && (galaxian || !v.set))
-      .map(v => v.title + ".rom"))];
+      .filter(v => v && v.title && (galaxian || expro02 || !v.set))
+      .map(v => v.title + (expro02 ? ".bin" : ".rom")))];
   }
   function gameSets(g){
     return [...new Set([g.set, ...(g.versions || []).flatMap(v => [versionSet(g, v), ...(v.roms || [])])].filter(Boolean))];
@@ -16564,8 +16665,10 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       const sets = gameSets(g);
       const coreIds = scopePid ? await coreFolderIds(scopePid) : null;
       if (b._scopeToken !== token || corePagePid(g) !== scopePid) return;
+      const titleRoms = titleRomNames(g).map(t => t.toLowerCase());
       const romPath = scopedPaths(instScan.romPathList || Object.values(instScan.romPaths || {}), coreIds, true)
-        .find(path => sets.some(s => path.split("/").pop().toLowerCase() === (s + ".rom").toLowerCase() || path.split("/").pop().toLowerCase().startsWith(s.toLowerCase() + "-")));
+        .find(path => sets.some(s => path.split("/").pop().toLowerCase() === (s + ".rom").toLowerCase() || path.split("/").pop().toLowerCase().startsWith(s.toLowerCase() + "-"))
+          || titleRoms.includes(path.split("/").pop().toLowerCase()));
       const dir = sets.map(s => s.toLowerCase()).find(s => instScan.dirs && instScan.dirs.has(s));
       const norm = s => String(s || "").toLowerCase().replace(/[^a-z0-9]/g, "");
       const titles = [g.title, main2.title, ...(g.versions || []).map(v => v.title),
@@ -16588,13 +16691,14 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
         // et le filtre On card (qui lisent le cache) peuvent dire
         // absent pendant que la ligne dit installe (Donkey Kong
         // Jr., 2026-12-18 ; Play Girls 2 Japan, 2026-12-20).
-        const stem = romPath.split("/").pop().replace(/\.(rom|nes)$/i, "").toLowerCase();
+        const stem = romPath.split("/").pop().replace(/\.(rom|nes|bin)$/i, "").toLowerCase();
         // A merged ROM stem (plgirls2j) proves its owning variant
         // (plgirls2), so the healed cache carries the variant set,
         // not the stem; a stem shared by several variants proves
         // none of them on its own.
         const owners = (g.versions || []).filter(v =>
-          (v.roms || []).some(s => String(s).toLowerCase() === stem));
+          (v.roms || []).some(s => String(s).toLowerCase() === stem)
+          || titleRomNames(g, [v]).some(t => t.replace(/\.[^.]+$/, "").toLowerCase() === stem));
         const set = sets.find(s => String(s).toLowerCase() === stem
             && (g.versions || []).some(v => versionSet(g, v) === s))
           || (owners.length === 1 ? versionSet(g, owners[0]) : null)
@@ -18249,11 +18353,20 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
         addEntry(name, [pid, coreId, f, name], true);
     for (const name of await platformRootJsons(dbPid, pid, coreId))
       addEntry(name, [pid, name], false);
+    if (coreId === "bazset.EXPRO02"){
+      const commonDir = await getDir(SD, ["Assets", pid, "common"], false);
+      if (commonDir) for await (const h of commonDir.values())
+        if (h.kind === "file" && /\.bin$/i.test(h.name) && !h.name.startsWith("._")){
+          const name = h.name.replace(/\.bin$/i, ".json");
+          addEntry(name, [pid, "common", name], false);
+        }
+    }
     if (!entries.length){ L("No games found for " + coreId + " — nothing to repair.", "err"); return; }
     const stats = { repaired: 0, kept: 0, missing: 0, failed: 0 }, needs = [];
     for (const entry of entries){
       const g = entry.genre;
       const sources = [
+        entry.asset,
         [pid, coreId, entry.name], [pid, entry.name],
         ...(g ? [[pid, coreId, g, entry.name], [pid, g, entry.name]] : []),
         ...ALT_FOLDER_NAMES.map(f => [pid, coreId, f, entry.name]),
@@ -18811,7 +18924,8 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       if (group && group.coreOnly) return true;
       const instanceThere = (group.candidates || []).some(candidate => {
         const rel = String(candidate || "").split("/").slice(1).join("/").toLowerCase();
-        return !!rel && files.has(rel);
+        return !!rel && (files.has(rel)
+          || (coreId === "bazset.EXPRO02" && files.has(rel.replace(/\.json$/, ".bin"))));
       });
       if (instanceThere) return true;
       if ((group.romNames || []).some(scopedFile)) return true;
@@ -18824,8 +18938,14 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     const coreDir = entry.coreDir;
     const coreInstalled = !!(await readCardFile(["Cores", coreDir, "core.json"]));
     let actualRel = null;
-    for (const rel of candidates || [])
+    for (const rel of candidates || []){
       if (await readCardFile(["Assets", ...rel.split("/")])){ actualRel = rel; break; }
+      // EXPRO02 jsonless : le .bin exact prouve l'installation, le
+      // chemin .json reste celui des presets/persist.
+      if (coreDir === "bazset.EXPRO02" && /\.json$/i.test(rel)
+          && await readCardFile(["Assets", ...rel.replace(/\.json$/i, ".bin").split("/")]))
+        { actualRel = rel; break; }
+    }
     const rels = actualRel ? [actualRel, ...(candidates || []).filter(r => r !== actualRel)]
       : [...(candidates || [])];
     const findPreset = async kind => {
@@ -19909,6 +20029,9 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
           if (!linked && survivingAssets.has(key)) continue;
           if (!linked && survivingNames.has(h.name.toLowerCase())) continue;
           if (!linked && await cardFileBytes(["Assets", ...asset])) continue;
+          if (!linked && core.coreId === "bazset.EXPRO02"
+              && await cardFileBytes(["Assets", ...asset.slice(0, -1),
+                   asset[asset.length - 1].replace(/\.json$/i, ".bin")])) continue;
           presetOrphans.push({
             dir, name: h.name, kind, linked,
             rel: ["Presets", core.coreId, kind, ...asset].join("/"),
@@ -19933,6 +20056,9 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
           const linked = removalAssets.get(key) || null;
           if (!linked && survivingAssets.has(key)) continue;
           if (!linked && await cardFileBytes(["Assets", ...asset])) continue;
+          if (!linked && core.coreId === "bazset.EXPRO02"
+              && await cardFileBytes(["Assets", ...asset.slice(0, -1),
+                   asset[asset.length - 1].replace(/\.json$/i, ".bin")])) continue;
           if (!linked){
             const sameName = surviving.filter(e => e.name.toLowerCase() === h.name.toLowerCase());
             let effective = false;
