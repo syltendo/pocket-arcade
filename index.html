@@ -1220,7 +1220,7 @@
       <p id="listdesc" hidden></p>
     </div>
     <div id="toolbar"><button id="sbtoggle" type="button" title="Hide filters" aria-label="Hide filters" aria-expanded="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="9.5" y1="4" x2="9.5" y2="20"/></svg></button><div class="titleswitch secswitch-toolbar" role="group" aria-label="Site section"><button type="button" data-sec="games" class="on">Games</button><button type="button" data-sec="cores">Cores</button></div><button id="corebackbtn" type="button" title="Back to all games" hidden>&#8592; Back</button><span id="countbar" class="count"></span><span class="listmenuwrap"><button id="listmenu-btn" type="button" title="Lists" aria-label="Lists">Lists ▾</button><div id="listmenu" hidden></div></span><button id="coresbtn" type="button" title="Browse all cores" hidden>Cores</button><select id="sortsel" title="Sort by"><option value="" disabled>Sort by…</option><option value="added">Added</option><option value="updated">Updated</option><option value="title">Name</option><option value="year">Year</option><option value="installed" id="sort-installed" hidden>Installed</option></select><span id="qwrap"><button id="qbtn" type="button" title="Search" aria-label="Search" aria-expanded="false"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="21" y2="21"/></svg></button><span id="qpop"><input type="search" id="q" placeholder="Title or MAME set (e.g. sf2ce)…" aria-label="Search"></span></span><div class="viewswitch" role="group" aria-label="View mode"><button type="button" data-view="table" class="on" title="Table view" aria-label="Table view"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="3" y1="9.5" x2="21" y2="9.5"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="9" y1="9.5" x2="9" y2="20"/></svg></button><button type="button" data-view="grid" title="Grid view" aria-label="Grid view"><svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg></button></div>
-      <button id="apbtn" type="button" title="Play every video in the current list, one after another">▶ <span class="aplab">Autoplay</span></button><span class="setwrap"><button id="setbtn" type="button" title="Display settings" aria-label="Display settings"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button><div id="setpanel" hidden><h4 id="tm-h">Title names</h4><div class="titleswitch" id="tmodeswitch" role="group" aria-label="Title names"><button type="button" data-tmode="mix" class="on" title="Best-known title for each game, regional variants below">Auto</button><button type="button" data-tmode="us" title="US title first, strictly"><svg class="rflag" viewBox="0 0 24 18" aria-hidden="true"><rect width="24" height="18" fill="#fff"/><path fill="#B22234" d="M0 0h24v1.39H0zM0 2.77h24v1.39H0zM0 5.54h24v1.39H0zM0 8.31h24v1.39H0zM0 11.08h24v1.39H0zM0 13.85h24v1.39H0zM0 16.62h24v1.38H0z"/><rect width="11" height="9.7" fill="#3C3B6E"/></svg> <span class="tmlab">US</span></button><button type="button" data-tmode="jp" title="Japanese title first"><svg class="rflag" viewBox="0 0 24 18" aria-hidden="true"><rect width="24" height="18" fill="#fff"/><circle cx="12" cy="9" r="4.3" fill="#BC002D"/></svg> <span class="tmlab">JP</span></button></div><h4>Columns</h4><label><input type="checkbox" data-col="snap" checked> Screenshot:</label><div class="titleswitch" id="shotswitch" role="group" aria-label="Screenshot size" style="margin:2px 0 8px"><button type="button" data-shot="s">Small</button><button type="button" data-shot="m" class="on">Medium</button><button type="button" data-shot="l">Large</button></div><div class="titleswitch" id="thumbswitch" role="group" aria-label="Table screenshots" style="margin:2px 0 8px"><button type="button" data-thumb="title" class="on">Title screen</button><button type="button" data-thumb="snap">Gameplay</button></div><label><input type="checkbox" data-col="year" checked> Year</label><label><input type="checkbox" data-col="pub" checked> Publisher</label><label><input type="checkbox" data-col="genre" checked> Genre</label><label><input type="checkbox" data-col="players" checked> Players</label><label><input type="checkbox" data-col="core" checked> <span id="corecollabel">Core</span></label><label><input type="checkbox" data-col="ports" checked> Ports</label><h4>Notes</h4><label><input type="checkbox" id="dc-notes" checked> Public notes</label><label><input type="checkbox" id="dc-mynotes" checked> Private notes</label><h4>Lightbox</h4><div class="crtrow">CRT filter:<div class="titleswitch crtsep" id="crtswitch" role="group" aria-label="CRT filter in lightbox" style="margin:2px 0 8px"><button type="button" data-crt="snap">Screenshot</button><button type="button" data-crt="vid">Videos</button></div></div><div id="admin-sec" hidden><h4>Admin</h4><label style="color:#ff922e"><input type="checkbox" id="admin-mode" style="accent-color:#ff922e"> Admin mode</label><button id="admin-list" type="button">My corrections…</button></div><button id="setreset" type="button">Reset to defaults</button></div></span></div>
+      <button id="apbtn" type="button" title="Play every video in the current list, one after another">▶ <span class="aplab">Autoplay</span></button><span class="setwrap"><button id="setbtn" type="button" title="Display settings" aria-label="Display settings"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button><div id="setpanel" hidden><h4 id="tm-h">Title names</h4><div class="titleswitch" id="tmodeswitch" role="group" aria-label="Title names"><button type="button" data-tmode="mix" class="on" title="Best-known title for each game, regional variants below">Auto</button><button type="button" data-tmode="us" title="US title first, strictly"><svg class="rflag" viewBox="0 0 24 18" aria-hidden="true"><rect width="24" height="18" fill="#fff"/><path fill="#B22234" d="M0 0h24v1.39H0zM0 2.77h24v1.39H0zM0 5.54h24v1.39H0zM0 8.31h24v1.39H0zM0 11.08h24v1.39H0zM0 13.85h24v1.39H0zM0 16.62h24v1.38H0z"/><rect width="11" height="9.7" fill="#3C3B6E"/></svg> <span class="tmlab">US</span></button><button type="button" data-tmode="jp" title="Japanese title first"><svg class="rflag" viewBox="0 0 24 18" aria-hidden="true"><rect width="24" height="18" fill="#fff"/><circle cx="12" cy="9" r="4.3" fill="#BC002D"/></svg> <span class="tmlab">JP</span></button></div><h4>Columns</h4><label><input type="checkbox" data-col="snap" checked> Screenshot:</label><div class="titleswitch" id="shotswitch" role="group" aria-label="Screenshot size" style="margin:2px 0 8px"><button type="button" data-shot="s">Small</button><button type="button" data-shot="m" class="on">Medium</button><button type="button" data-shot="l">Large</button></div><div class="titleswitch" id="thumbswitch" role="group" aria-label="Table screenshots" style="margin:2px 0 8px"><button type="button" data-thumb="title" class="on">Title screen</button><button type="button" data-thumb="snap">Gameplay</button></div><label><input type="checkbox" data-col="year" checked> Year</label><label><input type="checkbox" data-col="pub" checked> Publisher</label><label><input type="checkbox" data-col="genre" checked> Genre</label><label><input type="checkbox" data-col="players" checked> Players</label><label><input type="checkbox" data-col="core" checked> <span id="corecollabel">Core</span></label><label><input type="checkbox" data-col="ports" checked> Ports</label><h4>Notes</h4><label><input type="checkbox" id="dc-notes" checked> Public notes</label><label><input type="checkbox" id="dc-mynotes" checked> Private notes</label><h4>Lightbox</h4><div class="crtrow">CRT filter:<div class="titleswitch crtsep" id="crtswitch" role="group" aria-label="CRT filter in lightbox" style="margin:2px 0 8px"><button type="button" data-crt="snap">Screenshot</button><button type="button" data-crt="vid">Videos</button></div></div><div id="admin-sec" hidden><h4>Admin</h4><label style="color:#ff922e"><input type="checkbox" id="admin-mode" style="accent-color:#ff922e"> Admin mode</label><button id="admin-list" type="button">My corrections…</button><div id="admin-ovwarn" class="af-imgmsg" hidden></div></div><button id="setreset" type="button">Reset to defaults</button></div></span></div>
     <div class="tablewrap" id="tablewrap"><table>
       <thead><tr>
         <th class="c-snap"></th><th class="sortable" data-sort="title">Game</th><th class="sortable c-year" data-sort="year">Year</th><th class="sortable c-pub" data-sort="pub">Publisher</th><th class="sortable c-genre" data-sort="genre">Genre</th>
@@ -2400,21 +2400,20 @@ function startCoreDescEdit(){
     if (done) return; done = true;
     if (save) {
       const key = "core:" + pid;
-      const fields = { ...(ovFields(key) || {}) };
       const text = inp.value.trim();
-      if (text) fields.desc = text; else delete fields.desc;
-      // A link written inline replaces the trailing link; without one,
-      // any previous link setting is left as it was.
-      if (/\]\(https?:\/\//.test(text)) { if (m.link) fields.link = null; else delete fields.link; }
       try {
-        if (!Object.keys(fields).length) { if (ovFields(key)) await ovDelete(key); }
-        else {
-          const res = await ovFetch("overrides", { method: "POST", headers: { Prefer: "resolution=merge-duplicates" },
-            body: JSON.stringify({ key, fields, updated_at: new Date().toISOString(), updated_by: sbUser ? sbUser.id : null }) });
-          if (!res.ok) throw new Error("HTTP " + res.status);
-          OVERRIDES[key] = { fields, updated_at: new Date().toISOString() };
-        }
-      } catch (e) { /* save failed: the previous description stays */ }
+        if (OVERRIDES_STATE !== "ok")
+          throw new Error("corrections are not loaded yet");
+        const snap = await fetchOverrideSnapshot(key, null);
+        const fields = { ...snap.fields };
+        if (text) fields.desc = text; else delete fields.desc;
+        // A link written inline replaces the trailing link; without one,
+        // any previous link setting is left as it was.
+        if (/\]\(https?:\/\//.test(text)) { if (m.link) fields.link = null; else delete fields.link; }
+        await ovPutRow(key, fields, snap.rows[key] || null);
+      } catch (e) {
+        askModal("The description was not saved (" + e.message + "). The previous description stays.", "OK");
+      }
     }
     if (COREVIEW && COREVIEW.pid === pid) refreshListHead();
   };
@@ -3223,7 +3222,7 @@ function indexNotes(){
   if (!Object.keys(NOTES).length) return;
   (DATA_ALL.length ? DATA_ALL : DATA).forEach(r => {
     if (r._nq) return;
-    let note = NOTES[keyOf(r)] || NOTES[r.title];
+    let note = NOTES[overrideKeyOf(r)] ?? NOTES[keyOf(r)] ?? NOTES[r.title];
     if (note && typeof note !== "string") note = Object.values(note).join(" ");
     if (note) { r._q += " " + normSearch(note); r._qc = (r._qc || "") + note.toLowerCase().replace(/[^a-z0-9]+/g, ""); r._nq = true;
       (r._qt = r._qt || new Set()); normSearch(note).split(/[^a-z0-9]+/).filter(Boolean).forEach(t => r._qt.add(t)); }
@@ -3235,7 +3234,7 @@ function indexNotes(){
 // names is itself cited by its regional title (Syl, 2026-11-27 —
 // Tengai's note: Samurai Aces in Mix/US, Sengoku Ace in JP).
 function noteOf(r){
-  const v = NOTES[keyOf(r)] ?? NOTES[r.title];
+  const v = NOTES[overrideKeyOf(r)] ?? NOTES[keyOf(r)] ?? NOTES[r.title];
   if (!v) return "";
   if (typeof v === "string") return v;
   return v[TMODE] || v.mix || v.us || v.jp || "";
@@ -6098,13 +6097,36 @@ function setShot(m){ DISP.shot = m; saveDisp(); applyDisp(); }
 // ---- personal lists (localStorage, shareable by link) ----
 const LS_KEY = "padb_lists_v1";
 const normTitle = s => s.toLowerCase().replace(/\s*\([^)]*\)\s*$/g, "").replace(/[^a-z0-9]+/g, " ").trim();
-const keyOf = r => r.set || ("title:" + normTitle(r.title));
 // Fiches re-keyed onto a curated set (2026-12-16): old title: keys in
 // lists, private notes and Admin overrides resolve to the set key.
+// Blue Label Arrange was re-spaced DaiOuJou -> Dai-Ou-Jou on
+// 2026-12-18 and its wiki correction stayed under the old key,
+// orphaned; the alias reattaches it (2026-12-20).
 const KEY_ALIASES = {"title:samurai shodown v perfect": "samsh5pf",
   "title:samurai shodown v special final edition": "samsh5fe",
-  "title:space race": "spacerace"};
+  "title:space race": "spacerace",
+  "title:dodonpachi daioujou blue label arrange": "title:dodonpachi dai ou jou blue label arrange"};
 const canonKey = k => KEY_ALIASES[k] || k;
+// _basekey is stamped from the pristine games.json record before any
+// override is applied, so an Admin title correction can never move
+// the fiche's own identity out from under its correction.
+const keyOf = r => r._basekey || canonKey(r.set || ("title:" + normTitle(r.title)));
+// Unique override identity: fiches sharing a base key (the two
+// Columns) each get their opts_key; a legacy shared row under the
+// base key applies to both until the next Admin save/remove migrates
+// it into per-fiche rows (2026-12-20).
+let _ovKeyCounts = null;
+const overrideKeyOf = r => {
+  const k = keyOf(r);
+  if (!DATA_ALL.length) return k;
+  if (!_ovKeyCounts) {
+    _ovKeyCounts = new Map();
+    for (const x of DATA_ALL) _ovKeyCounts.set(keyOf(x), (_ovKeyCounts.get(keyOf(x)) || 0) + 1);
+  }
+  return _ovKeyCounts.get(k) > 1
+    ? (r.opts_key || (k + "|" + normTitle(r.title) + "|" + [...(r.platforms || [])].sort().join(",")))
+    : k;
+};
 function normalizeListKeys(l){
   if (Array.isArray(l.games)) l.games = [...new Set(l.games.map(canonKey))];
   if (l.blurbs && typeof l.blurbs === "object"){
@@ -7240,10 +7262,11 @@ refreshCardUI();
 // ---- Admin overrides (Syl, 2026-12-03): corrections stored in Supabase
 // (table "overrides"), applied over games.json at load — before the
 // search index is built, so a corrected title is searchable at once.
-// Fail-open: if Supabase is unreachable, the site runs on the base data.
+// Rendering may start on base data, but editing is fail-closed
+// until corrections load (2026-12-20).
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-20 00:28";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-20 01:18";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
 // The version used to live only in the Games table Screenshot header:
 // invisible in the Cores view, in grid mode, and with the Screenshot
 // column hidden (Syl, 2026-12-16: "je vois plus le numéro de version").
@@ -7258,10 +7281,26 @@ function syncSiteVersion(){
   const th = document.querySelector("#tablewrap th.c-snap"); if (th) th.innerHTML = "";
 }
 syncSiteVersion();
-let OVERRIDES = {};        // key -> {fields, updated_at}
-let OVERRIDE_NOTES = {};   // key -> note text carried by an override
-let BASE_BY_KEY = {};      // key -> pristine games.json record (overridden keys only)
-let BASE_NOTES = {};       // key -> pristine notes.json value (overridden keys only)
+let OVERRIDES = {};        // raw key -> {fields, updated_at}
+let OVERRIDE_NOTES = {};   // unique key -> note text carried by an override
+let BASE_BY_KEY = {};      // unique key -> pristine games.json record
+let BASE_BY_REC = new WeakMap();  // record -> pristine record (duplicates)
+let BASE_NOTES = {};       // unique key -> pristine notes.json value
+// Fail-closed editing (Syl, 2026-12-20: a fiche he edited must not
+// change).  Public rendering may start on base data while corrections
+// load, but Admin editing stays disabled until they have loaded, a
+// late load is applied as soon as it lands, and every save re-reads
+// the row and writes conditionally on the updated_at it read.
+let OVERRIDES_STATE = "loading";   // loading | ok | error
+let OVERRIDES_ERROR = "";
+function syncOverrideWarning(){
+  const el = $("admin-ovwarn"); if (!el) return;
+  el.hidden = OVERRIDES_STATE === "ok";
+  el.textContent = OVERRIDES_STATE === "ok" ? ""
+    : OVERRIDES_STATE === "loading"
+      ? "Corrections are still loading. Editing is disabled for now."
+      : "Corrections could not be loaded. Editing is disabled until they load.";
+}
 const OV_GENRES = ["Action", "Platformer", "Adventure", "Run 'n' Gun", "Shoot 'em Up", "Light Gun", "Breakout", "Vs. Fighting", "Racing", "Puzzle", "Beat 'em Up", "Sports", "Maze", "Quiz", "Tabletop", "Other"];
 const OV_REGIONS = ["Japan", "USA", "Europe", "UK", "World", "China", "Korea"];
 async function ovFetch(path, opts = {}){
@@ -7272,28 +7311,179 @@ async function ovFetch(path, opts = {}){
   if (opts.body) headers["Content-Type"] = "application/json";
   return fetch(SUPABASE_URL + "/rest/v1/" + path, { ...opts, headers });
 }
+function ovMapFromRows(rows){
+  if (!Array.isArray(rows)) throw new Error("corrections response was not a list");
+  const map = {};
+  for (const row of rows) {
+    if (!row || !row.key || !row.fields || typeof row.fields !== "object" || Array.isArray(row.fields))
+      throw new Error("a correction row was malformed");
+    if (map[row.key]) throw new Error("duplicate correction row for " + row.key);
+    map[row.key] = { fields: row.fields, updated_at: row.updated_at || null };
+  }
+  return map;
+}
+async function fetchOverridesMap(){
+  let last = null;
+  for (let attempt = 0; attempt < 3; attempt++) {
+    try {
+      const res = await ovFetch("overrides?select=key,fields,updated_at&limit=5000");
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      return ovMapFromRows(await res.json());
+    } catch (e) {
+      last = e;
+      if (attempt < 2) await new Promise(r => setTimeout(r, 600 * (attempt + 1)));
+    }
+  }
+  throw last || new Error("corrections could not be loaded");
+}
+function ovEffectiveFields(rec){
+  const ukey = overrideKeyOf(rec), legacy = keyOf(rec);
+  const fields = {};
+  if (legacy !== ukey && OVERRIDES[legacy]) Object.assign(fields, OVERRIDES[legacy].fields);
+  // Alias rows merge under the canonical key, canonical winning.
+  for (const oldK in KEY_ALIASES)
+    if (KEY_ALIASES[oldK] === ukey && OVERRIDES[oldK])
+      Object.assign(fields, OVERRIDES[oldK].fields);
+  if (OVERRIDES[ukey]) Object.assign(fields, OVERRIDES[ukey].fields);
+  return Object.keys(fields).length ? fields : null;
+}
+function applyOverridesMap(map){
+  OVERRIDES = map;
+  OVERRIDE_NOTES = {};
+  if (DATA_ALL.length) {
+    _ovKeyCounts = null;
+    for (const rec of DATA_ALL) {
+      const ukey = overrideKeyOf(rec);
+      const fields = ovEffectiveFields(rec);
+      if (fields && fields.note !== undefined) OVERRIDE_NOTES[ukey] = fields.note;
+      if (fields || BASE_BY_REC.has(rec)) {
+        if (!BASE_BY_REC.has(rec)) {
+          const base = JSON.parse(JSON.stringify(rec));
+          BASE_BY_REC.set(rec, base);
+          BASE_BY_KEY[ukey] = base;
+        }
+        afApplyToRecord(ukey, rec, BASE_BY_REC.get(rec), fields);
+      }
+    }
+    applyOverrideNotes();
+    indexNotes();
+    if (DATA.length) apply();
+    if (typeof COREVIEW !== "undefined" && COREVIEW) renderCoreHead();
+  } else {
+    for (const k in OVERRIDES) {
+      const f = OVERRIDES[k].fields;
+      if (f && f.note !== undefined) OVERRIDE_NOTES[canonKey(k)] = f.note;
+    }
+  }
+}
 async function loadOverrides(timeoutMs){
   const p = (async () => {
     try {
-      const res = await ovFetch("overrides?select=key,fields,updated_at");
-      if (!res.ok) return {};
-      const rows = await res.json();
-      const map = {};
-      for (const row of rows) if (row && row.key && row.fields && typeof row.fields === "object")
-        map[row.key] = { fields: row.fields, updated_at: row.updated_at || null };
-      for (const oldK in KEY_ALIASES) if (map[oldK]){
-        const newK = KEY_ALIASES[oldK];
-        map[newK] = { fields: { ...map[oldK].fields, ...(map[newK] ? map[newK].fields : {}) },
-                      updated_at: (map[newK] && map[newK].updated_at) || map[oldK].updated_at };
-        delete map[oldK];
-      }
-      return map;
-    } catch (e) { return {}; }
+      const map = await fetchOverridesMap();
+      OVERRIDES_STATE = "ok"; OVERRIDES_ERROR = "";
+      syncOverrideWarning();
+      applyOverridesMap(map);
+      return { ok: true, map };
+    } catch (e) {
+      OVERRIDES_STATE = "error";
+      OVERRIDES_ERROR = e && e.message ? e.message : String(e);
+      syncOverrideWarning();
+      return { ok: false, map: OVERRIDES };
+    }
   })();
-  return Promise.race([p, new Promise(res => setTimeout(() => res({}), timeoutMs))]);
+  const first = await Promise.race([
+    p, new Promise(res => setTimeout(() => res(null), timeoutMs))]);
+  // On timeout the fetch keeps running and applyOverridesMap lands it
+  // late; editing stays disabled until OVERRIDES_STATE is "ok".
+  return first ? first.map : OVERRIDES;
 }
 const OV_PROMISE = loadOverrides(1500);
-function ovFields(key){ const o = OVERRIDES[key]; return o ? o.fields : null; }
+function ovFields(key){ const o = OVERRIDES[canonKey(key)]; return o ? o.fields : null; }
+// Fresh snapshot of every row that feeds one fiche (unique row,
+// legacy shared row, alias rows), for optimistic-concurrency writes.
+async function fetchOverrideSnapshot(key, rec){
+  const ukey = canonKey(key);
+  const legacy = rec ? keyOf(rec) : ukey;
+  const keys = [...new Set([ukey, legacy,
+    ...Object.keys(KEY_ALIASES).filter(k => KEY_ALIASES[k] === ukey)])];
+  const rows = {};
+  for (const k of keys) {
+    const res = await ovFetch("overrides?select=key,fields,updated_at&key=eq." + encodeURIComponent(k));
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    const list = await res.json();
+    if (!Array.isArray(list) || list.length > 1) throw new Error("correction lookup was malformed");
+    if (list.length) rows[k] = { fields: list[0].fields, updated_at: list[0].updated_at || null };
+  }
+  const fields = {};
+  if (legacy !== ukey && rows[legacy]) Object.assign(fields, rows[legacy].fields);
+  for (const oldK of keys)
+    if (oldK !== ukey && oldK !== legacy && rows[oldK]) Object.assign(fields, rows[oldK].fields);
+  if (rows[ukey]) Object.assign(fields, rows[ukey].fields);
+  return { key: ukey, legacyKey: legacy, keys, rows, fields,
+           updated_at: (rows[ukey] && rows[ukey].updated_at) ||
+                       (rows[legacy] && rows[legacy].updated_at) || null };
+}
+function ovSnapshotChanged(a, b){
+  return JSON.stringify(a.rows) !== JSON.stringify(b.rows);
+}
+// Conditional write of one row: PATCH guarded by the updated_at that
+// was read, plain INSERT (never merge-duplicates) when absent, so a
+// stale tab can never silently replace a newer correction.
+async function ovPutRow(key, fields, expectedRow){
+  const now = new Date().toISOString();
+  if (!fields || !Object.keys(fields).length) {
+    if (expectedRow) await ovDeleteRow(key, expectedRow);
+    delete OVERRIDES[key];
+    return null;
+  }
+  let res;
+  if (expectedRow) {
+    let q = "overrides?key=eq." + encodeURIComponent(key);
+    if (expectedRow.updated_at) q += "&updated_at=eq." + encodeURIComponent(expectedRow.updated_at);
+    res = await ovFetch(q, { method: "PATCH", headers: { Prefer: "return=representation" },
+      body: JSON.stringify({ fields, updated_at: now, updated_by: sbUser ? sbUser.id : null }) });
+  } else {
+    res = await ovFetch("overrides", { method: "POST", headers: { Prefer: "return=representation" },
+      body: JSON.stringify({ key, fields, updated_at: now, updated_by: sbUser ? sbUser.id : null }) });
+  }
+  if (res.status === 409) throw new Error("this correction changed in another tab; reopen it before saving");
+  if (!res.ok) throw new Error("HTTP " + res.status);
+  const rows = await res.json().catch(() => []);
+  if (expectedRow && Array.isArray(rows) && !rows.length)
+    throw new Error("this correction changed in another tab; reopen it before saving");
+  const row = (Array.isArray(rows) && rows[0]) ||
+    { key, fields, updated_at: now };
+  OVERRIDES[key] = { fields: row.fields || fields, updated_at: row.updated_at || now };
+  return OVERRIDES[key];
+}
+async function ovDeleteRow(key, expectedRow){
+  let q = "overrides?key=eq." + encodeURIComponent(key);
+  if (expectedRow && expectedRow.updated_at)
+    q += "&updated_at=eq." + encodeURIComponent(expectedRow.updated_at);
+  const res = await ovFetch(q, { method: "DELETE", headers: { Prefer: "return=representation" } });
+  if (!res.ok) throw new Error("HTTP " + res.status);
+  const rows = await res.json().catch(() => []);
+  if (expectedRow && Array.isArray(rows) && !rows.length)
+    throw new Error("this correction changed in another tab; reopen it before saving");
+  delete OVERRIDES[key];
+}
+// Migrate a legacy shared row (Columns) into per-fiche rows for the
+// OTHER fiches sharing the base key, preserving their effective
+// correction exactly, before the caller writes/deletes its own.
+async function ovMigrateLegacyOthers(rec, snapshot){
+  const legacyRow = snapshot.legacyKey !== snapshot.key
+    ? snapshot.rows[snapshot.legacyKey] : null;
+  if (!legacyRow || !rec) return;
+  for (const other of DATA_ALL) {
+    if (other === rec || keyOf(other) !== snapshot.legacyKey) continue;
+    const okey = overrideKeyOf(other);
+    const osnap = await fetchOverrideSnapshot(okey, other);
+    const merged = { ...legacyRow.fields, ...(osnap.rows[okey] ? osnap.rows[okey].fields : {}) };
+    if (Object.keys(merged).length)
+      await ovPutRow(okey, merged, osnap.rows[okey] || null);
+    if (merged.note !== undefined) OVERRIDE_NOTES[okey] = merged.note;
+  }
+}
 // Libelles de portages NON jouables sur Pocket (rendus en gris) — a
 // garder en phase avec POCKET_PORT_SYSTEMS dans join.py.
 const NP_PORT_LABELS = new Set(["Dreamcast", "Atari ST"]);
@@ -7345,8 +7535,8 @@ function rebuildSearch(r){
 }
 function adminBtnHtml(r){
   if (!ADMIN_MODE) return "";
-  const has = !!ovFields(keyOf(r));
-  return `<button class="adminbtn${has ? " hasov" : ""}" data-admin="${esc(keyOf(r))}" type="button" title="${has ? "Edit — this game has a correction" : "Edit this game (admin)"}">✎ Edit (Admin)</button>`;
+  const has = !!ovEffectiveFields(r);
+  return `<button class="adminbtn${has ? " hasov" : ""}" data-admin="${esc(overrideKeyOf(r))}" data-admin-row="${esc(rowKeyOf(r))}" type="button" title="${has ? "Edit — this game has a correction" : "Edit this game (admin)"}">✎ Edit (Admin)</button>`;
 }
 let lastAdminUserId = null;
 async function checkAdmin(){
@@ -7383,6 +7573,7 @@ function refreshAdminUI(verified = true){
   if (verified) { try { if (IS_ADMIN) localStorage.setItem("padb_admin", "1"); else localStorage.removeItem("padb_admin"); } catch (e) {} }
   syncSiteVersion();
   const sec = $("admin-sec"); if (sec) sec.hidden = !IS_ADMIN;
+  syncOverrideWarning();
   const aw = $("f-adminonly-wrap"); if (aw) aw.hidden = !IS_ADMIN;
   if (!IS_ADMIN) setAdminOnly(false);
   const anw = $("f-analog-wrap"); if (anw) anw.hidden = !IS_ADMIN;
@@ -7469,7 +7660,17 @@ function ensureAdminModal(){
   $("af-reg-add").addEventListener("click", () => { $("af-regional").appendChild(afRegionalRow(null)); });
   $("af-port-add").addEventListener("click", () => { $("af-ports").appendChild(afPortRow(null)); });
   $("af-save").addEventListener("click", afSave);
-  $("af-remove").addEventListener("click", async () => { if (EDIT && ovFields(EDIT.key)) { await afCleanupStoredImages(EDIT.key); await ovDelete(EDIT.key); afApplyToRecord(EDIT.key, EDIT.rec, EDIT.base, null); closeAdminModal(); apply(); } });
+  $("af-remove").addEventListener("click", async () => {
+    if (!EDIT) return;
+    try {
+      afMsg("Removing…");
+      const oldFields = { ...(EDIT.initialFields || {}) };
+      await afRemoveCorrection(EDIT.key, EDIT.rec, EDIT.snapshot);
+      afApplyToRecord(EDIT.key, EDIT.rec, EDIT.base, null);
+      await afCleanupStoredImages(oldFields);
+      closeAdminModal(); apply();
+    } catch (e) { afMsg("Remove failed (" + e.message + "). The correction stays."); }
+  });
   $("af-edit-view").addEventListener("input", afPreview);
 }
 function closeAdminModal(){ const m = $("admin-modal"); if (m) m.hidden = true; EDIT = null; syncScrollLock(); }
@@ -7494,6 +7695,18 @@ function afPortRow(p){
 const IMG_FIELDS = [["snap", "Gameplay screenshot"], ["tsnap", "Title screen (default)"], ["tsnap_us", "Title screen — US"], ["tsnap_jp", "Title screen — JP"], ["tsnap_eu", "Title screen — EU"]];
 let AF_IMGS = {};
 function afImgPath(key, field){ return key.replace(/[^a-zA-Z0-9._-]+/g, "_") + "/" + field + ".png"; }
+// Uploads go to a fresh versioned path: overwriting the live object
+// before the DB save would change the published correction even if
+// the save then failed.  The old object is deleted only after the
+// conditional DB write succeeds (2026-12-20).
+function afNewImgPath(key, field){
+  return key.replace(/[^a-zA-Z0-9._-]+/g, "_") + "/" + field + "-" +
+    Date.now() + "-" + Math.random().toString(36).slice(2, 8) + ".png";
+}
+function afStoragePathFromUrl(v){
+  const m = /\/storage\/v1\/object\/public\/snaps\/(.+?)(?:\?|$)/.exec(String(v || ""));
+  return m ? decodeURIComponent(m[1]) : null;
+}
 async function afProcessImage(file, field){
   const bmp = await createImageBitmap(file);
   let tw = 0, th = 0;
@@ -7551,7 +7764,7 @@ function afSetPreview(prev, src){
 function afImageRow(field, label){
   const cur = EDIT.rec[field] || null;
   const baseImg = EDIT.base[field] || null;
-  const prevF = ovFields(EDIT.key) || {};
+  const prevF = EDIT.initialFields || {};
   const hasOv = Object.prototype.hasOwnProperty.call(prevF, field);
   const ov = prevF[field];
   const div = document.createElement("div"); div.className = "af-imgrow"; div.dataset.field = field;
@@ -7620,10 +7833,31 @@ function afImageRow(field, label){
   render();
   return div;
 }
-async function afCleanupStoredImages(key){
-  const f = ovFields(key); if (!f || !sb) return;
-  const paths = IMG_FIELDS.map(([fl]) => f[fl] ? afImgPath(key, fl) : null).filter(Boolean);
+async function afCleanupStoredImages(fields){
+  if (!fields || !sb) return;
+  const stillUsed = new Set();
+  for (const k in OVERRIDES)
+    for (const [fl] of IMG_FIELDS) {
+      const p = afStoragePathFromUrl(OVERRIDES[k].fields[fl]);
+      if (p) stillUsed.add(p);
+    }
+  const paths = IMG_FIELDS
+    .map(([fl]) => afStoragePathFromUrl(fields[fl]))
+    .filter(p => p && !stillUsed.has(p));
   if (paths.length) { try { await sb.storage.from("snaps").remove(paths); } catch (e) {} }
+}
+async function afRemoveCorrection(key, rec, expectedSnapshot){
+  const snap = await fetchOverrideSnapshot(key, rec);
+  if (expectedSnapshot && ovSnapshotChanged(expectedSnapshot, snap))
+    throw new Error("this correction changed in another tab; reopen it before saving");
+  await ovMigrateLegacyOthers(rec, snap);
+  if (snap.legacyKey !== snap.key && snap.rows[snap.legacyKey])
+    await ovDeleteRow(snap.legacyKey, snap.rows[snap.legacyKey]);
+  for (const oldK of snap.keys)
+    if (oldK !== snap.key && oldK !== snap.legacyKey && snap.rows[oldK])
+      await ovDeleteRow(oldK, snap.rows[oldK]);
+  if (snap.rows[snap.key]) await ovDeleteRow(snap.key, snap.rows[snap.key]);
+  delete OVERRIDE_NOTES[snap.key];
 }
 function afReadForm(){
   const regional = [...document.querySelectorAll("#af-regional .af-row")].map(row => {
@@ -7663,17 +7897,37 @@ function afBaseValues(base, baseNote){
     manufacturer: base.manufacturer || "", year: base.year || null, proto: !!base.proto, hack: !!base.hack, brew: !!base.brew
   };
 }
-function afDiff(form, baseVals){
-  const out = {};
-  for (const k in form) if (JSON.stringify(form[k]) !== JSON.stringify(baseVals[k])) out[k] = form[k];
+// Only fields Syl actually touched are patched (2026-12-20).
+// Untouched fields keep their stored correction exactly — unknown
+// or future fields included — and a touched field stays in the
+// override even when set back to the base value, so the pipeline
+// cannot move it later.  Regional entries for regions the editor
+// has no checkbox for (Asia, Taiwan, ...) are carried over.
+function afMergeRegional(formRegional, initialRegional){
+  const out = JSON.parse(JSON.stringify(formRegional || []));
+  for (const e of initialRegional || []) {
+    const extra = (e.r || []).filter(rg => !OV_REGIONS.includes(rg));
+    if (!extra.length) continue;
+    const found = out.find(x => x.t === e.t);
+    if (found) found.r = [...new Set([...(found.r || []), ...extra])];
+    else out.push({ t: e.t, r: extra });
+  }
   return out;
+}
+function afTouchedPatch(form, initialForm, initialRegional){
+  const patch = {};
+  for (const k in form)
+    if (JSON.stringify(form[k]) !== JSON.stringify(initialForm[k]))
+      patch[k] = k === "regional"
+        ? afMergeRegional(form.regional, initialRegional) : form[k];
+  return patch;
 }
 function afPreview(){
   if (!EDIT) return;
   const form = afReadForm();
   const clone = JSON.parse(JSON.stringify(EDIT.base));
   applyOverrideFields(clone, form);
-  const prevImgF = ovFields(EDIT.key) || {};
+  const prevImgF = EDIT.initialFields || {};
   for (const [fl] of IMG_FIELDS) {
     const st = AF_IMGS[fl];
     if (st && st.blob) clone[fl] = st.url;
@@ -7689,19 +7943,47 @@ function afPreview(){
     `<div class="af-pv-meta">Auto screen: ${esc(scr ? (String(scr).startsWith("blob:") ? "new image" : scr) : "—")} · Genres: ${esc((clone.genres || []).join(", ") || "—")} · Publisher: ${esc(clone.manufacturer || "—")} · Year: ${esc(clone.year != null ? String(clone.year) : "—")}</div>` +
     (form.note ? `<div class="gnote">${linkifyGames(form.note, EDIT.key)}</div>` : "");
 }
-async function openAdminEditor(key){
-  const rec = DATA.find(r => keyOf(r) === key); if (!rec) return;
-  ensureAdminModal();
-  const base = BASE_BY_KEY[key] ? JSON.parse(JSON.stringify(BASE_BY_KEY[key])) : JSON.parse(JSON.stringify(rec));
-  if (ovFields(key) && ovFields(key).note !== undefined && !(key in BASE_NOTES)) {
-    try { const n = await (await fetch("notes.json", { cache: "no-cache" })).json();
-      const v = n[key] !== undefined ? n[key] : n[base.title]; if (v !== undefined) BASE_NOTES[key] = v; } catch (e) {}
+async function openAdminEditor(key, rowKey){
+  if (OVERRIDES_STATE !== "ok") {
+    askModal(OVERRIDES_STATE === "loading"
+      ? "Corrections are still loading. Editing is disabled for now, so nothing can be overwritten."
+      : "Corrections could not be loaded. Editing is disabled until they load, so nothing can be overwritten.", "OK");
+    return;
   }
-  let bn = (key in BASE_NOTES) ? BASE_NOTES[key] : NOTES[key];
+  key = canonKey(key);
+  const rec = DATA_ALL.find(r => overrideKeyOf(r) === key && (!rowKey || rowKeyOf(r) === rowKey))
+    || DATA.find(r => overrideKeyOf(r) === key);
+  if (!rec) return;
+  let snapshot;
+  try {
+    snapshot = await fetchOverrideSnapshot(key, rec);
+  } catch (e) {
+    askModal("This correction could not be re-read (" + e.message + "). Editing is disabled for now, so nothing can be overwritten.", "OK");
+    return;
+  }
+  // Land the fresh rows locally before building the form.
+  for (const k of snapshot.keys) {
+    if (snapshot.rows[k]) OVERRIDES[k] = snapshot.rows[k];
+    else delete OVERRIDES[k];
+  }
+  applyOverridesMap(OVERRIDES);
+  ensureAdminModal();
+  const base = BASE_BY_REC.has(rec)
+    ? JSON.parse(JSON.stringify(BASE_BY_REC.get(rec)))
+    : JSON.parse(JSON.stringify(rec));
+  if (snapshot.fields.note !== undefined && !(key in BASE_NOTES)) {
+    try { const n = await (await fetch("notes.json", { cache: "no-cache" })).json();
+      const v = n[keyOf(rec)] !== undefined ? n[keyOf(rec)] : n[base.title];
+      if (v !== undefined) BASE_NOTES[key] = v; } catch (e) {}
+  }
+  let bn = (key in BASE_NOTES) ? BASE_NOTES[key] : NOTES[keyOf(rec)];
   if (bn === undefined) bn = NOTES[base.title];
   const baseNoteIsObj = !!bn && typeof bn === "object";
   const baseNote = typeof bn === "string" ? bn : (baseNoteIsObj ? (bn.mix || "") : "");
-  EDIT = { key, rec, base, baseNote, baseNoteIsObj };
+  EDIT = { key, rec, base, baseNote, baseNoteIsObj,
+           initialFields: JSON.parse(JSON.stringify(snapshot.fields)),
+           initialRegional: JSON.parse(JSON.stringify(rec.regional || [])),
+           snapshot, initialForm: null };
   $("af-edit-view").hidden = false; $("af-list-view").hidden = true;
   $("af-title-head").textContent = "Edit — " + base.title + " (" + key + ")";
   $("af-title").value = rec.title || "";
@@ -7711,7 +7993,7 @@ async function openAdminEditor(key){
   $("af-westcon").checked = !!rec.west_console;
   $("af-tip").value = rec.title_tip || "";
   $("af-wiki").value = rec.wiki || "";
-  $("af-series").value = rec.series || "";
+  $("af-series").value = Array.isArray(rec.series) ? rec.series.join(", ") : (rec.series || "");
   // Base series are arrays, Admin overrides are strings: flatten both,
   // then dedup on a normalized key (trim/case/spacing) — a Set over the
   // raw values kept one option per array object, hence the duplicates.
@@ -7737,17 +8019,18 @@ async function openAdminEditor(key){
   }
   (rec.home_ports || []).forEach(lab => $("af-ports").appendChild(afPortRow({ label: lab, year: (rec.port_years || {})[lab], aka: (rec.ports_aka || {})[lab] })));
   $("af-proto").checked = !!rec.proto; $("af-hack").checked = !!rec.hack; $("af-brew").checked = !!rec.brew;
-  $("af-remove").hidden = !ovFields(key);
+  $("af-remove").hidden = !Object.keys(snapshot.fields).length;
   AF_IMGS = {};
   $("af-images").innerHTML = "";
   for (const [field, label] of IMG_FIELDS) $("af-images").appendChild(afImageRow(field, label));
+  EDIT.initialForm = afReadForm();
   afMsg("");
   $("admin-modal").hidden = false;
   syncScrollLock();
   afPreview();
 }
 function afApplyToRecord(key, rec, base, fields){
-  const EDITABLE = ["series", "title", "west", "west_console", "title_tip", "regional", "genres", "wiki", "manufacturer", "home_ports", "ports_aka", "port_years", "proto", "hack", "brew", "snap", "tsnap", "tsnap_us", "tsnap_jp", "tsnap_eu"];
+  const EDITABLE = ["series", "year", "title", "west", "west_console", "title_tip", "regional", "genres", "wiki", "manufacturer", "home_ports", "ports_aka", "port_years", "proto", "hack", "brew", "snap", "tsnap", "tsnap_us", "tsnap_jp", "tsnap_eu"];
   for (const k of EDITABLE) { if (base[k] === undefined) delete rec[k]; else rec[k] = JSON.parse(JSON.stringify(base[k])); }
   rec.genre = (rec.genres && rec.genres[0]) || ""; rec.genre_top = rec.genre;
   rec._ports = [...new Set((rec.home_ports || []).map(canonPort))];
@@ -7757,12 +8040,11 @@ function afApplyToRecord(key, rec, base, fields){
   rebuildSearch(rec); indexNotes();
 }
 async function ovDelete(key){
-  const keys = [key, ...Object.keys(KEY_ALIASES).filter(k => KEY_ALIASES[k] === key)];
-  for (const k of keys){
-    const res = await ovFetch("overrides?key=eq." + encodeURIComponent(k), { method: "DELETE" });
-    if (!res.ok) throw new Error("HTTP " + res.status);
-  }
-  delete OVERRIDES[key];
+  key = canonKey(key);
+  const snap = await fetchOverrideSnapshot(key, null);
+  for (const k of snap.keys)
+    if (snap.rows[k]) await ovDeleteRow(k, snap.rows[k]);
+  delete OVERRIDE_NOTES[key];
 }
 async function afSave(){
   if (!EDIT) return;
@@ -7770,53 +8052,66 @@ async function afSave(){
   const bad = form.genres.filter(g => !OV_GENRES.includes(g));
   if (bad.length) { afMsg("Unknown genre: " + bad.join(", ") + "."); return; }
   if (!form.title) { afMsg("The title cannot be empty."); return; }
-  const fields = afDiff(form, afBaseValues(EDIT.base, EDIT.baseNote));
-  // Image fields are not part of the form diff, and the upsert below
-  // replaces the whole fields object: carry over any custom image from
-  // an earlier session that this session did not touch, or saving
-  // would silently wipe it (Syl's Iron Clad report, 2026-12-04).
-  const prevF = ovFields(EDIT.key) || {};
-  for (const [fl] of IMG_FIELDS) if (Object.prototype.hasOwnProperty.call(prevF, fl) && !(fl in AF_IMGS)) fields[fl] = prevF[fl];
-  const imgDel = [];
-  if (Object.keys(AF_IMGS).length) {
-    afMsg("Uploading images…");
-    try {
-      for (const [field] of IMG_FIELDS) {
-        const st = AF_IMGS[field]; if (!st) continue;
-        if (st.clear) { fields[field] = null; if (prevF[field]) imgDel.push(afImgPath(EDIT.key, field)); continue; }
-        if (st.remove) { delete fields[field]; if (prevF[field]) imgDel.push(afImgPath(EDIT.key, field)); continue; }
-        if (st.blob) {
-          if (!sb) throw new Error("not signed in");
-          const path = afImgPath(EDIT.key, field);
-          const up = await sb.storage.from("snaps").upload(path, st.blob, { upsert: true, contentType: "image/png" });
-          if (up.error) throw new Error("image: " + up.error.message);
-          fields[field] = sb.storage.from("snaps").getPublicUrl(path).data.publicUrl + "?v=" + Date.now();
-        }
-      }
-    } catch (e) { afMsg("Image upload failed (" + e.message + "). The 'snaps' storage bucket may not exist yet."); return; }
+  const patch = afTouchedPatch(form, EDIT.initialForm, EDIT.initialRegional);
+  const imgDeletes = [];
+  for (const [fl] of IMG_FIELDS) {
+    const st = AF_IMGS[fl]; if (!st) continue;
+    if (st.clear) patch[fl] = null;
+    else if (st.remove) imgDeletes.push(fl);
+  }
+  if (!Object.keys(patch).length && !imgDeletes.length &&
+      !Object.values(AF_IMGS).some(st => st && st.blob)) {
+    closeAdminModal(); return;
   }
   afMsg("Saving…");
+  const uploaded = [];
   try {
-    if (!Object.keys(fields).length) {
-      if (ovFields(EDIT.key)) await ovDelete(EDIT.key);
-      afApplyToRecord(EDIT.key, EDIT.rec, EDIT.base, null);
-      if (imgDel.length && sb) { try { await sb.storage.from("snaps").remove(imgDel); } catch (e) {} }
-      closeAdminModal(); apply();
-      return;
+    // Re-read and refuse a stale editor before touching anything.
+    const snap = await fetchOverrideSnapshot(EDIT.key, EDIT.rec);
+    if (ovSnapshotChanged(EDIT.snapshot, snap))
+      throw new Error("this correction changed in another tab; reopen it before saving");
+    const fields = { ...snap.fields, ...patch };
+    for (const fl of imgDeletes) delete fields[fl];
+    // Upload replacement images to fresh paths; the live objects and
+    // the stored correction stay untouched until the DB write lands.
+    for (const [field] of IMG_FIELDS) {
+      const st = AF_IMGS[field];
+      if (!st || !st.blob) continue;
+      if (!sb) throw new Error("not signed in");
+      const imgPath = afNewImgPath(EDIT.key, field);
+      const up = await sb.storage.from("snaps").upload(imgPath, st.blob,
+        { upsert: false, contentType: "image/png" });
+      if (up.error) throw new Error("image: " + up.error.message);
+      uploaded.push(imgPath);
+      fields[field] = sb.storage.from("snaps").getPublicUrl(imgPath).data.publicUrl;
     }
-    const res = await ovFetch("overrides", { method: "POST", headers: { Prefer: "resolution=merge-duplicates" },
-      body: JSON.stringify({ key: EDIT.key, fields, updated_at: new Date().toISOString(), updated_by: sbUser ? sbUser.id : null }) });
-    if (!res.ok) throw new Error("HTTP " + res.status);
-    for (const oldK of Object.keys(KEY_ALIASES).filter(k => KEY_ALIASES[k] === EDIT.key)){
-      const rd = await ovFetch("overrides?key=eq." + encodeURIComponent(oldK), { method: "DELETE" });
-      if (!rd.ok) throw new Error("HTTP " + rd.status);
+    await ovMigrateLegacyOthers(EDIT.rec, snap);
+    await ovPutRow(EDIT.key, fields, snap.rows[EDIT.key] || null);
+    // Canonical row landed: alias/legacy rows can go.  If one refuses,
+    // the merged canonical fields still win on load.
+    for (const k of snap.keys)
+      if (k !== EDIT.key && snap.rows[k]) {
+        try { await ovDeleteRow(k, snap.rows[k]); } catch (e) {}
+      }
+    if (!BASE_BY_REC.has(EDIT.rec)) {
+      BASE_BY_REC.set(EDIT.rec, JSON.parse(JSON.stringify(EDIT.base)));
+      BASE_BY_KEY[EDIT.key] = BASE_BY_REC.get(EDIT.rec);
     }
-    OVERRIDES[EDIT.key] = { fields, updated_at: new Date().toISOString() };
-    if (!BASE_BY_KEY[EDIT.key]) BASE_BY_KEY[EDIT.key] = JSON.parse(JSON.stringify(EDIT.base));
-    afApplyToRecord(EDIT.key, EDIT.rec, EDIT.base, fields);
-    if (imgDel.length && sb) { try { await sb.storage.from("snaps").remove(imgDel); } catch (e) {} }
+    afApplyToRecord(EDIT.key, EDIT.rec, EDIT.base,
+      Object.keys(fields).length ? fields : null);
+    // Old stored images go only now, and only if nothing references
+    // them any more (a migrated Columns sibling may share the URL).
+    const oldImgFields = {};
+    for (const [fl] of IMG_FIELDS)
+      if (AF_IMGS[fl]) oldImgFields[fl] = snap.fields[fl];
+    await afCleanupStoredImages(oldImgFields);
     closeAdminModal(); apply();
-  } catch (e) { afMsg("Save failed (" + e.message + "). Check that you are registered as admin."); }
+  } catch (e) {
+    if (uploaded.length && sb) {
+      try { await sb.storage.from("snaps").remove(uploaded); } catch (err) {}
+    }
+    afMsg("Save failed (" + e.message + "). Nothing was overwritten.");
+  }
 }
 async function openAdminList(){
   ensureAdminModal();
@@ -7825,24 +8120,57 @@ async function openAdminList(){
   $("admin-modal").hidden = false;
   syncScrollLock();
   $("af-list-rows").innerHTML = "<div class='af-msg'>Loading…</div>";
-  OVERRIDES = await loadOverrides(8000);
-  const keys = Object.keys(OVERRIDES).filter(k => !k.startsWith("core:")).sort();
-  if (!keys.length) { $("af-list-rows").innerHTML = "<div class='af-msg'>No corrections yet.</div>"; return; }
-  $("af-list-rows").innerHTML = keys.map(k => {
-    const rec = DATA.find(r => keyOf(r) === k);
-    const f = OVERRIDES[k].fields;
-    return `<div class="af-lrow"><div class="af-lmain"><b>${esc(rec ? rec.title : k)}</b> <span class="af-lkey">${esc(k)}</span><br><span class="af-lfields">${esc(Object.keys(f).join(", "))}</span>${OVERRIDES[k].updated_at ? `<br><span class="af-lfields">${esc(OVERRIDES[k].updated_at.slice(0, 10))}</span>` : ""}</div><button type="button" data-afedit="${esc(k)}">Edit</button><button type="button" class="af-danger" data-afdel="${esc(k)}">Remove</button></div>`;
-  }).join("");
-  $("af-list-rows").querySelectorAll("[data-afedit]").forEach(b => b.addEventListener("click", () => openAdminEditor(b.dataset.afedit)));
+  await loadOverrides(8000);
+  if (OVERRIDES_STATE !== "ok") {
+    $("af-list-rows").innerHTML =
+      "<div class='af-msg'>Corrections could not be loaded. Editing is disabled until they load, so nothing can be overwritten.</div>";
+    return;
+  }
+  // One entry per fiche (Columns gets two), plus any orphan row that
+  // no fiche carries any more — shown, never silently dropped.
+  const entries = [];
+  const mapped = new Set();
+  for (const rec of DATA_ALL) {
+    const ukey = overrideKeyOf(rec);
+    mapped.add(ukey); mapped.add(keyOf(rec));
+    const fields = ovEffectiveFields(rec);
+    if (fields) entries.push({ key: ukey, rec, fields,
+      updated_at: (OVERRIDES[ukey] && OVERRIDES[ukey].updated_at) ||
+                  (OVERRIDES[keyOf(rec)] && OVERRIDES[keyOf(rec)].updated_at) || null });
+  }
+  for (const k in OVERRIDES)
+    if (!k.startsWith("core:") && !mapped.has(k) && !KEY_ALIASES[k])
+      entries.push({ key: k, rec: null, fields: OVERRIDES[k].fields,
+                     updated_at: OVERRIDES[k].updated_at, orphan: true });
+  entries.sort((a, b) => a.key.localeCompare(b.key));
+  if (!entries.length) { $("af-list-rows").innerHTML = "<div class='af-msg'>No corrections yet.</div>"; return; }
+  $("af-list-rows").innerHTML = entries.map(en =>
+    `<div class="af-lrow"><div class="af-lmain"><b>${esc(en.rec ? en.rec.title : en.key)}</b> <span class="af-lkey">${esc(en.key)}</span>${en.orphan ? " <span class=\"af-lfields\">(no fiche carries this key)</span>" : ""}<br><span class="af-lfields">${esc(Object.keys(en.fields).join(", "))}</span>${en.updated_at ? `<br><span class="af-lfields">${esc(en.updated_at.slice(0, 10))}</span>` : ""}</div>${en.rec ? `<button type="button" data-afedit="${esc(en.key)}" data-afrow="${esc(rowKeyOf(en.rec))}">Edit</button>` : ""}<button type="button" class="af-danger" data-afdel="${esc(en.key)}" data-afrow="${esc(en.rec ? rowKeyOf(en.rec) : "")}">Remove</button></div>`
+  ).join("");
+  $("af-list-rows").querySelectorAll("[data-afedit]").forEach(b =>
+    b.addEventListener("click", () => openAdminEditor(b.dataset.afedit, b.dataset.afrow)));
   $("af-list-rows").querySelectorAll("[data-afdel]").forEach(b => b.addEventListener("click", async () => {
     const k = b.dataset.afdel;
-    try { await afCleanupStoredImages(k); await ovDelete(k); const rec = DATA.find(r => keyOf(r) === k); if (rec && BASE_BY_KEY[k]) afApplyToRecord(k, rec, BASE_BY_KEY[k], null); apply(); openAdminList(); }
-    catch (e) { b.textContent = "Failed"; }
+    const rec = b.dataset.afrow
+      ? DATA_ALL.find(r => rowKeyOf(r) === b.dataset.afrow) : null;
+    try {
+      const oldFields = rec ? { ...(ovEffectiveFields(rec) || {}) }
+                            : { ...((OVERRIDES[k] || {}).fields || {}) };
+      if (rec) {
+        await afRemoveCorrection(k, rec, null);
+        if (BASE_BY_REC.has(rec))
+          afApplyToRecord(k, rec, BASE_BY_REC.get(rec), null);
+      } else {
+        await ovDelete(k);
+      }
+      await afCleanupStoredImages(oldFields);
+      apply(); openAdminList();
+    } catch (e) { b.textContent = "Failed"; }
   }));
 }
 document.addEventListener("click", e => {
   const b = e.target.closest("[data-admin]");
-  if (b) { e.preventDefault(); openAdminEditor(b.dataset.admin); }
+  if (b) { e.preventDefault(); openAdminEditor(b.dataset.admin, b.dataset.adminRow); }
 });
 { const am = $("admin-mode"); if (am) am.addEventListener("change", () => { ADMIN_MODE = am.checked; if (DATA.length) apply(); });
   const al = $("admin-list"); if (al) al.addEventListener("click", () => { const sp = $("authmenu"); if (sp) sp.hidden = true; openAdminList(); }); }
@@ -7853,10 +8181,8 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   // restent dans DATA_ALL ; DATA (visible) en est derive selon
   // l'etat admin verifie (refreshVisibleData), donc exclues de tout
   // le site pour le public, bordure orange + filtre en admin.
-  OVERRIDES = await OV_PROMISE;
-  for (const k in OVERRIDES) { const f = OVERRIDES[k].fields; if (f && f.note !== undefined) OVERRIDE_NOTES[k] = f.note; }
-  { const byKey = new Map(d.map(r => [r.set || ("title:" + normTitle(r.title)), r]));
-    for (const k in OVERRIDES) { const r = byKey.get(k); if (r) { BASE_BY_KEY[k] = JSON.parse(JSON.stringify(r)); applyOverrideFields(r, OVERRIDES[k].fields); } } }
+  await OV_PROMISE;
+  d.forEach(r => { r._basekey = canonKey(r.set || ("title:" + normTitle(r.title))); });
   DATA_ALL = d.map(r => ({...r, year: r.year ? parseInt(r.year, 10) || null : null,
     _ports: [...new Set((r.home_ports || []).map(canonPort))],
     _q: normSearch([r.title, r.set||"", ...r.regional.map(e => e.t), ...(r.west ? [r.west] : []),
@@ -7868,6 +8194,8 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
                     ...Object.values(r.ports_aka || {}),
                     ...(r.series || []),
                     ...r.versions.flatMap(v => [v.set||"", v.title])].join(" ").toLowerCase().replace(/[^a-z0-9]+/g, ""); });
+  _ovKeyCounts = null;
+  applyOverridesMap(OVERRIDES);
   refreshVisibleData();
   applyOverrideNotes();
   indexNotes();
