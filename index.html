@@ -970,6 +970,8 @@
   .go-proto .go-controllerbar .go-reset:hover:not(:disabled){border-color:var(--accent);color:var(--accent)}
   .go-proto .go-controllerbar .go-reset:disabled{opacity:.45;cursor:default}
   .go-proto .go-controllerbar .go-reset[hidden]{display:none}
+  .go-proto .go-controllerbar .go-updatenote{margin-top:12px;font-size:12.5px}
+  .go-proto .go-dipupdatenote{margin-top:12px;text-align:right}
   .go-proto .go-dipresetbar{display:flex;justify-content:flex-end;margin-top:14px}
   .go-proto .go-dipresetbar .go-reset{font:inherit;font-size:14px;font-weight:600;padding:9px 18px;border-radius:9px;border:1px solid var(--line);background:transparent;color:var(--text);cursor:pointer}
   .go-proto .go-dipresetbar .go-reset:hover:not(:disabled){border-color:var(--accent);color:var(--accent)}
@@ -4727,19 +4729,26 @@ async function openGameOptions(r){
   const controlsMainHtml = `<div data-govisual></div>`
     + `<div class="go-other" data-goother></div>`
     + `<div class="go-swapbar"><span data-goswapstatus aria-live="polite">${readOnly ? readOnlyHint : swapHint}</span>`
-    + (entries.some(e => e.input) ? `<div class="go-updatenote" data-goupdatenote>A core update may overwrite control remapping and session-only startup defaults; persistent DIP/options survive core updates.</div>` : "")
+    + (!protoSettings && entries.some(e => e.input) ? `<div class="go-updatenote" data-goupdatenote>A core update may overwrite control remapping and session-only startup defaults; persistent DIP/options survive core updates.</div>` : "")
     + `</div>`;
   const resetControlsBtnHtml = `<button type="button" class="go-reset" data-goreset-controls disabled${readOnly ? " hidden" : ""} title="Reset controls to author defaults">Reset controls</button>`;
   const resetDipBtnHtml = `<button type="button" class="go-reset" data-goreset-dip disabled${readOnly ? " hidden" : ""} title="Reset DIP switches / core options to author defaults">Reset DIP/options</button>`;
+  // Sidebar prototype: the update notes split by section (Syl,
+  // 2026-12-21) — core-update warning between the controller
+  // list and Reset controls, persistent-DIP note between the
+  // DIP list and Reset DIP/options. Non-admins keep the combined
+  // note under the Controls hint.
+  const coreUpdateNoteHtml = `<div class="go-updatenote" data-gocoreupdatenote>A core update may overwrite control remapping and session-only startup defaults.</div>`;
+  const dipUpdateNoteHtml = `<div class="go-updatenote go-dipupdatenote" data-godipupdatenote>Persistent DIP/options survive core updates.</div>`;
   // Sidebar prototype: controller choices stack in a right rail
   // beside the visual instead of sitting on top of Controls, with
   // Reset controls under them instead of in the footer.
   const controlsPaneHtml = protoSettings
-    ? `<div class="go-left"><div class="go-controlslayout"><div class="go-controlsmain">${controlsMainHtml}</div><nav class="go-controllerbar" aria-label="Controller"><h4>Controller</h4>${controllerSelectorHtml}${resetControlsBtnHtml}</nav></div></div>`
+    ? `<div class="go-left"><div class="go-controlslayout"><div class="go-controlsmain">${controlsMainHtml}</div><nav class="go-controllerbar" aria-label="Controller"><h4>Controller</h4>${controllerSelectorHtml}${coreUpdateNoteHtml}${resetControlsBtnHtml}</nav></div></div>`
     : `<div class="go-left"><div class="go-visualbar">${controllerSelectorHtml}</div>${controlsMainHtml}</div>`;
   const dipPaneHtml = `<div class="go-sec">${protoSettings ? "" : entrySelectorHtml}`
     + `<div class="go-dipscroll"><h4 data-godiphead>DIP switches / core options <span class="go-secscope" data-godipscope></span></h4><div class="go-grid" data-godips></div>`
-    + (protoSettings ? `<div class="go-dipresetbar">${resetDipBtnHtml}</div>` : "")
+    + (protoSettings ? `${dipUpdateNoteHtml}<div class="go-dipresetbar">${resetDipBtnHtml}</div>` : "")
     + `<div class="go-src" data-gocard hidden></div></div></div>`;
   const protoLayoutHtml = `<div class="go-layout go-proto-layout">`
     + `<nav class="go-sidebar" aria-label="Settings">`
@@ -4765,6 +4774,8 @@ async function openGameOptions(r){
         cardBox = panel.querySelector("[data-gocard]"), readOnlyBox = panel.querySelector("[data-goreadonly]"),
         dipScopeBox = panel.querySelector("[data-godipscope]"), otherBox = panel.querySelector("[data-goother]"),
         dipHead = panel.querySelector("[data-godiphead]"), updateNote = panel.querySelector("[data-goupdatenote]"),
+        coreUpdateNote = panel.querySelector("[data-gocoreupdatenote]"),
+        dipUpdateNote = panel.querySelector("[data-godipupdatenote]"),
         subBox = panel.querySelector("[data-gosub]"),
         saveBtn = panel.querySelector("[data-gosave]");
   // Sidebar Settings prototype (admin only, Syl, 2026-12-21).
@@ -4836,8 +4847,7 @@ async function openGameOptions(r){
             || candidates.find(e => e.main && entryCoreInstalled(e))
             || candidates.find(entryCoreInstalled)
             || candidates.find(e => e.main) || candidates[0];
-          if (next) loadEntry(next, readOnly ? readOnlyHint
-            : `Settings for ${entryLabel(next)}. Draft edits stay in this popup until Save or Cancel.`);
+          if (next) loadEntry(next, currentHint());
         }));
     }
     const variantList = panel.querySelector("[data-govariantlist]");
@@ -4851,8 +4861,7 @@ async function openGameOptions(r){
         sel.addEventListener("change", () => {
           const entry = entries.find(e => e._id === sel.value);
           if (entry && entry !== activeEntry)
-            loadEntry(entry, readOnly ? readOnlyHint
-              : `Settings for ${entryLabel(entry)}. Draft edits stay in this popup until Save or Cancel.`);
+            loadEntry(entry, currentHint());
         }));
     }
     if (focusKey) panel.querySelector(`[data-goproto-focus="${CSS.escape(focusKey)}"]`)?.focus();
@@ -5664,6 +5673,8 @@ async function openGameOptions(r){
     if (versionSel) versionSel.value = entry._id;
     dipBox.innerHTML = dipsHtml(); wireDips();
     if (updateNote) updateNote.hidden = readOnly;
+    if (coreUpdateNote) coreUpdateNote.hidden = readOnly || !entry.input || !authorItems.length;
+    if (dipUpdateNote) dipUpdateNote.hidden = readOnly || !entry.interact || !activeC.vars.length;
     const dipScope = entry.interact?.[1] || 0;
     // No scope tag, scope/source line or card-state line here
     // (Syl, 2026-12-21): top right keeps only the Read-only badge,
@@ -5707,8 +5718,7 @@ async function openGameOptions(r){
   versionSel?.addEventListener("change", () => {
     const entry = entries.find(e => e._id === versionSel.value);
     if (entry && entry !== activeEntry)
-      loadEntry(entry, readOnly ? readOnlyHint
-        : `Settings for ${entryLabel(entry)}. Draft edits stay in this popup until Save or Cancel.`);
+      loadEntry(entry, currentHint());
   });
   const resetSection = sec => {
     if (readOnly || saving || !activeEntry[sec]) return;
@@ -7786,7 +7796,7 @@ refreshCardUI();
 // until corrections load (2026-12-20).
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-21 18:05";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-21 18:30";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
 // The version used to live only in the Games table Screenshot header:
 // invisible in the Cores view, in grid mode, and with the Screenshot
 // column hidden (Syl, 2026-12-16: "je vois plus le numéro de version").
