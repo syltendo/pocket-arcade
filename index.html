@@ -4405,7 +4405,17 @@ async function openGameOptions(r){
     return;
   }
   entries.forEach((e, i) => { e._id = String(i); });
-  let activeEntry = entries.find(e => e._protoInstalled) || entries.find(e => e.main) || entries[0];
+  // Open on a copy whose core is actually on the mounted card when
+  // one is known: otherwise the first main entry can be another
+  // author's core (Flying Shark: coc.fshark before jotego.jtktiger),
+  // whose controls/DIP cannot be saved and look non-editable.
+  const entryCoreInstalled = e => !readOnly && typeof CARD !== "undefined" && CARD?.cores
+    && Object.prototype.hasOwnProperty.call(CARD.cores,
+      String(e.coreDir || e.core || "").toLowerCase());
+  let activeEntry = entries.find(e => e._protoInstalled)
+    || entries.find(e => e.main && entryCoreInstalled(e))
+    || entries.find(entryCoreInstalled)
+    || entries.find(e => e.main) || entries[0];
   let visualMode = "pocket";
   try { const storedVisual = localStorage.getItem("padb_settings_visual");
     if (storedVisual === "pad"
@@ -4486,11 +4496,16 @@ async function openGameOptions(r){
     if (!activeC.vars.length)
       return `<div class="go-empty">No DIP switches / core options are exposed by this core${activeEntry.input ? " — controls only" : ""}.</div>` + serviceNote;
     return activeC.vars.map((v, i) => {
-      const ro = !v[5] || !v[4].length;
+      // APF persist:false (COC Flying Shark Auto-Fire/cheats) means
+      // the Pocket does not retain the choice after shutdown; it is
+      // still editable. Save writes it as the startup default in
+      // the card's interact definition instead of interact persist.
+      const ro = !v[4].length;
+      const sessionOnly = !v[5] && v[4].length;
       const control = v[4].length
-        ? `<select data-godip="${i}" aria-label="${esc(v[1])}"${ro || readOnly ? " disabled title=\"Read-only\"" : ""}>${v[4].map((o, oi) => `<option value="${oi}"${Number(dipMap[i]) === oi ? " selected" : ""}>${esc(o)}</option>`).join("")}</select>`
+        ? `<select data-godip="${i}" aria-label="${esc(v[1])}"${readOnly ? " disabled title=\"Read-only\"" : sessionOnly ? " title=\"Session-only in the Pocket menu; Save sets its startup default\"" : ""}>${v[4].map((o, oi) => `<option value="${oi}"${Number(dipMap[i]) === oi ? " selected" : ""}>${esc(o)}</option>`).join("")}</select>`
         : `<span class="go-rovalue">${esc(v[3])}</span>`;
-      return `<label class="go-dip"><span>${esc(v[1])}${ro ? " <em class=\"go-ro\">read-only</em>" : ""}</span>${control}</label>`;
+      return `<label class="go-dip"><span>${esc(v[1])}${ro ? " <em class=\"go-ro\">read-only</em>" : sessionOnly ? " <em class=\"go-ro\">session-only</em>" : ""}</span>${control}</label>`;
     }).join("") + serviceNote;
   };
   const swapHint = "Click a button, then another button to swap or move its control. Click a control label to rename it.";
@@ -4501,7 +4516,7 @@ async function openGameOptions(r){
     + `<div class="go-layout"><div class="go-left"><div class="go-visualbar"><div class="go-visualtoggle" role="group" aria-label="Controls visual"><button type="button" data-govisualmode="pocket" aria-pressed="${visualMode === "pocket"}">Analogue Pocket</button><button type="button" data-govisualmode="pad" aria-pressed="${visualMode === "pad"}" title="6-button pad (docked): face buttons match Pocket positions; L/R shoulders match">6-button pad</button><button type="button" data-govisualmode="analog" aria-pressed="${visualMode === "analog"}" title="Analog pad prototype (admin only): sticks are annotated only where this variant/core supports them"${typeof IS_ADMIN !== "undefined" && IS_ADMIN ? "" : " hidden"}>Analog pad</button><button type="button" data-govisualmode="arcadestick" aria-pressed="${visualMode === "arcadestick"}" title="Arcade stick prototype (admin only): standard eight-button docked mapping"${typeof IS_ADMIN !== "undefined" && IS_ADMIN ? "" : " hidden"}>Arcade stick</button></div></div><div data-govisual></div>`
     + `<div class="go-other" data-goother></div>`
     + `<div class="go-swapbar"><span data-goswapstatus aria-live="polite">${readOnly ? readOnlyHint : swapHint}</span>`
-    + (entries.some(e => e.input) ? `<div class="go-updatenote" data-goupdatenote>A core update may overwrite control remapping; DIP/options survive core updates.</div>` : "")
+    + (entries.some(e => e.input) ? `<div class="go-updatenote" data-goupdatenote>A core update may overwrite control remapping and session-only startup defaults; persistent DIP/options survive core updates.</div>` : "")
     + `</div>`
     + `</div>`
     + `<div class="go-sec">${entrySelectorHtml}`
@@ -4965,7 +4980,7 @@ async function openGameOptions(r){
       if (readOnly) return;
       dipMap[sel.dataset.godip] = Number(sel.value);
       sel.classList.toggle("changed", Number(sel.value) !== Number(savedDips[sel.dataset.godip]));
-      renderControls(`${v[1]} set to ${v[4][Number(sel.value)]} for ${entryLabel(activeEntry)} (draft only — press Save to write it to the card).`);
+      renderControls(`${v[1]} set to ${v[4][Number(sel.value)]} for ${entryLabel(activeEntry)} (draft only — press Save to ${v[5] ? "write it to the card" : "set its startup default on the card"}).`);
     });
   });
   const candidatePaths = entry => settingsCandidatePaths(entry, currentR.genres);
@@ -5034,7 +5049,7 @@ async function openGameOptions(r){
       draft.savedControls = deriveControls(cardAssign, cardNames, draft.authorItems).map;
     }
     let cardDips = null;
-    const interactDoc = entry.interact?.[1] === 2 ? state.presetInteractDoc : null;
+    const interactDoc = entry.interact?.[1] === 2 ? state.presetInteractDoc : state.coreInteractDoc;
     const normInt = interactDoc && goNormInteractDoc(interactDoc);
     if (normInt){
       cardDips = {};
@@ -5042,7 +5057,8 @@ async function openGameOptions(r){
         const hit = normInt.find(x => String(x[0]) === String(v[0]) && x[1] === v[1]);
         if (hit) cardDips[i] = hit[3];
       });
-      if (Object.keys(cardDips).length) notes.push("options preset on card");
+      if (Object.keys(cardDips).length)
+        notes.push(entry.interact?.[1] === 2 ? "options preset on card" : "core options on card");
     }
     const persistDoc = entry.interact?.[1] === 2 ? state.interactPersistDoc : state.coreInteractPersistDoc;
     const vars = persistDoc?.interact_persist?.variables || persistDoc?.interact?.variables;
@@ -7102,7 +7118,7 @@ refreshCardUI();
 // until corrections load (2026-12-20).
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-21 07:36";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-21 07:45";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
 // The version used to live only in the Games table Screenshot header:
 // invisible in the Cores view, in grid mode, and with the Screenshot
 // column hidden (Syl, 2026-12-16: "je vois plus le numéro de version").
@@ -18835,6 +18851,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     const inputPersistInvalid = [...inputPersistDocs.map(d => d.doc), ...(coreInputPersistFile ? [coreInputPersistDoc] : [])]
       .some(doc => !doc || !doc.input_persist || !Array.isArray(doc.input_persist.mappings));
     const coreInputParts = ["Cores", coreDir, "input.json"];
+    const coreInteractParts = ["Cores", coreDir, "interact.json"];
     const coreInteractPersistParts = ["Settings", coreDir, "Interact", "interact_persist.json"];
     const coreInteractPersistDoc = await readCardJSON(coreInteractPersistParts);
     return { mounted: true, coreInstalled, actualRel,
@@ -18844,6 +18861,8 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       interactPersistDoc: persistDocs[0]?.doc || null, persistDocs,
       coreInputDoc: await readCardJSON(coreInputParts),
       coreInputExists: !!(await readCardFile(coreInputParts)),
+      coreInteractDoc: await readCardJSON(coreInteractParts),
+      coreInteractExists: !!(await readCardFile(coreInteractParts)),
       coreInteractPersistDoc,
       inputPersistDoc: inputPersistDocs[0]?.doc || null, inputPersistDocs,
       coreInputPersistDoc, inputPersistInvalid,
@@ -18940,7 +18959,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       const rel = state.actualRel || entry.path;
       const controlsDirty = reset || payload.controls.some(c =>
         c.target !== c.savedTarget || c.name !== c.savedName);
-      const dipsDirty = reset || payload.dips.some(d => d.persist && d.options && d.val !== d.savedVal);
+      const dipsDirty = reset || payload.dips.some(d => d.options && d.val !== d.savedVal);
       const releaseRef = { files: null };
       // --- Controls: remap -> input_persist, rename -> preset names ---
       if (inputScope && controlsDirty){
@@ -19047,10 +19066,19 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
           }
         }
       }
-      // --- DIP/options: Interact persist, unknown ids preserved ---
+      // --- DIP/options: persistent values go to Interact persist;
+      // session-only values (persist:false) go to the startup
+      // defaultval of the card's interact definition, the only
+      // place APF will read them from on the next boot. Unknown
+      // ids/fields are preserved in both files.
       if (interactScope && (dipsDirty || reset)){
         const known = new Map(payload.dips.filter(d => d.persist && d.options)
           .map(d => [String(d.id), d]));
+        const sessionKnown = new Map(payload.dips.filter(d => !d.persist && d.options)
+          .map(d => [String(d.id), d]));
+        const sessionDirty = reset || [...sessionKnown.values()]
+          .some(d => d.val !== d.savedVal);
+        let interactDefParts = null, interactDefDoc = null;
         if (interactScope === 2){
           const ensured = await settingsEnsurePreset("Interact", coreDir, rel, entry.path, releaseRef, report, state.presetInteractRel);
           if (!ensured.doc && !ensured.missing)
@@ -19059,8 +19087,42 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
           if (ensured.missing)
             return { ok: false, message: "The author release has no Interact preset for this variant, so DIP/options cannot be saved safely."
               + (report.written.length ? " Already written: " + report.written.join(", ") + "." : "") };
+          interactDefParts = ensured.parts; interactDefDoc = ensured.doc;
+        } else {
+          interactDefParts = ["Cores", coreDir, "interact.json"];
+          interactDefDoc = state.coreInteractDoc;
+          if (sessionDirty && !interactDefDoc)
+            return { ok: false, message: interactDefParts.join("/") + " is missing or not valid JSON — session-only options cannot be saved."
+              + (report.written.length ? " Already written: " + report.written.join(", ") + "." : "") };
         }
-        const targets = interactScope === 2
+        if (sessionDirty){
+          const vars = interactDefDoc?.interact?.variables;
+          if (!Array.isArray(vars))
+            return { ok: false, message: "No interact variables found in " + interactDefParts.join("/") + " — left untouched."
+              + (report.written.length ? " Already written: " + report.written.join(", ") + "." : "") };
+          const byId = new Map();
+          for (const v of vars){
+            const k = String(v.id);
+            if (byId.has(k)) return { ok: false, message: "Duplicate interact id " + k + " in " + interactDefParts.join("/") + " — left untouched." };
+            byId.set(k, v);
+          }
+          const sessionToWrite = [...sessionKnown.values()]
+            .filter(d => reset ? byId.has(String(d.id)) : d.val !== d.savedVal);
+          for (const d of sessionToWrite)
+            if (!byId.has(String(d.id)))
+              return { ok: false, message: "Interact id " + d.id + " (" + d.name + ") is not in " + interactDefParts.join("/") + " — session-only options not written."
+                + (report.written.length ? " Already written: " + report.written.join(", ") + "." : "") };
+          let defChanged = false;
+          for (const d of sessionToWrite){
+            const v = byId.get(String(d.id));
+            const want = reset ? d.defaultVal : d.val;
+            if (Number(v.defaultval) !== Number(want)){ v.defaultval = want; defChanged = true; }
+          }
+          if (defChanged) await settingsWriteJSON(interactDefParts, interactDefDoc, report);
+        }
+        const persistDirty = reset || [...known.values()]
+          .some(d => d.val !== d.savedVal);
+        const targets = !persistDirty ? [] : interactScope === 2
           ? [...new Set([rel, ...state.persistDocs.map(d => d.rel)])]
             .map(r => ["Settings", coreDir, "Interact", ...r.split("/")])
           : [["Settings", coreDir, "Interact", "interact_persist.json"]];
