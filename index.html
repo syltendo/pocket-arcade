@@ -4424,6 +4424,81 @@ async function openGameOptions(r){
       visualMode = storedVisual; } catch (e) {}
   let currentR = activeEntry._record || entries[0]._record || r
     || { title: dispTitle, genres: [], dar: "4/3" };
+  const drafts = new Map();
+  let activeC = { stick: "Joystick" }, defaultControls = {}, defaultDips = {},
+      savedControls = {}, savedDips = {}, controlMap = {}, dipMap = {},
+      otherControls = [], controllerCount = 0, cardNote = "", renamedControls = {},
+      authorItems = [], controlAssign = {}, controlNames = {},
+      defaultAssign = {}, defaultNames = {}, savedAssign = {}, savedNames = {},
+      cardState = null, resetRequested = false, saving = false,
+      resetSections = { input: false, interact: false },
+      activeRev = { input: 0, interact: 0 };
+  let sectionClock = 0, lastRenderedEntryId = null,
+      lastControlsSig = "", lastDipsSig = "",
+      pendingResetBump = false, suppressSectionTracking = false;
+  const snapshotDraft = () => ({ activeC, defaultControls, defaultDips, savedControls, savedDips,
+    controlMap, dipMap, otherControls, controllerCount, cardNote, renamedControls,
+    authorItems, controlAssign, controlNames, defaultAssign, defaultNames,
+    savedAssign, savedNames, cardState, resetRequested,
+    resetSections: { ...resetSections }, _rev: { ...activeRev },
+    _cardPromise: drafts.get(activeEntry?._id)?._cardPromise || null });
+  const sectionTarget = (entry, sec) => {
+    const v = entry?.[sec];
+    if (!v || !v[1]) return null;
+    const core = String(entry.coreDir || entry.core || "").toLowerCase();
+    return v[1] === 1 ? `${sec}:core:${core}`
+      : `${sec}:variant:${core}:${entry.path || entry._id}`;
+  };
+  const draftSectionDirty = (entry, draft, sec) => {
+    if (!draft || !entry?.[sec]) return false;
+    if (draft.resetSections?.[sec]) return true;
+    return sec === "input"
+      ? JSON.stringify(draft.controlAssign) !== JSON.stringify(draft.savedAssign)
+        || JSON.stringify(draft.controlNames) !== JSON.stringify(draft.savedNames)
+      : JSON.stringify(draft.dipMap) !== JSON.stringify(draft.savedDips);
+  };
+  const draftOf = entry => entry === activeEntry && authorItems.length
+    ? snapshotDraft() : drafts.get(entry._id);
+  const groupedSettingsInfo = () => {
+    const sources = entries.map(entry => ({ entry, draft: draftOf(entry) }))
+      .filter(x => x.draft);
+    const jobsByTarget = new Map();
+    for (const { entry, draft } of sources){
+      for (const sec of ["input", "interact"]){
+        if (!draftSectionDirty(entry, draft, sec)) continue;
+        const target = sectionTarget(entry, sec);
+        const cand = { sec, target, entry, draft,
+          rev: draft._rev?.[sec] || 0, reset: !!draft.resetSections?.[sec] };
+        const old = jobsByTarget.get(target);
+        if (!old || cand.rev > old.rev
+            || (cand.rev === old.rev && cand.reset && !old.reset)
+            || (cand.rev === old.rev && cand.reset === old.reset
+              && entry === activeEntry && old.entry !== activeEntry))
+          jobsByTarget.set(target, cand);
+      }
+    }
+    const jobs = [...jobsByTarget.values()];
+    for (const job of jobs){
+      const scope = job.entry[job.sec]?.[1] || 0;
+      const st = job.draft.cardState;
+      job.saveable = !readOnly && !!st?.mounted && !st.legacy
+        && (scope === 2 ? !!st.instanceExists : !!st.coreInstalled);
+      if (!job.saveable && !readOnly && scope === 1 && entryCoreInstalled(job.entry)
+          && typeof window.pilotSdMounted === "function" && window.pilotSdMounted())
+        job.saveable = true;
+      job.reason = readOnly ? "read-only"
+        : !st?.mounted ? "SD card not mounted"
+        : scope === 2 && !st.instanceExists ? "variant not installed"
+        : !st.coreInstalled && !entryCoreInstalled(job.entry) ? "core not installed"
+        : "settings cannot be written yet";
+      job.affected = entries.filter(e => sectionTarget(e, job.sec) === job.target);
+    }
+    const affected = [...new Set(jobs.flatMap(j => j.affected))];
+    const saveableJobs = jobs.filter(j => j.saveable);
+    const saveableAffected = [...new Set(saveableJobs.flatMap(j => j.affected))];
+    return { sources, jobs, saveableJobs, affected, saveableAffected,
+      unsaveableJobs: jobs.filter(j => !j.saveable) };
+  };
   const entryLabel = e => {
     const version = e.label || e.title;
     return `${version} · ${e.core}${e.main ? " (main)" : ""}${e._protoInstalled === undefined ? "" : e._protoInstalled ? (e._protoComplete ? " · ✓ installed" : " · installed, annex missing") : " · not installed"}`;
@@ -4436,13 +4511,6 @@ async function openGameOptions(r){
     : `<label class="go-version"><span>${entrySelectorLabel}</span><select data-goversion aria-label="${entrySelectorLabel}">${entryOptionsHtml()}</select></label>`;
   const scopeName = s => s === 2 ? "this variant" : s === 1 ? "whole core" : "not exposed";
   const defOf = sec => sec ? settings.defs[sec[0]]?.[1] : null;
-  const drafts = new Map();
-  let activeC = { stick: "Joystick" }, defaultControls = {}, defaultDips = {},
-      savedControls = {}, savedDips = {}, controlMap = {}, dipMap = {},
-      otherControls = [], controllerCount = 0, cardNote = "", renamedControls = {},
-      authorItems = [], controlAssign = {}, controlNames = {},
-      defaultAssign = {}, defaultNames = {}, savedAssign = {}, savedNames = {},
-      cardState = null, resetRequested = false, saving = false;
   const cloneAssign = a => Object.fromEntries(Object.entries(a || {}).map(([k, v]) => [k, [...v]]));
   const deriveControls = (assign, names, items) => {
     const map = {}, other = [];
@@ -4463,6 +4531,45 @@ async function openGameOptions(r){
     for (const [visual, idxs] of Object.entries(controlAssign))
       if (visual !== "__other" && idxs.length === 1 && controlNames[idxs[0]] !== authorItems[idxs[0]]?.name)
         renamedControls[visual] = controlNames[idxs[0]];
+  };
+  const copySectionToDraft = (sec, srcEntry, srcDraft, dstEntry, dstDraft) => {
+    if (!srcDraft || !dstDraft || srcEntry === dstEntry) return;
+    if (sectionTarget(srcEntry, sec) !== sectionTarget(dstEntry, sec)) return;
+    if (srcEntry[sec]?.[0] !== dstEntry[sec]?.[0]) return;
+    if (sec === "input"){
+      dstDraft.controlAssign = cloneAssign(srcDraft.controlAssign);
+      dstDraft.controlNames = { ...srcDraft.controlNames };
+      const d = deriveControls(dstDraft.controlAssign, dstDraft.controlNames, dstDraft.authorItems);
+      dstDraft.controlMap = d.map; dstDraft.otherControls = d.other;
+      dstDraft.renamedControls = {};
+      for (const [visual, idxs] of Object.entries(dstDraft.controlAssign))
+        if (visual !== "__other" && idxs.length === 1
+            && dstDraft.controlNames[idxs[0]] !== dstDraft.authorItems[idxs[0]]?.name)
+          dstDraft.renamedControls[visual] = dstDraft.controlNames[idxs[0]];
+    } else {
+      dstDraft.dipMap = { ...srcDraft.dipMap };
+    }
+    dstDraft._rev = dstDraft._rev || { input: 0, interact: 0 };
+    dstDraft._rev[sec] = srcDraft._rev?.[sec] || 0;
+    dstDraft.resetSections = dstDraft.resetSections || { input: false, interact: false };
+    dstDraft.resetSections[sec] = !!srcDraft.resetSections?.[sec];
+    dstDraft.resetRequested = !!(dstDraft.resetSections.input || dstDraft.resetSections.interact);
+  };
+  const propagateSection = sec => {
+    const srcDraft = snapshotDraft();
+    for (const entry of entries){
+      if (entry === activeEntry) continue;
+      const draft = drafts.get(entry._id);
+      if (draft) copySectionToDraft(sec, activeEntry, srcDraft, entry, draft);
+    }
+  };
+  const refreshEntryMarkers = info => {
+    if (!versionSel) return;
+    const affected = new Set((info || groupedSettingsInfo()).affected.map(e => e._id));
+    for (const opt of versionSel.options){
+      const entry = entries.find(e => e._id === opt.value);
+      if (entry) opt.textContent = (affected.has(entry._id) ? "• " : "") + entryLabel(entry);
+    }
   };
   const makeDraft = entry => {
     const input = defOf(entry.input), interact = defOf(entry.interact) || [];
@@ -4486,7 +4593,9 @@ async function openGameOptions(r){
              authorItems: items, controlAssign: cloneAssign(assign), controlNames: { ...names },
              defaultAssign: cloneAssign(assign), defaultNames: { ...names },
              savedAssign: cloneAssign(assign), savedNames: { ...names },
-             cardState: null, resetRequested: false };
+             cardState: null, resetRequested: false,
+             resetSections: { input: false, interact: false },
+             _rev: { input: 0, interact: 0 }, _cardPromise: null };
   };
   const dipsHtml = () => {
     // Jotego CPS1/CPS1.5/CPS2/Pang: DIP settings live in the game's own
@@ -4603,20 +4712,43 @@ async function openGameOptions(r){
       });
     resetBtn.hidden = readOnly;
     if (status) swapStatus.textContent = status;
-    const controlsDirty = JSON.stringify(controlAssign) !== JSON.stringify(savedAssign)
-      || JSON.stringify(controlNames) !== JSON.stringify(savedNames);
-    const dipsDirty = JSON.stringify(dipMap) !== JSON.stringify(savedDips);
-    const settingsDirty = controlsDirty || dipsDirty || resetRequested;
-    const dirty = settingsDirty;
-    const needsInstance = (activeEntry.input?.[1] === 2 || activeEntry.interact?.[1] === 2);
-    const canWrite = !!(cardState && cardState.mounted && !cardState.legacy
-      && (needsInstance ? cardState.instanceExists : cardState.coreInstalled));
-    saveBtn.disabled = readOnly || saving || !dirty || (settingsDirty && !canWrite);
+    // Track which section the user just edited, so a Whole core
+    // section shared by several variants is written once, from the
+    // latest edit, and loaded sibling drafts stay in sync.
+    const controlsSig = JSON.stringify([controlAssign, controlNames]);
+    const dipsSig = JSON.stringify(dipMap);
+    if (!suppressSectionTracking && lastRenderedEntryId === activeEntry._id){
+      if (controlsSig !== lastControlsSig){
+        activeRev.input = ++sectionClock;
+        if (!pendingResetBump) resetSections.input = false;
+        resetRequested = !!(resetSections.input || resetSections.interact);
+        propagateSection("input");
+      }
+      if (dipsSig !== lastDipsSig){
+        activeRev.interact = ++sectionClock;
+        if (!pendingResetBump) resetSections.interact = false;
+        resetRequested = !!(resetSections.input || resetSections.interact);
+        propagateSection("interact");
+      }
+    }
+    lastRenderedEntryId = activeEntry._id;
+    lastControlsSig = controlsSig; lastDipsSig = dipsSig;
+    pendingResetBump = false;
+    const info = groupedSettingsInfo();
+    refreshEntryMarkers(info);
+    const saveCount = info.saveableAffected.length;
+    saveBtn.textContent = saving ? "Saving…"
+      : saveCount > 1 ? `Save ${saveCount} variants` : "Save";
+    saveBtn.disabled = readOnly || saving || !info.saveableJobs.length;
     saveBtn.title = saving ? "Saving…"
-      : !cardState?.mounted ? "Mount your SD card to save"
-      : settingsDirty && needsInstance && !cardState.instanceExists ? "Install this variant on the SD card to save its settings"
-      : !cardState.coreInstalled ? "Install this core on the SD card to save its settings"
-      : dirty ? "Write these settings to the SD card" : "No changes to save";
+      : readOnly ? "Mount your SD card to save"
+      : !info.jobs.length ? "No changes to save"
+      : info.saveableJobs.length
+        ? `Write settings for ${saveCount} variant${saveCount === 1 ? "" : "s"} to the SD card`
+          + (info.unsaveableJobs.length
+            ? `; ${info.unsaveableJobs.length} change${info.unsaveableJobs.length === 1 ? "" : "s"} cannot be saved yet (${[...new Set(info.unsaveableJobs.map(j => j.reason))].join(", ")})`
+            : "")
+      : `Cannot save yet: ${[...new Set(info.unsaveableJobs.map(j => j.reason))].join(", ")}`;
     resetBtn.disabled = readOnly || saving || (selectedControl === null && !resetRequested
       && JSON.stringify(controlAssign) === JSON.stringify(defaultAssign)
       && JSON.stringify(controlNames) === JSON.stringify(defaultNames)
@@ -5081,10 +5213,6 @@ async function openGameOptions(r){
       : "SD mounted; no saved Presets/Settings state found for this entry — author defaults shown.";
   };
   let loadToken = 0;
-  const snapshotDraft = () => ({ activeC, defaultControls, defaultDips, savedControls, savedDips,
-    controlMap, dipMap, otherControls, controllerCount, cardNote, renamedControls,
-    authorItems, controlAssign, controlNames, defaultAssign, defaultNames,
-    savedAssign, savedNames, cardState, resetRequested });
   const loadEntry = (entry, status) => {
     closeRename(false);
     if (activeEntry && authorItems.length) drafts.set(activeEntry._id, snapshotDraft());
@@ -5092,10 +5220,25 @@ async function openGameOptions(r){
     currentR = entry._record || currentR;
     if (subBox) subBox.textContent = dispTitle;
     const draft = drafts.get(entry._id) || makeDraft(entry);
+    drafts.set(entry._id, draft);
+    // A Whole core section edited on a sibling variant is the same
+    // setting here: carry the latest unsaved value into this draft
+    // instead of showing the stale card value.
+    for (const sec of ["input", "interact"]){
+      const sources = entries.filter(e => e !== entry && drafts.get(e._id)
+          && draftSectionDirty(e, drafts.get(e._id), sec)
+          && sectionTarget(e, sec) === sectionTarget(entry, sec)
+          && e[sec]?.[0] === entry[sec]?.[0])
+        .sort((a, b) => (drafts.get(b._id)._rev?.[sec] || 0)
+          - (drafts.get(a._id)._rev?.[sec] || 0));
+      if (sources.length
+          && (sources[0] && (drafts.get(sources[0]._id)._rev?.[sec] || 0) >= (draft._rev?.[sec] || 0)))
+        copySectionToDraft(sec, sources[0], drafts.get(sources[0]._id), entry, draft);
+    }
     ({ activeC, defaultControls, defaultDips, savedControls, savedDips, controlMap, dipMap,
        otherControls, controllerCount, cardNote, renamedControls, authorItems, controlAssign,
        controlNames, defaultAssign, defaultNames, savedAssign, savedNames, cardState,
-       resetRequested } = draft);
+       resetRequested, resetSections, _rev: activeRev } = draft);
     selectedControl = null; stopCarry();
     if (versionSel) versionSel.value = entry._id;
     dipBox.innerHTML = dipsHtml(); wireDips();
@@ -5110,25 +5253,33 @@ async function openGameOptions(r){
       + ` · Source: ${entry.core} release ${inScope === 2 || dipScope === 2 ? "Presets" : "core definitions"}${entry.path ? " · " + entry.path : ""}`;
     cardBox.textContent = cardNote || "Reading card state…";
     syncControlMap();
+    suppressSectionTracking = true;
     renderControls(status);
+    suppressSectionTracking = false;
     const token = ++loadToken;
     const beforeAssign = JSON.stringify(controlAssign), beforeNames = JSON.stringify(controlNames),
           beforeDips = JSON.stringify(dipMap);
-    readCardState(entry, draft).then(note => {
+    draft._cardPromise = readCardState(entry, draft).then(note => {
       draft.cardNote = note;
       if (token !== loadToken || activeEntry !== entry || !back.isConnected) return;
       cardNote = note; cardBox.textContent = note; cardState = draft.cardState;
-      const untouched = JSON.stringify(controlAssign) === beforeAssign
-        && JSON.stringify(controlNames) === beforeNames
-        && JSON.stringify(dipMap) === beforeDips;
+      const controlsUntouched = JSON.stringify(controlAssign) === beforeAssign
+        && JSON.stringify(controlNames) === beforeNames;
+      const dipsUntouched = JSON.stringify(dipMap) === beforeDips;
       savedControls = draft.savedControls; savedDips = draft.savedDips;
       savedAssign = draft.savedAssign; savedNames = draft.savedNames;
-      if (untouched){
+      // Never let a late card read wipe an unsaved edit, including
+      // a Whole core edit carried in from a sibling variant.
+      if (controlsUntouched && !(activeRev.input > 0 || resetSections.input)){
         controlAssign = cloneAssign(savedAssign); controlNames = { ...savedNames };
-        dipMap = { ...savedDips }; syncControlMap();
       }
+      if (dipsUntouched && !(activeRev.interact > 0 || resetSections.interact))
+        dipMap = { ...savedDips };
+      syncControlMap();
       dipBox.innerHTML = dipsHtml(); wireDips();
+      suppressSectionTracking = true;
       renderControls();
+      suppressSectionTracking = false;
     }).catch(() => { if (token === loadToken) cardBox.textContent = "Author defaults shown; card state could not be read."; });
   };
   versionSel?.addEventListener("change", () => {
@@ -5140,51 +5291,111 @@ async function openGameOptions(r){
   resetBtn.addEventListener("click", () => {
     if (readOnly) return;
     controlAssign = cloneAssign(defaultAssign); controlNames = { ...defaultNames };
-    dipMap = { ...defaultDips }; resetRequested = true; syncControlMap();
+    dipMap = { ...defaultDips };
+    resetSections = { input: !!activeEntry.input, interact: !!activeEntry.interact };
+    resetRequested = !!(resetSections.input || resetSections.interact);
+    if (resetSections.input){ activeRev.input = ++sectionClock; propagateSection("input"); }
+    if (resetSections.interact){ activeRev.interact = ++sectionClock; propagateSection("interact"); }
+    pendingResetBump = true;
+    syncControlMap();
     dipBox.innerHTML = dipsHtml(); wireDips(); selectedControl = null; stopCarry();
     renderControls(`Options reset to author defaults for ${entryLabel(activeEntry)} (draft only — press Save to remove saved persist values and restore the author preset).`);
   });
   saveBtn.addEventListener("click", async () => {
     if (readOnly || saving || saveBtn.disabled) return;
     closeRename(true);
-    const controlsDirty = resetRequested
-      || JSON.stringify(controlAssign) !== JSON.stringify(savedAssign)
-      || JSON.stringify(controlNames) !== JSON.stringify(savedNames);
-    const dipsDirtySave = resetRequested || JSON.stringify(dipMap) !== JSON.stringify(savedDips);
-    const settingsDirtySave = controlsDirty || dipsDirtySave;
-    saving = true; if (versionSel) versionSel.disabled = true; renderControls("Saving settings to the SD card…");
+    saving = true; if (versionSel) versionSel.disabled = true;
+    renderControls("Saving settings to the SD card…");
     try {
-      const targetOf = idx => Object.keys(controlAssign).find(k => k !== "__other" && controlAssign[k].includes(idx)) || null;
-      const savedTargetOf = idx => Object.keys(savedAssign).find(k => k !== "__other" && savedAssign[k].includes(idx)) || null;
-      const payload = {
-        entry: { core: activeEntry.core, coreDir: activeEntry.coreDir, path: activeEntry.path },
-        candidates: candidatePaths(activeEntry),
-        inputScope: activeEntry.input?.[1] || 0,
-        interactScope: activeEntry.interact?.[1] || 0,
-        reset: resetRequested,
-        controls: authorItems.map((item, idx) => ({ ...item, authorName: item.name, name: controlNames[idx],
-          target: targetOf(idx), savedName: savedNames[idx], savedTarget: savedTargetOf(idx) })),
-        dips: activeC.vars.map((v, i) => ({ id: v[0], name: v[1], type: v[2],
-          val: Number(dipMap[i]), savedVal: Number(savedDips[i]),
-          defaultVal: Number(defaultDips[i]), persist: !!v[5], options: v[4].length })),
+      drafts.set(activeEntry._id, snapshotDraft());
+      // Let pending card reads for edited variants settle first, so
+      // their installed state and saved baselines are known.
+      const pending = [...new Set(groupedSettingsInfo().jobs
+        .map(j => j.draft._cardPromise).filter(Boolean))];
+      if (pending.length) await Promise.allSettled(pending);
+      drafts.set(activeEntry._id, snapshotDraft());
+      const info = groupedSettingsInfo();
+      const payloadForJob = job => {
+        const { entry, draft, sec } = job;
+        const targetOf = idx => Object.keys(draft.controlAssign)
+          .find(k => k !== "__other" && draft.controlAssign[k].includes(idx)) || null;
+        const savedTargetOf = idx => Object.keys(draft.savedAssign)
+          .find(k => k !== "__other" && draft.savedAssign[k].includes(idx)) || null;
+        return {
+          entry: { core: entry.core, coreDir: entry.coreDir, path: entry.path },
+          candidates: candidatePaths(entry),
+          inputScope: sec === "input" ? entry.input?.[1] || 0 : 0,
+          interactScope: sec === "interact" ? entry.interact?.[1] || 0 : 0,
+          reset: !!draft.resetSections?.[sec],
+          controls: draft.authorItems.map((item, idx) => ({ ...item,
+            authorName: item.name, name: draft.controlNames[idx],
+            target: targetOf(idx), savedName: draft.savedNames[idx],
+            savedTarget: savedTargetOf(idx) })),
+          dips: draft.activeC.vars.map((v, i) => ({ id: v[0], name: v[1], type: v[2],
+            val: Number(draft.dipMap[i]), savedVal: Number(draft.savedDips[i]),
+            defaultVal: Number(draft.defaultDips[i]), persist: !!v[5],
+            options: v[4].length })),
+        };
       };
-      const messages = [];
-      let result = null;
-      if (settingsDirtySave){
-        result = await window.pilotSaveSettings(payload);
-        if (!result?.ok) throw new Error(result?.message || "Save failed.");
-        savedAssign = cloneAssign(controlAssign); savedNames = { ...controlNames };
-        savedControls = { ...controlMap }; savedDips = { ...dipMap };
-        resetRequested = false; syncControlMap();
-        messages.push(result.message);
+      const markSaved = (job, result) => {
+        for (const entry of entries){
+          const draft = drafts.get(entry._id);
+          if (!draft || sectionTarget(entry, job.sec) !== job.target) continue;
+          if (entry[ job.sec ]?.[0] !== job.entry[job.sec]?.[0]) continue;
+          // Carry the written value into every loaded sibling, then
+          // make it the saved baseline there too.
+          copySectionToDraft(job.sec, job.entry, job.draft, entry, draft);
+          if (job.sec === "input"){
+            draft.savedAssign = cloneAssign(draft.controlAssign);
+            draft.savedNames = { ...draft.controlNames };
+            draft.savedControls = deriveControls(draft.savedAssign,
+              draft.savedNames, draft.authorItems).map;
+          } else {
+            draft.savedDips = { ...draft.dipMap };
+          }
+          draft.resetSections = draft.resetSections || { input: false, interact: false };
+          draft.resetSections[job.sec] = false;
+          draft.resetRequested = !!(draft.resetSections.input || draft.resetSections.interact);
+          if (draft.cardState && result && typeof result.hasPersist === "boolean")
+            draft.cardState.hasPersist = result.hasPersist;
+        }
+      };
+      const savedAffected = new Set(), failures = [], messages = [];
+      for (const job of info.jobs){
+        if (!job.saveable){
+          failures.push(`${entryLabel(job.entry)} (${job.sec === "input" ? "controls" : "DIP/options"}): not saved — ${job.reason}.`);
+          continue;
+        }
+        const result = await window.pilotSaveSettings(payloadForJob(job));
+        if (result?.ok){
+          markSaved(job, result);
+          job.affected.forEach(e => savedAffected.add(e._id));
+          messages.push(result.message);
+        } else {
+          failures.push(`${entryLabel(job.entry)} (${job.sec === "input" ? "controls" : "DIP/options"}): ${result?.message || "Save failed."}`);
+        }
       }
-      cardNote = messages.join(" "); cardBox.textContent = cardNote;
-      const draft = drafts.get(activeEntry._id);
-      if (draft) Object.assign(draft, snapshotDraft());
+      const activeDraft = drafts.get(activeEntry._id);
+      if (activeDraft){
+        ({ activeC, defaultControls, defaultDips, savedControls, savedDips, controlMap, dipMap,
+           otherControls, controllerCount, cardNote, renamedControls, authorItems, controlAssign,
+           controlNames, defaultAssign, defaultNames, savedAssign, savedNames, cardState,
+           resetRequested, resetSections, _rev: activeRev } = activeDraft);
+        syncControlMap();
+      }
+      const savedCount = savedAffected.size;
+      const finalStatus = failures.length
+        ? `Saved ${savedCount} variant${savedCount === 1 ? "" : "s"} to SD card. `
+          + `Not saved: ${failures.join(" ")}`
+        : `Saved ${savedCount} variant${savedCount === 1 ? "" : "s"} to SD card. `
+          + messages.join(" ");
+      cardNote = finalStatus; cardBox.textContent = finalStatus;
+      if (activeDraft) activeDraft.cardNote = finalStatus;
       dipBox.innerHTML = dipsHtml(); wireDips();
-      if (cardState && result && typeof result.hasPersist === "boolean") cardState.hasPersist = result.hasPersist;
       saving = false; if (versionSel) versionSel.disabled = false;
-      renderControls(cardNote);
+      suppressSectionTracking = true;
+      renderControls(finalStatus);
+      suppressSectionTracking = false;
     } catch (e) {
       saving = false; if (versionSel) versionSel.disabled = false;
       renderControls("Save failed: " + (e.message || e));
@@ -7118,7 +7329,7 @@ refreshCardUI();
 // until corrections load (2026-12-20).
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-21 07:45";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-21 08:12";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
 // The version used to live only in the Games table Screenshot header:
 // invisible in the Cores view, in grid mode, and with the Screenshot
 // column hidden (Syl, 2026-12-16: "je vois plus le numéro de version").
