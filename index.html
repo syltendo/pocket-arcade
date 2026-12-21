@@ -904,22 +904,7 @@
   .go-dip select{font:inherit;font-size:13px;font-weight:600;max-width:52%;text-align:right;background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:7px;padding:3px 6px;cursor:pointer}
   .go-dip select:hover,.go-dip select:focus{border-color:var(--accent);outline:none}
   .go-dip select.changed{border-color:var(--accent);color:var(--accent)}
-  /* Display Modes inside Settings, under DIP (Syl, 2026-12-16):
-     admin only while reworked; hover previews on the Pocket /
-     monitor screen at right, Save writes the core video.json. */
-  .go-dm{margin-top:20px;border-top:1px solid var(--line);padding-top:16px}
-  .go-dm h4{margin:0}
-  .go-dmhead{display:flex;align-items:center;gap:8px;width:100%;box-sizing:border-box;font:inherit;font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:10px 12px;cursor:pointer;text-align:left}
-  .go-dmhead:hover,.go-dmhead:focus-visible{border-color:var(--accent);color:var(--text);outline:none}
-  .go-dmcount{margin-left:auto;letter-spacing:0;text-transform:none;font-weight:600;white-space:nowrap}
-  .go-dmchev{display:inline-block;font-size:16px;line-height:1;transition:transform .15s ease}
-  .go-dmhead[aria-expanded="true"] .go-dmchev{transform:rotate(90deg)}
-  .go-dmbody{padding-top:12px}
-  .go-dmbody[hidden]{display:none}
   .go-panel [hidden]{display:none!important}
-  .go-dmintro{color:var(--muted);font-size:12.5px;line-height:1.5;margin:0 0 10px}
-  .go-dm .pp-dmlist{max-height:none;overflow:visible}
-  .go-dm .pp-dmrow input:disabled{cursor:default}
   .go-src{margin-top:11px;color:var(--muted);font-size:12px}
   .go-actions{display:flex;justify-content:space-between;gap:12px;margin-top:16px}.go-actions-right{display:flex;gap:10px}
   .go-actions button{font:inherit;font-size:14px;font-weight:600;padding:9px 18px;border-radius:9px;border:1px solid var(--accent);background:var(--accent);color:#fff;cursor:pointer}
@@ -3908,7 +3893,7 @@ function goAnalogInfo(entry, vars, dipMap, record){
   const neutral = () => ({ state: "neutral", label: "" });
   const info = { left: neutral(), right: neutral(), mouse: null,
     note: "No documented analog stick support for this variant/core in this prototype." };
-  if (!entry || entry._general) return info;
+  if (!entry) return info;
   const set = String(entry.set || record?.set || "");
   const core = String(entry.coreDir || entry.core || "");
   const selected = name => {
@@ -4364,10 +4349,9 @@ function settingsCandidatePaths(entry, genres){
   }
   return [...new Set(out)];
 }
-async function openGameOptions(r, coreContext = null){
-  if (!coreContext && (!r || !r.opts)) return;
-  const dispTitle = coreContext ? (coreContext.label || coreContext.coreId)
-    : titleSet(r).head; // nom selon le mode regional actuel, comme table/lightbox (Syl, 2026-12-16)
+async function openGameOptions(r){
+  if (!r || !r.opts) return;
+  const dispTitle = titleSet(r).head; // nom selon le mode regional actuel, comme table/lightbox (Syl, 2026-12-16)
   // Consultation sans SD (Syl, 2026-12-18) : sans carte montee, les
   // options de chaque jeu restent consultables en lecture seule
   // (valeurs auteur, versions/cores et visuels navigables, aucune
@@ -4392,114 +4376,7 @@ async function openGameOptions(r, coreContext = null){
   const settings = await ensureSettings();
   if (!back.isConnected) return;
   let entries;
-  if (coreContext){
-    // General core Settings (Syl, 2026-12-16): same popup, entered
-    // from the core page. The selector starts on a General entry
-    // for whole-core settings (Display modes today), then lists
-    // only the game/version entries installed for this core on the
-    // mounted SD card, so controls/DIP keep their exact per-version
-    // or whole-core scope instead of silently picking one game.
-    const seen = new Set(); entries = [];
-    for (const rec of DATA || []){
-      if (!rec.opts || !gameOnCorePage(rec, coreContext.pid)) continue;
-      for (const e of settings?.games?.[rec.opts_key || keyOf(rec)] || []){
-        if ((e.coreDir || e.core) !== coreContext.coreId) continue;
-        const key = [e.coreDir || e.core, e.path || "", e.set || "", e.title || "",
-          e.input?.join(":") || "", e.interact?.join(":") || ""].join("|");
-        if (seen.has(key)) continue;
-        seen.add(key);
-        entries.push({ ...e, _record: rec, _gameTitle: titleSet(rec).head });
-      }
-    }
-    entries.sort((a, b) => Number(!!b.main) - Number(!!a.main)
-      || a._gameTitle.localeCompare(b._gameTitle)
-      || String(a.label || a.title).localeCompare(String(b.label || b.title)));
-    /* General preview image (Syl, 2026-12-16): one defined,
-       stable representative game for the whole core, never random
-       and never merely the first entry. Prefer a screenshot, then
-       the best-known game by a deterministic fame score: iconic
-       franchise/title, Wikipedia article, home ports, versions,
-       platforms and regional titles. Exact ties break by main
-       entry, title, set and path, so reopening General always
-       shows the same image until the underlying data changes. */
-    const iconicTitle = /\b(street fighter|mortal kombat|pac-man|ms\. pac-man|donkey kong|mario bros\.?|super mario|sonic|metal slug|king of fighters|samurai shodown|fatal fury|art of fighting|virtua fighter|radiant silvergun|gradius|salamander|r-type|raiden|darius|galaga|galaxian|space invaders|bubble bobble|puzzle bobble|bust-a-move|tetris|columns|final fight|teenage mutant ninja turtles|tmnt|x-men|marvel vs\.? capcom|tekken|soul ?calibur|ridge racer|daytona usa|out ?run|after burner|golden axe|shinobi|double dragon|contra|castlevania|mega man|bomberman|puyo puyo|1942|1943|ghosts?'?n goblins|ghouls?'?n ghosts|strider|altered beast|fantasy zone|hang-on|power drift|sega rally|virtua racing|virtua cop|house of the dead|time crisis|point blank|dodonpachi|donpachi|ikaruga|espgaluda|mushihimesama|battle garegga|dimahoo|progear|giga wing|mars matrix|darkstalkers|vampire savior|alien vs\.? predator|dungeons & dragons|cadillacs and dinosaurs|the punisher|knights of the round|super puzzle fighter|neo turf masters|windjammers|magical drop|twinkle star sprites|blazing star|pulstar|shock troopers|waku waku 7|svc chaos|snk vs\.? capcom|capcom vs\.? snk)\b/i;
-    const fameScore = e => {
-      const rec = e._record || {};
-      const titles = [rec.title, e._gameTitle,
-        ...(rec.regional || []).map(x => x?.t)].filter(Boolean).join(" / ");
-      let score = (rec.snap || rec.tsnap) ? 1000 : 0;
-      if (iconicTitle.test(titles)) score += 45;
-      if (rec.wiki) score += 30;
-      score += Math.min((rec.home_ports || []).length, 6) * 8;
-      score += Math.min((rec.versions || []).length, 10) * 2;
-      score += Math.min((rec.platforms || []).length, 5) * 3;
-      score += Math.min((rec.regional || []).length, 4);
-      if (e.main) score += 3;
-      if (rec.hack || rec.brew) score -= 80;
-      if (rec.patreon) score -= 15;
-      return score;
-    };
-    const repEntry = [...entries].sort((a, b) =>
-      fameScore(b) - fameScore(a)
-      || Number(!!b.main) - Number(!!a.main)
-      || String(a._gameTitle || a._record?.title || "").localeCompare(String(b._gameTitle || b._record?.title || ""))
-      || String(a._record?.set || a.set || "").localeCompare(String(b._record?.set || b.set || ""))
-      || String(a.path || "").localeCompare(String(b.path || "")))[0] || null;
-    const repRecord = repEntry?._record || r || { title: dispTitle, genres: [], dar: "4/3" };
-    const repTitle = repEntry?._gameTitle || repRecord.title || dispTitle;
-    /* Installed-only core selector (Syl, 2026-12-16): General is
-       always listed; a game/version is listed only when its exact
-       instance JSON is on the mounted card (genre-folder variants
-       included), or, for jsonless cores, its ROM/folder is there.
-       No SD card (admin preview) therefore lists General only. */
-    let installedFlags = entries.map(() => false);
-    if (entries.length && typeof window.pilotInstalledSettingsEntries === "function"){
-      const groups = entries.map(e => {
-        const rec = e._record || {};
-        const version = (rec.versions || []).find(v => v.set && e.set && v.set === e.set)
-          || (rec.versions || []).find(v => v.title === e.title || v.label === e.label) || null;
-        const sets = [...new Set([e.set, version?.set, ...(version?.roms || []),
-          !e.set && !version?.set ? rec.set : null].filter(Boolean))];
-        const romNames = e.path ? [] : [...new Set([
-          ...sets.flatMap(set => [set + ".rom", set + ".nes", set + ".neo", set + ".mlz",
-            set + ".bin", set + "-program.bin", set + "_main.bin", set + ".stv"]),
-          ...[e.title, version?.title].filter(Boolean).flatMap(t => [t + ".rom", t + ".nes"]),
-        ])];
-        return { candidates: settingsCandidatePaths(e,
-                   rec.genres?.length ? rec.genres : [rec.genre_top || rec.genre].filter(Boolean)),
-                 romNames, dirNames: e.path ? [] : sets,
-                 coreOnly: !!coreOnlyGame(rec) };
-      });
-      try {
-        const flags = await window.pilotInstalledSettingsEntries(
-          coreContext.pid, coreContext.coreId, groups);
-        if (Array.isArray(flags) && flags.length === entries.length)
-          installedFlags = flags.map(Boolean);
-      } catch (e) {}
-      if (!back.isConnected) return;
-    }
-    entries = entries.filter((e, i) => installedFlags[i]);
-    if (typeof IS_ADMIN !== "undefined" && IS_ADMIN
-        && typeof window.pilotVersionCoreStates === "function"){
-      try {
-        const vcStates = await window.pilotVersionCoreStates(
-          (DATA || []).find(rec => rec.set === "wboy"));
-        const vcStateFor = e => vcStates.find(x =>
-          x.coreId === coreContext.coreId && x.v.set === e.set);
-        entries = entries.filter(e => e._record?.set !== "wboy" || vcStateFor(e)?.installed);
-        for (const e of entries) if (e._record?.set === "wboy"){
-          const st = vcStateFor(e);
-          e._protoInstalled = !!st?.installed;
-          e._protoComplete = !!st?.complete;
-        }
-      } catch (e) {}
-      if (!back.isConnected) return;
-    }
-    entries.unshift({ core: coreContext.coreId, coreDir: coreContext.coreId, path: null,
-      label: "General", title: "General", main: false, _general: true,
-      _record: { ...repRecord, title: dispTitle, _previewTitle: repTitle },
-      _gameTitle: "General", _previewTitle: repTitle });
-  } else {
+  {
     // On an individual core page, a game's Settings/DIP selector
     // proposes only that core's versions (Syl, 2026-12-18); the
     // general list and lightbox outside a core page keep all cores.
@@ -4528,7 +4405,7 @@ async function openGameOptions(r, coreContext = null){
     return;
   }
   entries.forEach((e, i) => { e._id = String(i); });
-  let activeEntry = coreContext ? entries[0] : (entries.find(e => e._protoInstalled) || entries.find(e => e.main) || entries[0]);
+  let activeEntry = entries.find(e => e._protoInstalled) || entries.find(e => e.main) || entries[0];
   let visualMode = "pocket";
   try { const storedVisual = localStorage.getItem("padb_settings_visual");
     if (storedVisual === "pad"
@@ -4538,30 +4415,12 @@ async function openGameOptions(r, coreContext = null){
   let currentR = activeEntry._record || entries[0]._record || r
     || { title: dispTitle, genres: [], dar: "4/3" };
   const entryLabel = e => {
-    if (e._general) return "General · whole core";
     const version = e.label || e.title;
-    const game = coreContext && e._gameTitle && e._gameTitle !== version
-      ? `${e._gameTitle} — ` : "";
-    return `${game}${version} · ${e.core}${e.main ? " (main)" : ""}${e._protoInstalled === undefined ? "" : e._protoInstalled ? (e._protoComplete ? " · ✓ installed" : " · installed, annex missing") : " · not installed"}`;
+    return `${version} · ${e.core}${e.main ? " (main)" : ""}${e._protoInstalled === undefined ? "" : e._protoInstalled ? (e._protoComplete ? " · ✓ installed" : " · installed, annex missing") : " · not installed"}`;
   };
-  const entryOptionsHtml = () => {
-    const option = e => `<option value="${e._id}"${e === activeEntry ? " selected" : ""}>${esc(entryLabel(e))}</option>`;
-    if (!coreContext) return entries.map(option).join("");
-    const general = entries.find(e => e._general);
-    const gameEntries = entries.filter(e => !e._general);
-    const generalHtml = general ? option(general) : "";
-    if (!gameEntries.length) return generalHtml;
-    const groups = new Map();
-    for (const e of gameEntries){
-      const g = e._gameTitle || dispTitle;
-      if (!groups.has(g)) groups.set(g, []);
-      groups.get(g).push(e);
-    }
-    if (groups.size < 2) return generalHtml + gameEntries.map(option).join("");
-    return generalHtml + [...groups].map(([g, es]) =>
-      `<optgroup label="${esc(g)}">${es.map(option).join("")}</optgroup>`).join("");
-  };
-  const entrySelectorLabel = coreContext ? "Settings for" : "Variant / core";
+  const entryOptionsHtml = () => entries.map(e =>
+    `<option value="${e._id}"${e === activeEntry ? " selected" : ""}>${esc(entryLabel(e))}</option>`).join("");
+  const entrySelectorLabel = "Variant / core";
   const entrySelectorHtml = entries.length === 1
     ? `<div class="go-version"><span>${entrySelectorLabel}</span><span class="go-version-static" data-goversion-static>${esc(entryLabel(activeEntry))}</span></div>`
     : `<label class="go-version"><span>${entrySelectorLabel}</span><select data-goversion aria-label="${entrySelectorLabel}">${entryOptionsHtml()}</select></label>`;
@@ -4620,7 +4479,6 @@ async function openGameOptions(r, coreContext = null){
              cardState: null, resetRequested: false };
   };
   const dipsHtml = () => {
-    if (activeEntry._general) return "";
     // Jotego CPS1/CPS1.5/CPS2/Pang: DIP settings live in the game's own
     // service menu (soft DIP in the save file), not in core options.
     const serviceNote = ["jotego.jtcps1", "jotego.jtcps15", "jotego.jtcps2", "jotego.jtpang"].includes(activeEntry.core)
@@ -4636,14 +4494,8 @@ async function openGameOptions(r, coreContext = null){
     }).join("") + serviceNote;
   };
   const swapHint = "Click a button, then another button to swap or move its control. Click a control label to rename it.";
-  const generalHint = coreContext && entries.length === 1
-    ? (typeof window.pilotSdMounted === "function" && window.pilotSdMounted()
-      ? "Whole-core settings. No installed game was found for this core on the SD card."
-      : "Whole-core settings. Mount your SD card to list this core's installed games.")
-    : "Whole-core settings. Choose an installed game / variant above for its controls and DIP switches.";
   const readOnlyHint = "Mount your SD card to edit and save these settings.";
-  const currentHint = () => readOnly ? readOnlyHint
-    : activeEntry._general ? generalHint : swapHint;
+  const currentHint = () => readOnly ? readOnlyHint : swapHint;
   panel.innerHTML = `<div class="go-head"><h3>Settings</h3><span class="go-scope" data-goscope></span></div>`
     + `<div class="go-sub" data-gosub>${esc(dispTitle)}</div>`
     + `<div class="go-layout"><div class="go-left"><div class="go-visualbar"><div class="go-visualtoggle" role="group" aria-label="Controls visual"><button type="button" data-govisualmode="pocket" aria-pressed="${visualMode === "pocket"}">Analogue Pocket</button><button type="button" data-govisualmode="pad" aria-pressed="${visualMode === "pad"}" title="6-button pad (docked): face buttons match Pocket positions; L/R shoulders match">6-button pad</button><button type="button" data-govisualmode="analog" aria-pressed="${visualMode === "analog"}" title="Analog pad prototype (admin only): sticks are annotated only where this variant/core supports them"${typeof IS_ADMIN !== "undefined" && IS_ADMIN ? "" : " hidden"}>Analog pad</button><button type="button" data-govisualmode="arcadestick" aria-pressed="${visualMode === "arcadestick"}" title="Arcade stick prototype (admin only): standard eight-button docked mapping"${typeof IS_ADMIN !== "undefined" && IS_ADMIN ? "" : " hidden"}>Arcade stick</button></div></div><div data-govisual></div>`
@@ -4654,7 +4506,6 @@ async function openGameOptions(r, coreContext = null){
     + `</div>`
     + `<div class="go-sec">${entrySelectorHtml}`
     + `<div class="go-dipscroll"><h4 data-godiphead>DIP switches / core options <span class="go-secscope" data-godipscope></span></h4><div class="go-grid" data-godips></div>`
-    + `<div data-godisplaymodes></div>`
     + `<div class="go-src" data-gosrc></div><div class="go-src" data-gocard></div></div></div></div>`
     + `<div class="go-actions"><button type="button" class="go-reset" data-goreset disabled${readOnly ? " hidden" : ""}>Reset options</button><span class="go-actions-right"><button type="button" class="go-cancel" data-goclose>${readOnly ? "Close" : "Cancel"}</button><button type="button" class="go-save" data-gosave disabled${readOnly ? " hidden" : ""} title="Mount your SD card and install this game/core to save">Save</button></span></div>`;
   const visual = panel.querySelector("[data-govisual]"), dipBox = panel.querySelector("[data-godips]"),
@@ -4663,220 +4514,8 @@ async function openGameOptions(r, coreContext = null){
         cardBox = panel.querySelector("[data-gocard]"), scopeBox = panel.querySelector("[data-goscope]"),
         dipScopeBox = panel.querySelector("[data-godipscope]"), otherBox = panel.querySelector("[data-goother]"),
         dipHead = panel.querySelector("[data-godiphead]"), updateNote = panel.querySelector("[data-goupdatenote]"),
-        dmBox = panel.querySelector("[data-godisplaymodes]"),
         subBox = panel.querySelector("[data-gosub]"),
         saveBtn = panel.querySelector("[data-gosave]");
-  /* Display Modes in General whole-core Settings only (Syl,
-     2026-12-19), admin only while reworked. It is not shown in a
-     game's Settings, whether opened from the game or selected
-     from a core's Settings list. Core-level video.json draft,
-     shared mechanism with the core-page popup through the pilot
-     bridges. The section is a closed-by-default accordion;
-     hover/focus previews directly in the Pocket / monitor screen
-     at right, and leaving the mode list restores the original
-     screenshot. A draft made in General is preserved when
-     switching entries, but only General can save it. */
-  const dmDrafts = new Map();
-  let dmLoadToken = 0, dmPreviewToken = 0;
-  const dmCoreId = () => activeEntry.coreDir || activeEntry.core;
-  const dmAllowed = () => !!activeEntry?._general;
-  const dmDraft = () => dmDrafts.get(dmCoreId()) || null;
-  const dmTotal = d => d && d.state ? d.active.size + d.state.unknownCount : 0;
-  const dmIsDirty = d => !!d && !!d.state && ((d.state.inferred && d.touched)
-    || d.active.size !== d.original.size || [...d.active].some(id => !d.original.has(id)));
-  const applyDmPreview = () => {
-    if (!dmAllowed()) return;
-    const d = dmDraft(), img = visual.querySelector(".go-shot");
-    if (!img || !d || d.previewId == null) return;
-    img.dataset.dmMode = "0x" + d.previewId.toString(16).padStart(2, "0");
-    if (d.previewUrl){ img.removeAttribute("onload"); img.setAttribute("href", d.previewUrl); img.setAttribute("class", "go-shot" + matureBlackClass(currentR));
-      const frame = String(img.dataset.goFrame || "").split(" ").map(Number);
-      if (frame.length === 4 && frame.every(Number.isFinite)){
-        img.setAttribute("x", frame[0]); img.setAttribute("y", frame[1]);
-        img.setAttribute("width", frame[2]); img.setAttribute("height", frame[3]);
-        img.setAttribute("preserveAspectRatio", "none");
-      } }
-    else if (d.previewCls) img.setAttribute("class", "go-shot " + d.previewCls + matureBlackClass(currentR));
-  };
-  const dmSummaryHtml = d => {
-    const total = dmTotal(d);
-    return `<b>${total}</b> of 16 display modes selected`
-      + (d.state.unknownCount ? ` (including ${d.state.unknownCount} unknown mode${d.state.unknownCount === 1 ? "" : "s"} kept as-is)` : "")
-      + (total > 16 ? `<br><span class="pp-dmwarn">Cores only support up to 16 display modes.</span>` : "");
-  };
-  const updateDmSummary = () => {
-    const d = dmDraft(), el = dmBox.querySelector("[data-godmsummary]"),
-          count = dmBox.querySelector("[data-godmcount]");
-    if (d && el) el.innerHTML = dmSummaryHtml(d);
-    if (d && count) count.textContent = `${dmTotal(d)} / 16`;
-  };
-  const clearDmPreview = (render = true) => {
-    const d = dmDraft(); dmPreviewToken++;
-    if (d){ d.previewId = null; d.previewUrl = null; d.previewCls = "";
-      d.hoverId = null; d.focusId = null; }
-    dmBox.querySelectorAll(".pp-dmrow.previewing").forEach(row => row.classList.remove("previewing"));
-    const note = dmBox.querySelector("[data-godmnote]");
-    if (note) note.textContent = "";
-    swapStatus.textContent = currentHint();
-    if (render) renderControls();
-  };
-  const previewDm = async mode => {
-    const d = dmDraft(); if (!dmAllowed() || !d || !d.open || !mode) return;
-    d.previewId = mode.id; d.previewCls = mode.cls;
-    dmBox.querySelectorAll(".pp-dmrow").forEach(row =>
-      row.classList.toggle("previewing", Number(row.dataset.godm) === mode.id));
-    const token = ++dmPreviewToken;
-    const snap = (currentR.snap || currentR.tsnap) ? snapUrl(currentR.snap || currentR.tsnap) : "";
-    let result = null;
-    try { result = snap && typeof window.pilotDisplayModePreview === "function"
-      ? await window.pilotDisplayModePreview(dmCoreId(), snap, currentR.dar || "", mode.id) : null; } catch (e) {}
-    if (token !== dmPreviewToken || dmDraft() !== d || !back.isConnected) return;
-    d.previewUrl = result?.url || null;
-    const note = dmBox.querySelector("[data-godmnote]");
-    if (note && result?.note) note.textContent = result.note;
-    applyDmPreview();
-    swapStatus.textContent = `${mode.name} preview — ${d.active.has(mode.id) ? "enabled" : "disabled"} for ${dmCoreId()} (whole core). Hover another mode, tick modes, then Save.`;
-  };
-  const syncDmPreview = () => {
-    const d = dmDraft();
-    if (!d || !d.state || !d.open) return;
-    const id = d.hoverId ?? d.focusId;
-    if (id == null){ if (d.previewId != null) clearDmPreview(); return; }
-    const mode = d.state.modes.find(m => m.id === id);
-    if (mode && d.previewId !== mode.id) previewDm(mode);
-  };
-  const dmHeaderHtml = (d, countText) =>
-    `<h4><button type="button" class="go-dmhead" data-godmtoggle aria-expanded="${!!d?.open}" aria-controls="go-display-modes-body"><span>Display modes <span class="go-secscope">· whole core</span></span><span class="go-dmcount" data-godmcount>${countText}</span><span class="go-dmchev" aria-hidden="true">›</span></button></h4>`;
-  const wireDmToggle = () => {
-    const btn = dmBox.querySelector("[data-godmtoggle]");
-    if (!btn) return;
-    btn.addEventListener("click", () => {
-      const d = dmDraft(); if (!d) return;
-      d.open = !d.open;
-      btn.setAttribute("aria-expanded", String(d.open));
-      const body = dmBox.querySelector("[data-godmbody]");
-      if (body) body.hidden = !d.open;
-      if (!d.open) clearDmPreview();
-    });
-  };
-  const renderDmSection = () => {
-    if (!dmAllowed() || !(typeof IS_ADMIN !== "undefined" && IS_ADMIN) || typeof window.pilotDisplayModesState !== "function"){
-      clearDmPreview(false); dmBox.innerHTML = ""; return;
-    }
-    const d = dmDraft();
-    if (!d || !d.state){
-      dmBox.innerHTML = `<div class="go-dm">${dmHeaderHtml(d, "…")}<div class="go-dmbody" id="go-display-modes-body" data-godmbody${d?.open ? "" : " hidden"}><div class="go-empty">Loading display modes…</div></div></div>`;
-      wireDmToggle();
-      return;
-    }
-    const st = d.state, ro = readOnly || st.fileState !== "ok";
-    let lastGroup = "", groups = "";
-    for (const mode of st.modes){
-      if (mode.group !== lastGroup){
-        if (lastGroup) groups += `</div>`;
-        lastGroup = mode.group;
-        groups += `<div class="pp-dmgroup" data-group="${esc(mode.group)}"><h4>${esc(mode.group)}</h4>`;
-      }
-      groups += `<div class="pp-dmrow${d.previewId === mode.id ? " previewing" : ""}" tabindex="0" data-godm="${mode.id}" data-name="${esc(mode.name.toLowerCase())}" aria-label="Preview ${esc(mode.name)}"><input type="checkbox" data-godmcheck="${mode.id}" aria-label="Enable ${esc(mode.name)}"${d.active.has(mode.id) ? " checked" : ""}${ro ? " disabled" : ""}><span class="pp-dmname">${esc(mode.name)}</span><span class="pp-dmid">0x${mode.id.toString(16).padStart(2, "0")}</span></div>`;
-    }
-    if (lastGroup) groups += `</div>`;
-    const fileNote = st.fileState === "nosd" ? "Preview only: pick the SD card first to save display modes for this core."
-      : st.fileState === "missing" ? "This core has no video.json on the card, so display modes cannot be saved for it. Preview only."
-      : st.fileState === "invalid" ? "This core's video.json could not be read as a valid video definition, so nothing will be overwritten. Preview only."
-      : `Written to Cores/${dmCoreId()}/video.json on Save, for the whole core. Preview follows Analogue's documented display-mode behaviour; exact shader values are not published.`
-        + (st.inferred ? " No display_modes list is declared yet; the current selection is inferred from the scaler modes." : "");
-    dmBox.innerHTML = `<div class="go-dm">${dmHeaderHtml(d, `${dmTotal(d)} / 16`)}`
-      + `<div class="go-dmbody" id="go-display-modes-body" data-godmbody${d.open ? "" : " hidden"}>`
-      + `<p class="go-dmintro">${readOnly ? "Read-only without an SD card: hover a mode to preview it on the Pocket / monitor screen. Move away to return to the original screenshot." : "Hover a mode to preview it on the Pocket / monitor screen. Move away to return to the original screenshot. Tick the modes this core should offer, then Save. Nothing is written before Save."}</p>`
-      + `<input class="pp-dmsearch" type="search" placeholder="Filter display modes…" aria-label="Filter display modes" data-godmsearch>`
-      + `<div class="pp-dmlist">${groups}</div>`
-      + `<div class="pp-dmsummary" data-godmsummary>${dmSummaryHtml(d)}</div>`
-      + `<div class="pp-dmnote" data-godmnote></div>`
-      + `<div class="pp-dmnote${ro ? " pp-dmwarn" : ""}">${esc(fileNote)}</div></div></div>`;
-    wireDmToggle();
-    const modeOf = id => st.modes.find(m => m.id === Number(id));
-    dmBox.querySelectorAll(".pp-dmrow").forEach(row => {
-      const mode = modeOf(row.dataset.godm), cb = row.querySelector("[data-godmcheck]");
-      row.addEventListener("pointermove", e => {
-        if (e.pointerType === "mouse" || e.pointerType === "pen"){
-          d.hoverId = mode.id; syncDmPreview();
-        }
-      });
-      row.addEventListener("focusin", e => {
-        // Only keyboard-visible focus pins a preview; a mouse click
-        // must not keep it alive after the pointer moves away.
-        d.focusId = e.target.matches?.(":focus-visible") ? mode.id : null;
-        syncDmPreview();
-      });
-      row.addEventListener("click", e => {
-        if (e.target !== cb){
-          if (e.pointerType && e.pointerType !== "mouse") d.focusId = mode.id;
-          previewDm(mode);
-        }
-      });
-      row.addEventListener("keydown", e => {
-        if (e.target === cb) return;
-        if (e.key === "Enter" || e.key === " "){
-          e.preventDefault(); d.focusId = mode.id; previewDm(mode);
-        }
-      });
-      cb.addEventListener("change", () => {
-        if (readOnly) return;
-        if (cb.checked) d.active.add(mode.id); else d.active.delete(mode.id);
-        d.touched = true;
-        d.focusId = cb.matches?.(":focus-visible") ? mode.id : null;
-        updateDmSummary(); previewDm(mode); renderControls();
-      });
-    });
-    const dmList = dmBox.querySelector(".pp-dmlist");
-    dmList.addEventListener("pointerover", e => {
-      if (!e.target.closest(".pp-dmrow") && d.hoverId != null){
-        d.hoverId = null; syncDmPreview();
-      }
-    });
-    dmList.addEventListener("pointerleave", () => {
-      if (d.hoverId != null){ d.hoverId = null; syncDmPreview(); }
-    });
-    dmList.addEventListener("focusout", e => {
-      if (!dmList.contains(e.relatedTarget) && d.focusId != null){
-        d.focusId = null; syncDmPreview();
-      }
-    });
-    dmBox.querySelector("[data-godmsearch]").addEventListener("input", e => {
-      d.hoverId = null; syncDmPreview();
-      const q = e.target.value.trim().toLowerCase();
-      dmBox.querySelectorAll(".pp-dmgroup").forEach(box => {
-        let any = false;
-        box.querySelectorAll(".pp-dmrow").forEach(row => {
-          const show = !q || row.dataset.name.includes(q) || box.dataset.group.toLowerCase().includes(q);
-          row.style.display = show ? "" : "none"; if (show) any = true;
-        });
-        box.style.display = any ? "" : "none";
-      });
-    });
-  };
-  const loadDm = async entry => {
-    const token = ++dmLoadToken;
-    if (!entry._general || !(typeof IS_ADMIN !== "undefined" && IS_ADMIN) || typeof window.pilotDisplayModesState !== "function"){
-      clearDmPreview(false); dmBox.innerHTML = ""; return;
-    }
-    const coreId = entry.coreDir || entry.core;
-    let d = dmDrafts.get(coreId);
-    if (!d){ d = { state: null, active: new Set(), original: new Set(), touched: false, open: false,
-        previewId: null, previewUrl: null, previewCls: "", hoverId: null, focusId: null };
-      dmDrafts.set(coreId, d); }
-    clearDmPreview(false);
-    renderDmSection();
-    if (!d.state){
-      let state = null;
-      try { state = await window.pilotDisplayModesState(coreId); } catch (e) {}
-      if (token !== dmLoadToken || activeEntry !== entry || !back.isConnected) return;
-      if (!state){ dmBox.innerHTML = ""; return; }
-      d.state = state; d.active = new Set(state.active); d.original = new Set(state.active);
-    }
-    renderDmSection();
-    renderControls();
-  };
   const closeRename = (commit = true) => {
     if (!renameEditor) return;
     const { key, oldName, input, wrap } = renameEditor;
@@ -4922,7 +4561,6 @@ async function openGameOptions(r, coreContext = null){
     swapStatus.textContent = `Rename ${controlMap[key]} — Enter to keep it as a draft, Escape to cancel. Save is required; nothing is saved automatically.`;
   };
   const renderControls = (status, focusKey, focusKind) => {
-    visual.dataset.goPreviewGame = activeEntry._general ? (activeEntry._previewTitle || "") : "";
     const displayRatio = goDisplayRatio(currentR, activeC.vars, dipMap);
     if ((visualMode === "analog" || visualMode === "arcadestick")
         && !(typeof IS_ADMIN !== "undefined" && IS_ADMIN))
@@ -4941,32 +4579,25 @@ async function openGameOptions(r, coreContext = null){
       b.setAttribute("aria-pressed", String(b.dataset.govisualmode === visualMode));
     });
     if (mapWindow) renderMappingWindow();
-    applyDmPreview();
-    if (activeEntry._general || readOnly)
+    if (readOnly)
       visual.querySelectorAll("[data-go-button],[data-go-key]").forEach(el => {
         el.removeAttribute("data-go-button"); el.removeAttribute("data-go-key");
         el.removeAttribute("tabindex"); el.removeAttribute("role");
         el.removeAttribute("aria-pressed"); el.removeAttribute("aria-label");
         el.classList.remove("swap");
       });
-    resetBtn.hidden = readOnly || !!activeEntry._general;
+    resetBtn.hidden = readOnly;
     if (status) swapStatus.textContent = status;
     const controlsDirty = JSON.stringify(controlAssign) !== JSON.stringify(savedAssign)
       || JSON.stringify(controlNames) !== JSON.stringify(savedNames);
     const dipsDirty = JSON.stringify(dipMap) !== JSON.stringify(savedDips);
     const settingsDirty = controlsDirty || dipsDirty || resetRequested;
-    const dmD = activeEntry._general ? dmDraft() : null,
-          dmDirty = dmIsDirty(dmD), dmOver = dmDirty && dmTotal(dmD) > 16;
-    const dirty = settingsDirty || dmDirty;
+    const dirty = settingsDirty;
     const needsInstance = (activeEntry.input?.[1] === 2 || activeEntry.interact?.[1] === 2);
     const canWrite = !!(cardState && cardState.mounted && !cardState.legacy
       && (needsInstance ? cardState.instanceExists : cardState.coreInstalled));
-    const canWriteDm = !!(dmD && dmD.state && dmD.state.fileState === "ok"
-      && cardState && cardState.mounted && cardState.coreInstalled && !dmOver);
-    saveBtn.disabled = readOnly || saving || !dirty || (settingsDirty && !canWrite) || (dmDirty && !canWriteDm);
+    saveBtn.disabled = readOnly || saving || !dirty || (settingsDirty && !canWrite);
     saveBtn.title = saving ? "Saving…"
-      : dmOver ? "Cores only support up to 16 display modes"
-      : dmDirty && dmD.state.fileState !== "ok" ? "Display modes cannot be saved for this core"
       : !cardState?.mounted ? "Mount your SD card to save"
       : settingsDirty && needsInstance && !cardState.instanceExists ? "Install this variant on the SD card to save its settings"
       : !cardState.coreInstalled ? "Install this core on the SD card to save its settings"
@@ -5044,7 +4675,7 @@ async function openGameOptions(r, coreContext = null){
   ];
   const mapDeviceLabel = id => NEO_GEO_LAYOUTS[id]?.label
     || { pocket: "Analogue Pocket", pad: "6-button pad", arcade: "Arcade cabinet" }[id] || id;
-  const mapIsNeoGeo = () => !activeEntry._general && ["A", "B", "C", "D"].every(label =>
+  const mapIsNeoGeo = () => ["A", "B", "C", "D"].every(label =>
     authorItems.some(item => goShortControlName(item.name).toUpperCase() === label));
   const mapTargetOf = idx => Object.keys(controlAssign)
     .find(k => k !== "__other" && controlAssign[k].includes(idx)) || null;
@@ -5212,11 +4843,9 @@ async function openGameOptions(r, coreContext = null){
       closeMappingWindow(false);
       return;
     }
-    const dm = activeEntry._general ? dmDraft() : null;
     const signature = JSON.stringify([activeEntry._id, mapWindow.left, mapWindow.right,
       mapWindow.selected, mapWindow.status, currentR.title, currentR.snap || currentR.tsnap,
-      authorItems.map(item => item.name), controlAssign, controlNames,
-      dm?.previewId, dm?.previewUrl]);
+      authorItems.map(item => item.name), controlAssign, controlNames]);
     if (!force && signature === mapWindow.signature) return;
     mapWindow.signature = signature;
     const panelEl = mapWindow.el.querySelector(".go-mappanel");
@@ -5253,11 +4882,6 @@ async function openGameOptions(r, coreContext = null){
         el.classList.remove("rename");
       });
       col.querySelectorAll(".go-arcadecorr,.go-systemcorr").forEach(el => el.remove());
-      if (dm && dm.previewId != null)
-        col.querySelectorAll(".go-shot").forEach(img => {
-          if (dm.previewUrl){ img.removeAttribute("onload"); img.setAttribute("href", dm.previewUrl); img.setAttribute("class", "go-shot" + matureBlackClass(currentR)); }
-          else if (dm.previewCls) img.setAttribute("class", "go-shot " + dm.previewCls + matureBlackClass(currentR));
-        });
     });
     const selected = mapWindow.selected;
     if (selected)
@@ -5348,16 +4972,11 @@ async function openGameOptions(r, coreContext = null){
   const readCardState = async (entry, draft) => {
     if (typeof window.pilotSettingsState !== "function" || !window.pilotSdMounted?.()){
       draft.cardState = { mounted: false };
-      return entry._general
-        ? "Read-only: mount your SD card to edit and save whole-core settings for this core."
-        : "Author defaults shown, read-only. Mount your SD card to read, edit and save its Presets/Settings state.";
+      return "Author defaults shown, read-only. Mount your SD card to read, edit and save its Presets/Settings state.";
     }
     const state = await window.pilotSettingsState(entry, candidatePaths(entry));
     draft.cardState = state;
     if (!state?.mounted) return "Author defaults shown. Mount your SD card to read and save its Presets/Settings state.";
-    if (entry._general) return state.coreInstalled
-      ? "SD mounted; whole-core settings for this core."
-      : "SD mounted; this core is not installed on the card.";
     const notes = [];
     const inputDoc = entry.input?.[1] === 2 ? state.presetInputDoc : state.coreInputDoc;
     let cardAssign = null, cardNames = null;
@@ -5455,11 +5074,7 @@ async function openGameOptions(r, coreContext = null){
     if (activeEntry && authorItems.length) drafts.set(activeEntry._id, snapshotDraft());
     activeEntry = entry;
     currentR = entry._record || currentR;
-    if (subBox) subBox.textContent = coreContext
-      ? (entry._general
-        ? (dispTitle === coreContext.coreId ? coreContext.coreId
-          : `${dispTitle} · ${coreContext.coreId}`)
-        : `${entry._gameTitle || dispTitle} · ${coreContext.coreId}`) : dispTitle;
+    if (subBox) subBox.textContent = dispTitle;
     const draft = drafts.get(entry._id) || makeDraft(entry);
     ({ activeC, defaultControls, defaultDips, savedControls, savedDips, controlMap, dipMap,
        otherControls, controllerCount, cardNote, renamedControls, authorItems, controlAssign,
@@ -5468,21 +5083,13 @@ async function openGameOptions(r, coreContext = null){
     selectedControl = null; stopCarry();
     if (versionSel) versionSel.value = entry._id;
     dipBox.innerHTML = dipsHtml(); wireDips();
-    dipHead.hidden = !!entry._general;
-    dipBox.hidden = !!entry._general;
-    otherBox.hidden = !!entry._general;
-    if (updateNote) updateNote.hidden = readOnly || !!entry._general;
-    loadDm(entry);
+    if (updateNote) updateNote.hidden = readOnly;
     const inScope = entry.input?.[1] || 0, dipScope = entry.interact?.[1] || 0;
-    scopeBox.textContent = (entry._general ? "Whole core"
-      : inScope === 2 || dipScope === 2
+    scopeBox.textContent = (inScope === 2 || dipScope === 2
       ? (inScope === 1 || dipScope === 1 ? "Variant + whole core" : "This variant")
       : "Whole core") + (readOnly ? " · Read-only" : "");
-    dipScopeBox.textContent = !entry._general && dipScope ? `· ${scopeName(dipScope)}` : "";
-    srcBox.textContent = entry._general
-      ? "Whole core · Display modes apply to every game on this core."
-        + (entry._previewTitle ? ` Preview image: ${entry._previewTitle}.` : "")
-      : `Controls: ${scopeName(inScope)} · DIP/options: ${scopeName(dipScope)}`
+    dipScopeBox.textContent = dipScope ? `· ${scopeName(dipScope)}` : "";
+    srcBox.textContent = `Controls: ${scopeName(inScope)} · DIP/options: ${scopeName(dipScope)}`
       + (controllerCount > 1 ? ` · player 1 of ${controllerCount} controllers` : "")
       + ` · Source: ${entry.core} release ${inScope === 2 || dipScope === 2 ? "Presets" : "core definitions"}${entry.path ? " · " + entry.path : ""}`;
     cardBox.textContent = cardNote || "Reading card state…";
@@ -5515,7 +5122,7 @@ async function openGameOptions(r, coreContext = null){
         : `Settings for ${entryLabel(entry)}. Draft edits stay in this popup until Save or Cancel.`);
   });
   resetBtn.addEventListener("click", () => {
-    if (readOnly || activeEntry._general) return;
+    if (readOnly) return;
     controlAssign = cloneAssign(defaultAssign); controlNames = { ...defaultNames };
     dipMap = { ...defaultDips }; resetRequested = true; syncControlMap();
     dipBox.innerHTML = dipsHtml(); wireDips(); selectedControl = null; stopCarry();
@@ -5529,13 +5136,6 @@ async function openGameOptions(r, coreContext = null){
       || JSON.stringify(controlNames) !== JSON.stringify(savedNames);
     const dipsDirtySave = resetRequested || JSON.stringify(dipMap) !== JSON.stringify(savedDips);
     const settingsDirtySave = controlsDirty || dipsDirtySave;
-    const dmD = activeEntry._general ? dmDraft() : null, dmDirtySave = dmIsDirty(dmD);
-    if (dmDirtySave){
-      const newlyNeedsCore = dmD.state.modes.filter(m => m.needsCore && dmD.active.has(m.id) && !dmD.original.has(m.id));
-      if (newlyNeedsCore.length && !(await askConfirm(
-        newlyNeedsCore.map(m => m.name).join(" and ") + " requires the core to be updated. Turn "
-        + (newlyNeedsCore.length === 1 ? "it" : "them") + " on anyway?", "Turn on"))) return;
-    }
     saving = true; if (versionSel) versionSel.disabled = true; renderControls("Saving settings to the SD card…");
     try {
       const targetOf = idx => Object.keys(controlAssign).find(k => k !== "__other" && controlAssign[k].includes(idx)) || null;
@@ -5562,14 +5162,6 @@ async function openGameOptions(r, coreContext = null){
         resetRequested = false; syncControlMap();
         messages.push(result.message);
       }
-      if (dmDirtySave){
-        const dmResult = await window.pilotSaveDisplayModes(dmCoreId(), [...dmD.active]);
-        if (!dmResult?.ok) throw new Error((dmResult?.message || "Display modes were not saved.")
-          + (messages.length ? " Settings already saved: " + messages.join(" ") : ""));
-        dmD.original = new Set(dmD.active); dmD.state.inferred = false; dmD.touched = false;
-        updateDmSummary();
-        messages.push(dmResult.message);
-      }
       cardNote = messages.join(" "); cardBox.textContent = cardNote;
       const draft = drafts.get(activeEntry._id);
       if (draft) Object.assign(draft, snapshotDraft());
@@ -5587,7 +5179,7 @@ async function openGameOptions(r, coreContext = null){
     if (visualMode === mode) return;
     visualMode = mode;
     try { localStorage.setItem("padb_settings_visual", visualMode); } catch (e) {}
-    renderControls([swapHint, generalHint].includes(swapStatus.textContent)
+    renderControls(swapStatus.textContent === swapHint
       ? currentHint() : undefined);
     if (focusSegment) panel.querySelector(`[data-govisualmode="${mode}"]`)?.focus();
   };
@@ -5616,16 +5208,6 @@ async function openGameOptions(r, coreContext = null){
   }));
   loadEntry(activeEntry, currentHint());
 }
-function openCoreSettings(pid, core){
-  const coreId = core?.coreId || pid;
-  const label = coreLabels().get(pid) || coreId;
-  const games = (DATA || []).filter(rec => gameOnCorePage(rec, pid));
-  const rep = games.find(rec => rec.opts && (rec.snap || rec.tsnap))
-    || games.find(rec => rec.opts) || games[0]
-    || { title: label, genres: [], dar: "4/3" };
-  return openGameOptions(rep, { pid, coreId, label });
-}
-window.openCoreSettings = openCoreSettings;
 function renderLbInfo(r){
   const ts = titleSet(r);
   $("lb-cap").innerHTML = ts.headHtml + kindBadgesHtml(r);
@@ -7520,7 +7102,7 @@ refreshCardUI();
 // until corrections load (2026-12-20).
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-21 07:29";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-21 07:36";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
 // The version used to live only in the Games table Screenshot header:
 // invisible in the Cores view, in grid mode, and with the Screenshot
 // column hidden (Syl, 2026-12-16: "je vois plus le numéro de version").
@@ -19210,56 +18792,6 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       return k.replace(/_(start|select)$/, "_" + target.toLowerCase());
     return SETTINGS_CANON_KEY[target] || k;
   }
-  async function installedSettingsEntries(pid, coreId, groups){
-    if (!SD) return null;
-    if ((groups || []).some(group => group && group.coreOnly)
-        && !(await coreState(coreId)))
-      return (groups || []).map(() => false);
-    const core = await resolveCore(pid).catch(() => null);
-    const rpid = core ? core.pid : pid;
-    const platDir = await getDir(SD, ["Assets", rpid], false);
-    if (!platDir) return (groups || []).map(group => !!(group && group.coreOnly));
-    const files = new Set(), dirs = new Set();
-    const walk = async (dir, depth, prefix) => {
-      if (depth > 5) return;
-      for await (const h of dir.values()){
-        const rel = prefix + h.name, low = rel.toLowerCase();
-        if (h.kind === "file"){ if (!h.name.startsWith("._")) files.add(low); }
-        else if (h.kind === "directory"){
-          dirs.add(low);
-          // Darksoft game folders under common/ hold many files and
-          // only their presence matters here; _arcade (Vs. System)
-          // is the one common subfolder whose files are checked.
-          if (depth >= 1 && prefix.toLowerCase() === "common/"
-              && h.name.toLowerCase() !== "_arcade") continue;
-          await walk(h, depth + 1, rel + "/");
-        }
-      }
-    };
-    await walk(platDir, 0, "");
-    const corePrefix = String(coreId || "").toLowerCase() + "/";
-    const scopedFile = name => {
-      const want = String(name || "").toLowerCase();
-      for (const rel of files){
-        if (rel.split("/").pop() !== want) continue;
-        if (!rel.includes("/") || rel.startsWith("common/") || rel.startsWith(corePrefix))
-          return true;
-      }
-      return false;
-    };
-    return (groups || []).map(group => {
-      if (group && group.coreOnly) return true;
-      const instanceThere = (group.candidates || []).some(candidate => {
-        const rel = String(candidate || "").split("/").slice(1).join("/").toLowerCase();
-        return !!rel && (files.has(rel)
-          || (coreId === "bazset.EXPRO02" && files.has(rel.replace(/\.json$/, ".bin"))));
-      });
-      if (instanceThere) return true;
-      if ((group.romNames || []).some(scopedFile)) return true;
-      return (group.dirNames || []).some(set =>
-        dirs.has("common/" + String(set).toLowerCase()));
-    });
-  }
   async function settingsState(entry, candidates){
     if (!SD) return { mounted: false };
     const coreDir = entry.coreDir;
@@ -19584,8 +19116,6 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   window.pilotSdMounted = () => !!SD;
   window.pilotReadCardJSON = async parts => SD ? readCardJSON(parts) : null;
   window.pilotSettingsState = async (entry, candidates) => settingsState(entry, candidates);
-  window.pilotInstalledSettingsEntries = async (pid, coreId, groups) =>
-    installedSettingsEntries(pid, coreId, groups);
   window.pilotSaveSettings = async payload => pilotSaveSettings(payload);
   window.pilotRefreshCoreOpts = () => { if (typeof COREVIEW !== "undefined" && COREVIEW) renderCoreOpts(); };
   // --- Image plateforme : 521x165, 16-bit monochrome tourne 90 CCW,
@@ -20051,36 +19581,6 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       throw new Error("the written video.json could not be verified");
     return total;
   }
-  /* Bridges for the Settings popup (Syl, 2026-12-16): same state,
-     preview renderer and verified write as the core-page popup. */
-  const dmPreviewers = new Map();
-  window.pilotDisplayModesState = async coreId => {
-    if (!isAdminUser()) return null;
-    const st = await readDisplayModesState(coreId);
-    return { coreId, fileState: st.fileState, inferred: st.inferred,
-      active: [...st.active], unknownCount: st.unknownModes.length,
-      modes: DMODES.map(m => ({ group: m[0], name: m[1], id: m[2], needsCore: m[3], cls: m[4] })) };
-  };
-  window.pilotDisplayModePreview = async (coreId, snap, dar, modeId) => {
-    if (!isAdminUser() || !snap) return null;
-    const key = coreId + "|" + snap + "|" + dar;
-    if (!dmPreviewers.has(key)){
-      const st = await readDisplayModesState(coreId);
-      dmPreviewers.set(key, dmPreviewer(snap, dar, st.video));
-    }
-    const prev = dmPreviewers.get(key);
-    const canvas = await prev.render(modeId);
-    return canvas ? { url: canvas.toDataURL("image/png"), note: prev.note(modeId) } : { url: null, note: prev.note(modeId) };
-  };
-  window.pilotSaveDisplayModes = async (coreId, activeIds) => {
-    try {
-      const st = await readDisplayModesState(coreId);
-      const active = new Set((activeIds || []).filter(id => st.knownIds.has(id)));
-      const total = await writeDisplayModes(st, active);
-      dmPreviewers.forEach((v, k) => { if (k.startsWith(coreId + "|")) dmPreviewers.delete(k); });
-      return { ok: true, total, message: "Display modes updated in Cores/" + coreId + "/video.json (" + total + " active, verified)." };
-    } catch (e) { return { ok: false, message: "Display modes were not saved: " + (e.message || e) }; }
-  };
   function ppSection(wrap, title){
     const sec = document.createElement("div");
     sec.className = "pp-sec";
@@ -21092,11 +20592,6 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     const acts = wrap.querySelector(".pp-actions");
     const mk = (label2, fn) => { const x = document.createElement("button"); x.type = "button"; x.textContent = label2; x.addEventListener("click", async () => { x.disabled = true; await fn(); x.disabled = false; }); acts.appendChild(x); return x; };
     if (!inst && !admin){ wrap.remove(); return; }
-    if ((SD && inst) || admin){
-      const settingsBtn = mk("Settings", () => window.openCoreSettings?.(pid, core));
-      settingsBtn.classList.add("pilot-core-settings-btn");
-      settingsBtn.title = "Settings for " + core.coreId;
-    }
     if (SD && inst){
       mk("Organize games", () => openOrganizePopup(pid, core));
       mk("Clean orphan JSONs", () => cleanOrphans(pid, core, collect));
