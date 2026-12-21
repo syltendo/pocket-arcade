@@ -445,7 +445,7 @@
   .cv-hist div{padding:1.5px 0}
   #coreview td.title a{color:var(--text);text-decoration:none}
   #coreview td.title a:hover{color:var(--accent)}
-  .pimg{width:200px;height:auto;display:block;border-radius:4px}
+  .pimg{width:200px;height:auto;aspect-ratio:521/165;display:block;border-radius:4px}
   #cv-toolbar{position:sticky;top:0;z-index:35;display:flex;align-items:center;gap:8px;background:var(--bg);height:54px;box-sizing:border-box;border-bottom:1px solid var(--line);margin:0 0 10px}
   #cv-toolbar .count{margin:0;white-space:nowrap}
   #cv-qwrap{display:flex;align-items:center;flex:1 1 auto;min-width:0;max-width:360px}
@@ -468,7 +468,7 @@
   #coreview.cv-large #cv-grid,#coreview.cv-large .cv-grid{grid-template-columns:repeat(auto-fill,minmax(340px,1fr))}
   .cv-card{display:block;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px;color:var(--text);text-decoration:none}
   .cv-card:hover{border-color:var(--accent)}
-  .cv-card img{width:100%;height:auto;display:block;border-radius:4px;margin-bottom:8px}
+  .cv-card>img{width:100%;height:auto;aspect-ratio:521/165;display:block;border-radius:4px;margin-bottom:8px}
   .cv-card img.authorico{width:18px;height:18px;display:inline-block;margin:0 5px 0 0;vertical-align:-4px}
   
   .cv-card .cv-name{font-weight:600}
@@ -1763,6 +1763,92 @@ function ensureHist(){ if (!HIST_PROMISE) HIST_PROMISE = fetch("hist.json", { ca
 function histOf(pid){ return (HIST && HIST[pid]) || (CORES && CORES[pid] && CORES[pid].hist) || null; }
 function showCoreUI(){ const wasHidden = $("coreview").hidden; $("mainview").hidden = true; $("coreview").hidden = false; if (wasHidden) window.scrollTo(0, 0); }
 function closeCoreUI(){ $("coreview").hidden = true; $("mainview").hidden = false; }
+// Retour Cores -> page core -> Cores (Syl, 2026-12-21) : la liste
+// est reconstruite au retour et repartait en haut. On memorise la
+// position exacte au depart, fenetre et conteneur interne du
+// tableau mobile, plus la ligne/carte cliquee comme ancre si les
+// images paresseuses deplacent la mise en page pendant le retour.
+let CORE_INDEX_SCROLL = null, CORE_INDEX_RESTORE = false, CORE_INDEX_RESTORE_TOKEN = 0;
+function coreIndexAnchor(pid){
+  const links = [...document.querySelectorAll("#cv-body a[href]")].filter(a => {
+    const href = a.getAttribute("href") || "";
+    if (!href.startsWith("#c=")) return false;
+    try { return decodeURIComponent(href.slice(3)).toLowerCase() === pid; } catch (e) { return false; }
+  });
+  const link = links.find(a => a.classList.contains("cb-name") || a.classList.contains("cv-card")) || links[0];
+  return link ? (link.closest("tr") || link) : null;
+}
+function captureCoreIndexScroll(pid){
+  if (CVIEW !== "index") return;
+  const wrap = document.querySelector("#cv-body .tablewrap");
+  const anchor = coreIndexAnchor(pid);
+  const rect = anchor ? anchor.getBoundingClientRect() : null;
+  CORE_INDEX_SCROLL = {
+    view: CV_VIEW, x: window.scrollX, y: window.scrollY,
+    wrapLeft: wrap ? wrap.scrollLeft : 0, wrapTop: wrap ? wrap.scrollTop : 0,
+    pid, anchorTop: rect ? rect.top : null, anchorLeft: rect ? rect.left : null,
+    capturedAt: Date.now(),
+  };
+  CORE_INDEX_RESTORE = false;
+  CORE_INDEX_RESTORE_TOKEN++;
+}
+function restoreCoreIndexScroll(){
+  if (!CORE_INDEX_RESTORE || !CORE_INDEX_SCROLL) return;
+  const saved = CORE_INDEX_SCROLL;
+  CORE_INDEX_RESTORE = false;
+  const token = ++CORE_INDEX_RESTORE_TOKEN;
+  const body = $("cv-body");
+  let done = false;
+  const cleanup = () => {
+    if (done) return;
+    done = true;
+    if (body) {
+      body.removeEventListener("load", schedule, true);
+      body.removeEventListener("click", cleanup, true);
+      body.removeEventListener("change", cleanup, true);
+    }
+    window.removeEventListener("wheel", cleanup, true);
+    window.removeEventListener("touchstart", cleanup, true);
+    window.removeEventListener("pointerdown", cleanup, true);
+    window.removeEventListener("keydown", cleanup, true);
+  };
+  const applyScroll = () => {
+    if (done || token !== CORE_INDEX_RESTORE_TOKEN) return;
+    const wrap = document.querySelector("#cv-body .tablewrap");
+    if (wrap) { wrap.scrollLeft = saved.wrapLeft; wrap.scrollTop = saved.wrapTop; }
+    window.scrollTo(saved.x, saved.y);
+    const anchor = coreIndexAnchor(saved.pid);
+    if (!anchor || saved.anchorTop === null) return;
+    const rect = anchor.getBoundingClientRect();
+    const dy = rect.top - saved.anchorTop, dx = rect.left - saved.anchorLeft;
+    const wrapScrollsY = wrap && wrap.scrollHeight > wrap.clientHeight + 1 && getComputedStyle(wrap).overflowY !== "visible";
+    const wrapScrollsX = wrap && wrap.scrollWidth > wrap.clientWidth + 1 && getComputedStyle(wrap).overflowX !== "visible";
+    if (Math.abs(dy) > 1) { if (wrapScrollsY) wrap.scrollTop += dy; else window.scrollBy(0, dy); }
+    if (Math.abs(dx) > 1) { if (wrapScrollsX) wrap.scrollLeft += dx; else window.scrollBy(dx, 0); }
+  };
+  const schedule = () => requestAnimationFrame(applyScroll);
+  // Les images de plateforme au-dessus de l'ancre peuvent finir de
+  // charger apres le retour et pousser la ligne vers le bas :
+  // recaler sur l'ancre a chaque chargement, brièvement, et ceder
+  // immediatement des que Syl reprend la main.
+  if (body) {
+    body.addEventListener("load", schedule, true);
+    body.addEventListener("click", cleanup, true);
+    body.addEventListener("change", cleanup, true);
+  }
+  window.addEventListener("wheel", cleanup, true);
+  window.addEventListener("touchstart", cleanup, true);
+  window.addEventListener("pointerdown", cleanup, true);
+  window.addEventListener("keydown", cleanup, true);
+  applyScroll();
+  schedule();
+  setTimeout(schedule, 120);
+  setTimeout(schedule, 350);
+  setTimeout(schedule, 700);
+  setTimeout(schedule, 1200);
+  setTimeout(schedule, 1800);
+  setTimeout(cleanup, 2500);
+}
 let CV_QUERY = "", CV_VIEW = "grid";
 let CV_COLS = { img: true, author: true, manufacturer: true, games: true, version: true, updated: true, created: true };
 let CV_IMGSIZE = "s";
@@ -2114,6 +2200,15 @@ function ensureCoreShell(){
   <div id="cv-body"></div><div id="cb-bar" hidden><span id="cb-selcount"></span><select id="cb-movecat" title="Target category" aria-label="Target category"></select><button type="button" data-cb-action="move">Move to category</button><button type="button" data-cb-action="install">\u2b07 Install</button><button type="button" data-cb-action="uninstall" class="cb-danger">Uninstall</button><button type="button" id="cb-clear">Clear</button></div>
   </div>`;
     window.addEventListener("resize", cbSyncStickyTop);
+    // Capturer au clic, avant le hashchange : entre les deux, les
+    // images paresseuses peuvent encore deplacer la liste et la
+    // position lue dans openCorePage n'est deja plus celle cliquee.
+    $("coreview").addEventListener("click", e => {
+      if (COREVIEW || CVIEW !== "index") return;
+      const a = e.target.closest('a[href^="#c="]');
+      if (!a || e.target.closest(".cb-check, [data-author]")) return;
+      try { captureCoreIndexScroll(decodeURIComponent(a.getAttribute("href").slice(3)).toLowerCase()); } catch (err) {}
+    }, true);
     $("coreview").addEventListener("click", async e => {
       const _cc = e.target.closest(".cv-card .cb-check");
       if (_cc){ e.preventDefault(); const _want = _cc.checked; setTimeout(() => { _cc.checked = _want; _cc.dispatchEvent(new Event("change", { bubbles: true })); }, 0); return; }   // card is a link: stop navigation; preventDefault reverts the toggle, reapply it after
@@ -2285,6 +2380,7 @@ function renderCoreIndex(){
   showCoreUI();
   syncSecSwitch();
   cbSyncStickyTop();   // after show: measuring while hidden gave 0 and a visible seam
+  restoreCoreIndexScroll();
 }
 function renderCoreHead(){
   if (!COREVIEW) return;
@@ -2440,7 +2536,15 @@ function startCoreDescEdit(){
 function openCorePage(pid){
   const e = coreInfoMap().get(pid);
   if (!e) return;
-  if (!COREVIEW) CORE_ORIGIN = (CVIEW === "index") ? "cores" : "games";
+  if (!COREVIEW) {
+    CORE_ORIGIN = (CVIEW === "index") ? "cores" : "games";
+    if (CORE_ORIGIN === "cores") {
+      const recent = CORE_INDEX_SCROLL && CORE_INDEX_SCROLL.pid === pid
+        && Date.now() - (CORE_INDEX_SCROLL.capturedAt || 0) < 2000;
+      if (!recent) captureCoreIndexScroll(pid);
+    }
+    else { CORE_INDEX_SCROLL = null; CORE_INDEX_RESTORE = false; }
+  }
   closeCoreUI(); CVIEW = null;
   activeListId = "";
   COREVIEW = { pid, platform: e.label };
@@ -2518,7 +2622,10 @@ function routeHash(){
   if (h !== "#stats") closeStats();
   if (h.startsWith("#c=")) { const pid = decodeURIComponent(h.slice(3)).toLowerCase(); openCorePage(pid); }
   else if (h === "#stats") { COREVIEW = null; CVIEW = null; COREF = ""; openStats(); }
-  else if (h === "#cores") { COREVIEW = null; COREF = ""; $("f-core").value = ""; refreshListHead(); ensureCores(renderCoreIndex); }
+  else if (h === "#cores") {
+    if (COREVIEW && CORE_ORIGIN === "cores" && CORE_INDEX_SCROLL) CORE_INDEX_RESTORE = true;
+    COREVIEW = null; CORE_ORIGIN = null; COREF = ""; $("f-core").value = ""; refreshListHead(); ensureCores(renderCoreIndex);
+  }
   else if (h.startsWith("#list=")) {
     const id = decodeURIComponent(h.slice(6));
     const l = lists.find(x => x.id === id);
@@ -2546,7 +2653,11 @@ function goBack(){
   if (COREVIEW) {
     const dest = CORE_ORIGIN;
     COREVIEW = null; CORE_ORIGIN = null; COREF = ""; $("f-core").value = "";
-    if (dest === "cores") { if (location.hash === "#cores") routeHash(); else location.hash = "#cores"; syncSecSwitch(); return; }
+    if (dest === "cores") {
+      if (CORE_INDEX_SCROLL) CORE_INDEX_RESTORE = true;
+      if (location.hash === "#cores") routeHash(); else location.hash = "#cores";
+      syncSecSwitch(); return;
+    }
     if (location.hash.startsWith("#c=")) history.replaceState(null, "", location.pathname + location.search);
   }
   refreshListHead(); apply(); syncSecSwitch();
@@ -7415,7 +7526,7 @@ refreshCardUI();
 // until corrections load (2026-12-20).
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-21 07:02";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-21 07:21";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
 // The version used to live only in the Games table Screenshot header:
 // invisible in the Cores view, in grid mode, and with the Screenshot
 // column hidden (Syl, 2026-12-16: "je vois plus le numéro de version").
@@ -8723,7 +8834,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     $("q").value = "";
     if (sharedList) { sharedList = null; }
     activeListId = "";
-    COREVIEW = null; CORE_ORIGIN = null; CVIEW = null; closeCoreUI(); COREF = ""; $("f-core").value = "";
+    COREVIEW = null; CORE_ORIGIN = null; CVIEW = null; CORE_INDEX_SCROLL = null; CORE_INDEX_RESTORE = false; closeCoreUI(); COREF = ""; $("f-core").value = "";
     history.replaceState(null, "", location.pathname + location.search);
     refreshListHead(); apply(); syncSecSwitch(); window.scrollTo(0, 0);
   };
