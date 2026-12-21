@@ -818,9 +818,6 @@
   .go-pocket .go-stickutility{fill:none;stroke:var(--go-line);stroke-width:1.2}
   .go-pocket .go-stickdialmark{stroke:var(--muted);stroke-width:2.4;stroke-linecap:round}
   .go-pocket .go-stickmacro{fill:none;stroke:var(--go-line);stroke-width:1.4}
-  .go-pocket .go-stickbrand{fill:var(--muted);font-size:21px;font-weight:800;text-anchor:middle}
-  .go-pocket .go-stickbrand.sub{font-size:13px;font-weight:700;letter-spacing:2px}
-  .go-pocket .go-stickbrandline{stroke:var(--muted);stroke-width:1.2}
   .go-pocket .go-stickmacrolab{fill:var(--muted);font-size:12px;font-weight:700;text-anchor:middle}
   .go-pocket.go-arcadestick .go-btn.go-stickaction{fill:none;stroke:var(--go-line-strong);stroke-width:1.4}
   .go-pocket.go-arcadestick .go-btn.go-stickaction.empty{opacity:.45}
@@ -4143,10 +4140,7 @@ function arcadeStickVisualSvg(r, c, mapOverride, selectedKey, renamedMap, displa
     + `<rect class="go-btn go-sticksystembtn${map.Start ? " on" : " empty"} swap${selectedKey === "Start" ? " selected" : ""}"${btnAttrs("Start")} x="250" y="434" width="38" height="16" rx="8"/>`
     + (map.Select ? lab("Select", 224, 463, "middle") : "")
     + (map.Start ? lab("Start", 269, 463, "middle") : "")
-    // Centre branding and the two large P1/P2 buttons.
-    + `<text class="go-stickbrand" x="430" y="412">8BitDo</text>`
-    + `<path class="go-stickbrandline" d="M386 422h88"/>`
-    + `<text class="go-stickbrand sub" x="430" y="444">ARCADE STICK</text>`
+    // Two large P1/P2 buttons.
     + `<text class="go-stickmacrolab" x="596" y="398">P1</text><text class="go-stickmacrolab" x="660" y="398">P2</text>`
     + `<circle class="go-stickmacro" data-go-stick-macro="P1" cx="596" cy="428" r="27"/><circle class="go-stickring" cx="596" cy="428" r="20"/>`
     + `<circle class="go-stickmacro" data-go-stick-macro="P2" cx="660" cy="428" r="27"/><circle class="go-stickring" cx="660" cy="428" r="20"/>`
@@ -7526,7 +7520,7 @@ refreshCardUI();
 // until corrections load (2026-12-20).
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-21 07:21";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-21 07:29";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
 // The version used to live only in the Games table Screenshot header:
 // invisible in the Cores view, in grid mode, and with the Screenshot
 // column hidden (Syl, 2026-12-16: "je vois plus le numéro de version").
