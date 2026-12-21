@@ -953,6 +953,20 @@
   .go-dm-actions button{font:inherit;font-size:14px;font-weight:600;padding:9px 18px;border-radius:9px;border:1px solid var(--accent);background:var(--accent);color:#fff;cursor:pointer}
   .go-dm-actions button:disabled{opacity:.45;cursor:default}
   .go-dm-status{color:var(--muted);font-size:13px;line-height:1.45}
+  /* Display Modes in three columns (Syl, 2026-12-21): first half
+     of the mode list, preview screen, second half. On narrow
+     widths the screen moves above the two list columns. */
+  .go-proto .go-dmlayout{grid-template-columns:minmax(190px,1fr) minmax(280px,1.25fr) minmax(190px,1fr);gap:14px}
+  .go-proto .go-dmcenter{min-width:0}
+  .go-proto .go-dmlist{max-height:none;overflow:visible;min-width:0}
+  .go-proto [data-godisplay] .pp-dmsearch{margin-bottom:12px}
+  @media (max-width:980px){
+    .go-proto .go-dmlayout{grid-template-columns:1fr 1fr;grid-template-areas:"screen screen" "first second"}
+    .go-proto .go-dmlist-first{grid-area:first}
+    .go-proto .go-dmcenter{grid-area:screen}
+    .go-proto .go-dmlist-second{grid-area:second}
+    .go-proto .go-dmlist .pp-dmid{display:none}
+  }
   /* Controller selector in a right sidebar (Syl, 2026-12-21):
      in the sidebar prototype the Analogue Pocket / pad choices
      leave the top of Controls and stack in a rail on the right
@@ -4905,18 +4919,20 @@ async function openGameOptions(r){
     const snapBlack = matureBlackClass(currentR);
     box.innerHTML =
       `<p class="go-protonote">Display modes for <strong>${esc(coreId)}</strong>. Hover a mode to preview it. Tick the modes this core should offer, then Save display modes. Nothing is written before that Save.</p>`
-      + `<div class="pp-dmlayout"><div><div class="pp-dmprev"><div class="pp-dmimgwrap"${currentR.dar ? ` style="aspect-ratio:${esc(currentR.dar)}"` : ""}>`
+      + `<input class="pp-dmsearch" type="search" placeholder="Filter display modes…" aria-label="Filter display modes" value="${esc(draft.query)}">`
+      + `<div class="pp-dmlayout go-dmlayout"><div class="pp-dmlist go-dmlist go-dmlist-first" data-godm-list data-godm-list-part="first" aria-label="Display modes, first half"></div>`
+      + `<div class="go-dmcenter"><div class="pp-dmprev"><div class="pp-dmimgwrap"${currentR.dar ? ` style="aspect-ratio:${esc(currentR.dar)}"` : ""}>`
       + (snap ? `<img class="${snapBlack.trim()}" alt="" crossorigin="anonymous"><canvas class="pp-dmcanvas${snapBlack}" hidden></canvas>` : `<div class="pp-dmempty">No screenshot available for preview</div>`)
       + `<div class="scan"></div><div class="pp-dmcap"></div></div></div><div class="pp-dmsummary"></div><div class="pp-dmsim"></div></div>`
-      + `<div><input class="pp-dmsearch" type="search" placeholder="Filter display modes…" aria-label="Filter display modes" value="${esc(draft.query)}">`
-      + `<div class="pp-dmlist" data-godm-list></div><div class="pp-dmnote"></div></div></div>`
+      + `<div class="pp-dmlist go-dmlist go-dmlist-second" data-godm-list data-godm-list-part="second" aria-label="Display modes, second half"></div></div>`
+      + `<div class="pp-dmnote"></div>`
       + `<div class="go-dm-actions"><button type="button" data-godm-save disabled>Save display modes</button><span class="go-dm-status" data-godm-status aria-live="polite"></span></div>`;
     const pimg = box.querySelector(".pp-dmprev img");
     if (pimg) pimg.src = snap;
     const scan = box.querySelector(".pp-dmprev .scan");
     const cap = box.querySelector(".pp-dmcap");
     const summary = box.querySelector(".pp-dmsummary");
-    const list = box.querySelector("[data-godm-list]");
+    const lists = [...box.querySelectorAll("[data-godm-list]")];
     const note = box.querySelector(".pp-dmnote");
     const simNote = box.querySelector(".pp-dmsim");
     const pcanvas = box.querySelector(".pp-dmcanvas");
@@ -4962,7 +4978,9 @@ async function openGameOptions(r){
       sync();
     };
     let lastGroup = null, groupBox = null;
-    for (const entry of api.modes){
+    const splitAt = Math.ceil(api.modes.length / 2);
+    for (const [index, entry] of api.modes.entries()){
+      if (index === splitAt){ lastGroup = null; groupBox = null; }
       const [group, name, id] = entry;
       if (group !== lastGroup){
         lastGroup = group;
@@ -4971,7 +4989,7 @@ async function openGameOptions(r){
         groupBox.dataset.group = group;
         const h = document.createElement("h4"); h.textContent = group;
         groupBox.appendChild(h);
-        list.appendChild(groupBox);
+        lists[index < splitAt ? 0 : 1].appendChild(groupBox);
       }
       const row = document.createElement("div");
       row.className = "pp-dmrow";
@@ -5010,7 +5028,7 @@ async function openGameOptions(r){
     const applySearch = () => {
       draft.query = search.value;
       const q = search.value.trim().toLowerCase();
-      list.querySelectorAll(".pp-dmgroup").forEach(group => {
+      box.querySelectorAll("[data-godm-list] .pp-dmgroup").forEach(group => {
         let any = false;
         group.querySelectorAll(".pp-dmrow").forEach(row => {
           const show = !q || row.dataset.name.includes(q)
@@ -7806,7 +7824,7 @@ refreshCardUI();
 // until corrections load (2026-12-20).
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-21 22:53";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-21 23:04";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
 // The version used to live only in the Games table Screenshot header:
 // invisible in the Cores view, in grid mode, and with the Screenshot
 // column hidden (Syl, 2026-12-16: "je vois plus le numéro de version").
