@@ -828,7 +828,7 @@
   .go-pocket.go-arcadestick .go-btn.selected{stroke:var(--hl);stroke-width:2.6}
   .go-pocket .go-stickring{fill:none;stroke:var(--go-line);stroke-width:1.2;opacity:.55;pointer-events:none}
   .go-pocket .go-sticknote{fill:var(--muted);font-size:14px;text-anchor:middle}
-  @media (max-width:560px){.go-visualtoggle:has(button[data-govisualmode="arcadestick"]:not([hidden])){display:grid;grid-template-columns:1fr 1fr;width:100%}.go-visualtoggle:has(button[data-govisualmode="arcadestick"]:not([hidden])) button{font-size:11.5px;padding:5px 8px;border-radius:0}.go-visualtoggle:has(button[data-govisualmode="arcadestick"]:not([hidden])) button:nth-child(odd){border-left:1px solid var(--line)}.go-visualtoggle:has(button[data-govisualmode="arcadestick"]:not([hidden])) button:nth-child(-n+2){border-bottom:0}.go-visualtoggle:has(button[data-govisualmode="arcadestick"]:not([hidden])) button:first-child{border-radius:8px 0 0 0}.go-visualtoggle:has(button[data-govisualmode="arcadestick"]:not([hidden])) button:nth-child(2){border-radius:0 8px 0 0}.go-visualtoggle:has(button[data-govisualmode="arcadestick"]:not([hidden])) button:nth-child(3){border-radius:0 0 0 8px}.go-visualtoggle:has(button[data-govisualmode="arcadestick"]:not([hidden])) button:last-child{border-radius:0 0 8px 0}}
+  @media (max-width:560px){.go-panel:not(.go-proto) .go-visualtoggle:has(button[data-govisualmode="arcadestick"]:not([hidden])){display:grid;grid-template-columns:1fr 1fr;width:100%}.go-panel:not(.go-proto) .go-visualtoggle:has(button[data-govisualmode="arcadestick"]:not([hidden])) button{font-size:11.5px;padding:5px 8px;border-radius:0}.go-panel:not(.go-proto) .go-visualtoggle:has(button[data-govisualmode="arcadestick"]:not([hidden])) button:nth-child(odd){border-left:1px solid var(--line)}.go-panel:not(.go-proto) .go-visualtoggle:has(button[data-govisualmode="arcadestick"]:not([hidden])) button:nth-child(-n+2){border-bottom:0}.go-panel:not(.go-proto) .go-visualtoggle:has(button[data-govisualmode="arcadestick"]:not([hidden])) button:first-child{border-radius:8px 0 0 0}.go-panel:not(.go-proto) .go-visualtoggle:has(button[data-govisualmode="arcadestick"]:not([hidden])) button:nth-child(2){border-radius:0 8px 0 0}.go-panel:not(.go-proto) .go-visualtoggle:has(button[data-govisualmode="arcadestick"]:not([hidden])) button:nth-child(3){border-radius:0 0 0 8px}.go-panel:not(.go-proto) .go-visualtoggle:has(button[data-govisualmode="arcadestick"]:not([hidden])) button:last-child{border-radius:0 0 8px 0}}
   /* Control names keep the Pocket rendered size: the pad SVG is 85%
      wide and the pad group is scaled 0.85, so compensate both
      (15.5 / 0.85 / 0.85) instead of shrinking with the pad. */
@@ -952,6 +952,20 @@
   .go-dm-actions button{font:inherit;font-size:14px;font-weight:600;padding:9px 18px;border-radius:9px;border:1px solid var(--accent);background:var(--accent);color:#fff;cursor:pointer}
   .go-dm-actions button:disabled{opacity:.45;cursor:default}
   .go-dm-status{color:var(--muted);font-size:13px;line-height:1.45}
+  /* Controller selector in a right sidebar (Syl, 2026-12-21):
+     in the sidebar prototype the Analogue Pocket / pad choices
+     leave the top of Controls and stack in a rail on the right
+     of the controller visual. Non-admins keep the top selector. */
+  .go-proto .go-controlslayout{display:grid;grid-template-columns:minmax(0,1fr) 176px;gap:20px;align-items:start}
+  .go-proto .go-controlsmain{min-width:0}
+  .go-proto .go-controllerbar{border-left:1px solid var(--line);padding:2px 0 2px 16px;position:sticky;top:0;min-width:0}
+  .go-proto .go-controllerbar h4{margin:0 0 7px;font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+  .go-proto .go-controllertoggle{display:grid;gap:6px;justify-content:stretch;margin:0}
+  .go-proto .go-controllertoggle button{font-size:13px;text-align:left;background:transparent;color:var(--muted);border:1px solid transparent;border-radius:9px;padding:9px 11px;line-height:1.25}
+  .go-proto .go-controllertoggle button+button{border-left:1px solid transparent}
+  .go-proto .go-controllertoggle button:hover:not([aria-pressed="true"]){color:var(--accent);border-color:var(--line)}
+  .go-proto .go-controllertoggle button[aria-pressed="true"]{background:var(--panel2);border-color:var(--accent);color:var(--text);box-shadow:inset 3px 0 0 var(--accent)}
+  .go-proto .go-controllerbar button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
   @media (min-width:721px){
     .go-proto-layout{align-items:stretch}
     .go-sidebar{overflow-y:auto}
@@ -970,6 +984,9 @@
     .go-sidenav{display:flex;overflow-x:auto;border-top:0;padding-top:0}
     .go-sidenav button{flex:none}
     .go-proto .go-sec{border-top:0;padding-top:0}
+    .go-proto .go-controlslayout{grid-template-columns:minmax(0,1fr) 132px;gap:12px}
+    .go-proto .go-controllerbar{padding-left:10px}
+    .go-proto .go-controllertoggle button{font-size:12px;padding:8px 9px}
   }
   /* Left column (Variant + DIP) scrolls on its own; the Pocket column
      and the actions stay put (Syl, 2026-12-15). Desktop only: on
@@ -4680,11 +4697,17 @@ async function openGameOptions(r){
   const swapHint = "Click a button, then another button to swap or move its control. Click a control label to rename it.";
   const readOnlyHint = "Mount your SD card to edit and save these settings.";
   const currentHint = () => readOnly ? readOnlyHint : swapHint;
-  const controlsPaneHtml = `<div class="go-left"><div class="go-visualbar"><div class="go-visualtoggle" role="group" aria-label="Controls visual"><button type="button" data-govisualmode="pocket" aria-pressed="${visualMode === "pocket"}">Analogue Pocket</button><button type="button" data-govisualmode="pad" aria-pressed="${visualMode === "pad"}" title="6-button pad (docked): face buttons match Pocket positions; L/R shoulders match">6-button pad</button><button type="button" data-govisualmode="analog" aria-pressed="${visualMode === "analog"}" title="Analog pad prototype (admin only): sticks are annotated only where this variant/core supports them"${typeof IS_ADMIN !== "undefined" && IS_ADMIN ? "" : " hidden"}>Analog pad</button><button type="button" data-govisualmode="arcadestick" aria-pressed="${visualMode === "arcadestick"}" title="Arcade stick prototype (admin only): standard eight-button docked mapping"${typeof IS_ADMIN !== "undefined" && IS_ADMIN ? "" : " hidden"}>Arcade stick</button></div></div><div data-govisual></div>`
+  const controllerSelectorHtml = `<div class="go-visualtoggle${protoSettings ? " go-controllertoggle" : ""}" role="group" aria-label="Controls visual"><button type="button" data-govisualmode="pocket" aria-pressed="${visualMode === "pocket"}">Analogue Pocket</button><button type="button" data-govisualmode="pad" aria-pressed="${visualMode === "pad"}" title="6-button pad (docked): face buttons match Pocket positions; L/R shoulders match">6-button pad</button><button type="button" data-govisualmode="analog" aria-pressed="${visualMode === "analog"}" title="Analog pad prototype (admin only): sticks are annotated only where this variant/core supports them"${typeof IS_ADMIN !== "undefined" && IS_ADMIN ? "" : " hidden"}>Analog pad</button><button type="button" data-govisualmode="arcadestick" aria-pressed="${visualMode === "arcadestick"}" title="Arcade stick prototype (admin only): standard eight-button docked mapping"${typeof IS_ADMIN !== "undefined" && IS_ADMIN ? "" : " hidden"}>Arcade stick</button></div>`;
+  const controlsMainHtml = `<div data-govisual></div>`
     + `<div class="go-other" data-goother></div>`
     + `<div class="go-swapbar"><span data-goswapstatus aria-live="polite">${readOnly ? readOnlyHint : swapHint}</span>`
     + (entries.some(e => e.input) ? `<div class="go-updatenote" data-goupdatenote>A core update may overwrite control remapping and session-only startup defaults; persistent DIP/options survive core updates.</div>` : "")
-    + `</div></div>`;
+    + `</div>`;
+  // Sidebar prototype: controller choices stack in a right rail
+  // beside the visual instead of sitting on top of Controls.
+  const controlsPaneHtml = protoSettings
+    ? `<div class="go-left"><div class="go-controlslayout"><div class="go-controlsmain">${controlsMainHtml}</div><nav class="go-controllerbar" aria-label="Controller"><h4>Controller</h4>${controllerSelectorHtml}</nav></div></div>`
+    : `<div class="go-left"><div class="go-visualbar">${controllerSelectorHtml}</div>${controlsMainHtml}</div>`;
   const dipPaneHtml = `<div class="go-sec">${protoSettings ? "" : entrySelectorHtml}`
     + `<div class="go-dipscroll"><h4 data-godiphead>DIP switches / core options <span class="go-secscope" data-godipscope></span></h4><div class="go-grid" data-godips></div>`
     + `<div class="go-src" data-gosrc></div><div class="go-src" data-gocard></div></div></div>`;
@@ -5811,14 +5834,17 @@ async function openGameOptions(r){
       else if (renameEditor) closeRename(false);
       else if (selectedControl !== null){ selectedControl = null; stopCarry(); renderControls(currentHint()); }
       else done();
-    } else if ((e.key === "ArrowLeft" || e.key === "ArrowRight") && !e.altKey && !e.ctrlKey && !e.metaKey){
+    } else if ((e.key === "ArrowLeft" || e.key === "ArrowRight"
+        || ((e.key === "ArrowUp" || e.key === "ArrowDown")
+          && e.target?.closest?.("[data-govisualmode]")))
+        && !e.altKey && !e.ctrlKey && !e.metaKey){
       const target = e.target;
       if (mapWindow || renameEditor || (protoSettings && protoPane !== "controls") || target?.closest?.("input,select,textarea,[contenteditable]")) return;
       e.preventDefault(); e.stopPropagation();
       const modes = typeof IS_ADMIN !== "undefined" && IS_ADMIN
         ? ["pocket", "pad", "analog", "arcadestick"] : ["pocket", "pad"];
       const next = Math.min(modes.length - 1, Math.max(0,
-        modes.indexOf(visualMode) + (e.key === "ArrowLeft" ? -1 : 1)));
+        modes.indexOf(visualMode) + ((e.key === "ArrowLeft" || e.key === "ArrowUp") ? -1 : 1)));
       setVisualMode(modes[next], !!target?.closest?.("[data-govisualmode]"));
     }
   };
@@ -7723,7 +7749,7 @@ refreshCardUI();
 // until corrections load (2026-12-20).
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-21 10:57";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-21 16:35";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
 // The version used to live only in the Games table Screenshot header:
 // invisible in the Cores view, in grid mode, and with the Screenshot
 // column hidden (Syl, 2026-12-16: "je vois plus le numéro de version").
