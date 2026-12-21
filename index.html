@@ -955,7 +955,8 @@
   /* Controller selector in a right sidebar (Syl, 2026-12-21):
      in the sidebar prototype the Analogue Pocket / pad choices
      leave the top of Controls and stack in a rail on the right
-     of the controller visual. Non-admins keep the top selector. */
+     of the controller visual, with Reset controls under them.
+     Non-admins keep the top selector and footer reset. */
   .go-proto .go-controlslayout{display:grid;grid-template-columns:minmax(0,1fr) 176px;gap:20px;align-items:start}
   .go-proto .go-controlsmain{min-width:0}
   .go-proto .go-controllerbar{border-left:1px solid var(--line);padding:2px 0 2px 16px;position:sticky;top:0;min-width:0}
@@ -966,6 +967,15 @@
   .go-proto .go-controllertoggle button:hover:not([aria-pressed="true"]){color:var(--accent);border-color:var(--line)}
   .go-proto .go-controllertoggle button[aria-pressed="true"]{background:var(--panel2);border-color:var(--accent);color:var(--text);box-shadow:inset 3px 0 0 var(--accent)}
   .go-proto .go-controllerbar button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .go-proto .go-controllerbar .go-reset{font:inherit;font-size:13px;font-weight:600;width:100%;margin-top:14px;padding:9px 11px;border-radius:9px;border:1px solid var(--line);background:transparent;color:var(--text);cursor:pointer;text-align:left}
+  .go-proto .go-controllerbar .go-reset:hover:not(:disabled){border-color:var(--accent);color:var(--accent)}
+  .go-proto .go-controllerbar .go-reset:disabled{opacity:.45;cursor:default}
+  .go-proto .go-controllerbar .go-reset[hidden]{display:none}
+  .go-proto .go-dipresetbar{display:flex;justify-content:flex-end;margin-top:14px}
+  .go-proto .go-dipresetbar .go-reset{font:inherit;font-size:14px;font-weight:600;padding:9px 18px;border-radius:9px;border:1px solid var(--line);background:transparent;color:var(--text);cursor:pointer}
+  .go-proto .go-dipresetbar .go-reset:hover:not(:disabled){border-color:var(--accent);color:var(--accent)}
+  .go-proto .go-dipresetbar .go-reset:disabled{opacity:.45;cursor:default}
+  .go-proto .go-dipresetbar .go-reset[hidden]{display:none}
   @media (min-width:721px){
     .go-proto-layout{align-items:stretch}
     .go-sidebar{overflow-y:auto}
@@ -4703,13 +4713,17 @@ async function openGameOptions(r){
     + `<div class="go-swapbar"><span data-goswapstatus aria-live="polite">${readOnly ? readOnlyHint : swapHint}</span>`
     + (entries.some(e => e.input) ? `<div class="go-updatenote" data-goupdatenote>A core update may overwrite control remapping and session-only startup defaults; persistent DIP/options survive core updates.</div>` : "")
     + `</div>`;
+  const resetControlsBtnHtml = `<button type="button" class="go-reset" data-goreset-controls disabled${readOnly ? " hidden" : ""} title="Reset controls to author defaults">Reset controls</button>`;
+  const resetDipBtnHtml = `<button type="button" class="go-reset" data-goreset-dip disabled${readOnly ? " hidden" : ""} title="Reset DIP switches / core options to author defaults">Reset DIP/options</button>`;
   // Sidebar prototype: controller choices stack in a right rail
-  // beside the visual instead of sitting on top of Controls.
+  // beside the visual instead of sitting on top of Controls, with
+  // Reset controls under them instead of in the footer.
   const controlsPaneHtml = protoSettings
-    ? `<div class="go-left"><div class="go-controlslayout"><div class="go-controlsmain">${controlsMainHtml}</div><nav class="go-controllerbar" aria-label="Controller"><h4>Controller</h4>${controllerSelectorHtml}</nav></div></div>`
+    ? `<div class="go-left"><div class="go-controlslayout"><div class="go-controlsmain">${controlsMainHtml}</div><nav class="go-controllerbar" aria-label="Controller"><h4>Controller</h4>${controllerSelectorHtml}${resetControlsBtnHtml}</nav></div></div>`
     : `<div class="go-left"><div class="go-visualbar">${controllerSelectorHtml}</div>${controlsMainHtml}</div>`;
   const dipPaneHtml = `<div class="go-sec">${protoSettings ? "" : entrySelectorHtml}`
     + `<div class="go-dipscroll"><h4 data-godiphead>DIP switches / core options <span class="go-secscope" data-godipscope></span></h4><div class="go-grid" data-godips></div>`
+    + (protoSettings ? `<div class="go-dipresetbar">${resetDipBtnHtml}</div>` : "")
     + `<div class="go-src" data-gosrc></div><div class="go-src" data-gocard></div></div></div>`;
   const protoLayoutHtml = `<div class="go-layout go-proto-layout">`
     + `<nav class="go-sidebar" aria-label="Settings">`
@@ -4727,7 +4741,7 @@ async function openGameOptions(r){
   panel.innerHTML = `<div class="go-head"><h3>Settings</h3><span class="go-robadge" data-goreadonly></span></div>`
     + `<div class="go-sub" data-gosub>${esc(dispTitle)}</div>`
     + (protoSettings ? protoLayoutHtml : `<div class="go-layout">${controlsPaneHtml}${dipPaneHtml}</div>`)
-    + `<div class="go-actions"><span class="go-actions-left"><button type="button" class="go-reset" data-goreset-controls disabled${readOnly ? " hidden" : ""} title="Reset controls to author defaults">Reset controls</button><button type="button" class="go-reset" data-goreset-dip disabled${readOnly ? " hidden" : ""} title="Reset DIP switches / core options to author defaults">Reset DIP/options</button></span><span class="go-actions-right"><button type="button" class="go-cancel" data-goclose>${readOnly ? "Close" : "Cancel"}</button><button type="button" class="go-save" data-gosave disabled${readOnly ? " hidden" : ""} title="Mount your SD card and install this game/core to save">Save</button></span></div>`;
+    + `<div class="go-actions"><span class="go-actions-left">${protoSettings ? "" : resetControlsBtnHtml + resetDipBtnHtml}</span><span class="go-actions-right"><button type="button" class="go-cancel" data-goclose>${readOnly ? "Close" : "Cancel"}</button><button type="button" class="go-save" data-gosave disabled${readOnly ? " hidden" : ""} title="Mount your SD card and install this game/core to save">Save</button></span></div>`;
   const visual = panel.querySelector("[data-govisual]"), dipBox = panel.querySelector("[data-godips]"),
         swapStatus = panel.querySelector("[data-goswapstatus]"), resetControlsBtn = panel.querySelector("[data-goreset-controls]"),
         resetDipBtn = panel.querySelector("[data-goreset-dip]"),
@@ -7749,7 +7763,7 @@ refreshCardUI();
 // until corrections load (2026-12-20).
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-21 16:35";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-21 17:03";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
 // The version used to live only in the Games table Screenshot header:
 // invisible in the Cores view, in grid mode, and with the Screenshot
 // column hidden (Syl, 2026-12-16: "je vois plus le numéro de version").
