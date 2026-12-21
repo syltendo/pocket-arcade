@@ -916,8 +916,8 @@
 
   /* Settings sidebar prototype (admin only, Syl, 2026-12-21): the
      sidebar takes roughly the old DIP column. Core (only when
-     several cores share the game) and Variant are selected directly
-     in the sidebar; DIP switches, Controls and Display Modes switch
+     several cores share the game) is a dropdown and Variant is
+     selected directly in the sidebar; DIP switches, Controls and Display Modes switch
      the main pane. Drafts and the grouped Save are the existing
      Settings mechanism. */
   .ask-panel.go-panel.go-proto{width:min(1120px,100%);max-width:1120px;height:min(92dvh,920px);display:flex;flex-direction:column;overflow:hidden}
@@ -925,11 +925,13 @@
   .go-sidebar{border-right:1px solid var(--line);padding:4px 18px 4px 0;margin-right:22px;display:flex;flex-direction:column;gap:16px;min-width:0}
   .go-sidegroup h4{margin:0 0 7px;font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);display:flex;align-items:center;gap:6px}
   .go-sidechoices{display:grid;gap:5px}
+  .go-coreselect{font:inherit;font-size:13px;font-weight:650;width:100%;min-width:0;background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px 9px;cursor:pointer}
+  .go-coreselect:hover,.go-coreselect:focus{border-color:var(--accent);outline:none}
   .go-sidenav{display:grid;gap:6px;border-top:1px solid var(--line);padding-top:14px}
   .go-sidenav button{font:inherit;font-size:14px;font-weight:650;text-align:left;background:transparent;color:var(--muted);border:1px solid transparent;border-radius:9px;padding:9px 11px;cursor:pointer;display:flex;align-items:center;gap:8px}
   .go-sidenav button:hover{color:var(--accent);border-color:var(--line)}
   .go-sidenav button[aria-selected="true"]{background:var(--panel2);border-color:var(--accent);color:var(--text)}
-  .go-sidebar button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .go-sidebar button:focus-visible,.go-sidebar select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
   .go-navbadge{margin-left:auto;color:var(--accent);font-size:16px;line-height:1}
   .go-sidegroup .go-navbadge{margin-left:0}
   .go-proto-content{min-width:0;min-height:0}
@@ -4715,8 +4717,8 @@ async function openGameOptions(r){
   // Sidebar Settings prototype (admin only, Syl, 2026-12-21).
   // It reuses the same drafts, grouped Save and separate resets;
   // only the navigation changes. Core (only when several cores
-  // share this game) and Variant are selected directly in the
-  // sidebar, keeping the current pane. Display Modes is embedded
+  // share this game) is a dropdown and Variant is selected directly
+  // in the sidebar, keeping the current pane. Display Modes is embedded
   // for the
   // active core, with its own Save, as in its separate popup.
   let protoPane = "controls", protoCores = [];
@@ -4762,16 +4764,16 @@ async function openGameOptions(r){
     const coreList = panel.querySelector("[data-gocorelist]");
     if (coreList && protoCores.length < 2) coreList.innerHTML = "";
     if (coreList && protoCores.length >= 2){
-      coreList.innerHTML = protoCores.map((rep, i) => {
+      coreList.innerHTML = `<select class="go-coreselect" data-gocoreselect data-goproto-focus="core" aria-label="Core">` + protoCores.map((rep, i) => {
         const key = protoCoreKey(rep);
         const variants = entries.filter(e => protoCoreKey(e) === key);
         const dirty = variants.some(e => affected.has(e._id));
         const installed = variants.some(e => entryCoreInstalled(e));
-        return `<button type="button" class="go-choice" data-gocoreidx="${i}" data-goproto-focus="core:${esc(key)}" aria-pressed="${key === protoCoreKey(activeEntry)}">${dirty ? '<span class="go-choice-dot">•</span>' : ""}<span class="go-choice-main">${esc(rep.core)}</span><span class="go-choice-meta">${variants.length} variant${variants.length === 1 ? "" : "s"}${installed ? " · core installed" : ""}</span></button>`;
-      }).join("");
-      coreList.querySelectorAll("[data-gocoreidx]").forEach(btn =>
-        btn.addEventListener("click", () => {
-          const rep = protoCores[Number(btn.dataset.gocoreidx)];
+        return `<option value="${i}"${key === protoCoreKey(activeEntry) ? " selected" : ""}>${dirty ? "• " : ""}${esc(rep.core)} · ${variants.length} variant${variants.length === 1 ? "" : "s"}${installed ? " · core installed" : ""}</option>`;
+      }).join("") + `</select>`;
+      coreList.querySelectorAll("[data-gocoreselect]").forEach(sel =>
+        sel.addEventListener("change", () => {
+          const rep = protoCores[Number(sel.value)];
           const key = protoCoreKey(rep);
           if (key === protoCoreKey(activeEntry)) return;
           const candidates = entries.filter(e => protoCoreKey(e) === key);
@@ -7721,7 +7723,7 @@ refreshCardUI();
 // until corrections load (2026-12-20).
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-21 10:46";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-21 10:52";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
 // The version used to live only in the Games table Screenshot header:
 // invisible in the Cores view, in grid mode, and with the Screenshot
 // column hidden (Syl, 2026-12-16: "je vois plus le numéro de version").
