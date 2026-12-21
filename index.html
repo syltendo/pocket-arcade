@@ -470,8 +470,6 @@
   .cv-card:hover{border-color:var(--accent)}
   .cv-card img{width:100%;height:auto;display:block;border-radius:4px;margin-bottom:8px}
   .cv-card img.authorico{width:18px;height:18px;display:inline-block;margin:0 5px 0 0;vertical-align:-4px}
-  /* Cores index: dim platform images of cores known not to be on the card (Syl, 2026-12-18). No scan = unknown, keep full opacity. */
-  #coreview tr.cv-notinstalled .pimg,#coreview .cv-card.cv-notinstalled>img:not(.authorico){opacity:.25}
   
   .cv-card .cv-name{font-weight:600}
   .cv-card .cv-sub{color:var(--muted);font-size:12.5px;margin-top:2px}
@@ -2235,8 +2233,8 @@ function renderCoreIndex(){
     const groups = new Map();
     if (!flat) for (const e of infos){ const g = cbGroupKey(e); if (!groups.has(g)) groups.set(g, []); groups.get(g).push(e); }
     CB_GROUPS = {}; for (const [g, list] of groups) CB_GROUPS[g] = list.map(e => e.pid);
-    const cardHtml = (e, g) => { const m = CORES[e.pid] || {}; const si = coreInstall(e.pid); const notInstalled = !!(si && !si.installed); const parts = []; if (CV_COLS.games) parts.push(`${e._fg ?? e.games} game${(e._fg ?? e.games) === 1 ? "" : "s"}`); if (CV_COLS.version && m.v && /^v?\d+\.\d+/.test(m.v)) parts.push("v" + esc(m.v.replace(/^v/, ""))); if (CV_COLS.updated && m.u) parts.push(fmtDate(m.u));
-      return `<a class="cv-card${e.adminOnly ? " adminonly" : ""}${notInstalled ? " cv-notinstalled" : ""}${CB_SELECTED.has(e.pid) ? " cb-selected" : ""}" data-cb-group="${esc(g)}" href="#c=${encodeURIComponent(e.pid)}">${CB_SELECT_MODE ? `<input type="checkbox" class="cb-check cb-cardcheck" data-pid="${esc(e.pid)}" data-group="${esc(g)}"${CB_SELECTED.has(e.pid) ? " checked" : ""} aria-label="Select ${esc(e.platform)}">` : ""}${CV_COLS.img ? `<img src="${cardImgSrc(e.pid, m)}" alt="" loading="lazy">` : ""}<div class="cv-name">${esc(String(cbField(e, "name")))}${e.patreon ? " " + LOCK_ICO : ""}</div>${CV_COLS.author ? `<div class="cv-sub">${authorLinks(e.authors)}</div>` : ""}${parts.length ? `<div class="cv-sub">${parts.join(" \u00b7 ")}</div>` : ""}</a>`; };
+    const cardHtml = (e, g) => { const m = CORES[e.pid] || {}; const parts = []; if (CV_COLS.games) parts.push(`${e._fg ?? e.games} game${(e._fg ?? e.games) === 1 ? "" : "s"}`); if (CV_COLS.version && m.v && /^v?\d+\.\d+/.test(m.v)) parts.push("v" + esc(m.v.replace(/^v/, ""))); if (CV_COLS.updated && m.u) parts.push(fmtDate(m.u));
+      return `<a class="cv-card${e.adminOnly ? " adminonly" : ""}${CB_SELECTED.has(e.pid) ? " cb-selected" : ""}" data-cb-group="${esc(g)}" href="#c=${encodeURIComponent(e.pid)}">${CB_SELECT_MODE ? `<input type="checkbox" class="cb-check cb-cardcheck" data-pid="${esc(e.pid)}" data-group="${esc(g)}"${CB_SELECTED.has(e.pid) ? " checked" : ""} aria-label="Select ${esc(e.platform)}">` : ""}${CV_COLS.img ? `<img src="${cardImgSrc(e.pid, m)}" alt="" loading="lazy">` : ""}<div class="cv-name">${esc(String(cbField(e, "name")))}${e.patreon ? " " + LOCK_ICO : ""}</div>${CV_COLS.author ? `<div class="cv-sub">${authorLinks(e.authors)}</div>` : ""}${parts.length ? `<div class="cv-sub">${parts.join(" \u00b7 ")}</div>` : ""}</a>`; };
     const sections = flat ? `<div class="cv-grid">${infos.map(e => cardHtml(e, "")).join("")}</div>` : [...groups.entries()].map(([g, list]) => {
       const inst = list.filter(e => { const si = coreInstall(e.pid); return si && si.installed; }).length;
       const upd = list.filter(e => { const si = coreInstall(e.pid); return si && si.installed && si.upd; }).length;
@@ -2257,7 +2255,7 @@ function renderCoreIndex(){
     const groups = new Map();
     if (!flat) for (const e of infos){ const g = cbGroupKey(e); if (!groups.has(g)) groups.set(g, []); groups.get(g).push(e); }
     CB_GROUPS = {}; for (const [g, list] of groups) CB_GROUPS[g] = list.map(e => e.pid);
-    const rowHtml = (e, g) => { const m = CORES[e.pid] || {}; const si = coreInstall(e.pid); const rowCls = [e.adminOnly ? "adminonly" : "", si && !si.installed ? "cv-notinstalled" : ""].filter(Boolean).join(" ");
+    const rowHtml = (e, g) => { const m = CORES[e.pid] || {}; const rowCls = e.adminOnly ? "adminonly" : "";
       const nameField = `<a class="cb-name" href="#c=${encodeURIComponent(e.pid)}">${esc(String(cbField(e, "name")))}</a>`;   // nom non editable dans le tableau (Syl, 2026-12-16)
       return `<tr${rowCls ? ` class="${rowCls}"` : ""} data-cb-group="${esc(g)}"${CB_COLLAPSED.has(g) ? ' style="display:none"' : ""}><td class="snapcell"><a href="#c=${encodeURIComponent(e.pid)}"><img class="pimg" src="${cardImgSrc(e.pid, m)}" alt="" loading="lazy"></a></td><td class="title">${CB_SELECT_MODE ? `<input type="checkbox" class="cb-check" data-pid="${esc(e.pid)}" data-group="${esc(g)}"${CB_SELECTED.has(e.pid) ? " checked" : ""} aria-label="Select ${esc(e.platform)}">` : ""}${nameField}${e.patreon ? " " + LOCK_ICO : ""}</td><td>${authorLinks(e.authors)}</td><td>${esc(cbManufacturer(e))}</td><td class="cv-games">${cvGamesText(e)}</td><td>${esc(verLabel(m.v))}</td><td class="cv-date">${m.u ? fmtDate(m.u) : "\u2014"}</td><td class="cv-date">${m.r ? fmtDate(m.r) : "\u2014"}</td></tr>`; };
     const body = flat ? `<tbody>${infos.map(e => rowHtml(e, "")).join("")}</tbody>` : [...groups.entries()].map(([g, list]) => {
@@ -6922,7 +6920,7 @@ function cardCores(){
   if (!CARD || !CARD.cores || typeof CARD.cores !== "object") return null;
   // An empty map is a real answer only after a complete Cores/
   // enumeration; a partial map noted during one install must not
-  // dim every other core. Legacy non-empty caches were complete.
+  // mark every other core absent. Legacy non-empty caches were complete.
   return (CARD.coresComplete || Object.keys(CARD.cores).length) ? CARD.cores : null;
 }
 function coreInstall(pid){
@@ -7417,7 +7415,7 @@ refreshCardUI();
 // until corrections load (2026-12-20).
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-21 05:51";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-21 07:02";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
 // The version used to live only in the Games table Screenshot header:
 // invisible in the Cores view, in grid mode, and with the Screenshot
 // column hidden (Syl, 2026-12-16: "je vois plus le numéro de version").
@@ -9784,7 +9782,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
         if (typeof refreshCardUI === "function") refreshCardUI();
         // Reuse the games cache, but never its installed-core list:
         // cores added outside the site since the scan must not stay
-        // dimmed in the Cores table (Syl, 2026-12-21).
+        // marked absent in the Cores table (Syl, 2026-12-21).
         if (typeof window.refreshCardCoresFrom === "function")
           window.refreshCardCoresFrom(h).then(() => { refreshRowStates(); refreshCvBtns(); }).catch(() => {});
       }
