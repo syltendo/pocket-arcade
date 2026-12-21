@@ -4724,7 +4724,7 @@ async function openGameOptions(r){
   const dipPaneHtml = `<div class="go-sec">${protoSettings ? "" : entrySelectorHtml}`
     + `<div class="go-dipscroll"><h4 data-godiphead>DIP switches / core options <span class="go-secscope" data-godipscope></span></h4><div class="go-grid" data-godips></div>`
     + (protoSettings ? `<div class="go-dipresetbar">${resetDipBtnHtml}</div>` : "")
-    + `<div class="go-src" data-gosrc></div><div class="go-src" data-gocard></div></div></div>`;
+    + `<div class="go-src" data-gocard hidden></div></div></div>`;
   const protoLayoutHtml = `<div class="go-layout go-proto-layout">`
     + `<nav class="go-sidebar" aria-label="Settings">`
     + `<section class="go-sidegroup" data-gocoregroup hidden><h4>Core<span class="go-navbadge" data-gonavbadge="core" hidden>•</span></h4><div class="go-sidechoices" data-gocorelist></div></section>`
@@ -4745,7 +4745,7 @@ async function openGameOptions(r){
   const visual = panel.querySelector("[data-govisual]"), dipBox = panel.querySelector("[data-godips]"),
         swapStatus = panel.querySelector("[data-goswapstatus]"), resetControlsBtn = panel.querySelector("[data-goreset-controls]"),
         resetDipBtn = panel.querySelector("[data-goreset-dip]"),
-        versionSel = panel.querySelector("[data-goversion]"), srcBox = panel.querySelector("[data-gosrc]"),
+        versionSel = panel.querySelector("[data-goversion]"),
         cardBox = panel.querySelector("[data-gocard]"), readOnlyBox = panel.querySelector("[data-goreadonly]"),
         dipScopeBox = panel.querySelector("[data-godipscope]"), otherBox = panel.querySelector("[data-goother]"),
         dipHead = panel.querySelector("[data-godiphead]"), updateNote = panel.querySelector("[data-goupdatenote]"),
@@ -5640,16 +5640,15 @@ async function openGameOptions(r){
     if (versionSel) versionSel.value = entry._id;
     dipBox.innerHTML = dipsHtml(); wireDips();
     if (updateNote) updateNote.hidden = readOnly;
-    const inScope = entry.input?.[1] || 0, dipScope = entry.interact?.[1] || 0;
-    // No scope tag here (Syl, 2026-12-21): the Controls/DIP line
-    // below states each section's scope precisely. Top right keeps
-    // only the Read-only badge, hidden when the SD is mounted.
+    const dipScope = entry.interact?.[1] || 0;
+    // No scope tag, scope/source line or card-state line here
+    // (Syl, 2026-12-21): top right keeps only the Read-only badge,
+    // hidden when the SD is mounted, and the DIP heading keeps its
+    // scope. The card line below the DIP list only reports a Save
+    // result or a card-read error, so it starts hidden.
     readOnlyBox.textContent = readOnly ? "Read-only" : "";
     dipScopeBox.textContent = dipScope ? `· ${scopeName(dipScope)}` : "";
-    srcBox.textContent = `Controls: ${scopeName(inScope)} · DIP/options: ${scopeName(dipScope)}`
-      + (controllerCount > 1 ? ` · player 1 of ${controllerCount} controllers` : "")
-      + ` · Source: ${entry.core} release ${inScope === 2 || dipScope === 2 ? "Presets" : "core definitions"}${entry.path ? " · " + entry.path : ""}`;
-    cardBox.textContent = cardNote || "Reading card state…";
+    cardBox.hidden = true; cardBox.textContent = "";
     syncControlMap();
     suppressSectionTracking = true;
     renderControls(status);
@@ -5661,7 +5660,7 @@ async function openGameOptions(r){
     draft._cardPromise = readCardState(entry, draft).then(note => {
       draft.cardNote = note;
       if (token !== loadToken || activeEntry !== entry || !back.isConnected) return;
-      cardNote = note; cardBox.textContent = note; cardState = draft.cardState;
+      cardNote = note; cardState = draft.cardState;
       const controlsUntouched = JSON.stringify(controlAssign) === beforeAssign
         && JSON.stringify(controlNames) === beforeNames;
       const dipsUntouched = JSON.stringify(dipMap) === beforeDips;
@@ -5679,7 +5678,7 @@ async function openGameOptions(r){
       suppressSectionTracking = true;
       renderControls();
       suppressSectionTracking = false;
-    }).catch(() => { if (token === loadToken) cardBox.textContent = "Author defaults shown; card state could not be read."; });
+    }).catch(() => { if (token === loadToken){ cardBox.hidden = false; cardBox.textContent = "Author defaults shown; card state could not be read."; } });
   };
   versionSel?.addEventListener("change", () => {
     const entry = entries.find(e => e._id === versionSel.value);
@@ -5820,7 +5819,7 @@ async function openGameOptions(r){
           + `Not saved: ${failures.join(" ")}`
         : `Saved ${savedCount} variant${savedCount === 1 ? "" : "s"} to SD card. `
           + messages.join(" ");
-      cardNote = finalStatus; cardBox.textContent = finalStatus;
+      cardNote = finalStatus; cardBox.hidden = false; cardBox.textContent = finalStatus;
       if (activeDraft) activeDraft.cardNote = finalStatus;
       dipBox.innerHTML = dipsHtml(); wireDips();
       saving = false; if (versionSel) versionSel.disabled = false;
@@ -7763,7 +7762,7 @@ refreshCardUI();
 // until corrections load (2026-12-20).
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-21 17:03";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-21 17:42";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
 // The version used to live only in the Games table Screenshot header:
 // invisible in the Cores view, in grid mode, and with the Screenshot
 // column hidden (Syl, 2026-12-16: "je vois plus le numéro de version").
