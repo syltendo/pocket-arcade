@@ -913,6 +913,57 @@
   .go-actions .go-reset:hover:not(:disabled){border-color:var(--accent);color:var(--accent)}
   .go-actions .go-reset:disabled,.go-actions .go-save:disabled{opacity:.45;cursor:default}
   .go-actions .go-cancel{background:transparent;border-color:var(--line);color:var(--text)}
+
+  /* Settings sidebar prototype (admin only, Syl, 2026-12-21): the
+     sidebar takes roughly the old DIP column; Core appears only
+     when several cores share the game, then Variant, DIP switches,
+     Controls and Display Modes switch the main pane. Drafts and the
+     grouped Save are the existing Settings mechanism. */
+  .ask-panel.go-panel.go-proto{max-width:1120px}
+  .go-proto-layout{grid-template-columns:205px minmax(0,1fr);gap:0}
+  .go-sidebar{border-right:1px solid var(--line);padding:4px 18px 4px 0;margin-right:22px;display:flex;flex-direction:column;gap:6px;min-width:0}
+  .go-sidebar button{font:inherit;font-size:14px;font-weight:650;text-align:left;background:transparent;color:var(--muted);border:1px solid transparent;border-radius:9px;padding:9px 11px;cursor:pointer;display:flex;align-items:center;gap:8px}
+  .go-sidebar button:hover{color:var(--accent);border-color:var(--line)}
+  .go-sidebar button[aria-selected="true"]{background:var(--panel2);border-color:var(--accent);color:var(--text)}
+  .go-sidebar button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .go-navbadge{margin-left:auto;color:var(--accent);font-size:16px;line-height:1}
+  .go-protosummary{margin-top:auto;padding-top:16px;border-top:1px solid var(--line);display:grid;gap:10px}
+  .go-protosummary span{display:block;color:var(--muted);font-size:10.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase}
+  .go-protosummary strong{display:block;margin-top:2px;color:var(--text);font-size:13px;font-weight:650;overflow-wrap:anywhere}
+  .go-proto-content{min-width:0;min-height:0}
+  .go-protopane{min-width:0}
+  .go-protopane>h4{margin:2px 0 6px;font-size:18px;font-weight:650}
+  .go-protonote{color:var(--muted);font-size:13px;line-height:1.5;margin:0 0 14px}
+  .go-choicelist{display:grid;gap:8px}
+  .go-choice{font:inherit;text-align:left;background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:11px 13px;cursor:pointer;display:flex;align-items:baseline;gap:10px;min-width:0}
+  .go-choice:hover{border-color:var(--accent)}
+  .go-choice[aria-pressed="true"]{border-color:var(--accent);box-shadow:inset 3px 0 0 var(--accent)}
+  .go-choice:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .go-choice-main{font-weight:650;overflow-wrap:anywhere}
+  .go-choice-meta{margin-left:auto;color:var(--muted);font-size:12.5px;white-space:nowrap}
+  .go-choice-dot{color:var(--accent);font-weight:800}
+  .go-proto .go-left{order:initial;margin-top:0}
+  .go-proto .go-sec{order:initial;margin-top:0;border-right:0;padding-right:0}
+  .go-proto .go-grid{grid-template-columns:repeat(auto-fit,minmax(280px,1fr));column-gap:30px}
+  .go-proto .go-dipscroll{padding-right:14px;margin-right:0}
+  .go-dm-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:14px}
+  .go-dm-actions button{font:inherit;font-size:14px;font-weight:600;padding:9px 18px;border-radius:9px;border:1px solid var(--accent);background:var(--accent);color:#fff;cursor:pointer}
+  .go-dm-actions button:disabled{opacity:.45;cursor:default}
+  .go-dm-status{color:var(--muted);font-size:13px;line-height:1.45}
+  @media (min-width:721px){
+    .go-proto-layout{align-items:stretch}
+    .go-sidebar{overflow-y:auto}
+    .go-proto-content{overflow:hidden;display:flex}
+    .go-protopane{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding-right:4px}
+    .go-proto .go-sec,.go-proto .go-dipscroll{overflow:visible}
+  }
+  @media (max-width:720px){
+    .go-proto-layout{grid-template-columns:1fr;gap:12px}
+    .go-sidebar{flex-direction:row;overflow-x:auto;border-right:0;border-bottom:1px solid var(--line);padding:0 0 10px;margin-right:0}
+    .go-sidebar button{flex:none}
+    .go-protosummary{display:none}
+    .go-proto .go-sec{border-top:0;padding-top:0}
+  }
   /* Left column (Variant + DIP) scrolls on its own; the Pocket column
      and the actions stay put (Syl, 2026-12-15). Desktop only: on
      mobile the stacked panel keeps scrolling as a whole. */
@@ -4360,7 +4411,8 @@ async function openGameOptions(r){
   const readOnly = !(typeof window.pilotSdMounted === "function" && window.pilotSdMounted());
   document.querySelector(".go-back")?.remove();
   const back = document.createElement("div"); back.className = "ask-back go-back";
-  const panel = document.createElement("div"); panel.className = "ask-panel go-panel" + (readOnly ? " go-readonly" : "");
+  const protoSettings = typeof IS_ADMIN !== "undefined" && !!IS_ADMIN;
+  const panel = document.createElement("div"); panel.className = "ask-panel go-panel" + (readOnly ? " go-readonly" : "") + (protoSettings ? " go-proto" : "");
   const closeBtn = document.createElement("button"); closeBtn.type = "button"; closeBtn.className = "go-x"; closeBtn.setAttribute("aria-label", "Close"); closeBtn.innerHTML = '<svg width="15" height="15" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M2 2 L10 10 M10 2 L2 10"/></svg>';
   panel.setAttribute("role", "dialog"); panel.setAttribute("aria-modal", "true");
   panel.setAttribute("aria-label", `Settings: ${dispTitle}${readOnly ? " (read-only)" : ""}`);
@@ -4621,17 +4673,29 @@ async function openGameOptions(r){
   const swapHint = "Click a button, then another button to swap or move its control. Click a control label to rename it.";
   const readOnlyHint = "Mount your SD card to edit and save these settings.";
   const currentHint = () => readOnly ? readOnlyHint : swapHint;
-  panel.innerHTML = `<div class="go-head"><h3>Settings</h3><span class="go-robadge" data-goreadonly></span></div>`
-    + `<div class="go-sub" data-gosub>${esc(dispTitle)}</div>`
-    + `<div class="go-layout"><div class="go-left"><div class="go-visualbar"><div class="go-visualtoggle" role="group" aria-label="Controls visual"><button type="button" data-govisualmode="pocket" aria-pressed="${visualMode === "pocket"}">Analogue Pocket</button><button type="button" data-govisualmode="pad" aria-pressed="${visualMode === "pad"}" title="6-button pad (docked): face buttons match Pocket positions; L/R shoulders match">6-button pad</button><button type="button" data-govisualmode="analog" aria-pressed="${visualMode === "analog"}" title="Analog pad prototype (admin only): sticks are annotated only where this variant/core supports them"${typeof IS_ADMIN !== "undefined" && IS_ADMIN ? "" : " hidden"}>Analog pad</button><button type="button" data-govisualmode="arcadestick" aria-pressed="${visualMode === "arcadestick"}" title="Arcade stick prototype (admin only): standard eight-button docked mapping"${typeof IS_ADMIN !== "undefined" && IS_ADMIN ? "" : " hidden"}>Arcade stick</button></div></div><div data-govisual></div>`
+  const controlsPaneHtml = `<div class="go-left"><div class="go-visualbar"><div class="go-visualtoggle" role="group" aria-label="Controls visual"><button type="button" data-govisualmode="pocket" aria-pressed="${visualMode === "pocket"}">Analogue Pocket</button><button type="button" data-govisualmode="pad" aria-pressed="${visualMode === "pad"}" title="6-button pad (docked): face buttons match Pocket positions; L/R shoulders match">6-button pad</button><button type="button" data-govisualmode="analog" aria-pressed="${visualMode === "analog"}" title="Analog pad prototype (admin only): sticks are annotated only where this variant/core supports them"${typeof IS_ADMIN !== "undefined" && IS_ADMIN ? "" : " hidden"}>Analog pad</button><button type="button" data-govisualmode="arcadestick" aria-pressed="${visualMode === "arcadestick"}" title="Arcade stick prototype (admin only): standard eight-button docked mapping"${typeof IS_ADMIN !== "undefined" && IS_ADMIN ? "" : " hidden"}>Arcade stick</button></div></div><div data-govisual></div>`
     + `<div class="go-other" data-goother></div>`
     + `<div class="go-swapbar"><span data-goswapstatus aria-live="polite">${readOnly ? readOnlyHint : swapHint}</span>`
     + (entries.some(e => e.input) ? `<div class="go-updatenote" data-goupdatenote>A core update may overwrite control remapping and session-only startup defaults; persistent DIP/options survive core updates.</div>` : "")
-    + `</div>`
-    + `</div>`
-    + `<div class="go-sec">${entrySelectorHtml}`
+    + `</div></div>`;
+  const dipPaneHtml = `<div class="go-sec">${protoSettings ? "" : entrySelectorHtml}`
     + `<div class="go-dipscroll"><h4 data-godiphead>DIP switches / core options <span class="go-secscope" data-godipscope></span></h4><div class="go-grid" data-godips></div>`
-    + `<div class="go-src" data-gosrc></div><div class="go-src" data-gocard></div></div></div></div>`
+    + `<div class="go-src" data-gosrc></div><div class="go-src" data-gocard></div></div></div>`;
+  const protoLayoutHtml = `<div class="go-layout go-proto-layout">`
+    + `<nav class="go-sidebar" aria-label="Settings sections">`
+    + [["core", "Core"], ["variant", "Variant"], ["dip", "DIP switches"], ["controls", "Controls"], ["display", "Display Modes"]]
+      .map(([pane, label]) => `<button type="button" data-gopane-btn="${pane}" aria-selected="${pane === "controls"}">${label}<span class="go-navbadge" data-gonavbadge="${pane}" hidden>•</span></button>`).join("")
+    + `<div class="go-protosummary"><div><span>Core</span><strong data-goproto-core></strong></div><div><span>Variant</span><strong data-goproto-variant></strong></div></div></nav>`
+    + `<div class="go-proto-content">`
+    + `<section class="go-protopane" data-gopane="core" hidden><h4>Core</h4><p class="go-protonote">Choose which core's settings to edit. Draft changes on the other cores stay in this popup until Save or Cancel.</p><div class="go-choicelist" data-gocorelist></div></section>`
+    + `<section class="go-protopane" data-gopane="variant" hidden><h4>Variant</h4><p class="go-protonote">Choose a variant on the selected core. A dot marks unsaved changes.</p><div class="go-choicelist" data-govariantlist></div></section>`
+    + `<section class="go-protopane" data-gopane="dip" hidden>${dipPaneHtml}</section>`
+    + `<section class="go-protopane" data-gopane="controls">${controlsPaneHtml}</section>`
+    + `<section class="go-protopane" data-gopane="display" hidden><h4>Display Modes</h4><div data-godisplay></div></section>`
+    + `</div></div>`;
+  panel.innerHTML = `<div class="go-head"><h3>Settings</h3><span class="go-robadge" data-goreadonly></span></div>`
+    + `<div class="go-sub" data-gosub>${esc(dispTitle)}</div>`
+    + (protoSettings ? protoLayoutHtml : `<div class="go-layout">${controlsPaneHtml}${dipPaneHtml}</div>`)
     + `<div class="go-actions"><span class="go-actions-left"><button type="button" class="go-reset" data-goreset-controls disabled${readOnly ? " hidden" : ""} title="Reset controls to author defaults">Reset controls</button><button type="button" class="go-reset" data-goreset-dip disabled${readOnly ? " hidden" : ""} title="Reset DIP switches / core options to author defaults">Reset DIP/options</button></span><span class="go-actions-right"><button type="button" class="go-cancel" data-goclose>${readOnly ? "Close" : "Cancel"}</button><button type="button" class="go-save" data-gosave disabled${readOnly ? " hidden" : ""} title="Mount your SD card and install this game/core to save">Save</button></span></div>`;
   const visual = panel.querySelector("[data-govisual]"), dipBox = panel.querySelector("[data-godips]"),
         swapStatus = panel.querySelector("[data-goswapstatus]"), resetControlsBtn = panel.querySelector("[data-goreset-controls]"),
@@ -4642,6 +4706,279 @@ async function openGameOptions(r){
         dipHead = panel.querySelector("[data-godiphead]"), updateNote = panel.querySelector("[data-goupdatenote]"),
         subBox = panel.querySelector("[data-gosub]"),
         saveBtn = panel.querySelector("[data-gosave]");
+  // Sidebar Settings prototype (admin only, Syl, 2026-12-21).
+  // It reuses the same drafts, grouped Save and separate resets;
+  // only the navigation changes. Core is offered only when several
+  // cores share this game. Display Modes is embedded for the
+  // active core, with its own Save, as in its separate popup.
+  let protoPane = "controls", protoCores = [];
+  const protoDisplayDrafts = new Map();
+  let protoDisplayToken = 0;
+  const protoCoreKey = e => String(e?.coreDir || e?.core || "");
+  const protoVariantLabel = e => `${e.label || e.title}${e.main ? " (main)" : ""}${e._protoInstalled === undefined ? "" : e._protoInstalled ? (e._protoComplete ? " · ✓ installed" : " · installed, annex missing") : " · not installed"}`;
+  const protoDisplayDirty = draft => !!draft && (draft.state.inferred
+    || draft.active.size !== draft.state.original.size
+    || [...draft.active].some(id => !draft.state.original.has(id)));
+  const setProtoPane = (pane, focusNav = false) => {
+    if (!protoSettings) return;
+    if (pane === "core" && protoCores.length < 2) pane = "variant";
+    protoPane = pane;
+    panel.querySelectorAll("[data-gopane]").forEach(sec =>
+      sec.hidden = sec.dataset.gopane !== pane);
+    panel.querySelectorAll("[data-gopane-btn]").forEach(btn =>
+      btn.setAttribute("aria-selected", String(btn.dataset.gopaneBtn === pane)));
+    if (pane === "display") renderProtoDisplay();
+    if (focusNav) panel.querySelector(`[data-gopane-btn="${pane}"]`)?.focus();
+  };
+  const renderProtoLists = info => {
+    if (!protoSettings) return;
+    info = info || groupedSettingsInfo();
+    const focusKey = document.activeElement?.dataset?.goprotoFocus || "";
+    protoCores = [...new Map(entries.map(e => [protoCoreKey(e), e])).values()];
+    const affected = new Set(info.affected.map(e => e._id));
+    const coreBtn = panel.querySelector('[data-gopane-btn="core"]');
+    if (coreBtn) coreBtn.hidden = protoCores.length < 2;
+    if (protoPane === "core" && protoCores.length < 2) protoPane = "variant";
+    panel.querySelectorAll("[data-gopane]").forEach(sec =>
+      sec.hidden = sec.dataset.gopane !== protoPane);
+    panel.querySelectorAll("[data-gopane-btn]").forEach(btn =>
+      btn.setAttribute("aria-selected", String(btn.dataset.gopaneBtn === protoPane)));
+    const badges = {
+      core: info.affected.some(e => protoCoreKey(e) !== protoCoreKey(activeEntry)),
+      variant: affected.size > 0,
+      dip: info.jobs.some(j => j.sec === "interact"),
+      controls: info.jobs.some(j => j.sec === "input"),
+      display: [...protoDisplayDrafts.values()].some(protoDisplayDirty),
+    };
+    panel.querySelectorAll("[data-gonavbadge]").forEach(el =>
+      el.hidden = !badges[el.dataset.gonavbadge]);
+    const coreSummary = panel.querySelector("[data-goproto-core]");
+    const variantSummary = panel.querySelector("[data-goproto-variant]");
+    if (coreSummary) coreSummary.textContent = activeEntry.core;
+    if (variantSummary) variantSummary.textContent = protoVariantLabel(activeEntry);
+    const coreList = panel.querySelector("[data-gocorelist]");
+    if (coreList){
+      coreList.innerHTML = protoCores.map((rep, i) => {
+        const key = protoCoreKey(rep);
+        const variants = entries.filter(e => protoCoreKey(e) === key);
+        const dirty = variants.some(e => affected.has(e._id));
+        const installed = variants.some(e => entryCoreInstalled(e));
+        return `<button type="button" class="go-choice" data-gocoreidx="${i}" data-goproto-focus="core:${esc(key)}" aria-pressed="${key === protoCoreKey(activeEntry)}">${dirty ? '<span class="go-choice-dot">•</span>' : ""}<span class="go-choice-main">${esc(rep.core)}</span><span class="go-choice-meta">${variants.length} variant${variants.length === 1 ? "" : "s"}${installed ? " · core installed" : ""}</span></button>`;
+      }).join("");
+      coreList.querySelectorAll("[data-gocoreidx]").forEach(btn =>
+        btn.addEventListener("click", () => {
+          const rep = protoCores[Number(btn.dataset.gocoreidx)];
+          const key = protoCoreKey(rep);
+          if (key === protoCoreKey(activeEntry)){ setProtoPane("variant", true); return; }
+          const candidates = entries.filter(e => protoCoreKey(e) === key);
+          const next = candidates.find(e => e.set === activeEntry.set && e.main)
+            || candidates.find(e => e.set === activeEntry.set)
+            || candidates.find(e => e._protoInstalled)
+            || candidates.find(e => e.main && entryCoreInstalled(e))
+            || candidates.find(entryCoreInstalled)
+            || candidates.find(e => e.main) || candidates[0];
+          if (next) loadEntry(next, readOnly ? readOnlyHint
+            : `Settings for ${entryLabel(next)}. Draft edits stay in this popup until Save or Cancel.`);
+          setProtoPane("variant", true);
+        }));
+    }
+    const variantList = panel.querySelector("[data-govariantlist]");
+    if (variantList){
+      const variants = entries.filter(e => protoCoreKey(e) === protoCoreKey(activeEntry));
+      variantList.innerHTML = variants.map(e =>
+        `<button type="button" class="go-choice" data-govariantid="${e._id}" data-goproto-focus="variant:${e._id}" aria-pressed="${e === activeEntry}">${affected.has(e._id) ? '<span class="go-choice-dot">•</span>' : ""}<span class="go-choice-main">${esc(protoVariantLabel(e))}</span><span class="go-choice-meta">${esc(e.set || "")}</span></button>`).join("");
+      variantList.querySelectorAll("[data-govariantid]").forEach(btn =>
+        btn.addEventListener("click", () => {
+          const entry = entries.find(e => e._id === btn.dataset.govariantid);
+          if (entry && entry !== activeEntry)
+            loadEntry(entry, readOnly ? readOnlyHint
+              : `Settings for ${entryLabel(entry)}. Draft edits stay in this popup until Save or Cancel.`);
+        }));
+    }
+    if (focusKey) panel.querySelector(`[data-goproto-focus="${CSS.escape(focusKey)}"]`)?.focus();
+  };
+  async function renderProtoDisplay(){
+    if (!protoSettings) return;
+    const box = panel.querySelector("[data-godisplay]");
+    const api = window.pilotDisplayModesApi;
+    const coreId = protoCoreKey(activeEntry);
+    if (!box) return;
+    if (!api || !api.isAdmin()){
+      box.innerHTML = `<p class="go-protonote">Display Modes is admin only.</p>`;
+      return;
+    }
+    let draft = protoDisplayDrafts.get(coreId);
+    if (!draft){
+      const token = ++protoDisplayToken;
+      box.innerHTML = `<p class="go-protonote">Loading display modes for ${esc(coreId)}…</p>`;
+      const state = await api.read(coreId);
+      if (token !== protoDisplayToken || !back.isConnected
+          || protoCoreKey(activeEntry) !== coreId || protoPane !== "display") return;
+      draft = { state, active: new Set(state.active), preview: null, query: "", status: "" };
+      protoDisplayDrafts.set(coreId, draft);
+    }
+    if (box.dataset.coreId === coreId && box.querySelector("[data-godm-list]")){
+      draft.sync?.();
+      return;
+    }
+    box.dataset.coreId = coreId;
+    const snap = (currentR.snap || currentR.tsnap) ? snapUrl(currentR.snap || currentR.tsnap) : "";
+    const snapBlack = matureBlackClass(currentR);
+    box.innerHTML =
+      `<p class="go-protonote">Display modes for <strong>${esc(coreId)}</strong>. Hover a mode to preview it. Tick the modes this core should offer, then Save display modes. Nothing is written before that Save.</p>`
+      + `<div class="pp-dmlayout"><div><div class="pp-dmprev"><div class="pp-dmimgwrap"${currentR.dar ? ` style="aspect-ratio:${esc(currentR.dar)}"` : ""}>`
+      + (snap ? `<img class="${snapBlack.trim()}" alt="" crossorigin="anonymous"><canvas class="pp-dmcanvas${snapBlack}" hidden></canvas>` : `<div class="pp-dmempty">No screenshot available for preview</div>`)
+      + `<div class="scan"></div><div class="pp-dmcap"></div></div></div><div class="pp-dmsummary"></div><div class="pp-dmsim"></div></div>`
+      + `<div><input class="pp-dmsearch" type="search" placeholder="Filter display modes…" aria-label="Filter display modes" value="${esc(draft.query)}">`
+      + `<div class="pp-dmlist" data-godm-list></div><div class="pp-dmnote"></div></div></div>`
+      + `<div class="go-dm-actions"><button type="button" data-godm-save disabled>Save display modes</button><span class="go-dm-status" data-godm-status aria-live="polite"></span></div>`;
+    const pimg = box.querySelector(".pp-dmprev img");
+    if (pimg) pimg.src = snap;
+    const scan = box.querySelector(".pp-dmprev .scan");
+    const cap = box.querySelector(".pp-dmcap");
+    const summary = box.querySelector(".pp-dmsummary");
+    const list = box.querySelector("[data-godm-list]");
+    const note = box.querySelector(".pp-dmnote");
+    const simNote = box.querySelector(".pp-dmsim");
+    const pcanvas = box.querySelector(".pp-dmcanvas");
+    const saveDmBtn = box.querySelector("[data-godm-save]");
+    const statusBox = box.querySelector("[data-godm-status]");
+    const dmPrev = api.previewer(snap, currentR.dar || "", draft.state.video);
+    let renderToken = 0;
+    const totalActive = () => draft.active.size + draft.state.unknownModes.length;
+    const sync = () => {
+      const total = totalActive();
+      summary.innerHTML = "<b>" + total + "</b> of 16 display modes selected"
+        + (draft.state.unknownModes.length ? " (including " + draft.state.unknownModes.length + " unknown mode" + (draft.state.unknownModes.length === 1 ? "" : "s") + " kept as-is)" : "")
+        + (total > 16 ? '<br><span class="pp-dmwarn">Cores only support up to 16 display modes.</span>' : "");
+      if (draft.preview) cap.textContent = draft.preview[1] + (draft.active.has(draft.preview[2]) ? " — enabled" : " — disabled");
+      saveDmBtn.disabled = readOnly || !draft.state.video || !protoDisplayDirty(draft) || total > 16;
+      statusBox.textContent = draft.status || "";
+      renderProtoLists();
+    };
+    draft.sync = sync;
+    async function renderPreview(entry){
+      if (!pcanvas) return;
+      const token = ++renderToken;
+      pcanvas.dataset.mode = "0x" + entry[2].toString(16).padStart(2, "0");
+      simNote.textContent = dmPrev.note(entry[2]);
+      const rendered = await dmPrev.render(entry);
+      if (token !== renderToken || !pcanvas.isConnected) return;
+      if (!rendered){ pcanvas.hidden = true; delete pcanvas.dataset.rendered; return; }
+      pcanvas.width = rendered.width; pcanvas.height = rendered.height;
+      pcanvas.getContext("2d").drawImage(rendered, 0, 0);
+      pcanvas.hidden = false; pcanvas.dataset.rendered = "1";
+      scan.style.display = "none";
+    }
+    const rows = new Map();
+    const showPreview = entry => {
+      const same = draft.preview && draft.preview[2] === entry[2];
+      draft.preview = entry;
+      if (!same){
+        if (pimg) pimg.className = entry[4] + snapBlack;
+        renderPreview(entry);
+        scan.style.display = entry[2] === 0x10 && !dmPrev.hasPixels() ? "" : "none";
+        rows.forEach((row, id) => row.classList.toggle("previewing", id === entry[2]));
+      }
+      sync();
+    };
+    let lastGroup = null, groupBox = null;
+    for (const entry of api.modes){
+      const [group, name, id] = entry;
+      if (group !== lastGroup){
+        lastGroup = group;
+        groupBox = document.createElement("div");
+        groupBox.className = "pp-dmgroup";
+        groupBox.dataset.group = group;
+        const h = document.createElement("h4"); h.textContent = group;
+        groupBox.appendChild(h);
+        list.appendChild(groupBox);
+      }
+      const row = document.createElement("div");
+      row.className = "pp-dmrow";
+      row.tabIndex = 0;
+      row.dataset.name = name.toLowerCase();
+      row.setAttribute("aria-label", "Preview " + name);
+      const cb = document.createElement("input");
+      cb.type = "checkbox";
+      cb.checked = draft.active.has(id);
+      cb.dataset.dmid = String(id);
+      cb.setAttribute("aria-label", "Enable " + name);
+      const label = document.createElement("span");
+      label.className = "pp-dmname"; label.textContent = name;
+      const idLab = document.createElement("span");
+      idLab.className = "pp-dmid"; idLab.textContent = "0x" + id.toString(16).padStart(2, "0");
+      row.append(cb, label, idLab);
+      row.addEventListener("pointermove", e => {
+        if ((e.pointerType === "mouse" || e.pointerType === "pen")
+            && (!draft.preview || draft.preview[2] !== entry[2])) showPreview(entry);
+      });
+      row.addEventListener("focusin", () => showPreview(entry));
+      row.addEventListener("click", e => { if (e.target !== cb) showPreview(entry); });
+      row.addEventListener("keydown", e => {
+        if (e.target === cb) return;
+        if (e.key === "Enter" || e.key === " "){ e.preventDefault(); showPreview(entry); }
+      });
+      cb.addEventListener("change", () => {
+        if (cb.checked) draft.active.add(id); else draft.active.delete(id);
+        draft.status = "";
+        showPreview(entry);
+      });
+      groupBox.appendChild(row);
+      rows.set(id, row);
+    }
+    const search = box.querySelector(".pp-dmsearch");
+    const applySearch = () => {
+      draft.query = search.value;
+      const q = search.value.trim().toLowerCase();
+      list.querySelectorAll(".pp-dmgroup").forEach(group => {
+        let any = false;
+        group.querySelectorAll(".pp-dmrow").forEach(row => {
+          const show = !q || row.dataset.name.includes(q)
+            || group.dataset.group.toLowerCase().includes(q);
+          row.style.display = show ? "" : "none";
+          if (show) any = true;
+        });
+        group.style.display = any ? "" : "none";
+      });
+    };
+    search.addEventListener("input", applySearch);
+    applySearch();
+    if (draft.state.fileState === "nosd"){
+      note.textContent = "Preview only: pick the SD card first to save display modes for this core.";
+      note.classList.add("pp-dmwarn");
+    } else if (draft.state.fileState === "missing"){
+      note.textContent = "This core has no video.json on the card, so display modes cannot be saved for it. The selector remains available as a preview.";
+      note.classList.add("pp-dmwarn");
+    } else if (draft.state.fileState === "invalid"){
+      note.textContent = "This core's video.json could not be read as a valid video definition, so nothing will be overwritten. The selector remains available as a preview.";
+      note.classList.add("pp-dmwarn");
+    } else {
+      note.textContent = "Written to Cores/" + coreId + "/video.json. Preview follows Analogue's documented display-mode behaviour; exact shader values are not published."
+        + (draft.state.inferred ? " No display_modes list is declared yet; the current selection is inferred from the scaler modes." : "");
+    }
+    saveDmBtn.addEventListener("click", async () => {
+      if (saveDmBtn.disabled) return;
+      const newlyNeedsCore = api.modes.filter(m => m[3] && draft.active.has(m[2]) && !draft.state.original.has(m[2]));
+      if (newlyNeedsCore.length && !(await askConfirm(
+        newlyNeedsCore.map(m => m[1]).join(" and ") + " requires the core to be updated. Turn "
+        + (newlyNeedsCore.length === 1 ? "it" : "them") + " on anyway?", "Turn on"))) return;
+      saveDmBtn.disabled = true;
+      try {
+        await api.write(draft.state, draft.active);
+        draft.state.original = new Set(draft.active);
+        draft.state.inferred = false;
+        draft.status = `Display modes saved for ${coreId} (${totalActive()} active, verified).`;
+      } catch (e) {
+        draft.status = "Display modes were not saved: " + e.message;
+      }
+      sync();
+    });
+    showPreview(draft.preview || api.modes.find(m => m[2] === 0x10 && draft.active.has(0x10))
+      || api.modes.find(m => draft.active.has(m[2])) || api.modes[0]);
+  }
+  panel.querySelectorAll("[data-gopane-btn]").forEach(btn =>
+    btn.addEventListener("click", () => setProtoPane(btn.dataset.gopaneBtn)));
   const closeRename = (commit = true) => {
     if (!renameEditor) return;
     const { key, oldName, input, wrap } = renameEditor;
@@ -4739,6 +5076,7 @@ async function openGameOptions(r){
     pendingResetSection = null;
     const info = groupedSettingsInfo();
     refreshEntryMarkers(info);
+    if (protoSettings) renderProtoLists(info);
     const saveCount = info.saveableAffected.length;
     saveBtn.textContent = saving ? "Saving…"
       : saveCount > 1 ? `Save ${saveCount} variants` : "Save";
@@ -5274,6 +5612,7 @@ async function openGameOptions(r){
     suppressSectionTracking = true;
     renderControls(status);
     suppressSectionTracking = false;
+    if (protoSettings && protoPane === "display") renderProtoDisplay();
     const token = ++loadToken;
     const beforeAssign = JSON.stringify(controlAssign), beforeNames = JSON.stringify(controlNames),
           beforeDips = JSON.stringify(dipMap);
@@ -5469,7 +5808,7 @@ async function openGameOptions(r){
       else done();
     } else if ((e.key === "ArrowLeft" || e.key === "ArrowRight") && !e.altKey && !e.ctrlKey && !e.metaKey){
       const target = e.target;
-      if (mapWindow || renameEditor || target?.closest?.("input,select,textarea,[contenteditable]")) return;
+      if (mapWindow || renameEditor || (protoSettings && protoPane !== "controls") || target?.closest?.("input,select,textarea,[contenteditable]")) return;
       e.preventDefault(); e.stopPropagation();
       const modes = typeof IS_ADMIN !== "undefined" && IS_ADMIN
         ? ["pocket", "pad", "analog", "arcadestick"] : ["pocket", "pad"];
@@ -7379,7 +7718,7 @@ refreshCardUI();
 // until corrections load (2026-12-20).
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-21 09:46";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-21 10:21";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
 // The version used to live only in the Games table Screenshot header:
 // invisible in the Cores view, in grid mode, and with the Screenshot
 // column hidden (Syl, 2026-12-16: "je vois plus le numéro de version").
@@ -19916,6 +20255,10 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       throw new Error("the written video.json could not be verified");
     return total;
   }
+  // Bridge for the admin Settings sidebar prototype: same state,
+  // preview and verified write as the separate Display Modes popup.
+  window.pilotDisplayModesApi = { modes: DMODES, read: readDisplayModesState,
+    write: writeDisplayModes, previewer: dmPreviewer, isAdmin: isAdminUser };
   function ppSection(wrap, title){
     const sec = document.createElement("div");
     sec.className = "pp-sec";
