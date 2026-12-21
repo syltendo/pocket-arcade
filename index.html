@@ -733,6 +733,8 @@
   .go-other-btn:hover:not(:disabled),.go-other-btn:focus-visible{color:var(--accent);outline:none}
   .go-other-btn:disabled{opacity:.65;cursor:default}
   .go-other-btn.selected{background:var(--hl);border-color:var(--hl);color:var(--hl-text)}
+  .go-other-btn.modified{border-color:var(--hl);color:var(--hl)}
+  .go-modified-text{color:var(--hl);font-weight:650}
   .go-panel.carrying .go-other-btn{cursor:grabbing}
   .go-ro{font-style:normal;font-size:10px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;opacity:.75}
   .go-rovalue{font-size:13px;font-weight:600}
@@ -892,7 +894,10 @@
   .go-panel.carrying,.go-panel.carrying .go-btn.swap,.go-panel.carrying .go-shoulder.swap{cursor:grabbing}
   .go-panel.carrying .go-pocket .go-btn.swap:hover,.go-panel.carrying .go-pocket .go-btn.swap:focus,.go-panel.carrying .go-pocket .go-shoulder.swap:hover,.go-panel.carrying .go-pocket .go-shoulder.swap:focus{stroke:var(--hl);stroke-width:2.6}
   .go-carry{position:fixed;z-index:10001;pointer-events:none;transform:translate(14px,16px) rotate(-3deg);background:var(--hl);color:var(--hl-text);font-size:13px;font-weight:750;line-height:1;padding:7px 10px;border-radius:999px;box-shadow:0 8px 24px rgba(0,0,0,.35);white-space:nowrap}
-  .go-pocket .go-lab.renamed{fill:var(--accent)}
+  /* Modified from the author default (DIP value, control remap or
+     rename) is hl, never accent (Syl, 2026-12-21). */
+  .go-pocket .go-lab.renamed{fill:var(--hl)}
+  .go-pocket .go-lab.renamed:hover,.go-pocket .go-lab.renamed:focus{fill:var(--hl)}
   .go-rename{position:fixed;z-index:10002;transform:translate(-50%,-50%)}
   .go-rename input{box-sizing:border-box;width:100%;font:inherit;font-size:14px;font-weight:650;text-align:center;background:var(--panel2);color:var(--text);border:1px solid var(--accent);border-radius:8px;padding:6px 9px;outline:none;box-shadow:0 8px 24px rgba(0,0,0,.35)}
   .go-pocket .go-leader.selected{stroke:var(--hl);stroke-width:2}
@@ -904,7 +909,7 @@
   .go-dip span:first-child{color:var(--muted)}
   .go-dip select{font:inherit;font-size:13px;font-weight:600;max-width:52%;text-align:right;background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:7px;padding:3px 6px;cursor:pointer}
   .go-dip select:hover,.go-dip select:focus{border-color:var(--accent);outline:none}
-  .go-dip select.changed{border-color:var(--accent);color:var(--accent)}
+  .go-dip select.changed{border-color:var(--hl);color:var(--hl)}
   .go-panel [hidden]{display:none!important}
   .go-src{margin-top:11px;color:var(--muted);font-size:12px}
   .go-actions{display:flex;justify-content:space-between;gap:12px;margin-top:16px;flex-wrap:wrap}.go-actions-left,.go-actions-right{display:flex;gap:10px;flex-wrap:wrap}
@@ -916,8 +921,8 @@
 
   /* Settings sidebar prototype (admin only, Syl, 2026-12-21): the
      sidebar takes roughly the old DIP column. Core (only when
-     several cores share the game) is a dropdown and Variant is
-     selected directly in the sidebar; DIP switches, Controls and Display Modes switch
+     several cores share the game) and Variant are dropdowns in
+     the sidebar; DIP switches, Controls and Display Modes switch
      the main pane. Drafts and the grouped Save are the existing
      Settings mechanism. */
   .ask-panel.go-panel.go-proto{width:min(1120px,100%);max-width:1120px;height:min(92dvh,920px);display:flex;flex-direction:column;overflow:hidden}
@@ -925,25 +930,19 @@
   .go-sidebar{border-right:1px solid var(--line);padding:4px 18px 4px 0;margin-right:22px;display:flex;flex-direction:column;gap:16px;min-width:0}
   .go-sidegroup h4{margin:0 0 7px;font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);display:flex;align-items:center;gap:6px}
   .go-sidechoices{display:grid;gap:5px}
-  .go-coreselect{font:inherit;font-size:13px;font-weight:650;width:100%;min-width:0;background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px 9px;cursor:pointer}
-  .go-coreselect:hover,.go-coreselect:focus{border-color:var(--accent);outline:none}
+  .go-coreselect,.go-variantselect{font:inherit;font-size:13px;font-weight:650;width:100%;min-width:0;background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px 9px;cursor:pointer}
+  .go-coreselect:hover,.go-coreselect:focus,.go-variantselect:hover,.go-variantselect:focus{border-color:var(--accent);outline:none}
   .go-sidenav{display:grid;gap:6px;border-top:1px solid var(--line);padding-top:14px}
   .go-sidenav button{font:inherit;font-size:14px;font-weight:650;text-align:left;background:transparent;color:var(--muted);border:1px solid transparent;border-radius:9px;padding:9px 11px;cursor:pointer;display:flex;align-items:center;gap:8px}
   .go-sidenav button:hover{color:var(--accent);border-color:var(--line)}
   .go-sidenav button[aria-selected="true"]{background:var(--panel2);border-color:var(--accent);color:var(--text)}
   .go-sidebar button:focus-visible,.go-sidebar select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-  .go-navbadge{margin-left:auto;color:var(--accent);font-size:16px;line-height:1}
+  .go-navbadge{margin-left:auto;color:var(--hl);font-size:16px;line-height:1}
   .go-sidegroup .go-navbadge{margin-left:0}
   .go-proto-content{min-width:0;min-height:0}
   .go-protopane{min-width:0}
   .go-protopane>h4{margin:2px 0 6px;font-size:18px;font-weight:650}
   .go-protonote{color:var(--muted);font-size:13px;line-height:1.5;margin:0 0 14px}
-  .go-choice{font:inherit;font-size:13px;text-align:left;background:transparent;color:var(--muted);border:1px solid transparent;border-radius:8px;padding:7px 9px 7px 21px;cursor:pointer;display:grid;gap:1px;min-width:0;position:relative}
-  .go-choice:hover{color:var(--accent);border-color:var(--line)}
-  .go-choice[aria-pressed="true"]{background:var(--panel2);border-color:var(--accent);color:var(--text);box-shadow:inset 3px 0 0 var(--accent)}
-  .go-choice-main{font-weight:650;overflow-wrap:anywhere}
-  .go-choice-meta{color:var(--muted);font-size:11.5px;overflow-wrap:anywhere}
-  .go-choice-dot{position:absolute;left:8px;top:6px;color:var(--accent);font-weight:800}
   .go-proto .go-left{order:initial;margin-top:0}
   .go-proto .go-sec{order:initial;margin-top:0;border-right:0;padding-right:0}
   .go-proto .go-grid{grid-template-columns:repeat(auto-fit,minmax(280px,1fr));column-gap:30px}
@@ -990,7 +989,6 @@
     .go-protopane{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain}
     .go-sidebar{border-right:0;border-bottom:1px solid var(--line);padding:0 0 12px;margin-right:0;gap:12px}
     .go-sidechoices{display:flex;overflow-x:auto;padding-bottom:2px}
-    .go-sidebar .go-choice{flex:0 0 auto;max-width:230px}
     .go-sidenav{display:flex;overflow-x:auto;border-top:0;padding-top:0}
     .go-sidenav button{flex:none}
     .go-proto .go-sec{border-top:0;padding-top:0}
@@ -4441,7 +4439,9 @@ async function openGameOptions(r){
   // Consultation sans SD (Syl, 2026-12-18) : sans carte montee, les
   // options de chaque jeu restent consultables en lecture seule
   // (valeurs auteur, versions/cores et visuels navigables, aucune
-  // edition ni sauvegarde). Carte montee = comportement inchange.
+  // sauvegarde). Les menus deroulants DIP restent ouvrables en
+  // apercu (Syl, 2026-12-21) : essayer un choix ne sauvegarde rien.
+  // Carte montee = comportement inchange.
   const readOnly = !(typeof window.pilotSdMounted === "function" && window.pilotSdMounted());
   document.querySelector(".go-back")?.remove();
   const back = document.createElement("div"); back.className = "ask-back go-back";
@@ -4619,6 +4619,22 @@ async function openGameOptions(r){
       if (visual !== "__other" && idxs.length === 1 && controlNames[idxs[0]] !== authorItems[idxs[0]]?.name)
         renamedControls[visual] = controlNames[idxs[0]];
   };
+  // Controls modified from the author default: remapped to another
+  // button or renamed. Their labels take the hl colour (Syl,
+  // 2026-12-21), like a DIP value that differs from its default.
+  const modifiedControlMap = () => {
+    const out = {};
+    const keys = new Set([...Object.keys(defaultAssign), ...Object.keys(controlAssign)]);
+    for (const key of keys){
+      if (key === "__other" || !controlMap[key]) continue;
+      const before = [...(defaultAssign[key] || [])].sort((a, b) => a - b);
+      const now = [...(controlAssign[key] || [])].sort((a, b) => a - b);
+      const renamed = now.some(idx => controlNames[idx] !== defaultNames[idx]);
+      if (renamed || JSON.stringify(before) !== JSON.stringify(now))
+        out[key] = controlMap[key];
+    }
+    return out;
+  };
   const copySectionToDraft = (sec, srcEntry, srcDraft, dstEntry, dstDraft) => {
     if (!srcDraft || !dstDraft || srcEntry === dstEntry) return;
     if (sectionTarget(srcEntry, sec) !== sectionTarget(dstEntry, sec)) return;
@@ -4699,13 +4715,13 @@ async function openGameOptions(r){
       const ro = !v[4].length;
       const sessionOnly = !v[5] && v[4].length;
       const control = v[4].length
-        ? `<select data-godip="${i}" aria-label="${esc(v[1])}"${readOnly ? " disabled title=\"Read-only\"" : sessionOnly ? " title=\"Session-only in the Pocket menu; Save sets its startup default\"" : ""}>${v[4].map((o, oi) => `<option value="${oi}"${Number(dipMap[i]) === oi ? " selected" : ""}>${esc(o)}</option>`).join("")}</select>`
+        ? `<select data-godip="${i}" aria-label="${esc(v[1])}"${readOnly ? " title=\"Preview only — mount your SD card to save\"" : sessionOnly ? " title=\"Session-only in the Pocket menu; Save sets its startup default\"" : ""}>${v[4].map((o, oi) => `<option value="${oi}"${Number(dipMap[i]) === oi ? " selected" : ""}>${esc(o)}</option>`).join("")}</select>`
         : `<span class="go-rovalue">${esc(v[3])}</span>`;
       return `<label class="go-dip"><span>${esc(v[1])}${ro ? " <em class=\"go-ro\">read-only</em>" : sessionOnly ? " <em class=\"go-ro\">session-only</em>" : ""}</span>${control}</label>`;
     }).join("") + serviceNote;
   };
   const swapHint = "Click a button, then another button to swap or move its control. Click a control label to rename it.";
-  const readOnlyHint = "Mount your SD card to edit and save these settings.";
+  const readOnlyHint = "Preview only — mount your SD card to edit controls and save these settings.";
   const currentHint = () => readOnly ? readOnlyHint : swapHint;
   const controllerSelectorHtml = `<div class="go-visualtoggle${protoSettings ? " go-controllertoggle" : ""}" role="group" aria-label="Controls visual"><button type="button" data-govisualmode="pocket" aria-pressed="${visualMode === "pocket"}">Analogue Pocket</button><button type="button" data-govisualmode="pad" aria-pressed="${visualMode === "pad"}" title="6-button pad (docked): face buttons match Pocket positions; L/R shoulders match">6-button pad</button><button type="button" data-govisualmode="analog" aria-pressed="${visualMode === "analog"}" title="Analog pad prototype (admin only): sticks are annotated only where this variant/core supports them"${typeof IS_ADMIN !== "undefined" && IS_ADMIN ? "" : " hidden"}>Analog pad</button><button type="button" data-govisualmode="arcadestick" aria-pressed="${visualMode === "arcadestick"}" title="Arcade stick prototype (admin only): standard eight-button docked mapping"${typeof IS_ADMIN !== "undefined" && IS_ADMIN ? "" : " hidden"}>Arcade stick</button></div>`;
   const controlsMainHtml = `<div data-govisual></div>`
@@ -4754,8 +4770,8 @@ async function openGameOptions(r){
   // Sidebar Settings prototype (admin only, Syl, 2026-12-21).
   // It reuses the same drafts, grouped Save and separate resets;
   // only the navigation changes. Core (only when several cores
-  // share this game) is a dropdown and Variant is selected directly
-  // in the sidebar, keeping the current pane. Display Modes is embedded
+  // share this game) and Variant are dropdowns in the sidebar,
+  // keeping the current pane. Display Modes is embedded
   // for the
   // active core, with its own Save, as in its separate popup.
   let protoPane = "controls", protoCores = [];
@@ -4827,11 +4843,13 @@ async function openGameOptions(r){
     const variantList = panel.querySelector("[data-govariantlist]");
     if (variantList){
       const variants = entries.filter(e => protoCoreKey(e) === protoCoreKey(activeEntry));
-      variantList.innerHTML = variants.map(e =>
-        `<button type="button" class="go-choice" data-govariantid="${e._id}" data-goproto-focus="variant:${e._id}" aria-pressed="${e === activeEntry}">${affected.has(e._id) ? '<span class="go-choice-dot">•</span>' : ""}<span class="go-choice-main">${esc(protoVariantLabel(e))}</span><span class="go-choice-meta">${esc(e.set || "")}</span></button>`).join("");
-      variantList.querySelectorAll("[data-govariantid]").forEach(btn =>
-        btn.addEventListener("click", () => {
-          const entry = entries.find(e => e._id === btn.dataset.govariantid);
+      variantList.innerHTML = `<select class="go-variantselect" data-govariantselect data-goproto-focus="variant" aria-label="Variant">`
+        + variants.map(e =>
+          `<option value="${e._id}"${e === activeEntry ? " selected" : ""}>${affected.has(e._id) ? "• " : ""}${esc(protoVariantLabel(e))}${e.set ? ` · ${esc(e.set)}` : ""}</option>`).join("")
+        + `</select>`;
+      variantList.querySelectorAll("[data-govariantselect]").forEach(sel =>
+        sel.addEventListener("change", () => {
+          const entry = entries.find(e => e._id === sel.value);
           if (entry && entry !== activeEntry)
             loadEntry(entry, readOnly ? readOnlyHint
               : `Settings for ${entryLabel(entry)}. Draft edits stay in this popup until Save or Cancel.`);
@@ -5067,17 +5085,18 @@ async function openGameOptions(r){
   };
   const renderControls = (status, focusKey, focusKind) => {
     const displayRatio = goDisplayRatio(currentR, activeC.vars, dipMap);
+    const modifiedControls = modifiedControlMap();
     if ((visualMode === "analog" || visualMode === "arcadestick")
         && !(typeof IS_ADMIN !== "undefined" && IS_ADMIN))
       visualMode = "pocket";
     visual.innerHTML = visualMode === "arcadestick"
-      ? arcadeStickVisualSvg(currentR, activeC, controlMap, selectedControl, renamedControls, displayRatio)
+      ? arcadeStickVisualSvg(currentR, activeC, controlMap, selectedControl, modifiedControls, displayRatio)
       : visualMode === "analog"
-      ? analogPadVisualSvg(currentR, activeC, controlMap, selectedControl, renamedControls, displayRatio,
+      ? analogPadVisualSvg(currentR, activeC, controlMap, selectedControl, modifiedControls, displayRatio,
           goAnalogInfo(activeEntry, activeC.vars, dipMap, currentR))
       : visualMode === "pad"
-      ? padVisualSvg(currentR, activeC, controlMap, selectedControl, renamedControls, displayRatio)
-      : pocketVisualSvg(currentR, activeC, controlMap, selectedControl, renamedControls, displayRatio);
+      ? padVisualSvg(currentR, activeC, controlMap, selectedControl, modifiedControls, displayRatio)
+      : pocketVisualSvg(currentR, activeC, controlMap, selectedControl, modifiedControls, displayRatio);
     panel.querySelectorAll("[data-govisualmode]").forEach(b => {
       if (b.dataset.govisualmode === "analog" || b.dataset.govisualmode === "arcadestick")
         b.hidden = !(typeof IS_ADMIN !== "undefined" && IS_ADMIN);
@@ -5157,10 +5176,14 @@ async function openGameOptions(r){
     // Pocket button to swap/move them back (Syl, 2026-12-15).
     const dockOnly = visualMode === "pocket"
       ? ["Z", "C"].filter(k => controlMap[k]) : [];
-    const dockChips = dockOnly.map(k => `<button type="button" class="go-other-btn${selectedControl === k ? " selected" : ""}" data-go-other="${k}" aria-pressed="${selectedControl === k}" aria-label="${readOnly ? esc(controlMap[k]) + " (pad " + (k === "Z" ? "upper-right" : "lower-right") + ", dock only)" : "Select " + esc(controlMap[k]) + " (pad " + (k === "Z" ? "upper-right" : "lower-right") + ", dock only), then choose a Pocket button"}" title="${readOnly ? "Read-only" : "Select, then click a Pocket button to swap or move it there"}"${readOnly ? " disabled" : ""}>${esc(controlMap[k])}</button>`);
+    const dockChips = dockOnly.map(k => `<button type="button" class="go-other-btn${selectedControl === k ? " selected" : ""}${modifiedControls[k] ? " modified" : ""}" data-go-other="${k}" aria-pressed="${selectedControl === k}" aria-label="${readOnly ? esc(controlMap[k]) + " (pad " + (k === "Z" ? "upper-right" : "lower-right") + ", dock only)" : "Select " + esc(controlMap[k]) + " (pad " + (k === "Z" ? "upper-right" : "lower-right") + ", dock only), then choose a Pocket button"}" title="${readOnly ? "Read-only" : "Select, then click a Pocket button to swap or move it there"}"${readOnly ? " disabled" : ""}>${esc(controlMap[k])}</button>`);
+    const modifiedOther = new Set((controlAssign.__other || [])
+      .filter(idx => !(defaultAssign.__other || []).includes(idx)
+        || controlNames[idx] !== defaultNames[idx])
+      .map(idx => controlNames[idx]));
     const otherSegments = [
       ...(dockChips.length ? [`<strong>Not mapped:</strong> ${dockChips.join(" · ")}`] : []),
-      ...(otherControls.length ? [`<strong>Other controls:</strong> ${otherControls.map(esc).join(" · ")}`] : [])];
+      ...(otherControls.length ? [`<strong>Other controls:</strong> ${otherControls.map(name => modifiedOther.has(name) ? `<span class="go-modified-text">${esc(name)}</span>` : esc(name)).join(" · ")}`] : [])];
     otherBox.innerHTML = otherSegments.join(" — ");
     visual.querySelectorAll("[data-go-key]").forEach(target => {
       const rename = e => { e.preventDefault(); openRename(target.dataset.goKey); };
@@ -5276,11 +5299,11 @@ async function openGameOptions(r){
     if (NEO_GEO_LAYOUTS[device])
       return neoGeoStickSvg(currentR, activeC, authorItems, controlAssign, controlNames, device);
     if (device === "pad")
-      return padVisualSvg(currentR, activeC, controlMap, selectedTarget, renamedControls, displayRatio);
+      return padVisualSvg(currentR, activeC, controlMap, selectedTarget, modifiedControlMap(), displayRatio);
     if (device === "arcade")
       return arcadeVisualSvg(currentR, activeC, controlMap, selectedTarget, renamedControls,
         displayRatio, authorItems, controlAssign, controlNames);
-    return pocketVisualSvg(currentR, activeC, controlMap, selectedTarget, renamedControls, displayRatio);
+    return pocketVisualSvg(currentR, activeC, controlMap, selectedTarget, modifiedControlMap(), displayRatio);
   }
   function mapColumnHtml(side, device, otherDevice){
     const options = MAP_DEVICE_GROUPS.map(([group, ids]) =>
@@ -5504,12 +5527,13 @@ async function openGameOptions(r){
   }
   const wireDips = () => dipBox.querySelectorAll("[data-godip]").forEach(sel => {
     const v = activeC.vars[Number(sel.dataset.godip)];
-    sel.classList.toggle("changed", Number(sel.value) !== Number(savedDips[sel.dataset.godip]));
+    sel.classList.toggle("changed", Number(sel.value) !== Number(defaultDips[sel.dataset.godip]));
     sel.addEventListener("change", () => {
-      if (readOnly) return;
       dipMap[sel.dataset.godip] = Number(sel.value);
-      sel.classList.toggle("changed", Number(sel.value) !== Number(savedDips[sel.dataset.godip]));
-      renderControls(`${v[1]} set to ${v[4][Number(sel.value)]} for ${entryLabel(activeEntry)} (draft only — press Save to ${v[5] ? "write it to the card" : "set its startup default on the card"}).`);
+      sel.classList.toggle("changed", Number(sel.value) !== Number(defaultDips[sel.dataset.godip]));
+      renderControls(readOnly
+        ? `${v[1]} set to ${v[4][Number(sel.value)]} for ${entryLabel(activeEntry)} (preview only — mount your SD card to save it).`
+        : `${v[1]} set to ${v[4][Number(sel.value)]} for ${entryLabel(activeEntry)} (draft only — press Save to ${v[5] ? "write it to the card" : "set its startup default on the card"}).`);
     });
   });
   const candidatePaths = entry => settingsCandidatePaths(entry, currentR.genres);
@@ -7762,7 +7786,7 @@ refreshCardUI();
 // until corrections load (2026-12-20).
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-21 17:42";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-21 18:05";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
 // The version used to live only in the Games table Screenshot header:
 // invisible in the Cores view, in grid mode, and with the Screenshot
 // column hidden (Syl, 2026-12-16: "je vois plus le numéro de version").
