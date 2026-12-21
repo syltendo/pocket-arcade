@@ -146,6 +146,8 @@
   #auth-theme .titleswitch:hover{border-color:var(--muted)}
   #auth-theme .modeswitch button{display:inline-flex;align-items:center;justify-content:center;min-height:32px}
   #auth-theme .modeswitch svg{display:block}
+  #auth-explicit{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+  #authmenu label.auth-explicit-label{display:flex;gap:8px;align-items:center;margin:0;font-size:13.5px;text-transform:none;letter-spacing:0;color:var(--text);cursor:pointer}
   .oauthbtn{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;padding:9px 12px;margin:0 0 8px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);color:var(--text);font-size:14px;font-weight:600;cursor:pointer}
   .authdiv{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:12px;margin:2px 0 10px}
   .authdiv::before,.authdiv::after{content:"";flex:1;border-top:1px solid var(--line)}
@@ -169,7 +171,6 @@
   #f-analog-wrap[hidden]{display:none}
   #f-analog{border-color:#ff922e;color:#ff922e}
   #f-analog.on{background:#ff922e;border-color:#ff922e;color:#fff}
-  #f-mature-wrap{margin-top:6px}
   .flink{cursor:pointer}
   .flink:hover{color:var(--accent)}
   #sortsel,#cv-sortsel{width:auto;background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:6px;font-size:13px;height:30px;padding:0 6px;cursor:pointer}
@@ -321,14 +322,12 @@
   .b-brew{background:#45c8dc;color:#05303a}
   .b-proto{background:var(--hl);color:var(--hl-text)}
   .b-mature{background:#c92a2a;color:#fff}
-  /* Mature media (Syl, 2026-12-20): screenshots, title screens and
-     videos of MATURE fiches are blurred by default. Options > Show
-     mature media unblurs everything; Reveal unblurs one game in the
-     lightbox for the session. The slight scale hides the soft,
-     semi-transparent edge a plain blur leaves around the frame. */
-  .mature-blur{filter:blur(14px) saturate(.85);transform:scale(1.08)}
-  .go-shot.mature-blur{filter:blur(10px) saturate(.85);transform:none}
-  .pk-img.mature-blur,.af-imgrow img.mature-blur{transform:none}
+  /* Mature media (Syl, 2026-12-20, revised 2026-12-21): screenshots,
+     title screens and videos of MATURE fiches are black by default,
+     and their lightbox cannot open. "Show explicit content", at the
+     bottom of the user menu, reveals them. */
+  .mature-black{filter:brightness(0)!important}
+  img.snap.mature-black{cursor:default}
   .snapwrap{position:relative;display:inline-block;line-height:0;overflow:hidden;border-radius:6px}
   .snapvid{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000;pointer-events:none}
   /* Grid only: once an SD scan is known, screenshots of games not
@@ -338,7 +337,6 @@
      table half of the 2026-12-18 rule). The hover/tap preview
      video (.snapvid) deliberately stays in color. */
   .card.game-notinstalled img.snap{filter:grayscale(1)}
-  .card.game-notinstalled img.snap.mature-blur{filter:grayscale(1) blur(14px) saturate(.85)}
   .snap-sound{position:absolute;right:6px;top:6px;z-index:5;width:26px;height:26px;display:flex;align-items:center;justify-content:center;padding:0;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:rgba(10,14,20,.68);color:#fff;cursor:pointer;backdrop-filter:blur(3px);opacity:0;pointer-events:none;transition:opacity .15s ease}
   .snap-sound:hover{background:rgba(10,14,20,.85);color:var(--hl)}
   .snap-sound:focus{outline:none;box-shadow:none}
@@ -623,9 +621,6 @@
   #lb-imgwrap[hidden]{display:none}
   #lightbox.adminonly #lb-imgwrap,#lightbox.adminonly #lb-vidwrap{outline:2px solid #ff922e;outline-offset:2px}
   body.lb2 #lb2-media{position:relative}
-  #lb-reveal{position:absolute;z-index:6;left:50%;top:calc(50% - 24px);transform:translate(-50%,-50%);padding:10px 22px;border-radius:999px;border:1px solid rgba(255,255,255,.65);background:rgba(10,14,20,.78);color:#fff;font:inherit;font-size:15px;font-weight:600;cursor:pointer;backdrop-filter:blur(3px)}
-  #lb-reveal:hover{background:rgba(10,14,20,.92);border-color:#fff}
-  #lb-reveal[hidden]{display:none}
   #lb-crt,#lb-crt-img{position:absolute;inset:0;border-radius:6px;pointer-events:none;background:radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.28) 100%),repeating-linear-gradient(0deg,rgba(0,0,0,.22) 0 1px,transparent 1px 3px),repeating-linear-gradient(90deg,rgba(255,0,80,.05) 0 1px,rgba(0,255,80,.04) 1px 2px,rgba(0,80,255,.05) 2px 3px)}
   #lb-crt[hidden],#lb-crt-img[hidden]{display:none}
   /* Safari : masquer le gros bouton pause natif sur les videos */
@@ -1183,9 +1178,6 @@
     <div class="pills" id="f-analog-wrap" hidden>
       <button type="button" class="pill" id="f-analog" aria-pressed="false" title="Show only games with documented analog stick support (admin only)">Analog support</button>
     </div>
-    <div class="pills" id="f-mature-wrap">
-      <button type="button" class="pill" id="f-mature" aria-pressed="false" title="Show screenshots, title screens and videos of MATURE games without blur">Show mature media</button>
-    </div>
     <button id="reset">Reset all filters</button>
   </aside>
   <div class="head">
@@ -1221,6 +1213,9 @@
         <label style="margin-top:12px">Appearance</label>
         <div class="titleswitch modeswitch" role="group" aria-label="Appearance"><button type="button" data-mode-v="auto">Auto</button><button type="button" data-mode-v="day" title="Day" aria-label="Day"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></button><button type="button" data-mode-v="night" class="on" title="Night" aria-label="Night"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button></div>
         </div>
+      </div>
+      <div id="auth-explicit">
+        <label class="auth-explicit-label"><input type="checkbox" id="show-explicit"> Show explicit content</label>
       </div>
     </div>
   </div>
@@ -2797,7 +2792,7 @@ function cardHtml(r){
   const meta2 = [DISP.cols.genre ? ((r.genres && r.genres.length ? r.genres : (r.genre ? [r.genre] : [])).map(g => `<span class="flink" data-genre="${esc(g)}" title="Show only this genre">${esc(g)}</span>`).join(", ") || "—") : "", DISP.cols.players ? playersPart.trim() : ""].filter(Boolean).join(" · ");
   const coreLineHtml = (DISP.cols.core && coreLine) ? `<div class="card-meta">${coreLine}</div>` : "";
   return `<div class="card${adminHidden(r) ? " adminonly" : ""}${gameKnownNotInstalled(r) ? " game-notinstalled" : ""}" data-pkey="${esc(rowKeyOf(r))}">
-    ${DISP.cols.snap ? `<div class="card-snap"${r.dar?` style="aspect-ratio:${r.dar}"`:""}>${thumbOf(r) ? `<img class="snap${r.dar?" dar":""}${matureBlurClass(r)}"${r.dar?` data-dar="${r.dar}"`:""}${r.snap_crop?` data-snap-crop="1"`:""} loading="lazy" src="${esc(snapUrl(thumbOf(r)))}" data-lbi="${r._lbi}" alt="" title="Click to enlarge">${vid}` : `<span class="card-nosnap">No screenshot</span>`}${thumbOf(r) ? favBtn : favBtnStatic}</div>` : ""}
+    ${DISP.cols.snap ? `<div class="card-snap"${r.dar?` style="aspect-ratio:${r.dar}"`:""}>${thumbOf(r) ? `<img class="snap${r.dar?" dar":""}${matureBlackClass(r)}"${r.dar?` data-dar="${r.dar}"`:""}${r.snap_crop?` data-snap-crop="1"`:""} loading="lazy" src="${esc(snapUrl(thumbOf(r)))}" data-lbi="${r._lbi}" alt="" title="${matureMediaHidden(r) ? "Explicit content hidden" : "Click to enlarge"}">${vid}` : `<span class="card-nosnap">No screenshot</span>`}${thumbOf(r) ? favBtn : favBtnStatic}</div>` : ""}
     <div class="card-body">
       <div class="card-title">${ts.headHtml}${wikiHtml}${kindHtml}${gameOptionsBtnHtml(r)}${adminBtnHtml(r)}</div>
       ${ts.subsHtml}
@@ -2906,7 +2901,7 @@ function apply(){
     const kindHtml = kindBadgesHtml(r);
     const rowCls = [adminHidden(r) ? "adminonly" : "", gameKnownNotInstalled(r) ? "game-notinstalled" : ""].filter(Boolean).join(" ");
     return `<tr${rowCls ? ` class="${rowCls}"` : ""} data-pkey="${esc(rowKeyOf(r))}">
-    <td class="snapcell c-snap">${thumbOf(r)?`<span class="snapwrap"><img class="snap ${r.vertical?"snap-v":"snap-h"}${r.dar?" dar":""}${matureBlurClass(r)}"${r.dar?` data-dar="${r.dar}" style="aspect-ratio:${r.dar}"`:""}${r.snap_crop?` data-snap-crop="1"`:""} loading="lazy" src="${esc(snapUrl(thumbOf(r)))}" data-title="${esc(r.title)}" data-lbi="${r._lbi}" alt="" title="Click to enlarge">${favBtn}</span>`:`${favBtnStatic}`}</td>
+    <td class="snapcell c-snap">${thumbOf(r)?`<span class="snapwrap"><img class="snap ${r.vertical?"snap-v":"snap-h"}${r.dar?" dar":""}${matureBlackClass(r)}"${r.dar?` data-dar="${r.dar}" style="aspect-ratio:${r.dar}"`:""}${r.snap_crop?` data-snap-crop="1"`:""} loading="lazy" src="${esc(snapUrl(thumbOf(r)))}" data-title="${esc(r.title)}" data-lbi="${r._lbi}" alt="" title="${matureMediaHidden(r) ? "Explicit content hidden" : "Click to enlarge"}">${favBtn}</span>`:`${favBtnStatic}`}</td>
     <td class="title"><span class="gtitle">${ts.headHtml}</span>${wikiHtml}${kindHtml}${gameOptionsBtnHtml(r)}${ts.subsHtml}${noteHtml}${myNoteHtml(r)}${myNoteBtn(r)}${adminBtnHtml(r)}</td>
     <td class="c-year">${r.year ? `<span class="flink" data-year="${r.year}" title="Show only ${r.year}">${r.year}</span>` : "—"}</td>
     <td class="c-pub">${r.manufacturer ? `<span class="flink" data-pub="${esc(r.manufacturer)}" title="Show only this publisher">${esc(r.manufacturer)}</span>` : "—"}</td>
@@ -3152,33 +3147,39 @@ function setAnalogSupport(v){
   const b = $("f-analog");
   if (b) { b.classList.toggle("on", ANALOGSUPPORT); b.setAttribute("aria-pressed", String(ANALOGSUPPORT)); }
 }
-// Mature media (Syl, 2026-12-20) : les fiches marquees mature dans
-// games.json (Catver "* Mature *", pose par join.py) gardent leur
-// place dans la liste, avec un badge MATURE, mais leurs captures,
-// ecrans-titres et videos sont floutes par defaut. La pastille
-// publique "Show mature media" (Options) defloute tout et persiste ;
-// ce n'est pas un filtre, donc ni chip ni Reset ne la comptent.
-// Dans la lightbox, Reveal defloute le jeu courant pour la session
-// seulement, sans toucher a la liste derriere.
-let SHOW_MATURE_MEDIA = false;
-try { SHOW_MATURE_MEDIA = localStorage.getItem("padb_show_mature_media") === "1"; } catch (e) {}
-const LB_MATURE_REVEALED = new Set();
-function matureMediaBlurred(r, inLightbox){
-  return !!(r && r.mature && !SHOW_MATURE_MEDIA
-    && !(inLightbox && LB_MATURE_REVEALED.has(keyOf(r))));
+// Mature media (Syl, 2026-12-20, revised 2026-12-21) : les fiches
+// marquees mature dans games.json (Catver "* Mature *", pose par
+// join.py) gardent leur place dans la liste, avec un badge MATURE,
+// mais leurs captures, ecrans-titres et videos sont noirs par defaut
+// et leur lightbox ne peut pas s'ouvrir. "Show explicit content", en
+// bas du menu utilisateur, les revele et persiste ; ce n'est pas un
+// filtre, donc ni chip ni Reset ne le comptent.
+let SHOW_EXPLICIT_CONTENT = false;
+try {
+  const storedExplicit = localStorage.getItem("padb_show_explicit_content");
+  SHOW_EXPLICIT_CONTENT = storedExplicit === null
+    ? localStorage.getItem("padb_show_mature_media") === "1"
+    : storedExplicit === "1";
+} catch (e) {}
+function matureMediaHidden(r){
+  return !!(r && r.mature && !SHOW_EXPLICIT_CONTENT);
 }
-function matureBlurClass(r, inLightbox){
-  return matureMediaBlurred(r, inLightbox) ? " mature-blur" : "";
+function matureBlackClass(r){
+  return matureMediaHidden(r) ? " mature-black" : "";
 }
-function syncShowMatureMedia(){
-  const b = $("f-mature");
-  if (b) { b.classList.toggle("on", SHOW_MATURE_MEDIA);
-    b.setAttribute("aria-pressed", String(SHOW_MATURE_MEDIA)); }
+function syncShowExplicitContent(){
+  const c = $("show-explicit");
+  if (c) c.checked = SHOW_EXPLICIT_CONTENT;
 }
-function setShowMatureMedia(v){
-  SHOW_MATURE_MEDIA = !!v;
-  try { localStorage.setItem("padb_show_mature_media", SHOW_MATURE_MEDIA ? "1" : "0"); } catch (e) {}
-  syncShowMatureMedia();
+function setShowExplicitContent(v){
+  SHOW_EXPLICIT_CONTENT = !!v;
+  try {
+    localStorage.setItem("padb_show_explicit_content", SHOW_EXPLICIT_CONTENT ? "1" : "0");
+    localStorage.removeItem("padb_show_mature_media");
+  } catch (e) {}
+  syncShowExplicitContent();
+  if (!SHOW_EXPLICIT_CONTENT && typeof LB_LIST !== "undefined"
+      && !$("lightbox").hidden && matureMediaHidden(LB_LIST[LB_IDX])) closeLB();
 }
 let YEARF = null, COREF = "";
 function setYearF(y){ YEARF = (YEARF === y ? null : y); apply(); if (CVIEW === "index") renderCoreIndex(); }
@@ -3510,9 +3511,9 @@ function setLbSound(on){
   try { localStorage.setItem("padb_sound", SND ? "1" : "0"); } catch (e) {}
   syncLbSound();
   const v = $("lb-vid");
-  const blurred = matureMediaBlurred(LB_LIST[LB_IDX], true);
-  if (v) { setHardMuted(v, blurred || !SND);
-    if (SND && !blurred && !$("lb-vidwrap").hidden) v.play().catch(() => {}); }
+  const hiddenMature = matureMediaHidden(LB_LIST[LB_IDX]);
+  if (v) { setHardMuted(v, hiddenMature || !SND);
+    if (SND && !hiddenMature && !$("lb-vidwrap").hidden) v.play().catch(() => {}); }
 }
 function stopLB(){ const vid = $("lb-vid"); if (vid) vid.pause(); }
 function syncScrollLock(){
@@ -3702,7 +3703,7 @@ function pocketVisualSvg(r, c, mapOverride, selectedKey, renamedMap, displayRati
     + `<path class="go-body" d="M240 72h280q10 0 10 10v470q0 26-26 26H256q-26 0-26-26V82q0-10 10-10z"/>`
     + `<rect class="go-glass" x="237" y="79" width="286" height="267" rx="8"/>`
     + `<rect class="go-screen" x="266" y="106" width="228" height="205"/>`
-    + (shot ? `<image class="go-shot${matureBlurClass(r)}" href="${esc(shot)}" x="${shotX}" y="${shotY}" width="${shotW}" height="${shotH}" preserveAspectRatio="none" data-go-display-ratio="${displayRatio ?? ""}" data-go-screen="266 106 228 205"${r.snap_crop ? ` onload="snapCropSvg(this,${shotGeo.ratio})"` : (displayRatio === "square" || String(displayRatio).startsWith("integer:")) ? ` onload="goFitSquareShot(this)"` : ""} clip-path="url(#go-screen-clip)"/>`
+    + (shot ? `<image class="go-shot${matureBlackClass(r)}" href="${esc(shot)}" x="${shotX}" y="${shotY}" width="${shotW}" height="${shotH}" preserveAspectRatio="none" data-go-display-ratio="${displayRatio ?? ""}" data-go-screen="266 106 228 205"${r.snap_crop ? ` onload="snapCropSvg(this,${shotGeo.ratio})"` : (displayRatio === "square" || String(displayRatio).startsWith("integer:")) ? ` onload="goFitSquareShot(this)"` : ""} clip-path="url(#go-screen-clip)"/>`
       : `<text class="go-screentitle" x="380" y="216">${esc(title)}</text>`)
     + `<path class="go-divider" d="M230 346h300"/>`
     + `<path class="go-dpad" d="M281.5 373.5h25v25h25v25h-25v25h-25v-25h-25v-25h25z"/>`
@@ -3755,7 +3756,7 @@ function padVisualSvg(r, c, mapOverride, selectedKey, renamedMap, displayRatio){
     + `<defs><clipPath id="go-monitor-screen-clip"><rect x="166" y="54" width="428" height="240.75"/></clipPath></defs>`
     + `<rect class="go-monitor" x="150" y="38" width="460" height="276" rx="14"/>`
     + `<rect class="go-screen" x="166" y="54" width="428" height="240.75"/>`
-    + (shot ? `<image class="go-shot${matureBlurClass(r)}" href="${esc(shot)}" x="${shotX}" y="${shotY}" width="${shotW}" height="${shotH}" preserveAspectRatio="none" data-go-display-ratio="${displayRatio ?? ""}" data-go-screen="166 54 428 240.75"${r.snap_crop ? ` onload="snapCropSvg(this,${shotGeo.ratio})"` : (displayRatio === "square" || String(displayRatio).startsWith("integer:")) ? ` onload="goFitSquareShot(this)"` : ""} clip-path="url(#go-monitor-screen-clip)"/>`
+    + (shot ? `<image class="go-shot${matureBlackClass(r)}" href="${esc(shot)}" x="${shotX}" y="${shotY}" width="${shotW}" height="${shotH}" preserveAspectRatio="none" data-go-display-ratio="${displayRatio ?? ""}" data-go-screen="166 54 428 240.75"${r.snap_crop ? ` onload="snapCropSvg(this,${shotGeo.ratio})"` : (displayRatio === "square" || String(displayRatio).startsWith("integer:")) ? ` onload="goFitSquareShot(this)"` : ""} clip-path="url(#go-monitor-screen-clip)"/>`
       : `<text class="go-screentitle" x="380" y="180">${esc(title)}</text>`)
     + `<path class="go-monitor-stand" d="M350 314h60l14 32h-88z"/>`
     + `<rect class="go-monitor-stand" x="285" y="346" width="190" height="10" rx="5"/>`
@@ -3937,7 +3938,7 @@ function analogPadVisualSvg(r, c, mapOverride, selectedKey, renamedMap, displayR
     + `<defs><clipPath id="go-analog-monitor-screen-clip"><rect x="166" y="54" width="428" height="240.75"/></clipPath></defs>`
     + `<rect class="go-monitor" x="150" y="38" width="460" height="276" rx="14"/>`
     + `<rect class="go-screen" x="166" y="54" width="428" height="240.75"/>`
-    + (shot ? `<image class="go-shot${matureBlurClass(r)}" href="${esc(shot)}" x="${shotGeo.x}" y="${shotGeo.y}" width="${shotGeo.w}" height="${shotGeo.h}" preserveAspectRatio="none" data-go-display-ratio="${displayRatio ?? ""}" data-go-screen="166 54 428 240.75"${r.snap_crop ? ` onload="snapCropSvg(this,${shotGeo.ratio})"` : (displayRatio === "square" || String(displayRatio).startsWith("integer:")) ? ` onload="goFitSquareShot(this)"` : ""} clip-path="url(#go-analog-monitor-screen-clip)"/>`
+    + (shot ? `<image class="go-shot${matureBlackClass(r)}" href="${esc(shot)}" x="${shotGeo.x}" y="${shotGeo.y}" width="${shotGeo.w}" height="${shotGeo.h}" preserveAspectRatio="none" data-go-display-ratio="${displayRatio ?? ""}" data-go-screen="166 54 428 240.75"${r.snap_crop ? ` onload="snapCropSvg(this,${shotGeo.ratio})"` : (displayRatio === "square" || String(displayRatio).startsWith("integer:")) ? ` onload="goFitSquareShot(this)"` : ""} clip-path="url(#go-analog-monitor-screen-clip)"/>`
       : `<text class="go-screentitle" x="380" y="180">${esc(title)}</text>`)
     + `<path class="go-monitor-stand" d="M350 314h60l14 32h-88z"/>`
     + `<rect class="go-monitor-stand" x="285" y="346" width="190" height="10" rx="5"/>`
@@ -4009,7 +4010,7 @@ function arcadeStickVisualSvg(r, c, mapOverride, selectedKey, renamedMap, displa
     + `<defs><clipPath id="go-arcadestick-monitor-screen-clip"><rect x="166" y="54" width="428" height="240.75"/></clipPath></defs>`
     + `<rect class="go-monitor" x="150" y="38" width="460" height="276" rx="14"/>`
     + `<rect class="go-screen" x="166" y="54" width="428" height="240.75"/>`
-    + (shot ? `<image class="go-shot${matureBlurClass(r)}" href="${esc(shot)}" x="${shotGeo.x}" y="${shotGeo.y}" width="${shotGeo.w}" height="${shotGeo.h}" preserveAspectRatio="none" data-go-display-ratio="${displayRatio ?? ""}" data-go-screen="166 54 428 240.75"${r.snap_crop ? ` onload="snapCropSvg(this,${shotGeo.ratio})"` : (displayRatio === "square" || String(displayRatio).startsWith("integer:")) ? ` onload="goFitSquareShot(this)"` : ""} clip-path="url(#go-arcadestick-monitor-screen-clip)"/>`
+    + (shot ? `<image class="go-shot${matureBlackClass(r)}" href="${esc(shot)}" x="${shotGeo.x}" y="${shotGeo.y}" width="${shotGeo.w}" height="${shotGeo.h}" preserveAspectRatio="none" data-go-display-ratio="${displayRatio ?? ""}" data-go-screen="166 54 428 240.75"${r.snap_crop ? ` onload="snapCropSvg(this,${shotGeo.ratio})"` : (displayRatio === "square" || String(displayRatio).startsWith("integer:")) ? ` onload="goFitSquareShot(this)"` : ""} clip-path="url(#go-arcadestick-monitor-screen-clip)"/>`
       : `<text class="go-screentitle" x="380" y="180">${esc(title)}</text>`)
     + `<path class="go-monitor-stand" d="M350 314h60l14 32h-88z"/>`
     + `<rect class="go-monitor-stand" x="285" y="346" width="190" height="10" rx="5"/>`
@@ -4167,7 +4168,7 @@ function arcadeVisualSvg(r, c, mapOverride, selectedKey, renamedMap, displayRati
     + `<defs><clipPath id="go-arcade-screen-clip"><rect x="215" y="52" width="330" height="247.5"/></clipPath></defs>`
     + `<rect class="go-cabinet" x="190" y="28" width="380" height="300" rx="18"/>`
     + `<rect class="go-screen" x="215" y="52" width="330" height="247.5"/>`
-    + (shot ? `<image class="go-shot${matureBlurClass(r)}" href="${esc(shot)}" x="${shotGeo.x}" y="${shotGeo.y}" width="${shotGeo.w}" height="${shotGeo.h}" preserveAspectRatio="none" data-go-display-ratio="${displayRatio ?? ""}" data-go-screen="215 52 330 247.5"${r.snap_crop ? ` onload="snapCropSvg(this,${shotGeo.ratio})"` : (displayRatio === "square" || String(displayRatio).startsWith("integer:")) ? ` onload="goFitSquareShot(this)"` : ""} clip-path="url(#go-arcade-screen-clip)"/>`
+    + (shot ? `<image class="go-shot${matureBlackClass(r)}" href="${esc(shot)}" x="${shotGeo.x}" y="${shotGeo.y}" width="${shotGeo.w}" height="${shotGeo.h}" preserveAspectRatio="none" data-go-display-ratio="${displayRatio ?? ""}" data-go-screen="215 52 330 247.5"${r.snap_crop ? ` onload="snapCropSvg(this,${shotGeo.ratio})"` : (displayRatio === "square" || String(displayRatio).startsWith("integer:")) ? ` onload="goFitSquareShot(this)"` : ""} clip-path="url(#go-arcade-screen-clip)"/>`
       : `<text class="go-screentitle" x="380" y="182">${esc(title)}</text>`)
     + `<path class="go-deck" d="M95 365h570l35 340H60z"/>`
     + systemSvg
@@ -4585,14 +4586,14 @@ async function openGameOptions(r, coreContext = null){
     const d = dmDraft(), img = visual.querySelector(".go-shot");
     if (!img || !d || d.previewId == null) return;
     img.dataset.dmMode = "0x" + d.previewId.toString(16).padStart(2, "0");
-    if (d.previewUrl){ img.removeAttribute("onload"); img.setAttribute("href", d.previewUrl); img.setAttribute("class", "go-shot" + matureBlurClass(currentR));
+    if (d.previewUrl){ img.removeAttribute("onload"); img.setAttribute("href", d.previewUrl); img.setAttribute("class", "go-shot" + matureBlackClass(currentR));
       const frame = String(img.dataset.goFrame || "").split(" ").map(Number);
       if (frame.length === 4 && frame.every(Number.isFinite)){
         img.setAttribute("x", frame[0]); img.setAttribute("y", frame[1]);
         img.setAttribute("width", frame[2]); img.setAttribute("height", frame[3]);
         img.setAttribute("preserveAspectRatio", "none");
       } }
-    else if (d.previewCls) img.setAttribute("class", "go-shot " + d.previewCls + matureBlurClass(currentR));
+    else if (d.previewCls) img.setAttribute("class", "go-shot " + d.previewCls + matureBlackClass(currentR));
   };
   const dmSummaryHtml = d => {
     const total = dmTotal(d);
@@ -5151,8 +5152,8 @@ async function openGameOptions(r, coreContext = null){
       col.querySelectorAll(".go-arcadecorr,.go-systemcorr").forEach(el => el.remove());
       if (dm && dm.previewId != null)
         col.querySelectorAll(".go-shot").forEach(img => {
-          if (dm.previewUrl){ img.removeAttribute("onload"); img.setAttribute("href", dm.previewUrl); img.setAttribute("class", "go-shot" + matureBlurClass(currentR)); }
-          else if (dm.previewCls) img.setAttribute("class", "go-shot " + dm.previewCls + matureBlurClass(currentR));
+          if (dm.previewUrl){ img.removeAttribute("onload"); img.setAttribute("href", dm.previewUrl); img.setAttribute("class", "go-shot" + matureBlackClass(currentR)); }
+          else if (dm.previewCls) img.setAttribute("class", "go-shot " + dm.previewCls + matureBlackClass(currentR));
         });
     });
     const selected = mapWindow.selected;
@@ -5563,13 +5564,6 @@ document.addEventListener("DOMContentLoaded", () => {
   });
   const _snd = $("lb2-sound");
   if (_snd) _snd.addEventListener("click", e => { e.stopPropagation(); setLbSound(!SND); if (e.detail) e.currentTarget.blur(); });
-  const _rev = $("lb-reveal");
-  if (_rev) _rev.addEventListener("click", e => {
-    e.stopPropagation();
-    const r = LB_LIST[LB_IDX];
-    if (r) { LB_MATURE_REVEALED.add(keyOf(r)); showLBMedia(); }
-    if (e.detail) e.currentTarget.blur();
-  });
   syncLbSound();
   // LB2 (test, Syl 2026-12-08) : survoler un titre regional dans la
   // lightbox, quand l'onglet Title Screen est affiche, montre l'ecran-
@@ -5704,7 +5698,7 @@ function lbPreloadTarget(target){
   if (target == null || target === LB_IDX || $("lightbox").hidden) return;
   if (LB_TYPE !== "video" && !AUTOPLAY) return;
   const r = LB_LIST[target], vf = r && videoOf(r);
-  if (vf && !matureMediaBlurred(r, true)) lbPreloadVideo(VIDEO_BASE + vf);
+  if (vf && !matureMediaHidden(r)) lbPreloadVideo(VIDEO_BASE + vf);
 }
 function lbPreloadNeighbors(){
   if ($("lightbox").hidden || (LB_TYPE !== "video" && !AUTOPLAY)) return;
@@ -5716,12 +5710,11 @@ function fitLB(el, w, h){ if (w > 0 && h > 0) { el.style.aspectRatio = w + " / "
 function showLBMedia(){
   const r = LB_LIST[LB_IDX], it = LB_MEDIA[LB_MI], lb = $("lb-img"), vid = $("lb-vid");
   if (!r || !it) return;
-  const blurred = matureMediaBlurred(r, true);
-  $("lb-reveal").hidden = !blurred;
-  $("lb2-sound").hidden = blurred;
-  vid.classList.toggle("mature-blur", blurred);
+  const hiddenMature = matureMediaHidden(r);
+  $("lb2-sound").hidden = hiddenMature;
+  vid.classList.toggle("mature-black", hiddenMature);
   if (it.t === "vid") {
-    setHardMuted(vid, blurred || !SND); syncLbSound();
+    setHardMuted(vid, hiddenMature || !SND); syncLbSound();
     lb.hidden = true;
     $("lb-imgwrap").hidden = true;
     $("lb-vidwrap").hidden = false;
@@ -5739,7 +5732,7 @@ function showLBMedia(){
     vid.oncanplay = () => fitLB(wrap, vid.videoWidth, vid.videoHeight);
     // Transition neige TV (Syl, 2026-12-08) : meme effet que les vignettes
     // quand la video de la lightbox charge (ouverture, navigation, autoplay).
-    const nzEl = $("lb-noise"), nzNeed = !blurred && (vid.dataset.cur !== it.src || vid.readyState < 3) && !$("lightbox").hidden;
+    const nzEl = $("lb-noise"), nzNeed = !hiddenMature && (vid.dataset.cur !== it.src || vid.readyState < 3) && !$("lightbox").hidden;
     if (nzNeed) {
       nzEl.style.backgroundImage = 'url("' + noiseTile() + '")';
       nzEl.classList.remove("off");
@@ -5765,8 +5758,8 @@ function showLBMedia(){
     if (vid.dataset.cur !== it.src) { vid.src = it.src; vid.dataset.cur = it.src; }
     if (seek && vid.readyState >= 1) { try { vid.currentTime = seek; } catch (e) {} } else if (!seek) vid.currentTime = 0;
     vid.loop = !AUTOPLAY;
-    vid.preload = blurred ? "metadata" : "auto";
-    if (blurred) { vid.pause(); try { vid.load(); } catch (e) {} }
+    vid.preload = hiddenMature ? "metadata" : "auto";
+    if (hiddenMature) { vid.pause(); try { vid.load(); } catch (e) {} }
     else vid.play().catch(() => { if (!vid.muted) { vid.muted = true; vid.play().catch(() => {}); } });
     // Laisser la video courante demarrer avant de charger les voisines.
     const curSrc = it.src;
@@ -5788,7 +5781,7 @@ function showLBMedia(){
     lb.src = it.src;
     if (!r.dar && lb.complete && lb.naturalWidth) fitLB(lb, lb.naturalWidth, lb.naturalHeight);
     if (r.dar && lb.complete && lb.naturalWidth && lb.onload) lb.onload();
-    lb.className = (r.vertical ? "lb-v" : "") + matureBlurClass(r, true);
+    lb.className = (r.vertical ? "lb-v" : "") + matureBlackClass(r);
   }
   $("lb-cap").innerHTML = titleSet(r).headHtml + kindBadgesHtml(r);
   $("lightbox").classList.toggle("adminonly", adminHidden(r));
@@ -5798,7 +5791,9 @@ function showLBMedia(){
   lm.innerHTML = LB_MEDIA.map((m, i) => `<button type="button" data-mi="${i}" class="${i === LB_MI ? "on" : ""}">${m.tab}</button>`).join("");
 }
 function openLB(i, fresh){
-  if (!LB_LIST.length) return;
+  if (!LB_LIST.length) return false;
+  const target = LB_LIST[(i + LB_LIST.length) % LB_LIST.length];
+  if (matureMediaHidden(target)) return false;
   lbCancelInfoAnim();
   LB_IDX = (i + LB_LIST.length) % LB_LIST.length;
   const r = LB_LIST[LB_IDX];
@@ -5811,6 +5806,7 @@ function openLB(i, fresh){
   showLBMedia();
   $("lightbox").hidden = false;
   syncScrollLock();
+  return true;
 }
 // Ancre (Syl, 2026-12-09) : en naviguant dans la lightbox, la liste en
 // arriere-plan defile pour garder le jeu courant au centre — en fermant,
@@ -5843,10 +5839,16 @@ function navLB(d){
 function lbReduced(){ return !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches); }
 function lbNavTarget(d){
   if (!LB_LIST.length) return null;
-  if (!AUTOPLAY) return (LB_IDX + d + LB_LIST.length) % LB_LIST.length;
-  let i = LB_IDX + d;
-  while (i >= 0 && i < LB_LIST.length && !videoOf(LB_LIST[i])) i += d;
-  return (i < 0 || i >= LB_LIST.length) ? null : i;
+  for (let step = 1; step <= LB_LIST.length; step++){
+    const i = AUTOPLAY ? LB_IDX + d * step
+      : ((LB_IDX + d * step) % LB_LIST.length + LB_LIST.length) % LB_LIST.length;
+    if (AUTOPLAY && (i < 0 || i >= LB_LIST.length)) return null;
+    const r = LB_LIST[i];
+    if (matureMediaHidden(r)) continue;
+    if (AUTOPLAY && !videoOf(r)) continue;
+    return i;
+  }
+  return AUTOPLAY ? null : LB_IDX;
 }
 function lbSetInfo(opacity, animate, dur){
   const info = $("lb2-info");
@@ -5948,12 +5950,12 @@ function lbCancelGesture(){
 let AUTOPLAY = false;
 function updApBtn(){
   const b = $("apbtn"); if (!b) return;
-  b.disabled = !AUTOPLAY && !LB_LIST.some(r => videoOf(r));
+  b.disabled = !AUTOPLAY && !LB_LIST.some(r => videoOf(r) && !matureMediaHidden(r));
   b.classList.toggle("on", AUTOPLAY);
   b.innerHTML = AUTOPLAY ? "\u23f8 <span class=\"aplab\">Autoplay</span>" : "\u25b6 <span class=\"aplab\">Autoplay</span>";
 }
 function startAutoplay(){
-  const i = LB_LIST.findIndex(r => videoOf(r));
+  const i = LB_LIST.findIndex(r => videoOf(r) && !matureMediaHidden(r));
   if (i < 0) return;
   AUTOPLAY = true;
   LB_TYPE = "video";
@@ -7346,7 +7348,7 @@ refreshCardUI();
 // until corrections load (2026-12-20).
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-21 00:27";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-21 05:35";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
 // The version used to live only in the Games table Screenshot header:
 // invisible in the Cores view, in grid mode, and with the Screenshot
 // column hidden (Syl, 2026-12-16: "je vois plus le numéro de version").
@@ -7829,7 +7831,7 @@ function afSetPreview(prev, src){
   if (!src) { prev.innerHTML = `<span class="af-imgmsg">No image</span>`; return; }
   const img = document.createElement("img");
   img.alt = "";
-  if (EDIT && matureMediaBlurred(EDIT.base || EDIT.rec)) img.className = "mature-blur";
+  if (EDIT && matureMediaHidden(EDIT.base || EDIT.rec)) img.className = "mature-black";
   img.onload = () => {
     const dar = darRatio(EDIT && (EDIT.base.dar || (EDIT.rec && EDIT.rec.dar)));
     const cropCandidate = EDIT && (EDIT.base.snap_crop || (EDIT.rec && EDIT.rec.snap_crop));
@@ -8311,10 +8313,10 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   $("f-analog").addEventListener("click", () => {
     setAnalogSupport(!ANALOGSUPPORT); apply(); if (CVIEW === "index") renderCoreIndex();
   });
-  syncShowMatureMedia();
-  $("f-mature").addEventListener("click", () => {
-    setShowMatureMedia(!SHOW_MATURE_MEDIA);
-    stopHoverVideo(); stopTapVideo(); apply();
+  syncShowExplicitContent();
+  $("show-explicit").addEventListener("change", e => {
+    setShowExplicitContent(e.target.checked);
+    stopHoverVideo(); stopTapVideo(); apply(); updApBtn();
   });
   document.addEventListener("click", e => {
     const f = e.target.closest(".flink"); if (!f) return;
@@ -8339,7 +8341,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       const img0 = tr.querySelector("img.snap");
       if (img0) {
         const r0 = LB_LIST[+img0.dataset.lbi];
-        if (r0) for (const f of [r0.tsnap_jp, r0.tsnap_us, r0.tsnap_eu]) {
+        if (r0 && !matureMediaHidden(r0)) for (const f of [r0.tsnap_jp, r0.tsnap_us, r0.tsnap_eu]) {
           if (f && !_tsPre.has(f)) { _tsPre.add(f); const p = new Image(); p.src = snapUrl(f); }
         }
       }
@@ -8351,6 +8353,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     const img = holder && holder.querySelector("img.snap");
     if (!img) return;
     const r = LB_LIST[+img.dataset.lbi];
+    if (matureMediaHidden(r)) return;
     const f = r && (line.dataset.tsv === "jp" ? (r.tsnap_jp || r.tsnap) : line.dataset.tsv === "eu" ? (r.tsnap_eu || r.tsnap) : (r.tsnap_us || r.tsnap));
     if (!f) return;
     const target = snapUrl(f);
@@ -8446,11 +8449,9 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   };
   const snapTap = im => {
     const r = LB_LIST[+im.dataset.lbi];
-    if (matureMediaBlurred(r)) {
-      // No hover/tap preview for blurred mature media (blurred video
-      // plus sound would defeat the blur): straight to the lightbox,
-      // where Reveal is the explicit choice.
-      stopHoverVideo(); stopTapVideo(); openLB(+im.dataset.lbi, true);
+    if (matureMediaHidden(r)) {
+      // Hidden explicit content: no preview video and no lightbox.
+      stopHoverVideo(); stopTapVideo();
       return;
     }
     if (r && videoOf(r) && window.matchMedia("(hover: none) and (pointer: coarse)").matches) {
@@ -8511,7 +8512,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     if (!img || img.contains(e.relatedTarget)) return;
     if (img.dataset.prev) return;
     const r = LB_LIST[+img.dataset.lbi];
-    if (!r || matureMediaBlurred(r)) return;
+    if (!r || matureMediaHidden(r)) return;
     if (videoOf(r) && window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
       if (img._hvid) return;
       img._hvid = true;
@@ -8594,7 +8595,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     $("pk-list").innerHTML = rows.map(r => {
       const k = keyOf(r), on = inL.has(k), th = thumbOf(r);
       const meta = [r.year, r.manufacturer].filter(Boolean).join(" · ");
-      return `<div class="pk-row">${th ? `<img class="pk-img${matureBlurClass(r)}" loading="lazy" src="${esc(snapUrl(th))}" alt="">` : `<span class="pk-img"></span>`}<span class="pk-main"><span class="pk-title">${esc(titleSet(r).head)}</span>${meta ? `<span class="pk-meta">${esc(meta)}</span>` : ""}</span><button type="button" class="pk-btn${on ? " on" : ""}" data-pk="${esc(k)}">${on ? "✓ Added" : "Add"}</button></div>`;
+      return `<div class="pk-row">${th ? `<img class="pk-img${matureBlackClass(r)}" loading="lazy" src="${esc(snapUrl(th))}" alt="">` : `<span class="pk-img"></span>`}<span class="pk-main"><span class="pk-title">${esc(titleSet(r).head)}</span>${meta ? `<span class="pk-meta">${esc(meta)}</span>` : ""}</span><button type="button" class="pk-btn${on ? " on" : ""}" data-pk="${esc(k)}">${on ? "✓ Added" : "Add"}</button></div>`;
     }).join("") || `<p class="pk-none">No game matches your search.</p>`;
   }
   function openPicker(){
@@ -8716,7 +8717,6 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   $("f-special").addEventListener("click", closeMobileFilters);
   $("f-adminonly").addEventListener("click", closeMobileFilters);
   $("f-analog").addEventListener("click", closeMobileFilters);
-  $("f-mature").addEventListener("click", closeMobileFilters);
   // Screenshot lightbox: click a snap to see it large, click anywhere
   // (or Esc) to close. (Syl, 2026-11-24)
   const LB = $("lightbox");
@@ -9010,7 +9010,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
 });
 </script>
 <div id="tip" role="tooltip"></div>
-<div id="lightbox" hidden><button id="lb-prev" class="lb-nav" type="button" aria-label="Previous game">‹</button><button id="lb-close" type="button" aria-label="Close"><svg width="15" height="15" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M2 2 L10 10 M10 2 L2 10"/></svg></button><div id="lb2-wrap"><div id="lb2-media"><span id="lb-imgwrap"><img id="lb-img" alt=""><span id="lb-crt-img"></span></span><span id="lb-vidwrap" hidden><video id="lb-vid" muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback x-webkit-airplay="deny"></video><span id="lb-crt"></span><span id="lb-noise" class="snapnoise" hidden></span><button id="lb2-sound" type="button" title="Mute (M)" aria-label="Mute (M)" aria-pressed="true"></button></span><button id="lb-reveal" type="button" hidden>Reveal</button><div id="lb-media" role="group" aria-label="Media" hidden></div></div><div id="lb2-info"><div id="lb-cap"></div><div id="lb2-installed" hidden></div><div id="lb2-subs"></div><div id="lb2-meta"></div><div id="lb2-notes"></div><div id="lb2-actions"><div id="lb2-actionrow"><button id="lb2-settings" type="button" title="Settings" aria-label="Settings" hidden>Settings</button><button id="lb2-star" class="favbtn" type="button" title="Add to a list" aria-label="Add to a list" hidden>☆ Lists</button></div><button id="lb2-install" type="button" title="Install this game on the SD card">⬇ Install</button><div id="lb2-prog" hidden><div class="pbar"><div id="lb2-progfill"></div></div><span class="progtext" id="lb2-progtext"></span></div><div id="lb2-pilotlog"></div></div></div></div><button id="lb-next" class="lb-nav" type="button" aria-label="Next game">›</button></div>
+<div id="lightbox" hidden><button id="lb-prev" class="lb-nav" type="button" aria-label="Previous game">‹</button><button id="lb-close" type="button" aria-label="Close"><svg width="15" height="15" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M2 2 L10 10 M10 2 L2 10"/></svg></button><div id="lb2-wrap"><div id="lb2-media"><span id="lb-imgwrap"><img id="lb-img" alt=""><span id="lb-crt-img"></span></span><span id="lb-vidwrap" hidden><video id="lb-vid" muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback x-webkit-airplay="deny"></video><span id="lb-crt"></span><span id="lb-noise" class="snapnoise" hidden></span><button id="lb2-sound" type="button" title="Mute (M)" aria-label="Mute (M)" aria-pressed="true"></button></span><div id="lb-media" role="group" aria-label="Media" hidden></div></div><div id="lb2-info"><div id="lb-cap"></div><div id="lb2-installed" hidden></div><div id="lb2-subs"></div><div id="lb2-meta"></div><div id="lb2-notes"></div><div id="lb2-actions"><div id="lb2-actionrow"><button id="lb2-settings" type="button" title="Settings" aria-label="Settings" hidden>Settings</button><button id="lb2-star" class="favbtn" type="button" title="Add to a list" aria-label="Add to a list" hidden>☆ Lists</button></div><button id="lb2-install" type="button" title="Install this game on the SD card">⬇ Install</button><div id="lb2-prog" hidden><div class="pbar"><div id="lb2-progfill"></div></div><span class="progtext" id="lb2-progtext"></span></div><div id="lb2-pilotlog"></div></div></div></div><button id="lb-next" class="lb-nav" type="button" aria-label="Next game">›</button></div>
 <style>
   .pilot-side{display:flex;flex-direction:column;gap:8px;margin-top:12px}
   .pilot-side button{width:100%;padding:5px 8px;border-radius:7px;border:1px solid var(--accent);background:transparent;color:var(--accent);cursor:pointer;font:inherit;font-size:13.5px}
@@ -19662,16 +19662,16 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     pop.body.innerHTML = '<div class="pp-dmintro">Loading the core video settings…</div>';
     const dmState = await readDisplayModesState(core.coreId);
     const { parts, vj, video, fileState, knownIds, unknownModes, active, original, inferred } = dmState;
-    let snap = null, snapTitle = "", snapDar = "", snapBlur = "";
+    let snap = null, snapTitle = "", snapDar = "", snapBlack = "";
     if (typeof DATA !== "undefined" && DATA){
       const rec = DATA.find(r => (r.platforms || []).some(p => ppid(p) === pid) && r.snap);
       if (rec){ snap = snapUrl(rec.snap); snapTitle = rec.title; snapDar = rec.dar || "";
-        snapBlur = matureBlurClass(rec); }
+        snapBlack = matureBlackClass(rec); }
     }
     pop.body.innerHTML =
       '<div class="pp-dmintro">Hover a mode to preview it. Tick the modes this core should offer, then Save. Nothing is written before Save.</div>' +
       '<div class="pp-dmlayout"><div><div class="pp-dmprev"><div class="pp-dmimgwrap">' +
-      (snap ? '<img alt="" crossorigin="anonymous"><canvas class="pp-dmcanvas' + snapBlur + '" hidden></canvas>' : '<div class="pp-dmempty">No screenshot available for preview</div>') +
+      (snap ? '<img class="' + snapBlack.trim() + '" alt="" crossorigin="anonymous"><canvas class="pp-dmcanvas' + snapBlack + '" hidden></canvas>' : '<div class="pp-dmempty">No screenshot available for preview</div>') +
       '<div class="scan"></div><div class="pp-dmcap"></div></div></div><div class="pp-dmsummary"></div><div class="pp-dmsim"></div></div>' +
       '<div><input class="pp-dmsearch" type="search" placeholder="Filter display modes…" aria-label="Filter display modes">' +
       '<div class="pp-dmlist"></div><div class="pp-dmnote"></div></div></div>';
@@ -19717,7 +19717,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       const same = preview && preview[2] === entry[2];
       preview = entry;
       if (!same){
-        if (pimg) pimg.className = entry[4] + snapBlur;
+        if (pimg) pimg.className = entry[4] + snapBlack;
         renderDmPreview(entry);
         scan.style.display = entry[2] === 0x10 && !dmPrev.hasPixels() ? "" : "none";
         rows.forEach((row, id) => row.classList.toggle("previewing", id === entry[2]));
