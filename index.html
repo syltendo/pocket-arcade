@@ -915,33 +915,33 @@
   .go-actions .go-cancel{background:transparent;border-color:var(--line);color:var(--text)}
 
   /* Settings sidebar prototype (admin only, Syl, 2026-12-21): the
-     sidebar takes roughly the old DIP column; Core appears only
-     when several cores share the game, then Variant, DIP switches,
-     Controls and Display Modes switch the main pane. Drafts and the
-     grouped Save are the existing Settings mechanism. */
-  .ask-panel.go-panel.go-proto{max-width:1120px}
-  .go-proto-layout{grid-template-columns:205px minmax(0,1fr);gap:0}
-  .go-sidebar{border-right:1px solid var(--line);padding:4px 18px 4px 0;margin-right:22px;display:flex;flex-direction:column;gap:6px;min-width:0}
-  .go-sidebar button{font:inherit;font-size:14px;font-weight:650;text-align:left;background:transparent;color:var(--muted);border:1px solid transparent;border-radius:9px;padding:9px 11px;cursor:pointer;display:flex;align-items:center;gap:8px}
-  .go-sidebar button:hover{color:var(--accent);border-color:var(--line)}
-  .go-sidebar button[aria-selected="true"]{background:var(--panel2);border-color:var(--accent);color:var(--text)}
+     sidebar takes roughly the old DIP column. Core (only when
+     several cores share the game) and Variant are selected directly
+     in the sidebar; DIP switches, Controls and Display Modes switch
+     the main pane. Drafts and the grouped Save are the existing
+     Settings mechanism. */
+  .ask-panel.go-panel.go-proto{width:min(1120px,100%);max-width:1120px;height:min(92dvh,920px);display:flex;flex-direction:column;overflow:hidden}
+  .go-proto-layout{grid-template-columns:205px minmax(0,1fr);gap:0;flex:1;min-height:0}
+  .go-sidebar{border-right:1px solid var(--line);padding:4px 18px 4px 0;margin-right:22px;display:flex;flex-direction:column;gap:16px;min-width:0}
+  .go-sidegroup h4{margin:0 0 7px;font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);display:flex;align-items:center;gap:6px}
+  .go-sidechoices{display:grid;gap:5px}
+  .go-sidenav{display:grid;gap:6px;border-top:1px solid var(--line);padding-top:14px}
+  .go-sidenav button{font:inherit;font-size:14px;font-weight:650;text-align:left;background:transparent;color:var(--muted);border:1px solid transparent;border-radius:9px;padding:9px 11px;cursor:pointer;display:flex;align-items:center;gap:8px}
+  .go-sidenav button:hover{color:var(--accent);border-color:var(--line)}
+  .go-sidenav button[aria-selected="true"]{background:var(--panel2);border-color:var(--accent);color:var(--text)}
   .go-sidebar button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
   .go-navbadge{margin-left:auto;color:var(--accent);font-size:16px;line-height:1}
-  .go-protosummary{margin-top:auto;padding-top:16px;border-top:1px solid var(--line);display:grid;gap:10px}
-  .go-protosummary span{display:block;color:var(--muted);font-size:10.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase}
-  .go-protosummary strong{display:block;margin-top:2px;color:var(--text);font-size:13px;font-weight:650;overflow-wrap:anywhere}
+  .go-sidegroup .go-navbadge{margin-left:0}
   .go-proto-content{min-width:0;min-height:0}
   .go-protopane{min-width:0}
   .go-protopane>h4{margin:2px 0 6px;font-size:18px;font-weight:650}
   .go-protonote{color:var(--muted);font-size:13px;line-height:1.5;margin:0 0 14px}
-  .go-choicelist{display:grid;gap:8px}
-  .go-choice{font:inherit;text-align:left;background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:11px 13px;cursor:pointer;display:flex;align-items:baseline;gap:10px;min-width:0}
-  .go-choice:hover{border-color:var(--accent)}
-  .go-choice[aria-pressed="true"]{border-color:var(--accent);box-shadow:inset 3px 0 0 var(--accent)}
-  .go-choice:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .go-choice{font:inherit;font-size:13px;text-align:left;background:transparent;color:var(--muted);border:1px solid transparent;border-radius:8px;padding:7px 9px 7px 21px;cursor:pointer;display:grid;gap:1px;min-width:0;position:relative}
+  .go-choice:hover{color:var(--accent);border-color:var(--line)}
+  .go-choice[aria-pressed="true"]{background:var(--panel2);border-color:var(--accent);color:var(--text);box-shadow:inset 3px 0 0 var(--accent)}
   .go-choice-main{font-weight:650;overflow-wrap:anywhere}
-  .go-choice-meta{margin-left:auto;color:var(--muted);font-size:12.5px;white-space:nowrap}
-  .go-choice-dot{color:var(--accent);font-weight:800}
+  .go-choice-meta{color:var(--muted);font-size:11.5px;overflow-wrap:anywhere}
+  .go-choice-dot{position:absolute;left:8px;top:6px;color:var(--accent);font-weight:800}
   .go-proto .go-left{order:initial;margin-top:0}
   .go-proto .go-sec{order:initial;margin-top:0;border-right:0;padding-right:0}
   .go-proto .go-grid{grid-template-columns:repeat(auto-fit,minmax(280px,1fr));column-gap:30px}
@@ -958,10 +958,15 @@
     .go-proto .go-sec,.go-proto .go-dipscroll{overflow:visible}
   }
   @media (max-width:720px){
-    .go-proto-layout{grid-template-columns:1fr;gap:12px}
-    .go-sidebar{flex-direction:row;overflow-x:auto;border-right:0;border-bottom:1px solid var(--line);padding:0 0 10px;margin-right:0}
-    .go-sidebar button{flex:none}
-    .go-protosummary{display:none}
+    .go-proto-layout{display:flex;flex-direction:column;gap:12px}
+    .go-sidebar{flex:none}
+    .go-proto-content{flex:1;min-height:0;display:flex}
+    .go-protopane{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain}
+    .go-sidebar{border-right:0;border-bottom:1px solid var(--line);padding:0 0 12px;margin-right:0;gap:12px}
+    .go-sidechoices{display:flex;overflow-x:auto;padding-bottom:2px}
+    .go-sidebar .go-choice{flex:0 0 auto;max-width:230px}
+    .go-sidenav{display:flex;overflow-x:auto;border-top:0;padding-top:0}
+    .go-sidenav button{flex:none}
     .go-proto .go-sec{border-top:0;padding-top:0}
   }
   /* Left column (Variant + DIP) scrolls on its own; the Pocket column
@@ -4682,13 +4687,14 @@ async function openGameOptions(r){
     + `<div class="go-dipscroll"><h4 data-godiphead>DIP switches / core options <span class="go-secscope" data-godipscope></span></h4><div class="go-grid" data-godips></div>`
     + `<div class="go-src" data-gosrc></div><div class="go-src" data-gocard></div></div></div>`;
   const protoLayoutHtml = `<div class="go-layout go-proto-layout">`
-    + `<nav class="go-sidebar" aria-label="Settings sections">`
-    + [["core", "Core"], ["variant", "Variant"], ["dip", "DIP switches"], ["controls", "Controls"], ["display", "Display Modes"]]
+    + `<nav class="go-sidebar" aria-label="Settings">`
+    + `<section class="go-sidegroup" data-gocoregroup hidden><h4>Core<span class="go-navbadge" data-gonavbadge="core" hidden>•</span></h4><div class="go-sidechoices" data-gocorelist></div></section>`
+    + `<section class="go-sidegroup"><h4>Variant<span class="go-navbadge" data-gonavbadge="variant" hidden>•</span></h4><div class="go-sidechoices" data-govariantlist></div></section>`
+    + `<div class="go-sidenav" aria-label="Settings sections">`
+    + [["dip", "DIP switches"], ["controls", "Controls"], ["display", "Display Modes"]]
       .map(([pane, label]) => `<button type="button" data-gopane-btn="${pane}" aria-selected="${pane === "controls"}">${label}<span class="go-navbadge" data-gonavbadge="${pane}" hidden>•</span></button>`).join("")
-    + `<div class="go-protosummary"><div><span>Core</span><strong data-goproto-core></strong></div><div><span>Variant</span><strong data-goproto-variant></strong></div></div></nav>`
+    + `</div></nav>`
     + `<div class="go-proto-content">`
-    + `<section class="go-protopane" data-gopane="core" hidden><h4>Core</h4><p class="go-protonote">Choose which core's settings to edit. Draft changes on the other cores stay in this popup until Save or Cancel.</p><div class="go-choicelist" data-gocorelist></div></section>`
-    + `<section class="go-protopane" data-gopane="variant" hidden><h4>Variant</h4><p class="go-protonote">Choose a variant on the selected core. A dot marks unsaved changes.</p><div class="go-choicelist" data-govariantlist></div></section>`
     + `<section class="go-protopane" data-gopane="dip" hidden>${dipPaneHtml}</section>`
     + `<section class="go-protopane" data-gopane="controls">${controlsPaneHtml}</section>`
     + `<section class="go-protopane" data-gopane="display" hidden><h4>Display Modes</h4><div data-godisplay></div></section>`
@@ -4708,8 +4714,10 @@ async function openGameOptions(r){
         saveBtn = panel.querySelector("[data-gosave]");
   // Sidebar Settings prototype (admin only, Syl, 2026-12-21).
   // It reuses the same drafts, grouped Save and separate resets;
-  // only the navigation changes. Core is offered only when several
-  // cores share this game. Display Modes is embedded for the
+  // only the navigation changes. Core (only when several cores
+  // share this game) and Variant are selected directly in the
+  // sidebar, keeping the current pane. Display Modes is embedded
+  // for the
   // active core, with its own Save, as in its separate popup.
   let protoPane = "controls", protoCores = [];
   const protoDisplayDrafts = new Map();
@@ -4721,7 +4729,7 @@ async function openGameOptions(r){
     || [...draft.active].some(id => !draft.state.original.has(id)));
   const setProtoPane = (pane, focusNav = false) => {
     if (!protoSettings) return;
-    if (pane === "core" && protoCores.length < 2) pane = "variant";
+    if (!["dip", "controls", "display"].includes(pane)) pane = "controls";
     protoPane = pane;
     panel.querySelectorAll("[data-gopane]").forEach(sec =>
       sec.hidden = sec.dataset.gopane !== pane);
@@ -4736,15 +4744,14 @@ async function openGameOptions(r){
     const focusKey = document.activeElement?.dataset?.goprotoFocus || "";
     protoCores = [...new Map(entries.map(e => [protoCoreKey(e), e])).values()];
     const affected = new Set(info.affected.map(e => e._id));
-    const coreBtn = panel.querySelector('[data-gopane-btn="core"]');
-    if (coreBtn) coreBtn.hidden = protoCores.length < 2;
-    if (protoPane === "core" && protoCores.length < 2) protoPane = "variant";
+    const coreGroup = panel.querySelector("[data-gocoregroup]");
+    if (coreGroup) coreGroup.hidden = protoCores.length < 2;
     panel.querySelectorAll("[data-gopane]").forEach(sec =>
       sec.hidden = sec.dataset.gopane !== protoPane);
     panel.querySelectorAll("[data-gopane-btn]").forEach(btn =>
       btn.setAttribute("aria-selected", String(btn.dataset.gopaneBtn === protoPane)));
     const badges = {
-      core: info.affected.some(e => protoCoreKey(e) !== protoCoreKey(activeEntry)),
+      core: affected.size > 0,
       variant: affected.size > 0,
       dip: info.jobs.some(j => j.sec === "interact"),
       controls: info.jobs.some(j => j.sec === "input"),
@@ -4752,12 +4759,9 @@ async function openGameOptions(r){
     };
     panel.querySelectorAll("[data-gonavbadge]").forEach(el =>
       el.hidden = !badges[el.dataset.gonavbadge]);
-    const coreSummary = panel.querySelector("[data-goproto-core]");
-    const variantSummary = panel.querySelector("[data-goproto-variant]");
-    if (coreSummary) coreSummary.textContent = activeEntry.core;
-    if (variantSummary) variantSummary.textContent = protoVariantLabel(activeEntry);
     const coreList = panel.querySelector("[data-gocorelist]");
-    if (coreList){
+    if (coreList && protoCores.length < 2) coreList.innerHTML = "";
+    if (coreList && protoCores.length >= 2){
       coreList.innerHTML = protoCores.map((rep, i) => {
         const key = protoCoreKey(rep);
         const variants = entries.filter(e => protoCoreKey(e) === key);
@@ -4769,7 +4773,7 @@ async function openGameOptions(r){
         btn.addEventListener("click", () => {
           const rep = protoCores[Number(btn.dataset.gocoreidx)];
           const key = protoCoreKey(rep);
-          if (key === protoCoreKey(activeEntry)){ setProtoPane("variant", true); return; }
+          if (key === protoCoreKey(activeEntry)) return;
           const candidates = entries.filter(e => protoCoreKey(e) === key);
           const next = candidates.find(e => e.set === activeEntry.set && e.main)
             || candidates.find(e => e.set === activeEntry.set)
@@ -4779,7 +4783,6 @@ async function openGameOptions(r){
             || candidates.find(e => e.main) || candidates[0];
           if (next) loadEntry(next, readOnly ? readOnlyHint
             : `Settings for ${entryLabel(next)}. Draft edits stay in this popup until Save or Cancel.`);
-          setProtoPane("variant", true);
         }));
     }
     const variantList = panel.querySelector("[data-govariantlist]");
@@ -7718,7 +7721,7 @@ refreshCardUI();
 // until corrections load (2026-12-20).
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-21 10:21";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-21 10:46";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
 // The version used to live only in the Games table Screenshot header:
 // invisible in the Cores view, in grid mode, and with the Screenshot
 // column hidden (Syl, 2026-12-16: "je vois plus le numéro de version").
