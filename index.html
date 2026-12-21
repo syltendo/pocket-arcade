@@ -993,6 +993,16 @@
   .go-proto .go-dipresetbar .go-reset:hover:not(:disabled){border-color:var(--accent);color:var(--accent)}
   .go-proto .go-dipresetbar .go-reset:disabled{opacity:.45;cursor:default}
   .go-proto .go-dipresetbar .go-reset[hidden]{display:none}
+  /* Save per section, not global (Syl, 2026-12-21): in the
+     sidebar prototype each pane saves only itself — Save
+     controls in the right rail, Save DIP/options beside Reset
+     DIP/options, Save display modes in its pane — and the
+     footer keeps only Cancel. */
+  .go-proto .go-controllerbar .go-sectionsave{font:inherit;font-size:13px;font-weight:650;width:100%;margin-top:8px;padding:9px 11px;border-radius:9px;border:1px solid var(--accent);background:var(--accent);color:#fff;cursor:pointer;text-align:left}
+  .go-proto .go-dipresetbar{gap:10px}
+  .go-proto .go-dipresetbar .go-sectionsave{font:inherit;font-size:14px;font-weight:650;padding:9px 18px;border-radius:9px;border:1px solid var(--accent);background:var(--accent);color:#fff;cursor:pointer}
+  .go-proto .go-sectionsave:disabled{opacity:.45;cursor:default}
+  .go-proto .go-sectionsave[hidden]{display:none}
   @media (min-width:721px){
     .go-proto-layout{align-items:stretch}
     .go-sidebar{overflow-y:auto}
@@ -4749,6 +4759,8 @@ async function openGameOptions(r){
     + `</div>`;
   const resetControlsBtnHtml = `<button type="button" class="go-reset" data-goreset-controls disabled${readOnly ? " hidden" : ""} title="Reset controls to author defaults">Reset controls</button>`;
   const resetDipBtnHtml = `<button type="button" class="go-reset" data-goreset-dip disabled${readOnly ? " hidden" : ""} title="Reset DIP switches / core options to author defaults">Reset DIP/options</button>`;
+  const saveControlsBtnHtml = `<button type="button" class="go-sectionsave" data-gosave-controls disabled${readOnly ? " hidden" : ""} title="No control changes to save">Save controls</button>`;
+  const saveDipBtnHtml = `<button type="button" class="go-sectionsave" data-gosave-dip disabled${readOnly ? " hidden" : ""} title="No DIP/options changes to save">Save DIP/options</button>`;
   // Sidebar prototype: the update notes split by section (Syl,
   // 2026-12-21) — core-update warning between the controller
   // list and Reset controls, persistent-DIP note between the
@@ -4760,11 +4772,11 @@ async function openGameOptions(r){
   // beside the visual instead of sitting on top of Controls, with
   // Reset controls under them instead of in the footer.
   const controlsPaneHtml = protoSettings
-    ? `<div class="go-left"><div class="go-controlslayout"><div class="go-controlsmain">${controlsMainHtml}</div><nav class="go-controllerbar" aria-label="Controller"><h4>Controller</h4>${controllerSelectorHtml}${coreUpdateNoteHtml}${resetControlsBtnHtml}</nav></div></div>`
+    ? `<div class="go-left"><div class="go-controlslayout"><div class="go-controlsmain">${controlsMainHtml}</div><nav class="go-controllerbar" aria-label="Controller"><h4>Controller</h4>${controllerSelectorHtml}${coreUpdateNoteHtml}${resetControlsBtnHtml}${saveControlsBtnHtml}</nav></div></div>`
     : `<div class="go-left"><div class="go-visualbar">${controllerSelectorHtml}</div>${controlsMainHtml}</div>`;
   const dipPaneHtml = `<div class="go-sec">${protoSettings ? "" : entrySelectorHtml}`
     + `<div class="go-dipscroll"><h4 data-godiphead>DIP switches / core options <span class="go-secscope" data-godipscope></span></h4><div class="go-grid" data-godips></div>`
-    + (protoSettings ? `${dipUpdateNoteHtml}<div class="go-dipresetbar">${resetDipBtnHtml}</div>` : "")
+    + (protoSettings ? `${dipUpdateNoteHtml}<div class="go-dipresetbar">${resetDipBtnHtml}${saveDipBtnHtml}</div>` : "")
     + `<div class="go-src" data-gocard hidden></div></div></div>`;
   const protoLayoutHtml = `<div class="go-layout go-proto-layout">`
     + `<nav class="go-sidebar" aria-label="Settings">`
@@ -4782,7 +4794,7 @@ async function openGameOptions(r){
   panel.innerHTML = `<div class="go-head"><h3>Settings</h3><span class="go-robadge" data-goreadonly></span></div>`
     + `<div class="go-sub" data-gosub>${esc(dispTitle)}</div>`
     + (protoSettings ? protoLayoutHtml : `<div class="go-layout">${controlsPaneHtml}${dipPaneHtml}</div>`)
-    + `<div class="go-actions"><span class="go-actions-left">${protoSettings ? "" : resetControlsBtnHtml + resetDipBtnHtml}</span><span class="go-actions-right"><button type="button" class="go-cancel" data-goclose>${readOnly ? "Close" : "Cancel"}</button><button type="button" class="go-save" data-gosave disabled${readOnly ? " hidden" : ""} title="Mount your SD card and install this game/core to save">Save</button></span></div>`;
+    + `<div class="go-actions"><span class="go-actions-left">${protoSettings ? "" : resetControlsBtnHtml + resetDipBtnHtml}</span><span class="go-actions-right"><button type="button" class="go-cancel" data-goclose>${readOnly ? "Close" : "Cancel"}</button><button type="button" class="go-save" data-gosave disabled${readOnly || protoSettings ? " hidden" : ""} title="Mount your SD card and install this game/core to save">Save</button></span></div>`;
   const visual = panel.querySelector("[data-govisual]"), dipBox = panel.querySelector("[data-godips]"),
         swapStatus = panel.querySelector("[data-goswapstatus]"), resetControlsBtn = panel.querySelector("[data-goreset-controls]"),
         resetDipBtn = panel.querySelector("[data-goreset-dip]"),
@@ -4793,7 +4805,9 @@ async function openGameOptions(r){
         coreUpdateNote = panel.querySelector("[data-gocoreupdatenote]"),
         dipUpdateNote = panel.querySelector("[data-godipupdatenote]"),
         subBox = panel.querySelector("[data-gosub]"),
-        saveBtn = panel.querySelector("[data-gosave]");
+        saveBtn = panel.querySelector("[data-gosave]"),
+        saveControlsBtn = panel.querySelector("[data-gosave-controls]"),
+        saveDipBtn = panel.querySelector("[data-gosave-dip]");
   // Sidebar Settings prototype (admin only, Syl, 2026-12-21).
   // It reuses the same drafts, grouped Save and separate resets;
   // only the navigation changes. Core (only when several cores
@@ -5087,7 +5101,7 @@ async function openGameOptions(r){
     const idxs = controlAssign[key] || [];
     if (idxs.length !== 1){ renderControls("This label combines several controls and cannot be renamed as one.", key, "label"); return; }
     controlNames[idxs[0]] = newName; syncControlMap();
-    renderControls(`Renamed ${oldName} to ${newName} for ${entryLabel(activeEntry)} (draft only — press Save to write it to the card).`, key, "label");
+    renderControls(`Renamed ${oldName} to ${newName} for ${entryLabel(activeEntry)} (draft only — press ${protoSettings ? "Save controls" : "Save"} to write it to the card).`, key, "label");
   };
   const openRename = key => {
     if (readOnly || !controlMap[key]) return;
@@ -5188,6 +5202,25 @@ async function openGameOptions(r){
             ? `; ${info.unsaveableJobs.length} change${info.unsaveableJobs.length === 1 ? "" : "s"} cannot be saved yet (${[...new Set(info.unsaveableJobs.map(j => j.reason))].join(", ")})`
             : "")
       : `Cannot save yet: ${[...new Set(info.unsaveableJobs.map(j => j.reason))].join(", ")}`;
+    // Per-section Save in the prototype: each button counts and
+    // writes only its own section, grouped across variants.
+    for (const [btn, sec, label] of [[saveControlsBtn, "input", "Save controls"],
+                                     [saveDipBtn, "interact", "Save DIP/options"]]){
+      if (!btn) continue;
+      const secJobs = info.jobs.filter(j => j.sec === sec);
+      const secSaveable = secJobs.filter(j => j.saveable);
+      const secCount = new Set(secSaveable.flatMap(j => j.affected.map(e => e._id))).size;
+      btn.textContent = saving ? "Saving…"
+        : secCount > 1 ? `${label} (${secCount} variants)` : label;
+      btn.disabled = readOnly || saving || !secSaveable.length;
+      btn.hidden = readOnly;
+      btn.title = saving ? "Saving…"
+        : readOnly ? "Mount your SD card to save"
+        : !secJobs.length ? `No ${sec === "input" ? "control" : "DIP/options"} changes to save`
+        : secSaveable.length
+          ? `Write ${sec === "input" ? "controls" : "DIP/options"} for ${secCount} variant${secCount === 1 ? "" : "s"} to the SD card`
+          : `Cannot save yet: ${[...new Set(secJobs.map(j => j.reason))].join(", ")}`;
+    }
     const controlsAtDefault = JSON.stringify(controlAssign) === JSON.stringify(defaultAssign)
       && JSON.stringify(controlNames) === JSON.stringify(defaultNames);
     const savedControlsAtDefault = JSON.stringify(savedAssign) === JSON.stringify(defaultAssign)
@@ -5252,7 +5285,7 @@ async function openGameOptions(r){
                 ? ` Arcade stick ${key === "Z" ? "bottom-row fourth" : "bottom-row third"} button has no Pocket button — dock only.`
                 : ` Pad ${key === "Z" ? "upper-right" : "lower-right"} button has no Pocket button — dock only.`)
               : "");
-        renderControls(`${result} for ${entryLabel(activeEntry)} (draft only — press Save to write it to the card).`, key, focusKind); }
+        renderControls(`${result} for ${entryLabel(activeEntry)} (draft only — press ${protoSettings ? "Save controls" : "Save"} to write it to the card).`, key, focusKind); }
     };
     visual.querySelectorAll("[data-go-button]").forEach(target => {
       target.addEventListener("click", e => chooseButton(target.dataset.goButton, e, "button"));
@@ -5570,7 +5603,7 @@ async function openGameOptions(r){
       sel.classList.toggle("changed", Number(sel.value) !== Number(defaultDips[sel.dataset.godip]));
       renderControls(readOnly
         ? `${v[1]} set to ${v[4][Number(sel.value)]} for ${entryLabel(activeEntry)} (preview only — mount your SD card to save it).`
-        : `${v[1]} set to ${v[4][Number(sel.value)]} for ${entryLabel(activeEntry)} (draft only — press Save to ${v[5] ? "write it to the card" : "set its startup default on the card"}).`);
+        : `${v[1]} set to ${v[4][Number(sel.value)]} for ${entryLabel(activeEntry)} (draft only — press ${protoSettings ? "Save DIP/options" : "Save"} to ${v[5] ? "write it to the card" : "set its startup default on the card"}).`);
     });
   });
   const candidatePaths = entry => settingsCandidatePaths(entry, currentR.genres);
@@ -5783,12 +5816,15 @@ async function openGameOptions(r){
     propagateSection(sec);
     pendingResetSection = sec;
     const label = sec === "input" ? "Controls" : "DIP/options";
-    renderControls(`${label} reset to author defaults for ${entryLabel(activeEntry)} (draft only${needsWrite ? " — press Save to write the reset to the card" : "; no saved values needed removing"}).`);
+    renderControls(`${label} reset to author defaults for ${entryLabel(activeEntry)} (draft only${needsWrite ? ` — press ${protoSettings ? (sec === "input" ? "Save controls" : "Save DIP/options") : "Save"} to write the reset to the card` : "; no saved values needed removing"}).`);
   };
   resetControlsBtn.addEventListener("click", () => resetSection("input"));
   resetDipBtn.addEventListener("click", () => resetSection("interact"));
-  saveBtn.addEventListener("click", async () => {
-    if (readOnly || saving || saveBtn.disabled) return;
+  const saveSettingsSection = async sec => {
+    if (readOnly || saving) return;
+    if (sec === "input" && saveControlsBtn?.disabled) return;
+    if (sec === "interact" && saveDipBtn?.disabled) return;
+    if (!sec && saveBtn.disabled) return;
     closeRename(true);
     saving = true; if (versionSel) versionSel.disabled = true;
     renderControls("Saving settings to the SD card…");
@@ -5797,10 +5833,12 @@ async function openGameOptions(r){
       // Let pending card reads for edited variants settle first, so
       // their installed state and saved baselines are known.
       const pending = [...new Set(groupedSettingsInfo().jobs
+        .filter(j => !sec || j.sec === sec)
         .map(j => j.draft._cardPromise).filter(Boolean))];
       if (pending.length) await Promise.allSettled(pending);
       drafts.set(activeEntry._id, snapshotDraft());
-      const info = groupedSettingsInfo();
+      const allInfo = groupedSettingsInfo();
+      const info = sec ? { ...allInfo, jobs: allInfo.jobs.filter(j => j.sec === sec) } : allInfo;
       const payloadForJob = job => {
         const { entry, draft, sec } = job;
         const targetOf = idx => Object.keys(draft.controlAssign)
@@ -5876,10 +5914,11 @@ async function openGameOptions(r){
         syncControlMap();
       }
       const savedCount = savedAffected.size;
+      const secLabel = sec === "input" ? "controls " : sec === "interact" ? "DIP/options " : "";
       const finalStatus = failures.length
-        ? `Saved ${savedCount} variant${savedCount === 1 ? "" : "s"} to SD card. `
+        ? `Saved ${secLabel}${sec ? "for " : ""}${savedCount} variant${savedCount === 1 ? "" : "s"} to SD card. `
           + `Not saved: ${failures.join(" ")}`
-        : `Saved ${savedCount} variant${savedCount === 1 ? "" : "s"} to SD card. `
+        : `Saved ${secLabel}${sec ? "for " : ""}${savedCount} variant${savedCount === 1 ? "" : "s"} to SD card. `
           + messages.join(" ");
       cardNote = finalStatus; cardBox.hidden = false; cardBox.textContent = finalStatus;
       if (activeDraft) activeDraft.cardNote = finalStatus;
@@ -5892,7 +5931,10 @@ async function openGameOptions(r){
       saving = false; if (versionSel) versionSel.disabled = false;
       renderControls("Save failed: " + (e.message || e));
     }
-  });
+  };
+  saveBtn.addEventListener("click", () => saveSettingsSection(null));
+  saveControlsBtn?.addEventListener("click", () => saveSettingsSection("input"));
+  saveDipBtn?.addEventListener("click", () => saveSettingsSection("interact"));
   panel.querySelectorAll("[data-goclose]").forEach(b => b.addEventListener("click", done));
   const setVisualMode = (mode, focusSegment = false) => {
     if (visualMode === mode) return;
@@ -7824,7 +7866,7 @@ refreshCardUI();
 // until corrections load (2026-12-20).
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-21 23:04";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-21 23:56";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
 // The version used to live only in the Games table Screenshot header:
 // invisible in the Cores view, in grid mode, and with the Screenshot
 // column hidden (Syl, 2026-12-16: "je vois plus le numéro de version").
