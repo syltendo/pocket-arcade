@@ -907,7 +907,7 @@
   .go-dip select.changed{border-color:var(--accent);color:var(--accent)}
   .go-panel [hidden]{display:none!important}
   .go-src{margin-top:11px;color:var(--muted);font-size:12px}
-  .go-actions{display:flex;justify-content:space-between;gap:12px;margin-top:16px}.go-actions-right{display:flex;gap:10px}
+  .go-actions{display:flex;justify-content:space-between;gap:12px;margin-top:16px;flex-wrap:wrap}.go-actions-left,.go-actions-right{display:flex;gap:10px;flex-wrap:wrap}
   .go-actions button{font:inherit;font-size:14px;font-weight:600;padding:9px 18px;border-radius:9px;border:1px solid var(--accent);background:var(--accent);color:#fff;cursor:pointer}
   .go-actions .go-reset{background:transparent;border-color:var(--line);color:var(--text)}
   .go-actions .go-reset:hover:not(:disabled){border-color:var(--accent);color:var(--accent)}
@@ -4436,7 +4436,7 @@ async function openGameOptions(r){
       activeRev = { input: 0, interact: 0 };
   let sectionClock = 0, lastRenderedEntryId = null,
       lastControlsSig = "", lastDipsSig = "",
-      pendingResetBump = false, suppressSectionTracking = false;
+      pendingResetSection = null, suppressSectionTracking = false;
   const snapshotDraft = () => ({ activeC, defaultControls, defaultDips, savedControls, savedDips,
     controlMap, dipMap, otherControls, controllerCount, cardNote, renamedControls,
     authorItems, controlAssign, controlNames, defaultAssign, defaultNames,
@@ -4632,9 +4632,10 @@ async function openGameOptions(r){
     + `<div class="go-sec">${entrySelectorHtml}`
     + `<div class="go-dipscroll"><h4 data-godiphead>DIP switches / core options <span class="go-secscope" data-godipscope></span></h4><div class="go-grid" data-godips></div>`
     + `<div class="go-src" data-gosrc></div><div class="go-src" data-gocard></div></div></div></div>`
-    + `<div class="go-actions"><button type="button" class="go-reset" data-goreset disabled${readOnly ? " hidden" : ""}>Reset options</button><span class="go-actions-right"><button type="button" class="go-cancel" data-goclose>${readOnly ? "Close" : "Cancel"}</button><button type="button" class="go-save" data-gosave disabled${readOnly ? " hidden" : ""} title="Mount your SD card and install this game/core to save">Save</button></span></div>`;
+    + `<div class="go-actions"><span class="go-actions-left"><button type="button" class="go-reset" data-goreset-controls disabled${readOnly ? " hidden" : ""} title="Reset controls to author defaults">Reset controls</button><button type="button" class="go-reset" data-goreset-dip disabled${readOnly ? " hidden" : ""} title="Reset DIP switches / core options to author defaults">Reset DIP/options</button></span><span class="go-actions-right"><button type="button" class="go-cancel" data-goclose>${readOnly ? "Close" : "Cancel"}</button><button type="button" class="go-save" data-gosave disabled${readOnly ? " hidden" : ""} title="Mount your SD card and install this game/core to save">Save</button></span></div>`;
   const visual = panel.querySelector("[data-govisual]"), dipBox = panel.querySelector("[data-godips]"),
-        swapStatus = panel.querySelector("[data-goswapstatus]"), resetBtn = panel.querySelector("[data-goreset]"),
+        swapStatus = panel.querySelector("[data-goswapstatus]"), resetControlsBtn = panel.querySelector("[data-goreset-controls]"),
+        resetDipBtn = panel.querySelector("[data-goreset-dip]"),
         versionSel = panel.querySelector("[data-goversion]"), srcBox = panel.querySelector("[data-gosrc]"),
         cardBox = panel.querySelector("[data-gocard]"), readOnlyBox = panel.querySelector("[data-goreadonly]"),
         dipScopeBox = panel.querySelector("[data-godipscope]"), otherBox = panel.querySelector("[data-goother]"),
@@ -4711,7 +4712,8 @@ async function openGameOptions(r){
         el.removeAttribute("aria-pressed"); el.removeAttribute("aria-label");
         el.classList.remove("swap");
       });
-    resetBtn.hidden = readOnly;
+    resetControlsBtn.hidden = readOnly || !activeEntry.input || !authorItems.length;
+    resetDipBtn.hidden = readOnly || !activeEntry.interact || !activeC.vars.length;
     if (status) swapStatus.textContent = status;
     // Track which section the user just edited, so a Whole core
     // section shared by several variants is written once, from the
@@ -4721,20 +4723,20 @@ async function openGameOptions(r){
     if (!suppressSectionTracking && lastRenderedEntryId === activeEntry._id){
       if (controlsSig !== lastControlsSig){
         activeRev.input = ++sectionClock;
-        if (!pendingResetBump) resetSections.input = false;
+        if (pendingResetSection !== "input") resetSections.input = false;
         resetRequested = !!(resetSections.input || resetSections.interact);
         propagateSection("input");
       }
       if (dipsSig !== lastDipsSig){
         activeRev.interact = ++sectionClock;
-        if (!pendingResetBump) resetSections.interact = false;
+        if (pendingResetSection !== "interact") resetSections.interact = false;
         resetRequested = !!(resetSections.input || resetSections.interact);
         propagateSection("interact");
       }
     }
     lastRenderedEntryId = activeEntry._id;
     lastControlsSig = controlsSig; lastDipsSig = dipsSig;
-    pendingResetBump = false;
+    pendingResetSection = null;
     const info = groupedSettingsInfo();
     refreshEntryMarkers(info);
     const saveCount = info.saveableAffected.length;
@@ -4750,11 +4752,25 @@ async function openGameOptions(r){
             ? `; ${info.unsaveableJobs.length} change${info.unsaveableJobs.length === 1 ? "" : "s"} cannot be saved yet (${[...new Set(info.unsaveableJobs.map(j => j.reason))].join(", ")})`
             : "")
       : `Cannot save yet: ${[...new Set(info.unsaveableJobs.map(j => j.reason))].join(", ")}`;
-    resetBtn.disabled = readOnly || saving || (selectedControl === null && !resetRequested
-      && JSON.stringify(controlAssign) === JSON.stringify(defaultAssign)
-      && JSON.stringify(controlNames) === JSON.stringify(defaultNames)
-      && JSON.stringify(dipMap) === JSON.stringify(defaultDips)
-      && !cardState?.hasPersist);
+    const controlsAtDefault = JSON.stringify(controlAssign) === JSON.stringify(defaultAssign)
+      && JSON.stringify(controlNames) === JSON.stringify(defaultNames);
+    const savedControlsAtDefault = JSON.stringify(savedAssign) === JSON.stringify(defaultAssign)
+      && JSON.stringify(savedNames) === JSON.stringify(defaultNames);
+    const dipsAtDefault = JSON.stringify(dipMap) === JSON.stringify(defaultDips);
+    const savedDipsAtDefault = JSON.stringify(savedDips) === JSON.stringify(defaultDips);
+    const inputPersistExists = typeof cardState?.hasInputPersist === "boolean"
+      ? cardState.hasInputPersist
+      : activeEntry.input?.[1] === 2 ? !!cardState?.inputPersistDocs?.length
+      : !!cardState?.coreInputPersistExists;
+    const interactPersistExists = typeof cardState?.hasInteractPersist === "boolean"
+      ? cardState.hasInteractPersist
+      : activeEntry.interact?.[1] === 2 ? !!cardState?.persistDocs?.length
+      : !!cardState?.coreInteractPersistDoc;
+    resetControlsBtn.disabled = readOnly || saving || !activeEntry.input
+      || (selectedControl === null && controlsAtDefault && savedControlsAtDefault
+        && !inputPersistExists);
+    resetDipBtn.disabled = readOnly || saving || !activeEntry.interact
+      || (dipsAtDefault && savedDipsAtDefault && !interactPersistExists);
     // Dock-only controls (pad upper/lower-right, L2/R2) have no
     // Pocket button to draw, but they must stay reachable from the
     // Pocket visual: selectable Other-controls chips, then click a
@@ -5290,19 +5306,45 @@ async function openGameOptions(r){
       loadEntry(entry, readOnly ? readOnlyHint
         : `Settings for ${entryLabel(entry)}. Draft edits stay in this popup until Save or Cancel.`);
   });
-  resetBtn.addEventListener("click", () => {
-    if (readOnly) return;
-    controlAssign = cloneAssign(defaultAssign); controlNames = { ...defaultNames };
-    dipMap = { ...defaultDips };
-    resetSections = { input: !!activeEntry.input, interact: !!activeEntry.interact };
+  const resetSection = sec => {
+    if (readOnly || saving || !activeEntry[sec]) return;
+    // Controls and DIP/options reset independently, as on the
+    // Pocket: resetting one section leaves the other section's
+    // draft untouched, and the grouped Save writes whichever
+    // sections are marked.
+    const savedAtDefault = sec === "input"
+      ? JSON.stringify(savedAssign) === JSON.stringify(defaultAssign)
+        && JSON.stringify(savedNames) === JSON.stringify(defaultNames)
+      : JSON.stringify(savedDips) === JSON.stringify(defaultDips);
+    const persistExists = sec === "input"
+      ? (typeof cardState?.hasInputPersist === "boolean" ? cardState.hasInputPersist
+        : activeEntry.input?.[1] === 2 ? !!cardState?.inputPersistDocs?.length
+        : !!cardState?.coreInputPersistExists)
+      : (typeof cardState?.hasInteractPersist === "boolean" ? cardState.hasInteractPersist
+        : activeEntry.interact?.[1] === 2 ? !!cardState?.persistDocs?.length
+        : !!cardState?.coreInteractPersistDoc);
+    // A reset only needs a card write when saved state differs
+    // from the author defaults or a persist file must be cleaned;
+    // reverting an unsaved draft alone needs no Save. While the
+    // card state is still being read, assume a write may be needed.
+    const needsWrite = !savedAtDefault || persistExists || !cardState?.mounted;
+    if (sec === "input"){
+      controlAssign = cloneAssign(defaultAssign); controlNames = { ...defaultNames };
+      selectedControl = null; stopCarry(); syncControlMap();
+    } else {
+      dipMap = { ...defaultDips };
+      dipBox.innerHTML = dipsHtml(); wireDips();
+    }
+    resetSections[sec] = needsWrite;
     resetRequested = !!(resetSections.input || resetSections.interact);
-    if (resetSections.input){ activeRev.input = ++sectionClock; propagateSection("input"); }
-    if (resetSections.interact){ activeRev.interact = ++sectionClock; propagateSection("interact"); }
-    pendingResetBump = true;
-    syncControlMap();
-    dipBox.innerHTML = dipsHtml(); wireDips(); selectedControl = null; stopCarry();
-    renderControls(`Options reset to author defaults for ${entryLabel(activeEntry)} (draft only — press Save to remove saved persist values and restore the author preset).`);
-  });
+    activeRev[sec] = ++sectionClock;
+    propagateSection(sec);
+    pendingResetSection = sec;
+    const label = sec === "input" ? "Controls" : "DIP/options";
+    renderControls(`${label} reset to author defaults for ${entryLabel(activeEntry)} (draft only${needsWrite ? " — press Save to write the reset to the card" : "; no saved values needed removing"}).`);
+  };
+  resetControlsBtn.addEventListener("click", () => resetSection("input"));
+  resetDipBtn.addEventListener("click", () => resetSection("interact"));
   saveBtn.addEventListener("click", async () => {
     if (readOnly || saving || saveBtn.disabled) return;
     closeRename(true);
@@ -5360,6 +5402,12 @@ async function openGameOptions(r){
           draft.resetRequested = !!(draft.resetSections.input || draft.resetSections.interact);
           if (draft.cardState && result && typeof result.hasPersist === "boolean")
             draft.cardState.hasPersist = result.hasPersist;
+          if (draft.cardState && result && job.sec === "input"
+              && typeof result.hasInputPersist === "boolean")
+            draft.cardState.hasInputPersist = result.hasInputPersist;
+          if (draft.cardState && result && job.sec === "interact"
+              && typeof result.hasInteractPersist === "boolean")
+            draft.cardState.hasInteractPersist = result.hasInteractPersist;
         }
       };
       const savedAffected = new Set(), failures = [], messages = [];
@@ -7331,7 +7379,7 @@ refreshCardUI();
 // until corrections load (2026-12-20).
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-21 08:25";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-21 08:34";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
 // The version used to live only in the Games table Screenshot header:
 // invisible in the Cores view, in grid mode, and with the Screenshot
 // column hidden (Syl, 2026-12-16: "je vois plus le numéro de version").
@@ -12286,7 +12334,14 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     // 2026-12-18) : pas encore ingere par la Library -- le zip jtbin
     // public est installable en attendant ; la cle beta.bin reste
     // geree par ensureJtbeta (patreon_cores contient jtsys1).
-    jtsys1: { coreId: "jotego.jtsys1", url: "https://raw.githubusercontent.com/jotego/jtbin/master/pocket/zips/jotego.jtsys1.zip", pids: ["jtsys1"], releases: [{ v: "8956118", url: "https://raw.githubusercontent.com/jotego/jtbin/master/pocket/zips/jotego.jtsys1.zip" }] }
+    jtsys1: { coreId: "jotego.jtsys1", url: "https://raw.githubusercontent.com/jotego/jtbin/master/pocket/zips/jotego.jtsys1.zip", pids: ["jtsys1"], releases: [{ v: "8956118", url: "https://raw.githubusercontent.com/jotego/jtbin/master/pocket/zips/jotego.jtsys1.zip" }] },
+    // Meme situation pour jtnemsis / jtbombjack (Syl, 2026-12-21) :
+    // zips jtbin publics, pas encore ingeres par la Library. Sans
+    // ces entrees, Settings ne pouvait ni afficher (donnees absentes
+    // de join.py) ni installer un preset manquant, et Konami GT
+    // n'avait pas de bouton Settings dans le tableau.
+    jtnemsis: { coreId: "jotego.jtnemsis", url: "https://raw.githubusercontent.com/jotego/jtbin/master/pocket/zips/jotego.jtnemsis.zip", pids: ["jtnemsis"], releases: [{ v: "8956118", url: "https://raw.githubusercontent.com/jotego/jtbin/master/pocket/zips/jotego.jtnemsis.zip" }] },
+    jtbombjack: { coreId: "jotego.jtbombjack", url: "https://raw.githubusercontent.com/jotego/jtbin/master/pocket/zips/jotego.jtbombjack.zip", pids: ["jtbombjack"], releases: [{ v: "8956118", url: "https://raw.githubusercontent.com/jotego/jtbin/master/pocket/zips/jotego.jtbombjack.zip" }] }
   };
   async function resolveCore(pid){
     const map = await loadPlat2Core();
@@ -19081,7 +19136,8 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       coreInputPersistDoc, inputPersistInvalid,
       hasPersist: persistDocs.length > 0 || !!coreInteractPersistDoc
         || inputPersistDocs.length > 0 || !!coreInputPersistFile,
-      inputPersistExists: inputPersistDocs.length > 0 || !!coreInputPersistFile };
+      inputPersistExists: inputPersistDocs.length > 0 || !!coreInputPersistFile,
+      coreInputPersistExists: !!coreInputPersistFile };
   }
   async function settingsReleaseFiles(coreDir){
     const map = await loadPlat2Core();
@@ -19379,6 +19435,10 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       if (report.backups.length) bits.push("Backup: " + report.backups.join(", "));
       const after = await settingsState(entry, candidates).catch(() => null);
       return { ok: true, ...report, hasPersist: after ? after.hasPersist : undefined,
+        hasInputPersist: after ? (inputScope === 2 ? after.inputPersistDocs.length > 0
+          : !!after.coreInputPersistExists) : undefined,
+        hasInteractPersist: after ? (interactScope === 2 ? after.persistDocs.length > 0
+          : !!after.coreInteractPersistDoc) : undefined,
         message: "Saved to SD card. " + (bits.length ? bits.join(". ") + "." : "Nothing needed writing.") };
     } catch (e) {
       const partial = [...report.written, ...report.deleted];
