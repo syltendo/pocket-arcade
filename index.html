@@ -6918,7 +6918,13 @@ function vcountText(r){
   if (!cv) return `${n} variants`;
   return `${vs.filter(v => vOnCard(r, v, cv)).length}/${n} variants`;
 }
-function cardCores(){ return (CARD && CARD.cores && Object.keys(CARD.cores).length) ? CARD.cores : null; }
+function cardCores(){
+  if (!CARD || !CARD.cores || typeof CARD.cores !== "object") return null;
+  // An empty map is a real answer only after a complete Cores/
+  // enumeration; a partial map noted during one install must not
+  // dim every other core. Legacy non-empty caches were complete.
+  return (CARD.coresComplete || Object.keys(CARD.cores).length) ? CARD.cores : null;
+}
 function coreInstall(pid){
   const cc = cardCores(); if (!cc) return null;
   const m = CORES && CORES[pid]; if (!m || !m.cs) return null;
@@ -6929,6 +6935,67 @@ function coreInstall(pid){
   const ivs = inst.map(c => cc[c.i.toLowerCase()]).filter(Boolean);
   return { installed: true, upd, iv: ivs[0] || "" };
 }
+// The full Assets scan is intentionally cached across reloads, but
+// that made newly installed cores (EXPRO02, Capcom ZN-2) look absent
+// in the Cores table until a manual rescan (Syl, 2026-12-21). When
+// the mounted card is reconnected, and when the window regains
+// focus after an external install, re-enumerate only Cores/: cheap,
+// no Assets walk, and the cached games scan keeps its timestamp.
+let cardCoresRefreshSeq = 0;
+window.refreshCardCoresFrom = async (root) => {
+  if (!root || !CARD) return false;
+  const seq = ++cardCoresRefreshSeq;
+  try {
+    let cdir = null;
+    if ((root.name || "").toLowerCase() === "cores") cdir = root;
+    else {
+      for (const nm of ["Cores", "cores"]) {
+        try { cdir = await root.getDirectoryHandle(nm); break; } catch (e) {}
+      }
+    }
+    if (!cdir) {
+      // Assets itself has no visible sibling Cores/; an arbitrary
+      // folder must not wipe the cache either. A card root with
+      // Assets but no Cores really has no installed cores.
+      if ((root.name || "").toLowerCase() === "assets") return false;
+      try { await root.getDirectoryHandle("Assets"); } catch (e) { return false; }
+    }
+    const old = (CARD.cores && typeof CARD.cores === "object") ? CARD.cores : {};
+    const found = {};
+    if (cdir) {
+      for await (const h of cdir.values()) {
+        if (h.kind !== "directory") continue;
+        const key = h.name.toLowerCase();
+        let fh;
+        try { fh = await h.getFileHandle("core.json"); } catch (e) { continue; }
+        let ver = old[key];
+        if (ver === undefined) {
+          ver = "";
+          try {
+            const j = JSON.parse(await (await fh.getFile()).text());
+            ver = ((j.core || {}).metadata || {}).version || (j.core || {}).version || "";
+          } catch (e) {}
+        }
+        found[key] = ver || "";
+      }
+    }
+    if (seq !== cardCoresRefreshSeq || !CARD) return false;
+    const oldKeys = Object.keys(old), foundKeys = Object.keys(found);
+    const changed = !CARD.coresComplete || oldKeys.length !== foundKeys.length
+      || foundKeys.some(k => !Object.prototype.hasOwnProperty.call(old, k) || old[k] !== found[k]);
+    CARD.cores = found;
+    CARD.coresComplete = true;
+    CARD.cts = Date.now();
+    try { localStorage.setItem("padb_card", JSON.stringify(CARD)); } catch (e) {}
+    if (changed) {
+      refreshCardUI();
+      if (typeof CVIEW !== "undefined" && CVIEW === "index") renderCoreIndex();
+      else if (typeof COREVIEW !== "undefined" && COREVIEW) renderCoreHead();
+      else if (typeof CARDF !== "undefined" && CARDF !== "all" && typeof apply === "function") apply();
+    }
+    return changed;
+  } catch (e) { return false; }
+};
 function refreshCardUI(){
   const has = !!(CARD && CARD.games);
   const hasCache = has || !!window.cachedPlatInfo();
@@ -7036,14 +7103,16 @@ async function scanCardInner(picked){
     if (coreDirs.length) {
       const cf = {};
       for (const h of coreDirs) {
-        let ver = "";
         try {
           const fh = await h.getFileHandle("core.json");
           validCores.add(h.name.toLowerCase());
-          const j = JSON.parse(await (await fh.getFile()).text());
-          ver = ((j.core || {}).metadata || {}).version || (j.core || {}).version || "";
+          let ver = "";
+          try {
+            const j = JSON.parse(await (await fh.getFile()).text());
+            ver = ((j.core || {}).metadata || {}).version || (j.core || {}).version || "";
+          } catch (e) {}
+          cf[h.name.toLowerCase()] = ver;
         } catch (e) {}
-        cf[h.name.toLowerCase()] = ver;
         scanTick();
       }
       if (Object.keys(cf).length) coresFound = cf;
@@ -7292,12 +7361,12 @@ async function scanCardInner(picked){
     notePath(k, r.set, "Cores/" + info.coreId + "/");
   }
   if (!found.size && !coresFound && !imgFiles.length && !platFiles.length) { st.textContent = `No arcade games found in "${root.name || "that folder"}" — pick the SD card itself.`; return; }
-  const oldCores = CARD && CARD.cores, oldCts = CARD && CARD.cts;
+  const oldCores = CARD && CARD.cores, oldCts = CARD && CARD.cts, oldCoresComplete = !!(CARD && CARD.coresComplete);
   CARD = { name: root.name || "", ts: Date.now(), games: [...found], v2: true, vers: Object.fromEntries(Object.entries(foundVers).map(([k, s]) => [k, [...s]])) };
   if (Object.keys(foundPaths).length) CARD.paths = foundPaths;
-  if (coresFound) { CARD.cores = coresFound; CARD.cts = Date.now(); }
-  else if (cdir) { CARD.cores = {}; CARD.cts = Date.now(); }
-  else if (oldCores) { CARD.cores = oldCores; CARD.cts = oldCts; }
+  if (coresFound) { CARD.cores = coresFound; CARD.coresComplete = true; CARD.cts = Date.now(); }
+  else if (cdir) { CARD.cores = {}; CARD.coresComplete = true; CARD.cts = Date.now(); }
+  else if (oldCores) { CARD.cores = oldCores; CARD.coresComplete = oldCoresComplete; CARD.cts = oldCts; }
   CARDSET = new Set(CARD.games);
   try { localStorage.setItem("padb_card", JSON.stringify(CARD)); } catch (e) {}
   // Platform images from the card (Platforms/_images/*.bin), decoded
@@ -7348,7 +7417,7 @@ refreshCardUI();
 // until corrections load (2026-12-20).
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-21 05:35";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-21 05:51";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
 // The version used to live only in the Games table Screenshot header:
 // invisible in the Cores view, in grid mode, and with the Screenshot
 // column hidden (Syl, 2026-12-16: "je vois plus le numéro de version").
@@ -9711,7 +9780,14 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       // quel, pas de rescan complet (Syl, 2026-12-15). Un choix
       // explicite dans le selecteur (force) rescane toujours : ce
       // peut etre une autre carte.
-      if (!force && typeof cardCacheFresh === "function" && cardCacheFresh(h.name)){ if (typeof refreshCardUI === "function") refreshCardUI(); }
+      if (!force && typeof cardCacheFresh === "function" && cardCacheFresh(h.name)){
+        if (typeof refreshCardUI === "function") refreshCardUI();
+        // Reuse the games cache, but never its installed-core list:
+        // cores added outside the site since the scan must not stay
+        // dimmed in the Cores table (Syl, 2026-12-21).
+        if (typeof window.refreshCardCoresFrom === "function")
+          window.refreshCardCoresFrom(h).then(() => { refreshRowStates(); refreshCvBtns(); }).catch(() => {});
+      }
       else if (typeof window.scanCardWith === "function") window.scanCardWith(h).catch(() => {}); };
     const activateLIB = async (h) => { LIB = h; setTimeout(() => probeFolders(), 0); rescanB.disabled = false; await indexLibrary(); setStatus(); refreshRowStates(); if (CUR) window.pilotOnShow(CUR); };
     // "forget" oublie les deux dossiers d'un coup (Syl, 2026-12-15) :
@@ -9863,7 +9939,12 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     // L'utilisateur ajoute des fichiers dans le Finder puis revient : on
     // re-indexe tout seul et on met a jour les indications si ca a change.
     window.addEventListener("focus", async () => {
-      if (!LIB || busy) return;
+      if (busy) return;
+      if (SD && typeof window.refreshCardCoresFrom === "function") {
+        const coresChanged = await window.refreshCardCoresFrom(SD).catch(() => false);
+        if (coresChanged){ refreshRowStates(); refreshCvBtns(); if (CUR) window.pilotOnShow(CUR); }
+      }
+      if (!LIB) return;
       const before = LIBINDEX;
       await indexLibrary();
       const changed = !before || !LIBINDEX || before.size !== LIBINDEX.size || [...LIBINDEX].some(n => !before.has(n));
@@ -18187,6 +18268,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     if (prog) prog.done();
     if (already) L(core.coreId + " is already installed" + (platTodo.length || imgTodo.length ? " — missing platform " + [platTodo.length ? "file" : "", imgTodo.length ? "image" : ""].filter(Boolean).join(" and ") + " added." : "."), "ok");
     if (!already){ noteCoreVersion(core.coreId, (core.releases && core.releases[0] && core.releases[0].v) || ""); if (typeof markCardDirty === "function") markCardDirty(); }
+    else if (typeof window.refreshCardCoresFrom === "function") await window.refreshCardCoresFrom(SD).catch(() => false);
     await ensureJtbeta(core.coreId, pid, L);
     if (already) {} else L(core.coreId + " installed (" + n + " files" + (platTodo.length ? "; " + platTodo.length + " platform file(s) added" : "") + (platKept ? "; " + platKept + " platform file(s) already on the card, kept" : "") + (imgTodo.length ? "; platform image added" : "") + (imgKept ? "; platform image already on the card, kept" : "") + "; Presets/ skipped).", "ok");
     return true;
