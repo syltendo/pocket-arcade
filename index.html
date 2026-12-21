@@ -945,7 +945,9 @@
   .go-protonote{color:var(--muted);font-size:13px;line-height:1.5;margin:0 0 14px}
   .go-proto .go-left{order:initial;margin-top:0}
   .go-proto .go-sec{order:initial;margin-top:0;border-right:0;padding-right:0}
-  .go-proto .go-grid{grid-template-columns:repeat(auto-fit,minmax(280px,1fr));column-gap:30px}
+  .go-proto .go-grid{display:block;columns:280px;column-gap:30px}
+  .go-proto .go-dip{break-inside:avoid;margin-bottom:7px}
+  .go-proto .go-grid .go-empty,.go-proto .go-grid .go-servicenote{column-span:all}
   .go-proto .go-dipscroll{padding-right:14px;margin-right:0}
   .go-dm-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:14px}
   .go-dm-actions button{font:inherit;font-size:14px;font-weight:600;padding:9px 18px;border-radius:9px;border:1px solid var(--accent);background:var(--accent);color:#fff;cursor:pointer}
@@ -4853,9 +4855,17 @@ async function openGameOptions(r){
     const variantList = panel.querySelector("[data-govariantlist]");
     if (variantList){
       const variants = entries.filter(e => protoCoreKey(e) === protoCoreKey(activeEntry));
+      // Main(s) and Alternatives are visually separated in the
+      // dropdown (Syl, 2026-12-21), as in the Manage popup; a
+      // single kind stays a flat list with no empty group.
+      const variantOption = e =>
+        `<option value="${e._id}"${e === activeEntry ? " selected" : ""}>${affected.has(e._id) ? "• " : ""}${esc(protoVariantLabel(e))}${e.set ? ` · ${esc(e.set)}` : ""}</option>`;
+      const mains = variants.filter(e => e.main), alternatives = variants.filter(e => !e.main);
       variantList.innerHTML = `<select class="go-variantselect" data-govariantselect data-goproto-focus="variant" aria-label="Variant">`
-        + variants.map(e =>
-          `<option value="${e._id}"${e === activeEntry ? " selected" : ""}>${affected.has(e._id) ? "• " : ""}${esc(protoVariantLabel(e))}${e.set ? ` · ${esc(e.set)}` : ""}</option>`).join("")
+        + (mains.length && alternatives.length
+          ? `<optgroup label="Main">${mains.map(variantOption).join("")}</optgroup>`
+            + `<optgroup label="Alternatives">${alternatives.map(variantOption).join("")}</optgroup>`
+          : variants.map(variantOption).join(""))
         + `</select>`;
       variantList.querySelectorAll("[data-govariantselect]").forEach(sel =>
         sel.addEventListener("change", () => {
@@ -7796,7 +7806,7 @@ refreshCardUI();
 // until corrections load (2026-12-20).
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-21 18:30";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-21 22:53";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
 // The version used to live only in the Games table Screenshot header:
 // invisible in the Cores view, in grid mode, and with the Screenshot
 // column hidden (Syl, 2026-12-16: "je vois plus le numéro de version").
