@@ -1686,7 +1686,7 @@ const SORTVAL = {
   ports:   r => (r.home_ports || []).length,
   added:   r => r.added || null,
   updated: r => r.updated || null,
-  installed: r => (typeof cardHas === "function" && cardHas(r)) ? 1 : 0,
+  installed: r => (typeof cardHasForView === "function" && cardHasForView(r)) ? 1 : 0,
 };
 function syncSortSel(){ const s = $("sortsel"); if (!s) return; const oi = $("sort-installed"); if (oi) oi.hidden = !(typeof CARD !== "undefined" && CARD); s.value = ["added", "updated", "title", "year", "installed"].includes(sortKey) ? sortKey : ""; }
 function syncCoreColumnLabel(){
@@ -2245,14 +2245,56 @@ function scopedCardCtx(r, pid){
   const folders = new Set([pid]);
   for (const c of meta.cs || []) for (const p of c.p || []) folders.add(String(p).toLowerCase());
   if (pid === "neogeo" || pid === "neomillie") folders.add("ng");
+  // Distinct delivering cores for this fiche, and the asset folders
+  // another of them shares with this one. A common/ ROM in a shared
+  // folder belongs to whichever copy deposited it: without an owner
+  // it cannot prove this core's copy (Bomb Jack on jotego.jtbombjack
+  // marked Installed from the HarpMudd copy, Syl, 2026-12-22).
+  const assocPids = [...new Set(coreAssocs(r).map(a => a.pid))];
+  const sharedFolders = new Set();
+  for (const other of assocPids){
+    if (other === pid) continue;
+    const om = (typeof CORES !== "undefined" && CORES && CORES[other]) || {};
+    const ofs = new Set([other]);
+    for (const c of om.cs || []) for (const p of c.p || []) ofs.add(String(p).toLowerCase());
+    if (other === "neogeo" || other === "neomillie") ofs.add("ng");
+    for (const x of ofs) if (folders.has(x)) sharedFolders.add(x);
+  }
   return {
     cardVers: (typeof cardVersOf === "function") ? cardVersOf(r) : null,
     paths: (typeof CARD !== "undefined" && CARD && CARD.paths && CARD.paths[keyOf(r)]) || null,
-    coreIds, folders,
+    coreIds, folders, sharedFolders, assocCount: assocPids.length,
   };
 }
+function scopedEntryProves(pk, path, ctx){
+  const keyCore = pk.includes(":") ? pk.slice(0, pk.lastIndexOf(":")).toLowerCase() : "";
+  if (keyCore.includes(".")) return ctx.coreIds.has(keyCore);
+  const seg = String(path || "").split("/").filter(Boolean).map(x => x.toLowerCase());
+  if (seg[0] === "cores") return ctx.coreIds.has(seg[1]);
+  const ai = seg.indexOf("assets");
+  const folder = ai >= 0 ? seg[ai + 1] : seg[0];
+  const owner = ai >= 0 ? seg[ai + 2] : seg[1];
+  if (ctx.coreIds.has(owner)) return true;
+  if (ctx.sharedFolders.has(folder) || ctx.sharedFolders.has(keyCore)) return false;
+  return ctx.folders.has(folder) || ctx.folders.has(keyCore);
+}
+function scopedVersionPath(r, v, ctx){
+  if (!ctx.paths) return null;
+  const effSet = v.set || (v === (r.versions || [])[0] ? r.set : null);
+  const sets = [effSet, ...(v.roms || [])].filter(Boolean).map(x => String(x).toLowerCase());
+  const hit = Object.entries(ctx.paths).filter(([pk]) => {
+    const set = pk.includes(":") ? pk.slice(pk.lastIndexOf(":") + 1) : pk;
+    return sets.includes(set.toLowerCase()) || (!set && !v.set);
+  }).find(([pk, path]) => scopedEntryProves(pk, path, ctx));
+  return hit ? hit[1] : null;
+}
 function scopedVersionOnCard(r, v, vs, ctx){
-  const { cardVers, paths, coreIds, folders } = ctx;
+  // Multi-core fiche: only a path identifying this copy counts.
+  // CARD.vers is global to the game, so the other core's variant
+  // sets must never light this core's counter, tooltip, screenshot
+  // or On-card filter.
+  if (ctx.assocCount > 1 && !coreOnlyGame(r)) return !!scopedVersionPath(r, v, ctx);
+  const { cardVers, paths } = ctx;
   const effSet = v.set || (v === (r.versions || [])[0] ? r.set : null);
   const sets = [effSet, ...(v.roms || [])].filter(Boolean).map(x => String(x).toLowerCase());
   let onCard = cardVers
@@ -2263,18 +2305,18 @@ function scopedVersionOnCard(r, v, vs, ctx){
       const set = pk.includes(":") ? pk.slice(pk.lastIndexOf(":") + 1) : pk;
       return sets.includes(set.toLowerCase()) || (!set && !v.set);
     });
-    if (entries.length) onCard = entries.some(([pk, path]) => {
-      const keyCore = pk.includes(":") ? pk.slice(0, pk.lastIndexOf(":")).toLowerCase() : "";
-      if (keyCore) return coreIds.has(keyCore) || folders.has(keyCore);
-      const seg = String(path || "").split("/").filter(Boolean).map(x => x.toLowerCase());
-      if (seg[0] === "cores") return coreIds.has(seg[1]);
-      const ai = seg.indexOf("assets");
-      const folder = ai >= 0 ? seg[ai + 1] : seg[0];
-      const owner = ai >= 0 ? seg[ai + 2] : seg[1];
-      return folders.has(folder) && (!seg[ai + 3] || owner === "common" || coreIds.has(owner));
-    });
+    if (entries.length) onCard = entries.some(([pk, path]) => scopedEntryProves(pk, path, ctx));
   }
   return onCard;
+}
+// Installed state for the surface being shown: any copy in the
+// general list, only this core's copy on an individual core page.
+function cardHasForView(r){
+  const assoc = corePageAssocOf(r);
+  if (!assoc || coreOnlyGame(r)) return cardHas(r);
+  const vs = versionsForView(r);
+  const ctx = scopedCardCtx(r, assoc.pid);
+  return vs.some(v => scopedVersionOnCard(r, v, vs, ctx));
 }
 // Known-not-installed state for the grid screenshot grayscale: false
 // (color) while no SD scan is known. On an individual core page
@@ -3127,8 +3169,8 @@ function gamePass(r){
   if (scroll === "h" && r.scroll !== "h") return false;
   if (scroll === "m" && r.scroll !== "vh") return false;
   if (scroll === "n" && r.scroll !== "n") return false;
-  if (CARDF === "on" && !cardHas(r)) return false;
-  if (CARDF === "not" && cardHas(r)) return false;
+  if (CARDF === "on" && !cardHasForView(r)) return false;
+  if (CARDF === "not" && cardHasForView(r)) return false;
   return true;
 }
 function sideFiltersActive(){
@@ -7438,14 +7480,17 @@ function versionsTipHTML(r){
   const cv = cardVersOf(r);
   const cp0 = (CARD && CARD.paths && CARD.paths[keyOf(r)]) || null;
   const cp = cp0 ? Object.fromEntries(Object.entries(cp0).filter(([, p]) => !/\.json$/i.test(p))) : null;
+  const vs = versionsForView(r);
+  const assoc = corePageAssocOf(r);
+  const ctx = (assoc && !coreOnlyGame(r)) ? scopedCardCtx(r, assoc.pid) : null;
   const line = v => {
     const name = (v.title && strip(v.title) === parentBase && v.label) ? v.label : (v.title || v.label || v.set);
-    const off = cv && !vOnCard(r, v, cv);
-    const pth = cp && [v.set, ...(v.roms || [])].map(s => s && cp[s]).find(Boolean);
+    const off = cv && !(ctx ? scopedVersionOnCard(r, v, vs, ctx) : vOnCard(r, v, cv));
+    const pth = ctx ? scopedVersionPath(r, v, ctx)
+      : cp && [v.set, ...(v.roms || [])].map(s => s && cp[s]).find(Boolean);
     const p = pth ? `<div class="tip-path">${esc(pth)}</div>` : "";
     return `<div${off ? ' class="tip-off"' : ""}>• ${esc(v.set ? `${name} (${v.set})` : name)}</div>` + p;
   };
-  const vs = versionsForView(r);
   const mains = vs.filter(v => !v.alt).map(line);
   const alts = vs.filter(v => v.alt).map(line);
   const body = mains.length && alts.length ? mains.join("") + '<div class="tip-sep"></div>' + alts.join("") : mains.concat(alts).join("");
@@ -7457,6 +7502,11 @@ function vcountText(r){
   if (n === 1) return "1 variant";
   const cv = cardVersOf(r);
   if (!cv) return `${n} variants`;
+  const assoc = corePageAssocOf(r);
+  if (assoc && !coreOnlyGame(r)){
+    const ctx = scopedCardCtx(r, assoc.pid);
+    return `${vs.filter(v => scopedVersionOnCard(r, v, vs, ctx)).length}/${n} variants`;
+  }
   return `${vs.filter(v => vOnCard(r, v, cv)).length}/${n} variants`;
 }
 function cardCores(){
@@ -7763,8 +7813,15 @@ async function scanCardInner(picked){
       // racine plateforme type EmDav Sega X/Y ; jamais common/).
       if (/\.json$/i.test(name) && !name.startsWith("._") && seg.length > 2 && seg[2].toLowerCase() !== "common") {
         const p = seg[1].toLowerCase();
-        const e = jsonEv[p] || (jsonEv[p] = { names: new Set(), count: 0 });
-        e.names.add(squish(name.replace(/\.json$/i, ""))); e.count++;
+        const e = jsonEv[p] || (jsonEv[p] = { names: new Set(), count: 0, owners: new Map() });
+        const title = squish(name.replace(/\.json$/i, ""));
+        e.names.add(title); e.count++;
+        // Owner core folder ("" for a platform-root instance): in a
+        // platform folder shared by several cores, another core's
+        // instance JSON must not confirm this core's copy.
+        const owner = seg.length === 3 ? "" : seg[2].toLowerCase();
+        if (!e.owners.has(title)) e.owners.set(title, new Set());
+        e.owners.get(title).add(owner);
       }
       const nm = name.match(/^(.+)\.(neo|mlz)$/i);
       if (nm) {
@@ -7865,9 +7922,12 @@ async function scanCardInner(picked){
           ["program", "graphics", "sound"].every(part => openIceParts.has(part)));
         if (!roms.length && !openIceComplete) continue;
         const je = jsonEv[f];
-        const jsonThere = !!(je && titles.some(t => je.names.has(t)));
+        const jsonOwners = new Set(titles.flatMap(t => [...((je && je.owners.get(t)) || [])]));
+        const jsonOwner = [...jsonOwners].find(o => o && cs.includes(o)) || null;
+        const jsonThere = !!(je && (jsonOwner || jsonOwners.has("") || (!cs.length && jsonOwners.size)));
+        const otherJsonThere = jsonOwners.size > 0 && !jsonThere;
         const vsNes = dbPid === "nes" && roms.some(ev => /\.nes$/i.test(ev.path)) && cs.some(cid => coresOn.has(cid));
-        const jsonless = ((!je || !je.count) || vsNes) && cs.some(cid => coresOn.has(cid));
+        const jsonless = (((!je || !je.count) || vsNes) && !otherJsonThere) && cs.some(cid => coresOn.has(cid));
         const darksoft = (dbPid === "neogeo" || dbPid === "neomillie") && roms.some(ev => ev.dir);
         // The three Open Ice streams count only with the game's
         // instance JSON in the same platform folder; the generic
@@ -7884,7 +7944,7 @@ async function scanCardInner(picked){
           // ericlewis) : une entree par dossier plateforme, sinon la
           // premiere copie ecrase l'autre et le compteur de l'autre
           // core veto a tort. Cle simple gardee pour le tooltip.
-          notePath(k, f + ":" + (ev.set || ""), ev.path);
+          notePath(k, (jsonOwner || f) + ":" + (ev.set || ""), ev.path);
           notePath(k, ev.set, ev.path);
         }
         break;
@@ -7958,7 +8018,7 @@ refreshCardUI();
 // until corrections load (2026-12-20).
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-22 01:21";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-22 01:27";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
 // The version used to live only in the Games table Screenshot header:
 // invisible in the Cores view, in grid mode, and with the Screenshot
 // column hidden (Syl, 2026-12-16: "je vois plus le numéro de version").
@@ -16845,6 +16905,36 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     const jsonCount = scopedPaths(scan.jsonPathList || Object.values(scan.jsonPaths || {}), coreIds, false, true).length;
     const vsNesThere = romThere && (g.versions || []).some(v => VS_NES_PACKS[v.set]) && romNames.some(n => n.endsWith(".nes"));
     if (!romThere || (jsonCount && !vsNesThere)) return false;
+    if (scopePid && coreIds && coreIds.length && !vsNesThere){
+      const normT = t => String(t || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+      const titles = [g.title, main.title, ...(g.versions || []).map(v => v.title),
+        ...(g.versions || []).flatMap(v => versionJsonTitles(g, v))].map(normT);
+      const allJson = scan.jsonPathList || Object.values(scan.jsonPaths || {});
+      const scopedJson = new Set(scopedPaths(allJson, coreIds, false, true));
+      const otherJson = allJson.some(p => !scopedJson.has(p)
+        && titles.includes(normT(p.split("/").pop().replace(/\.json$/i, ""))));
+      // A ROM in this core's own platform folder plus the core
+      // itself proves the copy (dedicated jsonless cores). Only a
+      // common/ ROM in a folder another core of this game shares
+      // is unattributable without this core's instance JSON.
+      const scopedCore = await resolveCore(scopePid).catch(() => null);
+      const rpid = scopedCore ? scopedCore.pid : scopePid;
+      const otherFolders = new Set();
+      for (const a of coreAssocs(g)){
+        if (a.pid === scopePid) continue;
+        otherFolders.add(a.pid);
+        const om = (typeof CORES !== "undefined" && CORES && CORES[a.pid]) || {};
+        for (const c of om.cs || []) for (const p of c.p || []) otherFolders.add(String(p).toLowerCase());
+        if (a.pid === "neogeo" || a.pid === "neomillie") otherFolders.add("ng");
+      }
+      const scopedRomPaths = scopedPaths(scan.romPathList || Object.values(scan.romPaths || {}), coreIds, true)
+        .filter(p => sets.some(x => p.split("/").pop().toLowerCase() === String(x).toLowerCase() + ".rom"
+          || p.split("/").pop().toLowerCase() === String(x).toLowerCase() + ".nes")
+          || titleRomNames(g).some(t => p.split("/").pop().toLowerCase() === t.toLowerCase()));
+      const commonOnly = scopedRomPaths.length
+        && scopedRomPaths.every(p => p.toLowerCase().startsWith("common/"));
+      if (otherJson || (otherFolders.has(rpid) && commonOnly)) return false;
+    }
     if (coreIds && coreIds.length){
       for (const id of coreIds) if (await coreState(id)) return true;
       return false;
@@ -17348,7 +17438,15 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   // carte et corrige si besoin. Pas sur une page core (le cache est
   // global, pas par core) ni pour Neo Geo (format inconnu du cache).
   function prefillRowBtn(g, b){
-    if (corePagePid(g) && !coreOnlyGame(g)) return;
+    if (corePagePid(g) && !coreOnlyGame(g)){
+      // Core page: the global cache cannot prefill this copy. Clear
+      // any Installed/Manage left by the general list; the live
+      // scoped check in updateRowBtn decides.
+      if (b._lab) b._lab.style.display = "none";
+      b.textContent = "⬇ Install";
+      b.classList.remove("on");
+      return;
+    }
     if (typeof cardHas !== "function" || !cardHas(g)) return;
     const pids = gamePids(g);
     if (pids.length && pids.every(isNeoPid)) return;
@@ -17430,8 +17528,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     // (install/remove, stale cache, core-page scope). Without a
     // known scan the state stays unknown and in color.
     const item = b.closest("tr[data-pkey],.card[data-pkey]");
-    if (item && typeof CARD !== "undefined" && CARD && (CARD.games || coreOnlyGame(g)))
-      item.classList.toggle("game-notinstalled", !inst);
+    if (item) item.classList.toggle("game-notinstalled", !inst);
     if (inst && b._lab){
       const core = await resolveCore(instPid).catch(() => null);
       const rpid = core ? core.pid : instPid;
@@ -17484,8 +17581,10 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
         const paths = { ...(CARD.paths[keyOf(g)] || {}) };
         const before = JSON.stringify([CARD.games, [...vers], paths]);
         if (set) vers.add(set);
-        paths[rpid + ":" + set] = "Assets/" + rpid + "/" + romPath;
-        if (set && !paths[set]) paths[set] = paths[rpid + ":" + set];
+        const ownerKey = (scopePid && coreIds && coreIds.length === 1)
+          ? coreIds[0].toLowerCase() : rpid;
+        paths[ownerKey + ":" + set] = "Assets/" + rpid + "/" + romPath;
+        if (set && !paths[set]) paths[set] = paths[ownerKey + ":" + set];
         if (JSON.stringify([[...games], [...vers], paths]) !== before){
           CARD.games = [...games];
           CARD.vers[keyOf(g)] = [...vers];
@@ -18215,7 +18314,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       const vpids = (v.cores || []).map(ppid).filter(p => gamePids.includes(p));
       const effSet = versionSet(g, v);
       const sets = [effSet, ...(v.roms || [])].filter(Boolean);
-      let installed = false, path = null, matchedPid = null;
+      let installed = false, path = null, matchedPid = null, matchedCoreId = null;
       for (const p of (vpids.length ? vpids : gamePids)){
         const scan = scans.get(p), coreIds = coreIdsByPid.get(p);
         const romPaths = scopedPaths(scan.romPathList || Object.values(scan.romPaths || {}), coreIds, true);
@@ -18229,17 +18328,47 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
           || titleRomNames(g, [v]).some(t => x.split("/").pop().toLowerCase() === t.toLowerCase()));
         const romThere = !!romPath;
         const dirSet = sets.map(s => String(s).toLowerCase()).find(s => scan.dirs && scan.dirs.has(s));
-        const jsonThere = [...versionJsonTitles(g, v), v.mtitle].filter(Boolean).some(t => jsonNames.has(norm(t)));
+        const jsonTitles = [...versionJsonTitles(g, v), v.mtitle].filter(Boolean).map(norm);
+        const jsonThere = jsonTitles.some(t => jsonNames.has(t));
+        const allJsonPaths = scan.jsonPathList || Object.values(scan.jsonPaths || {});
+        const scopedJsonPaths = scopedPaths(allJsonPaths, coreIds, false, true);
+        const jsonPath = scopedJsonPaths.find(x =>
+          jsonTitles.includes(norm(x.split("/").pop().replace(/\.json$/i, ""))));
+        const jsonOwner = jsonPath ? (jsonPath.split("/")[0] || "") : "";
+        const otherJsonThere = !!scopePid && allJsonPaths.some(x =>
+          !scopedJsonPaths.includes(x)
+          && jsonTitles.includes(norm(x.split("/").pop().replace(/\.json$/i, ""))));
+        const shipsInstance = !!scopePid && !!(coreIds && coreIds.length)
+          && settingEntries.some(e => (e.set === effSet || e.set === v.set)
+            && coreIds.some(id => id.toLowerCase()
+              === String(e.coreDir || e.core || "").toLowerCase()));
+        const otherFolders = new Set();
+        for (const a of coreAssocs(g)){
+          if (!scopePid || a.pid === scopePid) continue;
+          otherFolders.add(a.pid);
+          const om = (typeof CORES !== "undefined" && CORES && CORES[a.pid]) || {};
+          for (const c of om.cs || []) for (const pp of c.p || []) otherFolders.add(String(pp).toLowerCase());
+          if (a.pid === "neogeo" || a.pid === "neomillie") otherFolders.add("ng");
+        }
+        const sharedCommon = otherFolders.has(realPids.get(p))
+          && !!romPath && romPath.toLowerCase().startsWith("common/");
+        const romOnlyOk = !jsonNames.size && !otherJsonThere && !sharedCommon;
         const multi = multiInstalled(g, scan, v);
         if (multi !== null && jsonThere && multi){
           installed = true; matchedPid = realPids.get(p);
+          matchedCoreId = jsonOwner.includes(".") ? jsonOwner : null;
           path = "Assets/" + realPids.get(p) + "/common/";
           break;
         }
         // JSON + ROM de cette version, dossier Darksoft, ou ROM seule
-        // sur une plateforme sans aucun JSON (core jsonless).
-        if (dirSet || (romThere && (jsonThere || !jsonNames.size || VS_NES_PACKS[effSet]))) {
+        // sur une plateforme sans aucun JSON (core jsonless). On a
+        // core page, a common/ ROM whose instance JSON belongs to
+        // another core, or sitting in a shared common/ with no
+        // instance of this core, is not this core's copy.
+        if (dirSet || (romThere && (jsonThere || romOnlyOk || VS_NES_PACKS[effSet]))) {
           installed = true; matchedPid = realPids.get(p);
+          matchedCoreId = jsonOwner.includes(".") ? jsonOwner
+            : (shipsInstance && coreIds.length === 1 ? coreIds[0] : null);
           path = romPath ? "Assets/" + realPids.get(p) + "/" + romPath
             : "Assets/" + realPids.get(p) + "/common/" + dirSet + "/";
           break;
@@ -18272,7 +18401,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       const alt = matches.length
         ? matches.every(entry => alternativeOfEntry(entry, v))
         : !!v.alt;
-      return { v, installed, path, alt, pid: matchedPid };
+      return { v, installed, path, alt, pid: matchedPid, coreId: matchedCoreId };
     });
   }
   function chooseVersions(g, states, scopePid){
