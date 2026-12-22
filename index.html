@@ -1256,7 +1256,9 @@
   .util-result:empty{display:none}
   .util-actions button:disabled{opacity:.45;cursor:default}
   .util-actions button:hover:not(:disabled){border-color:var(--accent)}
-  .util-banner{position:relative;aspect-ratio:521/165;background:#f4f4f4;border:1px solid var(--line);border-radius:8px;overflow:hidden;display:flex;align-items:center;justify-content:center;margin-bottom:10px;color:#555;font-size:12.5px;text-align:center}
+  .util-banner{position:relative;width:100%;aspect-ratio:521/165;background:#f4f4f4;border:1px solid var(--line);border-radius:8px;overflow:hidden;display:flex;align-items:center;justify-content:center;margin-bottom:10px;padding:0;color:#555;font:inherit;font-size:12.5px;text-align:center;cursor:pointer;appearance:none}
+  .util-banner:hover:not(:disabled),.util-banner:focus-visible{border-color:var(--accent);outline:none}
+  .util-banner:disabled{cursor:default;opacity:.65}
   .util-banner canvas,.util-banner img{width:100%;height:100%;object-fit:cover;display:block}
   .util-banner-empty{padding:10px}
   .util-actions .util-danger,.shot-detail-actions .util-danger{color:#ff8585;border-color:rgba(255,107,107,.55)}
@@ -8303,7 +8305,7 @@ refreshCardUI();
 // until corrections load (2026-12-20).
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-22 09:03";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-22 16:17";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
 // The version used to live only in the Games table Screenshot header:
 // invisible in the Cores view, in grid mode, and with the Screenshot
 // column hidden (Syl, 2026-12-16: "je vois plus le numéro de version").
@@ -23735,12 +23737,6 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
         cached.state==="invalid" ? "The " + pid + " banner has an unexpected size" :
         "The " + pid + " banner could not be read");
     });
-    document.querySelectorAll('[data-core-banner-delete]').forEach(btn=>{
-      const core=utilState.cores.find(c=>c.coreId===btn.dataset.coreBannerDelete);
-      if(core && primaryBannerPid(core)===pid)
-        btn.disabled=!(core.installed && utilState.coresRootMounted &&
-          cached.state==="exists" && !utilState.coresBusy && !core.busy);
-    });
   }
   function observeBanners(){
     if(utilState.bannerObserver) utilState.bannerObserver.disconnect();
@@ -23776,31 +23772,6 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
         renderUtilitiesCores();
       },
     });
-  }
-  async function deleteCoreBanner(c){
-    const pid=primaryBannerPid(c);
-    if(!pid || !c.installed || !utilState.coresRootMounted || utilState.coresBusy) return;
-    const shared=sharedBannerCoreIds(c).filter(id=>id!==c.coreId);
-    const ok=typeof askConfirm === "function" ? await askConfirm(
-      "Delete the " + pid + " platform banner from the SD card?" +
-      (shared.length ? "\n\nIt is shared with " + shared.join(", ") +
-        ", so those cores will lose the banner too." : "") +
-      "\n\nThis cannot be undone.", "Delete banner", true) : false;
-    if(!ok) return;
-    c.busy=true; c.result="Deleting the " + pid + " platform banner…";
-    renderUtilitiesCores();
-    try{
-      if(typeof window.pilotDeletePlatformBanner !== "function")
-        throw new Error("banner deletion is not available in this browser session");
-      const existed=await window.pilotDeletePlatformBanner(pid);
-      utilState.bannerCache.set(pid,{state:"missing",url:""});
-      c.result=existed ? "Deleted the " + pid + " platform banner." :
-        "No " + pid + " platform banner was present.";
-    }catch(e){
-      c.result="The platform banner was not deleted: " + e.message;
-    }
-    c.busy=false;
-    renderUtilitiesCores();
   }
   function renderUtilitiesCores(){
     const list=$id("util-cores-list"), count=$id("util-cores-count");
@@ -23858,8 +23829,13 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       row.append(head,meta,versions);
       const bannerPid=primaryBannerPid(c);
       if(bannerPid){
-        const banner=document.createElement("div");
-        banner.className="util-banner"; banner.dataset.bannerPid=bannerPid;
+        const banner=document.createElement("button");
+        banner.type="button"; banner.className="util-banner";
+        banner.dataset.bannerPid=bannerPid; banner.dataset.coreBanner=c.coreId;
+        banner.disabled=utilState.coresBusy || !!c.busy;
+        banner.title=(c.installed && utilState.coresRootMounted ?
+          "Change or delete the " : "Preview the ") + bannerPid + " platform banner";
+        banner.setAttribute("aria-label",banner.title);
         const cached=utilState.bannerCache.get(bannerPid);
         if(cached && (cached.state==="exists" || cached.state==="library") && cached.url){
           appendBannerImage(banner,bannerPid,cached);
@@ -23887,27 +23863,6 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
           (update ? "Update " : "Install ") + c.coreId + " " + c.latestVersion :
           "Mount your SD card to " + (update ? "update" : "install") + " this core";
         actions.appendChild(btn);
-      }
-      if(bannerPid){
-        const change=document.createElement("button");
-        change.type="button"; change.dataset.coreBanner=c.coreId;
-        change.textContent=c.installed && utilState.coresRootMounted ?
-          "Change banner" : "Preview banner";
-        change.disabled=utilState.coresBusy || !!c.busy;
-        change.title=(c.installed && utilState.coresRootMounted ?
-          "Change or delete the " : "Preview the ") + bannerPid + " platform banner";
-        actions.appendChild(change);
-        if(c.installed){
-          const cached=utilState.bannerCache.get(bannerPid);
-          const del=document.createElement("button");
-          del.type="button"; del.className="util-danger";
-          del.dataset.coreBannerDelete=c.coreId;
-          del.textContent="Delete banner";
-          del.disabled=!(utilState.coresRootMounted && cached &&
-            cached.state==="exists" && !utilState.coresBusy && !c.busy);
-          del.title="Delete the " + bannerPid + " platform banner from the SD card";
-          actions.appendChild(del);
-        }
       }
       if(actions.children.length) row.appendChild(actions);
       list.appendChild(row);
@@ -24420,12 +24375,6 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     if(bannerBtn && !bannerBtn.disabled){
       const core=utilState.cores.find(c=>c.coreId===bannerBtn.dataset.coreBanner);
       if(core) openCoreBanner(core);
-      return;
-    }
-    const deleteBtn=e.target.closest("[data-core-banner-delete]");
-    if(deleteBtn && !deleteBtn.disabled){
-      const core=utilState.cores.find(c=>c.coreId===deleteBtn.dataset.coreBannerDelete);
-      if(core) deleteCoreBanner(core);
       return;
     }
     const btn=e.target.closest("[data-core-action]");
