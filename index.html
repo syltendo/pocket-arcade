@@ -1198,9 +1198,9 @@
 
 
   /* Utilities popup prototype (admin only, Syl, 2026-12-22):
-     left sidebar with non-arcade installed cores, the screenshots
-     gallery and save states. Everything is read from the mounted
-     SD card in this browser; nothing is written to the card. */
+     left sidebar with the full non-arcade Library catalogue
+     (installed and not installed, batch update of installed
+     cores), the screenshots gallery and save states. */
   #utilitiesbtn{border:1px solid #ff922e;border-radius:999px;background:transparent;color:#ff922e;cursor:pointer;font:inherit;font-size:13px;font-weight:600;padding:4px 11px}
   #utilitiesbtn:hover{background:rgba(255,146,46,.14)}
   #utilitiesbtn[hidden]{display:none!important}
@@ -1237,6 +1237,21 @@
   .util-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
   .util-actions button{border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--text);cursor:pointer;font:inherit;font-size:12.5px;padding:6px 10px}
   .util-actions button:hover{border-color:var(--accent)}
+
+  .util-tools select{height:29px;box-sizing:border-box;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--text);font:inherit;font-size:13px;padding:0 7px}
+  .util-selectall{display:flex;align-items:center;gap:5px;color:var(--muted);font-size:13px;white-space:nowrap}
+  .util-updateall{height:29px;box-sizing:border-box;border:1px solid var(--accent);border-radius:8px;background:var(--accent);color:#fff;cursor:pointer;font:inherit;font-size:13px;font-weight:600;padding:0 12px;white-space:nowrap}
+  .util-updateall:disabled{opacity:.45;cursor:default}
+  .util-core-head{display:flex;align-items:flex-start;gap:8px}
+  .util-core-head input{margin-top:3px;flex:0 0 auto}
+  .util-core-head h4{flex:1;min-width:0}
+  .util-badge{flex:0 0 auto;border:1px solid var(--line);border-radius:999px;color:var(--muted);font-size:11px;font-weight:600;line-height:1;padding:4px 7px;white-space:nowrap}
+  .util-badge.installed{border-color:var(--ok);color:var(--ok)}
+  .util-badge.update{border-color:var(--hl);color:var(--hl)}
+  .util-result{color:var(--muted);font-size:12.5px;line-height:1.45;margin-top:8px;overflow-wrap:anywhere}
+  .util-result:empty{display:none}
+  .util-actions button:disabled{opacity:.45;cursor:default}
+  .util-actions button:hover:not(:disabled){border-color:var(--accent)}
   @media (max-width:700px){
     #utilities{padding:52px 12px 12px}
     .util-card{width:calc(100vw - 24px);height:calc(100dvh - 64px);grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
@@ -1450,7 +1465,7 @@
     <div class="util-card">
       <aside class="util-side">
         <h2 id="utilities-title">Utilities</h2>
-        <p class="util-side-sub">Read-only tools for the SD card mounted in Pocket Arcade.</p>
+        <p class="util-side-sub">Tools for the SD card mounted in Pocket Arcade.</p>
         <nav class="util-nav" aria-label="Utilities sections">
           <button type="button" data-util-tab="cores" class="on" aria-pressed="true"><span>Cores</span><span class="util-count" id="util-count-cores"></span></button>
           <button type="button" data-util-tab="gallery" aria-pressed="false"><span>Gallery</span><span class="util-count" id="util-count-gallery"></span></button>
@@ -1460,8 +1475,8 @@
       <div class="util-main">
         <section class="util-pane" id="util-pane-cores" aria-label="Non-arcade cores">
           <div class="util-head">
-            <div><h3>Non-arcade cores</h3><p>Installed cores outside the Pocket Arcade catalogue.</p></div>
-            <div class="util-tools"><span id="util-cores-count" class="count"></span><input type="search" id="util-cores-q" class="util-q" placeholder="Search cores…" aria-label="Search non-arcade cores"><button id="util-cores-refresh" class="util-refresh" type="button">Refresh</button></div>
+            <div><h3>Non-arcade cores</h3><p>Every non-arcade core in the Library, installed or not. Update installed cores in batch.</p></div>
+            <div class="util-tools"><span id="util-cores-count" class="count"></span><select id="util-cores-filter" aria-label="Filter non-arcade cores" title="Filter non-arcade cores"><option value="all">All cores</option><option value="installed">Installed</option><option value="updates">Updates available</option><option value="notinstalled">Not installed</option></select><input type="search" id="util-cores-q" class="util-q" placeholder="Search cores…" aria-label="Search non-arcade cores"><label class="util-selectall" title="Select every installed core with an update"><input id="util-cores-select-all" type="checkbox"> Updates</label><button id="util-cores-update-all" class="util-updateall" type="button" disabled>Update selected</button><button id="util-cores-refresh" class="util-refresh" type="button">Refresh</button></div>
           </div>
           <p id="util-cores-status" class="util-status" role="status"></p>
           <div id="util-cores-list" class="util-list"></div>
@@ -8099,7 +8114,7 @@ refreshCardUI();
 // until corrections load (2026-12-20).
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-22 02:02";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-22 02:16";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
 // The version used to live only in the Games table Screenshot header:
 // invisible in the Cores view, in grid mode, and with the Screenshot
 // column hidden (Syl, 2026-12-16: "je vois plus le numéro de version").
@@ -20780,6 +20795,124 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     try { await installCoreVersion(pid, core, rel.v, rel.url, true); }
     catch (e) { barProg.done(); batchLog("Could not reinstall " + core.coreId + ": " + e.message, "err"); askAlert("The core was not reinstalled.\n\n" + e.message); }
   }
+
+  // Utilities non-arcade cores (admin prototype, Syl, 2026-12-22):
+  // install or update one Library core by exact core id. The core
+  // folder is rewritten; Assets and Presets only gain missing files,
+  // and platform JSONs/images are only added when absent, so user
+  // ROMs, BIOS files, settings and platform names/images survive.
+  // Sibling cores in a shared zip, Settings/, Saves/, Memories/
+  // and System/ are never written.
+  async function installUtilityCore(core, onProgress){
+    if (!SD) throw new Error("mount your SD card first");
+    if (!core || !core.coreId || !core.url)
+      throw new Error("no downloadable Library release for " + ((core && core.coreId) || "this core"));
+    showBar();
+    const progress = (frac, text) => {
+      barProg.update(frac, text);
+      if (onProgress) onProgress(text);
+    };
+    let files;
+    try {
+      files = await unzip(await fetchZipBytes(core.url, (loaded, total) =>
+        progress(total ? loaded / total : null,
+          "Downloading " + core.coreId + "… " + fmtMB(loaded) +
+          (total ? " / " + fmtMB(total) : ""))));
+    } catch (e) {
+      barProg.done();
+      throw new Error("download failed for " + core.coreId + ": " + e.message);
+    }
+    const entries = [...files]
+      .map(([path, data]) => [String(path).replace(/^\.\//, ""), data])
+      .filter(([path]) => path && !path.startsWith("/") &&
+        !path.split("/").includes("..") && !path.startsWith("__MACOSX/") &&
+        !path.split("/").pop().startsWith("._") &&
+        path.split("/").pop() !== ".DS_Store");
+    const wanted = core.coreId.toLowerCase();
+    const ownHit = entries.find(([path]) => {
+      const m = path.match(/^Cores\/([^/]+)\/core\.json$/i);
+      return m && m[1].toLowerCase() === wanted;
+    });
+    if (!ownHit){
+      barProg.done();
+      throw new Error("the " + core.coreId + " release does not contain Cores/" +
+        core.coreId + "/core.json");
+    }
+    const zipFolder = ownHit[0].split("/")[1];
+    const zipPrefix = "Cores/" + zipFolder + "/";
+    let cardFolder = zipFolder;
+    const coresDir = await getDir(SD, ["Cores"], false);
+    if (coresDir){
+      for await (const h of coresDir.values())
+        if (h.kind === "directory" && h.name.toLowerCase() === wanted){
+          cardFolder = h.name; break;
+        }
+    }
+    const already = await coreState(core.coreId);
+    const pids = new Set((core.pids || []).map(x => String(x).toLowerCase()));
+    const declaredPlatform = path => {
+      if (!pids.size) return true;
+      const m = path.match(/^Platforms\/(?:_images\/)?([^/]+)\.(?:json|bin)$/i);
+      return !!m && pids.has(m[1].toLowerCase());
+    };
+    const exists = async path => {
+      const parts = path.split("/");
+      const dir = await getDir(SD, parts.slice(0, -1), false);
+      return !!(dir && await getFileH(dir, parts[parts.length - 1]));
+    };
+    const todo = [];
+    let skipped = 0;
+    for (const [path, data] of entries){
+      if (/^Cores\//i.test(path)){
+        if (path.toLowerCase().startsWith(zipPrefix.toLowerCase()))
+          todo.push(["Cores/" + cardFolder + "/" + path.slice(zipPrefix.length), data]);
+        else skipped++;
+      } else if (/^Platforms\/(?:_images\/[^/]+\.bin|[^/]+\.json)$/i.test(path)){
+        if (declaredPlatform(path) && !(await exists(path))) todo.push([path, data]);
+        else skipped++;
+      } else if (/^(Assets|Presets)\//i.test(path)){
+        if (!(await exists(path))) todo.push([path, data]);
+        else skipped++;
+      } else skipped++;
+    }
+    if (!todo.some(([path]) => path.toLowerCase() ===
+        ("Cores/" + cardFolder + "/core.json").toLowerCase())){
+      barProg.done();
+      throw new Error("no core files in the " + core.coreId + " release");
+    }
+    let n = 0;
+    try {
+      for (const [path, data] of todo){
+        await writeFile(SD, path.split("/"), data); n++;
+        progress(n / todo.length,
+          "Writing files " + n + "/" + todo.length + " — " + core.coreId);
+      }
+    } catch (e) {
+      barProg.done();
+      throw new Error("write failed for " + core.coreId + ": " + e.message);
+    }
+    const coreDir = await getDir(SD, ["Cores", cardFolder], false);
+    const coreFh = coreDir ? await getFileH(coreDir, "core.json") : null;
+    if (!coreFh){
+      barProg.done();
+      throw new Error(core.coreId + " was written but its core.json could not be read back");
+    }
+    let installedVersion = core.version || "";
+    try {
+      const doc = JSON.parse(await (await coreFh.getFile()).text());
+      installedVersion = ((doc.core || {}).metadata || {}).version || installedVersion;
+    } catch (e) {}
+    barProg.done();
+    noteCoreVersion(core.coreId, installedVersion);
+    if (typeof markCardDirty === "function") markCardDirty();
+    batchLog("✓ " + core.coreId + " " + installedVersion +
+      (already ? " updated" : " installed") + " (" + n + " files" +
+      (skipped ? "; " + skipped + " existing or unrelated file(s) kept" : "") + ").", "ok");
+    refreshCvBtns(); refreshRowStates();
+    if (typeof renderCoreOpts === "function") renderCoreOpts();
+    return { installedVersion, written:n, skipped, updated:already };
+  }
+  window.pilotUtilityCoreInstall = installUtilityCore;
   const histNotesCache = new Map();
   async function releaseNotes(url){
     const m = String(url || "").match(/^https:\/\/github\.com\/([^/]+)\/([^/]+)\/releases\/download\/([^/]+)\//);
@@ -23325,10 +23458,12 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     if(blob) downloadBlob(blob,item.name.replace(/\.png$/i,"")+"-corrected.png");
   }
 
-  const utilState = { tab:"cores", cores:[], coresQuery:"", coresLoadedRoot:undefined,
-    coresLoading:false, coresToken:0, saves:[], savesQuery:"",
-    savesLoadedRoot:undefined, savesLoading:false, savesToken:0,
-    platformLibrary:null };
+  const utilState = { tab:"cores", cores:[], coresQuery:"", coresFilter:"all",
+    coresLoadedRoot:undefined, coresLoading:false, coresBusy:false, coresToken:0,
+    coresSelected:new Set(), coresKnownUpdates:new Set(),
+    coresSelectionReady:false, coresStatus:"", coresRootMounted:false,
+    saves:[], savesQuery:"", savesLoadedRoot:undefined, savesLoading:false,
+    savesToken:0 };
   const cardRoot = () => typeof window.pilotScreenshotCard === "function" ?
     window.pilotScreenshotCard() : null;
   function fmtBytes(n){
@@ -23339,123 +23474,367 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   }
   function utilEsc(s){
     return typeof esc === "function" ? esc(s) : String(s || "")
-      .replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+      .replace(/[&<>\"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   }
   async function catalogueCores(){
     if(typeof ensureCores === "function" && (typeof CORES === "undefined" || !CORES))
       await new Promise(resolve=>ensureCores(resolve));
     return (typeof CORES !== "undefined" && CORES) ? CORES : {};
   }
-  async function platformLibrary(){
-    if(utilState.platformLibrary) return utilState.platformLibrary;
-    try{
-      const r=await fetch("https://openfpga-library.github.io/analogue-pocket/api/v3/platforms.json");
-      const d=r.ok ? await r.json() : {};
-      utilState.platformLibrary=new Map((d.data || [])
-        .map(p=>[String(p.id || "").toLowerCase(),p]));
-    }catch(e){ utilState.platformLibrary=new Map(); }
-    return utilState.platformLibrary;
+  async function fetchLibraryJson(name){
+    const r=await fetch("https://openfpga-library.github.io/analogue-pocket/api/v3/" +
+      name + ".json", { cache:"no-cache" });
+    if(!r.ok) throw new Error(name + " HTTP " + r.status);
+    const d=await r.json();
+    return Array.isArray(d) ? d : (d.data || []);
+  }
+  const normVersion = v => String(v || "").trim().replace(/^v/i, "");
+  function coreHasUpdate(c){
+    return !!(c.installed && c.url && c.latestVersion &&
+      normVersion(c.installedVersion) !== normVersion(c.latestVersion));
+  }
+  function selectedCoreUpdates(){
+    return utilState.cores.filter(c =>
+      coreHasUpdate(c) && utilState.coresSelected.has(c.coreId.toLowerCase()));
+  }
+  function setUtilitiesCoresStatus(msg){
+    utilState.coresStatus=msg || "";
+    const status=$id("util-cores-status");
+    if(status) status.textContent=utilState.coresStatus;
+  }
+  function syncUtilitiesCoreTools(){
+    const updates=utilState.cores.filter(coreHasUpdate);
+    const selected=selectedCoreUpdates();
+    const updateBtn=$id("util-cores-update-all");
+    if(updateBtn){
+      updateBtn.textContent=utilState.coresBusy ? "Updating…" :
+        "Update selected" + (selected.length ? " (" + selected.length + ")" : "");
+      updateBtn.disabled=utilState.coresBusy || utilState.coresLoading ||
+        !utilState.coresRootMounted || !selected.length;
+      updateBtn.title=utilState.coresRootMounted ?
+        "Download and install the selected non-arcade core updates" :
+        "Mount your SD card to update installed cores";
+    }
+    const selectAll=$id("util-cores-select-all");
+    if(selectAll){
+      selectAll.checked=!!updates.length && selected.length===updates.length;
+      selectAll.indeterminate=!!selected.length && selected.length<updates.length;
+      selectAll.disabled=utilState.coresBusy || utilState.coresLoading || !updates.length;
+    }
+    const refresh=$id("util-cores-refresh");
+    if(refresh) refresh.disabled=utilState.coresBusy || utilState.coresLoading;
+    const filter=$id("util-cores-filter");
+    if(filter) filter.disabled=utilState.coresBusy || utilState.coresLoading;
   }
   function renderUtilitiesCores(){
     const list=$id("util-cores-list"), count=$id("util-cores-count");
     if(!list) return;
     const q=norm(utilState.coresQuery);
-    const shown=utilState.cores.filter(c=>!q || norm([
-      c.title,c.coreId,c.author,c.version,c.category,c.platforms.join(" "),c.description
-    ].join(" ")).includes(q));
+    const shown=utilState.cores.filter(c=>{
+      if(utilState.coresFilter==="installed" && !c.installed) return false;
+      if(utilState.coresFilter==="updates" && !coreHasUpdate(c)) return false;
+      if(utilState.coresFilter==="notinstalled" && c.installed) return false;
+      return !q || norm([
+        c.title,c.coreId,c.author,c.shortname,c.installedVersion,c.latestVersion,
+        c.category,c.platforms.join(" "),c.pids.join(" "),c.description,
+        c.installed ? "installed" : "not installed",
+        coreHasUpdate(c) ? "update available" : ""
+      ].join(" ")).includes(q);
+    });
+    const installed=utilState.cores.filter(c=>c.installed).length;
+    const updates=utilState.cores.filter(coreHasUpdate).length;
     if(count) count.textContent=utilState.cores.length ?
-      shown.length + " of " + utilState.cores.length + " cores" : "";
+      shown.length + " of " + utilState.cores.length + " cores · " +
+      installed + " installed · " + updates + " update" + (updates===1 ? "" : "s") : "";
     const badge=$id("util-count-cores");
     if(badge) badge.textContent=utilState.cores.length ? String(utilState.cores.length) : "";
-    list.innerHTML=shown.map(c=>'<article class="util-row"><h4>'+utilEsc(c.title)+'</h4>'+
-      '<div class="util-meta">'+utilEsc([c.coreId,c.version ? "Version " + c.version : "",
-        c.category,c.platforms.join(", ")].filter(Boolean).join(" · "))+'</div>'+
-      (c.description ? '<p class="util-desc">'+utilEsc(c.description)+'</p>' : "")+
-      '</article>').join("");
+    list.innerHTML="";
+    for(const c of shown){
+      const row=document.createElement("article");
+      row.className="util-row"; row.dataset.coreId=c.coreId;
+      const head=document.createElement("div"); head.className="util-core-head";
+      if(coreHasUpdate(c)){
+        const cb=document.createElement("input");
+        cb.type="checkbox"; cb.dataset.coreSelect=c.coreId;
+        cb.checked=utilState.coresSelected.has(c.coreId.toLowerCase());
+        cb.disabled=utilState.coresBusy || !!c.busy;
+        cb.setAttribute("aria-label","Select " + c.coreId + " for batch update");
+        head.appendChild(cb);
+      }
+      const title=document.createElement("h4"); title.textContent=c.title;
+      const badgeEl=document.createElement("span");
+      const update=coreHasUpdate(c);
+      badgeEl.className="util-badge" + (update ? " update" : c.installed ? " installed" : "");
+      badgeEl.textContent=c.busy ? "Working…" : update ? "Update available" :
+        c.installed ? "Installed" : utilState.coresRootMounted ? "Not installed" : "Library";
+      head.append(title,badgeEl);
+      const meta=document.createElement("div"); meta.className="util-meta";
+      meta.textContent=[c.coreId,c.category,c.platforms.join(", ")].filter(Boolean).join(" · ");
+      const versions=document.createElement("div"); versions.className="util-meta";
+      versions.textContent=[
+        c.installed ? "Installed " + (c.installedVersion || "version unknown") :
+          utilState.coresRootMounted ? "Not installed" : "Installed state unknown",
+        c.latestVersion ? "Latest " + c.latestVersion +
+          (c.releaseDate ? " (" + c.releaseDate + ")" : "") : "No Library release",
+        c.requiresLicense ? "License required" : "",
+        c.installedOnly ? "Not in the Library catalogue" : ""
+      ].filter(Boolean).join(" · ");
+      row.append(head,meta,versions);
+      if(c.description){
+        const desc=document.createElement("p"); desc.className="util-desc";
+        desc.textContent=c.description; row.appendChild(desc);
+      }
+      const result=document.createElement("div");
+      result.className="util-result"; result.dataset.coreResult=c.coreId;
+      result.textContent=c.result || "";
+      row.appendChild(result);
+      if(c.url && (!c.installed || update)){
+        const actions=document.createElement("div"); actions.className="util-actions";
+        const btn=document.createElement("button");
+        btn.type="button"; btn.dataset.coreAction=c.coreId;
+        btn.textContent=c.busy ? "Working…" : update ? "Update" : "Install";
+        btn.disabled=utilState.coresBusy || !!c.busy || !utilState.coresRootMounted;
+        btn.title=utilState.coresRootMounted ?
+          (update ? "Update " : "Install ") + c.coreId + " " + c.latestVersion :
+          "Mount your SD card to " + (update ? "update" : "install") + " this core";
+        actions.appendChild(btn); row.appendChild(actions);
+      }
+      list.appendChild(row);
+    }
     const status=$id("util-cores-status");
-    if(status && utilState.cores.length)
-      status.textContent=shown.length ? "" : "No non-arcade cores match this search.";
+    if(status) status.textContent=utilState.cores.length && !shown.length ?
+      "No non-arcade cores match this filter or search." : utilState.coresStatus;
+    syncUtilitiesCoreTools();
   }
   async function loadUtilitiesCores(){
-    if(!canShow()) return;
+    if(!canShow() || utilState.coresBusy) return;
     const loadId=++utilState.coresToken;
-    const refresh=$id("util-cores-refresh"), status=$id("util-cores-status");
     const root=cardRoot();
-    utilState.coresLoading=true; if(refresh) refresh.disabled=true;
-    utilState.cores=[]; renderUtilitiesCores();
+    utilState.coresRootMounted=!!root;
+    utilState.coresLoading=true;
+    setUtilitiesCoresStatus("Reading the Library catalogue" +
+      (root ? " and installed cores from the SD card…" : "…"));
+    renderUtilitiesCores();
     try{
-      if(!root){
-        if(status) status.textContent="Mount your SD card to see its non-arcade cores.";
-        return;
-      }
-      if(status) status.textContent="Reading installed cores from the SD card…";
-      const [catalogue,library]=await Promise.all([catalogueCores(),platformLibrary()]);
+      const [catalogue,libraryResult,platformResult]=await Promise.all([
+        catalogueCores(),
+        fetchLibraryJson("cores").then(data=>({data}),error=>({error})),
+        fetchLibraryJson("platforms").then(data=>({data}),error=>({error})),
+      ]);
+      if(loadId!==utilState.coresToken) return;
       const arcadeIds=new Set();
       for(const info of Object.values(catalogue))
         for(const c of (info.cs || [])) arcadeIds.add(String(c.i || "").toLowerCase());
-      const coresDir=await childDir(root,"Cores");
-      if(loadId!==utilState.coresToken) return;
-      if(!coresDir){
-        if(status) status.textContent="No Cores folder was found on this SD card.";
-        return;
-      }
-      const platformsDir=await childDir(root,"Platforms");
-      const cardPlatforms=new Map();
-      if(platformsDir){
-        try{
-          for await(const h of platformsDir.values()){
-            if(h.kind!=="file" || !/\.json$/i.test(h.name)) continue;
+      const library=platformResult.data ?
+        new Map(platformResult.data.map(p=>[String(p.id || "").toLowerCase(),p])) :
+        new Map();
+      const catalogueError=libraryResult.error || platformResult.error || null;
+
+      const installedById=new Map();
+      if(root){
+        const cardPlatforms=new Map();
+        const platformsDir=await childDir(root,"Platforms");
+        if(platformsDir){
+          try{
+            for await(const h of platformsDir.values()){
+              if(h.kind!=="file" || !/\.json$/i.test(h.name)) continue;
+              try{
+                const doc=JSON.parse(await (await h.getFile()).text());
+                cardPlatforms.set(h.name.replace(/\.json$/i,"").toLowerCase(),
+                  doc.platform || doc);
+              }catch(e){}
+            }
+          }catch(e){}
+        }
+        const coresDir=await childDir(root,"Cores");
+        if(coresDir){
+          for await(const h of coresDir.values()){
+            if(loadId!==utilState.coresToken) return;
+            if(h.kind!=="directory" || h.name.startsWith("._")) continue;
+            const fh=await childFile(h,"core.json");
+            if(!fh) continue;
+            let meta={};
             try{
-              const doc=JSON.parse(await (await h.getFile()).text());
-              cardPlatforms.set(h.name.replace(/\.json$/i,"").toLowerCase(),doc.platform || doc);
+              const doc=JSON.parse(await (await fh.getFile()).text());
+              meta=((doc.core || {}).metadata) || {};
             }catch(e){}
+            const author=cleanField(meta.author || h.name.split(".")[0]);
+            const shortname=cleanField(meta.shortname ||
+              h.name.split(".").slice(1).join("."));
+            const coreId=author && shortname ? author + "." + shortname : h.name;
+            if(arcadeIds.has(h.name.toLowerCase()) ||
+               arcadeIds.has(coreId.toLowerCase())) continue;
+            const pids=(meta.platform_ids || [])
+              .map(x=>String(x).toLowerCase()).filter(Boolean);
+            const infos=pids.map(pid=>cardPlatforms.get(pid) || library.get(pid))
+              .filter(Boolean);
+            const categories=[...new Set(infos
+              .map(p=>cleanField(p.category)).filter(Boolean))];
+            if(categories.some(c=>/^arcade( multi)?$/i.test(c))) continue;
+            const platformNames=[...new Set(infos
+              .map(p=>cleanField(p.name)).filter(Boolean))];
+            installedById.set(coreId.toLowerCase(),{
+              title:platformNames[0] || shortname || h.name,
+              coreId, author, shortname, installed:true,
+              installedVersion:cleanField(meta.version), pids,
+              category:categories.join(" / ") || "Other",
+              platforms:platformNames.length ? platformNames : pids,
+              description:cleanField(meta.description),
+            });
           }
-        }catch(e){}
-      }
-      const found=[];
-      for await(const h of coresDir.values()){
-        if(loadId!==utilState.coresToken) return;
-        if(h.kind!=="directory" || h.name.startsWith("._")) continue;
-        const fh=await childFile(h,"core.json");
-        if(!fh) continue;
-        let meta={};
-        try{
-          const doc=JSON.parse(await (await fh.getFile()).text());
-          meta=((doc.core || {}).metadata) || {};
-        }catch(e){}
-        const author=cleanField(meta.author || h.name.split(".")[0]);
-        const shortname=cleanField(meta.shortname || h.name.split(".").slice(1).join("."));
-        const coreId=author && shortname ? author + "." + shortname : h.name;
-        if(arcadeIds.has(h.name.toLowerCase()) || arcadeIds.has(coreId.toLowerCase())) continue;
-        const pids=(meta.platform_ids || []).map(x=>String(x).toLowerCase()).filter(Boolean);
-        const infos=pids.map(pid=>cardPlatforms.get(pid) || library.get(pid)).filter(Boolean);
-        const categories=[...new Set(infos.map(p=>cleanField(p.category)).filter(Boolean))];
-        if(categories.some(c=>/^arcade( multi)?$/i.test(c))) continue;
-        const platformNames=[...new Set(infos.map(p=>cleanField(p.name)).filter(Boolean))];
-        found.push({
-          title:platformNames[0] || shortname || h.name,
-          coreId, author, version:cleanField(meta.version),
-          category:categories.join(" / ") || "Other",
-          platforms:platformNames.length ? platformNames : pids,
-          description:cleanField(meta.description),
-        });
+        }
       }
       if(loadId!==utilState.coresToken) return;
-      found.sort((a,b)=>a.category.localeCompare(b.category) ||
+
+      const byId=new Map();
+      // Library placeholders with no platform and no release: these
+      // three are known arcade cores, while defgenx.Atari ST is a
+      // genuine non-arcade entry and stays in the full list.
+      const arcadePlaceholders=new Set([
+        "emdav & finn2k1.wolfunit+",
+        "bazset.asuka shooters",
+        "m4chanic.pocketvgm arcade",
+      ]);
+      if(!catalogueError){
+        for(const c of libraryResult.data || []){
+          const coreId=cleanField(c.id);
+          const key=coreId.toLowerCase();
+          if(!coreId || arcadeIds.has(key) || arcadePlaceholders.has(key)) continue;
+          const rel=(c.releases || [])[0] || {};
+          const meta=((rel.core || {}).metadata) || {};
+          const pids=(meta.platform_ids || [])
+            .map(x=>String(x).toLowerCase()).filter(Boolean);
+          const infos=pids.map(pid=>library.get(pid)).filter(Boolean);
+          const categories=[...new Set(infos
+            .map(p=>cleanField(p.category)).filter(Boolean))];
+          if(categories.some(cat=>/^arcade( multi)?$/i.test(cat))) continue;
+          const author=coreId.split(".")[0];
+          const shortname=coreId.split(".").slice(1).join(".") || coreId;
+          const platformNames=[...new Set(infos
+            .map(p=>cleanField(p.name)).filter(Boolean))];
+          byId.set(key,{
+            title:platformNames[0] || shortname,
+            coreId, author, shortname, installed:false, installedVersion:"",
+            latestVersion:cleanField(meta.version),
+            releaseDate:cleanField(meta.date_release),
+            url:rel.download_url || "", requiresLicense:!!rel.requires_license,
+            pids, category:categories.join(" / ") || "Other",
+            platforms:platformNames.length ? platformNames : pids,
+            description:"", result:"", busy:false,
+          });
+        }
+      }
+      for(const [key,installed] of installedById){
+        const entry=byId.get(key);
+        if(entry){
+          entry.installed=true;
+          entry.installedVersion=installed.installedVersion;
+          entry.description=installed.description || entry.description;
+          if(entry.category==="Other" && installed.category!=="Other")
+            entry.category=installed.category;
+          if(!entry.platforms.length) entry.platforms=installed.platforms;
+          if(!entry.pids.length) entry.pids=installed.pids;
+        }else{
+          byId.set(key,{...installed,latestVersion:"",releaseDate:"",url:"",
+            requiresLicense:false,installedOnly:true,result:"",busy:false});
+        }
+      }
+      const found=[...byId.values()];
+      const rank=c=>coreHasUpdate(c) ? 0 : c.installed ? 1 : 2;
+      found.sort((a,b)=>rank(a)-rank(b) ||
+        a.category.localeCompare(b.category) ||
         a.title.localeCompare(b.title) || a.coreId.localeCompare(b.coreId));
+      const updateIds=new Set(found.filter(coreHasUpdate)
+        .map(c=>c.coreId.toLowerCase()));
+      if(!utilState.coresSelectionReady){
+        utilState.coresSelected=new Set(updateIds);
+        utilState.coresSelectionReady=true;
+      }else{
+        utilState.coresSelected=new Set([...utilState.coresSelected]
+          .filter(id=>updateIds.has(id)));
+        for(const id of updateIds)
+          if(!utilState.coresKnownUpdates.has(id)) utilState.coresSelected.add(id);
+      }
+      utilState.coresKnownUpdates=updateIds;
       utilState.cores=found;
-      if(status) status.textContent=found.length ? "" :
-        "No non-arcade cores are installed on this SD card.";
+      const installedCount=found.filter(c=>c.installed).length;
+      const updateCount=found.filter(coreHasUpdate).length;
+      if(catalogueError){
+        setUtilitiesCoresStatus("The Library catalogue could not be read (" +
+          catalogueError.message + "). " + (root ?
+            "Showing installed non-arcade cores only." :
+            "Mount your SD card to see installed non-arcade cores."));
+      }else if(!root){
+        setUtilitiesCoresStatus("Showing the full Library catalogue. " +
+          "Mount your SD card to see installed cores and update them.");
+      }else{
+        setUtilitiesCoresStatus(installedCount + " installed · " +
+          updateCount + " update" + (updateCount===1 ? "" : "s") +
+          " available · " + (found.length-installedCount) + " not installed.");
+      }
       renderUtilitiesCores();
     }catch(e){
-      if(loadId===utilState.coresToken && status)
-        status.textContent="The installed cores could not be read from this SD card.";
+      if(loadId===utilState.coresToken)
+        setUtilitiesCoresStatus("The non-arcade cores could not be read: " + e.message);
     }finally{
       if(loadId===utilState.coresToken){
         utilState.coresLoadedRoot=root;
-        utilState.coresLoading=false; if(refresh) refresh.disabled=false;
+        utilState.coresLoading=false;
+        renderUtilitiesCores();
       }
     }
+  }
+  async function runUtilitiesCoreOperations(cores){
+    if(utilState.coresBusy || !cores.length) return;
+    if(!cardRoot()){
+      setUtilitiesCoresStatus("Mount your SD card to install or update cores.");
+      renderUtilitiesCores(); return;
+    }
+    if(typeof window.pilotUtilityCoreInstall !== "function"){
+      setUtilitiesCoresStatus("Core installation is not available in this browser session.");
+      renderUtilitiesCores(); return;
+    }
+    utilState.coresBusy=true;
+    let ok=0; const failed=[];
+    setUtilitiesCoresStatus((cores.length===1 ? "Working on " : "Updating ") +
+      cores.length + " core" + (cores.length===1 ? "" : "s") + "…");
+    renderUtilitiesCores();
+    for(let i=0;i<cores.length;i++){
+      const c=cores[i];
+      const wasInstalled=c.installed;
+      c.busy=true; c.result=(wasInstalled ? "Updating to " : "Installing ") +
+        c.latestVersion + " (" + (i+1) + "/" + cores.length + ")…";
+      renderUtilitiesCores();
+      try{
+        const result=await window.pilotUtilityCoreInstall({
+          coreId:c.coreId, url:c.url, version:c.latestVersion, pids:c.pids,
+        }, text=>{
+          c.result=text;
+          const el=document.querySelector(
+            '[data-core-result="' + CSS.escape(c.coreId) + '"]');
+          if(el) el.textContent=text;
+        });
+        c.installed=true;
+        c.installedVersion=result.installedVersion || c.latestVersion;
+        c.result=(wasInstalled ? "Updated to " : "Installed ") +
+          c.installedVersion + " (" + result.written + " files written" +
+          (result.skipped ? ", " + result.skipped + " kept" : "") + ").";
+        utilState.coresSelected.delete(c.coreId.toLowerCase());
+        ok++;
+      }catch(e){
+        c.result="Failed: " + e.message;
+        failed.push(c.coreId + " (" + e.message + ")");
+      }
+      c.busy=false;
+      renderUtilitiesCores();
+    }
+    utilState.coresBusy=false;
+    utilState.coresKnownUpdates=new Set(utilState.cores.filter(coreHasUpdate)
+      .map(c=>c.coreId.toLowerCase()));
+    setUtilitiesCoresStatus("✓ " + ok + "/" + cores.length + " core" +
+      (cores.length===1 ? "" : "s") + " done." +
+      (failed.length ? " Failed: " + failed.join(", ") + "." : ""));
+    renderUtilitiesCores();
   }
   function renderSaveStates(){
     const list=$id("util-saves-list"), count=$id("util-saves-count");
@@ -23645,6 +24024,30 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     if(e.target===$id("utilities")) closeUtilities(); });
   $id("util-cores-q").addEventListener("input",e=>{
     utilState.coresQuery=e.target.value; renderUtilitiesCores(); });
+  $id("util-cores-filter").addEventListener("change",e=>{
+    utilState.coresFilter=e.target.value; renderUtilitiesCores(); });
+  $id("util-cores-select-all").addEventListener("change",e=>{
+    utilState.coresSelected=e.target.checked ?
+      new Set(utilState.cores.filter(coreHasUpdate)
+        .map(c=>c.coreId.toLowerCase())) : new Set();
+    renderUtilitiesCores();
+  });
+  $id("util-cores-update-all").addEventListener("click",()=>
+    runUtilitiesCoreOperations(selectedCoreUpdates()));
+  $id("util-cores-list").addEventListener("change",e=>{
+    const cb=e.target.closest("[data-core-select]");
+    if(!cb) return;
+    const key=cb.dataset.coreSelect.toLowerCase();
+    if(cb.checked) utilState.coresSelected.add(key);
+    else utilState.coresSelected.delete(key);
+    syncUtilitiesCoreTools();
+  });
+  $id("util-cores-list").addEventListener("click",e=>{
+    const btn=e.target.closest("[data-core-action]");
+    if(!btn || btn.disabled) return;
+    const core=utilState.cores.find(c=>c.coreId===btn.dataset.coreAction);
+    if(core) runUtilitiesCoreOperations([core]);
+  });
   $id("util-cores-refresh").addEventListener("click",loadUtilitiesCores);
   $id("util-saves-q").addEventListener("input",e=>{
     utilState.savesQuery=e.target.value; renderSaveStates(); });
