@@ -1195,6 +1195,61 @@
      keep no empty action block. */
   body.no-fsa .pilot-rowact:not(.pilot-rowact-opts),body.no-fsa .pilot-cvbox{display:none!important}
   body.no-fsa .pilot-rowact .pilot-installed,body.no-fsa .pilot-rowact .pilot-rowbtn{display:none!important}
+
+  /* Screenshots gallery prototype (admin only, Syl, 2026-12-22):
+     read-only view of Memories/Screenshots on the mounted SD card.
+     Nothing is uploaded, cached or written back to the card. */
+  #shotview{grid-area:main;padding:0 0 34px;min-width:0}
+  #shotview[hidden],.secswitch-toolbar button[hidden]{display:none!important}
+  #shot-toolbar{position:sticky;top:0;z-index:35;display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:var(--bg);min-height:54px;box-sizing:border-box;border-bottom:1px solid var(--line);margin:0 0 14px;padding:8px 0}
+  #shot-toolbar .count{margin:0;white-space:nowrap}
+  #shot-qwrap{flex:1 1 220px;max-width:420px;min-width:160px}
+  #shot-q{width:100%;height:29px;box-sizing:border-box;padding:0 9px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--text);font:inherit;font-size:13.5px}
+  #shot-sort{height:29px;box-sizing:border-box;border:1px solid var(--line);border-radius:8px;background:var(--panel2);color:var(--text);font:inherit;font-size:13px;padding:0 7px}
+  #shot-refresh{height:29px;box-sizing:border-box;border:1px solid var(--line);border-radius:8px;background:var(--panel2);color:var(--muted);cursor:pointer;font:inherit;font-size:13px;padding:0 11px}
+  #shot-refresh:hover:not(:disabled){color:var(--text);border-color:var(--muted)}
+  #shot-refresh:disabled{opacity:.45;cursor:default}
+  #shot-status{color:var(--muted);font-size:13.5px;margin:0 0 14px}
+  #shot-status:empty{display:none}
+  #shot-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+  .shot-card{display:flex;flex-direction:column;gap:0;background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden;color:var(--text);font:inherit;text-align:left;padding:0;cursor:pointer;min-width:0}
+  .shot-card:hover{border-color:var(--accent)}
+  .shot-card:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .shot-thumb{position:relative;display:flex;align-items:center;justify-content:center;background:#000;aspect-ratio:4/3;overflow:hidden;flex:none}
+  .shot-thumb img{width:100%;height:100%;object-fit:fill;image-rendering:pixelated;display:block}
+  .shot-thumb img.shot-black{filter:brightness(0)}
+  .shot-mature{position:absolute;left:7px;bottom:7px;background:#c92a2a;color:#fff;font-size:10px;font-weight:700;letter-spacing:.06em;padding:2px 6px;border-radius:4px}
+  .shot-body{display:flex;flex-direction:column;gap:2px;padding:9px 11px 11px;min-width:0}
+  .shot-title{font-weight:600;font-size:14.5px;line-height:1.3;overflow-wrap:anywhere}
+  .shot-meta{color:var(--muted);font-size:12.5px;line-height:1.4;overflow-wrap:anywhere}
+  #shot-detail{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.88);display:flex;align-items:center;justify-content:center;padding:52px 28px 28px}
+  #shot-detail[hidden]{display:none}
+  .shot-detail-card{position:relative;width:min(980px,calc(100vw - 56px));max-height:calc(100dvh - 80px);overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;box-sizing:border-box;box-shadow:0 18px 50px rgba(0,0,0,.55)}
+  #shot-detail-close{position:absolute;top:8px;right:8px;z-index:2;width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--panel2);color:var(--text);cursor:pointer;font-size:20px;line-height:1}
+  .shot-detail-head{display:flex;align-items:flex-start;gap:12px;padding-right:42px}
+  .shot-detail-head h2{font-size:22px;line-height:1.25;margin:0;overflow-wrap:anywhere}
+  .shot-detail-sub{color:var(--muted);font-size:13px;margin-top:3px;overflow-wrap:anywhere}
+  .shot-detail-media{display:flex;align-items:center;justify-content:center;background:#000;border-radius:8px;margin:14px 0;overflow:hidden}
+  .shot-detail-media img{display:block;width:100%;height:auto;max-height:62dvh;object-fit:fill;image-rendering:pixelated}
+  .shot-detail-meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px 18px;font-size:13px;margin:12px 0}
+  .shot-detail-meta dt{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.06em}
+  .shot-detail-meta dd{margin:2px 0 0;overflow-wrap:anywhere}
+  .shot-detail-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:14px}
+  .shot-detail-actions button{border:1px solid var(--line);border-radius:8px;background:var(--panel2);color:var(--text);cursor:pointer;font:inherit;font-size:13px;padding:7px 12px}
+  .shot-detail-actions button:hover:not(:disabled){border-color:var(--accent)}
+  .shot-detail-actions button:disabled{opacity:.45;cursor:default}
+  .shot-mode{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--panel2)}
+  .shot-mode button{border:0;border-radius:0;background:transparent;color:var(--muted)}
+  .shot-mode button.on{background:var(--accent);color:#fff;font-weight:600}
+  .shot-spacer{flex:1}
+  @media (max-width:860px){
+    #shotview{padding-bottom:24px}
+    #shot-grid{grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:10px}
+    #shot-detail{padding:52px 12px 12px}
+    .shot-detail-card{width:calc(100vw - 24px);max-height:calc(100dvh - 64px);padding:12px}
+    .shot-detail-head h2{font-size:19px}
+    #shot-qwrap{order:2;flex-basis:100%;max-width:none}
+  }
 </style>
 </head>
 <body>
@@ -1325,7 +1380,7 @@
       <p id="coreauthor" hidden></p>
       <p id="listdesc" hidden></p>
     </div>
-    <div id="toolbar"><button id="sbtoggle" type="button" title="Hide filters" aria-label="Hide filters" aria-expanded="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="9.5" y1="4" x2="9.5" y2="20"/></svg></button><div class="titleswitch secswitch-toolbar" role="group" aria-label="Site section"><button type="button" data-sec="games" class="on">Games</button><button type="button" data-sec="cores">Cores</button></div><button id="corebackbtn" type="button" title="Back to all games" hidden>&#8592; Back</button><span id="countbar" class="count"></span><span class="listmenuwrap"><button id="listmenu-btn" type="button" title="Lists" aria-label="Lists">Lists ▾</button><div id="listmenu" hidden></div></span><button id="coresbtn" type="button" title="Browse all cores" hidden>Cores</button><select id="sortsel" title="Sort by"><option value="" disabled>Sort by…</option><option value="added">Added</option><option value="updated">Updated</option><option value="title">Name</option><option value="year">Year</option><option value="installed" id="sort-installed" hidden>Installed</option></select><span id="qwrap"><button id="qbtn" type="button" title="Search" aria-label="Search" aria-expanded="false"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="21" y2="21"/></svg></button><span id="qpop"><input type="search" id="q" placeholder="Title or MAME set (e.g. sf2ce)…" aria-label="Search"></span></span><div class="viewswitch" role="group" aria-label="View mode"><button type="button" data-view="table" class="on" title="Table view" aria-label="Table view"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="3" y1="9.5" x2="21" y2="9.5"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="9" y1="9.5" x2="9" y2="20"/></svg></button><button type="button" data-view="grid" title="Grid view" aria-label="Grid view"><svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg></button></div>
+    <div id="toolbar"><button id="sbtoggle" type="button" title="Hide filters" aria-label="Hide filters" aria-expanded="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="9.5" y1="4" x2="9.5" y2="20"/></svg></button><div class="titleswitch secswitch-toolbar" role="group" aria-label="Site section"><button type="button" data-sec="games" class="on">Games</button><button type="button" data-sec="cores">Cores</button><button type="button" data-sec="screenshots" hidden>Screenshots</button></div><button id="corebackbtn" type="button" title="Back to all games" hidden>&#8592; Back</button><span id="countbar" class="count"></span><span class="listmenuwrap"><button id="listmenu-btn" type="button" title="Lists" aria-label="Lists">Lists ▾</button><div id="listmenu" hidden></div></span><button id="coresbtn" type="button" title="Browse all cores" hidden>Cores</button><select id="sortsel" title="Sort by"><option value="" disabled>Sort by…</option><option value="added">Added</option><option value="updated">Updated</option><option value="title">Name</option><option value="year">Year</option><option value="installed" id="sort-installed" hidden>Installed</option></select><span id="qwrap"><button id="qbtn" type="button" title="Search" aria-label="Search" aria-expanded="false"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="21" y2="21"/></svg></button><span id="qpop"><input type="search" id="q" placeholder="Title or MAME set (e.g. sf2ce)…" aria-label="Search"></span></span><div class="viewswitch" role="group" aria-label="View mode"><button type="button" data-view="table" class="on" title="Table view" aria-label="Table view"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="3" y1="9.5" x2="21" y2="9.5"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="9" y1="9.5" x2="9" y2="20"/></svg></button><button type="button" data-view="grid" title="Grid view" aria-label="Grid view"><svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg></button></div>
       <button id="apbtn" type="button" title="Play every video in the current list, one after another">▶ <span class="aplab">Autoplay</span></button><span class="setwrap"><button id="setbtn" type="button" title="Display settings" aria-label="Display settings"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button><div id="setpanel" hidden><h4 id="tm-h">Title names</h4><div class="titleswitch" id="tmodeswitch" role="group" aria-label="Title names"><button type="button" data-tmode="mix" class="on" title="Best-known title for each game, regional variants below">Auto</button><button type="button" data-tmode="us" title="US title first, strictly"><svg class="rflag" viewBox="0 0 24 18" aria-hidden="true"><rect width="24" height="18" fill="#fff"/><path fill="#B22234" d="M0 0h24v1.39H0zM0 2.77h24v1.39H0zM0 5.54h24v1.39H0zM0 8.31h24v1.39H0zM0 11.08h24v1.39H0zM0 13.85h24v1.39H0zM0 16.62h24v1.38H0z"/><rect width="11" height="9.7" fill="#3C3B6E"/></svg> <span class="tmlab">US</span></button><button type="button" data-tmode="jp" title="Japanese title first"><svg class="rflag" viewBox="0 0 24 18" aria-hidden="true"><rect width="24" height="18" fill="#fff"/><circle cx="12" cy="9" r="4.3" fill="#BC002D"/></svg> <span class="tmlab">JP</span></button></div><h4>Columns</h4><label><input type="checkbox" data-col="snap" checked> Screenshot:</label><div class="titleswitch" id="shotswitch" role="group" aria-label="Screenshot size" style="margin:2px 0 8px"><button type="button" data-shot="s">Small</button><button type="button" data-shot="m" class="on">Medium</button><button type="button" data-shot="l">Large</button></div><div class="titleswitch" id="thumbswitch" role="group" aria-label="Table screenshots" style="margin:2px 0 8px"><button type="button" data-thumb="title" class="on">Title screen</button><button type="button" data-thumb="snap">Gameplay</button></div><label><input type="checkbox" data-col="year" checked> Year</label><label><input type="checkbox" data-col="pub" checked> Publisher</label><label><input type="checkbox" data-col="genre" checked> Genre</label><label><input type="checkbox" data-col="players" checked> Players</label><label><input type="checkbox" data-col="core" checked> <span id="corecollabel">Core</span></label><label><input type="checkbox" data-col="ports" checked> Ports</label><h4>Notes</h4><label><input type="checkbox" id="dc-notes" checked> Public notes</label><label><input type="checkbox" id="dc-mynotes" checked> Private notes</label><h4>Lightbox</h4><div class="crtrow">CRT filter:<div class="titleswitch crtsep" id="crtswitch" role="group" aria-label="CRT filter in lightbox" style="margin:2px 0 8px"><button type="button" data-crt="snap">Screenshot</button><button type="button" data-crt="vid">Videos</button></div></div><div id="admin-sec" hidden><h4>Admin</h4><label style="color:#ff922e"><input type="checkbox" id="admin-mode" style="accent-color:#ff922e"> Admin mode</label><button id="admin-list" type="button">My corrections…</button><div id="admin-ovwarn" class="af-imgmsg" hidden></div></div><button id="setreset" type="button">Reset to defaults</button></div></span></div>
     <div class="tablewrap" id="tablewrap"><table>
       <thead><tr>
@@ -1337,6 +1392,34 @@
     <div id="grid" hidden></div>
   </section>
   <section id="coreview" hidden></section>
+
+  <section id="shotview" hidden aria-label="Screenshots">
+    <div id="shot-toolbar">
+      <div class="titleswitch secswitch-toolbar" role="group" aria-label="Site section"><button type="button" data-sec="games">Games</button><button type="button" data-sec="cores">Cores</button><button type="button" data-sec="screenshots" class="on">Screenshots</button></div>
+      <span id="shot-count" class="count"></span>
+      <span id="shot-qwrap"><input type="search" id="shot-q" placeholder="Search game, core or platform…" aria-label="Search screenshots"></span>
+      <select id="shot-sort" aria-label="Sort screenshots" title="Sort screenshots"><option value="newest">Newest first</option><option value="oldest">Oldest first</option><option value="game">Game</option><option value="core">Core</option></select>
+      <button id="shot-refresh" type="button">Refresh</button>
+    </div>
+    <p id="shot-status" role="status"></p>
+    <div id="shot-grid"></div>
+  </section>
+  <div id="shot-detail" hidden role="dialog" aria-modal="true" aria-labelledby="shot-detail-title">
+    <div class="shot-detail-card">
+      <div class="shot-detail-head"><div><h2 id="shot-detail-title"></h2><div id="shot-detail-sub" class="shot-detail-sub"></div></div></div>
+      <div class="shot-detail-media"><img id="shot-detail-img" alt=""></div>
+      <dl id="shot-detail-meta" class="shot-detail-meta"></dl>
+      <div class="shot-detail-actions">
+        <button id="shot-prev" type="button">← Previous</button>
+        <button id="shot-next" type="button">Next →</button>
+        <span class="shot-mode" role="group" aria-label="Screenshot aspect"><button id="shot-original" type="button">Original</button><button id="shot-corrected" type="button">Corrected aspect</button></span>
+        <span class="shot-spacer"></span>
+        <button id="shot-download-original" type="button">Download original</button>
+        <button id="shot-download-corrected" type="button">Download corrected</button>
+      </div>
+    </div>
+    <button id="shot-detail-close" type="button" aria-label="Close screenshot detail">×</button>
+  </div>
   <section id="statsview" hidden></section>
   <div id="pickmodal" hidden><div class="af-card pk-card"><div class="pk-head"><h3 id="pk-title">Add games</h3><input type="search" id="pk-q" placeholder="Search by title or MAME set…" aria-label="Search games"></div><div id="pk-list"></div></div><button type="button" id="pkclose" aria-label="Close"><svg width="15" height="15" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M2 2 L10 10 M10 2 L2 10"/></svg></button></div>
   <footer>
@@ -2290,7 +2373,7 @@ function ensureCoreShell(){
   $("coreview").innerHTML = `
   <div id="cv-main">
   <div id="cv-chips"></div>
-  <div id="cv-toolbar"><button id="cv-sbtoggle" type="button" title="Hide filters" aria-label="Hide filters" aria-expanded="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="9.5" y1="4" x2="9.5" y2="20"/></svg></button><div class="titleswitch secswitch-toolbar" role="group" aria-label="Site section"><button type="button" data-sec="games">Games</button><button type="button" data-sec="cores" class="on">Cores</button></div><select id="cv-sortsel" title="Sort by"><option value="" disabled>Sort by…</option><option value="created">Added</option><option value="updated">Updated</option><option value="platform">Name</option><option value="category">Category</option><option value="manufacturer">Manufacturer</option><option value="author">Author</option><option value="games">Games</option></select><span id="cv-count" class="count"></span><span id="cv-qwrap"><button id="cv-qbtn" type="button" title="Search" aria-label="Search" aria-expanded="false"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="21" y2="21"/></svg></button><span id="cv-qpop"><input type="search" id="cv-q" placeholder="Search cores or authors\u2026" aria-label="Search cores"></span></span><div class="viewswitch" role="group" aria-label="View mode"><button type="button" data-cvview="table" title="Table view" aria-label="Table view"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="3" y1="9.5" x2="21" y2="9.5"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="9" y1="9.5" x2="9" y2="20"/></svg></button><button type="button" data-cvview="grid" title="Grid view" aria-label="Grid view"><svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg></button></div><span class="setwrap"><button id="cv-setbtn" type="button" title="Display settings" aria-label="Display settings"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button><div id="cv-setpanel" hidden><h4>Display</h4><label title="Hide dedicated one-game cores that are also available in a multi-core from the same author"><input type="checkbox" id="cv-hidesub" checked> Hide sub-cores</label><h4>Columns</h4><label><input type="checkbox" data-ccol="img"> Platform image</label><div class="titleswitch" id="cv-imgswitch" style="margin:2px 0 8px" role="group" aria-label="Platform image size"><button type="button" data-cvimg="s" class="on">Small</button><button type="button" data-cvimg="l">Large</button></div><label><input type="checkbox" data-ccol="author"> Author</label><label><input type="checkbox" data-ccol="manufacturer"> Manufacturer</label><label><input type="checkbox" data-ccol="games"> Games</label><label><input type="checkbox" data-ccol="version"> Version</label><label><input type="checkbox" data-ccol="updated"> Updated</label><label><input type="checkbox" data-ccol="created"> Created</label></div></span></div>
+  <div id="cv-toolbar"><button id="cv-sbtoggle" type="button" title="Hide filters" aria-label="Hide filters" aria-expanded="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="9.5" y1="4" x2="9.5" y2="20"/></svg></button><div class="titleswitch secswitch-toolbar" role="group" aria-label="Site section"><button type="button" data-sec="games">Games</button><button type="button" data-sec="cores" class="on">Cores</button><button type="button" data-sec="screenshots" hidden>Screenshots</button></div><select id="cv-sortsel" title="Sort by"><option value="" disabled>Sort by…</option><option value="created">Added</option><option value="updated">Updated</option><option value="platform">Name</option><option value="category">Category</option><option value="manufacturer">Manufacturer</option><option value="author">Author</option><option value="games">Games</option></select><span id="cv-count" class="count"></span><span id="cv-qwrap"><button id="cv-qbtn" type="button" title="Search" aria-label="Search" aria-expanded="false"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="21" y2="21"/></svg></button><span id="cv-qpop"><input type="search" id="cv-q" placeholder="Search cores or authors\u2026" aria-label="Search cores"></span></span><div class="viewswitch" role="group" aria-label="View mode"><button type="button" data-cvview="table" title="Table view" aria-label="Table view"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="3" y1="9.5" x2="21" y2="9.5"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="9" y1="9.5" x2="9" y2="20"/></svg></button><button type="button" data-cvview="grid" title="Grid view" aria-label="Grid view"><svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg></button></div><span class="setwrap"><button id="cv-setbtn" type="button" title="Display settings" aria-label="Display settings"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button><div id="cv-setpanel" hidden><h4>Display</h4><label title="Hide dedicated one-game cores that are also available in a multi-core from the same author"><input type="checkbox" id="cv-hidesub" checked> Hide sub-cores</label><h4>Columns</h4><label><input type="checkbox" data-ccol="img"> Platform image</label><div class="titleswitch" id="cv-imgswitch" style="margin:2px 0 8px" role="group" aria-label="Platform image size"><button type="button" data-cvimg="s" class="on">Small</button><button type="button" data-cvimg="l">Large</button></div><label><input type="checkbox" data-ccol="author"> Author</label><label><input type="checkbox" data-ccol="manufacturer"> Manufacturer</label><label><input type="checkbox" data-ccol="games"> Games</label><label><input type="checkbox" data-ccol="version"> Version</label><label><input type="checkbox" data-ccol="updated"> Updated</label><label><input type="checkbox" data-ccol="created"> Created</label></div></span></div>
   <div id="cv-body"></div><div id="cb-bar" hidden><span id="cb-selcount"></span><select id="cb-movecat" title="Target category" aria-label="Target category"></select><button type="button" data-cb-action="move">Move to category</button><button type="button" data-cb-action="install">\u2b07 Install</button><button type="button" data-cb-action="uninstall" class="cb-danger">Uninstall</button><button type="button" id="cb-clear">Clear</button></div>
   </div>`;
     window.addEventListener("resize", cbSyncStickyTop);
@@ -2382,6 +2465,7 @@ function authorLinks(authors){
 function renderCoreIndex(){
   CVIEW = "index";
   ensureCoreShell();
+  if (typeof window.syncScreenshotButtons === "function") window.syncScreenshotButtons();
   if (typeof syncSiteVersion === "function") syncSiteVersion();
   document.body.classList.toggle("cb-gridmode", CV_VIEW === "grid");
   cbRescueSortSel();
@@ -2714,8 +2798,13 @@ function routeHash(){
   _routed = true;
   const h = location.hash;
   if (h !== "#stats") closeStats();
+  if (h !== "#screenshots" && typeof window.closeScreenshots === "function") window.closeScreenshots();
   if (h.startsWith("#c=")) { const pid = decodeURIComponent(h.slice(3)).toLowerCase(); openCorePage(pid); }
   else if (h === "#stats") { COREVIEW = null; CVIEW = null; COREF = ""; openStats(); }
+  else if (h === "#screenshots") {
+    COREVIEW = null; CVIEW = null; COREF = ""; $("f-core").value = "";
+    if (typeof window.openScreenshots === "function") window.openScreenshots();
+  }
   else if (h === "#cores") {
     if (COREVIEW && CORE_ORIGIN === "cores" && CORE_INDEX_SCROLL) CORE_INDEX_RESTORE = true;
     COREVIEW = null; CORE_ORIGIN = null; COREF = ""; $("f-core").value = ""; refreshListHead(); ensureCores(renderCoreIndex);
@@ -2731,8 +2820,10 @@ function routeHash(){
 }
 window.addEventListener("hashchange", routeHash);
 function syncSecSwitch(){
-  const cores = location.hash.startsWith("#cores") || location.hash.startsWith("#c=");
-  document.querySelectorAll(".secswitch-toolbar [data-sec]").forEach(b => b.classList.toggle("on", (b.dataset.sec === "cores") === cores));
+  const section = location.hash === "#screenshots" ? "screenshots"
+    : (location.hash.startsWith("#cores") || location.hash.startsWith("#c=")) ? "cores" : "games";
+  document.querySelectorAll(".secswitch-toolbar [data-sec]").forEach(b => b.classList.toggle("on", b.dataset.sec === section));
+  if (typeof window.syncScreenshotButtons === "function") window.syncScreenshotButtons();
   // Page d'un core : le selecteur Games/Cores devient un bouton Back
   // (Syl, 2026-12-16), meme fonction que le Back au-dessus de
   // l'image de plateforme.
@@ -2760,7 +2851,8 @@ document.addEventListener("click", e => {
   if (e.target.closest("#corebackbtn")) { goBack(); return; }
   const b = e.target.closest(".secswitch-toolbar [data-sec]");
   if (!b) return;
-  if (b.dataset.sec === "cores") { if (location.hash !== "#cores") location.hash = "#cores"; }
+  if (b.dataset.sec === "screenshots") { if (location.hash !== "#screenshots") location.hash = "#screenshots"; }
+  else if (b.dataset.sec === "cores") { if (location.hash !== "#cores") location.hash = "#cores"; }
   else if (COREVIEW) document.querySelector("h1").click();
   else if (activeListId) { const back = $("backbtn"); if (back) back.click(); else if (location.hash) location.hash = ""; }
   else if (location.hash) location.hash = "";
@@ -7866,7 +7958,7 @@ refreshCardUI();
 // until corrections load (2026-12-20).
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-21 23:56";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-22 01:21";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
 // The version used to live only in the Games table Screenshot header:
 // invisible in the Cores view, in grid mode, and with the Screenshot
 // column hidden (Syl, 2026-12-16: "je vois plus le numéro de version").
@@ -8182,6 +8274,8 @@ function refreshAdminUI(verified = true){
   // padb_admin hint lets the head script paint the admin's stored mode
   // without a flash; non-admins stay on Night (see applyMode).
   const app = $("auth-appearance"); if (app) app.hidden = !IS_ADMIN;
+  if (typeof window.syncScreenshotButtons === "function") window.syncScreenshotButtons();
+  if (typeof syncSecSwitch === "function") syncSecSwitch();
   if (window.applyAppearanceMode) window.applyAppearanceMode();
   if (!IS_ADMIN && ADMIN_MODE) { ADMIN_MODE = false; const c = $("admin-mode"); if (c) c.checked = false; }
   const dataChanged = typeof refreshVisibleData === "function" && refreshVisibleData();
@@ -10222,6 +10316,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       libB.title = LIB ? "ROM library: " + LIB.name + (LIBINDEX ? " (" + LIBINDEX.size.toLocaleString("en-US") + " files)" : "") + " — click to pick another folder" : "Pick your ROM library folder";
       if (typeof refreshCardUI === "function") refreshCardUI();
       syncRemoteLib();
+      if (typeof window.pilotScreenshotSdChanged === "function") window.pilotScreenshotSdChanged(SD);
     };
     setStatus();
     const activateSD = (h, force) => { SD = h; setTimeout(() => probeFolders(), 0); setStatus(); if (typeof renderCoreOpts === "function") renderCoreOpts(); if (CUR) window.pilotOnShow(CUR); decorateRows(); decorateCards(); refreshRowStates(); refreshCvBtns(); if (window.cbRefreshPlat) window.cbRefreshPlat();
@@ -19936,6 +20031,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   // Settings popup (outside the pilot closure) reads/saves card state
   // only through these bridges.
   window.pilotSdMounted = () => !!SD;
+  window.pilotScreenshotCard = () => SD;
   window.pilotReadCardJSON = async parts => SD ? readCardJSON(parts) : null;
   window.pilotSettingsState = async (entry, candidates) => settingsState(entry, candidates);
   window.pilotSaveSettings = async payload => pilotSaveSettings(payload);
@@ -22674,5 +22770,412 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
 })();
 </script>
 <script data-goatcounter="https://pocket-arcade.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+
+<script>
+/* Screenshots gallery prototype (admin only, Syl, 2026-12-22).
+   Read-only: Memories/Screenshots is enumerated from the SD card
+   already mounted by the pilot. PNGs and Pocket metadata stay in
+   this browser session; nothing is uploaded, cached or deleted. */
+(function(){
+  const $id = id => document.getElementById(id);
+  const state = { items:[], filtered:[], query:"", sort:"newest", detail:-1,
+    mode:"corrected", loading:false, root:null, loadToken:0, videoCache:new Map() };
+  const adminHint = () => {
+    try { return localStorage.getItem("padb_admin") === "1"; } catch(e) { return false; }
+  };
+  const isAdmin = () => typeof IS_ADMIN !== "undefined" && !!IS_ADMIN;
+  const canShow = () => isAdmin() || adminHint();
+  const norm = s => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g,"")
+    .toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
+  const cleanField = s => String(s || "").replace(/\0.*$/s,"")
+    .replace(/[\u0000-\u001f\u007f]/g," ").replace(/\s+/g," ").trim();
+  function fieldText(bytes, start, length){
+    if (!bytes || start >= bytes.length) return "";
+    const part = bytes.subarray(start, Math.min(bytes.length, start + length));
+    const zero = part.indexOf(0);
+    const used = zero >= 0 ? part.subarray(0, zero) : part;
+    return cleanField(new TextDecoder("utf-8", { fatal:false }).decode(used));
+  }
+  function printableStrings(bytes, start, end){
+    const out=[]; let cur=[];
+    const flush=()=>{ if(cur.length>=2) out.push(cleanField(new TextDecoder().decode(new Uint8Array(cur)))); cur=[]; };
+    for(let i=start;i<Math.min(end,bytes.length);i++){
+      const b=bytes[i];
+      if(b>=32 && b!==127) cur.push(b); else flush();
+    }
+    flush();
+    return out.filter(Boolean);
+  }
+  /* Pocket appends a 528-byte metadata trailer to screenshot PNGs.
+     The fixed text fields are author, core, core version and game;
+     platform id/name live in the final 160 bytes. This parser is
+     deliberately tolerant: unknown or cartridge captures still show
+     with filename/date/dimensions instead of being guessed at. */
+  function parsePocketMetadata(tail){
+    if(!tail || tail.length < 528) return {};
+    const t = tail.subarray(tail.length - 528);
+    const meta = {
+      author:fieldText(t,0,32),
+      core:fieldText(t,32,32),
+      coreVersion:fieldText(t,64,32),
+      game:fieldText(t,96,224),
+      platformId:fieldText(t,368,32),
+      platform:fieldText(t,400,128),
+    };
+    if(!meta.platformId || !meta.platform){
+      const strings=printableStrings(t,320,528)
+        .filter(s => s !== meta.game && s !== meta.author && s !== meta.core);
+      if(!meta.platformId) meta.platformId=strings.find(s=>/^[A-Za-z0-9_.-]{2,32}$/.test(s)) || "";
+      if(!meta.platform) meta.platform=strings.find(s=>s!==meta.platformId) || meta.platformId;
+    }
+    if(meta.platform === meta.platformId && meta.platformId) meta.platform="";
+    meta.coreId = meta.author && meta.core ? meta.author + "." + meta.core : "";
+    return meta;
+  }
+  async function childDir(root, name){
+    if(!root) return null;
+    try { return await root.getDirectoryHandle(name, { create:false }); }
+    catch(e) {
+      try {
+        for await(const h of root.values())
+          if(h.kind === "directory" && h.name.toLowerCase() === name.toLowerCase()) return h;
+      } catch(e2) {}
+      return null;
+    }
+  }
+  async function childFile(dir, name){
+    if(!dir) return null;
+    try { return await dir.getFileHandle(name, { create:false }); }
+    catch(e) {
+      try {
+        for await(const h of dir.values())
+          if(h.kind === "file" && h.name.toLowerCase() === name.toLowerCase()) return h;
+      } catch(e2) {}
+      return null;
+    }
+  }
+  function catalogueMatch(item){
+    const records = (typeof DATA_ALL !== "undefined" && DATA_ALL.length) ? DATA_ALL :
+      (typeof DATA !== "undefined" ? DATA : []);
+    if(!records.length || !item.game) return null;
+    const wanted = norm(item.game);
+    const titleHit = r => {
+      const names=[r.title,r.west,r.set,...(r.regional||[]).map(e=>e.t),
+        ...(r.versions||[]).flatMap(v=>[v.title,v.mtitle,v.set,
+          String(v.title||"").replace(/\s*\([^)]*\)\s*$/,"")])];
+      return names.some(n=>norm(n)===wanted);
+    };
+    let hits=records.filter(titleHit);
+    if(item.pid){
+      const scoped=hits.filter(r=>(r.versions||[]).some(v=>(v.cores||[]).includes(item.pid)) ||
+        (r.platforms||[]).includes(item.pid) || (r.cores||[]).includes(item.pid));
+      if(scoped.length) hits=scoped;
+    }
+    return hits.length === 1 ? hits[0] : null;
+  }
+  function corePid(item){
+    if(!item.coreId || typeof CORES === "undefined" || !CORES) return "";
+    const wanted=item.coreId.toLowerCase();
+    for(const [pid,info] of Object.entries(CORES))
+      if((info.cs||[]).some(c=>String(c.i||"").toLowerCase()===wanted)) return pid;
+    return "";
+  }
+  async function correctedRatio(item){
+    const native=item.width && item.height ? item.width/item.height : 4/3;
+    let ratio=null;
+    if(item.coreId && state.root){
+      if(!state.videoCache.has(item.coreId)){
+        let modes=[];
+        try{
+          const cores=await childDir(state.root,"Cores");
+          const coreDir=await childDir(cores,item.coreId);
+          const fh=await childFile(coreDir,"video.json");
+          if(fh){
+            const doc=JSON.parse(await (await fh.getFile()).text());
+            modes=((doc.video||{}).scaler_modes||[]).filter(m=>m && m.width && m.height);
+          }
+        }catch(e){}
+        state.videoCache.set(item.coreId,modes);
+      }
+      const exact=state.videoCache.get(item.coreId)
+        .filter(m=>Number(m.width)===item.width && Number(m.height)===item.height)
+        .map(m=>Number(m.aspect_w||m.width)/Number(m.aspect_h||m.height))
+        .filter(r=>Number.isFinite(r) && r>0);
+      if(exact.length){
+        const dar=item.record && item.record.dar ? String(item.record.dar).split("/").map(Number) : null;
+        const wanted=dar && dar[1] ? dar[0]/dar[1] : native;
+        ratio=exact.sort((a,b)=>Math.abs(Math.log(a/wanted))-Math.abs(Math.log(b/wanted)))[0];
+      }
+    }
+    if(!ratio && item.record && item.record.dar){
+      const p=String(item.record.dar).split("/").map(Number);
+      if(p[0] && p[1]) ratio=p[0]/p[1];
+    }
+    return ratio || native;
+  }
+  function revokeItems(){
+    for(const item of state.items) if(item.url) URL.revokeObjectURL(item.url);
+    state.items=[]; state.filtered=[]; state.detail=-1;
+  }
+  function setStatus(msg){ const el=$id("shot-status"); if(el) el.textContent=msg||""; }
+  function fmtDate(ts){
+    if(!ts) return "Unknown date";
+    return new Date(ts).toLocaleString(undefined,{dateStyle:"medium",timeStyle:"short"});
+  }
+  function itemTitle(item){ return item.game || item.name.replace(/\.png$/i,""); }
+  function itemMeta(item){
+    return [item.coreId || item.platform || item.platformId, fmtDate(item.lastModified)]
+      .filter(Boolean).join(" · ");
+  }
+  function applyFilter(){
+    const q=norm(state.query);
+    let list=state.items.filter(item=>!q || norm([
+      item.name,item.game,item.author,item.core,item.coreId,item.coreVersion,
+      item.platform,item.platformId,item.record && item.record.title
+    ].join(" ")).includes(q));
+    const byText=(a,b)=>itemTitle(a).localeCompare(itemTitle(b)) || b.lastModified-a.lastModified;
+    if(state.sort==="oldest") list.sort((a,b)=>a.lastModified-b.lastModified || a.name.localeCompare(b.name));
+    else if(state.sort==="game") list.sort(byText);
+    else if(state.sort==="core") list.sort((a,b)=>(a.coreId||"").localeCompare(b.coreId||"") || byText(a,b));
+    else list.sort((a,b)=>b.lastModified-a.lastModified || b.name.localeCompare(a.name));
+    state.filtered=list;
+    renderGrid();
+  }
+  function renderGrid(){
+    const grid=$id("shot-grid"), count=$id("shot-count");
+    if(!grid) return;
+    if(count) count.textContent=state.items.length ?
+      state.filtered.length + " of " + state.items.length + " screenshots" : "";
+    grid.innerHTML="";
+    for(const item of state.filtered){
+      const idx=state.filtered.indexOf(item);
+      const hidden=typeof matureMediaHidden === "function" && matureMediaHidden(item.record);
+      const b=document.createElement("button");
+      b.type="button"; b.className="shot-card"; b.dataset.shotIndex=String(idx);
+      b.setAttribute("aria-label", hidden ? "Explicit screenshot hidden" : "Open screenshot " + itemTitle(item));
+      const thumb=document.createElement("span"); thumb.className="shot-thumb";
+      thumb.style.aspectRatio=String(item.ratio || (item.width/item.height || 4/3));
+      const img=document.createElement("img");
+      img.src=item.url; img.alt=""; img.loading="lazy"; img.decoding="async";
+      if(hidden) img.className="shot-black";
+      thumb.appendChild(img);
+      if(item.record && item.record.mature){
+        const badge=document.createElement("span"); badge.className="shot-mature";
+        badge.textContent="MATURE"; thumb.appendChild(badge);
+      }
+      const body=document.createElement("span"); body.className="shot-body";
+      const title=document.createElement("span"); title.className="shot-title";
+      title.textContent=itemTitle(item);
+      const meta=document.createElement("span"); meta.className="shot-meta";
+      meta.textContent=itemMeta(item);
+      body.append(title,meta); b.append(thumb,body);
+      b.addEventListener("click",()=>openDetail(idx));
+      grid.appendChild(b);
+    }
+    if(state.items.length && !state.filtered.length)
+      setStatus("No screenshots match this search.");
+    else if(state.items.length) setStatus("");
+  }
+  async function loadScreenshots(){
+    if(!canShow()) return;
+    const token=++state.loadToken;
+    const refresh=$id("shot-refresh");
+    state.loading=true; if(refresh) refresh.disabled=true;
+    revokeItems(); renderGrid();
+    const root=typeof window.pilotScreenshotCard === "function" ? window.pilotScreenshotCard() : null;
+    state.root=root; state.videoCache.clear();
+    try{
+      if(!root){
+        setStatus("Mount your SD card in the sidebar to see its screenshots.");
+        return;
+      }
+      setStatus("Reading screenshots from the SD card…");
+      if(typeof ensureCores === "function" && (typeof CORES === "undefined" || !CORES))
+        await new Promise(resolve=>ensureCores(resolve));
+      const memories=await childDir(root,"Memories");
+      const dir=await childDir(memories,"Screenshots");
+      if(token!==state.loadToken) return;
+      if(!dir){
+        setStatus("No Memories/Screenshots folder was found on this SD card.");
+        return;
+      }
+      const handles=[];
+      for await(const h of dir.values()){
+        if(h.kind!=="file" || h.name.startsWith("._") || !/\.png$/i.test(h.name)) continue;
+        handles.push(h);
+      }
+      const items=[];
+      for(const h of handles){
+        if(token!==state.loadToken) return;
+        try{
+          const file=await h.getFile();
+          const head=new Uint8Array(await file.slice(0,32).arrayBuffer());
+          const isPng=head.length>=24 && head[0]===0x89 && head[1]===0x50 &&
+            head[2]===0x4e && head[3]===0x47;
+          if(!isPng) continue;
+          const view=new DataView(head.buffer,head.byteOffset,head.byteLength);
+          const width=view.getUint32(16), height=view.getUint32(20);
+          const tail=file.size>=528 ?
+            new Uint8Array(await file.slice(file.size-528).arrayBuffer()) : new Uint8Array(0);
+          const item={ name:h.name, file, size:file.size,
+            lastModified:file.lastModified||0, width, height,
+            url:URL.createObjectURL(file), ...parsePocketMetadata(tail) };
+          item.pid=corePid(item);
+          item.record=catalogueMatch(item);
+          item.ratio=await correctedRatio(item);
+          items.push(item);
+        }catch(e){ /* one unreadable PNG must not hide the rest */ }
+      }
+      if(token!==state.loadToken){
+        for(const item of items) URL.revokeObjectURL(item.url);
+        return;
+      }
+      state.items=items;
+      if(!items.length) setStatus("No screenshots were found in Memories/Screenshots.");
+      applyFilter();
+    }catch(e){
+      if(token===state.loadToken)
+        setStatus("The screenshots folder could not be read from this SD card.");
+    }finally{
+      if(token===state.loadToken){
+        state.loading=false; if(refresh) refresh.disabled=false;
+      }
+    }
+  }
+  function detailItem(){ return state.filtered[state.detail] || null; }
+  function metaRow(label,value){
+    if(!value) return "";
+    const escFn=typeof esc === "function" ? esc : (s=>String(s));
+    return "<div><dt>"+escFn(label)+"</dt><dd>"+escFn(value)+"</dd></div>";
+  }
+  function renderDetail(){
+    const item=detailItem(), box=$id("shot-detail");
+    if(!item || !box) return;
+    const hidden=typeof matureMediaHidden === "function" && matureMediaHidden(item.record);
+    if(hidden){ closeDetail(); return; }
+    $id("shot-detail-title").textContent=itemTitle(item);
+    $id("shot-detail-sub").textContent=itemMeta(item);
+    const img=$id("shot-detail-img");
+    img.src=item.url; img.alt="Screenshot of " + itemTitle(item);
+    const native=item.width/item.height;
+    img.style.aspectRatio=String(state.mode==="corrected" ? item.ratio : native);
+    $id("shot-original").classList.toggle("on",state.mode==="original");
+    $id("shot-corrected").classList.toggle("on",state.mode==="corrected");
+    $id("shot-prev").disabled=state.detail<=0;
+    $id("shot-next").disabled=state.detail>=state.filtered.length-1;
+    $id("shot-detail-meta").innerHTML=[
+      metaRow("Game",item.game),
+      metaRow("Core",item.coreId),
+      metaRow("Core version",item.coreVersion),
+      metaRow("Platform",item.platform || item.platformId),
+      metaRow("Platform ID",item.platform && item.platformId ? item.platformId : ""),
+      metaRow("File",item.name),
+      metaRow("File date",fmtDate(item.lastModified)),
+      metaRow("Native size",item.width+" × "+item.height),
+      metaRow("Catalogue match",item.record ? item.record.title : ""),
+    ].join("");
+    box.hidden=false;
+    if(typeof syncScrollLock === "function") syncScrollLock();
+  }
+  function openDetail(idx){
+    const item=state.filtered[idx];
+    if(!item) return;
+    if(typeof matureMediaHidden === "function" && matureMediaHidden(item.record)) return;
+    state.detail=idx; renderDetail();
+    $id("shot-detail-close").focus();
+  }
+  function closeDetail(){
+    const box=$id("shot-detail"); if(box) box.hidden=true;
+    state.detail=-1;
+    if(typeof syncScrollLock === "function") syncScrollLock();
+  }
+  function downloadBlob(blob,name){
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement("a"); a.href=url; a.download=name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),1000);
+  }
+  async function downloadCorrected(item){
+    const ratio=item.ratio || item.width/item.height;
+    let height=Math.min(1440,Math.round(1600/ratio));
+    let width=Math.round(height*ratio);
+    if(width>1600){ width=1600; height=Math.round(width/ratio); }
+    width=Math.max(1,width); height=Math.max(1,height);
+    const bitmap=await createImageBitmap(item.file);
+    const canvas=document.createElement("canvas");
+    canvas.width=width; canvas.height=height;
+    const ctx=canvas.getContext("2d");
+    ctx.imageSmoothingEnabled=false;
+    ctx.drawImage(bitmap,0,0,width,height);
+    if(bitmap.close) bitmap.close();
+    const blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/png"));
+    if(blob) downloadBlob(blob,item.name.replace(/\.png$/i,"")+"-corrected.png");
+  }
+  function syncButtons(){
+    const show=canShow();
+    document.querySelectorAll('[data-sec="screenshots"]').forEach(b=>{
+      if(!b.closest("#shotview")) b.hidden=!show;
+    });
+    if(!show && !$id("shotview").hidden){
+      closeScreenshots();
+      if(location.hash==="#screenshots") location.hash="";
+    }
+  }
+  function openScreenshots(){
+    if(!canShow()){
+      if(location.hash==="#screenshots") history.replaceState(null,"",location.pathname+location.search);
+      return;
+    }
+    syncButtons();
+    if(typeof closeStats === "function") closeStats();
+    $id("mainview").hidden=true;
+    $id("coreview").hidden=true;
+    $id("shotview").hidden=false;
+    document.querySelectorAll(".secswitch-toolbar [data-sec]").forEach(b=>
+      b.classList.toggle("on",b.dataset.sec==="screenshots"));
+    loadScreenshots();
+  }
+  function closeScreenshots(){
+    const view=$id("shotview");
+    if(!view || view.hidden) return;
+    closeDetail();
+    view.hidden=true;
+    state.loadToken++;
+    revokeItems(); renderGrid();
+    if(location.hash!=="#cores" && !location.hash.startsWith("#c="))
+      $id("mainview").hidden=false;
+  }
+  window.openScreenshots=openScreenshots;
+  window.closeScreenshots=closeScreenshots;
+  window.syncScreenshotButtons=syncButtons;
+  window.pilotScreenshotSdChanged=function(root){
+    if(root===state.root) return;
+    state.root=root;
+    if(!$id("shotview").hidden) loadScreenshots();
+  };
+  $id("shot-q").addEventListener("input",e=>{ state.query=e.target.value; applyFilter(); });
+  $id("shot-sort").addEventListener("change",e=>{ state.sort=e.target.value; applyFilter(); });
+  $id("shot-refresh").addEventListener("click",loadScreenshots);
+  $id("shot-detail-close").addEventListener("click",closeDetail);
+  $id("shot-detail").addEventListener("click",e=>{ if(e.target===$id("shot-detail")) closeDetail(); });
+  $id("shot-prev").addEventListener("click",()=>{ if(state.detail>0){ state.detail--; renderDetail(); } });
+  $id("shot-next").addEventListener("click",()=>{
+    if(state.detail<state.filtered.length-1){ state.detail++; renderDetail(); } });
+  $id("shot-original").addEventListener("click",()=>{ state.mode="original"; renderDetail(); });
+  $id("shot-corrected").addEventListener("click",()=>{ state.mode="corrected"; renderDetail(); });
+  $id("shot-download-original").addEventListener("click",()=>{
+    const item=detailItem(); if(item) downloadBlob(item.file,item.name); });
+  $id("shot-download-corrected").addEventListener("click",async()=>{
+    const item=detailItem(); if(item) await downloadCorrected(item); });
+  document.addEventListener("keydown",e=>{
+    if($id("shot-detail").hidden) return;
+    if(e.key==="Escape") closeDetail();
+    else if(e.key==="ArrowLeft" && state.detail>0){ state.detail--; renderDetail(); }
+    else if(e.key==="ArrowRight" && state.detail<state.filtered.length-1){
+      state.detail++; renderDetail(); }
+  });
+  syncButtons();
+})();
+</script>
 </body>
 </html>
