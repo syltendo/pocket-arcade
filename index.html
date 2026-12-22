@@ -8195,7 +8195,7 @@ refreshCardUI();
 // until corrections load (2026-12-20).
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-22 07:13";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-22 07:23";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
 // The version used to live only in the Games table Screenshot header:
 // invisible in the Cores view, in grid mode, and with the Screenshot
 // column hidden (Syl, 2026-12-16: "je vois plus le numéro de version").
@@ -12783,6 +12783,15 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     const zipNames = new Set(mraZipNames(mraText, main));
     if (main.set) zipNames.add((main.set + ".zip").toLowerCase());
     for (const z of (givenRecipe && givenRecipe.archives) || []) zipNames.add(String(z).toLowerCase());
+    // Capcom ZN-2 (EmDav) : les MRA auteur ne declarent que le zip
+    // du jeu, mais en bibliotheque MAME split le BIOS COH-3002C
+    // (m534002c-59.ic353 + cp10.ic652, romof="coh3002c") vit dans
+    // coh3002c.zip. Les 7 jeux ZN-2 le partagent ; un zip fusionne
+    // du jeu assemble toujours sans lui (Syl, 2026-12-22 :
+    // Plasma Sword USA et Tech Romancer Euro).
+    const zn2Bios = ["plsmaswd", "rvschool", "sfex2", "sfex2p",
+      "strider2", "techromn", "tgmj"].includes(main.set);
+    if (zn2Bios) zipNames.add("coh3002c.zip");
     // Split sets : la recette peut nommer un clone/parent dont les
     // chips vivent dans son propre zip (Bosconian : recette bosco3,
     // version DB bosco, bibliotheque split sans zip fusionne).
@@ -12994,7 +13003,14 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       // ce message ne bloque aucun cas legitime.
       const part = /^part not found in the MAME zip: (.+?)(?: \(crc [^)]+\))?$/.exec(e.message || "");
       const mainZip = main.set ? (main.set + ".zip").toLowerCase() : null;
-      if (part && mainZip && !foundZips.includes(mainZip))
+      if (part && zn2Bios && ["m534002c-59.ic353", "cp10.ic652"].includes(part[1].toLowerCase())
+          && !foundZips.includes("coh3002c.zip"))
+        L("MAME BIOS zip not found in your library: coh3002c.zip. Found "
+          + foundZips.join(" + ") + ", but "
+          + (foundZips.length === 1 ? "it does" : "they do")
+          + " not contain the COH-3002C BIOS chip " + part[1]
+          + " that " + main.title + " needs. Put coh3002c.zip in your library, then install again.", "err");
+      else if (part && mainZip && !foundZips.includes(mainZip))
         L("MAME zip not found in your library: " + mainZip + ". Found "
           + foundZips.join(" + ") + ", but "
           + (foundZips.length === 1 ? "it does" : "they do")
