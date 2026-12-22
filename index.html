@@ -8303,7 +8303,7 @@ refreshCardUI();
 // until corrections load (2026-12-20).
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-22 07:44";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-22 09:03";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
 // The version used to live only in the Games table Screenshot header:
 // invisible in the Cores view, in grid mode, and with the Screenshot
 // column hidden (Syl, 2026-12-16: "je vois plus le numéro de version").
@@ -20954,7 +20954,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       canSave: !!opts.canSave,
       previewNote: opts.previewNote,
       allowDelete: true,
-      libraryImage: false,
+      libraryImageUrl: opts.libraryImageUrl || "",
       noOriginal: !core.url,
       sharedNames: opts.sharedNames || [],
       onChange: opts.onChange,
@@ -22598,11 +22598,11 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
         const cv = decodePlatBin(new Uint8Array(await bin.arrayBuffer()));
         cv.className = "pp-platimg";
         preview.appendChild(cv);
-      } else if (opts.libraryImage !== false && typeof cardImgSrc === "function"){
+      } else if (opts.libraryImageUrl || (opts.libraryImage !== false && typeof cardImgSrc === "function")){
         const im = document.createElement("img");
         im.className = "pp-platimg";
         im.alt = "";
-        im.src = cardImgSrc(dbPid, (typeof CORES !== "undefined" && CORES && CORES[dbPid]) || {});
+        im.src = opts.libraryImageUrl || cardImgSrc(dbPid, (typeof CORES !== "undefined" && CORES && CORES[dbPid]) || {});
         preview.appendChild(im);
         const n = document.createElement("div");
         n.className = "pp-note";
@@ -22685,11 +22685,11 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
         cell.classList.add("sel");
         cell.addEventListener("click", async () => { pending = null; await showBin(); markSel(cell); });
       }
-      if (opts.libraryImage !== false && typeof cardImgSrc === "function"){
+      if (opts.libraryImageUrl || (opts.libraryImage !== false && typeof cardImgSrc === "function")){
         const { cell, lb } = addCell("Library");
         const im = document.createElement("img");
         im.alt = "";
-        im.src = cardImgSrc(dbPid, (typeof CORES !== "undefined" && CORES && CORES[dbPid]) || {});
+        im.src = opts.libraryImageUrl || cardImgSrc(dbPid, (typeof CORES !== "undefined" && CORES && CORES[dbPid]) || {});
         cell.insertBefore(im, lb);
         cell.addEventListener("click", async () => {
           try {
@@ -23670,6 +23670,28 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     span.className="util-banner-empty"; span.textContent=text;
     el.appendChild(span);
   }
+  function libraryBannerUrl(pid){
+    return "https://openfpga-library.github.io/analogue-pocket/assets/images/platforms/" +
+      encodeURIComponent(pid) + ".png";
+  }
+  function appendBannerImage(box,pid,cached){
+    box.innerHTML="";
+    const img=document.createElement("img");
+    img.src=cached.url; img.alt="Platform banner for " + pid;
+    img.loading="lazy";
+    if(cached.state==="library"){
+      img.dataset.bannerSource="library";
+      img.title="Library banner for " + pid;
+      img.addEventListener("error",()=>{
+        if(cached.state!=="library") return;
+        cached.state="library-missing"; cached.url="";
+        document.querySelectorAll('[data-banner-pid="' + CSS.escape(pid) + '"]')
+          .forEach(other=>bannerPlaceholder(other,
+            "No " + pid + " banner in the Library"));
+      },{once:true});
+    }
+    box.appendChild(img);
+  }
   async function hydrateBanner(el){
     const pid=el.dataset.bannerPid;
     if(!pid || el.dataset.bannerHydrated) return;
@@ -23684,7 +23706,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       cached={state:"loading",url:""};
       utilState.bannerCache.set(pid,cached);
       try{
-        if(!root) cached.state="nosd";
+        if(!root){ cached.state="library"; cached.url=libraryBannerUrl(pid); }
         else{
           const dir=await childDir(await childDir(root,"Platforms"),"_images");
           const fh=await childFile(dir,pid + ".bin");
@@ -23705,13 +23727,10 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       utilState.bannerCache.set(pid,cached);
     }
     document.querySelectorAll('[data-banner-pid="' + CSS.escape(pid) + '"]').forEach(box=>{
-      if(cached.state==="exists" && cached.url){
-        box.innerHTML="";
-        const img=document.createElement("img");
-        img.src=cached.url; img.alt="Platform banner for " + pid;
-        box.appendChild(img);
+      if((cached.state==="exists" || cached.state==="library") && cached.url){
+        appendBannerImage(box,pid,cached);
       }else bannerPlaceholder(box,
-        cached.state==="nosd" ? "Mount your SD card to see the " + pid + " banner" :
+        cached.state==="library-missing" ? "No " + pid + " banner in the Library" :
         cached.state==="missing" ? "No " + pid + " banner on the card" :
         cached.state==="invalid" ? "The " + pid + " banner has an unexpected size" :
         "The " + pid + " banner could not be read");
@@ -23746,6 +23765,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       coreId:c.coreId,pid,url:c.url || "",
     },{
       canSave,
+      libraryImageUrl:libraryBannerUrl(pid),
       previewNote:!utilState.coresRootMounted ?
         "Preview only — mount your SD card to change this platform banner." :
         "Preview only — install this core to change its platform banner.",
@@ -23841,14 +23861,12 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
         const banner=document.createElement("div");
         banner.className="util-banner"; banner.dataset.bannerPid=bannerPid;
         const cached=utilState.bannerCache.get(bannerPid);
-        if(cached && cached.state==="exists" && cached.url){
-          const img=document.createElement("img");
-          img.src=cached.url; img.alt="Platform banner for " + bannerPid;
-          banner.appendChild(img);
+        if(cached && (cached.state==="exists" || cached.state==="library") && cached.url){
+          appendBannerImage(banner,bannerPid,cached);
           banner.dataset.bannerHydrated="1";
-        }else bannerPlaceholder(banner,utilState.coresRootMounted ?
-          "Loading " + bannerPid + " banner…" :
-          "Mount your SD card to see the " + bannerPid + " banner");
+        }else bannerPlaceholder(banner,cached && cached.state==="library-missing" ?
+          "No " + bannerPid + " banner in the Library" :
+          "Loading " + bannerPid + " banner…");
         row.appendChild(banner);
       }
       if(c.description){
