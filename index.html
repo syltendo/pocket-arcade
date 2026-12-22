@@ -322,6 +322,7 @@
   .b-brew{background:#45c8dc;color:#05303a}
   .b-proto{background:var(--hl);color:var(--hl-text)}
   .b-mature{background:#c92a2a;color:#fff}
+  .b-savestates{background:transparent;border:1px solid var(--ok);color:var(--ok)}
   /* Mature media (Syl, 2026-12-20, revised 2026-12-21): screenshots,
      title screens and videos of MATURE fiches are black by default,
      and their lightbox cannot open. "Show explicit content", at the
@@ -1386,6 +1387,9 @@
       <button type="button" class="pill" data-sp="pat">Patreon cores</button>
       <button type="button" class="pill" data-sp="proto">Prototypes</button>
       <button type="button" class="pill" data-sp="hacks">Hacks &amp; homebrews</button>
+    </div>
+    <div class="pills" id="f-savestates-wrap">
+      <button type="button" class="pill" id="f-savestates" aria-pressed="false" title="Show only games on a core with Pocket Save States">Save States</button>
     </div>
     <div class="pills" id="f-adminonly-wrap" hidden>
       <button type="button" class="pill" id="f-adminonly" aria-pressed="false" title="Show only games hidden from the public (admin only)">Admin only</button>
@@ -2479,7 +2483,7 @@ function cvSideFiltered(infos){
   // l'ancien comportement par jeu.
   const ccx = cardCores();
   let pass = null;
-  const byKey = ANALOGSUPPORT ? new Map(DATA.map(r => [keyOf(r), r])) : null;
+  const byKey = (ANALOGSUPPORT || SAVESTATES) ? new Map(DATA.map(r => [keyOf(r), r])) : null;
   if (sideFiltersActive()) {
     pass = new Set();
     const saveCardF = CARDF;
@@ -2495,7 +2499,8 @@ function cvSideFiltered(infos){
     if (pass) {
       const fk = [];
       for (const k of e.keys) if (pass.has(k)
-          && (!ANALOGSUPPORT || analogSupport(byKey.get(k) || {}, e.pid))) fk.push(k);
+          && (!ANALOGSUPPORT || analogSupport(byKey.get(k) || {}, e.pid))
+          && (!SAVESTATES || saveStatesSupport(byKey.get(k) || {}, e.pid))) fk.push(k);
       if (!fk.length) return false;
       e._fk = fk; e._fg = fk.length;
     } else { delete e._fk; delete e._fg; }
@@ -2646,7 +2651,7 @@ function renderCoreIndex(){
     if (!flat) for (const e of infos){ const g = cbGroupKey(e); if (!groups.has(g)) groups.set(g, []); groups.get(g).push(e); }
     CB_GROUPS = {}; for (const [g, list] of groups) CB_GROUPS[g] = list.map(e => e.pid);
     const cardHtml = (e, g) => { const m = CORES[e.pid] || {}; const parts = []; if (CV_COLS.games) parts.push(`${e._fg ?? e.games} game${(e._fg ?? e.games) === 1 ? "" : "s"}`); if (CV_COLS.version && m.v && /^v?\d+\.\d+/.test(m.v)) parts.push("v" + esc(m.v.replace(/^v/, ""))); if (CV_COLS.updated && m.u) parts.push(fmtDate(m.u));
-      return `<a class="cv-card${e.adminOnly ? " adminonly" : ""}${CB_SELECTED.has(e.pid) ? " cb-selected" : ""}" data-cb-group="${esc(g)}" href="#c=${encodeURIComponent(e.pid)}">${CB_SELECT_MODE ? `<input type="checkbox" class="cb-check cb-cardcheck" data-pid="${esc(e.pid)}" data-group="${esc(g)}"${CB_SELECTED.has(e.pid) ? " checked" : ""} aria-label="Select ${esc(e.platform)}">` : ""}${CV_COLS.img ? `<img src="${cardImgSrc(e.pid, m)}" alt="" loading="lazy">` : ""}<div class="cv-name">${esc(String(cbField(e, "name")))}${e.patreon ? " " + LOCK_ICO : ""}</div>${CV_COLS.author ? `<div class="cv-sub">${authorLinks(e.authors)}</div>` : ""}${parts.length ? `<div class="cv-sub">${parts.join(" \u00b7 ")}</div>` : ""}</a>`; };
+      return `<a class="cv-card${e.adminOnly ? " adminonly" : ""}${CB_SELECTED.has(e.pid) ? " cb-selected" : ""}" data-cb-group="${esc(g)}" href="#c=${encodeURIComponent(e.pid)}">${CB_SELECT_MODE ? `<input type="checkbox" class="cb-check cb-cardcheck" data-pid="${esc(e.pid)}" data-group="${esc(g)}"${CB_SELECTED.has(e.pid) ? " checked" : ""} aria-label="Select ${esc(e.platform)}">` : ""}${CV_COLS.img ? `<img src="${cardImgSrc(e.pid, m)}" alt="" loading="lazy">` : ""}<div class="cv-name">${esc(String(cbField(e, "name")))}${e.patreon ? " " + LOCK_ICO : ""}${saveStatesBadgeHtml(e.pid)}</div>${CV_COLS.author ? `<div class="cv-sub">${authorLinks(e.authors)}</div>` : ""}${parts.length ? `<div class="cv-sub">${parts.join(" \u00b7 ")}</div>` : ""}</a>`; };
     const sections = flat ? `<div class="cv-grid">${infos.map(e => cardHtml(e, "")).join("")}</div>` : [...groups.entries()].map(([g, list]) => {
       const inst = list.filter(e => { const si = coreInstall(e.pid); return si && si.installed; }).length;
       const upd = list.filter(e => { const si = coreInstall(e.pid); return si && si.installed && si.upd; }).length;
@@ -2669,7 +2674,7 @@ function renderCoreIndex(){
     CB_GROUPS = {}; for (const [g, list] of groups) CB_GROUPS[g] = list.map(e => e.pid);
     const rowHtml = (e, g) => { const m = CORES[e.pid] || {}; const rowCls = e.adminOnly ? "adminonly" : "";
       const nameField = `<a class="cb-name" href="#c=${encodeURIComponent(e.pid)}">${esc(String(cbField(e, "name")))}</a>`;   // nom non editable dans le tableau (Syl, 2026-12-16)
-      return `<tr${rowCls ? ` class="${rowCls}"` : ""} data-cb-group="${esc(g)}"${CB_COLLAPSED.has(g) ? ' style="display:none"' : ""}><td class="snapcell"><a href="#c=${encodeURIComponent(e.pid)}"><img class="pimg" src="${cardImgSrc(e.pid, m)}" alt="" loading="lazy"></a></td><td class="title">${CB_SELECT_MODE ? `<input type="checkbox" class="cb-check" data-pid="${esc(e.pid)}" data-group="${esc(g)}"${CB_SELECTED.has(e.pid) ? " checked" : ""} aria-label="Select ${esc(e.platform)}">` : ""}${nameField}${e.patreon ? " " + LOCK_ICO : ""}</td><td>${authorLinks(e.authors)}</td><td>${esc(cbManufacturer(e))}</td><td class="cv-games">${cvGamesText(e)}</td><td>${esc(verLabel(m.v))}</td><td class="cv-date">${m.u ? fmtDate(m.u) : "\u2014"}</td><td class="cv-date">${m.r ? fmtDate(m.r) : "\u2014"}</td></tr>`; };
+      return `<tr${rowCls ? ` class="${rowCls}"` : ""} data-cb-group="${esc(g)}"${CB_COLLAPSED.has(g) ? ' style="display:none"' : ""}><td class="snapcell"><a href="#c=${encodeURIComponent(e.pid)}"><img class="pimg" src="${cardImgSrc(e.pid, m)}" alt="" loading="lazy"></a></td><td class="title">${CB_SELECT_MODE ? `<input type="checkbox" class="cb-check" data-pid="${esc(e.pid)}" data-group="${esc(g)}"${CB_SELECTED.has(e.pid) ? " checked" : ""} aria-label="Select ${esc(e.platform)}">` : ""}${nameField}${e.patreon ? " " + LOCK_ICO : ""}${saveStatesBadgeHtml(e.pid)}</td><td>${authorLinks(e.authors)}</td><td>${esc(cbManufacturer(e))}</td><td class="cv-games">${cvGamesText(e)}</td><td>${esc(verLabel(m.v))}</td><td class="cv-date">${m.u ? fmtDate(m.u) : "\u2014"}</td><td class="cv-date">${m.r ? fmtDate(m.r) : "\u2014"}</td></tr>`; };
     const body = flat ? `<tbody>${infos.map(e => rowHtml(e, "")).join("")}</tbody>` : [...groups.entries()].map(([g, list]) => {
       const inst = list.filter(e => { const si = coreInstall(e.pid); return si && si.installed; }).length;
       const upd = list.filter(e => { const si = coreInstall(e.pid); return si && si.installed && si.upd; }).length;
@@ -2718,7 +2723,7 @@ function renderCoreHead(){
   const _pillSel = ".corepill, .pilot-corepill-btn, .pilot-corepill-inst, .pilot-corepill-uninstall, .pilot-corepill-reinstall";
   const _oldPill = title.dataset.corePid === COREVIEW.pid ? [...title.querySelectorAll(_pillSel)] : [];
   title.dataset.corePid = COREVIEW.pid;
-  title.innerHTML = platNameHtml(cbName(e)) + ' <span class="corepill" style="display:none"></span>' + (e.patreon ? " " + LOCK_ICO : "");
+  title.innerHTML = platNameHtml(cbName(e)) + ' <span class="corepill" style="display:none"></span>' + (e.patreon ? " " + LOCK_ICO : "") + saveStatesBadgeHtml(COREVIEW.pid);
   if (_oldPill.length) title.querySelector(".corepill").replaceWith(..._oldPill);
   title.classList.remove("own"); title.title = "";
   $("l-recent").hidden = true; $("l-add").hidden = true; $("l-share").hidden = true; $("l-del").hidden = true;
@@ -3252,6 +3257,7 @@ function gamePass(r){
   if (YEARF !== null && r.year !== YEARF) return false;
   if (ADMINONLY && !adminHidden(r)) return false;
   if (ANALOGSUPPORT && !analogSupport(r)) return false;
+  if (SAVESTATES && !saveStatesSupport(r)) return false;
   if (SPECIAL.size) {
     const cat = (SPECIAL.has("off") && !(r.hack || r.brew))
       || (SPECIAL.has("hacks") && (r.hack || r.brew))
@@ -3270,7 +3276,7 @@ function gamePass(r){
   return true;
 }
 function sideFiltersActive(){
-  return !!($("f-genre").value || $("f-pub").value || $("f-year").value || $("f-board").value || $("f-screen").value || $("f-scroll").value || $("f-port").value || $("f-core").value || $("f-author").value || YEARF !== null || COREF || SPECIAL || CARDF || ADMINONLY || ANALOGSUPPORT);
+  return !!($("f-genre").value || $("f-pub").value || $("f-year").value || $("f-board").value || $("f-screen").value || $("f-scroll").value || $("f-port").value || $("f-core").value || $("f-author").value || YEARF !== null || COREF || SPECIAL || CARDF || ADMINONLY || ANALOGSUPPORT || SAVESTATES);
 }
 function apply(){
 
@@ -3580,6 +3586,50 @@ function setAnalogSupport(v){
   const b = $("f-analog");
   if (b) { b.classList.toggle("on", ANALOGSUPPORT); b.setAttribute("aria-pressed", String(ANALOGSUPPORT)); }
 }
+// Save States (Syl, 2026-12-22) : badge SAVE STATES sur la page du
+// core et pres de son nom dans la liste des cores, plus pastille
+// publique Save States dans Options. La donnee vient du pipeline :
+// cores.json cs[].ss, derive de framework.sleep_supported de la
+// derniere release Library (Memories = Sleep + Save States), avec
+// override manuel pour les cores pas encore dans la Library
+// (Boogie Wings). Six cores arcade concernes, dont NeoMillie : le
+// filtre garde donc les fiches Neo Geo, mais scope a la page du
+// core affiche (la page Neo Geo de l'autre core ne passe pas).
+function coreSaveStates(pid){
+  pid = String(pid || "").toLowerCase();
+  return !!(((typeof CORES !== "undefined" && CORES && CORES[pid]) || {}).cs || [])
+    .some(c => c && c.ss);
+}
+function saveStatesBadgeHtml(pid){
+  return coreSaveStates(pid)
+    ? ' <span class="badge b-savestates" title="This core supports Pocket Save States (Memories)">SAVE STATES</span>'
+    : "";
+}
+function saveStatesSupport(r, pid){
+  if (!r || !Object.keys(r).length) return false;
+  if (pid === undefined && typeof COREVIEW !== "undefined" && COREVIEW) {
+    const assoc = (typeof corePageAssocOf === "function") ? corePageAssocOf(r) : null;
+    return !!(assoc && coreSaveStates(assoc.pid));
+  }
+  const assocs = (typeof coreAssocs === "function") ? coreAssocs(r) : [];
+  if (pid) {
+    pid = String(pid).toLowerCase();
+    return assocs.some(a => (a.pid === pid
+        || (typeof assocBoardPids === "function" && assocBoardPids(r, a).includes(pid)))
+        && coreSaveStates(a.pid))
+      || (r.versions || []).some(v => (v.cores || [])
+        .some(c => pidOfString(c) === pid) && coreSaveStates(pid));
+  }
+  return assocs.some(a => coreSaveStates(a.pid))
+    || (r.versions || []).some(v => (v.cores || [])
+      .some(c => coreSaveStates(pidOfString(c))));
+}
+let SAVESTATES = false;
+function setSaveStates(v){
+  SAVESTATES = !!v;
+  const b = $("f-savestates");
+  if (b) { b.classList.toggle("on", SAVESTATES); b.setAttribute("aria-pressed", String(SAVESTATES)); }
+}
 // Mature media (Syl, 2026-12-20, revised 2026-12-21) : les fiches
 // marquees mature dans games.json (Catver "* Mature *", pose par
 // join.py) gardent leur place dans la liste, avec un badge MATURE,
@@ -3642,6 +3692,10 @@ const FILTER_DEFS = [
     active: () => ADMINONLY,
     text: () => "Admin only",
     clear: () => setAdminOnly(false) },
+  { id: "f-savestates", label: "Save States", plain: true,
+    active: () => SAVESTATES,
+    text: () => "Save States",
+    clear: () => setSaveStates(false) },
   { id: "f-analog", label: "Analog support", plain: true,
     active: () => ANALOGSUPPORT,
     text: () => "Analog support",
@@ -8114,7 +8168,7 @@ refreshCardUI();
 // until corrections load (2026-12-20).
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-22 02:16";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-22 06:48";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
 // The version used to live only in the Games table Screenshot header:
 // invisible in the Cores view, in grid mode, and with the Screenshot
 // column hidden (Syl, 2026-12-16: "je vois plus le numéro de version").
@@ -9081,6 +9135,11 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   $("f-analog").addEventListener("click", () => {
     setAnalogSupport(!ANALOGSUPPORT); apply(); if (CVIEW === "index") renderCoreIndex();
   });
+  $("f-savestates").addEventListener("click", () => {
+    setSaveStates(!SAVESTATES);
+    const go = () => { apply(); if (CVIEW === "index") renderCoreIndex(); };
+    if (SAVESTATES && !CORES) ensureCores(go); else go();
+  });
   syncShowExplicitContent();
   $("show-explicit").addEventListener("change", e => {
     setShowExplicitContent(e.target.checked);
@@ -9485,6 +9544,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   $("f-special").addEventListener("click", closeMobileFilters);
   $("f-adminonly").addEventListener("click", closeMobileFilters);
   $("f-analog").addEventListener("click", closeMobileFilters);
+  $("f-savestates").addEventListener("click", closeMobileFilters);
   // Screenshot lightbox: click a snap to see it large, click anywhere
   // (or Esc) to close. (Syl, 2026-11-24)
   const LB = $("lightbox");
