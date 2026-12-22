@@ -3213,6 +3213,7 @@ function cardHtml(r){
     <div class="card-body">
       <div class="card-title">${ts.headHtml}${wikiHtml}${kindHtml}${gameOptionsBtnHtml(r)}${adminBtnHtml(r)}</div>
       ${ts.subsHtml}
+      ${(typeof COREVIEW !== "undefined" && COREVIEW && r.versions.length) ? `<div class="vcount" data-tiphtml="${esc(versionsTipHTML(r))}">${vcountText(r)}</div>` : ""}
       ${meta1 ? `<div class="card-meta">${meta1}</div>` : ""}
       ${meta2 ? `<div class="card-meta">${meta2}</div>` : ""}
       ${coreLineHtml}
@@ -3319,12 +3320,12 @@ function apply(){
     const rowCls = [adminHidden(r) ? "adminonly" : "", gameKnownNotInstalled(r) ? "game-notinstalled" : ""].filter(Boolean).join(" ");
     return `<tr${rowCls ? ` class="${rowCls}"` : ""} data-pkey="${esc(rowKeyOf(r))}">
     <td class="snapcell c-snap">${thumbOf(r)?`<span class="snapwrap"><img class="snap ${r.vertical?"snap-v":"snap-h"}${r.dar?" dar":""}${matureBlackClass(r)}"${r.dar?` data-dar="${r.dar}" style="aspect-ratio:${r.dar}"`:""}${r.snap_crop?` data-snap-crop="1"`:""} loading="lazy" src="${esc(snapUrl(thumbOf(r)))}" data-title="${esc(r.title)}" data-lbi="${r._lbi}" alt="" title="${matureMediaHidden(r) ? "Explicit content hidden" : "Click to enlarge"}">${favBtn}</span>`:`${favBtnStatic}`}</td>
-    <td class="title"><span class="gtitle">${ts.headHtml}</span>${wikiHtml}${kindHtml}${gameOptionsBtnHtml(r)}${ts.subsHtml}${noteHtml}${myNoteHtml(r)}${myNoteBtn(r)}${adminBtnHtml(r)}</td>
+    <td class="title"><span class="gtitle">${ts.headHtml}</span>${wikiHtml}${kindHtml}${gameOptionsBtnHtml(r)}${ts.subsHtml}${COREVIEW && r.versions.length ? `<div class="vcount" data-tiphtml="${esc(versionsTipHTML(r))}">${vcountText(r)}</div>` : ""}${noteHtml}${myNoteHtml(r)}${myNoteBtn(r)}${adminBtnHtml(r)}</td>
     <td class="c-year">${r.year ? `<span class="flink" data-year="${r.year}" title="Show only ${r.year}">${r.year}</span>` : "—"}</td>
     <td class="c-pub">${r.manufacturer ? `<span class="flink" data-pub="${esc(r.manufacturer)}" title="Show only this publisher">${esc(r.manufacturer)}</span>` : "—"}</td>
     <td class="c-genre">${(r.genres && r.genres.length ? r.genres : (r.genre ? [r.genre] : [])).map(g => `<span class="flink" data-genre="${esc(g)}" title="Show only this genre">${esc(g)}</span>`).join(", ") || "—"}</td>
     <td class="c-players">${playersHtml(r) || "—"}${r.coop?' <span class="badge b-coop">CO-OP</span>':""}${r.comp?' <span class="badge b-vs">VERSUS</span>':""}</td>
-    <td class="ports c-core">${COREVIEW ? (alsoInHtml(r, s => `<div>${s}</div>`) || "\u2014") : (r.core_authors && r.core_authors.length) ? coreGroupsHtml(r, s => `<div>${s}</div>`) : r.platforms.map(p => `<span class="flink" data-core="${esc(coreLabels().get(pidOfString(p)) || p)}">${esc(p)}</span>`).join(", ")}${r.versions.length ? `<div class="vcount" data-tiphtml="${esc(versionsTipHTML(r))}">${vcountText(r)}</div>` : ""}</td>
+    <td class="ports c-core">${COREVIEW ? (alsoInHtml(r, s => `<div>${s}</div>`) || "\u2014") : (r.core_authors && r.core_authors.length) ? coreGroupsHtml(r, s => `<div>${s}</div>`) : r.platforms.map(p => `<span class="flink" data-core="${esc(coreLabels().get(pidOfString(p)) || p)}">${esc(p)}</span>`).join(", ")}${!COREVIEW && r.versions.length ? `<div class="vcount" data-tiphtml="${esc(versionsTipHTML(r))}">${vcountText(r)}</div>` : ""}</td>
     <td class="ports c-ports">${(r.home_ports || []).length ? portsByYear(r).map(p => { const a = (r.ports_aka || {})[p]; const ab = (r.home_ports || []).length > 3 ? PORT_ABBREV[p] : null; const isNp = (r.ports_np || []).includes(p); const disp = ab ? `<span title="${esc(isNp ? "Unplayable on the Analogue Pocket" : p)}">${esc(ab)}</span>` : esc(p); const lab = isNp ? `<span class="portnp"${ab ? "" : ` title="Unplayable on the Analogue Pocket"`}>${disp}</span>` : disp; return `<span class="flink" data-port="${esc(canonPort(p))}" title="Show only games ported to ${esc(p)}">${lab}</span>` + (a ? ` <span class="aka">(${esc(a)})</span>` : ""); }).join(", ") : "—"}</td>
   </tr>`;
   }).join(""); }
@@ -8098,7 +8099,7 @@ refreshCardUI();
 // until corrections load (2026-12-20).
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-22 01:36";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-22 02:02";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
 // The version used to live only in the Games table Screenshot header:
 // invisible in the Cores view, in grid mode, and with the Screenshot
 // column hidden (Syl, 2026-12-16: "je vois plus le numéro de version").
