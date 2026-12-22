@@ -1217,7 +1217,10 @@
   .util-nav button:hover{color:var(--text);border-color:var(--line)}
   .util-nav button.on{background:var(--panel);border-color:var(--accent);color:var(--text);font-weight:600}
   .util-nav .util-count{margin-left:auto;color:var(--muted);font-size:12px;font-weight:400}
-  .util-main{min-width:0;min-height:0;overflow:auto;padding:18px 20px 24px;box-sizing:border-box}
+  .util-main{min-width:0;min-height:0;overflow:hidden;padding:0;box-sizing:border-box;display:flex}
+  .util-pane{display:flex;flex-direction:column;flex:1;min-width:0;min-height:0;padding:18px 20px 0;box-sizing:border-box}
+  .util-head,.util-status{flex:none}
+  .util-scroll{flex:1;min-height:0;overflow:auto;padding:0 2px 24px 0;scrollbar-gutter:stable}
   .util-pane[hidden]{display:none}
   .util-head{display:flex;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:12px}
   .util-head h3{font-size:20px;margin:0}
@@ -1253,6 +1256,18 @@
   .util-result:empty{display:none}
   .util-actions button:disabled{opacity:.45;cursor:default}
   .util-actions button:hover:not(:disabled){border-color:var(--accent)}
+  .util-banner{position:relative;aspect-ratio:521/165;background:#f4f4f4;border:1px solid var(--line);border-radius:8px;overflow:hidden;display:flex;align-items:center;justify-content:center;margin-bottom:10px;color:#555;font-size:12.5px;text-align:center}
+  .util-banner canvas,.util-banner img{width:100%;height:100%;object-fit:cover;display:block}
+  .util-banner-empty{padding:10px}
+  .util-actions .util-danger,.shot-detail-actions .util-danger{color:#ff8585;border-color:rgba(255,107,107,.55)}
+  .util-actions .util-danger:hover:not(:disabled),.shot-detail-actions .util-danger:hover:not(:disabled){border-color:#ff6b6b;color:#ffb1b1}
+  .util-save-thumb{position:relative;aspect-ratio:120/145;max-height:260px;background:#000;border:1px solid var(--line);border-radius:8px;overflow:hidden;display:flex;align-items:center;justify-content:center;margin-bottom:10px;color:var(--muted);font-size:12.5px;text-align:center}
+  .util-save-thumb img{width:100%;height:100%;object-fit:cover;image-rendering:pixelated;display:block}
+  .util-save-thumb img.shot-black{filter:brightness(0)}
+  .shot-card-wrap{position:relative;min-width:0}
+  .shot-card-wrap .shot-card{width:100%;height:100%}
+  .shot-delete{position:absolute;top:7px;right:7px;z-index:2;width:30px;height:30px;border-radius:50%;border:1px solid rgba(255,255,255,.45);background:rgba(0,0,0,.68);color:#fff;cursor:pointer;font:inherit;font-size:17px;line-height:1}
+  .shot-delete:hover{border-color:#ff6b6b;color:#ffb1b1}
   @media (max-width:700px){
     #utilities{padding:52px 12px 12px}
     .util-card{width:calc(100vw - 24px);height:calc(100dvh - 64px);grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
@@ -1262,13 +1277,14 @@
     .util-nav{flex-direction:row;margin-top:10px}
     .util-nav button{justify-content:center;padding:8px 6px;font-size:13px}
     .util-nav .util-count{display:none}
-    .util-main{padding:14px 12px 20px}
+    .util-pane{padding:14px 12px 0}
+    .util-scroll{padding-bottom:20px}
     .util-tools{margin-left:0;width:100%}
     .util-q{flex:1}
   }
   /* Screenshots gallery prototype (admin only, Syl, 2026-12-22):
-     read-only view of Memories/Screenshots on the mounted SD card.
-     Nothing is uploaded, cached or written back to the card. */
+     Memories/Screenshots on the mounted SD card, with confirmed
+     deletion. Nothing is uploaded or cached. */
   #shotview{min-width:0}
   #shotview[hidden]{display:none!important}
   #shot-toolbar{position:sticky;top:0;z-index:35;display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:var(--bg);min-height:54px;box-sizing:border-box;border-bottom:1px solid var(--line);margin:0 0 14px;padding:8px 0}
@@ -1483,7 +1499,7 @@
             <div class="util-tools"><span id="util-cores-count" class="count"></span><select id="util-cores-filter" aria-label="Filter non-arcade cores" title="Filter non-arcade cores"><option value="all">All cores</option><option value="installed">Installed</option><option value="updates">Updates available</option><option value="notinstalled">Not installed</option></select><input type="search" id="util-cores-q" class="util-q" placeholder="Search cores…" aria-label="Search non-arcade cores"><label class="util-selectall" title="Select every installed core with an update"><input id="util-cores-select-all" type="checkbox"> Updates</label><button id="util-cores-update-all" class="util-updateall" type="button" disabled>Update selected</button><button id="util-cores-refresh" class="util-refresh" type="button">Refresh</button></div>
           </div>
           <p id="util-cores-status" class="util-status" role="status"></p>
-          <div id="util-cores-list" class="util-list"></div>
+          <div class="util-scroll" id="util-cores-scroll"><div id="util-cores-list" class="util-list"></div></div>
         </section>
         <section class="util-pane" id="shotview" aria-label="Gallery" hidden>
           <div class="util-head">
@@ -1491,15 +1507,15 @@
             <div class="util-tools"><span id="shot-count" class="count"></span><input type="search" id="shot-q" class="util-q" placeholder="Search game, core or platform…" aria-label="Search screenshots"><select id="shot-sort" aria-label="Sort screenshots" title="Sort screenshots"><option value="newest">Newest first</option><option value="oldest">Oldest first</option><option value="game">Game</option><option value="core">Core</option></select><button id="shot-refresh" class="util-refresh" type="button">Refresh</button></div>
           </div>
           <p id="shot-status" class="util-status" role="status"></p>
-          <div id="shot-grid"></div>
+          <div class="util-scroll" id="shot-scroll"><div id="shot-grid"></div></div>
         </section>
         <section class="util-pane" id="util-pane-saves" aria-label="Save States" hidden>
           <div class="util-head">
-            <div><h3>Save States</h3><p>Memories from Memories/Save States. Downloading never changes the card.</p></div>
+            <div><h3>Save States</h3><p>Memories from Memories/Save States, with their Pocket thumbnails.</p></div>
             <div class="util-tools"><span id="util-saves-count" class="count"></span><input type="search" id="util-saves-q" class="util-q" placeholder="Search game, core or platform…" aria-label="Search save states"><button id="util-saves-refresh" class="util-refresh" type="button">Refresh</button></div>
           </div>
           <p id="util-saves-status" class="util-status" role="status"></p>
-          <div id="util-saves-list" class="util-list"></div>
+          <div class="util-scroll" id="util-saves-scroll"><div id="util-saves-list" class="util-list"></div></div>
         </section>
       </div>
     </div>
@@ -1517,6 +1533,7 @@
         <span class="shot-spacer"></span>
         <button id="shot-download-original" type="button">Download original</button>
         <button id="shot-download-corrected" type="button">Download corrected</button>
+        <button id="shot-delete" class="util-danger" type="button">Delete screenshot</button>
       </div>
     </div>
     <button id="shot-detail-close" type="button" aria-label="Close screenshot detail">×</button>
@@ -7451,6 +7468,16 @@ function setCardBinImgs(blobs){
 async function idbCardImgsPutOne(k, val){
   try { const db = await idbOpen(); db.transaction("cardimgs", "readwrite").objectStore("cardimgs").put(val, k); } catch (e) {}
 }
+async function idbCardImgsDeleteOne(k){
+  try { const db = await idbOpen(); db.transaction("cardimgs", "readwrite").objectStore("cardimgs").delete(k); } catch (e) {}
+}
+function clearCardBinImgKeys(keys){
+  for (const k of keys){
+    if (CARD_BIN_IMGS[k]) URL.revokeObjectURL(CARD_BIN_IMGS[k]);
+    delete CARD_BIN_IMGS[k];
+    idbCardImgsDeleteOne(k);
+  }
+}
 // Older decodes: v1 had the artwork white and mirrored, v2 had it
 // black on transparency (looked far too dark on the site's dark
 // panels). Bake an old cached blob onto white — flipping first if it
@@ -8168,7 +8195,7 @@ refreshCardUI();
 // until corrections load (2026-12-20).
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-22 06:48";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-22 07:04";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
 // The version used to live only in the Games table Screenshot header:
 // invisible in the Cores view, in grid mode, and with the Screenshot
 // column hidden (Syl, 2026-12-16: "je vois plus le numéro de version").
@@ -20973,6 +21000,33 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     return { installedVersion, written:n, skipped, updated:already };
   }
   window.pilotUtilityCoreInstall = installUtilityCore;
+  // Utilities platform banner (admin prototype, Syl, 2026-12-22):
+  // reuse the platform-image editor, including image packs, upload,
+  // core-original reset and staged deletion. The banner belongs to
+  // the platform, so callers name other installed cores sharing it.
+  window.pilotPlatformBannerDecode = bytes => decodePlatBin(bytes);
+  window.pilotOpenUtilityPlatformBanner = async (core, opts = {}) =>
+    openPlatImgPopup(core.pid, { ...core, pid: core.pid }, {
+      canSave: !!opts.canSave,
+      previewNote: opts.previewNote,
+      allowDelete: true,
+      libraryImage: false,
+      noOriginal: !core.url,
+      sharedNames: opts.sharedNames || [],
+      onChange: opts.onChange,
+    });
+  window.pilotDeletePlatformBanner = async pid => {
+    if (!SD) throw new Error("mount your SD card first");
+    const dir = await getDir(SD, ["Platforms", "_images"], false);
+    const fh = dir ? await getFileH(dir, pid + ".bin") : null;
+    if (!fh) return false;
+    await dir.removeEntry(fh.name);
+    if (await getFileH(dir, pid + ".bin"))
+      throw new Error("the platform banner could not be verified as deleted");
+    clearCardBinImgKeys([pid.toLowerCase()]);
+    if (typeof markCardDirty === "function") markCardDirty();
+    return true;
+  };
   const histNotesCache = new Map();
   async function releaseNotes(url){
     const m = String(url || "").match(/^https:\/\/github\.com\/([^/]+)\/([^/]+)\/releases\/download\/([^/]+)\//);
@@ -22572,10 +22626,12 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       n.textContent = opts.previewNote || "Preview only — saving is unavailable.";
       panel.insertBefore(n, body);
     }
-    const shared = canSave ? sharedCoresFor(pid) : [];
+    const shared = canSave ? (opts.sharedNames && opts.sharedNames.length ?
+      opts.sharedNames : sharedCoresFor(pid)) : [];
     if (shared.length > 1){
-      const installed = [];
-      for (const id of shared) if (await coreState(id)) installed.push(id);
+      const installed = opts.sharedNames && opts.sharedNames.length ? shared : [];
+      if (!installed.length)
+        for (const id of shared) if (await coreState(id)) installed.push(id);
       const others = installed.filter(id => id !== core.coreId);
       if (others.length){
         const n = document.createElement("div");
@@ -22586,11 +22642,11 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
         panel.insertBefore(n, body);
       }
     }
-    editor = await buildImageEditor(dbPid, core, body, collect, () => renderTopPlatImg(dbPid, core), canSave);
+    editor = await buildImageEditor(dbPid, core, body, collect, opts.onChange || (() => renderTopPlatImg(dbPid, core)), canSave, opts);
   }
   // Editeur d'image plateforme (popup) : apercu, galerie des images
   // disponibles, upload, reset vers l'image du repo du core.
-  async function buildImageEditor(dbPid, core, container, collect, onChange, canSave = !!SD){
+  async function buildImageEditor(dbPid, core, container, collect, onChange, canSave = !!SD, opts = {}){
     const pid = core.pid || dbPid;
     const preview = document.createElement("div");
     container.appendChild(preview);
@@ -22601,7 +22657,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
         const cv = decodePlatBin(new Uint8Array(await bin.arrayBuffer()));
         cv.className = "pp-platimg";
         preview.appendChild(cv);
-      } else if (typeof cardImgSrc === "function"){
+      } else if (opts.libraryImage !== false && typeof cardImgSrc === "function"){
         const im = document.createElement("img");
         im.className = "pp-platimg";
         im.alt = "";
@@ -22610,6 +22666,13 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
         const n = document.createElement("div");
         n.className = "pp-note";
         n.textContent = bin ? "The image on the card has an unexpected size (" + bin.size + " B) — showing the Library image instead." : SD ? "No image on the card for this platform — showing the Library image." : "Showing the Library image.";
+        preview.appendChild(n);
+      } else {
+        const n = document.createElement("div");
+        n.className = "pp-note";
+        n.textContent = bin ? "The banner on the card has an unexpected size (" + bin.size + " B)." :
+          SD ? "No platform banner on the card for " + pid + "." :
+          "Mount your SD card to see the platform banner for " + pid + ".";
         preview.appendChild(n);
       }
     };
@@ -22656,6 +22719,22 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       return { cell, lb };
     };
     (async () => {
+      if (opts.allowDelete){
+        const { cell, lb } = addCell("No image", "Delete the platform banner from the card");
+        const empty = document.createElement("div");
+        empty.className = "pp-note";
+        empty.textContent = "No banner";
+        cell.insertBefore(empty, lb);
+        cell.addEventListener("click", () => {
+          pending = { delete: true, label: "no platform banner" };
+          preview.innerHTML = "";
+          const n = document.createElement("div");
+          n.className = "pp-note";
+          n.textContent = "The platform banner will be deleted when you press Save.";
+          preview.appendChild(n);
+          markSel(cell);
+        });
+      }
       const cardBin = SD ? await readCardFile(["Platforms", "_images", pid + ".bin"]) : null;
       let cardBytes = null;
       if (cardBin && cardBin.size === 171930){
@@ -22665,7 +22744,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
         cell.classList.add("sel");
         cell.addEventListener("click", async () => { pending = null; await showBin(); markSel(cell); });
       }
-      if (typeof cardImgSrc === "function"){
+      if (opts.libraryImage !== false && typeof cardImgSrc === "function"){
         const { cell, lb } = addCell("Library");
         const im = document.createElement("img");
         im.alt = "";
@@ -22764,7 +22843,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       } catch (e) { collect("Could not fetch the core release: " + e.message, "err"); }
       resetBtn.disabled = false;
     });
-    btnrow.appendChild(resetBtn);
+    if (!opts.noOriginal) btnrow.appendChild(resetBtn);
     btnrow.appendChild(upBtn);
     const upHint = document.createElement("span");
     upHint.className = "pp-uphint";
@@ -22775,6 +22854,15 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     return {
       save: async () => {
         if (!canSave || !SD || !pending) return;
+        if (pending.delete){
+          const existed = await window.pilotDeletePlatformBanner(pid);
+          if (onChange) onChange();
+          collect(existed ?
+            "✓ Platform banner deleted from Platforms/_images/" + pid + ".bin." :
+            "No platform banner was present for " + pid + ".", "ok");
+          pending = null;
+          return;
+        }
         await writeFile(SD, ["Platforms", "_images", pid + ".bin"], pending.bytes);
         // La liste des cores lit les images du dernier scan
         // (CARD_BIN_IMGS) : mettre a jour tout de suite, sous le
@@ -23182,7 +23270,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
 (function(){
   const $id = id => document.getElementById(id);
   const state = { items:[], filtered:[], query:"", sort:"newest", detail:-1,
-    mode:"corrected", loading:false, root:null, loadToken:0, videoCache:new Map(), galleryLoadedRoot:undefined };
+    mode:"corrected", loading:false, deleting:false, root:null, loadToken:0, videoCache:new Map(), galleryLoadedRoot:undefined };
   const adminHint = () => {
     try { return localStorage.getItem("padb_admin") === "1"; } catch(e) { return false; }
   };
@@ -23375,7 +23463,14 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       meta.textContent=itemMeta(item);
       body.append(title,meta); b.append(thumb,body);
       b.addEventListener("click",()=>openDetail(idx));
-      grid.appendChild(b);
+      const wrap=document.createElement("div"); wrap.className="shot-card-wrap";
+      const del=document.createElement("button");
+      del.type="button"; del.className="shot-delete"; del.textContent="×";
+      del.title="Delete screenshot"; del.setAttribute("aria-label","Delete screenshot " + itemTitle(item));
+      del.disabled=state.deleting;
+      del.addEventListener("click",e=>{ e.preventDefault(); e.stopPropagation(); deleteScreenshot(item); });
+      wrap.append(b,del);
+      grid.appendChild(wrap);
     }
     if(state.items.length && !state.filtered.length)
       setStatus("No screenshots match this search.");
@@ -23422,7 +23517,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
           const width=view.getUint32(16), height=view.getUint32(20);
           const tail=file.size>=528 ?
             new Uint8Array(await file.slice(file.size-528).arrayBuffer()) : new Uint8Array(0);
-          const item={ name:h.name, file, size:file.size,
+          const item={ name:h.name, file, dir, size:file.size,
             lastModified:file.lastModified||0, width, height,
             url:URL.createObjectURL(file), ...parsePocketMetadata(tail) };
           item.pid=corePid(item);
@@ -23495,6 +23590,37 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     state.detail=-1;
     if(typeof syncScrollLock === "function") syncScrollLock();
   }
+  async function deleteScreenshot(item){
+    if(!item || state.deleting || !state.root) return;
+    const ok=typeof askConfirm === "function" ? await askConfirm(
+      "Delete this screenshot from the SD card?\n\n" + itemTitle(item) +
+      "\n" + item.name + "\n\nThis cannot be undone.", "Delete screenshot", true) : false;
+    if(!ok) return;
+    state.deleting=true; let deleted=false; renderGrid();
+    const detailBtn=$id("shot-delete"); if(detailBtn) detailBtn.disabled=true;
+    try{
+      const dir=item.dir || await childDir(await childDir(state.root,"Memories"),"Screenshots");
+      if(!dir) throw new Error("the Screenshots folder could not be found");
+      const fh=await childFile(dir,item.name);
+      if(!fh) throw new Error("the screenshot is no longer on the card");
+      await dir.removeEntry(fh.name);
+      if(await childFile(dir,item.name))
+        throw new Error("the screenshot could not be verified as deleted");
+      const wasDetail=detailItem()===item;
+      state.items=state.items.filter(x=>x!==item);
+      if(item.url) URL.revokeObjectURL(item.url);
+      if(wasDetail) closeDetail();
+      deleted=true;
+      applyFilter();
+    }catch(e){
+      setStatus("The screenshot was not deleted: " + e.message);
+    }finally{
+      state.deleting=false;
+      renderGrid();
+      if(deleted) setStatus("Deleted " + item.name + " from the SD card.");
+      if(detailBtn) detailBtn.disabled=false;
+    }
+  }
   function downloadBlob(blob,name){
     const url=URL.createObjectURL(blob);
     const a=document.createElement("a"); a.href=url; a.download=name;
@@ -23522,6 +23648,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     coresLoadedRoot:undefined, coresLoading:false, coresBusy:false, coresToken:0,
     coresSelected:new Set(), coresKnownUpdates:new Set(),
     coresSelectionReady:false, coresStatus:"", coresRootMounted:false,
+    bannerCache:new Map(), bannerObserver:null, bannerRoot:undefined,
     saves:[], savesQuery:"", savesLoadedRoot:undefined, savesLoading:false,
     savesToken:0 };
   const cardRoot = () => typeof window.pilotScreenshotCard === "function" ?
@@ -23586,6 +23713,134 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     const filter=$id("util-cores-filter");
     if(filter) filter.disabled=utilState.coresBusy || utilState.coresLoading;
   }
+  function primaryBannerPid(c){
+    const pids=(c.pids || []).map(x=>String(x).toLowerCase()).filter(Boolean);
+    return pids.find(pid=>!["analogizer","jtpatreon","coinopkey"].includes(pid)) || pids[0] || "";
+  }
+  function sharedBannerCoreIds(c){
+    const pid=primaryBannerPid(c);
+    if(!pid) return [];
+    return utilState.cores.filter(x=>x.installed && primaryBannerPid(x)===pid)
+      .map(x=>x.coreId);
+  }
+  function bannerPlaceholder(el,text){
+    el.innerHTML="";
+    const span=document.createElement("span");
+    span.className="util-banner-empty"; span.textContent=text;
+    el.appendChild(span);
+  }
+  async function hydrateBanner(el){
+    const pid=el.dataset.bannerPid;
+    if(!pid || el.dataset.bannerHydrated) return;
+    el.dataset.bannerHydrated="1";
+    const root=cardRoot();
+    if(utilState.bannerRoot!==root){
+      utilState.bannerRoot=root;
+      utilState.bannerCache.clear();
+    }
+    let cached=utilState.bannerCache.get(pid);
+    if(!cached){
+      cached={state:"loading",url:""};
+      utilState.bannerCache.set(pid,cached);
+      try{
+        if(!root) cached.state="nosd";
+        else{
+          const dir=await childDir(await childDir(root,"Platforms"),"_images");
+          const fh=await childFile(dir,pid + ".bin");
+          if(!fh) cached.state="missing";
+          else{
+            const file=await fh.getFile();
+            if(file.size!==171930) cached.state="invalid";
+            else if(typeof window.pilotPlatformBannerDecode !== "function") cached.state="invalid";
+            else{
+              const canvas=window.pilotPlatformBannerDecode(
+                new Uint8Array(await file.arrayBuffer()));
+              cached.url=canvas.toDataURL("image/png");
+              cached.state="exists";
+            }
+          }
+        }
+      }catch(e){ cached.state="error"; cached.error=e.message; }
+      utilState.bannerCache.set(pid,cached);
+    }
+    document.querySelectorAll('[data-banner-pid="' + CSS.escape(pid) + '"]').forEach(box=>{
+      if(cached.state==="exists" && cached.url){
+        box.innerHTML="";
+        const img=document.createElement("img");
+        img.src=cached.url; img.alt="Platform banner for " + pid;
+        box.appendChild(img);
+      }else bannerPlaceholder(box,
+        cached.state==="nosd" ? "Mount your SD card to see the " + pid + " banner" :
+        cached.state==="missing" ? "No " + pid + " banner on the card" :
+        cached.state==="invalid" ? "The " + pid + " banner has an unexpected size" :
+        "The " + pid + " banner could not be read");
+    });
+    document.querySelectorAll('[data-core-banner-delete]').forEach(btn=>{
+      const core=utilState.cores.find(c=>c.coreId===btn.dataset.coreBannerDelete);
+      if(core && primaryBannerPid(core)===pid)
+        btn.disabled=!(core.installed && utilState.coresRootMounted &&
+          cached.state==="exists" && !utilState.coresBusy && !core.busy);
+    });
+  }
+  function observeBanners(){
+    if(utilState.bannerObserver) utilState.bannerObserver.disconnect();
+    const boxes=[...document.querySelectorAll(".util-banner[data-banner-pid]")];
+    if(!boxes.length) return;
+    if(typeof IntersectionObserver !== "function"){
+      boxes.forEach(hydrateBanner); return;
+    }
+    utilState.bannerObserver=new IntersectionObserver(entries=>{
+      for(const entry of entries) if(entry.isIntersecting){
+        utilState.bannerObserver.unobserve(entry.target);
+        hydrateBanner(entry.target);
+      }
+    },{root:$id("util-cores-scroll"),rootMargin:"240px"});
+    boxes.forEach(box=>utilState.bannerObserver.observe(box));
+  }
+  async function openCoreBanner(c){
+    const pid=primaryBannerPid(c);
+    if(!pid || typeof window.pilotOpenUtilityPlatformBanner !== "function") return;
+    const canSave=!!(c.installed && utilState.coresRootMounted);
+    await window.pilotOpenUtilityPlatformBanner({
+      coreId:c.coreId,pid,url:c.url || "",
+    },{
+      canSave,
+      previewNote:!utilState.coresRootMounted ?
+        "Preview only — mount your SD card to change this platform banner." :
+        "Preview only — install this core to change its platform banner.",
+      sharedNames:sharedBannerCoreIds(c),
+      onChange:()=>{
+        utilState.bannerCache.delete(pid);
+        c.result="Platform banner updated for " + pid + ".";
+        renderUtilitiesCores();
+      },
+    });
+  }
+  async function deleteCoreBanner(c){
+    const pid=primaryBannerPid(c);
+    if(!pid || !c.installed || !utilState.coresRootMounted || utilState.coresBusy) return;
+    const shared=sharedBannerCoreIds(c).filter(id=>id!==c.coreId);
+    const ok=typeof askConfirm === "function" ? await askConfirm(
+      "Delete the " + pid + " platform banner from the SD card?" +
+      (shared.length ? "\n\nIt is shared with " + shared.join(", ") +
+        ", so those cores will lose the banner too." : "") +
+      "\n\nThis cannot be undone.", "Delete banner", true) : false;
+    if(!ok) return;
+    c.busy=true; c.result="Deleting the " + pid + " platform banner…";
+    renderUtilitiesCores();
+    try{
+      if(typeof window.pilotDeletePlatformBanner !== "function")
+        throw new Error("banner deletion is not available in this browser session");
+      const existed=await window.pilotDeletePlatformBanner(pid);
+      utilState.bannerCache.set(pid,{state:"missing",url:""});
+      c.result=existed ? "Deleted the " + pid + " platform banner." :
+        "No " + pid + " platform banner was present.";
+    }catch(e){
+      c.result="The platform banner was not deleted: " + e.message;
+    }
+    c.busy=false;
+    renderUtilitiesCores();
+  }
   function renderUtilitiesCores(){
     const list=$id("util-cores-list"), count=$id("util-cores-count");
     if(!list) return;
@@ -23640,6 +23895,21 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
         c.installedOnly ? "Not in the Library catalogue" : ""
       ].filter(Boolean).join(" · ");
       row.append(head,meta,versions);
+      const bannerPid=primaryBannerPid(c);
+      if(bannerPid){
+        const banner=document.createElement("div");
+        banner.className="util-banner"; banner.dataset.bannerPid=bannerPid;
+        const cached=utilState.bannerCache.get(bannerPid);
+        if(cached && cached.state==="exists" && cached.url){
+          const img=document.createElement("img");
+          img.src=cached.url; img.alt="Platform banner for " + bannerPid;
+          banner.appendChild(img);
+          banner.dataset.bannerHydrated="1";
+        }else bannerPlaceholder(banner,utilState.coresRootMounted ?
+          "Loading " + bannerPid + " banner…" :
+          "Mount your SD card to see the " + bannerPid + " banner");
+        row.appendChild(banner);
+      }
       if(c.description){
         const desc=document.createElement("p"); desc.className="util-desc";
         desc.textContent=c.description; row.appendChild(desc);
@@ -23648,8 +23918,8 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       result.className="util-result"; result.dataset.coreResult=c.coreId;
       result.textContent=c.result || "";
       row.appendChild(result);
+      const actions=document.createElement("div"); actions.className="util-actions";
       if(c.url && (!c.installed || update)){
-        const actions=document.createElement("div"); actions.className="util-actions";
         const btn=document.createElement("button");
         btn.type="button"; btn.dataset.coreAction=c.coreId;
         btn.textContent=c.busy ? "Working…" : update ? "Update" : "Install";
@@ -23657,20 +23927,45 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
         btn.title=utilState.coresRootMounted ?
           (update ? "Update " : "Install ") + c.coreId + " " + c.latestVersion :
           "Mount your SD card to " + (update ? "update" : "install") + " this core";
-        actions.appendChild(btn); row.appendChild(actions);
+        actions.appendChild(btn);
       }
+      if(bannerPid){
+        const change=document.createElement("button");
+        change.type="button"; change.dataset.coreBanner=c.coreId;
+        change.textContent=c.installed && utilState.coresRootMounted ?
+          "Change banner" : "Preview banner";
+        change.disabled=utilState.coresBusy || !!c.busy;
+        change.title=(c.installed && utilState.coresRootMounted ?
+          "Change or delete the " : "Preview the ") + bannerPid + " platform banner";
+        actions.appendChild(change);
+        if(c.installed){
+          const cached=utilState.bannerCache.get(bannerPid);
+          const del=document.createElement("button");
+          del.type="button"; del.className="util-danger";
+          del.dataset.coreBannerDelete=c.coreId;
+          del.textContent="Delete banner";
+          del.disabled=!(utilState.coresRootMounted && cached &&
+            cached.state==="exists" && !utilState.coresBusy && !c.busy);
+          del.title="Delete the " + bannerPid + " platform banner from the SD card";
+          actions.appendChild(del);
+        }
+      }
+      if(actions.children.length) row.appendChild(actions);
       list.appendChild(row);
     }
     const status=$id("util-cores-status");
     if(status) status.textContent=utilState.cores.length && !shown.length ?
       "No non-arcade cores match this filter or search." : utilState.coresStatus;
     syncUtilitiesCoreTools();
+    observeBanners();
   }
   async function loadUtilitiesCores(){
     if(!canShow() || utilState.coresBusy) return;
     const loadId=++utilState.coresToken;
     const root=cardRoot();
     utilState.coresRootMounted=!!root;
+    utilState.bannerRoot=root;
+    utilState.bannerCache.clear();
     utilState.coresLoading=true;
     setUtilitiesCoresStatus("Reading the Library catalogue" +
       (root ? " and installed cores from the SD card…" : "…"));
@@ -23876,6 +24171,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
         });
         c.installed=true;
         c.installedVersion=result.installedVersion || c.latestVersion;
+        utilState.bannerCache.delete(primaryBannerPid(c));
         c.result=(wasInstalled ? "Updated to " : "Installed ") +
           c.installedVersion + " (" + result.written + " files written" +
           (result.skipped ? ", " + result.skipped + " kept" : "") + ").";
@@ -23896,6 +24192,38 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       (failed.length ? " Failed: " + failed.join(", ") + "." : ""));
     renderUtilitiesCores();
   }
+  function revokeSaveThumbs(){
+    for(const s of utilState.saves) if(s.thumbUrl) URL.revokeObjectURL(s.thumbUrl);
+  }
+  async function decodeSaveStateThumbnail(file){
+    const payloadSize=121*(145*3+1);
+    if(!file || file.size<payloadSize) return "";
+    const bytes=new Uint8Array(await file.slice(file.size-payloadSize).arrayBuffer());
+    const canvas=document.createElement("canvas");
+    canvas.width=120; canvas.height=145;
+    const ctx=canvas.getContext("2d");
+    const img=ctx.createImageData(120,145);
+    let p=0;
+    // Pocket stores 121 BGR columns right-to-left, each column
+    // followed by one padding byte; the first stored column is
+    // off-canvas. A four-byte phase repeats through each column.
+    for(let stored=0;stored<121;stored++){
+      const x=120-stored;
+      for(let y=0;y<145;y++){
+        const phase=y%4;
+        const b=bytes[p+phase], g=bytes[p+phase+1], r=bytes[p+phase+2];
+        p+=3;
+        if(x>=0 && x<120){
+          const o=(y*120+x)*4;
+          img.data[o]=r; img.data[o+1]=g; img.data[o+2]=b; img.data[o+3]=255;
+        }
+      }
+      p++;
+    }
+    ctx.putImageData(img,0,0);
+    const blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/png"));
+    return blob ? URL.createObjectURL(blob) : "";
+  }
   function renderSaveStates(){
     const list=$id("util-saves-list"), count=$id("util-saves-count");
     if(!list) return;
@@ -23911,6 +24239,20 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     for(const s of shown){
       const idx=utilState.saves.indexOf(s);
       const row=document.createElement("article"); row.className="util-row";
+      const thumb=document.createElement("div"); thumb.className="util-save-thumb";
+      const hidden=typeof matureMediaHidden === "function" && matureMediaHidden(s.record);
+      if(s.thumbUrl){
+        const img=document.createElement("img");
+        img.src=s.thumbUrl; img.alt="Save state thumbnail for " + (s.game || s.name);
+        img.loading="lazy"; img.decoding="async";
+        if(hidden) img.className="shot-black";
+        thumb.appendChild(img);
+        if(s.record && s.record.mature){
+          const badge=document.createElement("span"); badge.className="shot-mature";
+          badge.textContent="MATURE"; thumb.appendChild(badge);
+        }
+      }else thumb.textContent="No thumbnail in this save state";
+      row.appendChild(thumb);
       const title=document.createElement("h4"); title.textContent=s.game || s.name;
       const meta=document.createElement("div"); meta.className="util-meta";
       meta.textContent=[s.coreId || s.folder,s.platform || s.platformId,fmtDate(s.lastModified),
@@ -23936,6 +24278,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     const refresh=$id("util-saves-refresh"), status=$id("util-saves-status");
     const root=cardRoot();
     utilState.savesLoading=true; if(refresh) refresh.disabled=true;
+    revokeSaveThumbs();
     utilState.saves=[]; renderSaveStates();
     try{
       if(!root){
@@ -23981,15 +24324,22 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
             const savFile=await companionHandle.getFile();
             companion={file:savFile,name:companionHandle.name,size:savFile.size};
           }
-          found.push({ name:entry.handle.name,file,size:file.size,
+          const item={ name:entry.handle.name,file,size:file.size,
             lastModified:file.lastModified || 0,folder:entry.folder,
             game:meta.game || fallback || stem,
             coreId:meta.coreId || entry.folder.split("/").pop() || "",
             coreVersion:meta.coreVersion || "",platform:meta.platform || "",
-            platformId:meta.platformId || "",companion });
+            platformId:meta.platformId || "",companion,thumbUrl:"",record:null };
+          item.pid=corePid(item);
+          item.record=catalogueMatch(item);
+          item.thumbUrl=await decodeSaveStateThumbnail(file).catch(()=>"");
+          found.push(item);
         }catch(e){ /* one unreadable state must not hide the rest */ }
       }
-      if(loadId!==utilState.savesToken) return;
+      if(loadId!==utilState.savesToken){
+        for(const item of found) if(item.thumbUrl) URL.revokeObjectURL(item.thumbUrl);
+        return;
+      }
       found.sort((a,b)=>b.lastModified-a.lastModified || b.name.localeCompare(a.name));
       utilState.saves=found;
       if(status) status.textContent=found.length ? "" :
@@ -24053,6 +24403,8 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     box.hidden=true;
     state.loadToken++; utilState.coresToken++; utilState.savesToken++;
     revokeItems(); renderGrid();
+    revokeSaveThumbs(); utilState.saves=[]; renderSaveStates();
+    if(utilState.bannerObserver) utilState.bannerObserver.disconnect();
     state.galleryLoadedRoot=undefined;
     utilState.coresLoadedRoot=undefined; utilState.savesLoadedRoot=undefined;
     if(location.hash==="#utilities" || location.hash==="#screenshots")
@@ -24073,6 +24425,8 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     if(!changed) return;
     state.galleryLoadedRoot=undefined;
     utilState.coresLoadedRoot=undefined; utilState.savesLoadedRoot=undefined;
+    utilState.bannerRoot=root; utilState.bannerCache.clear();
+    revokeSaveThumbs(); utilState.saves=[];
     if(!$id("utilities").hidden) setUtilitiesTab(utilState.tab);
   };
   const utilitiesBtn=$id("utilitiesbtn");
@@ -24103,6 +24457,18 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     syncUtilitiesCoreTools();
   });
   $id("util-cores-list").addEventListener("click",e=>{
+    const bannerBtn=e.target.closest("[data-core-banner]");
+    if(bannerBtn && !bannerBtn.disabled){
+      const core=utilState.cores.find(c=>c.coreId===bannerBtn.dataset.coreBanner);
+      if(core) openCoreBanner(core);
+      return;
+    }
+    const deleteBtn=e.target.closest("[data-core-banner-delete]");
+    if(deleteBtn && !deleteBtn.disabled){
+      const core=utilState.cores.find(c=>c.coreId===deleteBtn.dataset.coreBannerDelete);
+      if(core) deleteCoreBanner(core);
+      return;
+    }
     const btn=e.target.closest("[data-core-action]");
     if(!btn || btn.disabled) return;
     const core=utilState.cores.find(c=>c.coreId===btn.dataset.coreAction);
@@ -24137,6 +24503,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     const item=detailItem(); if(item) downloadBlob(item.file,item.name); });
   $id("shot-download-corrected").addEventListener("click",async()=>{
     const item=detailItem(); if(item) await downloadCorrected(item); });
+  $id("shot-delete").addEventListener("click",()=>deleteScreenshot(detailItem()));
   document.addEventListener("keydown",e=>{
     if(!$id("shot-detail").hidden){
       if(e.key==="Escape") closeDetail();
