@@ -2144,6 +2144,90 @@ function restoreCoreIndexScroll(){
   setTimeout(schedule, 1800);
   setTimeout(cleanup, 2500);
 }
+
+// Retour Games -> page core -> Games (Syl, 2026-12-22) : meme
+// contrat que l'index Cores. Le clic sur un nom de core dans le
+// tableau (ou la grille) memorise fenetre, conteneur interne du
+// tableau mobile et ligne/carte cliquee ; Back et le retour
+// navigateur recalent dessus malgre les images paresseuses.
+let GAMES_SCROLL = null, GAMES_RESTORE = false, GAMES_RESTORE_TOKEN = 0;
+function gamesAnchor(key){
+  if (!key) return null;
+  return document.querySelector(`#rows tr[data-pkey="${CSS.escape(key)}"], #grid .card[data-pkey="${CSS.escape(key)}"]`);
+}
+function captureGamesScroll(el){
+  if (COREVIEW || CVIEW === "index" || $("mainview").hidden) return;
+  const wrap = $("tablewrap");
+  let anchor = el && el.closest ? el.closest("tr[data-pkey],.card[data-pkey]") : null;
+  if (!anchor && !el) {
+    anchor = [...document.querySelectorAll("#rows tr[data-pkey], #grid .card[data-pkey]")]
+      .find(a => { const r = a.getBoundingClientRect(); return r.bottom > 0 && r.top < window.innerHeight; }) || null;
+  }
+  const rect = anchor ? anchor.getBoundingClientRect() : null;
+  GAMES_SCROLL = {
+    view: (typeof VIEW !== "undefined") ? VIEW : null,
+    x: window.scrollX, y: window.scrollY,
+    wrapLeft: wrap ? wrap.scrollLeft : 0, wrapTop: wrap ? wrap.scrollTop : 0,
+    anchorKey: anchor ? anchor.dataset.pkey : null,
+    anchorTop: rect ? rect.top : null, anchorLeft: rect ? rect.left : null,
+    capturedAt: Date.now(),
+  };
+  GAMES_RESTORE = false;
+  GAMES_RESTORE_TOKEN++;
+}
+function restoreGamesScroll(){
+  if (!GAMES_RESTORE || !GAMES_SCROLL) return;
+  const saved = GAMES_SCROLL;
+  GAMES_RESTORE = false;
+  const token = ++GAMES_RESTORE_TOKEN;
+  const body = $("mainview");
+  let done = false;
+  const cleanup = () => {
+    if (done) return;
+    done = true;
+    if (body) {
+      body.removeEventListener("load", schedule, true);
+      body.removeEventListener("click", cleanup, true);
+      body.removeEventListener("change", cleanup, true);
+    }
+    window.removeEventListener("wheel", cleanup, true);
+    window.removeEventListener("touchstart", cleanup, true);
+    window.removeEventListener("pointerdown", cleanup, true);
+    window.removeEventListener("keydown", cleanup, true);
+  };
+  const applyScroll = () => {
+    if (done || token !== GAMES_RESTORE_TOKEN) return;
+    const wrap = $("tablewrap");
+    if (wrap) { wrap.scrollLeft = saved.wrapLeft; wrap.scrollTop = saved.wrapTop; }
+    window.scrollTo(saved.x, saved.y);
+    const anchor = gamesAnchor(saved.anchorKey);
+    if (!anchor || saved.anchorTop === null) return;
+    const rect = anchor.getBoundingClientRect();
+    const dy = rect.top - saved.anchorTop, dx = rect.left - saved.anchorLeft;
+    const wrapScrollsY = wrap && wrap.scrollHeight > wrap.clientHeight + 1 && getComputedStyle(wrap).overflowY !== "visible";
+    const wrapScrollsX = wrap && wrap.scrollWidth > wrap.clientWidth + 1 && getComputedStyle(wrap).overflowX !== "visible";
+    if (Math.abs(dy) > 1) { if (wrapScrollsY) wrap.scrollTop += dy; else window.scrollBy(0, dy); }
+    if (Math.abs(dx) > 1) { if (wrapScrollsX) wrap.scrollLeft += dx; else window.scrollBy(dx, 0); }
+  };
+  const schedule = () => requestAnimationFrame(applyScroll);
+  if (body) {
+    body.addEventListener("load", schedule, true);
+    body.addEventListener("click", cleanup, true);
+    body.addEventListener("change", cleanup, true);
+  }
+  window.addEventListener("wheel", cleanup, true);
+  window.addEventListener("touchstart", cleanup, true);
+  window.addEventListener("pointerdown", cleanup, true);
+  window.addEventListener("keydown", cleanup, true);
+  applyScroll();
+  schedule();
+  setTimeout(schedule, 120);
+  setTimeout(schedule, 350);
+  setTimeout(schedule, 700);
+  setTimeout(schedule, 1200);
+  setTimeout(schedule, 1800);
+  setTimeout(cleanup, 2500);
+}
 let CV_QUERY = "", CV_VIEW = "grid";
 let CV_COLS = { img: true, author: true, manufacturer: true, games: true, version: true, updated: true, created: true };
 let CV_IMGSIZE = "s";
@@ -2878,11 +2962,16 @@ function openCorePage(pid){
   if (!COREVIEW) {
     CORE_ORIGIN = (CVIEW === "index") ? "cores" : "games";
     if (CORE_ORIGIN === "cores") {
+      GAMES_RESTORE = false;
       const recent = CORE_INDEX_SCROLL && CORE_INDEX_SCROLL.pid === pid
         && Date.now() - (CORE_INDEX_SCROLL.capturedAt || 0) < 2000;
       if (!recent) captureCoreIndexScroll(pid);
     }
-    else { CORE_INDEX_SCROLL = null; CORE_INDEX_RESTORE = false; }
+    else {
+      CORE_INDEX_SCROLL = null; CORE_INDEX_RESTORE = false;
+      const recent = GAMES_SCROLL && Date.now() - (GAMES_SCROLL.capturedAt || 0) < 2000;
+      if (!recent) captureGamesScroll();
+    }
   }
   closeCoreUI(); CVIEW = null;
   activeListId = "";
@@ -2892,8 +2981,11 @@ function openCorePage(pid){
   refreshListHead(); apply(); window.scrollTo(0, 0);
   ensureCores(() => { if (COREVIEW && COREVIEW.pid === pid) refreshListHead(); });
 }
-function openCoreByName(name){
-  for (const e of coreInfoMap().values()) if (e.label === name) { location.hash = "c=" + encodeURIComponent(e.pid); return; }
+function openCoreByName(name, anchorEl){
+  for (const e of coreInfoMap().values()) if (e.label === name) {
+    if (!COREVIEW && CVIEW !== "index") captureGamesScroll(anchorEl || null);
+    location.hash = "c=" + encodeURIComponent(e.pid); return;
+  }
 }
 function statsHtml(){
   const bar = (lab, n, max) => `<div class="stat-row"><span class="stat-lab">${esc(lab)}</span><span class="stat-track"><span class="stat-bar" style="width:${Math.max(2, Math.round(100 * n / max))}%"></span></span><span class="stat-n">${n}</span></div>`;
@@ -2961,23 +3053,31 @@ function routeHash(){
   if (h !== "#stats") closeStats();
   if (h !== "#screenshots" && h !== "#utilities" && typeof window.closeUtilities === "function") window.closeUtilities();
   if (h.startsWith("#c=")) { const pid = decodeURIComponent(h.slice(3)).toLowerCase(); openCorePage(pid); }
-  else if (h === "#stats") { COREVIEW = null; CVIEW = null; COREF = ""; openStats(); }
+  else if (h === "#stats") { COREVIEW = null; CORE_ORIGIN = null; GAMES_RESTORE = false; CVIEW = null; COREF = ""; openStats(); }
   else if (h === "#screenshots" || h === "#utilities") {
     if (typeof window.openUtilities === "function")
       window.openUtilities(h === "#screenshots" ? "gallery" : "cores");
   }
   else if (h === "#cores") {
     if (COREVIEW && CORE_ORIGIN === "cores" && CORE_INDEX_SCROLL) CORE_INDEX_RESTORE = true;
+    GAMES_RESTORE = false;
     COREVIEW = null; CORE_ORIGIN = null; COREF = ""; $("f-core").value = ""; refreshListHead(); ensureCores(renderCoreIndex);
   }
   else if (h.startsWith("#list=")) {
     const id = decodeURIComponent(h.slice(6));
     const l = lists.find(x => x.id === id);
+    const restoreGames = !!(COREVIEW && CORE_ORIGIN === "games" && GAMES_SCROLL);
     if (CVIEW) { closeCoreUI(); CVIEW = null; }
-    if (l) { if (activeListId !== id || COREVIEW) { COREVIEW = null; COREF = ""; activeListId = id; refreshListHead(); apply(); } }
-    else if (activeListId) { activeListId = ""; history.replaceState(null, "", location.pathname + location.search); refreshListHead(); apply(); }
+    if (l) { if (activeListId !== id || COREVIEW) { COREVIEW = null; CORE_ORIGIN = null; COREF = ""; activeListId = id; refreshListHead(); apply(); if (restoreGames) { GAMES_RESTORE = true; restoreGamesScroll(); } } }
+    else if (activeListId) { activeListId = ""; CORE_ORIGIN = null; history.replaceState(null, "", location.pathname + location.search); refreshListHead(); apply(); if (restoreGames) { GAMES_RESTORE = true; restoreGamesScroll(); } }
   }
-  else if (CVIEW || COREVIEW) { if (CVIEW) closeCoreUI(); CVIEW = null; COREVIEW = null; COREF = ""; $("f-core").value = ""; refreshListHead(); apply(); }
+  else if (CVIEW || COREVIEW) {
+    const restoreGames = !!(COREVIEW && CORE_ORIGIN === "games" && GAMES_SCROLL);
+    if (CVIEW) closeCoreUI();
+    CVIEW = null; COREVIEW = null; CORE_ORIGIN = null; COREF = ""; $("f-core").value = "";
+    refreshListHead(); apply();
+    if (restoreGames) { GAMES_RESTORE = true; restoreGamesScroll(); }
+  }
 }
 window.addEventListener("hashchange", routeHash);
 function syncSecSwitch(){
@@ -2995,8 +3095,10 @@ function syncSecSwitch(){
 }
 function goBack(){
   activeListId = "";
+  let restoreGames = false;
   if (COREVIEW) {
     const dest = CORE_ORIGIN;
+    restoreGames = dest === "games" && !!GAMES_SCROLL;
     COREVIEW = null; CORE_ORIGIN = null; COREF = ""; $("f-core").value = "";
     if (dest === "cores") {
       if (CORE_INDEX_SCROLL) CORE_INDEX_RESTORE = true;
@@ -3006,6 +3108,7 @@ function goBack(){
     if (location.hash.startsWith("#c=")) history.replaceState(null, "", location.pathname + location.search);
   }
   refreshListHead(); apply(); syncSecSwitch();
+  if (restoreGames) { GAMES_RESTORE = true; restoreGamesScroll(); }
 }
 document.addEventListener("click", e => {
   if (e.target.closest("#corebackbtn")) { goBack(); return; }
@@ -3023,7 +3126,7 @@ const _rhi = setInterval(() => { if (DATA.length) { clearInterval(_rhi); $("core
   $("f-core").addEventListener("input", () => {
     const v = $("f-core").value;
     if (v) openCoreByName(v);
-    else if (COREVIEW) { COREVIEW = null; COREF = ""; refreshListHead(); apply(); }
+    else if (COREVIEW) { const restoreGames = CORE_ORIGIN === "games" && !!GAMES_SCROLL; COREVIEW = null; CORE_ORIGIN = null; COREF = ""; refreshListHead(); apply(); if (restoreGames) { GAMES_RESTORE = true; restoreGamesScroll(); } }
   });
   routeHash(); } }, 120);
 function westTip(r){ if (r.title_tip) return r.title_tip; return `Not a US arcade title \u2014 '${r.west || r.title}' is the name of the console variants.`; }
@@ -8195,7 +8298,7 @@ refreshCardUI();
 // until corrections load (2026-12-20).
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-22 07:23";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-22 07:25";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
 // The version used to live only in the Games table Screenshot header:
 // invisible in the Cores view, in grid mode, and with the Screenshot
 // column hidden (Syl, 2026-12-16: "je vois plus le numéro de version").
@@ -9178,7 +9281,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     else if (f.dataset.pub) { const s = $("f-pub"); const h = pubHeads(f.dataset.pub)[0] || ""; s.value = s.value === h ? "" : h; apply(); }
     else if (f.dataset.genre) { const s = $("f-genre"); s.value = s.value === f.dataset.genre ? "" : f.dataset.genre; apply(); }
     else if (f.dataset.port) { const s = $("f-port"); s.value = s.value === f.dataset.port ? "" : f.dataset.port; apply(); if (CVIEW === "index") renderCoreIndex(); }
-    else if (f.dataset.core) openCoreByName(f.dataset.core);
+    else if (f.dataset.core) openCoreByName(f.dataset.core, f);
   });
   $("rows").addEventListener("click", e => {
     const b = e.target.closest(".favbtn");
@@ -9510,7 +9613,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     $("q").value = "";
     if (sharedList) { sharedList = null; }
     activeListId = "";
-    COREVIEW = null; CORE_ORIGIN = null; CVIEW = null; CORE_INDEX_SCROLL = null; CORE_INDEX_RESTORE = false; closeCoreUI(); COREF = ""; $("f-core").value = "";
+    COREVIEW = null; CORE_ORIGIN = null; CVIEW = null; CORE_INDEX_SCROLL = null; CORE_INDEX_RESTORE = false; GAMES_SCROLL = null; GAMES_RESTORE = false; closeCoreUI(); COREF = ""; $("f-core").value = "";
     history.replaceState(null, "", location.pathname + location.search);
     refreshListHead(); apply(); syncSecSwitch(); window.scrollTo(0, 0);
   };
