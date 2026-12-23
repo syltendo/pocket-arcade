@@ -8395,7 +8395,7 @@ refreshCardUI();
 // until corrections load (2026-12-20).
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-23 06:40";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-23 06:48";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
 // The version used to live only in the Games table Screenshot header:
 // invisible in the Cores view, in grid mode, and with the Screenshot
 // column hidden (Syl, 2026-12-16: "je vois plus le numéro de version").
@@ -13304,7 +13304,74 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
 
   const RELAY = window.PILOT_RELAY || "https://pocket-core-relay.syltendo.workers.dev";
   function fmtMB(b){ return (b / 1048576).toFixed(1) + " MB"; }
+
+  // Depot GitHub sans release (Scramble/Venture, 2026-12-23) :
+  // l'archive github.com/.../archive/...zip redirige vers codeload
+  // sans CORS et le relais la refuse (403 not allowed) -- Failed to
+  // fetch sur la vraie carte. On lit donc l'arbre du depot via
+  // api.github.com (CORS ouvert) et chaque fichier utile via
+  // raw.githubusercontent.com (CORS ouvert), puis on reassemble un
+  // zip stocke local pour que tout le reste (unzip, installCore)
+  // ne change pas. Sources du depot jamais telechargees.
+  function storedZipBytes(entries){
+    const enc = new TextEncoder(), chunks = [], central = [];
+    let offset = 0;
+    for (const [name, data] of entries){
+      const nameBuf = enc.encode(name);
+      const crc = parseInt(crc32hex(data), 16);
+      const local = new DataView(new ArrayBuffer(30));
+      local.setUint32(0, 0x04034b50, true); local.setUint16(4, 20, true);
+      local.setUint32(14, crc, true); local.setUint32(18, data.length, true);
+      local.setUint32(22, data.length, true); local.setUint16(26, nameBuf.length, true);
+      chunks.push(new Uint8Array(local.buffer), nameBuf, data);
+      const cen = new DataView(new ArrayBuffer(46));
+      cen.setUint32(0, 0x02014b50, true); cen.setUint16(4, 20, true); cen.setUint16(6, 20, true);
+      cen.setUint32(16, crc, true); cen.setUint32(20, data.length, true);
+      cen.setUint32(24, data.length, true); cen.setUint16(28, nameBuf.length, true);
+      cen.setUint32(42, offset, true);
+      central.push(new Uint8Array(cen.buffer), nameBuf);
+      offset += 30 + nameBuf.length + data.length;
+    }
+    const centralLen = central.reduce((a, c) => a + c.length, 0);
+    const end = new DataView(new ArrayBuffer(22));
+    end.setUint32(0, 0x06054b50, true); end.setUint16(8, entries.length, true);
+    end.setUint16(10, entries.length, true); end.setUint32(12, centralLen, true);
+    end.setUint32(16, offset, true);
+    const all = [...chunks, ...central, new Uint8Array(end.buffer)];
+    const out = new Uint8Array(all.reduce((a, c) => a + c.length, 0));
+    let o = 0; for (const c of all){ out.set(c, o); o += c.length; }
+    return out.buffer;
+  }
+  async function fetchRepoArchiveBytes(owner, repo, branch, onProg){
+    const treeRes = await fetch("https://api.github.com/repos/" + owner + "/" + repo
+      + "/git/trees/" + encodeURIComponent(branch) + "?recursive=1");
+    if (!treeRes.ok) throw new Error("HTTP " + treeRes.status + " listing " + owner + "/" + repo);
+    const tree = await treeRes.json();
+    const wanted = (tree.tree || []).filter(e => e.type === "blob"
+      && /^(Cores|Platforms|Assets|Presets)\//.test(e.path));
+    if (!wanted.some(e => e.path.startsWith("Cores/")))
+      throw new Error("no Cores/ folder in " + owner + "/" + repo);
+    const total = wanted.reduce((a, e) => a + (e.size || 0), 0);
+    const entries = new Array(wanted.length);
+    let loaded = 0, next = 0;
+    const worker = async () => {
+      while (next < wanted.length){
+        const i = next++, e = wanted[i];
+        const raw = "https://raw.githubusercontent.com/" + owner + "/" + repo + "/"
+          + encodeURIComponent(branch) + "/" + e.path.split("/").map(encodeURIComponent).join("/");
+        const r = await fetch(raw);
+        if (!r.ok) throw new Error("HTTP " + r.status + " for " + e.path);
+        entries[i] = [e.path, new Uint8Array(await r.arrayBuffer())];
+        loaded += entries[i][1].length;
+        if (onProg) onProg(loaded, total);
+      }
+    };
+    await Promise.all(Array.from({ length: Math.min(8, wanted.length) }, worker));
+    return storedZipBytes(entries);
+  }
   async function fetchZipBytes(url, onProg){
+    const repoArchive = String(url).match(/^https:\/\/github\.com\/([^/]+)\/([^/]+)\/archive\/refs\/heads\/([^/]+)\.zip$/);
+    if (repoArchive) return fetchRepoArchiveBytes(repoArchive[1], repoArchive[2], repoArchive[3], onProg);
     const attempt = async (u) => {
       const r = await fetch(u);
       if (!r.ok) throw new Error("HTTP " + r.status + " for " + u);
