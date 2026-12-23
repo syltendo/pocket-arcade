@@ -8395,7 +8395,7 @@ refreshCardUI();
 // until corrections load (2026-12-20).
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-23 06:48";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-23 07:50";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
 // The version used to live only in the Games table Screenshot header:
 // invisible in the Cores view, in grid mode, and with the Screenshot
 // column hidden (Syl, 2026-12-16: "je vois plus le numéro de version").
@@ -23440,14 +23440,28 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     const part = bytes.subarray(start, Math.min(bytes.length, start + length));
     const zero = part.indexOf(0);
     const used = zero >= 0 ? part.subarray(0, zero) : part;
-    return cleanField(new TextDecoder("utf-8", { fatal:false }).decode(used));
+    // Pocket metadata fields are NUL-padded UTF-8 text. Binary data
+    // (notably a save-state thumbnail read at the wrong offset) must
+    // never surface as replacement-character gibberish in the UI.
+    let text="";
+    try { text=new TextDecoder("utf-8", { fatal:true }).decode(used); }
+    catch(e) { return ""; }
+    text=cleanField(text);
+    if(!text || text.includes("\uFFFD")) return "";
+    const readable=[...text].filter(ch=>/[\p{L}\p{N} .,_'()&+:/-]/u.test(ch)).length;
+    return readable >= Math.ceil([...text].length*0.85) ? text : "";
+  }
+  function metaFieldOk(value, strict){
+    if(!value) return false;
+    if(strict) return /^[A-Za-z0-9][A-Za-z0-9 _.-]{1,63}$/.test(value);
+    return value.length>=2 && !/[\uFFFD\u0000-\u001f\u007f]/.test(value);
   }
   function printableStrings(bytes, start, end){
     const out=[]; let cur=[];
     const flush=()=>{ if(cur.length>=2) out.push(cleanField(new TextDecoder().decode(new Uint8Array(cur)))); cur=[]; };
     for(let i=start;i<Math.min(end,bytes.length);i++){
       const b=bytes[i];
-      if(b>=32 && b!==127) cur.push(b); else flush();
+      if(b>=32 && b<=126) cur.push(b); else flush();
     }
     flush();
     return out.filter(Boolean);
@@ -23474,9 +23488,33 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       if(!meta.platformId) meta.platformId=strings.find(s=>/^[A-Za-z0-9_.-]{2,32}$/.test(s)) || "";
       if(!meta.platform) meta.platform=strings.find(s=>s!==meta.platformId) || meta.platformId;
     }
+    if(!metaFieldOk(meta.author,true)) meta.author="";
+    if(!metaFieldOk(meta.core,true)) meta.core="";
+    if(!metaFieldOk(meta.coreVersion,true)) meta.coreVersion="";
+    if(!metaFieldOk(meta.game,false)) meta.game="";
+    if(!metaFieldOk(meta.platformId,true)) meta.platformId="";
+    if(!metaFieldOk(meta.platform,false)) meta.platform="";
     if(meta.platform === meta.platformId && meta.platformId) meta.platform="";
     meta.coreId = meta.author && meta.core ? meta.author + "." + meta.core : "";
     return meta;
+  }
+  function pocketMetadataScore(meta){
+    if(!meta) return 0;
+    return [meta.author,meta.core,meta.coreVersion,meta.game,
+      meta.platformId,meta.platform].filter(Boolean).length;
+  }
+  /* Save states carry the same 528-byte metadata block in their
+     header, at offset 68, while the final bytes are the thumbnail
+     pixels. Reading the last 528 bytes therefore showed binary
+     gibberish for states such as N64 ones. Prefer the header; keep
+     the trailer only as a validated fallback for older files. */
+  function parseSaveStateMetadata(head, tail){
+    const fromHead=head && head.length>=596 ?
+      parsePocketMetadata(head.subarray(68,596)) : {};
+    if(pocketMetadataScore(fromHead)>=2) return fromHead;
+    const fromTail=parsePocketMetadata(tail);
+    return pocketMetadataScore(fromTail)>pocketMetadataScore(fromHead) ?
+      fromTail : fromHead;
   }
   async function childDir(root, name){
     if(!root) return null;
@@ -23804,6 +23842,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     coresSelected:new Set(), coresKnownUpdates:new Set(),
     coresSelectionReady:false, coresStatus:"", coresRootMounted:false,
     bannerCache:new Map(), bannerObserver:null, bannerRoot:undefined,
+    bannerDirPromise:null, libraryCache:new Map(),
     saves:[], savesQuery:"", savesLoadedRoot:undefined, savesLoading:false,
     savesToken:0 };
   const cardRoot = () => typeof window.pilotScreenshotCard === "function" ?
@@ -23829,6 +23868,24 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     if(!r.ok) throw new Error(name + " HTTP " + r.status);
     const d=await r.json();
     return Array.isArray(d) ? d : (d.data || []);
+  }
+  function fetchLibraryJsonCached(name,force){
+    if(force) utilState.libraryCache.delete(name);
+    if(!utilState.libraryCache.has(name)){
+      const p=fetchLibraryJson(name);
+      utilState.libraryCache.set(name,p);
+      p.catch(()=>{ if(utilState.libraryCache.get(name)===p)
+        utilState.libraryCache.delete(name); });
+    }
+    return utilState.libraryCache.get(name);
+  }
+  async function mapLimit(items,limit,fn){
+    const out=new Array(items.length); let next=0;
+    async function worker(){
+      while(next<items.length){ const i=next++; out[i]=await fn(items[i],i); }
+    }
+    await Promise.all(Array.from({length:Math.min(limit,items.length)},worker));
+    return out;
   }
   const normVersion = v => String(v || "").trim().replace(/^v/i, "");
   function coreHasUpdate(c){
@@ -23890,6 +23947,14 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   }
   function appendBannerImage(box,pid,cached){
     box.innerHTML="";
+    if(cached.canvas){
+      const canvas=document.createElement("canvas");
+      canvas.width=cached.canvas.width; canvas.height=cached.canvas.height;
+      canvas.getContext("2d").drawImage(cached.canvas,0,0);
+      canvas.setAttribute("role","img");
+      canvas.setAttribute("aria-label","Platform banner for " + pid);
+      box.appendChild(canvas); return;
+    }
     const img=document.createElement("img");
     img.src=cached.url; img.alt="Platform banner for " + pid;
     img.loading="lazy";
@@ -23914,6 +23979,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     if(utilState.bannerRoot!==root){
       utilState.bannerRoot=root;
       utilState.bannerCache.clear();
+      utilState.bannerDirPromise=null;
     }
     let cached=utilState.bannerCache.get(pid);
     if(!cached){
@@ -23922,17 +23988,21 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       try{
         if(!root){ cached.state="library"; cached.url=libraryBannerUrl(pid); }
         else{
-          const dir=await childDir(await childDir(root,"Platforms"),"_images");
-          const fh=await childFile(dir,pid + ".bin");
+          if(!utilState.bannerDirPromise)
+            utilState.bannerDirPromise=childDir(root,"Platforms")
+              .then(dir=>childDir(dir,"_images"));
+          const dir=await utilState.bannerDirPromise;
+          let fh=null;
+          try{ fh=dir ? await dir.getFileHandle(pid + ".bin") : null; }
+          catch(e){ fh=null; }
           if(!fh) cached.state="missing";
           else{
             const file=await fh.getFile();
             if(file.size!==171930) cached.state="invalid";
             else if(typeof window.pilotPlatformBannerDecode !== "function") cached.state="invalid";
             else{
-              const canvas=window.pilotPlatformBannerDecode(
+              cached.canvas=window.pilotPlatformBannerDecode(
                 new Uint8Array(await file.arrayBuffer()));
-              cached.url=canvas.toDataURL("image/png");
               cached.state="exists";
             }
           }
@@ -23941,7 +24011,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       utilState.bannerCache.set(pid,cached);
     }
     document.querySelectorAll('[data-banner-pid="' + CSS.escape(pid) + '"]').forEach(box=>{
-      if((cached.state==="exists" || cached.state==="library") && cached.url){
+      if((cached.state==="exists" || cached.state==="library") && (cached.url || cached.canvas)){
         appendBannerImage(box,pid,cached);
       }else bannerPlaceholder(box,
         cached.state==="library-missing" ? "No " + pid + " banner in the Library" :
@@ -24008,6 +24078,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     const badge=$id("util-count-cores");
     if(badge) badge.textContent=utilState.cores.length ? String(utilState.cores.length) : "";
     list.innerHTML="";
+    const fragment=document.createDocumentFragment();
     for(const c of shown){
       const row=document.createElement("article");
       row.className="util-row"; row.dataset.coreId=c.coreId;
@@ -24049,7 +24120,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
           "Change or delete the " : "Preview the ") + bannerPid + " platform banner";
         banner.setAttribute("aria-label",banner.title);
         const cached=utilState.bannerCache.get(bannerPid);
-        if(cached && (cached.state==="exists" || cached.state==="library") && cached.url){
+        if(cached && (cached.state==="exists" || cached.state==="library") && (cached.url || cached.canvas)){
           appendBannerImage(banner,bannerPid,cached);
           banner.dataset.bannerHydrated="1";
         }else bannerPlaceholder(banner,cached && cached.state==="library-missing" ?
@@ -24077,21 +24148,25 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
         actions.appendChild(btn);
       }
       if(actions.children.length) row.appendChild(actions);
-      list.appendChild(row);
+      fragment.appendChild(row);
     }
+    list.appendChild(fragment);
     const status=$id("util-cores-status");
     if(status) status.textContent=utilState.cores.length && !shown.length ?
       "No non-arcade cores match this filter or search." : utilState.coresStatus;
     syncUtilitiesCoreTools();
     observeBanners();
   }
-  async function loadUtilitiesCores(){
+  async function loadUtilitiesCores(force){
     if(!canShow() || utilState.coresBusy) return;
     const loadId=++utilState.coresToken;
     const root=cardRoot();
     utilState.coresRootMounted=!!root;
-    utilState.bannerRoot=root;
-    utilState.bannerCache.clear();
+    if(utilState.bannerRoot!==root){
+      utilState.bannerRoot=root;
+      utilState.bannerCache.clear();
+      utilState.bannerDirPromise=null;
+    }
     utilState.coresLoading=true;
     setUtilitiesCoresStatus("Reading the Library catalogue" +
       (root ? " and installed cores from the SD card…" : "…"));
@@ -24099,8 +24174,8 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     try{
       const [catalogue,libraryResult,platformResult]=await Promise.all([
         catalogueCores(),
-        fetchLibraryJson("cores").then(data=>({data}),error=>({error})),
-        fetchLibraryJson("platforms").then(data=>({data}),error=>({error})),
+        fetchLibraryJsonCached("cores",force).then(data=>({data}),error=>({error})),
+        fetchLibraryJsonCached("platforms",force).then(data=>({data}),error=>({error})),
       ]);
       if(loadId!==utilState.coresToken) return;
       const arcadeIds=new Set();
@@ -24113,56 +24188,74 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
 
       const installedById=new Map();
       if(root){
-        const cardPlatforms=new Map();
-        const platformsDir=await childDir(root,"Platforms");
-        if(platformsDir){
-          try{
-            for await(const h of platformsDir.values()){
-              if(h.kind!=="file" || !/\.json$/i.test(h.name)) continue;
-              try{
-                const doc=JSON.parse(await (await h.getFile()).text());
-                cardPlatforms.set(h.name.replace(/\.json$/i,"").toLowerCase(),
-                  doc.platform || doc);
-              }catch(e){}
-            }
-          }catch(e){}
-        }
+        // Enumerate Cores once, then read core.json files with
+        // bounded parallelism. Platform JSONs are read only for
+        // the platforms of installed non-arcade cores, instead of
+        // every Platforms/*.json on the card, sequentially.
         const coresDir=await childDir(root,"Cores");
+        const coreDirs=[];
         if(coresDir){
-          for await(const h of coresDir.values()){
-            if(loadId!==utilState.coresToken) return;
-            if(h.kind!=="directory" || h.name.startsWith("._")) continue;
-            const fh=await childFile(h,"core.json");
-            if(!fh) continue;
-            let meta={};
+          for await(const h of coresDir.values())
+            if(h.kind==="directory" && !h.name.startsWith("._")) coreDirs.push(h);
+        }
+        coreDirs.sort((a,b)=>a.name.localeCompare(b.name));
+        const candidates=await mapLimit(coreDirs,16,async h=>{
+          let fh=null;
+          try{ fh=await h.getFileHandle("core.json"); }catch(e){ return null; }
+          let meta={};
+          try{
+            const doc=JSON.parse(await (await fh.getFile()).text());
+            meta=((doc.core || {}).metadata) || {};
+          }catch(e){}
+          const author=cleanField(meta.author || h.name.split(".")[0]);
+          const shortname=cleanField(meta.shortname ||
+            h.name.split(".").slice(1).join("."));
+          const coreId=author && shortname ? author + "." + shortname : h.name;
+          if(arcadeIds.has(h.name.toLowerCase()) ||
+             arcadeIds.has(coreId.toLowerCase())) return null;
+          return {h,meta,author,shortname,coreId,
+            pids:(meta.platform_ids || [])
+              .map(x=>String(x).toLowerCase()).filter(Boolean)};
+        });
+        const wantedPids=[...new Set(candidates.filter(Boolean)
+          .flatMap(c=>c.pids))];
+        const cardPlatforms=new Map();
+        const platformsDir=wantedPids.length ?
+          await childDir(root,"Platforms") : null;
+        if(platformsDir){
+          const platformFiles=new Map();
+          try{
+            for await(const h of platformsDir.values())
+              if(h.kind==="file" && /\.json$/i.test(h.name))
+                platformFiles.set(h.name.replace(/\.json$/i,"").toLowerCase(),h);
+          }catch(e){}
+          await mapLimit(wantedPids,16,async pid=>{
             try{
+              const fh=platformFiles.get(pid);
+              if(!fh) return;
               const doc=JSON.parse(await (await fh.getFile()).text());
-              meta=((doc.core || {}).metadata) || {};
+              cardPlatforms.set(pid,doc.platform || doc);
             }catch(e){}
-            const author=cleanField(meta.author || h.name.split(".")[0]);
-            const shortname=cleanField(meta.shortname ||
-              h.name.split(".").slice(1).join("."));
-            const coreId=author && shortname ? author + "." + shortname : h.name;
-            if(arcadeIds.has(h.name.toLowerCase()) ||
-               arcadeIds.has(coreId.toLowerCase())) continue;
-            const pids=(meta.platform_ids || [])
-              .map(x=>String(x).toLowerCase()).filter(Boolean);
-            const infos=pids.map(pid=>cardPlatforms.get(pid) || library.get(pid))
-              .filter(Boolean);
-            const categories=[...new Set(infos
-              .map(p=>cleanField(p.category)).filter(Boolean))];
-            if(categories.some(c=>/^arcade( multi)?$/i.test(c))) continue;
-            const platformNames=[...new Set(infos
-              .map(p=>cleanField(p.name)).filter(Boolean))];
-            installedById.set(coreId.toLowerCase(),{
-              title:platformNames[0] || shortname || h.name,
-              coreId, author, shortname, installed:true,
-              installedVersion:cleanField(meta.version), pids,
-              category:categories.join(" / ") || "Other",
-              platforms:platformNames.length ? platformNames : pids,
-              description:cleanField(meta.description),
-            });
-          }
+          });
+        }
+        for(const cand of candidates){
+          if(!cand) continue;
+          const {h,meta,author,shortname,coreId,pids}=cand;
+          const infos=pids.map(pid=>cardPlatforms.get(pid) || library.get(pid))
+            .filter(Boolean);
+          const categories=[...new Set(infos
+            .map(p=>cleanField(p.category)).filter(Boolean))];
+          if(categories.some(c=>/^arcade( multi)?$/i.test(c))) continue;
+          const platformNames=[...new Set(infos
+            .map(p=>cleanField(p.name)).filter(Boolean))];
+          installedById.set(coreId.toLowerCase(),{
+            title:platformNames[0] || shortname || h.name,
+            coreId, author, shortname, installed:true,
+            installedVersion:cleanField(meta.version), pids,
+            category:categories.join(" / ") || "Other",
+            platforms:platformNames.length ? platformNames : pids,
+            description:cleanField(meta.description),
+          });
         }
       }
       if(loadId!==utilState.coresToken) return;
@@ -24439,9 +24532,10 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
         if(loadId!==utilState.savesToken) return;
         try{
           const file=await entry.handle.getFile();
+          const head=new Uint8Array(await file.slice(0,596).arrayBuffer());
           const tail=file.size>=528 ?
             new Uint8Array(await file.slice(file.size-528).arrayBuffer()) : new Uint8Array(0);
-          const meta=parsePocketMetadata(tail);
+          const meta=parseSaveStateMetadata(head,tail);
           const stem=entry.handle.name.replace(/\.sta$/i,"");
           const fallback=stem.replace(/^\d{8}[_-]\d{6}[_-]?/,"").replace(/[_-]+/g," ").trim();
           const companionHandle=companions.get(entry.key) || null;
@@ -24532,7 +24626,9 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     revokeSaveThumbs(); utilState.saves=[]; renderSaveStates();
     if(utilState.bannerObserver) utilState.bannerObserver.disconnect();
     state.galleryLoadedRoot=undefined;
-    utilState.coresLoadedRoot=undefined; utilState.savesLoadedRoot=undefined;
+    // Keep the non-arcade catalogue and banner cache for the next
+    // open; Refresh reloads, and an SD change resets them below.
+    utilState.savesLoadedRoot=undefined;
     if(location.hash==="#utilities" || location.hash==="#screenshots")
       history.replaceState(null,"",location.pathname+location.search);
     if(typeof syncScrollLock === "function") syncScrollLock();
@@ -24552,6 +24648,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     state.galleryLoadedRoot=undefined;
     utilState.coresLoadedRoot=undefined; utilState.savesLoadedRoot=undefined;
     utilState.bannerRoot=root; utilState.bannerCache.clear();
+    utilState.bannerDirPromise=null;
     revokeSaveThumbs(); utilState.saves=[];
     if(!$id("utilities").hidden) setUtilitiesTab(utilState.tab);
   };
@@ -24594,7 +24691,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     const core=utilState.cores.find(c=>c.coreId===btn.dataset.coreAction);
     if(core) runUtilitiesCoreOperations([core]);
   });
-  $id("util-cores-refresh").addEventListener("click",loadUtilitiesCores);
+  $id("util-cores-refresh").addEventListener("click",()=>loadUtilitiesCores(true));
   $id("util-saves-q").addEventListener("input",e=>{
     utilState.savesQuery=e.target.value; renderSaveStates(); });
   $id("util-saves-refresh").addEventListener("click",loadSaveStates);
