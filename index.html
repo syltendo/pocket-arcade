@@ -8395,7 +8395,7 @@ refreshCardUI();
 // until corrections load (2026-12-20).
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-23 04:16";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-23 06:40";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
 // The version used to live only in the Games table Screenshot header:
 // invisible in the Cores view, in grid mode, and with the Screenshot
 // column hidden (Syl, 2026-12-16: "je vois plus le numéro de version").
@@ -12609,6 +12609,13 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     "pram0d.doubledragoniii": { base: "https://raw.githubusercontent.com/Coin-OpCollection/Distribution-OpenFPGA/develop/", transform: "technos", files: { doubledragoniii: "MRA/Technos/Technos16/Double Dragon 3 The Rosetta Stone (US).mra", ddragon3: "MRA/Technos/Technos16/Double Dragon 3 The Rosetta Stone (US).mra" }, expect: { doubledragoniii: [7933952, null], ddragon3: [7933952, null] } },
     "pram0d.wrestlefest": { base: "https://raw.githubusercontent.com/Coin-OpCollection/Distribution-OpenFPGA/develop/", transform: "technos", files: { wrestlefest: "MRA/Technos/Technos16/WWF Wrestlefest (World).mra", wwfwfest: "MRA/Technos/Technos16/WWF Wrestlefest (World).mra" }, expect: { wrestlefest: [19922944, null], wwfwfest: [19922944, null] } },
     "atrac17.combatribes": { base: "https://raw.githubusercontent.com/Coin-OpCollection/Distribution-OpenFPGA/develop/", transform: "technos", files: { ctribe: "MRA/Technos/Technos16/The Combatribes (US, Rev 2, Set 1).mra" }, expect: { ctribe: [7667712, null] } },
+    // Michael Gederberg Scramble / Venture (Syl, 2026-12-23) : cores
+    // sans release Library. Scramble suit la recette MiSTer amont
+    // Stern set 1 (setname scramble, chips scrambles) : son layout
+    // totalise exactement les 57 376 octets du slot Pocket. Venture
+    // suit la recette MiSTer Exidy2 revision 5 : 84 320 octets exacts.
+    "Michael Gederberg.Scramble": { base: "https://raw.githubusercontent.com/MiSTer-devel/Arcade-Scramble_MiSTer/master/releases/", files: { scrambles: "Scramble (Stern, Set 1).mra" }, expect: { scrambles: [57376, null] } },
+    "Michael Gederberg.Venture": { base: "https://raw.githubusercontent.com/MiSTer-devel/Arcade-Exidy2_MiSTer/master/releases/", files: { venture: "Venture Revision 5.mra" }, expect: { venture: [84320, null] } },
   };
   // Variantes Analogizer : meme hardware, memes recettes MRA que
   // le core de base, seul le coreId change (47 entrees collectees :
@@ -13233,6 +13240,18 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
         }
         return false;
       })()) { /* message ci-dessus */ }
+      else if (part && [...zipNames].some(z => !foundZips.includes(z))){
+        // Recette a plusieurs archives (Scramble Stern : chips dans
+        // scrambles.zip, audio/prom partages dans scramble.zip) :
+        // nommer l'archive absente, pas seulement la piece.
+        const missingZips = [...zipNames].filter(z => !foundZips.includes(z));
+        L("MAME zip not found in your library: " + missingZips.join(", ") + ". Found "
+          + foundZips.join(" + ") + ", but "
+          + (foundZips.length === 1 ? "it does" : "they do")
+          + " not contain the " + part[1] + " chip that " + main.title
+          + " needs. Put " + missingZips.join(" and ")
+          + " in your library, then install again.", "err");
+      }
       else if (part && mainZip && !foundZips.includes(mainZip))
         L("MAME zip not found in your library: " + mainZip + ". Found "
           + foundZips.join(" + ") + ", but "
@@ -13402,7 +13421,15 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     // de join.py) ni installer un preset manquant, et Konami GT
     // n'avait pas de bouton Settings dans le tableau.
     jtnemsis: { coreId: "jotego.jtnemsis", url: "https://raw.githubusercontent.com/jotego/jtbin/master/pocket/zips/jotego.jtnemsis.zip", pids: ["jtnemsis"], releases: [{ v: "8956118", url: "https://raw.githubusercontent.com/jotego/jtbin/master/pocket/zips/jotego.jtnemsis.zip" }] },
-    jtbombjack: { coreId: "jotego.jtbombjack", url: "https://raw.githubusercontent.com/jotego/jtbin/master/pocket/zips/jotego.jtbombjack.zip", pids: ["jtbombjack"], releases: [{ v: "8956118", url: "https://raw.githubusercontent.com/jotego/jtbin/master/pocket/zips/jotego.jtbombjack.zip" }] }
+    jtbombjack: { coreId: "jotego.jtbombjack", url: "https://raw.githubusercontent.com/jotego/jtbin/master/pocket/zips/jotego.jtbombjack.zip", pids: ["jtbombjack"], releases: [{ v: "8956118", url: "https://raw.githubusercontent.com/jotego/jtbin/master/pocket/zips/jotego.jtbombjack.zip" }] },
+    // Michael Gederberg Scramble / Venture (Syl, 2026-12-23) : pas
+    // de GitHub Release ni d'entree Library, seulement le depot
+    // (release candidate annoncee, core.json 0.1.0-dev). L'archive
+    // du depot est installable : unzip remonte le dossier enveloppe,
+    // installCore n'ecrit que Cores/<coreId>/ et la plateforme si
+    // absente, jamais les sources du depot.
+    scramble: { coreId: "Michael Gederberg.Scramble", url: "https://github.com/mgederberg/openfpga-Scramble/archive/refs/heads/main.zip", pids: ["scramble"], releases: [{ v: "0.1.0-dev", url: "https://github.com/mgederberg/openfpga-Scramble/archive/refs/heads/main.zip" }] },
+    venture: { coreId: "Michael Gederberg.Venture", url: "https://github.com/mgederberg/openfpga-Venture/archive/refs/heads/main.zip", pids: ["venture"], releases: [{ v: "0.1.0-dev", url: "https://github.com/mgederberg/openfpga-Venture/archive/refs/heads/main.zip" }] }
   };
   async function resolveCore(pid){
     const map = await loadPlat2Core();
@@ -16250,7 +16277,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       // ROM directement depuis common/, rien d'autre a installer.
       if (!srcJson && !candidates.length){
         jsonless = true;
-        L("This core ships no instance JSON — it loads " + romName + " directly from common/.");
+        L("This core ships no instance JSON — it loads " + romName + " directly.");
       }
     }
     if (!srcJson && !jsonless) L("Instance JSON \"" + jsonName + "\" not found in the core release.", "err");
@@ -16399,10 +16426,15 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     const slotParams = coreSlot ? (typeof coreSlot.parameters === "string" ? parseInt(coreSlot.parameters, 16) : coreSlot.parameters) : null;
     const coreSpecific = slotParams != null && !isNaN(slotParams) ? !!(slotParams & 2)
       : !!(instSlot && instSlot.filename && instSlot.filename.includes("/"));
+    // Sans instance, le filename du slot core decide aussi du
+    // dossier : bit core-specific pose (Scramble/Venture, 0x0A) =
+    // Assets/<pid>/<coreId>/<rom>, bit absent = common/ (Battletoads).
+    const slotFile = (instSlot && instSlot.filename)
+      || (jsonless && coreSlot && coreSlot.filename) || null;
     const destParts = isVsNes
       ? ["Assets", pid, "common", VS_ARCADE_DIR, romName]
-      : instSlot && instSlot.filename
-      ? ["Assets", pid, coreSpecific ? core.coreId : "common", ...instSlot.filename.split("/").filter(Boolean)]
+      : slotFile
+      ? ["Assets", pid, coreSpecific ? core.coreId : "common", ...slotFile.split("/").filter(Boolean)]
       : ["Assets", pid, "common", romName];
     let destName = destParts[destParts.length - 1];
     const commonDir = await getDir(SD, ["Assets", pid, "common"], true);
