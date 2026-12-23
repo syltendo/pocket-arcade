@@ -8395,7 +8395,7 @@ refreshCardUI();
 // until corrections load (2026-12-20).
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-23 07:50";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-23 08:31";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
 // The version used to live only in the Games table Screenshot header:
 // invisible in the Cores view, in grid mode, and with the Screenshot
 // column hidden (Syl, 2026-12-16: "je vois plus le numéro de version").
@@ -13467,6 +13467,410 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     return platPromise;
   }
 
+  // Prototype core with no public release yet (syltendo.bomberman
+  // 0.1.0, 2026-12-23): only the text files needed to add games and
+  // repair author Presets once the core has been installed manually.
+  // The bitstream and the inherited platform image are deliberately
+  // absent, so this can never pretend to install the core itself.
+  const EMBEDDED_CORES = {
+    "syltendo.bomberman": {
+      "Assets/bomberman/syltendo.bomberman/Bomber Man World - New Dyna Blaster - Global Quest.json": "{\n\t\"instance\":{\n\t\t\"magic\": \"APF_VER_1\",\n\t\t\"variant_select\": {\n\t\t\t\"id\": 0,\n\t\t\t\"select\": false\n\t\t},\n\t\t\"data_path\": \"\",\n\t\t\"data_slots\": [\n\t\t\t{\n\t\t\t\t\"id\": 1,\n\t\t\t\t\"filename\": \"bbmanw.rom\"\n\t\t\t}\n\t\t],\n\t\t\"memory_writes\": [\n\t\t\t{\n\t\t\t\t\"address\": \"0xf9000000\",\n\t\t\t\t\"data\": \"0x8000\"\n\t\t\t},\n\t\t\t{\n\t\t\t\t\"address\": \"0xfc000000\",\n\t\t\t\t\"data\": \"0xFFFF01\"\n\t\t\t}\n\t\t]\n\t}\n}",
+      "Assets/bomberman/syltendo.bomberman/Bomber Man World - New Dyna Blaster - Global Quest.mra": "<!--          FPGA arcade hardware by Jotego\n\n              This core is available for hardware compatible with MiST and MiSTer\n              Other FPGA systems may be supported by the time you read this.\n              This work is not mantained by the MiSTer project. Please contact the\n              core author for issues and updates.\n\n              (c) Jose Tejada, 2026. Please support this research\n              Patreon: https://patreon.com/jotego\n\n              The author does not endorse or participate in illegal distribution\n              of copyrighted material. This work can be used with compatible\n              software. This software can be homebrew projects or legally\n              obtained memory dumps of compatible games.\n\n              This file license is GNU GPLv2.\n              You can read the whole license file in\n              https://opensource.org/licenses/gpl-2.0.php\n\n-->\n\n<misterromdescription>\n    <about author=\"Martin Donlon,syltendo\" webpage=\"https://patreon.com/jotego\" twitter=\"@topapate\" source=\"https://jotego/jtcores\"/>\n    <rotation>horizontal</rotation>\n    <name>Bomber Man World - New Dyna Blaster - Global Quest</name>\n    <setname>bbmanw</setname>\n    <mameversion>0282</mameversion>\n    <year>1992</year>\n    <manufacturer>Irem</manufacturer>\n    <players>4</players>\n    <rbf>jtm90</rbf>\n    <joystick>4</joystick>\n    <region>World</region>\n    <rom index=\"0\" zip=\"bbmanw.zip\" md5=\"None\">\n        <!--  -->\n        <part>\n            00 00 00 00 00 00 00 00\n        </part>\n        <!-- maincpu - starts at 0x0 - length 0x80008 (20 bits) -->\n        <interleave output=\"16\">\n            <part name=\"bbm2-l0-b.ic79\" crc=\"e762c22b\" map=\"01\"/>\n            <part name=\"bbm2-h0-b.ic77\" crc=\"567d3709\" map=\"10\"/>\n        </interleave>\n        <part repeat=\"0x8\"> FF</part>\n        <!-- JTFRAME_BA1_START -->\n        <!-- gfx1 - starts at 0x80008 - length 0x100000 (20 bits) -->\n        <part name=\"bbm2-c0.ic81\" crc=\"e7ce058a\"/>\n        <part name=\"bbm2-c1.ic82\" crc=\"636a78a9\"/>\n        <part name=\"bbm2-c2.ic83\" crc=\"9ac2142f\"/>\n        <part name=\"bbm2-c3.ic84\" crc=\"47af1750\"/>\n        <!-- Total 0x180008 bytes - 1536 kBytes -->\n    </rom>\n    <rom index=\"1\">\n        <part>00 80</part>\n    </rom>\n    <switches page_id=\"1\" page_name=\"Switches\" base=\"16\" default=\"bf,ff\">\n        <DSW/>\n        <dip name=\"Lives\" bits=\"0,1\" ids=\"5,4,2,3\"/>\n        <dip name=\"Difficulty\" bits=\"2,3\" ids=\"Hardest,Hard,Easy,Medium\"/>\n        <dip name=\"Game Title\" bits=\"4\" ids=\"New Dyna Blaster Global Quest,Bomber Man World\"/>\n        <dip name=\"Allow Continue\" bits=\"5\" ids=\"No,Yes\"/>\n        <dip name=\"Demo Sounds\" bits=\"6\" ids=\"On,Off\"/>\n        <dip name=\"Service Mode\" bits=\"7\" ids=\"On,Off\"/>\n        <dip name=\"Flip Screen\" bits=\"8\" ids=\"On,Off\"/>\n        <dip name=\"Cabinet\" bits=\"9,10\" ids=\"4 Player 1&amp;2 3&amp;4 Share,4 Player Shared,2 Player,4 Player Separate\"/>\n        <dip name=\"Coin Mode\" bits=\"11\" ids=\"2,1\"/>\n    </switches>\n    <buttons names=\"Drop Bomb,Detonate,Start,Coin,Core credits,Test,Service\" default=\"B,A,Start,Select,L2,R2,L3\" count=\"2\"/>\n</misterromdescription>\n",
+      "Assets/bomberman/syltendo.bomberman/Dynablaster - Bomber Man.json": "{\n\t\"instance\":{\n\t\t\"magic\": \"APF_VER_1\",\n\t\t\"variant_select\": {\n\t\t\t\"id\": 0,\n\t\t\t\"select\": false\n\t\t},\n\t\t\"data_path\": \"\",\n\t\t\"data_slots\": [\n\t\t\t{\n\t\t\t\t\"id\": 1,\n\t\t\t\t\"filename\": \"dynablst.rom\"\n\t\t\t}\n\t\t],\n\t\t\"memory_writes\": [\n\t\t\t{\n\t\t\t\t\"address\": \"0xf9000000\",\n\t\t\t\t\"data\": \"0x8000\"\n\t\t\t},\n\t\t\t{\n\t\t\t\t\"address\": \"0xfc000000\",\n\t\t\t\t\"data\": \"0xFFFF01\"\n\t\t\t}\n\t\t]\n\t}\n}",
+      "Assets/bomberman/syltendo.bomberman/Dynablaster - Bomber Man.mra": "<!--          FPGA arcade hardware by Jotego\n\n              This core is available for hardware compatible with MiST and MiSTer\n              Other FPGA systems may be supported by the time you read this.\n              This work is not mantained by the MiSTer project. Please contact the\n              core author for issues and updates.\n\n              (c) Jose Tejada, 2026. Please support this research\n              Patreon: https://patreon.com/jotego\n\n              The author does not endorse or participate in illegal distribution\n              of copyrighted material. This work can be used with compatible\n              software. This software can be homebrew projects or legally\n              obtained memory dumps of compatible games.\n\n              This file license is GNU GPLv2.\n              You can read the whole license file in\n              https://opensource.org/licenses/gpl-2.0.php\n\n-->\n\n<misterromdescription>\n    <about author=\"Martin Donlon,syltendo\" webpage=\"https://patreon.com/jotego\" twitter=\"@topapate\" source=\"https://jotego/jtcores\"/>\n    <rotation>horizontal</rotation>\n    <name>Dynablaster - Bomber Man</name>\n    <setname>dynablst</setname>\n    <mameversion>0282</mameversion>\n    <year>1991</year>\n    <manufacturer>Irem (licensed from Hudson Soft)</manufacturer>\n    <players>4</players>\n    <rbf>jtm90</rbf>\n    <joystick>4</joystick>\n    <region>World</region>\n    <rom index=\"0\" zip=\"dynablst.zip\" md5=\"None\">\n        <!--  -->\n        <part>\n            00 00 00 00 00 00 00 00\n        </part>\n        <!-- maincpu - starts at 0x0 - length 0x80008 (20 bits) -->\n        <interleave output=\"16\">\n            <part name=\"bbm-cp0e.ic65\" crc=\"95db7a67\" map=\"01\"/>\n            <part name=\"bbm-cp1e.ic62\" crc=\"27667681\" map=\"10\"/>\n        </interleave>\n        <part repeat=\"0x40008\"> FF</part>\n        <!-- JTFRAME_BA1_START -->\n        <!-- gfx1 - starts at 0x80008 - length 0x100000 (20 bits) -->\n        <part name=\"bbm-c0.ic66\" crc=\"695d2019\"/>\n        <part name=\"bbm-c1.ic67\" crc=\"4c7c8bbc\"/>\n        <part name=\"bbm-c2.ic68\" crc=\"0700d406\"/>\n        <part name=\"bbm-c3.ic69\" crc=\"3c3613af\"/>\n        <!-- Total 0x180008 bytes - 1536 kBytes -->\n    </rom>\n    <rom index=\"1\">\n        <part>00 80</part>\n    </rom>\n    <switches page_id=\"1\" page_name=\"Switches\" base=\"16\" default=\"bf,ff\">\n        <DSW/>\n        <dip name=\"Lives\" bits=\"0,1\" ids=\"5,4,2,3\"/>\n        <dip name=\"Difficulty\" bits=\"2,3\" ids=\"Hardest,Hard,Easy,Medium\"/>\n        <dip name=\"Game Title\" bits=\"4\" ids=\"Bomber Man,Dynablaster\"/>\n        <dip name=\"Allow Continue\" bits=\"5\" ids=\"No,Yes\"/>\n        <dip name=\"Demo Sounds\" bits=\"6\" ids=\"On,Off\"/>\n        <dip name=\"Service Mode\" bits=\"7\" ids=\"On,Off\"/>\n        <dip name=\"Flip Screen\" bits=\"8\" ids=\"On,Off\"/>\n        <dip name=\"Cabinet\" bits=\"9,10\" ids=\"Cocktail,4 Player Upright B,2 Player Upright,4 Player Upright A\"/>\n        <dip name=\"Coin Mode\" bits=\"11\" ids=\"2,1\"/>\n    </switches>\n    <buttons names=\"Drop Bomb,Detonate,Start,Coin,Core credits,Test,Service\" default=\"B,A,Start,Select,L2,R2,L3\" count=\"2\"/>\n</misterromdescription>\n",
+      "Assets/bomberman/syltendo.bomberman/_alternatives/Atomic Punk (US).json": "{\n\t\"instance\":{\n\t\t\"magic\": \"APF_VER_1\",\n\t\t\"variant_select\": {\n\t\t\t\"id\": 0,\n\t\t\t\"select\": false\n\t\t},\n\t\t\"data_path\": \"\",\n\t\t\"data_slots\": [\n\t\t\t{\n\t\t\t\t\"id\": 1,\n\t\t\t\t\"filename\": \"atompunk.rom\"\n\t\t\t}\n\t\t],\n\t\t\"memory_writes\": [\n\t\t\t{\n\t\t\t\t\"address\": \"0xf9000000\",\n\t\t\t\t\"data\": \"0x8000\"\n\t\t\t},\n\t\t\t{\n\t\t\t\t\"address\": \"0xfc000000\",\n\t\t\t\t\"data\": \"0xFFFF01\"\n\t\t\t}\n\t\t]\n\t}\n}",
+      "Assets/bomberman/syltendo.bomberman/_alternatives/Atomic Punk (US).mra": "<!--          FPGA arcade hardware by Jotego\n\n              This core is available for hardware compatible with MiST and MiSTer\n              Other FPGA systems may be supported by the time you read this.\n              This work is not mantained by the MiSTer project. Please contact the\n              core author for issues and updates.\n\n              (c) Jose Tejada, 2026. Please support this research\n              Patreon: https://patreon.com/jotego\n\n              The author does not endorse or participate in illegal distribution\n              of copyrighted material. This work can be used with compatible\n              software. This software can be homebrew projects or legally\n              obtained memory dumps of compatible games.\n\n              This file license is GNU GPLv2.\n              You can read the whole license file in\n              https://opensource.org/licenses/gpl-2.0.php\n\n-->\n\n<misterromdescription>\n    <about author=\"Martin Donlon,syltendo\" webpage=\"https://patreon.com/jotego\" twitter=\"@topapate\" source=\"https://jotego/jtcores\"/>\n    <rotation>horizontal</rotation>\n    <name>Atomic Punk (US)</name>\n    <setname>atompunk</setname>\n    <mameversion>0282</mameversion>\n    <year>1991</year>\n    <manufacturer>Irem America (licensed from Hudson Soft)</manufacturer>\n    <players>4</players>\n    <rbf>jtm90</rbf>\n    <joystick>4</joystick>\n    <region>World</region>\n    <rom index=\"0\" zip=\"atompunk.zip|dynablst.zip\" md5=\"None\">\n        <!--  -->\n        <part>\n            00 00 00 00 00 00 00 00\n        </part>\n        <!-- maincpu - starts at 0x0 - length 0x80008 (20 bits) -->\n        <interleave output=\"16\">\n            <part name=\"bbm-cp1d.ic62\" crc=\"be57bf74\" map=\"01\"/>\n            <part name=\"bbm-cp0d.ic65\" crc=\"860c0479\" map=\"10\"/>\n        </interleave>\n        <part repeat=\"0x40008\"> FF</part>\n        <!-- JTFRAME_BA1_START -->\n        <!-- gfx1 - starts at 0x80008 - length 0x100000 (20 bits) -->\n        <part name=\"bbm-c0.ic66\" crc=\"695d2019\"/>\n        <part name=\"bbm-c1.ic67\" crc=\"4c7c8bbc\"/>\n        <part name=\"bbm-c2.ic68\" crc=\"0700d406\"/>\n        <part name=\"bbm-c3.ic69\" crc=\"3c3613af\"/>\n        <!-- Total 0x180008 bytes - 1536 kBytes -->\n    </rom>\n    <rom index=\"1\">\n        <part>00 80</part>\n    </rom>\n    <switches page_id=\"1\" page_name=\"Switches\" base=\"16\" default=\"bf,ff\">\n        <DSW/>\n        <dip name=\"Lives\" bits=\"0,1\" ids=\"5,4,2,3\"/>\n        <dip name=\"Difficulty\" bits=\"2,3\" ids=\"Hardest,Hard,Easy,Medium\"/>\n        <dip name=\"Allow Continue\" bits=\"5\" ids=\"No,Yes\"/>\n        <dip name=\"Demo Sounds\" bits=\"6\" ids=\"On,Off\"/>\n        <dip name=\"Service Mode\" bits=\"7\" ids=\"On,Off\"/>\n        <dip name=\"Flip Screen\" bits=\"8\" ids=\"On,Off\"/>\n        <dip name=\"Cabinet\" bits=\"9,10\" ids=\"Cocktail,4 Player Upright B,2 Player Upright,4 Player Upright A\"/>\n        <dip name=\"Coin Mode\" bits=\"11\" ids=\"2,1\"/>\n    </switches>\n    <buttons names=\"Drop Bomb,Detonate,Start,Coin,Core credits,Test,Service\" default=\"B,A,Start,Select,L2,R2,L3\" count=\"2\"/>\n</misterromdescription>\n",
+      "Assets/bomberman/syltendo.bomberman/_alternatives/Bomber Man (Japan).json": "{\n\t\"instance\":{\n\t\t\"magic\": \"APF_VER_1\",\n\t\t\"variant_select\": {\n\t\t\t\"id\": 0,\n\t\t\t\"select\": false\n\t\t},\n\t\t\"data_path\": \"\",\n\t\t\"data_slots\": [\n\t\t\t{\n\t\t\t\t\"id\": 1,\n\t\t\t\t\"filename\": \"bombrman.rom\"\n\t\t\t}\n\t\t],\n\t\t\"memory_writes\": [\n\t\t\t{\n\t\t\t\t\"address\": \"0xf9000000\",\n\t\t\t\t\"data\": \"0x8000\"\n\t\t\t},\n\t\t\t{\n\t\t\t\t\"address\": \"0xfc000000\",\n\t\t\t\t\"data\": \"0xFFFF01\"\n\t\t\t}\n\t\t]\n\t}\n}",
+      "Assets/bomberman/syltendo.bomberman/_alternatives/Bomber Man (Japan).mra": "<!--          FPGA arcade hardware by Jotego\n\n              This core is available for hardware compatible with MiST and MiSTer\n              Other FPGA systems may be supported by the time you read this.\n              This work is not mantained by the MiSTer project. Please contact the\n              core author for issues and updates.\n\n              (c) Jose Tejada, 2026. Please support this research\n              Patreon: https://patreon.com/jotego\n\n              The author does not endorse or participate in illegal distribution\n              of copyrighted material. This work can be used with compatible\n              software. This software can be homebrew projects or legally\n              obtained memory dumps of compatible games.\n\n              This file license is GNU GPLv2.\n              You can read the whole license file in\n              https://opensource.org/licenses/gpl-2.0.php\n\n-->\n\n<misterromdescription>\n    <about author=\"Martin Donlon,syltendo\" webpage=\"https://patreon.com/jotego\" twitter=\"@topapate\" source=\"https://jotego/jtcores\"/>\n    <rotation>horizontal</rotation>\n    <name>Bomber Man (Japan)</name>\n    <setname>bombrman</setname>\n    <mameversion>0282</mameversion>\n    <year>1991</year>\n    <manufacturer>Irem (licensed from Hudson Soft)</manufacturer>\n    <players>2</players>\n    <rbf>jtm90</rbf>\n    <joystick>4</joystick>\n    <region>World</region>\n    <rom index=\"0\" zip=\"bombrman.zip|dynablst.zip\" md5=\"None\">\n        <!--  -->\n        <part>\n            00 00 00 00 00 00 00 00\n        </part>\n        <!-- maincpu - starts at 0x0 - length 0x80008 (20 bits) -->\n        <interleave output=\"16\">\n            <part name=\"bbm-p0.ic65\" crc=\"0a20afcc\" map=\"01\"/>\n            <part name=\"bbm-p1.ic62\" crc=\"982bd166\" map=\"10\"/>\n        </interleave>\n        <part repeat=\"0x40008\"> FF</part>\n        <!-- JTFRAME_BA1_START -->\n        <!-- gfx1 - starts at 0x80008 - length 0x100000 (20 bits) -->\n        <part name=\"bbm-c0.ic66\" crc=\"695d2019\"/>\n        <part name=\"bbm-c1.ic67\" crc=\"4c7c8bbc\"/>\n        <part name=\"bbm-c2.ic68\" crc=\"0700d406\"/>\n        <part name=\"bbm-c3.ic69\" crc=\"3c3613af\"/>\n        <!-- Total 0x180008 bytes - 1536 kBytes -->\n    </rom>\n    <rom index=\"1\">\n        <part>00 80</part>\n    </rom>\n    <switches page_id=\"1\" page_name=\"Switches\" base=\"16\" default=\"bf,ff\">\n        <DSW/>\n        <dip name=\"Lives\" bits=\"0,1\" ids=\"5,4,2,3\"/>\n        <dip name=\"Difficulty\" bits=\"2,3\" ids=\"Hardest,Hard,Easy,Medium\"/>\n        <dip name=\"Allow Continue\" bits=\"5\" ids=\"No,Yes\"/>\n        <dip name=\"Demo Sounds\" bits=\"6\" ids=\"On,Off\"/>\n        <dip name=\"Service Mode\" bits=\"7\" ids=\"On,Off\"/>\n        <dip name=\"Flip Screen\" bits=\"8\" ids=\"On,Off\"/>\n        <dip name=\"Coin Mode\" bits=\"11\" ids=\"2,1\"/>\n    </switches>\n    <buttons names=\"Drop Bomb,Detonate,Start,Coin,Core credits,Test,Service\" default=\"B,A,Start,Select,L2,R2,L3\" count=\"2\"/>\n</misterromdescription>\n",
+      "Assets/bomberman/syltendo.bomberman/_alternatives/Bomber Man World (Japan).json": "{\n\t\"instance\":{\n\t\t\"magic\": \"APF_VER_1\",\n\t\t\"variant_select\": {\n\t\t\t\"id\": 0,\n\t\t\t\"select\": false\n\t\t},\n\t\t\"data_path\": \"\",\n\t\t\"data_slots\": [\n\t\t\t{\n\t\t\t\t\"id\": 1,\n\t\t\t\t\"filename\": \"bbmanwj.rom\"\n\t\t\t}\n\t\t],\n\t\t\"memory_writes\": [\n\t\t\t{\n\t\t\t\t\"address\": \"0xf9000000\",\n\t\t\t\t\"data\": \"0x8000\"\n\t\t\t},\n\t\t\t{\n\t\t\t\t\"address\": \"0xfc000000\",\n\t\t\t\t\"data\": \"0xFFFF01\"\n\t\t\t}\n\t\t]\n\t}\n}",
+      "Assets/bomberman/syltendo.bomberman/_alternatives/Bomber Man World (Japan).mra": "<!--          FPGA arcade hardware by Jotego\n\n              This core is available for hardware compatible with MiST and MiSTer\n              Other FPGA systems may be supported by the time you read this.\n              This work is not mantained by the MiSTer project. Please contact the\n              core author for issues and updates.\n\n              (c) Jose Tejada, 2026. Please support this research\n              Patreon: https://patreon.com/jotego\n\n              The author does not endorse or participate in illegal distribution\n              of copyrighted material. This work can be used with compatible\n              software. This software can be homebrew projects or legally\n              obtained memory dumps of compatible games.\n\n              This file license is GNU GPLv2.\n              You can read the whole license file in\n              https://opensource.org/licenses/gpl-2.0.php\n\n-->\n\n<misterromdescription>\n    <about author=\"Martin Donlon,syltendo\" webpage=\"https://patreon.com/jotego\" twitter=\"@topapate\" source=\"https://jotego/jtcores\"/>\n    <rotation>horizontal</rotation>\n    <name>Bomber Man World (Japan)</name>\n    <setname>bbmanwj</setname>\n    <mameversion>0282</mameversion>\n    <year>1992</year>\n    <manufacturer>Irem</manufacturer>\n    <players>4</players>\n    <rbf>jtm90</rbf>\n    <joystick>4</joystick>\n    <region>World</region>\n    <rom index=\"0\" zip=\"bbmanwj.zip|bbmanw.zip\" md5=\"None\">\n        <!--  -->\n        <part>\n            00 00 00 00 00 00 00 00\n        </part>\n        <!-- maincpu - starts at 0x0 - length 0x80008 (20 bits) -->\n        <interleave output=\"16\">\n            <part name=\"bbm2-l0.ic79\" crc=\"20873b49\" map=\"01\"/>\n            <part name=\"bbm2-h0.ic77\" crc=\"e1407b91\" map=\"10\"/>\n        </interleave>\n        <part repeat=\"0x8\"> FF</part>\n        <!-- JTFRAME_BA1_START -->\n        <!-- gfx1 - starts at 0x80008 - length 0x100000 (20 bits) -->\n        <part name=\"bbm2-c0.ic81\" crc=\"e7ce058a\"/>\n        <part name=\"bbm2-c1.ic82\" crc=\"636a78a9\"/>\n        <part name=\"bbm2-c2.ic83\" crc=\"9ac2142f\"/>\n        <part name=\"bbm2-c3.ic84\" crc=\"47af1750\"/>\n        <!-- Total 0x180008 bytes - 1536 kBytes -->\n    </rom>\n    <rom index=\"1\">\n        <part>00 80</part>\n    </rom>\n    <switches page_id=\"1\" page_name=\"Switches\" base=\"16\" default=\"bf,fb\">\n        <DSW/>\n        <dip name=\"Lives\" bits=\"0,1\" ids=\"5,4,2,3\"/>\n        <dip name=\"Difficulty\" bits=\"2,3\" ids=\"Easiest,Hard,Easy,Medium\"/>\n        <dip name=\"Allow Continue\" bits=\"5\" ids=\"No,Yes\"/>\n        <dip name=\"Demo Sounds\" bits=\"6\" ids=\"On,Off\"/>\n        <dip name=\"Service Mode\" bits=\"7\" ids=\"On,Off\"/>\n        <dip name=\"Flip Screen\" bits=\"8\" ids=\"On,Off\"/>\n        <dip name=\"Cabinet\" bits=\"9,10\" ids=\"4 Player 1&amp;2 3&amp;4 Share,4 Player Separate,4 Player Shared,2 Player\"/>\n        <dip name=\"Coin Mode\" bits=\"11\" ids=\"2,1\"/>\n    </switches>\n    <buttons names=\"Drop Bomb,Detonate,Start,Coin,Core credits,Test,Service\" default=\"B,A,Start,Select,L2,R2,L3\" count=\"2\"/>\n</misterromdescription>\n",
+      "Assets/bomberman/syltendo.bomberman/_alternatives/Bomber Man World (Japan, revised sound hardware).json": "{\n\t\"instance\":{\n\t\t\"magic\": \"APF_VER_1\",\n\t\t\"variant_select\": {\n\t\t\t\"id\": 0,\n\t\t\t\"select\": false\n\t\t},\n\t\t\"data_path\": \"\",\n\t\t\"data_slots\": [\n\t\t\t{\n\t\t\t\t\"id\": 1,\n\t\t\t\t\"filename\": \"bbmanwja.rom\"\n\t\t\t}\n\t\t],\n\t\t\"memory_writes\": [\n\t\t\t{\n\t\t\t\t\"address\": \"0xf9000000\",\n\t\t\t\t\"data\": \"0x8000\"\n\t\t\t},\n\t\t\t{\n\t\t\t\t\"address\": \"0xfc000000\",\n\t\t\t\t\"data\": \"0xFFFF01\"\n\t\t\t}\n\t\t]\n\t}\n}",
+      "Assets/bomberman/syltendo.bomberman/_alternatives/Bomber Man World (Japan, revised sound hardware).mra": "<!--          FPGA arcade hardware by Jotego\n\n              This core is available for hardware compatible with MiST and MiSTer\n              Other FPGA systems may be supported by the time you read this.\n              This work is not mantained by the MiSTer project. Please contact the\n              core author for issues and updates.\n\n              (c) Jose Tejada, 2026. Please support this research\n              Patreon: https://patreon.com/jotego\n\n              The author does not endorse or participate in illegal distribution\n              of copyrighted material. This work can be used with compatible\n              software. This software can be homebrew projects or legally\n              obtained memory dumps of compatible games.\n\n              This file license is GNU GPLv2.\n              You can read the whole license file in\n              https://opensource.org/licenses/gpl-2.0.php\n\n-->\n\n<misterromdescription>\n    <about author=\"Martin Donlon,syltendo\" webpage=\"https://patreon.com/jotego\" twitter=\"@topapate\" source=\"https://jotego/jtcores\"/>\n    <rotation>horizontal</rotation>\n    <name>Bomber Man World (Japan, revised sound hardware)</name>\n    <setname>bbmanwja</setname>\n    <mameversion>0282</mameversion>\n    <year>1992</year>\n    <manufacturer>Irem</manufacturer>\n    <players>4</players>\n    <rbf>jtm90</rbf>\n    <joystick>4</joystick>\n    <region>World</region>\n    <rom index=\"0\" zip=\"bbmanwja.zip|bbmanw.zip\" md5=\"None\">\n        <!--  -->\n        <part>\n            00 00 00 00 00 00 00 00\n        </part>\n        <!-- maincpu - starts at 0x0 - length 0x80008 (20 bits) -->\n        <interleave output=\"16\">\n            <part name=\"bbm2-l0.ic79\" crc=\"20873b49\" map=\"01\"/>\n            <part name=\"bbm2-h0.ic77\" crc=\"e1407b91\" map=\"10\"/>\n        </interleave>\n        <part repeat=\"0x8\"> FF</part>\n        <!-- JTFRAME_BA1_START -->\n        <!-- gfx1 - starts at 0x80008 - length 0x100000 (20 bits) -->\n        <part name=\"bbm2-c0.ic81\" crc=\"e7ce058a\"/>\n        <part name=\"bbm2-c1.ic82\" crc=\"636a78a9\"/>\n        <part name=\"bbm2-c2.ic83\" crc=\"9ac2142f\"/>\n        <part name=\"bbm2-c3.ic84\" crc=\"47af1750\"/>\n        <!-- Total 0x180008 bytes - 1536 kBytes -->\n    </rom>\n    <rom index=\"1\">\n        <part>00 80</part>\n    </rom>\n    <switches page_id=\"1\" page_name=\"Switches\" base=\"16\" default=\"bf,fb\">\n        <DSW/>\n        <dip name=\"Lives\" bits=\"0,1\" ids=\"5,4,2,3\"/>\n        <dip name=\"Difficulty\" bits=\"2,3\" ids=\"Easiest,Hard,Easy,Medium\"/>\n        <dip name=\"Allow Continue\" bits=\"5\" ids=\"No,Yes\"/>\n        <dip name=\"Demo Sounds\" bits=\"6\" ids=\"On,Off\"/>\n        <dip name=\"Service Mode\" bits=\"7\" ids=\"On,Off\"/>\n        <dip name=\"Flip Screen\" bits=\"8\" ids=\"On,Off\"/>\n        <dip name=\"Cabinet\" bits=\"9,10\" ids=\"4 Player 1&amp;2 3&amp;4 Share,4 Player Separate,4 Player Shared,2 Player\"/>\n        <dip name=\"Coin Mode\" bits=\"11\" ids=\"2,1\"/>\n    </switches>\n    <buttons names=\"Drop Bomb,Detonate,Start,Coin,Core credits,Test,Service\" default=\"B,A,Start,Select,L2,R2,L3\" count=\"2\"/>\n</misterromdescription>\n",
+      "Assets/bomberman/syltendo.bomberman/_alternatives/New Atomic Punk - Global Quest (US).json": "{\n\t\"instance\":{\n\t\t\"magic\": \"APF_VER_1\",\n\t\t\"variant_select\": {\n\t\t\t\"id\": 0,\n\t\t\t\"select\": false\n\t\t},\n\t\t\"data_path\": \"\",\n\t\t\"data_slots\": [\n\t\t\t{\n\t\t\t\t\"id\": 1,\n\t\t\t\t\"filename\": \"newapunk.rom\"\n\t\t\t}\n\t\t],\n\t\t\"memory_writes\": [\n\t\t\t{\n\t\t\t\t\"address\": \"0xf9000000\",\n\t\t\t\t\"data\": \"0x8000\"\n\t\t\t},\n\t\t\t{\n\t\t\t\t\"address\": \"0xfc000000\",\n\t\t\t\t\"data\": \"0xFFFF01\"\n\t\t\t}\n\t\t]\n\t}\n}",
+      "Assets/bomberman/syltendo.bomberman/_alternatives/New Atomic Punk - Global Quest (US).mra": "<!--          FPGA arcade hardware by Jotego\n\n              This core is available for hardware compatible with MiST and MiSTer\n              Other FPGA systems may be supported by the time you read this.\n              This work is not mantained by the MiSTer project. Please contact the\n              core author for issues and updates.\n\n              (c) Jose Tejada, 2026. Please support this research\n              Patreon: https://patreon.com/jotego\n\n              The author does not endorse or participate in illegal distribution\n              of copyrighted material. This work can be used with compatible\n              software. This software can be homebrew projects or legally\n              obtained memory dumps of compatible games.\n\n              This file license is GNU GPLv2.\n              You can read the whole license file in\n              https://opensource.org/licenses/gpl-2.0.php\n\n-->\n\n<misterromdescription>\n    <about author=\"Martin Donlon,syltendo\" webpage=\"https://patreon.com/jotego\" twitter=\"@topapate\" source=\"https://jotego/jtcores\"/>\n    <rotation>horizontal</rotation>\n    <name>New Atomic Punk - Global Quest (US)</name>\n    <setname>newapunk</setname>\n    <mameversion>0282</mameversion>\n    <year>1992</year>\n    <manufacturer>Irem America</manufacturer>\n    <players>4</players>\n    <rbf>jtm90</rbf>\n    <joystick>4</joystick>\n    <region>World</region>\n    <rom index=\"0\" zip=\"newapunk.zip|bbmanw.zip\" md5=\"None\">\n        <!--  -->\n        <part>\n            00 00 00 00 00 00 00 00\n        </part>\n        <!-- maincpu - starts at 0x0 - length 0x80008 (20 bits) -->\n        <interleave output=\"16\">\n            <part name=\"bbm2-l0-a.ic79\" crc=\"c7568031\" map=\"01\"/>\n            <part name=\"bbm2-h0-a.ic77\" crc=\"7d858682\" map=\"10\"/>\n        </interleave>\n        <part repeat=\"0x8\"> FF</part>\n        <!-- JTFRAME_BA1_START -->\n        <!-- gfx1 - starts at 0x80008 - length 0x100000 (20 bits) -->\n        <part name=\"bbm2-c0.ic81\" crc=\"e7ce058a\"/>\n        <part name=\"bbm2-c1.ic82\" crc=\"636a78a9\"/>\n        <part name=\"bbm2-c2.ic83\" crc=\"9ac2142f\"/>\n        <part name=\"bbm2-c3.ic84\" crc=\"47af1750\"/>\n        <!-- Total 0x180008 bytes - 1536 kBytes -->\n    </rom>\n    <rom index=\"1\">\n        <part>00 80</part>\n    </rom>\n    <switches page_id=\"1\" page_name=\"Switches\" base=\"16\" default=\"bf,ff\">\n        <DSW/>\n        <dip name=\"Lives\" bits=\"0,1\" ids=\"5,4,2,3\"/>\n        <dip name=\"Difficulty\" bits=\"2,3\" ids=\"Hardest,Hard,Easy,Medium\"/>\n        <dip name=\"Allow Continue\" bits=\"5\" ids=\"No,Yes\"/>\n        <dip name=\"Demo Sounds\" bits=\"6\" ids=\"On,Off\"/>\n        <dip name=\"Service Mode\" bits=\"7\" ids=\"On,Off\"/>\n        <dip name=\"Flip Screen\" bits=\"8\" ids=\"On,Off\"/>\n        <dip name=\"Cabinet\" bits=\"9,10\" ids=\"4 Player 1&amp;2 3&amp;4 Share,4 Player Shared,2 Player,4 Player Separate\"/>\n        <dip name=\"Coin Mode\" bits=\"11\" ids=\"2,1\"/>\n    </switches>\n    <buttons names=\"Drop Bomb,Detonate,Start,Coin,Core credits,Test,Service\" default=\"B,A,Start,Select,L2,R2,L3\" count=\"2\"/>\n</misterromdescription>\n",
+      "Cores/syltendo.bomberman/audio.json": "{\n\t\"audio\":{\n\t\t\"magic\": \"APF_VER_1\"\n\t}\n}",
+      "Cores/syltendo.bomberman/core.json": "{\n\t\"core\": {\n\t\t\"magic\": \"APF_VER_1\",\n\t\t\"metadata\": {\n\t\t\t\"platform_ids\": [\n\t\t\t\t\"bomberman\"\n\t\t\t],\n\t\t\t\"shortname\": \"bomberman\",\n\t\t\t\"description\": \"Bomber Man World / Bomber Man for the Analogue Pocket \\u2014 Irem M90 arcade hardware (1991-1992), a Pocket port of Martin Donlon's MiSTer core, built on Jotego's jtframe framework. Beta.\",\n\t\t\t\"author\": \"syltendo\",\n\t\t\t\"url\": \"https://github.com/syltendo\",\n\t\t\t\"version\": \"0.1.0\",\n\t\t\t\"date_release\": \"2026-12-23\"\n\t\t},\n\t\t\"framework\": {\n\t\t\t\"target_product\": \"Analogue Pocket\",\n\t\t\t\"version_required\": \"1.1\",\n\t\t\t\"sleep_supported\": false,\n\t\t\t\"dock\": {\n\t\t\t\t\"supported\": true,\n\t\t\t\t\"analog_output\": false\n\t\t\t},\n\t\t\t\"hardware\": {\n\t\t\t\t\"link_port\": false,\n\t\t\t\t\"cartridge_adapter\": 0\n\t\t\t}\n\t\t},\n\t\t\"cores\": [\n\t\t\t{\n\t\t\t\t\"name\": \"bomberman\",\n\t\t\t\t\"id\": 0,\n\t\t\t\t\"filename\": \"bomberman.rbf_r\"\n\t\t\t}\n\t\t]\n\t}\n}",
+      "Cores/syltendo.bomberman/data.json": "{\"data\":{\"magic\":\"APF_VER_1\",\"data_slots\":[{\"name\":\"Game\",\"id\":0,\"required\":true,\"parameters\":\"0x113\",\"extensions\":[\"json\"],\"address\":\"\",\"nonvolatile\":false},{\"name\":\"ROM\",\"id\":1,\"required\":true,\"parameters\":\"0x108\",\"extensions\":[\"rom\"],\"address\":\"0x00000000\",\"nonvolatile\":false},{\"name\":\"NVRAM\",\"id\":2,\"required\":false,\"parameters\":\"0x100\",\"extensions\":[\"sav\"],\"address\":\"0x00000000\",\"nonvolatile\":true},{\"name\":\"CRT config\",\"id\":18,\"required\":false,\"parameters\":\"0x1000000\",\"filename\":\"crtcfg.bin\",\"extensions\":[\"bin\"],\"address\":\"0x00000000\",\"nonvolatile\":false}]}}",
+      "Cores/syltendo.bomberman/input.json": "{\n\t\"input\":{\n\t\t\"magic\": \"APF_VER_1\",\n\t\t\"controllers\": [\n\t\t\t{\n\t\t\t\t\"type\": \"default\",\n\t\t\t\t\"mappings\": []\n\t\t\t}\n\t\t]\n\t}\n}",
+      "Cores/syltendo.bomberman/interact.json": "{\"interact\":{\"magic\":\"APF_VER_1\",\"variables\":[],\"messages\":null}}",
+      "Cores/syltendo.bomberman/variants.json": "{\n\t\"variants\":{\n\t\t\"magic\": \"APF_VER_1\",\n\t\t\"variant_list\": []\n\t}\n}",
+      "Cores/syltendo.bomberman/video.json": "{\n\t\"video\":{\n\t\t\"magic\": \"APF_VER_1\",\n\t\t\"scaler_modes\": [\n\t\t\t{\n\t\t\t\t\"width\": 320,\n\t\t\t\t\"height\": 240,\n\t\t\t\t\"aspect_w\": 4,\n\t\t\t\t\"aspect_h\": 3,\n\t\t\t\t\"rotation\": 0,\n\t\t\t\t\"mirror\": 0\n\t\t\t},\n\t\t\t{\n\t\t\t\t\"width\": 320,\n\t\t\t\t\"height\": 240,\n\t\t\t\t\"aspect_w\": 4,\n\t\t\t\t\"aspect_h\": 3,\n\t\t\t\t\"rotation\": 270,\n\t\t\t\t\"mirror\": 0\n\t\t\t},\n\t\t\t{\n\t\t\t\t\"width\": 320,\n\t\t\t\t\"height\": 240,\n\t\t\t\t\"aspect_w\": 4,\n\t\t\t\t\"aspect_h\": 3,\n\t\t\t\t\"rotation\": 90,\n\t\t\t\t\"mirror\": 0\n\t\t\t},\n\t\t\t{\n\t\t\t\t\"width\": 304,\n\t\t\t\t\"height\": 240,\n\t\t\t\t\"aspect_w\": 4,\n\t\t\t\t\"aspect_h\": 3,\n\t\t\t\t\"rotation\": 0,\n\t\t\t\t\"mirror\": 0\n\t\t\t},\n\t\t\t{\n\t\t\t\t\"width\": 320,\n\t\t\t\t\"height\": 224,\n\t\t\t\t\"aspect_w\": 4,\n\t\t\t\t\"aspect_h\": 3,\n\t\t\t\t\"rotation\": 270,\n\t\t\t\t\"mirror\": 0\n\t\t\t},\n\t\t\t{\n\t\t\t\t\"width\": 320,\n\t\t\t\t\"height\": 224,\n\t\t\t\t\"aspect_w\": 4,\n\t\t\t\t\"aspect_h\": 3,\n\t\t\t\t\"rotation\": 90,\n\t\t\t\t\"mirror\": 0\n\t\t\t},\n\t\t\t{\n\t\t\t\t\"width\": 288,\n\t\t\t\t\"height\": 240,\n\t\t\t\t\"aspect_w\": 4,\n\t\t\t\t\"aspect_h\": 3,\n\t\t\t\t\"rotation\": 0,\n\t\t\t\t\"mirror\": 0\n\t\t\t},\n\t\t\t{\n\t\t\t\t\"width\": 320,\n\t\t\t\t\"height\": 208,\n\t\t\t\t\"aspect_w\": 4,\n\t\t\t\t\"aspect_h\": 3,\n\t\t\t\t\"rotation\": 270,\n\t\t\t\t\"mirror\": 0\n\t\t\t}\n\t\t],\n\t\t\"display_modes\": [\n\t\t\t{\n\t\t\t\t\"id\": \"0x10\"\n\t\t\t},\n\t\t\t{\n\t\t\t\t\"id\": \"0x20\"\n\t\t\t},\n\t\t\t{\n\t\t\t\t\"id\": \"0x30\"\n\t\t\t},\n\t\t\t{\n\t\t\t\t\"id\": \"0x40\"\n\t\t\t},\n\t\t\t{\n\t\t\t\t\"id\": \"0xE0\"\n\t\t\t},\n\t\t\t{\n\t\t\t\t\"id\": \"0xE1\"\n\t\t\t}\n\t\t]\n\t}\n}",
+      "Platforms/bomberman.json": "{\n\t\"platform\": {\n\t\t\"category\": \"Arcade\",\n\t\t\"name\": \"Bomber Man\",\n\t\t\"year\": 1992,\n\t\t\"manufacturer\": \"Irem\"\n\t}\n}",
+      "Presets/syltendo.bomberman/Input/bomberman/syltendo.bomberman/Bomber Man World - New Dyna Blaster - Global Quest.json": "{\"input\":{\"magic\":\"APF_VER_1\",\"controllers\":[{\"type\":\"default\",\"mappings\":[{\"id\":0,\"name\":\"Drop Bomb\",\"key\":\"pad_btn_b\"},{\"id\":1,\"name\":\"Detonate\",\"key\":\"pad_btn_a\"}]}]}}",
+      "Presets/syltendo.bomberman/Input/bomberman/syltendo.bomberman/Dynablaster - Bomber Man.json": "{\"input\":{\"magic\":\"APF_VER_1\",\"controllers\":[{\"type\":\"default\",\"mappings\":[{\"id\":0,\"name\":\"Drop Bomb\",\"key\":\"pad_btn_b\"},{\"id\":1,\"name\":\"Detonate\",\"key\":\"pad_btn_a\"}]}]}}",
+      "Presets/syltendo.bomberman/Input/bomberman/syltendo.bomberman/_alternatives/Atomic Punk (US).json": "{\"input\":{\"magic\":\"APF_VER_1\",\"controllers\":[{\"type\":\"default\",\"mappings\":[{\"id\":0,\"name\":\"Drop Bomb\",\"key\":\"pad_btn_b\"},{\"id\":1,\"name\":\"Detonate\",\"key\":\"pad_btn_a\"}]}]}}",
+      "Presets/syltendo.bomberman/Input/bomberman/syltendo.bomberman/_alternatives/Bomber Man (Japan).json": "{\"input\":{\"magic\":\"APF_VER_1\",\"controllers\":[{\"type\":\"default\",\"mappings\":[{\"id\":0,\"name\":\"Drop Bomb\",\"key\":\"pad_btn_b\"},{\"id\":1,\"name\":\"Detonate\",\"key\":\"pad_btn_a\"}]}]}}",
+      "Presets/syltendo.bomberman/Input/bomberman/syltendo.bomberman/_alternatives/Bomber Man World (Japan).json": "{\"input\":{\"magic\":\"APF_VER_1\",\"controllers\":[{\"type\":\"default\",\"mappings\":[{\"id\":0,\"name\":\"Drop Bomb\",\"key\":\"pad_btn_b\"},{\"id\":1,\"name\":\"Detonate\",\"key\":\"pad_btn_a\"}]}]}}",
+      "Presets/syltendo.bomberman/Input/bomberman/syltendo.bomberman/_alternatives/Bomber Man World (Japan, revised sound hardware).json": "{\"input\":{\"magic\":\"APF_VER_1\",\"controllers\":[{\"type\":\"default\",\"mappings\":[{\"id\":0,\"name\":\"Drop Bomb\",\"key\":\"pad_btn_b\"},{\"id\":1,\"name\":\"Detonate\",\"key\":\"pad_btn_a\"}]}]}}",
+      "Presets/syltendo.bomberman/Input/bomberman/syltendo.bomberman/_alternatives/New Atomic Punk - Global Quest (US).json": "{\"input\":{\"magic\":\"APF_VER_1\",\"controllers\":[{\"type\":\"default\",\"mappings\":[{\"id\":0,\"name\":\"Drop Bomb\",\"key\":\"pad_btn_b\"},{\"id\":1,\"name\":\"Detonate\",\"key\":\"pad_btn_a\"}]}]}}",
+      "Presets/syltendo.bomberman/Interact/bomberman/syltendo.bomberman/Bomber Man World - New Dyna Blaster - Global Quest.json": "{\"interact\":{\"magic\":\"APF_VER_1\",\"variables\":[{\"name\":\"Coinage\",\"id\":9,\"type\":\"list\",\"enabled\":true,\"persist\":true,\"address\":\"0xfa000000\",\"defaultval\":15,\"value\":0,\"mask\":\"0xFFFF0FFF\",\"options\":[{\"name\":\"Free Play\",\"value\":\"0x0\"},{\"name\":\"6 Coins/1 Credit\",\"value\":\"0xA000\"},{\"name\":\"5 Coins/1 Credit\",\"value\":\"0xB000\"},{\"name\":\"4 Coins/1 Credit\",\"value\":\"0xC000\"},{\"name\":\"3 Coins/1 Credit\",\"value\":\"0xD000\"},{\"name\":\"2 Coins/1 Credit\",\"value\":\"0xE000\"},{\"name\":\"2 Start / 1 Continue\",\"value\":\"0x1000\"},{\"name\":\"3 Coins/2 Credits\",\"value\":\"0x3000\"},{\"name\":\"4 Coins/3 Credits\",\"value\":\"0x2000\"},{\"name\":\"2 Coins/3 Credits\",\"value\":\"0x4000\"},{\"name\":\"1 Coin/2 Credits\",\"value\":\"0x9000\"},{\"name\":\"1 Coin/3 Credits\",\"value\":\"0x8000\"},{\"name\":\"1 Coin/4 Credits\",\"value\":\"0x7000\"},{\"name\":\"1 Coin/5 Credits\",\"value\":\"0x6000\"},{\"name\":\"1 Coin/6 Credits\",\"value\":\"0x5000\"},{\"name\":\"1 Coin/1 Credit\",\"value\":\"0xF000\"}]},{\"name\":\"Difficulty\",\"id\":1,\"type\":\"list\",\"enabled\":true,\"persist\":true,\"address\":\"0xfa000000\",\"defaultval\":3,\"value\":0,\"mask\":\"0xFFFFFFF3\",\"options\":[{\"name\":\"Hardest\",\"value\":\"0x0\"},{\"name\":\"Hard\",\"value\":\"0x4\"},{\"name\":\"Easy\",\"value\":\"0x8\"},{\"name\":\"Medium\",\"value\":\"0xC\"}]},{\"name\":\"Lives\",\"id\":0,\"type\":\"list\",\"enabled\":true,\"persist\":true,\"address\":\"0xfa000000\",\"defaultval\":3,\"value\":0,\"mask\":\"0xFFFFFFFC\",\"options\":[{\"name\":\"5\",\"value\":\"0x0\"},{\"name\":\"4\",\"value\":\"0x1\"},{\"name\":\"2\",\"value\":\"0x2\"},{\"name\":\"3\",\"value\":\"0x3\"}]},{\"name\":\"Allow Continue\",\"id\":3,\"type\":\"check\",\"enabled\":true,\"persist\":true,\"address\":\"0xfa000000\",\"defaultval\":1,\"value\":32,\"mask\":\"0xFFFFFFDF\"},{\"name\":\"Game Title\",\"id\":2,\"type\":\"list\",\"enabled\":true,\"persist\":true,\"address\":\"0xfa000000\",\"defaultval\":1,\"value\":0,\"mask\":\"0xFFFFFFEF\",\"options\":[{\"name\":\"New Dyna Blaster\",\"value\":\"0x0\"},{\"name\":\"Bomber Man World\",\"value\":\"0x10\"}]},{\"name\":\"Demo Sounds\",\"id\":4,\"type\":\"check\",\"enabled\":true,\"persist\":true,\"address\":\"0xfa000000\",\"defaultval\":1,\"value\":0,\"value_off\":64,\"mask\":\"0xFFFFFFBF\"},{\"name\":\"Cabinet\",\"id\":7,\"type\":\"list\",\"enabled\":true,\"persist\":true,\"address\":\"0xfa000000\",\"defaultval\":3,\"value\":0,\"mask\":\"0xFFFFF9FF\",\"options\":[{\"name\":\"4P 1&2 / 3&4 Share\",\"value\":\"0x0\"},{\"name\":\"4P Shared Coins\",\"value\":\"0x200\"},{\"name\":\"2 Player\",\"value\":\"0x400\"},{\"name\":\"4P Separate Coins\",\"value\":\"0x600\"}]},{\"name\":\"Flip Screen\",\"id\":6,\"type\":\"check\",\"enabled\":true,\"persist\":true,\"address\":\"0xfa000000\",\"defaultval\":0,\"value\":0,\"value_off\":256,\"mask\":\"0xFFFFFEFF\"},{\"name\":\"Service Mode\",\"id\":5,\"type\":\"check\",\"enabled\":true,\"persist\":true,\"address\":\"0xfa000000\",\"defaultval\":0,\"value\":0,\"value_off\":128,\"mask\":\"0xFFFFFF7F\"}],\"messages\":[]}}",
+      "Presets/syltendo.bomberman/Interact/bomberman/syltendo.bomberman/Dynablaster - Bomber Man.json": "{\"interact\":{\"magic\":\"APF_VER_1\",\"variables\":[{\"name\":\"Coinage\",\"id\":9,\"type\":\"list\",\"enabled\":true,\"persist\":true,\"address\":\"0xfa000000\",\"defaultval\":15,\"value\":0,\"mask\":\"0xFFFF0FFF\",\"options\":[{\"name\":\"Free Play\",\"value\":\"0x0\"},{\"name\":\"6 Coins/1 Credit\",\"value\":\"0xA000\"},{\"name\":\"5 Coins/1 Credit\",\"value\":\"0xB000\"},{\"name\":\"4 Coins/1 Credit\",\"value\":\"0xC000\"},{\"name\":\"3 Coins/1 Credit\",\"value\":\"0xD000\"},{\"name\":\"2 Coins/1 Credit\",\"value\":\"0xE000\"},{\"name\":\"2 Start / 1 Continue\",\"value\":\"0x1000\"},{\"name\":\"3 Coins/2 Credits\",\"value\":\"0x3000\"},{\"name\":\"4 Coins/3 Credits\",\"value\":\"0x2000\"},{\"name\":\"2 Coins/3 Credits\",\"value\":\"0x4000\"},{\"name\":\"1 Coin/2 Credits\",\"value\":\"0x9000\"},{\"name\":\"1 Coin/3 Credits\",\"value\":\"0x8000\"},{\"name\":\"1 Coin/4 Credits\",\"value\":\"0x7000\"},{\"name\":\"1 Coin/5 Credits\",\"value\":\"0x6000\"},{\"name\":\"1 Coin/6 Credits\",\"value\":\"0x5000\"},{\"name\":\"1 Coin/1 Credit\",\"value\":\"0xF000\"}]},{\"name\":\"Difficulty\",\"id\":1,\"type\":\"list\",\"enabled\":true,\"persist\":true,\"address\":\"0xfa000000\",\"defaultval\":3,\"value\":0,\"mask\":\"0xFFFFFFF3\",\"options\":[{\"name\":\"Hardest\",\"value\":\"0x0\"},{\"name\":\"Hard\",\"value\":\"0x4\"},{\"name\":\"Easy\",\"value\":\"0x8\"},{\"name\":\"Medium\",\"value\":\"0xC\"}]},{\"name\":\"Lives\",\"id\":0,\"type\":\"list\",\"enabled\":true,\"persist\":true,\"address\":\"0xfa000000\",\"defaultval\":3,\"value\":0,\"mask\":\"0xFFFFFFFC\",\"options\":[{\"name\":\"5\",\"value\":\"0x0\"},{\"name\":\"4\",\"value\":\"0x1\"},{\"name\":\"2\",\"value\":\"0x2\"},{\"name\":\"3\",\"value\":\"0x3\"}]},{\"name\":\"Allow Continue\",\"id\":3,\"type\":\"check\",\"enabled\":true,\"persist\":true,\"address\":\"0xfa000000\",\"defaultval\":1,\"value\":32,\"mask\":\"0xFFFFFFDF\"},{\"name\":\"Game Title\",\"id\":2,\"type\":\"list\",\"enabled\":true,\"persist\":true,\"address\":\"0xfa000000\",\"defaultval\":1,\"value\":0,\"mask\":\"0xFFFFFFEF\",\"options\":[{\"name\":\"Bomber Man\",\"value\":\"0x0\"},{\"name\":\"Dynablaster\",\"value\":\"0x10\"}]},{\"name\":\"Demo Sounds\",\"id\":4,\"type\":\"check\",\"enabled\":true,\"persist\":true,\"address\":\"0xfa000000\",\"defaultval\":1,\"value\":0,\"value_off\":64,\"mask\":\"0xFFFFFFBF\"},{\"name\":\"Cabinet\",\"id\":7,\"type\":\"list\",\"enabled\":true,\"persist\":true,\"address\":\"0xfa000000\",\"defaultval\":3,\"value\":0,\"mask\":\"0xFFFFF9FF\",\"options\":[{\"name\":\"Cocktail\",\"value\":\"0x0\"},{\"name\":\"4 Player Upright B\",\"value\":\"0x200\"},{\"name\":\"2 Player Upright\",\"value\":\"0x400\"},{\"name\":\"4 Player Upright A\",\"value\":\"0x600\"}]},{\"name\":\"Flip Screen\",\"id\":6,\"type\":\"check\",\"enabled\":true,\"persist\":true,\"address\":\"0xfa000000\",\"defaultval\":0,\"value\":0,\"value_off\":256,\"mask\":\"0xFFFFFEFF\"},{\"name\":\"Service Mode\",\"id\":5,\"type\":\"check\",\"enabled\":true,\"persist\":true,\"address\":\"0xfa000000\",\"defaultval\":0,\"value\":0,\"value_off\":128,\"mask\":\"0xFFFFFF7F\"}],\"messages\":[]}}",
+      "Presets/syltendo.bomberman/Interact/bomberman/syltendo.bomberman/_alternatives/Atomic Punk (US).json": "{\"interact\":{\"magic\":\"APF_VER_1\",\"variables\":[{\"name\":\"Coinage\",\"id\":9,\"type\":\"list\",\"enabled\":true,\"persist\":true,\"address\":\"0xfa000000\",\"defaultval\":15,\"value\":0,\"mask\":\"0xFFFF0FFF\",\"options\":[{\"name\":\"Free Play\",\"value\":\"0x0\"},{\"name\":\"6 Coins/1 Credit\",\"value\":\"0xA000\"},{\"name\":\"5 Coins/1 Credit\",\"value\":\"0xB000\"},{\"name\":\"4 Coins/1 Credit\",\"value\":\"0xC000\"},{\"name\":\"3 Coins/1 Credit\",\"value\":\"0xD000\"},{\"name\":\"2 Coins/1 Credit\",\"value\":\"0xE000\"},{\"name\":\"2 Start / 1 Continue\",\"value\":\"0x1000\"},{\"name\":\"3 Coins/2 Credits\",\"value\":\"0x3000\"},{\"name\":\"4 Coins/3 Credits\",\"value\":\"0x2000\"},{\"name\":\"2 Coins/3 Credits\",\"value\":\"0x4000\"},{\"name\":\"1 Coin/2 Credits\",\"value\":\"0x9000\"},{\"name\":\"1 Coin/3 Credits\",\"value\":\"0x8000\"},{\"name\":\"1 Coin/4 Credits\",\"value\":\"0x7000\"},{\"name\":\"1 Coin/5 Credits\",\"value\":\"0x6000\"},{\"name\":\"1 Coin/6 Credits\",\"value\":\"0x5000\"},{\"name\":\"1 Coin/1 Credit\",\"value\":\"0xF000\"}]},{\"name\":\"Difficulty\",\"id\":1,\"type\":\"list\",\"enabled\":true,\"persist\":true,\"address\":\"0xfa000000\",\"defaultval\":3,\"value\":0,\"mask\":\"0xFFFFFFF3\",\"options\":[{\"name\":\"Hardest\",\"value\":\"0x0\"},{\"name\":\"Hard\",\"value\":\"0x4\"},{\"name\":\"Easy\",\"value\":\"0x8\"},{\"name\":\"Medium\",\"value\":\"0xC\"}]},{\"name\":\"Lives\",\"id\":0,\"type\":\"list\",\"enabled\":true,\"persist\":true,\"address\":\"0xfa000000\",\"defaultval\":3,\"value\":0,\"mask\":\"0xFFFFFFFC\",\"options\":[{\"name\":\"5\",\"value\":\"0x0\"},{\"name\":\"4\",\"value\":\"0x1\"},{\"name\":\"2\",\"value\":\"0x2\"},{\"name\":\"3\",\"value\":\"0x3\"}]},{\"name\":\"Allow Continue\",\"id\":2,\"type\":\"check\",\"enabled\":true,\"persist\":true,\"address\":\"0xfa000000\",\"defaultval\":1,\"value\":32,\"mask\":\"0xFFFFFFDF\"},{\"name\":\"Demo Sounds\",\"id\":3,\"type\":\"check\",\"enabled\":true,\"persist\":true,\"address\":\"0xfa000000\",\"defaultval\":1,\"value\":0,\"value_off\":64,\"mask\":\"0xFFFFFFBF\"},{\"name\":\"Cabinet\",\"id\":6,\"type\":\"list\",\"enabled\":true,\"persist\":true,\"address\":\"0xfa000000\",\"defaultval\":3,\"value\":0,\"mask\":\"0xFFFFF9FF\",\"options\":[{\"name\":\"Cocktail\",\"value\":\"0x0\"},{\"name\":\"4 Player Upright B\",\"value\":\"0x200\"},{\"name\":\"2 Player Upright\",\"value\":\"0x400\"},{\"name\":\"4 Player Upright A\",\"value\":\"0x600\"}]},{\"name\":\"Flip Screen\",\"id\":5,\"type\":\"check\",\"enabled\":true,\"persist\":true,\"address\":\"0xfa000000\",\"defaultval\":0,\"value\":0,\"value_off\":256,\"mask\":\"0xFFFFFEFF\"},{\"name\":\"Service Mode\",\"id\":4,\"type\":\"check\",\"enabled\":true,\"persist\":true,\"address\":\"0xfa000000\",\"defaultval\":0,\"value\":0,\"value_off\":128,\"mask\":\"0xFFFFFF7F\"}],\"messages\":[]}}",
+      "Presets/syltendo.bomberman/Interact/bomberman/syltendo.bomberman/_alternatives/Bomber Man (Japan).json": "{\"interact\":{\"magic\":\"APF_VER_1\",\"variables\":[{\"name\":\"Coinage\",\"id\":9,\"type\":\"list\",\"enabled\":true,\"persist\":true,\"address\":\"0xfa000000\",\"defaultval\":15,\"value\":0,\"mask\":\"0xFFFF0FFF\",\"options\":[{\"name\":\"Free Play\",\"value\":\"0x0\"},{\"name\":\"6 Coins/1 Credit\",\"value\":\"0xA000\"},{\"name\":\"5 Coins/1 Credit\",\"value\":\"0xB000\"},{\"name\":\"4 Coins/1 Credit\",\"value\":\"0xC000\"},{\"name\":\"3 Coins/1 Credit\",\"value\":\"0xD000\"},{\"name\":\"2 Coins/1 Credit\",\"value\":\"0xE000\"},{\"name\":\"2 Start / 1 Continue\",\"value\":\"0x1000\"},{\"name\":\"3 Coins/2 Credits\",\"value\":\"0x3000\"},{\"name\":\"4 Coins/3 Credits\",\"value\":\"0x2000\"},{\"name\":\"2 Coins/3 Credits\",\"value\":\"0x4000\"},{\"name\":\"1 Coin/2 Credits\",\"value\":\"0x9000\"},{\"name\":\"1 Coin/3 Credits\",\"value\":\"0x8000\"},{\"name\":\"1 Coin/4 Credits\",\"value\":\"0x7000\"},{\"name\":\"1 Coin/5 Credits\",\"value\":\"0x6000\"},{\"name\":\"1 Coin/6 Credits\",\"value\":\"0x5000\"},{\"name\":\"1 Coin/1 Credit\",\"value\":\"0xF000\"}]},{\"name\":\"Difficulty\",\"id\":1,\"type\":\"list\",\"enabled\":true,\"persist\":true,\"address\":\"0xfa000000\",\"defaultval\":3,\"value\":0,\"mask\":\"0xFFFFFFF3\",\"options\":[{\"name\":\"Hardest\",\"value\":\"0x0\"},{\"name\":\"Hard\",\"value\":\"0x4\"},{\"name\":\"Easy\",\"value\":\"0x8\"},{\"name\":\"Medium\",\"value\":\"0xC\"}]},{\"name\":\"Lives\",\"id\":0,\"type\":\"list\",\"enabled\":true,\"persist\":true,\"address\":\"0xfa000000\",\"defaultval\":3,\"value\":0,\"mask\":\"0xFFFFFFFC\",\"options\":[{\"name\":\"5\",\"value\":\"0x0\"},{\"name\":\"4\",\"value\":\"0x1\"},{\"name\":\"2\",\"value\":\"0x2\"},{\"name\":\"3\",\"value\":\"0x3\"}]},{\"name\":\"Allow Continue\",\"id\":2,\"type\":\"check\",\"enabled\":true,\"persist\":true,\"address\":\"0xfa000000\",\"defaultval\":1,\"value\":32,\"mask\":\"0xFFFFFFDF\"},{\"name\":\"Demo Sounds\",\"id\":3,\"type\":\"check\",\"enabled\":true,\"persist\":true,\"address\":\"0xfa000000\",\"defaultval\":1,\"value\":0,\"value_off\":64,\"mask\":\"0xFFFFFFBF\"},{\"name\":\"Flip Screen\",\"id\":5,\"type\":\"check\",\"enabled\":true,\"persist\":true,\"address\":\"0xfa000000\",\"defaultval\":0,\"value\":0,\"value_off\":256,\"mask\":\"0xFFFFFEFF\"},{\"name\":\"Service Mode\",\"id\":4,\"type\":\"check\",\"enabled\":true,\"persist\":true,\"address\":\"0xfa000000\",\"defaultval\":0,\"value\":0,\"value_off\":128,\"mask\":\"0xFFFFFF7F\"}],\"messages\":[]}}",
+      "Presets/syltendo.bomberman/Interact/bomberman/syltendo.bomberman/_alternatives/Bomber Man World (Japan).json": "{\"interact\":{\"magic\":\"APF_VER_1\",\"variables\":[{\"name\":\"Coinage\",\"id\":9,\"type\":\"list\",\"enabled\":true,\"persist\":true,\"address\":\"0xfa000000\",\"defaultval\":15,\"value\":0,\"mask\":\"0xFFFF0FFF\",\"options\":[{\"name\":\"Free Play\",\"value\":\"0x0\"},{\"name\":\"6 Coins/1 Credit\",\"value\":\"0xA000\"},{\"name\":\"5 Coins/1 Credit\",\"value\":\"0xB000\"},{\"name\":\"4 Coins/1 Credit\",\"value\":\"0xC000\"},{\"name\":\"3 Coins/1 Credit\",\"value\":\"0xD000\"},{\"name\":\"2 Coins/1 Credit\",\"value\":\"0xE000\"},{\"name\":\"2 Start / 1 Continue\",\"value\":\"0x1000\"},{\"name\":\"3 Coins/2 Credits\",\"value\":\"0x3000\"},{\"name\":\"4 Coins/3 Credits\",\"value\":\"0x2000\"},{\"name\":\"2 Coins/3 Credits\",\"value\":\"0x4000\"},{\"name\":\"1 Coin/2 Credits\",\"value\":\"0x9000\"},{\"name\":\"1 Coin/3 Credits\",\"value\":\"0x8000\"},{\"name\":\"1 Coin/4 Credits\",\"value\":\"0x7000\"},{\"name\":\"1 Coin/5 Credits\",\"value\":\"0x6000\"},{\"name\":\"1 Coin/6 Credits\",\"value\":\"0x5000\"},{\"name\":\"1 Coin/1 Credit\",\"value\":\"0xF000\"}]},{\"name\":\"Difficulty\",\"id\":1,\"type\":\"list\",\"enabled\":true,\"persist\":true,\"address\":\"0xfa000000\",\"defaultval\":3,\"value\":0,\"mask\":\"0xFFFFFFF3\",\"options\":[{\"name\":\"Easiest\",\"value\":\"0x0\"},{\"name\":\"Hard\",\"value\":\"0x4\"},{\"name\":\"Easy\",\"value\":\"0x8\"},{\"name\":\"Medium\",\"value\":\"0xC\"}]},{\"name\":\"Lives\",\"id\":0,\"type\":\"list\",\"enabled\":true,\"persist\":true,\"address\":\"0xfa000000\",\"defaultval\":3,\"value\":0,\"mask\":\"0xFFFFFFFC\",\"options\":[{\"name\":\"5\",\"value\":\"0x0\"},{\"name\":\"4\",\"value\":\"0x1\"},{\"name\":\"2\",\"value\":\"0x2\"},{\"name\":\"3\",\"value\":\"0x3\"}]},{\"name\":\"Allow Continue\",\"id\":2,\"type\":\"check\",\"enabled\":true,\"persist\":true,\"address\":\"0xfa000000\",\"defaultval\":1,\"value\":32,\"mask\":\"0xFFFFFFDF\"},{\"name\":\"Demo Sounds\",\"id\":3,\"type\":\"check\",\"enabled\":true,\"persist\":true,\"address\":\"0xfa000000\",\"defaultval\":1,\"value\":0,\"value_off\":64,\"mask\":\"0xFFFFFFBF\"},{\"name\":\"Cabinet\",\"id\":6,\"type\":\"list\",\"enabled\":true,\"persist\":true,\"address\":\"0xfa000000\",\"defaultval\":1,\"value\":0,\"mask\":\"0xFFFFF9FF\",\"options\":[{\"name\":\"4P 1&2 / 3&4 Share\",\"value\":\"0x0\"},{\"name\":\"4P Separate Coins\",\"value\":\"0x200\"},{\"name\":\"4P Shared Coins\",\"value\":\"0x400\"},{\"name\":\"2 Player\",\"value\":\"0x600\"}]},{\"name\":\"Flip Screen\",\"id\":5,\"type\":\"check\",\"enabled\":true,\"persist\":true,\"address\":\"0xfa000000\",\"defaultval\":0,\"value\":0,\"value_off\":256,\"mask\":\"0xFFFFFEFF\"},{\"name\":\"Service Mode\",\"id\":4,\"type\":\"check\",\"enabled\":true,\"persist\":true,\"address\":\"0xfa000000\",\"defaultval\":0,\"value\":0,\"value_off\":128,\"mask\":\"0xFFFFFF7F\"}],\"messages\":[]}}",
+      "Presets/syltendo.bomberman/Interact/bomberman/syltendo.bomberman/_alternatives/Bomber Man World (Japan, revised sound hardware).json": "{\"interact\":{\"magic\":\"APF_VER_1\",\"variables\":[{\"name\":\"Coinage\",\"id\":9,\"type\":\"list\",\"enabled\":true,\"persist\":true,\"address\":\"0xfa000000\",\"defaultval\":15,\"value\":0,\"mask\":\"0xFFFF0FFF\",\"options\":[{\"name\":\"Free Play\",\"value\":\"0x0\"},{\"name\":\"6 Coins/1 Credit\",\"value\":\"0xA000\"},{\"name\":\"5 Coins/1 Credit\",\"value\":\"0xB000\"},{\"name\":\"4 Coins/1 Credit\",\"value\":\"0xC000\"},{\"name\":\"3 Coins/1 Credit\",\"value\":\"0xD000\"},{\"name\":\"2 Coins/1 Credit\",\"value\":\"0xE000\"},{\"name\":\"2 Start / 1 Continue\",\"value\":\"0x1000\"},{\"name\":\"3 Coins/2 Credits\",\"value\":\"0x3000\"},{\"name\":\"4 Coins/3 Credits\",\"value\":\"0x2000\"},{\"name\":\"2 Coins/3 Credits\",\"value\":\"0x4000\"},{\"name\":\"1 Coin/2 Credits\",\"value\":\"0x9000\"},{\"name\":\"1 Coin/3 Credits\",\"value\":\"0x8000\"},{\"name\":\"1 Coin/4 Credits\",\"value\":\"0x7000\"},{\"name\":\"1 Coin/5 Credits\",\"value\":\"0x6000\"},{\"name\":\"1 Coin/6 Credits\",\"value\":\"0x5000\"},{\"name\":\"1 Coin/1 Credit\",\"value\":\"0xF000\"}]},{\"name\":\"Difficulty\",\"id\":1,\"type\":\"list\",\"enabled\":true,\"persist\":true,\"address\":\"0xfa000000\",\"defaultval\":3,\"value\":0,\"mask\":\"0xFFFFFFF3\",\"options\":[{\"name\":\"Easiest\",\"value\":\"0x0\"},{\"name\":\"Hard\",\"value\":\"0x4\"},{\"name\":\"Easy\",\"value\":\"0x8\"},{\"name\":\"Medium\",\"value\":\"0xC\"}]},{\"name\":\"Lives\",\"id\":0,\"type\":\"list\",\"enabled\":true,\"persist\":true,\"address\":\"0xfa000000\",\"defaultval\":3,\"value\":0,\"mask\":\"0xFFFFFFFC\",\"options\":[{\"name\":\"5\",\"value\":\"0x0\"},{\"name\":\"4\",\"value\":\"0x1\"},{\"name\":\"2\",\"value\":\"0x2\"},{\"name\":\"3\",\"value\":\"0x3\"}]},{\"name\":\"Allow Continue\",\"id\":2,\"type\":\"check\",\"enabled\":true,\"persist\":true,\"address\":\"0xfa000000\",\"defaultval\":1,\"value\":32,\"mask\":\"0xFFFFFFDF\"},{\"name\":\"Demo Sounds\",\"id\":3,\"type\":\"check\",\"enabled\":true,\"persist\":true,\"address\":\"0xfa000000\",\"defaultval\":1,\"value\":0,\"value_off\":64,\"mask\":\"0xFFFFFFBF\"},{\"name\":\"Cabinet\",\"id\":6,\"type\":\"list\",\"enabled\":true,\"persist\":true,\"address\":\"0xfa000000\",\"defaultval\":1,\"value\":0,\"mask\":\"0xFFFFF9FF\",\"options\":[{\"name\":\"4P 1&2 / 3&4 Share\",\"value\":\"0x0\"},{\"name\":\"4P Separate Coins\",\"value\":\"0x200\"},{\"name\":\"4P Shared Coins\",\"value\":\"0x400\"},{\"name\":\"2 Player\",\"value\":\"0x600\"}]},{\"name\":\"Flip Screen\",\"id\":5,\"type\":\"check\",\"enabled\":true,\"persist\":true,\"address\":\"0xfa000000\",\"defaultval\":0,\"value\":0,\"value_off\":256,\"mask\":\"0xFFFFFEFF\"},{\"name\":\"Service Mode\",\"id\":4,\"type\":\"check\",\"enabled\":true,\"persist\":true,\"address\":\"0xfa000000\",\"defaultval\":0,\"value\":0,\"value_off\":128,\"mask\":\"0xFFFFFF7F\"}],\"messages\":[]}}",
+      "Presets/syltendo.bomberman/Interact/bomberman/syltendo.bomberman/_alternatives/New Atomic Punk - Global Quest (US).json": "{\"interact\":{\"magic\":\"APF_VER_1\",\"variables\":[{\"name\":\"Coinage\",\"id\":9,\"type\":\"list\",\"enabled\":true,\"persist\":true,\"address\":\"0xfa000000\",\"defaultval\":15,\"value\":0,\"mask\":\"0xFFFF0FFF\",\"options\":[{\"name\":\"Free Play\",\"value\":\"0x0\"},{\"name\":\"6 Coins/1 Credit\",\"value\":\"0xA000\"},{\"name\":\"5 Coins/1 Credit\",\"value\":\"0xB000\"},{\"name\":\"4 Coins/1 Credit\",\"value\":\"0xC000\"},{\"name\":\"3 Coins/1 Credit\",\"value\":\"0xD000\"},{\"name\":\"2 Coins/1 Credit\",\"value\":\"0xE000\"},{\"name\":\"2 Start / 1 Continue\",\"value\":\"0x1000\"},{\"name\":\"3 Coins/2 Credits\",\"value\":\"0x3000\"},{\"name\":\"4 Coins/3 Credits\",\"value\":\"0x2000\"},{\"name\":\"2 Coins/3 Credits\",\"value\":\"0x4000\"},{\"name\":\"1 Coin/2 Credits\",\"value\":\"0x9000\"},{\"name\":\"1 Coin/3 Credits\",\"value\":\"0x8000\"},{\"name\":\"1 Coin/4 Credits\",\"value\":\"0x7000\"},{\"name\":\"1 Coin/5 Credits\",\"value\":\"0x6000\"},{\"name\":\"1 Coin/6 Credits\",\"value\":\"0x5000\"},{\"name\":\"1 Coin/1 Credit\",\"value\":\"0xF000\"}]},{\"name\":\"Difficulty\",\"id\":1,\"type\":\"list\",\"enabled\":true,\"persist\":true,\"address\":\"0xfa000000\",\"defaultval\":3,\"value\":0,\"mask\":\"0xFFFFFFF3\",\"options\":[{\"name\":\"Hardest\",\"value\":\"0x0\"},{\"name\":\"Hard\",\"value\":\"0x4\"},{\"name\":\"Easy\",\"value\":\"0x8\"},{\"name\":\"Medium\",\"value\":\"0xC\"}]},{\"name\":\"Lives\",\"id\":0,\"type\":\"list\",\"enabled\":true,\"persist\":true,\"address\":\"0xfa000000\",\"defaultval\":3,\"value\":0,\"mask\":\"0xFFFFFFFC\",\"options\":[{\"name\":\"5\",\"value\":\"0x0\"},{\"name\":\"4\",\"value\":\"0x1\"},{\"name\":\"2\",\"value\":\"0x2\"},{\"name\":\"3\",\"value\":\"0x3\"}]},{\"name\":\"Allow Continue\",\"id\":2,\"type\":\"check\",\"enabled\":true,\"persist\":true,\"address\":\"0xfa000000\",\"defaultval\":1,\"value\":32,\"mask\":\"0xFFFFFFDF\"},{\"name\":\"Demo Sounds\",\"id\":3,\"type\":\"check\",\"enabled\":true,\"persist\":true,\"address\":\"0xfa000000\",\"defaultval\":1,\"value\":0,\"value_off\":64,\"mask\":\"0xFFFFFFBF\"},{\"name\":\"Cabinet\",\"id\":6,\"type\":\"list\",\"enabled\":true,\"persist\":true,\"address\":\"0xfa000000\",\"defaultval\":3,\"value\":0,\"mask\":\"0xFFFFF9FF\",\"options\":[{\"name\":\"4P 1&2 / 3&4 Share\",\"value\":\"0x0\"},{\"name\":\"4P Shared Coins\",\"value\":\"0x200\"},{\"name\":\"2 Player\",\"value\":\"0x400\"},{\"name\":\"4P Separate Coins\",\"value\":\"0x600\"}]},{\"name\":\"Flip Screen\",\"id\":5,\"type\":\"check\",\"enabled\":true,\"persist\":true,\"address\":\"0xfa000000\",\"defaultval\":0,\"value\":0,\"value_off\":256,\"mask\":\"0xFFFFFEFF\"},{\"name\":\"Service Mode\",\"id\":4,\"type\":\"check\",\"enabled\":true,\"persist\":true,\"address\":\"0xfa000000\",\"defaultval\":0,\"value\":0,\"value_off\":128,\"mask\":\"0xFFFFFF7F\"}],\"messages\":[]}}",
+    }
+  };
+  function embeddedCoreFiles(coreId){
+    const key = Object.keys(EMBEDDED_CORES).find(k => k.toLowerCase() === String(coreId || "").toLowerCase());
+    if (!key) return null;
+    const enc = new TextEncoder();
+    return new Map(Object.entries(EMBEDDED_CORES[key]).map(([path, text]) => [path, enc.encode(text)]));
+  }
+  // Irem M90 packing for syltendo.bomberman. The MRAs beside the
+  // instances only carry the CPU/GFX part of the Pocket image; the
+  // exact .rom also needs the sample ROM, sound CPU, 256-byte CPU
+  // key and board cfg byte from Martin Donlon's MiSTer recipes.
+  // Layout: 8 zero bytes, CPU at 0x8, permuted GFX at 0x80008,
+  // samples at 0x180008, sound CPU at 0x1a0008, key at 0x1b0008,
+  // cfg at 0x1b0108 (1,769,737 bytes, MD5/SHA-256 checked below).
+  const BOMBERMAN_FAMILIES = {
+      "dynablast": {
+          "gfx": [
+              [
+                  "bbm-c0.ic66",
+                  "695d2019",
+                  0
+              ],
+              [
+                  "bbm-c1.ic67",
+                  "4c7c8bbc",
+                  1
+              ],
+              [
+                  "bbm-c2.ic68",
+                  "0700d406",
+                  2
+              ],
+              [
+                  "bbm-c3.ic69",
+                  "3c3613af",
+                  3
+              ]
+          ],
+          "key": "909079909d48909090902e9090a57290465bb13ac3903590902390999005903c3b761190904b909290325d90f75a9c9026408990909090579090909090ba53bb42592f907790904fbf4acb86627d90b89034905f907ff880a084125290909047902b88f990a38390758790abeb90fe9090afd02cd1e69043a2e785e2492229907c90909a9090b99014cf33029090907390c5909090f3f6249056d39009019090032d1b90f5be9090fb8e218d0b9090b2fcfac690e8d290080aa878ff90b59090c7061890901e7eb00e0f90900caa559090743d909038275090b65e8b07e539eabd9081b7908a0d9058a1a93690c4908f8c1f5104f290b3b4e92a9090902590bc"
+      },
+      "world": {
+          "gfx": [
+              [
+                  "bbm2-c0.ic81",
+                  "e7ce058a",
+                  0
+              ],
+              [
+                  "bbm2-c1.ic82",
+                  "636a78a9",
+                  1
+              ],
+              [
+                  "bbm2-c2.ic83",
+                  "9ac2142f",
+                  2
+              ],
+              [
+                  "bbm2-c3.ic84",
+                  "47af1750",
+                  3
+              ]
+          ],
+          "key": "1f5184903d090d909057909090321190909c90904b90900390909089b090909090bb18be5321557c90904758f69090b206902b902f0bfc989090fa818340389090904985d1f507e25e1e9004909090b1c79096f2b6d2c39087bacb8890b9d0b59a80a27290b490aa267d52332ebc08794890763602905b128be7909090ab904f9090a8e5390ea990901490ff7f90902790019090e68ad390908e56a5929090f922905f9090a19074b8904605ebcfbf5d24909d9090909090598d3cf8c590f34e909050c6e9fe0a9099869090af8c42f7904190a3903a2a4390b3e890c43578257590b7902390908f90902c90777e900f0ca0bd90902d29ea903b7390fb20905a"
+      }
+  };
+  const BOMBERMAN_PACKS = {
+      "bbmanw": {
+          "zips": [
+              "bbmanw.zip"
+          ],
+          "cfg": 160,
+          "cpu": [
+              [
+                  "bbm2-h0-b.ic77",
+                  "567d3709",
+                  1
+              ],
+              [
+                  "bbm2-l0-b.ic79",
+                  "e762c22b",
+                  0
+              ]
+          ],
+          "family": "world",
+          "snd": [
+              "bbm2-sp.ic33",
+              "6bc1689e"
+          ],
+          "smp": [
+              "bbm2-v0.ic30",
+              "4ad889ed"
+          ],
+          "md5": "9dd30f8effb68978fdf0b2d9daf5894a",
+          "sha256": "18e2ee46d7ba9385346be30cdb8eb1b6270d9678ad100d6696f1c715eda6e089"
+      },
+      "dynablst": {
+          "zips": [
+              "dynablst.zip"
+          ],
+          "cfg": 144,
+          "cpu": [
+              [
+                  "bbm-cp1e.ic62",
+                  "27667681",
+                  1
+              ],
+              [
+                  "bbm-cp0e.ic65",
+                  "95db7a67",
+                  0
+              ]
+          ],
+          "family": "dynablast",
+          "snd": [
+              "bbm-sp.ic23",
+              "251090cd"
+          ],
+          "smp": [
+              "bbm-v0.ic20",
+              "0fa803fe"
+          ],
+          "md5": "5db48c001d046f198eff15e1ee7d74e0",
+          "sha256": "dfc77f0417fef8e06268edd4c67123190dddef87368f1f8ad69cb6c3e59a75fb"
+      },
+      "atompunk": {
+          "zips": [
+              "atompunk.zip",
+              "dynablst.zip"
+          ],
+          "cfg": 144,
+          "cpu": [
+              [
+                  "bbm-cp0d.ic65",
+                  "860c0479",
+                  1
+              ],
+              [
+                  "bbm-cp1d.ic62",
+                  "be57bf74",
+                  0
+              ]
+          ],
+          "family": "dynablast",
+          "snd": [
+              "bbm-sp.ic23",
+              "251090cd"
+          ],
+          "smp": [
+              "bbm-v0.ic20",
+              "0fa803fe"
+          ],
+          "md5": "c533dd27ad8f9af048f511e28992b430",
+          "sha256": "428b18ff8b15a7063045b477b5761bb30ac62c3c1fd25df40a1209f5825cc07e"
+      },
+      "bombrman": {
+          "zips": [
+              "bombrman.zip",
+              "dynablst.zip"
+          ],
+          "cfg": 144,
+          "cpu": [
+              [
+                  "bbm-p1.ic62",
+                  "982bd166",
+                  1
+              ],
+              [
+                  "bbm-p0.ic65",
+                  "0a20afcc",
+                  0
+              ]
+          ],
+          "family": "dynablast",
+          "snd": [
+              "bbm-sp.ic23",
+              "251090cd"
+          ],
+          "smp": [
+              "bbm-v0.ic20",
+              "0fa803fe"
+          ],
+          "md5": "5914eb9c889ef9bb204ff91d989124d8",
+          "sha256": "67a81f87128677df08a964be266bba86587d264d59d6037052c1e6699ec0c5c3"
+      },
+      "bbmanwj": {
+          "zips": [
+              "bbmanwj.zip",
+              "bbmanw.zip"
+          ],
+          "cfg": 160,
+          "cpu": [
+              [
+                  "bbm2-h0.ic77",
+                  "e1407b91",
+                  1
+              ],
+              [
+                  "bbm2-l0.ic79",
+                  "20873b49",
+                  0
+              ]
+          ],
+          "family": "world",
+          "snd": [
+              "bbm2-sp-a.ic33",
+              "a4b0a66e"
+          ],
+          "smp": [
+              "bbm2-v0-b.ic30",
+              "0ae655ff"
+          ],
+          "md5": "1a8b12324c07243b235981b4e2317aff",
+          "sha256": "30975ee07193f328dcf41392e3a6cdb337797b0e1c3a360c136283fb7aebef27"
+      },
+      "bbmanwja": {
+          "zips": [
+              "bbmanwja.zip",
+              "bbmanw.zip"
+          ],
+          "cfg": 128,
+          "cpu": [
+              [
+                  "bbm2-h0.ic77",
+                  "e1407b91",
+                  1
+              ],
+              [
+                  "bbm2-l0.ic79",
+                  "20873b49",
+                  0
+              ]
+          ],
+          "family": "world",
+          "snd": [
+              "bbm2-sp-b.ic33",
+              "b8d8108c"
+          ],
+          "smp": [
+              "bbm2-v0-b.ic30",
+              "0ae655ff"
+          ],
+          "md5": "c09ab8f51ddcd3ada8119c5423dc876e",
+          "sha256": "f2150d279284a41831b85e70c0947d1c51f24e51bfc88dc04cb70a58d5b4c243"
+      },
+      "newapunk": {
+          "zips": [
+              "newapunk.zip",
+              "bbmanw.zip"
+          ],
+          "cfg": 160,
+          "cpu": [
+              [
+                  "bbm2-h0-a.ic77",
+                  "7d858682",
+                  1
+              ],
+              [
+                  "bbm2-l0-a.ic79",
+                  "c7568031",
+                  0
+              ]
+          ],
+          "family": "world",
+          "snd": [
+              "bbm2-sp.ic33",
+              "6bc1689e"
+          ],
+          "smp": [
+              "bbm2-v0.ic30",
+              "4ad889ed"
+          ],
+          "md5": "0e03a4554a101de70fccc4523aa0e1c6",
+          "sha256": "6f9184e333d729c481adce8d54ae7e0ebc25a6599938eb9d080fef36a46e3d95"
+      }
+  };
+  async function packBomberman(set, L, prog){
+    const cfg = BOMBERMAN_PACKS[set];
+    if (!cfg) return null;
+    const fam = BOMBERMAN_FAMILIES[cfg.family];
+    const wanted = [
+      ...cfg.cpu.map(([name, crc, lane]) => ({ name, crc, lane, size: cfg.family === "world" ? 0x40000 : 0x20000, region: "cpu" })),
+      ...fam.gfx.map(([name, crc, lane]) => ({ name, crc, lane, size: 0x40000, region: "gfx" })),
+      { name: cfg.smp[0], crc: cfg.smp[1], size: 0x20000, region: "smp" },
+      { name: cfg.snd[0], crc: cfg.snd[1], size: 0x10000, region: "snd" },
+    ];
+    const byName = new Map(wanted.map(w => [w.name.toLowerCase(), w]));
+    const byCrc = new Map(wanted.map(w => [w.crc, w]));
+    const found = new Map();
+    const seenZips = new Set();
+    const sources = [];
+    for (const zn of cfg.zips){
+      const fh = await findLibraryFile(zn);
+      if (fh){ sources.push([zn, fh]); seenZips.add(zn.toLowerCase()); }
+    }
+    if (!sources.length){
+      L("MAME zip not found in your library (looked for: " + cfg.zips.join(", ") + ").", "err");
+      return null;
+    }
+    L("Packing " + set + ".rom from " + sources.map(s => s[0]).join(" + ") + "…");
+    const readArchive = async (bytes, depth) => {
+      const entries = await unzip(bytes);
+      for (const [path, data] of entries){
+        const base = path.split("/").pop().toLowerCase();
+        if (depth < 2 && cfg.zips.some(zn => zn.toLowerCase() === base)){
+          seenZips.add(base);
+          await readArchive(data.slice().buffer, depth + 1);
+          continue;
+        }
+        const named = byName.get(base);
+        if (!named && !wanted.some(w => w.size === data.length)) continue;
+        const crc = crc32hex(data);
+        const hit = (named && named.crc === crc && named.size === data.length)
+          ? named : byCrc.get(crc);
+        if (hit && hit.size === data.length && !found.has(hit.name))
+          found.set(hit.name, data);
+      }
+    };
+    for (const [zn, fh] of sources){
+      if (prog) prog.update(null, "Reading " + zn + "…");
+      await readArchive(await (await fh.getFile()).arrayBuffer(), 0);
+    }
+    const missing = wanted.filter(w => !found.has(w.name)).map(w => w.name + " (CRC " + w.crc + ")");
+    if (missing.length){
+      const missingZips = cfg.zips.filter(zn => !seenZips.has(zn.toLowerCase()));
+      L("Missing Bomber Man chip(s): " + missing.join(", ") + " — nothing written."
+        + (missingZips.length ? " Add " + missingZips.join(", ") + " to your library too; split sets need the clone and parent zips." : " A merged set, or the clone plus parent zips, usually completes it."), "err");
+      return null;
+    }
+    if (prog) prog.update(null, "Assembling " + set + ".rom…");
+    const interleave = (region, width) => {
+      const chips = wanted.filter(w => w.region === region);
+      const out = new Uint8Array(chips[0].size * width);
+      for (const chip of chips){
+        const data = found.get(chip.name);
+        for (let i = 0; i < data.length; i++) out[i * width + chip.lane] = data[i];
+      }
+      return out;
+    };
+    const out = new Uint8Array(0x1b0109);
+    out.set(interleave("cpu", 2), 0x8);
+    const gfx = interleave("gfx", 4);
+    for (let o = 0; o < gfx.length; o++){
+      const p = (o & ~0x7f) | (((o >> 2) & 0xf) << 3) | (((o >> 6) & 1) << 2) | (o & 0x3);
+      out[0x80008 + p] = gfx[o];
+    }
+    out.set(found.get(cfg.smp[0]), 0x180008);
+    out.set(found.get(cfg.snd[0]), 0x1a0008);
+    out.set(hexToBytes(fam.key), 0x1b0008);
+    out[0x1b0108] = cfg.cfg;
+    const md5 = md5hex(out);
+    const sha = await sha256hex(out);
+    if (md5 !== cfg.md5 || (sha && sha !== cfg.sha256)){
+      L("Assembled " + set + ".rom does not match the tested prototype ROM (MD5 " + md5 + ") — not written. Wrong MAME set variant?", "err");
+      return null;
+    }
+    L("Assembled " + set + ".rom (" + out.length.toLocaleString("en-US") + " bytes, every chip CRC32 checked, MD5" + (sha ? " and SHA-256" : "") + " verified).", "ok");
+    return out;
+  }
+
   // Resout un pid de la base vers le core Library et le vrai
   // platform_id a utiliser sur la carte (core.pid).
   // Cores absents de la Library mais installables depuis leur release
@@ -13496,7 +13900,13 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     // installCore n'ecrit que Cores/<coreId>/ et la plateforme si
     // absente, jamais les sources du depot.
     scramble: { coreId: "Michael Gederberg.Scramble", url: "https://github.com/mgederberg/openfpga-Scramble/archive/refs/heads/main.zip", pids: ["scramble"], releases: [{ v: "0.1.0-dev", url: "https://github.com/mgederberg/openfpga-Scramble/archive/refs/heads/main.zip" }] },
-    venture: { coreId: "Michael Gederberg.Venture", url: "https://github.com/mgederberg/openfpga-Venture/archive/refs/heads/main.zip", pids: ["venture"], releases: [{ v: "0.1.0-dev", url: "https://github.com/mgederberg/openfpga-Venture/archive/refs/heads/main.zip" }] }
+    venture: { coreId: "Michael Gederberg.Venture", url: "https://github.com/mgederberg/openfpga-Venture/archive/refs/heads/main.zip", pids: ["venture"], releases: [{ v: "0.1.0-dev", url: "https://github.com/mgederberg/openfpga-Venture/archive/refs/heads/main.zip" }] },
+    // Bomber Man (syltendo, prototype 0.1.0 du 2026-12-23) : aucun
+    // depot ni telechargement public. URL volontairement null : le
+    // core ne peut pas etre installe d'ici, mais une fois installe
+    // manuellement, les fichiers embarques ci-dessus permettent
+    // d'ajouter ses jeux et de reparer ses Presets.
+    bomberman: { coreId: "syltendo.bomberman", url: null, pids: ["bomberman"], releases: [] }
   };
   async function resolveCore(pid){
     const map = await loadPlat2Core();
@@ -16150,10 +16560,25 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     let core = await resolveCore(dbPid);
     if (!core){ L("No downloadable core in the openFPGA Library for platform " + dbPid + ".", "err"); return false; }
     const pid = core.pid;
-    L("Fetching the core release (" + core.coreId + ")…");
     let files;
-    try { files = await unzip(await fetchZipBytes(core.url, (loaded, total) => { if (prog) prog.update(total ? loaded / total : null, "Downloading " + core.coreId + "… " + fmtMB(loaded) + (total ? " / " + fmtMB(total) : "")); })); }
-    catch (e) { if (prog) prog.done(); L("Could not download/unzip the core release: " + e.message, "err"); return false; }
+    const embedded = !core.url ? embeddedCoreFiles(core.coreId) : null;
+    if (!core.url && embedded){
+      if (!(await coreState(core.coreId))){
+        if (prog) prog.done();
+        L("The " + core.coreId + " core is a prototype with no downloadable release yet, so it cannot be installed from here. Install the core manually first, then add this game again — nothing was written.", "err");
+        return false;
+      }
+      L("Using the embedded instance, MRA and Preset files for the manually installed " + core.coreId + " prototype core.");
+      files = embedded;
+    } else if (!core.url){
+      if (prog) prog.done();
+      L("The " + core.coreId + " core has no downloadable release yet, so this game cannot be added from here until the core is installed manually — nothing was written.", "err");
+      return false;
+    } else {
+      L("Fetching the core release (" + core.coreId + ")…");
+      try { files = await unzip(await fetchZipBytes(core.url, (loaded, total) => { if (prog) prog.update(total ? loaded / total : null, "Downloading " + core.coreId + "… " + fmtMB(loaded) + (total ? " / " + fmtMB(total) : "")); })); }
+      catch (e) { if (prog) prog.done(); L("Could not download/unzip the core release: " + e.message, "err"); return false; }
+    }
     // Plateforme partagee par plusieurs cores (PGM : 8 cores, 1 zip) :
     // le bon core est celui dont le dossier contient l'instance du jeu.
     {
@@ -16481,6 +16906,10 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       if (core.coreId === "bazset.EXPRO02" && EXPRO02_EXPECT[main.set])
         expect = { ...(expect || {}), sizeExact: EXPRO02_SIZE, sizeMax: EXPRO02_SIZE,
                    sha256: EXPRO02_EXPECT[main.set][0] };
+      if (core.coreId === "syltendo.bomberman" && BOMBERMAN_PACKS[main.set])
+        expect = { ...(expect || {}), sizeExact: 0x1b0109, sizeMax: 0x1b0109,
+                   md5: BOMBERMAN_PACKS[main.set].md5,
+                   sha256: BOMBERMAN_PACKS[main.set].sha256 };
       // Sega Y Board : taille exacte depuis le manifeste auteur
       // (games.json racine, [titre, taille, sha256] par jeu).
       const yManKey = [...files.keys()].find(k => k.toLowerCase() === "games.json");
@@ -16529,9 +16958,9 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       const sizeBad = expect && ((expect.sizeExact && f.size !== expect.sizeExact) || (expect.sizeMax && f.size > expect.sizeMax));
       const md5Bad = !sizeBad && expect && expect.md5
         && md5hex(new Uint8Array(await f.arrayBuffer())) !== expect.md5.toLowerCase();
-      const shaBad = !sizeBad && !md5Bad && core.coreId === "bazset.EXPRO02"
-        && expect && expect.sha256
-        && await sha256hex(new Uint8Array(await f.arrayBuffer())) !== expect.sha256;
+      const cardSha = !sizeBad && !md5Bad && expect && expect.sha256
+        ? await sha256hex(new Uint8Array(await f.arrayBuffer())) : null;
+      const shaBad = !!cardSha && cardSha !== expect.sha256;
       if (!sizeBad && !md5Bad && !shaBad){
         L("ROM already on the card (" + f.size + " bytes) — not overwritten.");
         romOk = true; destOk = true;
@@ -16551,7 +16980,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
         for (const k of files.keys()){
           if (!k.startsWith(prefix)) continue;
           const name = k.slice(prefix.length);
-          if (!name || name.includes("/") || /\.(rom|json|txt|md)$/i.test(name) || name === ".keep") continue;
+          if (!name || name.includes("/") || /\.(rom|json|mra|txt|md)$/i.test(name) || name === ".keep") continue;
           const bytes = files.get(k);
           const dir = await getDir(SD, ["Assets", pid, folder], false);
           const ex = dir && await getFileH(dir, name);
@@ -16648,9 +17077,10 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       if (!found && isVsNes) found = await findLibraryFile(main.set + ".nes") || await findLibraryFile(g.title + ".nes");
       const foundSize = found ? (await found.getFile()).size : null;
       let readyBad = !!found && !!expect && ((expect.sizeExact && foundSize !== expect.sizeExact) || (expect.sizeMax && foundSize > expect.sizeMax));
-      if (found && !readyBad && core.coreId === "bazset.EXPRO02" && expect && expect.sha256
-          && await sha256hex(new Uint8Array(await (await found.getFile()).arrayBuffer())) !== expect.sha256)
-        readyBad = true;
+      if (found && !readyBad && expect && expect.sha256){
+        const readySha = await sha256hex(new Uint8Array(await (await found.getFile()).arrayBuffer()));
+        if (readySha && readySha !== expect.sha256) readyBad = true;
+      }
       if (isVsNes && VS_NES_EXCLUDED.has(main.set)){
         L("This bootleg runs on a Z80 board, not NES hardware — it cannot be converted to a .nes for the Spiritualized NES core.", "err");
       }
@@ -17002,6 +17432,21 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
           }
         }
       }
+      else if ((!found || readyBad) && core.coreId === "syltendo.bomberman" && BOMBERMAN_PACKS[main.set]){
+        L(found ? "Ready-made " + romName + " does not match the tested prototype ROM — packing it from your MAME zips instead…"
+                : "Ready-made " + romName + " not in your library — packing it from your MAME zips…");
+        const bytes = await packBomberman(main.set, L, prog);
+        if (bytes){
+          if (prog) prog.update(null, "Writing " + romName + "…");
+          if (verifyRom(bytes, expect, romName, L)){
+            await writeFile(SD, destParts, bytes);
+            const back = await getFileH(await getDir(SD, destParts.slice(0, -1), false), destName);
+            const size = back ? (await back.getFile()).size : -1;
+            if (size === bytes.length){ L("Packed ROM written and verified (" + size + " bytes) → " + destParts.join("/") + ".", "ok"); romOk = true; }
+            else L("Write verification failed: " + size + " vs " + bytes.length + " bytes.", "err");
+          }
+        }
+      }
       else if ((!found || readyBad) && (releaseMra(files, main, g) || await remoteMra(core.coreId, { ...main, romStem: (romName || "").replace(/\.[^.]+$/, "").toLowerCase() }, g))){
         // Hack pack : sa recette prime sur le MRA de la release
         // (MK2 n'en embarque qu'un, celui du jeu de base). Meme
@@ -17097,12 +17542,10 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       const ex = await getFileH(await getDir(SD, parts.slice(0, -1), false), jsonName);
       if (ex && (await ex.getFile()).size === srcJson.length) L("Instance JSON already at " + parts.slice(0, -1).join("/") + "/ — left as is.");
       else { await writeFile(SD, parts, srcJson); L("Instance JSON → " + parts.join("/"), "ok"); }
-      // Version alternative choisie : son dossier (les trois
-      // orthographes auteur) est cree par l'ecriture du JSON
-      // ci-dessus, et sa recette .mra (sautee a l'installation du
-      // core seul) l'accompagne pour les updaters, a cote du JSON
-      // (Syl, 2026-12-18). Sans alternative choisie, pas de dossier.
-      if (pathHasAltFolder(parts)){
+      // La recette .mra accompagne toujours l'instance, Main comme
+      // Alternative, pour les updaters qui reconstruisent les ROMs
+      // (Syl, 2026-12-18) ; jamais dans common/, jamais ecrasee.
+      {
         const mraParts = [...parts.slice(0, -1), jsonName.replace(/\.json$/i, ".mra")];
         const mraKey = fileKeyCI(mraParts.join("/"));
         if (mraKey && files.get(mraKey)){
@@ -17608,10 +18051,10 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
           if (hit){
             await dir.removeEntry(h.name);
             removed.push(rpid2 + "/" + (rel ? rel + "/" : "") + h.name);
-            // Instance alternative retiree : sa recette .mra part
-            // avec elle, sinon le dossier des alternatives (les
-            // trois orthographes) resterait affiche vide.
-            if (pathHasAltFolder(rel.split("/")) && /\.json$/i.test(h.name)){
+            // Instance retiree : sa recette .mra part avec elle,
+            // Main comme Alternative, sinon elle resterait orpheline
+            // a cote d'un jeu qui n'est plus installe.
+            if (/\.json$/i.test(h.name)){
               const mra = await getFileH(dir, h.name.replace(/\.json$/i, ".mra"));
               if (mra){ await dir.removeEntry(mra.name); removed.push(rpid2 + "/" + rel + "/" + mra.name); }
             }
@@ -19402,7 +19845,11 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   async function installCore(pid, logFn, prog){
     const L = logFn || plog;
     const core = await resolveCore(pid);
-    if (!core || !core.url){ L("No downloadable core in the Library for " + pid + ".", "err"); return false; }
+    if (!core || !core.url){
+      L(core ? "The " + core.coreId + " core has no downloadable release yet, so it cannot be installed from here. Install it manually first; once it is on the card, its games can be added from here."
+             : "No downloadable core in the Library for " + pid + ".", "err");
+      return false;
+    }
     const already = await coreState(core.coreId);
     let files;
     try { files = await unzip(await fetchZipBytes(core.url, (loaded, total) => { if (prog) prog.update(total ? loaded / total : null, "Downloading " + core.coreId + "… " + fmtMB(loaded) + (total ? " / " + fmtMB(total) : "")); })); }
@@ -20369,6 +20816,8 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       coreInputPersistExists: !!coreInputPersistFile };
   }
   async function settingsReleaseFiles(coreDir){
+    const embedded = embeddedCoreFiles(coreDir);
+    if (embedded) return embedded;
     const map = await loadPlat2Core();
     let core = map[coreDir.toLowerCase()];
     if (!core) core = Object.values(EXTRA_CORES).find(c => c.coreId === coreDir);
@@ -21031,8 +21480,8 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     const rels = core.releases || [];
     const rel = rels.find(r => iv && norm(r.v) === norm(iv)) || rels[0];
     if (!rel || !rel.url){
-      batchLog("No downloadable release in the Library for " + core.coreId + ".", "err");
-      askAlert("The core was not reinstalled.\n\nNo downloadable release in the Library for " + core.coreId + ".");
+      batchLog("The " + core.coreId + " core has no downloadable release yet, so it cannot be reinstalled from here.", "err");
+      askAlert("The core was not reinstalled.\n\nThe " + core.coreId + " core has no downloadable release yet, so it cannot be reinstalled from here.");
       return;
     }
     const ans = await askConfirm("Reinstall " + core.coreId + " version " + rel.v + "?\n\nIt rewrites the core files on the card. Your games, ROMs and platform files stay as they are.", "Reinstall", false);
@@ -22073,7 +22522,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
         const cinst = (typeof coreInstall === "function") ? coreInstall(pid) : null;
         if (cinst && cinst.upd && cinst.iv) s.textContent = "✓ Version " + String(cinst.iv).replace(/^v/, "") + " installed";
         if (!SD){ s.title = window.cardLastSeenText ? window.cardLastSeenText() : ""; pill.replaceWith(s); _stalePill.forEach(x => x.remove()); }
-        else if (cinst && cinst.upd){
+        else if (cinst && cinst.upd && core.url){
           const m = (typeof CORES !== "undefined" && CORES[pid]) || {};
           const up = document.createElement("button");
           up.type = "button"; up.className = "pilot-corepill-btn pilot-updatebtn";
@@ -22098,7 +22547,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
         const b = document.createElement("button");
         b.type = "button"; b.className = "pilot-corepill-btn"; b.textContent = "⬇ Install core";
         b.disabled = !core.url;
-        b.title = !core.url ? "This core is not in the Library yet" : SD ? "Install " + core.coreId + " on the SD card" : "Pick the SD card first";
+        b.title = !core.url ? "No downloadable release yet — install this core manually first" : SD ? "Install " + core.coreId + " on the SD card" : "Pick the SD card first";
         b.addEventListener("click", async () => {
           if (!SD){ const sdB = document.getElementById("pilot-sd"); if (sdB) sdB.click(); return; }
           b.disabled = true;
@@ -23130,6 +23579,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
         if (b._iv){ b._iv.style.display = (cinst.upd && cinst.iv) ? "" : "none"; b._iv.textContent = cinst.iv ? "v" + String(cinst.iv).replace(/^v/, "") + " installed" : ""; }
       } else {
         b.textContent = "⬇ Install core"; b.disabled = true; b.style.display = ""; b.dataset.inst = "";
+        b.title = !core.url ? "No downloadable release yet — install this core manually first" : "Pick the SD card first";
         if (lab) lab.style.display = "none";
         if (b._iv) b._iv.style.display = "none";
       }
@@ -23145,14 +23595,15 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       if (lab && cinst && cinst.upd) lab.style.display = "none";
       if (b._up){
         const m = (typeof CORES !== "undefined" && CORES[pid]) || {};
-        b._up.style.display = (cinst && cinst.upd) ? "" : "none";
+        b._up.style.display = (cinst && cinst.upd && core.url) ? "" : "none";
         b._up.textContent = "⬆ Update" + (m.v ? " to " + m.v.replace(/^v/, "") : "");
         b._up.title = "Installed version " + ((cinst && cinst.iv) || "?") + " — install the latest release";
         if (b._iv){ b._iv.style.display = (cinst && cinst.upd && cinst.iv) ? "" : "none"; b._iv.textContent = cinst && cinst.iv ? "v" + String(cinst.iv).replace(/^v/, "") + " installed" : ""; }
       }
     } else {
       b.textContent = "⬇ Install core";
-      b.disabled = false;
+      b.disabled = !core.url;
+      b.title = !core.url ? "No downloadable release yet — install this core manually first" : "Install " + core.coreId + " on the SD card";
       b.style.display = "";
       if (lab) lab.style.display = "none";
       if (b._ub) b._ub.style.display = "none";
