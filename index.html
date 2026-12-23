@@ -8305,7 +8305,7 @@ refreshCardUI();
 // until corrections load (2026-12-20).
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-22 16:17";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-23 02:26";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
 // The version used to live only in the Games table Screenshot header:
 // invisible in the Cores view, in grid mode, and with the Screenshot
 // column hidden (Syl, 2026-12-16: "je vois plus le numéro de version").
@@ -11418,8 +11418,11 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   }
   function mraZipNames(mraText, main){
     const names = [];
-    const m = mraText.match(/<rom[^>]*\bzip="([^"]*)"/);
-    if (m) for (const z of m[1].split(/[\s|]+/)){ const b = z.split("/").pop().toLowerCase(); if (b && !names.includes(b)) names.push(b); }
+    // Tous les zip declares par la recette, pas seulement celui du
+    // <rom> : une piece auxiliaire peut porter le sien (Battletoads :
+    // <part zip="bsmt2000.zip" name="bsmt2000.bin">, Syl 2026-12-23).
+    for (const m of String(mraText || "").matchAll(/\bzip="([^"]*)"/g))
+      for (const z of m[1].split(/[\s|]+/)){ const b = z.split("/").pop().toLowerCase(); if (b && !names.includes(b)) names.push(b); }
     if (!names.length && main.set) names.push((main.set + ".zip").toLowerCase());
     return names;
   }
@@ -13120,6 +13123,26 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
           + (foundZips.length === 1 ? "it does" : "they do")
           + " not contain the COH-3002C BIOS chip " + part[1]
           + " that " + main.title + " needs. Put coh3002c.zip in your library, then install again.", "err");
+      else if (part && (() => {
+        // Piece auxiliaire declaree dans son propre zip (Battletoads :
+        // bsmt2000.bin dans bsmt2000.zip) : nommer ce zip absent,
+        // pas seulement la piece.
+        for (const tag of String(mraText || "").matchAll(/<part\b[^>]*>/gi)){
+          const nm = (tag[0].match(/\bname="([^"]*)"/i) || [])[1];
+          const zp = (tag[0].match(/\bzip="([^"]*)"/i) || [])[1];
+          if (!nm || !zp || nm.toLowerCase() !== part[1].toLowerCase()) continue;
+          const auxZip = zp.split(/[\s|]+/)[0].split("/").pop().toLowerCase();
+          if (auxZip && !foundZips.includes(auxZip)){
+            L("MAME zip not found in your library: " + auxZip + ". Found "
+              + foundZips.join(" + ") + ", but "
+              + (foundZips.length === 1 ? "it does" : "they do")
+              + " not contain the " + part[1] + " chip that " + main.title
+              + " needs. Put " + auxZip + " in your library, then install again.", "err");
+            return true;
+          }
+        }
+        return false;
+      })()) { /* message ci-dessus */ }
       else if (part && mainZip && !foundZips.includes(mainZip))
         L("MAME zip not found in your library: " + mainZip + ". Found "
           + foundZips.join(" + ") + ", but "
