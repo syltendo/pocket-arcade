@@ -7917,6 +7917,11 @@ window.clearCardScan = function(){
 async function findAssets(root){
   const eq = (a, b) => (a || "").toLowerCase() === b;
   if (eq(root.name, "assets")) return root;
+  // The normal pick is the card root: Assets is a direct child, so
+  // do not enumerate the whole root (Memories, Saves, ...) first.
+  for (const nm of ["Assets", "assets"]) {
+    try { return await root.getDirectoryHandle(nm); } catch (e) {}
+  }
   let frontier = [root];
   for (let depth = 0; depth < 3 && frontier.length; depth++) {
     const next = [];
@@ -7961,13 +7966,86 @@ async function scanCardInner(picked){
   const coreDirs = [];
   if (cdir) { try { for await (const h of cdir.values()) if (h.kind === "directory") coreDirs.push(h); } catch (e) {} }
   const entries = [];
-  async function collect(dir, inCommon, prefix){
-    for await (const h of dir.values()) {
-      if (h.kind === "file") entries.push([h.name, true, inCommon, prefix + h.name]);
-      else if (h.kind === "directory") { entries.push([h.name, false, inCommon, prefix + h.name]); await collect(h, inCommon || h.name === "common", prefix + h.name + "/"); }
+  // SD read speed (Syl, 2026-12-23): enumerating the whole Assets
+  // tree one directory at a time, non-arcade platforms included
+  // (PlayStation, Saturn, PC Engine game folders), was the scan.
+  // Only catalogue platform folders are walked in full. Any other
+  // top-level folder gets a shallow probe: if a catalogue core
+  // folder sits inside it (a core filed under an unexpected
+  // platform name), that folder is then walked in full, so the
+  // corePlat fallback below keeps working. Without cores.json the
+  // relevant set is unknown and everything is walked, as before.
+  if (!CORES) await new Promise(r => ensureCores(r));
+  const relevantPids = new Set(["ng", "expro02"]);
+  const catalogueCoreIds = new Set(["bazset.expro02"]);
+  if (CORES) {
+    for (const pid in CORES) {
+      relevantPids.add(pid.toLowerCase());
+      for (const c of (CORES[pid].cs || [])) {
+        catalogueCoreIds.add(c.i.toLowerCase());
+        for (const rp of (c.p || [])) relevantPids.add(String(rp).toLowerCase());
+      }
     }
+    for (const r of DATA) for (const p of (r.platforms || [])) relevantPids.add(pidOfString(p));
   }
-  try { await collect(assets, false, "Assets/"); } catch (e) { st.textContent = "The scan stopped early — try again."; return; }
+  // Files that can never prove a game are not even recorded:
+  // instance JSONs, ROM images and declared ROM stems only.
+  const declaredStems = new Set();
+  for (const r of DATA) for (const v of (r.versions || []))
+    for (const stem of (v.roms || [])) declaredStems.add(String(stem).toLowerCase());
+  const keepFile = name => /\.(json|neo|mlz|zip|rom|nes|stv|bin)$/i.test(name)
+    || declaredStems.has(name.replace(/\.[^.]*$/, "").toLowerCase());
+  // Bounded-parallel walk: File System Access enumeration is a
+  // round-trip per directory, so sixteen at once is the difference
+  // between minutes and seconds on a full card. Entries are sorted
+  // afterwards so evidence order stays deterministic.
+  function collect(rootDir, rootPrefix){
+    return new Promise((resolve, reject) => {
+      const queue = [{ dir: rootDir, inCommon: false, prefix: rootPrefix, depth: 0 }];
+      let qi = 0, active = 0, failed = false;
+      const pump = () => {
+        while (!failed && active < 16 && qi < queue.length) {
+          const task = queue[qi++]; active++;
+          run(task).then(() => {
+            active--;
+            if (failed) return;
+            if (qi >= queue.length && !active) resolve(); else pump();
+          }, e => { if (!failed) { failed = true; reject(e); } });
+        }
+      };
+      const run = async ({ dir, inCommon, prefix, depth }) => {
+        for await (const h of dir.values()) {
+          if (h.kind === "file") {
+            if (keepFile(h.name)) entries.push([h.name, true, inCommon, prefix + h.name]);
+          } else if (h.kind === "directory") {
+            entries.push([h.name, false, inCommon, prefix + h.name]);
+            const child = { dir: h, inCommon: inCommon || h.name === "common",
+              prefix: prefix + h.name + "/", depth: depth + 1 };
+            if (depth === 0 && CORES && !relevantPids.has(h.name.toLowerCase())) {
+              let probe = false;
+              try {
+                for await (const sub of h.values())
+                  if (sub.kind === "directory" && catalogueCoreIds.has(sub.name.toLowerCase())) { probe = true; break; }
+              } catch (e) {}
+              if (probe) queue.push(child);
+            } else queue.push(child);
+          }
+        }
+        pump();
+      };
+      pump();
+    });
+  }
+  try { await collect(assets, "Assets/"); } catch (e) { st.textContent = "The scan stopped early — try again."; return; }
+  entries.sort((a, b) => a[3] < b[3] ? -1 : a[3] > b[3] ? 1 : 0);
+  // Small bounded map for the per-core / per-image file reads below,
+  // which were also one await at a time.
+  async function mapLimit(items, limit, fn){
+    let i = 0;
+    await Promise.all(Array.from({ length: Math.min(limit, items.length) }, async () => {
+      while (i < items.length) await fn(items[i++]);
+    }));
+  }
   let imgDir = null, platDir = null;
   try { platDir = await root.getDirectoryHandle("Platforms"); } catch (e) {}
   try { imgDir = platDir && await platDir.getDirectoryHandle("_images"); } catch (e) {}
@@ -7980,7 +8058,7 @@ async function scanCardInner(picked){
   try {
     if (coreDirs.length) {
       const cf = {};
-      for (const h of coreDirs) {
+      await mapLimit(coreDirs, 16, async h => {
         try {
           const fh = await h.getFileHandle("core.json");
           validCores.add(h.name.toLowerCase());
@@ -7992,7 +8070,7 @@ async function scanCardInner(picked){
           cf[h.name.toLowerCase()] = ver;
         } catch (e) {}
         scanTick();
-      }
+      });
       if (Object.keys(cf).length) coresFound = cf;
     }
   } catch (e) {}
@@ -8079,9 +8157,20 @@ async function scanCardInner(picked){
   const jsonEv = {};   // dossierPlateforme -> {names, count} des JSON d'instance
   const openIceEv = {}; // dossierPlateforme -> Map(part -> path), les 3 images Open Ice
   const corePlat = {}; // coreId -> dossiers de plateforme où son dossier Assets apparaît
-  const neoGames = DATA
-    .filter(r => (r.platforms || []).some(p => ["neogeo", "neomillie"].includes(pidOfString(p))))
-    .map(r => ({ k: keyOf(r), titles: [r.title, ...(r.versions || []).map(v => v.title), ...(r.regional || []).map(e => e.t)].map(squish).filter(t => t.length >= 4) }));
+  // Neo Geo title index by squished title, so a .neo file checks
+  // its own prefixes longest-first instead of scanning every Neo
+  // Geo title for every file on the card.
+  const neoTitle2key = new Map(), neoAmb = new Set();
+  for (const r of DATA) {
+    if (!(r.platforms || []).some(p => ["neogeo", "neomillie"].includes(pidOfString(p)))) continue;
+    const k = keyOf(r);
+    for (const t of [r.title, ...(r.versions || []).map(v => v.title), ...(r.regional || []).map(e => e.t)]) {
+      const q = squish(t);
+      if (q.length < 4 || neoAmb.has(q)) continue;
+      if (neoTitle2key.has(q) && neoTitle2key.get(q) !== k) { neoTitle2key.delete(q); neoAmb.add(q); }
+      else neoTitle2key.set(q, k);
+    }
+  }
   for (const [name, isFile, inCommon, path] of entries) {
     const seg = path.split("/");
     // seg.length === 3 : le dossier Assets/<pid>/<core> lui-meme, meme
@@ -8116,9 +8205,11 @@ async function scanCardInner(picked){
         // ni de x juste après (Metal Slug ≠ Metal Slug 2 / X) ; le
         // titre le plus long gagne (Samurai Shodown V Special).
         const stem = squish(nm[1]);
-        let best = null, bestLen = 0;
-        for (const g of neoGames) for (const t of g.titles)
-          if (t.length > bestLen && stem.startsWith(t) && !/^[0-9x]/.test(stem.slice(t.length))) { best = g.k; bestLen = t.length; }
+        let best = null;
+        for (let len = stem.length; len >= 4 && !best; len--) {
+          const k = neoTitle2key.get(stem.slice(0, len));
+          if (k && !/^[0-9x]/.test(stem.slice(len))) best = k;
+        }
         if (best) addEv(neoEv, best, null, path);
       }
       // Primary ROM images are not all .rom: EmDav ST-V writes
@@ -8157,7 +8248,7 @@ async function scanCardInner(picked){
   // Résolution par jeu, plateforme par plateforme : le dossier réel
   // peut différer du pid de la base (ng, cps3re…) — on le retrouve via
   // le dossier du core (cores.json), comme le pilote via la Library.
-  if (!CORES) await new Promise(r => ensureCores(r));
+  await settingsReady;
   const coresOn = new Set(Object.keys(coresFound || {}));
   for (const r of DATA) {
     const k = keyOf(r);
@@ -8170,7 +8261,6 @@ async function scanCardInner(picked){
     // Nom d'instance reconstruit depuis le label (Flashgal
     // (set 1).json, Syl 2026-12-15) + variantes Euro/Europe,
     // comme versionJsonTitles cote pilote.
-    await settingsReady;
     const titles = [r.title,
       ...(r.versions || []).flatMap(v => [v.title, v.mtitle,
         ...exactInstanceTitles(r, v),
@@ -8261,11 +8351,11 @@ async function scanCardInner(picked){
   // locally like the rest of the scan is read-only.
   try {
     const blobs = {};
-    for (const h of imgFiles) {
+    await mapLimit(imgFiles, 8, async h => {
       const blob = await decodePlatformBin(await (await h.getFile()).arrayBuffer());
       if (blob) blobs[h.name.replace(/\.bin$/i, "").toLowerCase()] = blob;
       scanTick();
-    }
+    });
     if (Object.keys(blobs).length) {
       CARD.imgs = Object.keys(blobs).length;
       try { localStorage.setItem("padb_card", JSON.stringify(CARD)); } catch (e) {}
@@ -8281,13 +8371,13 @@ async function scanCardInner(picked){
   } catch (e) {}
   if (platDir) {
     const platMap = {};
-    for (const h of platFiles) {
+    await mapLimit(platFiles, 16, async h => {
       try {
         const pj = JSON.parse(await (await h.getFile()).text());
         platMap[h.name.slice(0, -5).toLowerCase()] = (pj && pj.platform) || {};
       } catch (e) {}
       scanTick();
-    }
+    });
     window.cachePlatInfo(platMap, root.name || "");
     if (window.cbRefreshPlat) window.cbRefreshPlat();
   }
@@ -8305,7 +8395,7 @@ refreshCardUI();
 // until corrections load (2026-12-20).
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-23 03:44";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-23 04:16";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
 // The version used to live only in the Games table Screenshot header:
 // invisible in the Cores view, in grid mode, and with the Screenshot
 // column hidden (Syl, 2026-12-16: "je vois plus le numéro de version").
