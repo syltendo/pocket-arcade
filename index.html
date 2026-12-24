@@ -2305,12 +2305,22 @@ function cbPlat(e){
   // la base, mais son fichier carte est Platforms/mario.json
   // (cores.json cs[].p, comme resolveCore). Lire e.pid seul classait
   // Mario Bros sous Arcade alors que mario.json dit deja
-  // "ARC: Nintendo" (Syl, 2026-12-16).
+  // "ARC: Nintendo" (Syl, 2026-12-16). Tous les cores livreurs sont
+  // essayes, pas seulement cs[0] : IGS PGM n'a pas de p sur son
+  // premier core mais les suivants portent igspgm, et Toaplan V1
+  // (pid de base "toaplan v1") lit Platforms/toaplan1.json via cs[].p.
+  // Sans ce balayage, la categorie reelle de la carte etait manquee
+  // et le groupe retombait sur le fallback "Arcade" (Syl, 2026-12-24).
   const info = (typeof CORES !== "undefined" && CORES && CORES[e.pid]) || {};
-  const first = (info.cs || [])[0] || {};
-  const pids = first.p || [];
-  const real = pids.find(x => x === String(x).toLowerCase()) || pids[0] || e.pid;
-  return CB_PLAT[String(real).toLowerCase()] || {};
+  const candidates = [];
+  for (const c of info.cs || []) for (const p of c.p || []){
+    const k = String(p).toLowerCase();
+    if (k && !candidates.includes(k)) candidates.push(k);
+  }
+  const own = String(e.pid || "").toLowerCase();
+  if (own && !candidates.includes(own)) candidates.push(own);
+  for (const k of candidates) if (CB_PLAT[k]) return CB_PLAT[k];
+  return {};
 }
 function cbField(e, field){
   // Carte montee : le fichier plateforme fait foi. Les overrides
@@ -2333,19 +2343,30 @@ function cbCategory(e){ return cbField(e, "category"); }
 function cbName(e){ return String(cbField(e, "name") || e.platform || ""); }   // nom affiche : renommage carte prioritaire sur le nom d'origine (Syl, 2026-12-16)
 function cbNameCmp(a, b){ return cbName(a).localeCompare(cbName(b), undefined, { sensitivity: "base", numeric: true }); }
 function cbManufacturer(e){ return cbField(e, "manufacturer") || "Unknown manufacturer"; }
+let CB_PLAT_REFRESH_QUEUED = false;
 async function cbLoadPlat(force){
-  if ((CB_PLAT && !force) || CB_PLAT_LOADING) return;
+  if (CB_PLAT && !force) return;
+  if (CB_PLAT_LOADING){
+    // Un refresh demande pendant une lecture (SD montee juste apres
+    // l'ouverture de la page) ne doit pas etre perdu : sinon les
+    // groupes restent sur l'ancien cache hors-ligne, categories
+    // "Arcade 2/3" comprises, alors que la carte dit autre chose
+    // (Syl, 2026-12-24).
+    if (force) CB_PLAT_REFRESH_QUEUED = true;
+    return;
+  }
   CB_PLAT_LOADING = true;
   try {
     const cached = (typeof window.cachedPlatInfo === "function") ? window.cachedPlatInfo() : null;
     if (!CB_PLAT && cached){ CB_PLAT = cached; CB_PLAT_LIVE = false; }
     const m = (typeof window.pilotPlatInfo === "function") ? await window.pilotPlatInfo() : null;
-    if (m){ CB_PLAT = m; CB_PLAT_LIVE = true; }
+    if (m && Object.keys(m).length){ CB_PLAT = m; CB_PLAT_LIVE = true; }
     else if (cached){ CB_PLAT = cached; CB_PLAT_LIVE = false; }
     if (CB_PLAT && CVIEW === "index") renderCoreIndex();
     else if (CB_PLAT && typeof COREVIEW !== "undefined" && COREVIEW) renderCoreHead();
   } catch (e) {}
   CB_PLAT_LOADING = false;
+  if (CB_PLAT_REFRESH_QUEUED){ CB_PLAT_REFRESH_QUEUED = false; cbLoadPlat(true); }
 }
 window.cbRefreshPlat = () => cbLoadPlat(true);
 window.cbForgetPlat = () => { CB_PLAT = null; CB_PLAT_LIVE = false; };
@@ -8378,7 +8399,7 @@ async function scanCardInner(picked){
       } catch (e) {}
       scanTick();
     });
-    window.cachePlatInfo(platMap, root.name || "");
+    if (Object.keys(platMap).length) window.cachePlatInfo(platMap, root.name || "");
     if (window.cbRefreshPlat) window.cbRefreshPlat();
   }
   refreshCardUI(); apply();
@@ -8395,7 +8416,7 @@ refreshCardUI();
 // until corrections load (2026-12-20).
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-24 20:19";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-24 23:09";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
 // The version used to live only in the Games table Screenshot header:
 // invisible in the Cores view, in grid mode, and with the Screenshot
 // column hidden (Syl, 2026-12-16: "je vois plus le numéro de version").
@@ -23699,6 +23720,9 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
         } catch (e) {}
       }
     } catch (e) {}
+    // Lecture vide (dossier Platforms illisible ou absent) : ne pas
+    // ecraser le cache de la derniere carte vue, seul Forget efface.
+    if (!Object.keys(map).length) return null;
     if (window.cachePlatInfo) window.cachePlatInfo(map, SD.name);
     return map;
   };
