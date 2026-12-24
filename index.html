@@ -2288,13 +2288,17 @@ let CB_GROUPS = {};
 function cbOverrides(){ try { return JSON.parse(localStorage.getItem("padb_cb_cat") || "{}"); } catch (e) { return {}; } }
 function cbSetOverride(pid, cat){
   const o = cbOverrides();
-  if (cat) o[pid] = cat; else delete o[pid];
+  // Date : un deplacement navigateur recent passe devant le cache
+  // hors-ligne, un ancien override sans date (ex. les groupes de
+  // test "Arcade 2/3" de Syl, 2026-12-24) ne masque plus jamais
+  // la vraie categorie de la carte.
+  if (cat) o[pid] = { category: cat, ts: Date.now() }; else delete o[pid];
   try { localStorage.setItem("padb_cb_cat", JSON.stringify(o)); } catch (e) {}
 }
 function cbSetFieldOverride(pid, field, value){
   const o = cbOverrides();
   const cur = (o[pid] && typeof o[pid] === "object") ? o[pid] : (o[pid] ? { category: o[pid] } : {});
-  if (value === "" || value === null || value === undefined) delete cur[field]; else cur[field] = value;
+  if (value === "" || value === null || value === undefined) delete cur[field]; else { cur[field] = value; cur.ts = Date.now(); }
   if (Object.keys(cur).length) o[pid] = cur; else delete o[pid];
   try { localStorage.setItem("padb_cb_cat", JSON.stringify(o)); } catch (e) {}
 }
@@ -2323,18 +2327,24 @@ function cbPlat(e){
   return {};
 }
 function cbField(e, field){
-  // Carte montee : le fichier plateforme fait foi. Les overrides
-  // locaux ne servent qu'au mode sans SD ; un ancien override ne
-  // doit pas masquer la categorie reelle de la carte. Hors ligne,
-  // CB_PLAT vient du cache derniere carte vue (Syl, 2026-12-16) :
-  // un override navigateur (move/rename sans SD) passe devant.
-  if (!CB_PLAT || !CB_PLAT_LIVE){
-    const ov = cbOverrides()[e.pid];
-    if (ov && typeof ov === "object" && ov[field] !== undefined) return ov[field];
-    if (field === "category" && typeof ov === "string" && ov) return ov;
-  }
+  // Le fichier plateforme fait foi, carte montee ou cache de la
+  // derniere carte vue. Seul un deplacement navigateur recent
+  // (override date, move/rename sans SD) passe devant le cache
+  // hors-ligne ; un ancien override sans date ne masque plus la
+  // vraie categorie ("Arcade 2/3" chez Syl, 2026-12-24, alors que
+  // ses fichiers disent ARC: Capcom, Arcade Multi...).
   const v = cbPlat(e)[field];
-  if (v !== undefined && v !== null && v !== "") return v;
+  const hasPlat = v !== undefined && v !== null && v !== "";
+  if (!CB_PLAT_LIVE){
+    const ov = cbOverrides()[e.pid];
+    const ovVal = (ov && typeof ov === "object") ? ov[field]
+      : (field === "category" && typeof ov === "string" && ov) ? ov : undefined;
+    const ovDated = !!(ov && typeof ov === "object" && ov.ts);
+    // Categorie : un override legacy sans date est ignore meme
+    // sans cache, sinon "Arcade 2/3" survit a tout le reste.
+    if (ovVal !== undefined && (ovDated || (!hasPlat && field !== "category"))) return ovVal;
+  }
+  if (hasPlat) return v;
   if (field === "name") return e.platform;
   if (field === "category") return "Arcade";
   return "";
@@ -8416,7 +8426,7 @@ refreshCardUI();
 // until corrections load (2026-12-20).
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-24 23:09";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-24 23:18";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
 // The version used to live only in the Games table Screenshot header:
 // invisible in the Cores view, in grid mode, and with the Screenshot
 // column hidden (Syl, 2026-12-16: "je vois plus le numéro de version").
