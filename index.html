@@ -8395,7 +8395,7 @@ refreshCardUI();
 // until corrections load (2026-12-20).
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-23 21:54";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-24 01:16";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
 // The version used to live only in the Games table Screenshot header:
 // invisible in the Cores view, in grid mode, and with the Screenshot
 // column hidden (Syl, 2026-12-16: "je vois plus le numéro de version").
@@ -11729,7 +11729,8 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       const re = /"output":\s*"([^"]+)"([\s\S]*?)"recipe":\s*("(?:[^"\\]|\\.)*")/g;
       let m;
       while ((m = re.exec(text))){
-        if (m[1].toLowerCase() === romName.toLowerCase()){
+        if (m[1].toLowerCase() === romName.toLowerCase()
+            || m[1].split("/").pop().toLowerCase() === romName.split("/").pop().toLowerCase()){
           try {
             let recipe = JSON.parse(m[3]);
             const archives = [...m[2].matchAll(/"([a-z0-9_]+\.zip)"/gi)].map(x => x[1].toLowerCase());
@@ -11737,7 +11738,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
               recipe = recipe.replace(/<rom(\s|>)/, '<rom index="0" zip="' + romName.replace(/\.rom$/i, ".zip") + '"$1');
             // Champs du manifest apres la recette : taille finale,
             // header eventuel a ajouter au payload, checksums.
-            let tail = text.slice(re.lastIndex, re.lastIndex + 600);
+            let tail = text.slice(re.lastIndex, re.lastIndex + 8192);
             const nxt = tail.indexOf('"output":');
             if (nxt >= 0) tail = tail.slice(0, nxt);
             const num = k => { const mm = tail.match(new RegExp('"' + k + '":\\s*(\\d+)')); return mm ? +mm[1] : null; };
@@ -11756,6 +11757,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
                   dips: [+dipsM[1], +dipsM[2], +dipsM[3]], flip: num("flip") || 0 }
               : null;
             return { recipe, patches: [], archives, size: num("size"), legacySize: num("legacy_size"), header: str("header"),
+                     pad: num("pad"), tail: str("tail"),
                      sha256: seta ? null : str("sha256"), payloadMd5: str("payload_md5"),
                      assetDir: assetM ? assetM[1] : null, seta };
           } catch (e) { return null; }
@@ -11822,6 +11824,19 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   // par le SHA-256 du manifest / MD5 de l'instance. Sans confirmation
   // par checksum, on refuse plutot que d'ecrire un "size bad".
   async function finalizeBazsetRom(bytes, info, finalMd5){
+    // Puckman Multi : payload padde a zero jusqu'a pad, puis bloc
+    // de configuration final (tail, 256 octets) ; SHA-256 du
+    // manifest verifie avant ecriture.
+    if (info && info.tail && info.pad && info.size){
+      const tailBytes = hexToBytes(info.tail);
+      if (bytes.length > info.pad || info.pad + tailBytes.length !== info.size) return null;
+      const out = new Uint8Array(info.size);
+      out.set(bytes, 0);
+      out.set(tailBytes, info.pad);
+      if (info.sha256) return await sha256hex(out) === info.sha256.toLowerCase() ? out : null;
+      if (finalMd5) return md5hex(out) === finalMd5.toLowerCase() ? out : null;
+      return null;
+    }
     if (!info || !info.header || !info.size || bytes.length >= info.size) return bytes;
     const head = hexToBytes(info.header);
     if (head.length !== 4 || info.size < bytes.length + 8) return null;
@@ -13269,7 +13284,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     // pareil : SHA-256 final si le manifest le donne (sans header,
     // l'assemblage EST le fichier final ; avec header, finalize
     // verifie le SHA-256 apres ajout), payload_md5 si declare.
-    if (info && info.sha256 && !info.header){
+    if (info && info.sha256 && !info.header && !info.tail){
       const actual = await sha256hex(res.bytes);
       if (actual && actual !== info.sha256.toLowerCase()){
         L("Assembled ROM does not match the recipe SHA-256 (" + actual + " vs " + info.sha256.toLowerCase() + ") — wrong MAME set variant?", "err");
@@ -13284,7 +13299,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       }
       L("Assembled " + main.set + ".rom (" + res.bytes.length.toLocaleString("en-US") + " bytes, MD5 verified).", "ok");
     } else if (info && info.sha256){
-      L("Assembled " + main.set + ".rom (" + res.bytes.length.toLocaleString("en-US") + " bytes; final SHA-256 checked after the core header).", "ok");
+      L("Assembled " + main.set + ".rom (" + res.bytes.length.toLocaleString("en-US") + " bytes; final SHA-256 checked after the core " + (info.tail ? "configuration block" : "header") + ").", "ok");
     } else if (info && info.chipLayout){
       L("Assembled " + main.set + ".rom (" + res.bytes.length.toLocaleString("en-US") + " bytes, every chip CRC32/SHA-1 verified).", "ok");
     } else if (res.partsMd5Verified){
@@ -17346,13 +17361,13 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
           if (cand !== candidates[0]) L("Trying the " + cand.set + " variant instead, which your library may hold…");
           const cap = errCapture(L, true);
           let b = await convertFromMame({ ...main, set: cand.set }, cap.log, cand.info);
-          if (b && cand.info.header && cand.info.size && b.length < cand.info.size){
+          if (b && (cand.info.header || cand.info.tail) && cand.info.size && b.length < cand.info.size){
             const fin = await finalizeBazsetRom(b, cand.info, cand.slot && cand.slot.md5);
             if (fin){
-              L("Core header added (" + (fin.length - b.length) + " bytes, checksum verified) — " + fin.length.toLocaleString("en-US") + " bytes total.", "ok");
+              L((cand.info.tail ? "Core configuration block added" : "Core header added") + " (" + (fin.length - b.length) + " bytes, checksum verified) — " + fin.length.toLocaleString("en-US") + " bytes total.", "ok");
               b = fin;
             } else {
-              cap.log("This core's ROM header/trailer did not verify against the recipe checksum (expected " + cand.info.size.toLocaleString("en-US") + " bytes, assembled payload " + b.length.toLocaleString("en-US") + ") — not written. Wrong MAME set variant, or build it with the core author's ROM Builder and put the ready .rom in your library.", "err");
+              cap.log("This core's ROM " + (cand.info.tail ? "configuration block" : "header/trailer") + " did not verify against the recipe checksum (expected " + cand.info.size.toLocaleString("en-US") + " bytes, assembled payload " + b.length.toLocaleString("en-US") + ") — not written. Wrong MAME set variant, or build it with the core author's ROM Builder and put the ready .rom in your library.", "err");
               b = null;
             }
           }
