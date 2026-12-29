@@ -8455,7 +8455,7 @@ refreshCardUI();
 // until corrections load (2026-12-20).
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-29 08:35";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-29 10:48";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
 // The version used to live only in the Games table Screenshot header:
 // invisible in the Cores view, in grid mode, and with the Screenshot
 // column hidden (Syl, 2026-12-16: "je vois plus le numéro de version").
@@ -12516,6 +12516,8 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   const REMOTE_MRA = {
     "Gm0rk.AtariG42": "https://raw.githubusercontent.com/Gm0rk/Arcade-Atari-G42_MiSTer/main/mra/",
     "nulliocaesar.ATetris": "https://raw.githubusercontent.com/nulliocaesar/ATetris-Pocket/main/pkg/rom-recipes/xml/",
+    "danimanx.KillerInstinct": { base: "https://raw.githubusercontent.com/DanimanX/LittleInstinct/master/apf/Assets/killerinstinct/danimanx.KillerInstinct/", files: { kinst: "Killer Instinct (v1.5d).mra", kinst2: "Killer Instinct 2 (v1.4).mra" } },
+    "littleinstinct.KillerInstinct": { base: "https://raw.githubusercontent.com/DanimanX/LittleInstinct/master/apf/Assets/killerinstinct/danimanx.KillerInstinct/", files: { kinst: "Killer Instinct (v1.5d).mra", kinst2: "Killer Instinct 2 (v1.4).mra" } },
     "obsidian.AsteroidsDeluxe": { base: "https://raw.githubusercontent.com/obsidian-dot-dev/openFPGA-asteroidsdeluxe/main/mra/", files: { astdelux: "Asteroids Deluxe.mra" } },
     "obsidian.Bagman": { base: "https://raw.githubusercontent.com/obsidian-dot-dev/openFPGA-Bagman/main/mra/", files: { bagman: "Bagman.mra", botanic: "Botanic (English, Spanish, Set 1).mra", pickin: "Pickin'.mra", squaitsa: "Squash.mra", sbagman: "Super Bagman.mra" } },
     "obsidian.Defender": { base: "https://raw.githubusercontent.com/obsidian-dot-dev/openFPGA-Defender/main/mra/", files: { colony7: "Colony 7 (Set 1).mra", defender: "Defender (Red Label).mra", jin: "Jin.mra", mayday: "Mayday (Set 1).mra" } },
@@ -15870,15 +15872,18 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       if (core.coreId.endsWith(".KillerInstinct")){
         const set = main.set;
         const imgSize = set === "kinst" ? 131076608 : 420872192;
-        // .rom : concatenation des 9 parts du MRA auteur embarque
-        // dans la release (rom index 1), CRC verifiees.
-        const recipe = releaseMra(files, main);
+        // .rom : concatenation des 9 parts du MRA auteur (rom
+        // index 1), CRC verifiees. La release danimanx embarque
+        // les deux MRA, celle de littleinstinct aucun : repli sur
+        // les recettes du depot auteur (identiques a la release).
+        const recipe = releaseMra(files, main)
+          || await remoteMra(core.coreId, main, ctx.g);
         let rom = null;
         const readyRom = await findLibraryFile(set + ".rom");
         if (readyRom && (await readyRom.getFile()).size === 4718592)
           rom = new Uint8Array(await (await readyRom.getFile()).arrayBuffer());
         if (!rom){
-          if (!recipe){ L("The core release does not contain the ROM recipe.", "err"); return null; }
+          if (!recipe){ L("The ROM recipe could not be fetched — check your connection and retry. Nothing was installed.", "err"); return null; }
           const zipNames = mraZipNames(recipe, main);
           const zipMaps = [], foundZips = [];
           for (const zn of zipNames){
