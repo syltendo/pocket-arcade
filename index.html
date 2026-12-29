@@ -8455,7 +8455,7 @@ refreshCardUI();
 // until corrections load (2026-12-20).
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-29 18:09";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-29 18:40";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
 // The version used to live only in the Games table Screenshot header:
 // invisible in the Cores view, in grid mode, and with the Screenshot
 // column hidden (Syl, 2026-12-16: "je vois plus le numéro de version").
@@ -12518,6 +12518,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     "nulliocaesar.ATetris": "https://raw.githubusercontent.com/nulliocaesar/ATetris-Pocket/main/pkg/rom-recipes/xml/",
     "danimanx.KillerInstinct": { base: "https://raw.githubusercontent.com/DanimanX/LittleInstinct/master/apf/Assets/killerinstinct/danimanx.KillerInstinct/", files: { kinst: "Killer Instinct (v1.5d).mra", kinst2: "Killer Instinct 2 (v1.4).mra" } },
     "littleinstinct.KillerInstinct": { base: "https://raw.githubusercontent.com/DanimanX/LittleInstinct/master/apf/Assets/killerinstinct/danimanx.KillerInstinct/", files: { kinst: "Killer Instinct (v1.5d).mra", kinst2: "Killer Instinct 2 (v1.4).mra" } },
+    "bazset.GalsPanicII": { base: "https://raw.githubusercontent.com/bazset/OpenFPGA_BAZSET/main/Gals_Panic_II/mra/", files: { galpani2: "Gals Panic II (Asia).mra", galpani2e: "Gals Panic II (English).mra" }, expect: { galpani2: [44040200, null], galpani2e: [44040200, null] } },
     "obsidian.AsteroidsDeluxe": { base: "https://raw.githubusercontent.com/obsidian-dot-dev/openFPGA-asteroidsdeluxe/main/mra/", files: { astdelux: "Asteroids Deluxe.mra" } },
     "obsidian.Bagman": { base: "https://raw.githubusercontent.com/obsidian-dot-dev/openFPGA-Bagman/main/mra/", files: { bagman: "Bagman.mra", botanic: "Botanic (English, Spanish, Set 1).mra", pickin: "Pickin'.mra", squaitsa: "Squash.mra", sbagman: "Super Bagman.mra" } },
     "obsidian.Defender": { base: "https://raw.githubusercontent.com/obsidian-dot-dev/openFPGA-Defender/main/mra/", files: { colony7: "Colony 7 (Set 1).mra", defender: "Defender (Red Label).mra", jin: "Jin.mra", mayday: "Mayday (Set 1).mra" } },
@@ -16832,6 +16833,9 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       if (profile) romName = profile.title + ".rom";
     }
     if (core.coreId === "bazset.EXPRO02" && main.title) romName = main.title + ".bin";
+    // Gals Panic II 1.0.1 (jsonless) : le core charge le titre
+    // exact auteur dans common/, pas <set>.rom (README du zip).
+    if (core.coreId === "bazset.GalsPanicII" && main.title) romName = main.title + ".rom";
     if (core.coreId.startsWith("bazset.") && core.coreId !== "bazset.EXPRO02" && main.title){
       // Certains builders bazset lisibles nomment la sortie par le
       // titre exact, sans recette <set>.rom (Rally2 : la variante
