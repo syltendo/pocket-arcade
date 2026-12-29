@@ -738,6 +738,7 @@
   .go-modified-text{color:var(--hl);font-weight:650}
   .go-panel.carrying .go-other-btn{cursor:grabbing}
   .go-ro{font-style:normal;font-size:10px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;opacity:.75}
+  .go-ro.go-session{color:var(--accent);opacity:1}
   .go-rovalue{font-size:13px;font-weight:600}
   .go-dip select:disabled{opacity:.65;cursor:default}
   .go-sub{margin-top:2px;color:var(--text);font-size:16px;font-weight:600}
@@ -5187,7 +5188,7 @@ async function openGameOptions(r){
       const control = v[4].length
         ? `<select data-godip="${i}" aria-label="${esc(v[1])}"${readOnly ? " title=\"Preview only — mount your SD card to save\"" : sessionOnly ? " title=\"Session-only in the Pocket menu; Save sets its startup default\"" : ""}>${v[4].map((o, oi) => `<option value="${oi}"${Number(dipMap[i]) === oi ? " selected" : ""}>${esc(o)}</option>`).join("")}</select>`
         : `<span class="go-rovalue">${esc(v[3])}</span>`;
-      return `<label class="go-dip"><span>${esc(v[1])}${ro ? " <em class=\"go-ro\">read-only</em>" : sessionOnly ? " <em class=\"go-ro\">session-only</em>" : ""}</span>${control}</label>`;
+      return `<label class="go-dip"><span>${esc(v[1])}${ro ? " <em class=\"go-ro\">read-only</em>" : sessionOnly ? " <em class=\"go-ro go-session\">session-only</em>" : ""}</span>${control}</label>`;
     }).join("") + serviceNote;
   };
   const swapHint = "Click a button, then another button to swap or move its control. Click a control label to rename it.";
@@ -8426,7 +8427,7 @@ refreshCardUI();
 // until corrections load (2026-12-20).
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-29 07:18";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-29 08:27";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
 // The version used to live only in the Games table Screenshot header:
 // invisible in the Cores view, in grid mode, and with the Screenshot
 // column hidden (Syl, 2026-12-16: "je vois plus le numéro de version").
