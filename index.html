@@ -8025,7 +8025,7 @@ async function scanCardInner(picked){
   const declaredStems = new Set();
   for (const r of DATA) for (const v of (r.versions || []))
     for (const stem of (v.roms || [])) declaredStems.add(String(stem).toLowerCase());
-  const keepFile = name => /\.(json|neo|mlz|zip|rom|nes|stv|bin)$/i.test(name)
+  const keepFile = name => /\.(json|neo|mlz|zip|rom|nes|stv|bin|cart|nss)$/i.test(name)
     || declaredStems.has(name.replace(/\.[^.]*$/, "").toLowerCase());
   // Bounded-parallel walk: File System Access enumeration is a
   // round-trip per directory, so sixteen at once is the difference
@@ -8146,7 +8146,8 @@ async function scanCardInner(picked){
       // game recognized, through its unique BIOS name, while the
       // shared BIOS names were ambiguous and every .stv image was
       // missed by the scan matcher below (Syl, 2026-12-18).
-      if (/bios|_(eeprom|u1cfg|settings|cheats|input)$/i.test(stem)) return;
+      if (/bios|_(eeprom|u1cfg|settings|cheats|input)$/i.test(stem)
+          || /^cabinet_/i.test(stem) || /^nss_system$/i.test(stem)) return;
       if (romAmb.has(stem)) return;
       const e = rom2ver[stem];
       if (e && e.k !== k) { delete rom2ver[stem]; romAmb.add(stem); return; }
@@ -8188,6 +8189,7 @@ async function scanCardInner(picked){
   });
   const jsonEv = {};   // dossierPlateforme -> {names, count} des JSON d'instance
   const openIceEv = {}; // dossierPlateforme -> Map(part -> path), les 3 images Open Ice
+  const nssEv = {}; // dossierPlateforme -> Map(fichier -> path), systeme + cartouches NSS
   const corePlat = {}; // coreId -> dossiers de plateforme où son dossier Assets apparaît
   // Neo Geo title index by squished title, so a .neo file checks
   // its own prefixes longest-first instead of scanning every Neo
@@ -8268,6 +8270,16 @@ async function scanCardInner(picked){
       // three plus the instance JSON in that same folder, so a
       // partial copy or stray streams elsewhere prove nothing
       // (Syl, 2026-12-18).
+      // NSS has no <set>.rom: the shared system image and one or
+      // three exact .cart files live in common/. A cabinet/save
+      // stem or one cart of a line-up must never prove the fiche;
+      // resolution below requires the complete set plus instance.
+      if (/\.(cart|nss)$/i.test(name) && seg.length === 4
+          && seg[2].toLowerCase() === "common") {
+        const p = seg[1].toLowerCase();
+        const parts = nssEv[p] || (nssEv[p] = new Map());
+        if (!parts.has(name.toLowerCase())) parts.set(name.toLowerCase(), path);
+      }
       const oi = name.match(/^openice-(program|graphics|sound)\.bin$/i);
       if (oi && seg.length === 4 && seg[2].toLowerCase() === "common") {
         const p = seg[1].toLowerCase();
@@ -8289,7 +8301,15 @@ async function scanCardInner(picked){
     if (coreOnlyGame(r)) continue;
     const openIceAnywhere = r.set === "openice" &&
       Object.values(openIceEv).some(parts => parts.size === 3);
-    if (!romEv[k] && !neoEv[k] && !openIceAnywhere) continue;
+    const isNss = (r.platforms || []).some(p => pidOfString(p) === "nss");
+    const nssCarts = isNss ? [...new Set((((r.versions || [])[0] || {}).roms || [])
+      .map(x => String(x).toLowerCase())
+      .filter(x => /^nss_/.test(x) && x !== "nss_system"))] : [];
+    if (isNss && !nssCarts.length && r.set) nssCarts.push(String(r.set).toLowerCase());
+    const nssAnywhere = isNss && nssCarts.length &&
+      Object.values(nssEv).some(parts => parts.has("nss_system.nss")
+        && nssCarts.every(c => parts.has(c + ".cart")));
+    if (!romEv[k] && !neoEv[k] && !openIceAnywhere && !nssAnywhere) continue;
     // Nom d'instance reconstruit depuis le label (Flashgal
     // (set 1).json, Syl 2026-12-15) + variantes Euro/Europe,
     // comme versionJsonTitles cote pilote.
@@ -8329,7 +8349,12 @@ async function scanCardInner(picked){
         const openIceParts = r.set === "openice" && openIceFolder ? openIceEv[f] : null;
         const openIceComplete = !!(openIceParts &&
           ["program", "graphics", "sound"].every(part => openIceParts.has(part)));
-        if (!roms.length && !openIceComplete) continue;
+        const nssParts = isNss ? nssEv[f] : null;
+        const nssComplete = !!(nssParts && nssCarts.length
+          && nssParts.has("nss_system.nss")
+          && nssCarts.every(c => nssParts.has(c + ".cart")));
+        if (isNss && !nssComplete) continue;
+        if (!roms.length && !openIceComplete && !nssComplete) continue;
         const je = jsonEv[f];
         const jsonOwners = new Set(titles.flatMap(t => [...((je && je.owners.get(t)) || [])]));
         const jsonOwner = [...jsonOwners].find(o => o && cs.includes(o)) || null;
@@ -8341,9 +8366,12 @@ async function scanCardInner(picked){
         // The three Open Ice streams count only with the game's
         // instance JSON in the same platform folder; the generic
         // jsonless fallback must not install it from streams alone.
-        if (openIceComplete ? !jsonThere : (!jsonThere && !jsonless && !darksoft)) continue;
+        if ((openIceComplete || nssComplete) ? !jsonThere
+            : (!jsonThere && !jsonless && !darksoft)) continue;
         found.add(k);
-        const evidence = openIceComplete
+        const evidence = nssComplete
+          ? nssCarts.map(c => ({ set: r.set, path: nssParts.get(c + ".cart") }))
+          : openIceComplete
           ? [...roms, ...["program", "graphics", "sound"].map(part =>
               ({ set: "openice", path: openIceParts.get(part) }))]
           : roms;
@@ -8427,7 +8455,7 @@ refreshCardUI();
 // until corrections load (2026-12-20).
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-29 08:27";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-29 08:35";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
 // The version used to live only in the Games table Screenshot header:
 // invisible in the Cores view, in grid mode, and with the Screenshot
 // column hidden (Syl, 2026-12-16: "je vois plus le numéro de version").
@@ -15205,7 +15233,18 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   }
   const MULTI_CORES = new Set(["McNast13.NamcoSystem11", "McNast13.Tekken3",
     "mmnbass.System32", "Chainy.Model1", "auricom79.OpenIce", "EmDav.STV",
-    "danimanx.KillerInstinct", "littleinstinct.KillerInstinct"]);
+    "EmDav.NSS", "danimanx.KillerInstinct", "littleinstinct.KillerInstinct"]);
+  // NSS carts for a fiche: a line-up declares its three cart sets
+  // in roms; an individual fiche's cart is its own set (the cart
+  // stem is omitted from roms precisely because it equals it).
+  function nssCartsFor(main){
+    const carts = [...new Set(((main && main.roms) || [])
+      .map(x => String(x).toLowerCase())
+      .filter(x => /^nss_/.test(x) && x !== "nss_system"))];
+    if (carts.length) return carts;
+    const set = String((main && main.set) || "").toLowerCase();
+    return /^nss_/.test(set) && !/^nss_3games_/.test(set) ? [set] : [];
+  }
   function s11SetFor(main){
     // Le set exact prime sur le titre : les titres DB fusionnes
     // pouvaient designer une autre version auteur (main Tekken
@@ -15258,6 +15297,15 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       const [size, bios, biosSize] = STV_TABLES[set];
       return [["common/" + set + ".stv", size], ["common/" + set + ".stvcfg", 4],
         ["common/" + bios, biosSize]];
+    }
+    if (coreId === "EmDav.NSS"){
+      const carts = nssCartsFor(main); if (!carts.length) return null;
+      // System and carts are shared across fiches (a cart serves
+      // its individual fiche and a line-up): Remove checks the
+      // remaining instance JSONs before deleting a cart, and the
+      // system image always stays, like the ST-V BIOS.
+      return [["common/nss_system.nss", 40960, true],
+        ...carts.map(c => ["common/" + c + ".cart", 1114112, true])];
     }
     if (coreId.endsWith(".KillerInstinct") && (main.set === "kinst" || main.set === "kinst2"))
       return [["common/" + main.set + ".rom", 4718592],
@@ -15720,6 +15768,105 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
           size: biosBytes.length, kind: "shared", sha256: biosEntry.sha256.toLowerCase() });
         return { files: out, instance: null };
       }
+      if (core.coreId === "EmDav.NSS"){
+        // Nintendo Super System (Syl, 2026-12-29: F-Zero and
+        // Contra III failed with "no rom index 0"): there is no
+        // index 0 and no <set>.rom. The instance declares the
+        // shared system image (slot 1) and one or three carts
+        // (slots 2-4) in common/, saves in slots 10+; the author
+        // MRA beside the instance carries one <rom> per slot,
+        // index = slot id, MD5 of the sealed output included.
+        // Assemble each slot at its own index; never write saves.
+        if (!ctx.srcJson){ L("Instance JSON not found in the core release — cannot install this NSS game.", "err"); return null; }
+        let slots = [];
+        try {
+          const inst = (JSON.parse(new TextDecoder().decode(ctx.srcJson)) || {}).instance || {};
+          slots = (inst.data_slots || [])
+            .filter(sl => sl && [1, 2, 3, 4].includes(sl.id)
+              && /\.(nss|cart)$/i.test(sl.filename || ""))
+            .map(sl => ({ id: sl.id, name: String(sl.filename).split("/").pop() }));
+        } catch (e) {}
+        const seenSlot = new Set();
+        slots = slots.filter(sl => !seenSlot.has(sl.name.toLowerCase())
+          && seenSlot.add(sl.name.toLowerCase()));
+        if (!slots.some(sl => /\.nss$/i.test(sl.name))
+            || !slots.some(sl => /\.cart$/i.test(sl.name)))
+          throw new Error("the NSS instance does not declare a system image and a cart");
+        const mraKey = [...files.keys()].find(k =>
+          k.toLowerCase() === String(ctx.relKey || "").replace(/\.json$/i, ".mra").toLowerCase());
+        const recipe = mraKey ? new TextDecoder().decode(files.get(mraKey))
+          : releaseMra(files, main, ctx.g);
+        if (!recipe){ L("The core release does not contain the NSS conversion recipe.", "err"); return null; }
+        const romMd5 = {};
+        for (const m of recipe.matchAll(/<rom\b([^>]*)>/gi)){
+          const idx = (m[1].match(/\bindex="([^"]*)"/i) || [])[1];
+          const md5 = (m[1].match(/\bmd5="([0-9a-f]{32})"/i) || [])[1];
+          if (idx != null && md5) romMd5[String(idx)] = md5.toLowerCase();
+        }
+        for (const sl of slots){
+          sl.size = /\.nss$/i.test(sl.name) ? 40960 : 1114112;
+          sl.md5 = romMd5[String(sl.id)] || null;
+          if (!sl.md5)
+            throw new Error("the NSS recipe has no MD5 for slot " + sl.id + " (" + sl.name + ")");
+        }
+        const builtByName = new Map();
+        const needed = [];
+        for (const sl of slots){
+          const fh = await findLibraryFile(sl.name);
+          let ready = null;
+          if (fh){
+            const bytes = new Uint8Array(await (await fh.getFile()).arrayBuffer());
+            if (bytes.length === sl.size && md5hex(bytes) === sl.md5) ready = bytes;
+            else L("Ready-made " + sl.name + " does not verify — converting from your MAME zips instead…");
+          }
+          if (ready){ L(sl.name + " found ready-made in your library and verified."); builtByName.set(sl.name, ready); }
+          else needed.push(sl);
+        }
+        if (needed.length){
+          // Every zip the recipe declares: a split library needs
+          // nss.zip + m50458.zip + the game zip(s); a merged zip
+          // carrying another slot's chips still assembles, since
+          // parts are searched by CRC across the union.
+          const zipNames = mraZipNames(recipe, main);
+          const zipMaps = [], foundZips = [], notFound = [];
+          for (const zn of zipNames){
+            const fh = await findLibraryFile(zn);
+            if (!fh){ notFound.push(zn); continue; }
+            foundZips.push(zn);
+            if (prog) prog.update(null, "Reading " + zn + "…");
+            zipMaps.push(await unzip(await (await fh.getFile()).arrayBuffer()));
+          }
+          if (!zipMaps.length){
+            L("MAME zip not found in your library (looked for: " + zipNames.join(", ") + ").", "err");
+            return null;
+          }
+          L("Converting " + needed.map(sl => sl.name).join(" + ")
+            + " from " + foundZips.join(" + ") + "…");
+          for (const sl of needed){
+            let assembled;
+            try { assembled = assembleMra(recipe, zipMaps, { index: sl.id }); }
+            catch (e){
+              throw new Error(e.message
+                + (notFound.length ? " — not found in your library: " + notFound.join(", ")
+                                    : " in " + foundZips.join(" + ")));
+            }
+            if (assembled.bytes.length !== sl.size)
+              throw new Error(sl.name + " size mismatch: assembled "
+                + assembled.bytes.length + " bytes, expected " + sl.size + ".");
+            if (md5hex(assembled.bytes) !== sl.md5)
+              throw new Error(sl.name + " does not match the author's MD5 — wrong MAME set variant?");
+            L("Assembled " + sl.name + " (" + sl.size.toLocaleString("en-US")
+              + " bytes, chips CRC32 verified, MD5 verified).", "ok");
+            builtByName.set(sl.name, assembled.bytes);
+          }
+        }
+        for (const sl of slots){
+          const bytes = builtByName.get(sl.name);
+          out.push({ parts: ["Assets", pid, "common", sl.name], bytes,
+            size: bytes.length, kind: "shared", md5: sl.md5 });
+        }
+        return { files: out, instance: null };
+      }
       if (core.coreId.endsWith(".KillerInstinct")){
         const set = main.set;
         const imgSize = set === "kinst" ? 131076608 : 420872192;
@@ -15841,7 +15988,10 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       if (ex && (await ex.getFile()).size === inst.bytes.length)
         L("Instance JSON already on the card — left as is.");
       else { await writeFile(SD, inst.parts, inst.bytes); L("Instance JSON → " + inst.parts.join("/"), "ok"); }
-      if (pathHasAltFolder(inst.parts)){
+      {
+        // The recipe MRA accompanies its instance JSON, Main as
+        // well as Alternative, beside the JSON and never in
+        // common/ (NSS ships it that way; Remove takes it too).
         const mraParts = [...inst.parts.slice(0, -1), inst.parts[inst.parts.length - 1].replace(/\.json$/i, ".mra")];
         const mraKey = [...ctx.files.keys()].find(k => k.toLowerCase() === mraParts.join("/").toLowerCase());
         if (mraKey){
@@ -17826,7 +17976,8 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   }
   const MULTI_SUFFIX = { NamcoSystem11: "McNast13.NamcoSystem11", Tekken3: "McNast13.Tekken3",
     System32: "mmnbass.System32", Model1: "Chainy.Model1", OpenIce: "auricom79.OpenIce",
-    STV: "EmDav.STV", KillerInstinct: "danimanx.KillerInstinct" };
+    STV: "EmDav.STV", NSS: "EmDav.NSS",
+    KillerInstinct: "danimanx.KillerInstinct" };
   function multiCoreIdFor(g, v){
     for (const c of [...((v && v.cores) || []), ...(g.platforms || [])]){
       const suffix = String(c).split(" \u00b7 ").pop().trim();
@@ -18059,6 +18210,33 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
           remainingKnown = true;
         } catch (e) {}
       }
+      if (multiCoreId === "EmDav.NSS"){
+        // A cart is shared between its individual fiche and a
+        // line-up fiche, which the same-fiche check above cannot
+        // see: keep every file a remaining NSS instance on the
+        // card still declares. Unreadable card state keeps all.
+        try {
+          const coreDir = await getDir(SD, ["Assets", pid, multiCoreId], false);
+          if (!coreDir) throw new Error("no NSS core folder");
+          const walkInst = async (dir, depth) => {
+            if (depth > 4) return;
+            for await (const h of dir.values()){
+              if (h.kind === "directory"){ await walkInst(h, depth + 1); continue; }
+              if (!/\.json$/i.test(h.name) || h.name.startsWith("._")) continue;
+              if (titles.has(h.name.replace(/\.json$/i, "").toLowerCase())) continue;
+              const inst = (JSON.parse(await (await h.getFile()).text()) || {}).instance || {};
+              for (const sl of inst.data_slots || [])
+                if (/\.(cart|nss)$/i.test(sl.filename || ""))
+                  remainingExpected.add("common/" + String(sl.filename).split("/").pop());
+            }
+          };
+          await walkInst(coreDir, 0);
+        } catch (e) {
+          for (const v of (sel || g.versions || [main]))
+            for (const [rel] of multiExpected(multiCoreId, v) || [])
+              remainingExpected.add(rel);
+        }
+      }
       const expectedOwners = new Map();
       for (const v of (g.versions || [main])){
         const mMain = multiCoreId === "auricom79.OpenIce" ? { ...v, set: "openice" } : v;
@@ -18074,7 +18252,8 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
               && !(expectedOwners.get(rel) || []).every(owner => sel.includes(owner)))
             continue;
           if (remainingExpected.has(rel)) continue;
-          if (rel === "common/c76.bin" || /^common\/stvbios-.*\.bin$/i.test(rel) || rel.endsWith(".m1g")) continue;
+          if (rel === "common/c76.bin" || rel === "common/nss_system.nss"
+              || /^common\/stvbios-.*\.bin$/i.test(rel) || rel.endsWith(".m1g")) continue;
           // Chemins exacts seulement : les basenames generiques
           // (rom_0.bin...) supprimaient les fichiers des AUTRES
           // jeux System 11/Tekken 3 dans common/<autre set>/.
