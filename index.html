@@ -8455,7 +8455,7 @@ refreshCardUI();
 // until corrections load (2026-12-20).
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-29 18:40";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-30 01:11";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
 // The version used to live only in the Games table Screenshot header:
 // invisible in the Cores view, in grid mode, and with the Screenshot
 // column hidden (Syl, 2026-12-16: "je vois plus le numéro de version").
@@ -16837,6 +16837,25 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     // exact auteur dans common/, pas <set>.rom (README du zip).
     if (core.coreId === "bazset.GalsPanicII" && main.title) romName = main.title + ".rom";
     if (core.coreId.startsWith("bazset.") && core.coreId !== "bazset.EXPRO02" && main.title){
+      // Instances bazset au titre exact (2026-12-29 : Asuka, Blood
+      // Warrior, Bonze Adventure, Galaxian Hardware, Rally2, CPS3) :
+      // le slot de l'instance auteur nomme la ROM par le titre
+      // exact dans common/, pas <set>.rom. Le slot tranche, casse
+      // comprise (Maze of Flott.rom pour l'instance
+      // "Maze of Flott (Japan)"). Un stem avec espace est la marque
+      // du titre exact ; les slots <set>.rom restent inchanges.
+      const instKey = [...files.keys()].find(k =>
+        k.toLowerCase().startsWith(("Assets/" + pid + "/").toLowerCase())
+        && k.toLowerCase().endsWith(("/" + main.title + ".json").toLowerCase()));
+      if (instKey){
+        try {
+          const inst = (JSON.parse(new TextDecoder().decode(files.get(instKey))) || {}).instance || {};
+          const slot = (inst.data_slots || []).find(sl =>
+            /\.(rom|bin)$/i.test((sl.filename || "").split("/").pop() || "")
+            && (sl.filename || "").split("/").pop().replace(/\.[^.]+$/, "").includes(" "));
+          if (slot) romName = slot.filename.split("/").pop();
+        } catch (e) {}
+      }
       // Certains builders bazset lisibles nomment la sortie par le
       // titre exact, sans recette <set>.rom (Rally2 : la variante
       // principale set:null herite gtmr2, mais l'auteur produit
