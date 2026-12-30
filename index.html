@@ -323,6 +323,8 @@
   .b-proto{background:var(--hl);color:var(--hl-text)}
   .b-mature{background:#c92a2a;color:#fff}
   .b-savestates{background:transparent;border:1px solid var(--ok);color:var(--ok)}
+  .b-update{background:transparent;border:1px solid var(--accent);color:var(--accent);white-space:normal;line-height:1.35}
+  .update-badge-slot:empty{display:none}
   /* Mature media (Syl, 2026-12-20, revised 2026-12-21): screenshots,
      title screens and videos of MATURE fiches are black by default,
      and their lightbox cannot open. "Show explicit content", at the
@@ -1757,17 +1759,17 @@ const PORT_ABBREV = {};
 function portYearKey(r, p){ const y = (r.port_years || {})[p]; const m = y != null ? String(y).match(/\d{4}/) : null; return m ? +m[0] : 9999; }
 function portsByYear(r){ return [...(r.home_ports || [])].sort((a, b) => portYearKey(r, a) - portYearKey(r, b)); }
 PORT_MACHINES.forEach(([f, a]) => { if (a !== f) PORT_ABBREV[f] = a; });
-let DATA = [], DATA_ALL = [];
-// Fiches cachees du public (Syl, 2026-12-17) : admin_only
-// (Gals Panic II, Chase H.Q.) et hidden (Monster Maulers en attente du
-// core pre-GX). Presentes dans games.json mais exclues de DATA tant
-// qu'un admin verifie n'est pas connecte ; en admin elles
-// apparaissent avec la bordure orange et le filtre "Admin only" de
-// la barre laterale les isole. DATA est derive de DATA_ALL a chaque
-// changement d'etat admin ; recherche, listes, pages cores et
-// compteurs lisent DATA et suivent automatiquement, dans les deux sens.
+let DATA = [], DATA_ALL = [], ADMINONLY = false;
+// Fiches cachees du public (Syl, 2026-12-17) : admin_only et hidden.
+// Presentes dans games.json mais partitionnees strictement dans DATA :
+// pour un admin verifie, la pastille "Admin only" active ne montre que
+// les fiches cachees, et inactive n'en montre aucune -- exactement le
+// catalogue public (Syl, 2026-12-30). DATA est derive de DATA_ALL a
+// chaque changement d'etat admin ou de la pastille ; recherche, listes,
+// pages cores, menus de filtres et compteurs lisent DATA et suivent
+// automatiquement, dans les deux sens.
 function adminHidden(r){ return !!(r.admin_only || r.hidden); }
-function recordVisible(r){ return !adminHidden(r) || (typeof IS_ADMIN !== "undefined" && IS_ADMIN); }
+function recordVisible(r){ return adminHidden(r) === (typeof IS_ADMIN !== "undefined" && IS_ADMIN && ADMINONLY); }
 function refillFilterSelects(){
   if (!DATA_ALL.length) return;
   fillSelect("f-genre", DATA.flatMap(r => r.genres || []));
@@ -1790,9 +1792,10 @@ function refreshVisibleData(){
   return true;
 }
 function visibleCoreCount(){
+  if (ADMINONLY) return coreInfoMap().size;
   if (!CORES) return "\u2026";
   const extra = new Set();
-  for (const r of DATA) if (adminHidden(r)) for (const a of coreAssocs(r)) if (!CORES[a.pid]) extra.add(a.pid);
+  for (const r of DATA) for (const a of coreAssocs(r)) if (!CORES[a.pid]) extra.add(a.pid);
   return Object.keys(CORES).length + extra.size;
 }
 let sortKey = "added", sortDir = -1;   // tri par defaut : derniers ajouts d'abord (Syl, 2026-12-09 ; remplace le defaut par nom du 2026-12-07)
@@ -2059,6 +2062,113 @@ function paLabel(r, pa){
 }
 function verLabel(v){ return (v && /^v?\d+\.\d+/.test(v)) ? v.replace(/^v/, "") : "\u2014"; }
 function ensureCores(cb){ if (CORES) return cb(); fetch("cores.json", { cache: "no-cache" }).then(r => r.ok ? r.json() : {}).catch(() => ({})).then(c => { CORES = c; cb(); }); }
+
+// Library live update badge (Syl, 2026-12-30): Pocket Arcade is a
+// static catalogue snapshot, while the openFPGA Library can gain a
+// release before the next core check. In Cores views only, read the
+// Library once per page load (after the first render, 8 s timeout,
+// silent fallback) and badge exact core ids already known in
+// cores.json cs[] whose latest Library version differs from the
+// catalogue version. This is only a freshness signal: it never
+// replaces the catalogue version, date, sort, games, Settings or
+// installed state, and a wholly new core stays absent until sync.
+let LIBRARY_LATEST = null, LIBRARY_LATEST_PROMISE = null, LIBRARY_LATEST_FAILED_AT = 0;
+let LIBRARY_CORES_PROMISE = null;
+function fetchLibraryCoresJson(force){
+  if (force) LIBRARY_CORES_PROMISE = null;
+  if (!LIBRARY_CORES_PROMISE){
+    const p = fetch("https://openfpga-library.github.io/analogue-pocket/api/v3/cores.json", { cache: "no-cache" })
+      .then(r => { if (!r.ok) throw new Error("Library HTTP " + r.status); return r.json(); });
+    LIBRARY_CORES_PROMISE = p;
+    p.catch(() => { setTimeout(() => { if (LIBRARY_CORES_PROMISE === p) LIBRARY_CORES_PROMISE = null; }, 60000); });
+  }
+  return LIBRARY_CORES_PROMISE;
+}
+function normCoreVersion(v){ return String(v || "").trim().replace(/^v/i, ""); }
+function compareCoreVersions(a, b){
+  a = normCoreVersion(a).split("+")[0]; b = normCoreVersion(b).split("+")[0];
+  const pa = a.match(/^(\d+(?:\.\d+)*)(.*)$/), pb = b.match(/^(\d+(?:\.\d+)*)(.*)$/);
+  if (!pa || !pb) return null;
+  const na = pa[1].split(".").map(Number), nb = pb[1].split(".").map(Number);
+  for (let i = 0; i < Math.max(na.length, nb.length); i++){
+    const d = (na[i] || 0) - (nb[i] || 0);
+    if (d) return d > 0 ? 1 : -1;
+  }
+  if (pa[2] === pb[2]) return 0;
+  if (!pa[2] && pb[2]) return 1;
+  if (pa[2] && !pb[2]) return -1;
+  return null;
+}
+function libraryUpdatesForPid(pid){
+  if (!LIBRARY_LATEST || !CORES) return [];
+  const info = CORES[String(pid || "").toLowerCase()] || {};
+  const seen = new Set(), out = [];
+  for (const c of info.cs || []){
+    const coreId = String((c && c.i) || "").trim();
+    if (!coreId) continue;
+    const key = coreId.toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    const live = LIBRARY_LATEST.get(key);
+    if (!live || !live.version) continue;
+    const catalogue = normCoreVersion(c.v);
+    if (catalogue && normCoreVersion(live.version) === catalogue) continue;
+    if (catalogue && compareCoreVersions(live.version, catalogue) === -1) continue;
+    out.push({ coreId: live.id || coreId, version: normCoreVersion(live.version), catalogue });
+  }
+  return out.sort((a, b) => a.coreId.localeCompare(b.coreId));
+}
+function libraryUpdateBadgeHtml(pid){
+  return libraryUpdatesForPid(pid).map(u => {
+    const title = u.coreId + " " + u.version + " is in the openFPGA Library. Pocket Arcade games and Settings still describe "
+      + (u.catalogue ? "catalogue version " + u.catalogue : "the previous catalogue state")
+      + " until the next catalogue sync.";
+    return ' <span class="badge b-update" data-core-id="' + esc(u.coreId)
+      + '" data-library-version="' + esc(u.version) + '" title="' + esc(title) + '">'
+      + esc(u.version) + ' available \u00b7 catalogue sync pending</span>';
+  }).join("");
+}
+function updateBadgeSlotHtml(pid){
+  pid = String(pid || "").toLowerCase();
+  return '<span class="update-badge-slot" data-update-pid="' + esc(pid) + '">'
+    + libraryUpdateBadgeHtml(pid) + '</span>';
+}
+function fillLibraryUpdateBadges(){
+  document.querySelectorAll(".update-badge-slot[data-update-pid]").forEach(el => {
+    el.innerHTML = libraryUpdateBadgeHtml(el.dataset.updatePid);
+  });
+}
+function ensureLibraryUpdateBadges(){
+  if (LIBRARY_LATEST){ fillLibraryUpdateBadges(); return Promise.resolve(LIBRARY_LATEST); }
+  if (LIBRARY_LATEST_PROMISE) return LIBRARY_LATEST_PROMISE;
+  if (Date.now() - LIBRARY_LATEST_FAILED_AT < 60000) return Promise.resolve(null);
+  // Shared with the install path and Utilities: one Library payload
+  // per page load. The badge timeout does not abort that shared
+  // request, so an install lookup can still complete from it.
+  const timeout = new Promise((_, reject) => setTimeout(() => reject(new Error("Library timeout")), 8000));
+  LIBRARY_LATEST_PROMISE = Promise.race([fetchLibraryCoresJson(), timeout])
+    .then(d => {
+      const list = Array.isArray(d) ? d : (d && d.data);
+      if (!Array.isArray(list)) throw new Error("Library cores list missing");
+      const map = new Map();
+      for (const c of list){
+        const id = String((c && c.id) || "").trim();
+        if (!id) continue;
+        const rel = (c.releases || [])[0];
+        const meta = (((rel && rel.core) || {}).metadata) || {};
+        const version = normCoreVersion(meta.version || (rel && rel.version));
+        if (!version) continue;
+        const key = id.toLowerCase();
+        if (!map.has(key)) map.set(key, { id, version });
+      }
+      LIBRARY_LATEST = map;
+      fillLibraryUpdateBadges();
+      return map;
+    })
+    .catch(() => { LIBRARY_LATEST_FAILED_AT = Date.now(); return null; })
+    .finally(() => { LIBRARY_LATEST_PROMISE = null; });
+  return LIBRARY_LATEST_PROMISE;
+}
 // Historique des releases : hist.json separe de cores.json
 // (audit 2026-12-13), charge a la premiere page core seulement.
 let HIST = null, HIST_PROMISE = null;
@@ -2791,7 +2901,7 @@ function renderCoreIndex(){
     if (!flat) for (const e of infos){ const g = cbGroupKey(e); if (!groups.has(g)) groups.set(g, []); groups.get(g).push(e); }
     CB_GROUPS = {}; for (const [g, list] of groups) CB_GROUPS[g] = list.map(e => e.pid);
     const cardHtml = (e, g) => { const m = CORES[e.pid] || {}; const parts = []; if (CV_COLS.games) parts.push(`${e._fg ?? e.games} game${(e._fg ?? e.games) === 1 ? "" : "s"}`); if (CV_COLS.version && m.v && /^v?\d+\.\d+/.test(m.v)) parts.push("v" + esc(m.v.replace(/^v/, ""))); if (CV_COLS.updated && m.u) parts.push(fmtDate(m.u));
-      return `<a class="cv-card${e.adminOnly ? " adminonly" : ""}${CB_SELECTED.has(e.pid) ? " cb-selected" : ""}" data-cb-group="${esc(g)}" href="#c=${encodeURIComponent(e.pid)}">${CB_SELECT_MODE ? `<input type="checkbox" class="cb-check cb-cardcheck" data-pid="${esc(e.pid)}" data-group="${esc(g)}"${CB_SELECTED.has(e.pid) ? " checked" : ""} aria-label="Select ${esc(e.platform)}">` : ""}${CV_COLS.img ? `<img src="${cardImgSrc(e.pid, m)}" alt="" loading="lazy">` : ""}<div class="cv-name">${esc(String(cbField(e, "name")))}${e.patreon ? " " + LOCK_ICO : ""}${saveStatesBadgeHtml(e.pid)}</div>${CV_COLS.author ? `<div class="cv-sub">${authorLinks(e.authors)}</div>` : ""}${parts.length ? `<div class="cv-sub">${parts.join(" \u00b7 ")}</div>` : ""}</a>`; };
+      return `<a class="cv-card${e.adminOnly ? " adminonly" : ""}${CB_SELECTED.has(e.pid) ? " cb-selected" : ""}" data-cb-group="${esc(g)}" href="#c=${encodeURIComponent(e.pid)}">${CB_SELECT_MODE ? `<input type="checkbox" class="cb-check cb-cardcheck" data-pid="${esc(e.pid)}" data-group="${esc(g)}"${CB_SELECTED.has(e.pid) ? " checked" : ""} aria-label="Select ${esc(e.platform)}">` : ""}${CV_COLS.img ? `<img src="${cardImgSrc(e.pid, m)}" alt="" loading="lazy">` : ""}<div class="cv-name">${esc(String(cbField(e, "name")))}${e.patreon ? " " + LOCK_ICO : ""}${saveStatesBadgeHtml(e.pid)}${updateBadgeSlotHtml(e.pid)}</div>${CV_COLS.author ? `<div class="cv-sub">${authorLinks(e.authors)}</div>` : ""}${parts.length ? `<div class="cv-sub">${parts.join(" \u00b7 ")}</div>` : ""}</a>`; };
     const sections = flat ? `<div class="cv-grid">${infos.map(e => cardHtml(e, "")).join("")}</div>` : [...groups.entries()].map(([g, list]) => {
       const inst = list.filter(e => { const si = coreInstall(e.pid); return si && si.installed; }).length;
       const upd = list.filter(e => { const si = coreInstall(e.pid); return si && si.installed && si.upd; }).length;
@@ -2814,7 +2924,7 @@ function renderCoreIndex(){
     CB_GROUPS = {}; for (const [g, list] of groups) CB_GROUPS[g] = list.map(e => e.pid);
     const rowHtml = (e, g) => { const m = CORES[e.pid] || {}; const rowCls = e.adminOnly ? "adminonly" : "";
       const nameField = `<a class="cb-name" href="#c=${encodeURIComponent(e.pid)}">${esc(String(cbField(e, "name")))}</a>`;   // nom non editable dans le tableau (Syl, 2026-12-16)
-      return `<tr${rowCls ? ` class="${rowCls}"` : ""} data-cb-group="${esc(g)}"${CB_COLLAPSED.has(g) ? ' style="display:none"' : ""}><td class="snapcell"><a href="#c=${encodeURIComponent(e.pid)}"><img class="pimg" src="${cardImgSrc(e.pid, m)}" alt="" loading="lazy"></a></td><td class="title">${CB_SELECT_MODE ? `<input type="checkbox" class="cb-check" data-pid="${esc(e.pid)}" data-group="${esc(g)}"${CB_SELECTED.has(e.pid) ? " checked" : ""} aria-label="Select ${esc(e.platform)}">` : ""}${nameField}${e.patreon ? " " + LOCK_ICO : ""}${saveStatesBadgeHtml(e.pid)}</td><td>${authorLinks(e.authors)}</td><td>${esc(cbManufacturer(e))}</td><td class="cv-games">${cvGamesText(e)}</td><td>${esc(verLabel(m.v))}</td><td class="cv-date">${m.u ? fmtDate(m.u) : "\u2014"}</td><td class="cv-date">${m.r ? fmtDate(m.r) : "\u2014"}</td></tr>`; };
+      return `<tr${rowCls ? ` class="${rowCls}"` : ""} data-cb-group="${esc(g)}"${CB_COLLAPSED.has(g) ? ' style="display:none"' : ""}><td class="snapcell"><a href="#c=${encodeURIComponent(e.pid)}"><img class="pimg" src="${cardImgSrc(e.pid, m)}" alt="" loading="lazy"></a></td><td class="title">${CB_SELECT_MODE ? `<input type="checkbox" class="cb-check" data-pid="${esc(e.pid)}" data-group="${esc(g)}"${CB_SELECTED.has(e.pid) ? " checked" : ""} aria-label="Select ${esc(e.platform)}">` : ""}${nameField}${e.patreon ? " " + LOCK_ICO : ""}${saveStatesBadgeHtml(e.pid)}${updateBadgeSlotHtml(e.pid)}</td><td>${authorLinks(e.authors)}</td><td>${esc(cbManufacturer(e))}</td><td class="cv-games">${cvGamesText(e)}</td><td>${esc(verLabel(m.v))}</td><td class="cv-date">${m.u ? fmtDate(m.u) : "\u2014"}</td><td class="cv-date">${m.r ? fmtDate(m.r) : "\u2014"}</td></tr>`; };
     const body = flat ? `<tbody>${infos.map(e => rowHtml(e, "")).join("")}</tbody>` : [...groups.entries()].map(([g, list]) => {
       const inst = list.filter(e => { const si = coreInstall(e.pid); return si && si.installed; }).length;
       const upd = list.filter(e => { const si = coreInstall(e.pid); return si && si.installed && si.upd; }).length;
@@ -2843,6 +2953,7 @@ function renderCoreIndex(){
   syncSecSwitch();
   cbSyncStickyTop();   // after show: measuring while hidden gave 0 and a visible seam
   restoreCoreIndexScroll();
+  ensureLibraryUpdateBadges();
 }
 function renderCoreHead(){
   if (!COREVIEW) return;
@@ -2863,7 +2974,7 @@ function renderCoreHead(){
   const _pillSel = ".corepill, .pilot-corepill-btn, .pilot-corepill-inst, .pilot-corepill-uninstall, .pilot-corepill-reinstall";
   const _oldPill = title.dataset.corePid === COREVIEW.pid ? [...title.querySelectorAll(_pillSel)] : [];
   title.dataset.corePid = COREVIEW.pid;
-  title.innerHTML = platNameHtml(cbName(e)) + ' <span class="corepill" style="display:none"></span>' + (e.patreon ? " " + LOCK_ICO : "") + saveStatesBadgeHtml(COREVIEW.pid);
+  title.innerHTML = platNameHtml(cbName(e)) + ' <span class="corepill" style="display:none"></span>' + (e.patreon ? " " + LOCK_ICO : "") + saveStatesBadgeHtml(COREVIEW.pid) + updateBadgeSlotHtml(COREVIEW.pid);
   if (_oldPill.length) title.querySelector(".corepill").replaceWith(..._oldPill);
   title.classList.remove("own"); title.title = "";
   $("l-recent").hidden = true; $("l-add").hidden = true; $("l-share").hidden = true; $("l-del").hidden = true;
@@ -2926,6 +3037,7 @@ function renderCoreHead(){
   if (hl) hl.addEventListener("click", ev => { ev.preventDefault(); const s = $("cv-hist"); s.hidden = !s.hidden; });
   const de = $("cv-descedit");
   if (de) de.addEventListener("click", ev => { ev.preventDefault(); startCoreDescEdit(); });
+  ensureLibraryUpdateBadges();
 }
 function descHtml(t){
   return esc(t).replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, (mm, lab, url) => `<a href="${url.replace(/"/g, "&quot;")}" target="_blank" rel="noopener">${lab}</a>`);
@@ -2996,7 +3108,18 @@ function startCoreDescEdit(){
   wrap.addEventListener("click", ev => ev.stopPropagation());
 }
 function openCorePage(pid){
-  const e = coreInfoMap().get(pid);
+  let e = coreInfoMap().get(pid);
+  if (!e && typeof IS_ADMIN !== "undefined" && IS_ADMIN && DATA_ALL.length) {
+    // Lien direct vers un core de l'autre partition : basculer la
+    // pastille plutot que perdre la page (Admin only actif = seulement
+    // les caches, inactif = aucun cache).
+    const recs = DATA_ALL.filter(r => coreAssocs(r).some(a => a.pid === pid));
+    if (recs.length && recs.every(r => adminHidden(r) !== ADMINONLY)) {
+      setAdminOnly(adminHidden(recs[0]));
+      syncAdminOnlyData();
+      e = coreInfoMap().get(pid);
+    }
+  }
   if (!e) return;
   if (!COREVIEW) {
     CORE_ORIGIN = (CVIEW === "index") ? "cores" : "games";
@@ -3414,7 +3537,7 @@ function gamePass(r){
   if (port && !(r._ports || []).includes(port)) return false;
   if (year && decade(r.year) !== year) return false;
   if (YEARF !== null && r.year !== YEARF) return false;
-  if (ADMINONLY && !adminHidden(r)) return false;
+  if (adminHidden(r) !== ADMINONLY) return false;
   if (ANALOGSUPPORT && !analogSupport(r)) return false;
   if (SAVESTATES && !saveStatesSupport(r)) return false;
   if (SPECIAL.size) {
@@ -3527,15 +3650,33 @@ function setSpecial(v){
   apply();
   if (CVIEW === "index") renderCoreIndex();
 }
-// Filtre "Admin only" (Syl, 2026-12-17) : pastille orange dans les
-// Options de la barre laterale, visible en admin seulement ; quand
-// elle est active, seules les fiches cachees du public passent
-// (gamePass, donc aussi la vue Cores). Effacee a la deconnexion.
-let ADMINONLY = false;
+// Filtre "Admin only" (Syl, 2026-12-17 ; partition stricte
+// 2026-12-30) : pastille orange dans les Options de la barre
+// laterale, visible en admin seulement. Active : seulement les
+// fiches cachees du public. Inactive : aucune fiche cachee, le
+// catalogue public exact. La partition vit dans DATA
+// (recordVisible) ; gamePass la reaffirme pour la vue Cores.
+// Effacee a la deconnexion.
 function setAdminOnly(v){
   ADMINONLY = !!v && typeof IS_ADMIN !== "undefined" && IS_ADMIN;
   const b = $("f-adminonly");
   if (b) { b.classList.toggle("on", ADMINONLY); b.setAttribute("aria-pressed", String(ADMINONLY)); }
+}
+function syncAdminOnlyData(){
+  const changed = refreshVisibleData();
+  if (!changed) return false;
+  if (typeof COREVIEW !== "undefined" && COREVIEW && !coreInfoMap().has(COREVIEW.pid)) {
+    COREVIEW = null; COREF = ""; $("f-core").value = "";
+    if (location.hash.startsWith("#c=")) history.replaceState(null, "", location.pathname + location.search);
+    closeCoreUI(); refreshListHead();
+  } else if (typeof COREF !== "undefined" && COREF && ![...coreInfoMap().values()].some(e => e.label === COREF)) {
+    COREF = ""; $("f-core").value = "";
+  }
+  const lb = $("lightbox");
+  if (lb && !lb.hidden && typeof LB_LIST !== "undefined" && LB_LIST[LB_IDX] && !recordVisible(LB_LIST[LB_IDX])) closeLB();
+  const sv = $("statsview"); if (sv && !sv.hidden) openStats();
+  const ab = $("aboutmodal"); if (ab && !ab.hidden) openAbout();
+  return true;
 }
 // Filtre "Analog support" (Syl, 2026-12-19) : pastille orange
 // independante dans les Options, visible en admin seulement tant
@@ -3850,7 +3991,7 @@ const FILTER_DEFS = [
   { id: "f-adminonly", label: "Admin only", plain: true,
     active: () => ADMINONLY,
     text: () => "Admin only",
-    clear: () => setAdminOnly(false) },
+    clear: () => { setAdminOnly(false); syncAdminOnlyData(); } },
   { id: "f-savestates", label: "Save States", plain: true,
     active: () => SAVESTATES,
     text: () => "Save States",
@@ -4075,9 +4216,11 @@ function linkifySegment(text, selfKey){
   return out;
 }
 function gotoGame(key){
-  const r = DATA.find(x => keyOf(x) === key);
+  const r = (DATA_ALL.length ? DATA_ALL : DATA).find(x => keyOf(x) === key);
   if (!r) return;
-  for (const d of FILTER_DEFS) if (d.active()) d.clear();
+  setAdminOnly(adminHidden(r));
+  syncAdminOnlyData();
+  for (const d of FILTER_DEFS) if (d.id !== "f-adminonly" && d.active()) d.clear();
   refreshListHead();
   apply();
   requestAnimationFrame(() => {
@@ -4095,7 +4238,7 @@ function gotoGame(key){
   });
 }
 function gotoSeries(name){
-  for (const d of FILTER_DEFS) if (d.active()) d.clear();
+  for (const d of FILTER_DEFS) if (d.id !== "f-adminonly" && d.active()) d.clear();
   refreshListHead();
   $("q").value = name;
   // A series reads best chronologically (Syl, 2026-11-28).
@@ -8455,7 +8598,7 @@ refreshCardUI();
 // until corrections load (2026-12-20).
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-30 02:38";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-30 03:26";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
 // The version used to live only in the Games table Screenshot header:
 // invisible in the Cores view, in grid mode, and with the Screenshot
 // column hidden (Syl, 2026-12-16: "je vois plus le numéro de version").
@@ -8790,6 +8933,7 @@ function refreshAdminUI(verified = true){
   if (typeof DATA !== "undefined" && DATA.length) apply();
   if (dataChanged && typeof CVIEW !== "undefined" && CVIEW === "index") renderCoreIndex();
   else if (dataChanged && typeof COREVIEW !== "undefined" && COREVIEW) renderCoreHead();
+  if (IS_ADMIN && typeof COREVIEW !== "undefined" && !COREVIEW && location.hash.startsWith("#c=") && typeof routeHash === "function") routeHash();
   if (window.pilotRefreshCoreOpts) window.pilotRefreshCoreOpts();
   if (window.pilotRefreshRemoteLib) window.pilotRefreshRemoteLib();
 }
@@ -9417,7 +9561,8 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     setSpecial(p.dataset.sp);
   });
   $("f-adminonly").addEventListener("click", () => {
-    setAdminOnly(!ADMINONLY); apply(); if (CVIEW === "index") renderCoreIndex();
+    setAdminOnly(!ADMINONLY); syncAdminOnlyData(); apply();
+    if (CVIEW === "index") renderCoreIndex(); else if (COREVIEW) renderCoreHead();
   });
   $("f-analog").addEventListener("click", () => {
     setAnalogSupport(!ANALOGSUPPORT); apply(); if (CVIEW === "index") renderCoreIndex();
@@ -13492,8 +13637,8 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   async function loadPlat2Core(){
     if (PLAT2CORE) return PLAT2CORE;
     if (platPromise) return platPromise;
-    platPromise = (async () => {
-    const cores = await (await fetch(LIB_API)).json();
+    const p = (async () => {
+    const cores = await fetchLibraryCoresJson();
     const list = Array.isArray(cores) ? cores : (cores.data || []);
     const map = {};
     const entries = [];
@@ -13542,7 +13687,9 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     }
     return (PLAT2CORE = map);
     })();
-    return platPromise;
+    platPromise = p;
+    p.catch(() => { if (platPromise === p) platPromise = null; });
+    return p;
   }
 
   // Bomberman (syltendo.bomberman 0.1.0, 2026-12-23): only the
@@ -13989,7 +14136,8 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     bomberman: { coreId: "syltendo.bomberman", url: "https://github.com/syltendo/openfpga-bomberman/releases/download/v0.1.0/bomberman-pocket-v0.1.0.zip", pids: ["bomberman"], releases: [{ v: "0.1.0", url: "https://github.com/syltendo/openfpga-bomberman/releases/download/v0.1.0/bomberman-pocket-v0.1.0.zip" }] }
   };
   async function resolveCore(pid){
-    const map = await loadPlat2Core();
+    let map = {};
+    try { map = await loadPlat2Core(); } catch (e) { /* Library down: catalogue fallback below */ }
     let core = map[pid] || EXTRA_CORES[pid];
     if (!core && typeof CORES !== "undefined" && CORES && CORES[pid] && (CORES[pid].cs || []).length){
       // Core de la base pas encore ingere par la Library (injections
@@ -24611,7 +24759,11 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       await new Promise(resolve=>ensureCores(resolve));
     return (typeof CORES !== "undefined" && CORES) ? CORES : {};
   }
-  async function fetchLibraryJson(name){
+  async function fetchLibraryJson(name,force){
+    if(name==="cores" && typeof fetchLibraryCoresJson==="function"){
+      const d=await fetchLibraryCoresJson(force);
+      return Array.isArray(d) ? d : (d.data || []);
+    }
     const r=await fetch("https://openfpga-library.github.io/analogue-pocket/api/v3/" +
       name + ".json", { cache:"no-cache" });
     if(!r.ok) throw new Error(name + " HTTP " + r.status);
@@ -24621,7 +24773,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   function fetchLibraryJsonCached(name,force){
     if(force) utilState.libraryCache.delete(name);
     if(!utilState.libraryCache.has(name)){
-      const p=fetchLibraryJson(name);
+      const p=fetchLibraryJson(name,force);
       utilState.libraryCache.set(name,p);
       p.catch(()=>{ if(utilState.libraryCache.get(name)===p)
         utilState.libraryCache.delete(name); });
