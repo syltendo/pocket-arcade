@@ -8615,7 +8615,7 @@ refreshCardUI();
 // until corrections load (2026-12-20).
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-31 15:12";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-31 15:24";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
 // The version used to live only in the Games table Screenshot header:
 // invisible in the Cores view, in grid mode, and with the Screenshot
 // column hidden (Syl, 2026-12-16: "je vois plus le numéro de version").
@@ -11961,16 +11961,16 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       /^(https:\/\/raw\.githubusercontent\.com\/bazset\/OpenFPGA_BAZSET\/[^/]+\/.+\/)([^/]+)_Pocket\.zip$/);
     return m ? m[1] + "BAZSET_" + m[2] + "_ROM_Builder.exe" : null;
   }
-  async function ensureBazsetSiblingBuilder(files, core, romName, main, g, L){
+  async function ensureBazsetSiblingBuilder(files, core, romName, main, g, L, force){
     if (!files || !core || !String(core.coreId || "").startsWith("bazset.")
         || core.coreId === "bazset.EXPRO02" || BAZSET_SIBLING_TRIED.has(files)) return false;
     const url = bazsetSiblingBuilderUrl(core);
     if (!url) return false;
     if (bazsetRecipe(files, romName)
         || (main && main.title && bazsetRecipe(files, main.title + ".rom"))) return false;
-    if (typeof releaseMra === "function" && releaseMra(files, main, g)) return false;
+    if (!force && typeof releaseMra === "function" && releaseMra(files, main, g)) return false;
     const remote = typeof remoteEntryFor === "function" ? remoteEntryFor(core.coreId) : null;
-    if (remote && remote.files && main
+    if (!force && remote && remote.files && main
         && (remote.files[main.set] || remote.files[String(romName || "").replace(/\.[^.]+$/, "").toLowerCase()]))
       return false;
     BAZSET_SIBLING_TRIED.add(files);
@@ -12455,7 +12455,11 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
                   dips: [+dipsM[1], +dipsM[2], +dipsM[3]], flip: num("flip") || 0 }
               : null;
             const configM = m[2].match(/"config":\s*"([0-9a-fA-F]+)"/);
-            return { recipe, patches: [], archives, output: m[1], config: configM ? configM[1].toLowerCase() : null,
+            const eeOut = str("eeprom_output"), eeSha = str("eeprom_sha256");
+            const eeRecM = tail.match(/"eeprom_recipe":\s*("(?:[^"\\]|\\.)*")/);
+            let eeprom = null;
+            if (eeOut && eeRecM) try { eeprom = { output: eeOut, recipe: JSON.parse(eeRecM[1]), sha256: eeSha }; } catch (e) {}
+            return { recipe, patches: [], archives, output: m[1], eeprom, config: configM ? configM[1].toLowerCase() : null,
                      size: num("size"), legacySize: num("legacy_size"), header: str("header"),
                      pad: num("pad"), tail: str("tail"),
                      sha256: seta ? null : str("sha256"), payloadMd5: str("payload_md5"),
@@ -18599,7 +18603,108 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       }
     }
     if (romOk) await copyShippedAnnexes();
-    if (srcJson && romOk) {
+    // Slots annexes requis et non volatils declares par l'instance
+    // (Xexex bazset : slot 2 "EEPROM defaults", xexex.nv, 128 octets
+    // exacts, nonvolatile false). La ROM seule ne suffit pas : sans
+    // ce fichier la Pocket affiche "No file for 'EEPROM defaults'".
+    // Le fichier vient, dans l'ordre, de la release, d'un fichier
+    // pret dans la bibliotheque, ou de la recette eeprom du builder
+    // bazset (chip d'usine du zip MAME, SHA-256 du manifeste). Un
+    // fichier deja sur la carte a la bonne taille n'est jamais
+    // ecrase ; une sauvegarde (nonvolatile true, .sav) n'est jamais
+    // un slot annexe. Si l'annexe requise ne peut pas etre produite,
+    // l'instance n'est pas ecrite : pas de jeu fantome qui ne lance
+    // pas, et Repair (reinstaller la variante) la produira.
+    let annexOk = true;
+    if (romOk && srcJson){
+      let coreSlots = [];
+      try {
+        const djKey = [...files.keys()].find(k =>
+          k.toLowerCase() === ("Cores/" + core.coreId + "/data.json").toLowerCase());
+        const dj = JSON.parse(new TextDecoder().decode(files.get(djKey)));
+        coreSlots = (dj.data && dj.data.data_slots) || [];
+      } catch (e) {}
+      let instSlots = [];
+      try {
+        const inst = (JSON.parse(new TextDecoder().decode(srcJson)) || {}).instance || {};
+        instSlots = inst.data_slots || [];
+      } catch (e) {}
+      const romBase = String(romName || "").split("/").pop().toLowerCase();
+      for (const sl of instSlots){
+        const coreSlot2 = coreSlots.find(cs => cs.id === sl.id);
+        const fileName = sl.filename || (coreSlot2 && coreSlot2.filename) || null;
+        if (!fileName || !coreSlot2 || coreSlot2.required !== true
+            || coreSlot2.nonvolatile === true) continue;
+        const base = String(fileName).split("/").pop();
+        if (base.toLowerCase() === romBase || /\.(json|sav|log)$/i.test(base)) continue;
+        const sizeExact = apfSize(coreSlot2.size_exact) || apfSize(sl.size);
+        const params = typeof coreSlot2.parameters === "string"
+          ? parseInt(coreSlot2.parameters, 16) : coreSlot2.parameters;
+        const annexParts = ["Assets", pid,
+          params != null && !isNaN(params) && (params & 2) ? core.coreId : "common",
+          ...String(fileName).split("/").filter(Boolean)];
+        const onCard = await getFileH(await getDir(SD, annexParts.slice(0, -1), false), base);
+        if (onCard && (!sizeExact || (await onCard.getFile()).size === sizeExact)){
+          L((coreSlot2.name || "Annex") + " " + base + " already on the card — left as is.");
+          continue;
+        }
+        let bytes = null, eeSha = null;
+        const shipped = files.get(annexParts.join("/"))
+          || files.get("Assets/" + pid + "/common/" + fileName)
+          || files.get("Assets/" + pid + "/" + core.coreId + "/" + fileName);
+        if (shipped) bytes = shipped;
+        let ee = null, eeInfo = null;
+        if (!bytes && core.coreId.startsWith("bazset.")){
+          await ensureBazsetSiblingBuilder(files, core, romName, main, g, L, true);
+          eeInfo = bazsetRecipe(files, romName);
+          if (eeInfo && eeInfo.eeprom
+              && eeInfo.eeprom.output.split("/").pop().toLowerCase() === base.toLowerCase()){
+            ee = eeInfo.eeprom;
+            eeSha = ee.sha256 || null;
+          }
+        }
+        if (!bytes){
+          const fh = await findLibraryFile(base);
+          if (fh){
+            const ready = new Uint8Array(await (await fh.getFile()).arrayBuffer());
+            if ((!sizeExact || ready.length === sizeExact)
+                && (!eeSha || await sha256hex(ready) === eeSha.toLowerCase())){
+              L(base + " found ready-made in your library" + (eeSha ? " and verified" : "") + ".");
+              bytes = ready;
+            } else L("Ready-made " + base + " in your library does not verify — building it instead…");
+          }
+        }
+        if (!bytes && ee){
+          L("Building " + base + " (" + (coreSlot2.name || "annex") + ") from your MAME zip…");
+          bytes = await convertFromMame(main, L, { recipe: ee.recipe, archives: eeInfo.archives });
+        }
+        if (bytes && sizeExact && bytes.length !== sizeExact){
+          L(base + " has the wrong size (" + bytes.length + " bytes, expected "
+            + sizeExact + ") — not written.", "err");
+          bytes = null;
+        }
+        if (bytes && eeSha && await sha256hex(bytes) !== eeSha.toLowerCase()){
+          L(base + " does not match the core author's SHA-256 — not written. Wrong MAME set variant?", "err");
+          bytes = null;
+        }
+        if (!bytes){
+          annexOk = false;
+          L((coreSlot2.name || "Annex file") + " " + base + " is required by this core but could not be built — add "
+            + base + " to your library folder and install again. The game will not start without it.", "err");
+          continue;
+        }
+        await writeFile(SD, annexParts, bytes);
+        const back = await getFileH(await getDir(SD, annexParts.slice(0, -1), false), base);
+        if (back && (await back.getFile()).size === bytes.length)
+          L((coreSlot2.name || "Annex") + " " + base + " written and verified ("
+            + bytes.length + " bytes) → " + annexParts.join("/") + ".", "ok");
+        else {
+          annexOk = false;
+          L("Write verification failed for " + base + ".", "err");
+        }
+      }
+    }
+    if (srcJson && romOk && annexOk) {
       const parts = (files.get(relKey) ? relKey : altKey).split("/");
       const ex = await getFileH(await getDir(SD, parts.slice(0, -1), false), jsonName);
       if (ex && (await ex.getFile()).size === srcJson.length) L("Instance JSON already at " + parts.slice(0, -1).join("/") + "/ — left as is.");
@@ -18641,7 +18746,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
         L("Space Invaders sound samples missing from your library: " + missing.join(", ")
           + " — the ROM is installed, but this core needs them to start. Add them to your library folder and install again.", "err");
     }
-    if ((srcJson || jsonless) && romOk) {
+    if ((srcJson || jsonless) && romOk && annexOk) {
       const parts = srcJson ? (files.get(relKey) ? relKey : altKey).split("/")
         : ["Assets", pid, "common", jsonName];
       // Presets for THIS installed game only (Syl, 2026-12-15): the
@@ -18679,11 +18784,11 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
         L("SYSMODE " + sysName + " → " + destParts.slice(0, -1).join("/") + "/" + sysName, "ok");
       }
     }
-    if ((srcJson || jsonless) && romOk) L("✓ " + g.title + " installed and verified.", "ok");
+    if ((srcJson || jsonless) && romOk && annexOk) L("✓ " + g.title + " installed and verified.", "ok");
     else L("Install incomplete for " + g.title + " — see above.", "err");
     if (prog) prog.done();
     invalidateScan(ppid((g.platforms || [])[0] || ""), true);
-    return !!((srcJson || jsonless) && romOk);
+    return !!((srcJson || jsonless) && romOk && annexOk);
   }
 
   // --- Etat d'installation par plateforme (scan mis en cache) ---
@@ -19111,6 +19216,37 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     const gameStem = String(g.title || "").toLowerCase().replace(/[^a-z0-9]/g, "");
     const dirSets = [...new Set([...(sel ? sel.flatMap(v => [versionSet(g, v), ...(v.roms || [])])
       : [versionSet(g, main)]).filter(Boolean).map(x => String(x).toLowerCase()), ...multiDirs])];
+    // Fichiers annexes declares par les instances retirees
+    // (EEPROM defaults xexex.nv...) : ils partent avec le jeu, sauf
+    // si une instance restante declare le meme fichier. Les
+    // sauvegardes (.sav) ne sont jamais des annexes.
+    const annexNames = new Set(), remainingAnnex = new Set();
+    for (const p2 of (scopePid ? [scopePid] : (g.platforms || []))){
+      const c2 = await resolveCore(ppid(p2)).catch(() => null);
+      const rpid2 = c2 ? c2.pid : ppid(p2);
+      const platDir = await getDir(SD, ["Assets", rpid2], false);
+      if (!platDir) continue;
+      const walkCollect = async (dir, depth) => {
+        if (depth > 4) return;
+        for await (const h of dir.values()){
+          if (h.kind === "directory"){ if (h.name !== "common") await walkCollect(h, depth + 1); continue; }
+          if (!/\.json$/i.test(h.name) || h.name.startsWith("._")) continue;
+          try {
+            const inst = (JSON.parse(await (await h.getFile()).text()) || {}).instance || {};
+            const slots = inst.data_slots || [];
+            const removedInst = titles.has(h.name.replace(/\.json$/i, "").toLowerCase())
+              || slots.some(sl => romNameSet.has(String(sl.filename || "").split("/").pop().toLowerCase()));
+            for (const sl of slots){
+              const base = String(sl.filename || "").split("/").pop().toLowerCase();
+              if (!base || romNameSet.has(base) || /\.(json|sav|log)$/i.test(base)) continue;
+              (removedInst ? annexNames : remainingAnnex).add(base);
+            }
+          } catch (e) {}
+        }
+      };
+      await walkCollect(platDir, 0);
+    }
+    for (const n of remainingAnnex) annexNames.delete(n);
     const seenPids = new Set();
     for (const p2 of (scopePid ? [scopePid] : (g.platforms || []))){
       const c2 = await resolveCore(ppid(p2)).catch(() => null);
@@ -19125,7 +19261,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
           const inScope = !scopePid || (rel === "" && h.name.endsWith(".json")) || pathInCoreFolders((rel ? rel + "/" : "") + h.name, coreIds);
           let hit = false;
           if (h.kind === "file" && inScope){
-            if (romNameSet.has(h.name.toLowerCase())) hit = true;
+            if (romNameSet.has(h.name.toLowerCase()) || annexNames.has(h.name.toLowerCase())) hit = true;
             else if (h.name.endsWith(".json")){
               const stem = h.name.replace(/\.json$/i, "");
               hit = titles.has(stem.toLowerCase());
@@ -19160,7 +19296,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     for (const rpid3 of seenPids){
       const commonDir = await getDir(SD, ["Assets", rpid3, "common"], false);
       if (!commonDir) continue;
-      for (const romName of romNames)
+      for (const romName of [...romNames, ...annexNames])
         if (await getFileH(commonDir, romName)){ await commonDir.removeEntry(romName); removed.push(rpid3 + "/common/" + romName); }
       for (const rel of multiRelPaths){
         const parts = rel.split("/");
@@ -19174,7 +19310,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       const walkCommonRm = async (dir, rel, depth) => {
         if (depth > 3) return;
         for await (const h of dir.values()){
-          if (h.kind === "file" && romNames.some(n => h.name.toLowerCase() === n.toLowerCase())){
+          if (h.kind === "file" && [...romNames, ...annexNames].some(n => h.name.toLowerCase() === n.toLowerCase())){
             await dir.removeEntry(h.name);
             removed.push(rpid3 + "/common/" + (rel ? rel + "/" : "") + h.name);
           } else if (h.kind === "directory" && !dirSets.includes(h.name.toLowerCase())){
