@@ -8598,7 +8598,7 @@ refreshCardUI();
 // until corrections load (2026-12-20).
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-31 06:08";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-31 06:40";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
 // The version used to live only in the Games table Screenshot header:
 // invisible in the Cores view, in grid mode, and with the Screenshot
 // column hidden (Syl, 2026-12-16: "je vois plus le numéro de version").
@@ -11390,23 +11390,41 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     if (eocd < 0) throw new Error("not a zip file");
     const count = dv.getUint16(eocd + 10, true);
     let off = dv.getUint32(eocd + 16, true);
-    const out = new Map();
+    const entries = [];
     for (let n = 0; n < count; n++){
       if (dv.getUint32(off, true) !== 0x02014b50) break;
       const method = dv.getUint16(off + 10, true), csize = dv.getUint32(off + 20, true);
       const nlen = dv.getUint16(off + 28, true), elen = dv.getUint16(off + 30, true), clen = dv.getUint16(off + 32, true);
       const lho = dv.getUint32(off + 42, true);
-      const name = new TextDecoder().decode(u8.slice(off + 46, off + 46 + nlen));
+      const name = new TextDecoder().decode(u8.subarray(off + 46, off + 46 + nlen));
       off += 46 + nlen + elen + clen;
       if (name.endsWith("/")) continue;
       const lnlen = dv.getUint16(lho + 26, true), lelen = dv.getUint16(lho + 28, true);
-      const comp = u8.slice(lho + 30 + lnlen + lelen, lho + 30 + lnlen + lelen + csize);
-      if (method === 0) out.set(name, comp);
-      else if (method === 8){
-        const stream = new Blob([comp]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
-        out.set(name, new Uint8Array(await new Response(stream).arrayBuffer()));
-      }
+      const comp = u8.subarray(lho + 30 + lnlen + lelen, lho + 30 + lnlen + lelen + csize);
+      entries.push({ name, method, comp });
     }
+    // Decompress several members at once (a Raiden Fighters MAME
+    // zip is dozens of MB of chips), but insert them in central
+    // directory order: duplicate names and first-wins lookups
+    // elsewhere depend on that order, not on completion order.
+    const results = new Array(entries.length);
+    let nextEntry = 0;
+    const unzipWorker = async () => {
+      while (nextEntry < entries.length){
+        const i = nextEntry++, entry = entries[i];
+        if (entry.method === 0) results[i] = entry.comp.slice();
+        else if (entry.method === 8){
+          const stream = new Blob([entry.comp]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
+          results[i] = new Uint8Array(await new Response(stream).arrayBuffer());
+        }
+      }
+    };
+    await Promise.all(Array.from(
+      { length: Math.min(6, entries.length) }, unzipWorker));
+    const out = new Map();
+    entries.forEach((entry, i) => {
+      if (results[i]) out.set(entry.name, results[i]);
+    });
     // Zip enveloppe (BoogieWings : <dossier>/SD/Cores/... + make_roms/) :
     // si Cores/ n'est pas a la racine, remonter le prefixe qui le contient
     // et garder les .mra de make_roms a la racine pour la conversion.
@@ -11430,8 +11448,63 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   // parties trouvees par CRC d'abord puis par nom, entrelacements (maps),
   // littéraux hexadecimaux, offset/length/repeat, <patch> ignore (le
   // asm_md5 Pocket est celui de l'assemblage NON patche), verification MD5.
-  const CRC_TABLE = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++){ let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
-  function crc32hex(u8){ let c = 0xFFFFFFFF; for (let i = 0; i < u8.length; i++) c = CRC_TABLE[(c ^ u8[i]) & 0xFF] ^ (c >>> 8); return ((c ^ 0xFFFFFFFF) >>> 0).toString(16).padStart(8, "0"); }
+  const CRC_TABLES = (() => {
+    const base = new Uint32Array(256);
+    for (let n = 0; n < 256; n++){ let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; base[n] = c >>> 0; }
+    const tables = [base];
+    for (let k = 1; k < 8; k++){
+      const prev = tables[k - 1], table = new Uint32Array(256);
+      for (let n = 0; n < 256; n++) table[n] = (prev[n] >>> 8) ^ base[prev[n] & 0xFF];
+      tables.push(table);
+    }
+    return tables;
+  })();
+  function crc32hex(u8){
+    const t = CRC_TABLES;
+    let c = 0xFFFFFFFF, i = 0;
+    const end = u8.length - (u8.length % 8);
+    for (; i < end; i += 8){
+      const x = c ^ (u8[i] | (u8[i + 1] << 8) | (u8[i + 2] << 16) | (u8[i + 3] << 24));
+      c = t[7][x & 0xFF] ^ t[6][(x >>> 8) & 0xFF] ^ t[5][(x >>> 16) & 0xFF]
+        ^ t[4][x >>> 24] ^ t[3][u8[i + 4]] ^ t[2][u8[i + 5]]
+        ^ t[1][u8[i + 6]] ^ t[0][u8[i + 7]];
+    }
+    for (; i < u8.length; i++) c = t[0][(c ^ u8[i]) & 0xFF] ^ (c >>> 8);
+    return ((c ^ 0xFFFFFFFF) >>> 0).toString(16).padStart(8, "0");
+  }
+  // Assembly indexes every zip member by CRC, then verifies the
+  // selected chips and records their CRCs: without this cache the
+  // same tens of MB were hashed three times per install. Zip
+  // member buffers are never mutated after unzip.
+  const CRC32_CACHE = new WeakMap();
+  function crc32hexCached(u8){
+    let crc = CRC32_CACHE.get(u8);
+    if (!crc){ crc = crc32hex(u8); CRC32_CACHE.set(u8, crc); }
+    return crc;
+  }
+  // Same idea for a library MAME zip reused across variants or a
+  // retry: keep the last two unzipped maps (bounded), keyed by the
+  // file handle and checked against size + modification time, so
+  // a zip replaced in the library is read again.
+  const LIBRARY_ZIP_CACHE = new WeakMap();
+  let libraryZipCacheOrder = [];
+  async function unzipLibraryFile(fh){
+    const file = await fh.getFile();
+    const stamp = fh.remote ? 0 : file.lastModified;
+    const hit = LIBRARY_ZIP_CACHE.get(fh);
+    if (hit && hit.size === file.size && hit.stamp === stamp) return hit.map;
+    const map = await unzip(await file.arrayBuffer());
+    let total = 0;
+    for (const data of map.values()) total += data.length;
+    if (total <= 128 * 1024 * 1024){
+      LIBRARY_ZIP_CACHE.set(fh, { size: file.size, stamp, map });
+      libraryZipCacheOrder = libraryZipCacheOrder.filter(h => h !== fh);
+      libraryZipCacheOrder.push(fh);
+      while (libraryZipCacheOrder.length > 2)
+        LIBRARY_ZIP_CACHE.delete(libraryZipCacheOrder.shift());
+    }
+    return map;
+  }
   function md5hex(u8){
     const S = [7,12,17,22,7,12,17,22,7,12,17,22,7,12,17,22,5,9,14,20,5,9,14,20,5,9,14,20,5,9,14,20,4,11,16,23,4,11,16,23,4,11,16,23,4,11,16,23,6,10,15,21,6,10,15,21,6,10,15,21,6,10,15,21];
     const K = new Uint32Array(64);
@@ -11482,7 +11555,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     for (const zm of zipMaps) for (const [name, data] of zm){
       const base = name.split("/").pop().toLowerCase();
       if (!byName.has(base)) byName.set(base, data);
-      const crc = crc32hex(data);
+      const crc = crc32hexCached(data);
       if (!byCrc.has(crc)) byCrc.set(crc, data);
     }
     const doc = new DOMParser().parseFromString(mraText, "text/xml");
@@ -11512,13 +11585,13 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
           return new Uint8Array(mraInt(el.getAttribute("length"))).fill(0xff);
         throw new Error("part not found in the MAME zip: " + (name || "?") + (crcAttr ? " (crc " + crcAttr + ")" : ""));
       }
-      if (crcAttr && crc32hex(data) !== crcAttr
+      if (crcAttr && crc32hexCached(data) !== crcAttr
           && !(name && name.toLowerCase() === "guernica-c1.20h" && crcAttr === "b0fd1c23"
-               && data.length === 524288 && crc32hex(data) === "5d384c3b"))
+               && data.length === 524288 && crc32hexCached(data) === "5d384c3b"))
         // Gang Wars : chip graphique C1 precoce accepte par le
         // packer de l'auteur (meme socket/taille, CRC alternatif).
         throw new Error("CRC mismatch for " + name + " — the zip part does not match the recipe (wrong MAME set variant?)");
-      usedCrcs.add(crc32hex(data));
+      usedCrcs.add(crc32hexCached(data));
       return data;
     };
     const slice = (el, data) => {
@@ -12425,6 +12498,10 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       return [...new Uint8Array(h)].map(b => b.toString(16).padStart(2, "0")).join("");
     } catch (e) { return null; }
   }
+  // Bytes whose final SHA-256 was already verified against the
+  // author manifest during conversion/finalizing, mapped to that
+  // hash. The install branch checks this before hashing again.
+  const SHA256_VERIFIED = new WeakMap();
   // Certains cores bazset (DoCastleFamily, IkkiSunsoft, Nintendo8080,
   // MysteriousStones) encadrent le payload assemble : header du
   // manifest (4 octets) devant, CRC32 big-endian de tout ce qui
@@ -12443,7 +12520,11 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       const out = new Uint8Array(info.size);
       out.set(bytes, 0);
       out.set(tailBytes, info.pad);
-      if (info.sha256) return await sha256hex(out) === info.sha256.toLowerCase() ? out : null;
+      if (info.sha256){
+        if (await sha256hex(out) !== info.sha256.toLowerCase()) return null;
+        SHA256_VERIFIED.set(out, info.sha256.toLowerCase());
+        return out;
+      }
       if (finalMd5) return md5hex(out) === finalMd5.toLowerCase() ? out : null;
       return null;
     }
@@ -12455,7 +12536,11 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     out.set(bytes, 4);
     const crc = parseInt(crc32hex(out.subarray(0, out.length - 4)), 16);
     for (let i = 0; i < 4; i++) out[out.length - 4 + i] = (crc >>> (24 - 8 * i)) & 0xff;
-    if (info.sha256) return await sha256hex(out) === info.sha256.toLowerCase() ? out : null;
+    if (info.sha256){
+      if (await sha256hex(out) !== info.sha256.toLowerCase()) return null;
+      SHA256_VERIFIED.set(out, info.sha256.toLowerCase());
+      return out;
+    }
     if (finalMd5) return md5hex(out) === finalMd5.toLowerCase() ? out : null;
     return null;
   }
@@ -13664,7 +13749,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       if (!fh) continue;
       foundZips.push(zn);
       zipMapNames.push(zn);
-      zipMaps.push(await unzip(await (await fh.getFile()).arrayBuffer()));
+      zipMaps.push(await unzipLibraryFile(fh));
     }
     if (main.set === "mk3trlgy"){
       const hasTrilogyChips = zipMaps.some(zm => [...zm.keys()]
@@ -13909,6 +13994,8 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     }
     if (info && info.sha256 && !info.header && !info.tail){
       const actual = await sha256hex(res.bytes);
+      if (actual && actual === info.sha256.toLowerCase())
+        SHA256_VERIFIED.set(res.bytes, actual);
       if (actual && actual !== info.sha256.toLowerCase()){
         L(bazsetConfigRefusal(info, info.output || (main.set + ".rom"), res.seibuAssembledSize || res.bytes.length)
           || ("Assembled ROM does not match the recipe SHA-256 (" + actual + " vs " + info.sha256.toLowerCase() + ") — wrong MAME set variant?"), "err");
@@ -14967,7 +15054,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     const zipMaps = [];
     for (const [zn, fh] of sources){
       if (prog) prog.update(null, "Reading " + zn + "…");
-      zipMaps.push(await unzip(await (await fh.getFile()).arrayBuffer()));
+      zipMaps.push(await unzipLibraryFile(fh));
     }
     if (prog) prog.update(null, "Assembling " + game + ".rom…");
     let img;
@@ -16405,7 +16492,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
             if (!fh){ notFound.push(zn); continue; }
             foundZips.push(zn);
             if (prog) prog.update(null, "Reading " + zn + "…");
-            zipMaps.push(await unzip(await (await fh.getFile()).arrayBuffer()));
+            zipMaps.push(await unzipLibraryFile(fh));
           }
           if (!zipMaps.length){
             L("MAME zip not found in your library (looked for: " + zipNames.join(", ") + ").", "err");
@@ -16459,7 +16546,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
             const fh = await findLibraryFile(zn);
             if (!fh) continue;
             foundZips.push(zn);
-            zipMaps.push(await unzip(await (await fh.getFile()).arrayBuffer()));
+            zipMaps.push(await unzipLibraryFile(fh));
           }
           if (!zipMaps.length){
             L("MAME zip not found in your library (looked for: " + zipNames.join(", ") + ").", "err");
@@ -17303,6 +17390,31 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     L("Vs. NES 2.0 image built (" + out.length.toLocaleString("en-US") + " bytes, mapper " + p[0] + ", PPU type " + p[1] + "). Coin is the left trigger on the Spiritualized NES core.", "ok");
     return out;
   }
+  let CORE_RELEASE_CACHE = null; // { url, promise } last release only
+  async function fetchCoreReleaseFiles(core, prog, L){
+    if (CORE_RELEASE_CACHE && CORE_RELEASE_CACHE.url === core.url){
+      L("Core release already fetched in this session \u2014 reusing it.");
+      return CORE_RELEASE_CACHE.promise;
+    }
+    const promise = (async () => unzip(await fetchZipBytes(core.url,
+      (loaded, total) => { if (prog) prog.update(total ? loaded / total : null,
+        "Downloading " + core.coreId + "\u2026 " + fmtMB(loaded)
+        + (total ? " / " + fmtMB(total) : "")); })))();
+    CORE_RELEASE_CACHE = { url: core.url, promise };
+    try {
+      const files = await promise;
+      let total = 0;
+      for (const data of files.values()) total += data.length;
+      if (total > 128 * 1024 * 1024
+          && CORE_RELEASE_CACHE && CORE_RELEASE_CACHE.promise === promise)
+        CORE_RELEASE_CACHE = null; // too large to retain
+      return files;
+    } catch (e) {
+      if (CORE_RELEASE_CACHE && CORE_RELEASE_CACHE.promise === promise)
+        CORE_RELEASE_CACHE = null;
+      throw e;
+    }
+  }
   async function install(g, logFn, prog, version){
     try { return await installInner(g, logFn, prog, version); }
     catch (e) {
@@ -17372,7 +17484,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       return false;
     } else {
       L("Fetching the core release (" + core.coreId + ")…");
-      try { files = await unzip(await fetchZipBytes(core.url, (loaded, total) => { if (prog) prog.update(total ? loaded / total : null, "Downloading " + core.coreId + "… " + fmtMB(loaded) + (total ? " / " + fmtMB(total) : "")); })); }
+      try { files = await fetchCoreReleaseFiles(core, prog, L); }
       catch (e) { if (prog) prog.done(); L("Could not download/unzip the core release: " + e.message, "err"); return false; }
     }
     // Plateforme partagee par plusieurs cores (PGM : 8 cores, 1 zip) :
@@ -18213,7 +18325,9 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
               || ("Assembled ROM size mismatch for " + cand.rom + ": the core author's recipe expects " + cand.info.size.toLocaleString("en-US") + " bytes, got " + b.length.toLocaleString("en-US") + " \u2014 not written."), "err");
             b = null;
           }
-          if (b && cand.info.sha256 && await sha256hex(b) !== cand.info.sha256.toLowerCase()){
+          if (b && cand.info.sha256
+              && SHA256_VERIFIED.get(b) !== cand.info.sha256.toLowerCase()
+              && await sha256hex(b) !== cand.info.sha256.toLowerCase()){
             cap.log(bazsetConfigRefusal(cand.info, cand.rom, b.length)
               || ("Assembled ROM does not match the core author's recipe SHA-256 for " + cand.rom + " \u2014 not written. Wrong MAME set variant, or build it with the core author's ROM Builder and put the ready .rom in your library."), "err");
             b = null;
