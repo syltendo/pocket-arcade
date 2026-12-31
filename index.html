@@ -8615,7 +8615,7 @@ refreshCardUI();
 // until corrections load (2026-12-20).
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-31 15:24";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2027-01-01 00:57";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
 // The version used to live only in the Games table Screenshot header:
 // invisible in the Cores view, in grid mode, and with the Screenshot
 // column hidden (Syl, 2026-12-16: "je vois plus le numéro de version").
@@ -16350,12 +16350,16 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
         const m1g = files.get("Assets/" + pid + "/common/" + main.set + ".m1g");
         if (!m1g){ L("The core release does not contain " + main.set + ".m1g.", "err"); return null; }
         const man = parseM1g(m1g);
+        // Wing War and Star Wars Arcade share the 315-5711 TGP
+        // program (and the opr14742/43 sound chips): search the
+        // sibling set too, so one updated set covers both games.
+        const sibling = { wingwar: "swa", swa: "wingwar" }[main.set];
         const zipSets = [main.set, main.set === "wingwar" ? "model1io2" : "model1io",
-          main.set === "vformula" ? "vr" : null];
+          main.set === "vformula" ? "vr" : null, sibling];
         const idx = await zipEntriesForSets(zipSets, L, prog);
         if (!idx.found.length) return null;
         const img = new Uint8Array(0x2C00000).fill(0xFF);
-        const missing = [];
+        const missing = [], missingCrcs = [];
         for (const e of man.entries){
           let data;
           if (e.flags & 6) data = new Uint8Array(e.length).fill(e.flags & 4 ? 0xFF : 0);
@@ -16363,7 +16367,10 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
             data = idx.byCrc.get(e.crc);
             for (const other of man.alts[e.crc] || []) if (!data) data = idx.byCrc.get(other);
             if (!data){
-              if (!(e.flags & 1)) missing.push((man.names[e.crc] || "?") + " (CRC32 " + e.crc + ")");
+              if (!(e.flags & 1)){
+                missing.push((man.names[e.crc] || "?") + " (CRC32 " + e.crc + ")");
+                missingCrcs.push(e.crc);
+              }
               continue;
             }
             data = e.length ? data.subarray(e.off, e.off + e.length) : data.subarray(e.off);
@@ -16376,8 +16383,24 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
               for (let i = 0; i < count; i++) img[e.dest + b + i * step] = data[b + i * unit];
           }
         }
-        if (missing.length)
-          throw new Error("missing " + missing.slice(0, 6).join(", ") + " in " + idx.found.join(" + "));
+        if (missing.length){
+          // 315-5711.bin (Wing War / Star Wars Arcade TGP program):
+          // MAME sets up to 0.288 carry a faulty dump (CRC32
+          // c5ddb8fc, two wrong bits) that the author refuses,
+          // because the Wing War machine gun then does no damage.
+          // Name the real problem instead of a bare "missing".
+          if (missingCrcs.includes("6a21f304") && idx.byCrc.has("c5ddb8fc"))
+            throw new Error("your 315-5711.bin is the faulty dump from MAME sets "
+              + "up to 0.288 (CRC32 c5ddb8fc, two wrong bits) — the core author "
+              + "refuses it because the Wing War machine gun would do no damage. "
+              + "Update wingwar.zip and swa.zip to the MAME 0.289 or newer sets "
+              + "(315-5711.bin CRC32 6a21f304) and retry. Nothing was installed.");
+          throw new Error("missing " + missing.slice(0, 6).join(", ") + " in " + idx.found.join(" + ")
+            + (missingCrcs.includes("6a21f304")
+              ? ". Note: 315-5711.bin must come from the MAME 0.289 or newer "
+                + "wingwar.zip / swa.zip (CRC32 6a21f304); older sets carry a faulty dump."
+              : ""));
+        }
         if (!man.packed)
           throw new Error("the core release does not declare the packed Model 1 image "
             + "(image=packed) — update the Chainy.Model1 core to 1.1.0 or newer first");
