@@ -8615,7 +8615,7 @@ refreshCardUI();
 // until corrections load (2026-12-20).
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-31 12:08";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-31 15:12";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
 // The version used to live only in the Games table Screenshot header:
 // invisible in the Cores view, in grid mode, and with the Screenshot
 // column hidden (Syl, 2026-12-16: "je vois plus le numéro de version").
@@ -15932,8 +15932,23 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       if (norm(spec[0]) === norm(main.title)) return set;
     return null;
   }
+  // Chainy Model 1 1.1.0 packed images (author build_roms.py pack
+  // + the MRA head page of the 1.1.0 release): exact packed size
+  // and SHA-256 of the 64 KiB M1PK head page (page table) per set.
+  // The plain 1.0.0 image is 0x2C00000 bytes for every game; the
+  // 1.1.0 core still reads it, so detection accepts both sizes,
+  // while installs now always write the packed form.
+  const MODEL1_PACKED = {
+    swa: [26935296, "5ac0424a93748bb78e5d3e4d2f2d5b995ffcf13229e3314d6ca082b441928b2c"],
+    vf: [28639232, "3fb8a3e26cd4d21a9dc944a45c95352efb32ee17060cc7763d1227712f61f4e0"],
+    vformula: [22282240, "9e554d27331dd8adaa90e498477a69447adc89e6d75d2dc6ea376164a35fd7bc"],
+    vr: [22282240, "9e554d27331dd8adaa90e498477a69447adc89e6d75d2dc6ea376164a35fd7bc"],
+    wingwar: [29425664, "115de87b916f1ea4c4173546f95b4e5fd7e5e0e5973ec136d07114b3d42d07c3"],
+  };
   // Fichiers attendus (detection installe / Remove), chemins
   // relatifs a Assets/<pid>/, tailles exactes quand connues.
+  // Une taille peut etre un tableau : formats acceptes sur la
+  // carte (Model 1 packed 1.1.0 ou plain 1.0.0).
   function multiExpected(coreId, main){
     if (coreId === "McNast13.NamcoSystem11"){
       const set = s11SetFor(main); if (!set) return null;
@@ -15962,8 +15977,12 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
           : (e.fileSet || main.set) + "_" + k) + ".bin",
          e.images[k].size, !!(e.fileSet && k !== "main")]);
     }
-    if (coreId === "Chainy.Model1")
-      return [["common/" + main.set + ".bin", 0x2C00000], ["common/" + main.set + ".m1g", null]];
+    if (coreId === "Chainy.Model1"){
+      const packed = MODEL1_PACKED[main.set];
+      if (!packed) return null;
+      return [["common/" + main.set + ".bin", [packed[0], 0x2C00000]],
+        ["common/" + main.set + ".m1g", null]];
+    }
     if (coreId === "auricom79.OpenIce")
       return [["common/openice-program.bin", 1048576], ["common/openice-graphics.bin", 16777216],
         ["common/openice-sound.bin", 4194304]];
@@ -16092,10 +16111,12 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
         off: w[3], length: w[4], slot: w[5], flags: w[6] });
     }
     const names = {}, alts = {}, saves = [];
+    let packed = false;
     const text = new TextDecoder().decode(m);
     const p = text.indexOf("\nM1GN\n");
     if (p >= 0) for (const line of text.slice(p + 6).split("\n")){
-      if (line.startsWith("savefile=")){
+      if (line === "image=packed") packed = true;
+      else if (line.startsWith("savefile=")){
         const sp = line.indexOf(" ", 9);
         saves.push({ size: +line.slice(9, sp), file: line.slice(sp + 1) });
       } else if (line.startsWith("alt ") && line.length === 21)
@@ -16103,7 +16124,71 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       else if (line.length > 9 && line[8] === " " && /^[0-9a-f]{8}$/.test(line.slice(0, 8)))
         names[line.slice(0, 8)] = line.slice(9);
     }
-    return { entries, names, alts, saves };
+    return { entries, names, alts, saves, packed };
+  }
+  // Port of the author pack() (Chainy.Model1 1.1.0 build_roms.py):
+  // a 64 KiB head page ("M1PK", version 1, page count, then at
+  // 0x1000 a 1024-word table: bits 9-0 of word k = memory page of
+  // file page k, bits 11-10 of word p = fill of memory page p,
+  // 1 zeros / 2 FF) followed by every 64 KiB page that is neither
+  // all 00 nor all FF. The backup-RAM page 0x40 is never carried;
+  // the I/O page 0x140 always is. Guarded before any write by the
+  // exact author size and head-page SHA-256 (MODEL1_PACKED, from
+  // the 1.1.0 MRA), and by unpacking back to the plain image.
+  async function packModel1(img, set){
+    const PAGE = 0x10000, P_SAVE = 0x40, P_IO = 0x140;
+    const expect = MODEL1_PACKED[set];
+    if (!expect) throw new Error("no packed Model 1 recipe for " + set);
+    if (img.length !== 0x2C00000)
+      throw new Error("plain Model 1 image size mismatch: " + img.length + " bytes");
+    const table = new Uint32Array(1024), pages = [];
+    for (let p = 0; p < img.length / PAGE; p++){
+      if (p === P_SAVE) continue;
+      const data = img.subarray(p * PAGE, (p + 1) * PAGE);
+      let fill = 0;
+      if (p !== P_IO && (data[0] === 0 || data[0] === 0xFF)){
+        fill = data[0] === 0 ? 1 : 2;
+        for (let i = 1; i < PAGE; i++)
+          if (data[i] !== data[0]){ fill = 0; break; }
+      }
+      if (fill) table[p] |= fill << 10;
+      else { pages.push(data); table[pages.length] |= p; }
+    }
+    const out = new Uint8Array((pages.length + 1) * PAGE).fill(0);
+    out.set([0x4D, 0x31, 0x50, 0x4B], 0);   // "M1PK"
+    const dv = new DataView(out.buffer);
+    dv.setUint32(4, 1, true);
+    dv.setUint32(8, pages.length, true);
+    for (let k = 0; k < 1024; k++) dv.setUint32(0x1000 + 4 * k, table[k], true);
+    pages.forEach((data, i) => out.set(data, (i + 1) * PAGE));
+    if (out.length !== expect[0])
+      throw new Error("packed Model 1 size mismatch for " + set + ": assembled "
+        + out.length + " bytes, expected " + expect[0] + " — wrong MAME set variant?");
+    if (await sha256hex(out.subarray(0, PAGE)) !== expect[1])
+      throw new Error("packed Model 1 page table does not match the author's "
+        + "1.1.0 recipe for " + set + " — wrong MAME set variant?");
+    // Unpack check: every memory page must come back identical
+    // (the backup-RAM page is the core's own, never carried).
+    for (let p = 0; p < img.length / PAGE; p++){
+      if (p === P_SAVE) continue;
+      const plain = img.subarray(p * PAGE, (p + 1) * PAGE);
+      const fill = table[p] >> 10;
+      if (fill){
+        const want = fill === 1 ? 0 : 0xFF;
+        for (let i = 0; i < PAGE; i++)
+          if (plain[i] !== want) throw new Error("packed Model 1 fill mismatch on page " + p);
+      } else {
+        let k = 0;
+        for (let i = 1; i <= pages.length; i++)
+          if ((table[i] & 0x3FF) === p){ k = i; break; }
+        if (!k) throw new Error("packed Model 1 table misses page " + p);
+        const carried = out.subarray(k * PAGE, (k + 1) * PAGE);
+        for (let i = 0; i < PAGE; i++)
+          if (carried[i] !== plain[i])
+            throw new Error("packed Model 1 page " + p + " does not unpack to the plain image");
+      }
+    }
+    return out;
   }
   // Construit les fichiers d'un jeu multi. ctx : {core, pid, main,
   // files (release), srcJson, relKey, jsonName, L, prog}.
@@ -16289,7 +16374,15 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
         }
         if (missing.length)
           throw new Error("missing " + missing.slice(0, 6).join(", ") + " in " + idx.found.join(" + "));
-        out.push({ parts: ["Assets", pid, "common", main.set + ".bin"], bytes: img, size: img.length, kind: "rom" });
+        if (!man.packed)
+          throw new Error("the core release does not declare the packed Model 1 image "
+            + "(image=packed) — update the Chainy.Model1 core to 1.1.0 or newer first");
+        const packed = await packModel1(img, main.set);
+        L("Packed Model 1 image: " + packed.length.toLocaleString("en-US")
+          + " bytes instead of " + img.length.toLocaleString("en-US")
+          + " (needs core 1.1.0 or newer; an older plain image on the card is replaced).", "ok");
+        out.push({ parts: ["Assets", pid, "common", main.set + ".bin"], bytes: packed,
+          size: packed.length, kind: "rom", sha256: await sha256hex(packed) });
         for (const suffix of [".m1g", "_settings.bin", "_cheats.bin", "_input.bin"])
           annex("common/" + main.set + suffix);
         for (const sv of man.saves)
@@ -18767,7 +18860,8 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     const expected = multiExpected(coreId, mMain);
     if (!expected) return null;
     const sizes = scan.fileSizes || {};
-    return expected.every(([rel, size]) => rel in sizes && (size == null || sizes[rel] === size));
+    return expected.every(([rel, size]) => rel in sizes
+      && (size == null || (Array.isArray(size) ? size.includes(sizes[rel]) : sizes[rel] === size)));
   }
   function isInstalled(g, scan, coreIds){
     const main = (g.versions || [])[0] || { set: g.set, title: g.title };
