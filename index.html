@@ -8598,7 +8598,7 @@ refreshCardUI();
 // until corrections load (2026-12-20).
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-31 05:06";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-31 05:26";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
 // The version used to live only in the Games table Screenshot header:
 // invisible in the Cores view, in grid mode, and with the Screenshot
 // column hidden (Syl, 2026-12-16: "je vois plus le numéro de version").
@@ -11852,9 +11852,104 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       + " bytes, chips CRC32+SHA1 verified, GXHW header).", "ok");
     return out;
   }
+  // bazset : builder frere du zip de release. Depuis la vague
+  // 2026-12-29/30, aucun zip bazset n'embarque le builder : les
+  // cores recents livrent les .mra a cote des instances, et le
+  // builder vit a cote du zip dans le repo auteur, nomme
+  // BAZSET_<stem du zip sans _Pocket>_ROM_Builder.exe (verifie sur
+  // les 76 cores bazset du catalogue le 2026-12-31 : 56 builders
+  // freres, dont SeibuSPI). On ne le recupere que si ni recette
+  // embarquee ni .mra de release ni recette distante connue ne
+  // couvrent le jeu : sinon le chemin actuel ne change pas, et on
+  // ne telecharge jamais les gros builders PyInstaller (CPS3,
+  // DragonGun, LockedNLoaded, GalaxianHardware, > 10 Mo, manifeste
+  // compresse illisible ici de toute facon).
+  const BAZSET_SIBLING_CACHE = new Map(); // url -> Uint8Array (session)
+  const BAZSET_SIBLING_TRIED = new WeakSet(); // un essai par install
+  function bazsetSiblingBuilderUrl(core){
+    const m = String((core && core.url) || "").match(
+      /^(https:\/\/raw\.githubusercontent\.com\/bazset\/OpenFPGA_BAZSET\/[^/]+\/.+\/)([^/]+)_Pocket\.zip$/);
+    return m ? m[1] + "BAZSET_" + m[2] + "_ROM_Builder.exe" : null;
+  }
+  async function ensureBazsetSiblingBuilder(files, core, romName, main, g, L){
+    if (!files || !core || !String(core.coreId || "").startsWith("bazset.")
+        || core.coreId === "bazset.EXPRO02" || BAZSET_SIBLING_TRIED.has(files)) return false;
+    const url = bazsetSiblingBuilderUrl(core);
+    if (!url) return false;
+    if (bazsetRecipe(files, romName)
+        || (main && main.title && bazsetRecipe(files, main.title + ".rom"))) return false;
+    if (typeof releaseMra === "function" && releaseMra(files, main, g)) return false;
+    const remote = typeof remoteEntryFor === "function" ? remoteEntryFor(core.coreId) : null;
+    if (remote && remote.files && main
+        && (remote.files[main.set] || remote.files[String(romName || "").replace(/\.[^.]+$/, "").toLowerCase()]))
+      return false;
+    BAZSET_SIBLING_TRIED.add(files);
+    try {
+      let bytes = BAZSET_SIBLING_CACHE.get(url);
+      if (!bytes){
+        try {
+          const head = await fetch(url, { method: "HEAD" });
+          const len = +(head.headers.get("content-length") || 0);
+          if (head.ok && len > 4000000) return false;
+          if (!head.ok) return false;
+        } catch (e) { /* HEAD illisible : le GET tranche */ }
+        bytes = new Uint8Array(await fetchZipBytes(url));
+        if (bytes.length > 4000000 || bytes[0] !== 0x4d || bytes[1] !== 0x5a) return false;
+        BAZSET_SIBLING_CACHE.set(url, bytes);
+      }
+      // Racine du zip virtuel : jamais ecrit sur la carte (les
+      // filtres d'ecriture ne prennent que Cores/ et Assets/).
+      files.set("rom_builder.exe", bytes);
+      if (L) L("Fetched the core author's ROM Builder recipe from their repository.");
+      return true;
+    } catch (e) { return false; }
+  }
+  // Dossier Darksoft (prom + chips) : format Neo Geo uniquement,
+  // ou instance qui declare un data_path. Sans ce garde, chaque
+  // install non-NeoGeo dezippait entierement le zip MAME du jeu
+  // (viprp1.zip) pour chercher un membre "prom" absent, et la
+  // bibliotheque distante recevait des demandes <titre>.zip.
+  function darksoftProbeWanted(pid, dataPath){
+    return pid === "ng" || !!(dataPath && String(dataPath).trim());
+  }
+  // Manifeste bazset a champ "config" (SeibuSPI, seul cas du
+  // catalogue) : d'apres le Builder.cs et le mra/README auteur,
+  // la recette n'assemble qu'un flux d'entree que le builder
+  // passe a un convertisseur (RTL du core) avec les 25 octets
+  // de config en ioctl : graphismes et son sont dechiffres et
+  // rearranges, taille finale tres superieure a l'assemblage
+  // (Viper : 22 740 992 assembles, 33 554 432 attendus). On
+  // tente quand meme la conversion reelle depuis le zip MAME
+  // de la bibliotheque, et ce sont les garde-fous taille +
+  // SHA-256 du manifeste qui decident : si l'assemblage
+  // correspond, il est ecrit ; sinon refus propre ci-dessous,
+  // rien n'est ecrit.
+  function bazsetConfigRefusal(info, romName, assembledSize){
+    if (!info || !info.config) return null;
+    const sizes = assembledSize && info.size
+      ? " (assembled " + assembledSize.toLocaleString("en-US") + " bytes, manifest expects " + info.size.toLocaleString("en-US") + " bytes)"
+      : "";
+    return romName + " was assembled from your MAME zip, but it does not match the core author's manifest size/SHA-256" + sizes + ": this core's ROM Builder decrypts and rearranges the game data, which a plain recipe cannot do. Build " + romName + " with the core author's BAZSET ROM Builder, put the ready .rom in your library, and install again \u2014 nothing was written.";
+  }
+  // Cache des recettes : bazsetRecipe redecodait tout le builder
+  // (latin1 + regex) a chaque appel, plusieurs fois par install.
+  // Cle par objet files + taille (l'ajout du builder frere change
+  // la taille et invalide), puis par nom de ROM.
+  const BAZSET_RECIPE_CACHE = new WeakMap();
+  function bazsetRecipe(files, romName){
+    if (!files || !romName) return bazsetRecipeUncached(files, romName);
+    let slot = BAZSET_RECIPE_CACHE.get(files);
+    if (!slot || slot.size !== files.size){
+      slot = { size: files.size, map: new Map() };
+      BAZSET_RECIPE_CACHE.set(files, slot);
+    }
+    const key = String(romName).toLowerCase();
+    if (!slot.map.has(key)) slot.map.set(key, bazsetRecipeUncached(files, romName));
+    return slot.map.get(key);
+  }
   // bazset : la recette MRA est embarquee dans le ROM Builder .exe
   // de la release (manifest JSON, une entree par variante).
-  function bazsetRecipe(files, romName){
+  function bazsetRecipeUncached(files, romName){
     // Builder compagnon SC-01 (Gorf B02) : le programme assemble
     // (32 768 octets) n'est que la premiere moitie de l'asset ; le
     // builder ajoute 512 octets de parametres phonemes derives du
@@ -11961,7 +12056,9 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
                   layout: num("layout"), half: num("half"), invert: num("invert") || 0,
                   dips: [+dipsM[1], +dipsM[2], +dipsM[3]], flip: num("flip") || 0 }
               : null;
-            return { recipe, patches: [], archives, size: num("size"), legacySize: num("legacy_size"), header: str("header"),
+            const configM = m[2].match(/"config":\s*"([0-9a-fA-F]+)"/);
+            return { recipe, patches: [], archives, output: m[1], config: configM ? configM[1].toLowerCase() : null,
+                     size: num("size"), legacySize: num("legacy_size"), header: str("header"),
                      pad: num("pad"), tail: str("tail"),
                      sha256: seta ? null : str("sha256"), payloadMd5: str("payload_md5"),
                      assetDir: assetM ? assetM[1] : null, seta };
@@ -13495,7 +13592,8 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     if (info && info.sha256 && !info.header && !info.tail){
       const actual = await sha256hex(res.bytes);
       if (actual && actual !== info.sha256.toLowerCase()){
-        L("Assembled ROM does not match the recipe SHA-256 (" + actual + " vs " + info.sha256.toLowerCase() + ") — wrong MAME set variant?", "err");
+        L(bazsetConfigRefusal(info, info.output || (main.set + ".rom"), res.bytes.length)
+          || ("Assembled ROM does not match the recipe SHA-256 (" + actual + " vs " + info.sha256.toLowerCase() + ") — wrong MAME set variant?"), "err");
         return null;
       }
       L("Assembled " + main.set + ".rom (" + res.bytes.length.toLocaleString("en-US") + " bytes" + (actual ? ", SHA-256 verified" : "; SHA-256 unavailable in this browser") + ").", "ok");
@@ -16985,6 +17083,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     // exact auteur dans common/, pas <set>.rom (README du zip).
     if (core.coreId === "bazset.GalsPanicII" && main.title) romName = main.title + ".rom";
     if (core.coreId.startsWith("bazset.") && core.coreId !== "bazset.EXPRO02" && main.title){
+      await ensureBazsetSiblingBuilder(files, core, romName, main, g, L);
       // Instances bazset au titre exact (2026-12-29 : Asuka, Blood
       // Warrior, Bonze Adventure, Galaxian Hardware, Rally2, CPS3) :
       // le slot de l'instance auteur nomme la ROM par le titre
@@ -17009,10 +17108,19 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       // principale set:null herite gtmr2, mais l'auteur produit
       // "Great 1000 Miles Rally 2.rom"). Le manifeste auteur tranche :
       // titre seulement si sa recette existe et celle du set non.
-      const titleRom = main.title + ".rom";
-      if (titleRom.toLowerCase() !== String(romName || "").toLowerCase()
-          && bazsetRecipe(files, titleRom) && !bazsetRecipe(files, romName))
-        romName = titleRom;
+      const altRoms = [main.title + ".rom"];
+      try {
+        const dj = JSON.parse(new TextDecoder().decode(files.get("Cores/" + core.coreId + "/data.json")));
+        const slot = ((dj.data && dj.data.data_slots) || []).find(sl => /\.rom$/i.test(sl.filename || ""));
+        if (slot) altRoms.push(slot.filename.split("/").pop());
+      } catch (e) {}
+      for (const altRom of altRoms){
+        if (altRom.toLowerCase() !== String(romName || "").toLowerCase()
+            && bazsetRecipe(files, altRom) && !bazsetRecipe(files, romName)){
+          romName = altRom;
+          break;
+        }
+      }
     }
     if (!romName){
       // Ni set de version ni set de jeu : le data.json du core fixe
@@ -17437,6 +17545,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       // Dossier Darksoft pret dans la bibliotheque ?
       let dataPath = null;
       try { dataPath = JSON.parse(new TextDecoder().decode(srcJson)).instance.data_path; } catch (e) {}
+      if (!darksoftProbeWanted(pid, dataPath)) return false;
       const folder = LIB ? await findGameFolder(LIB, [dataPath, main.set, main.title], 0) : null;
       if (!folder){
         // Dossier Darksoft zippe dans la bibliotheque ?
@@ -17750,6 +17859,8 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
         for (const cand of candidates){
           if (cand !== candidates[0]) L("Trying the " + cand.set + " variant instead, which your library may hold…");
           const cap = errCapture(L, true);
+          // config (SeibuSPI) compris : conversion reelle tentee,
+          // garde-fous taille + SHA-256 du manifeste ensuite.
           let b = await convertFromMame({ ...main, set: cand.set }, cap.log, cand.info);
           if (b && (cand.info.header || cand.info.tail) && cand.info.size && b.length < cand.info.size){
             const fin = await finalizeBazsetRom(b, cand.info, cand.slot && cand.slot.md5);
@@ -17779,13 +17890,19 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
             } else b = null;
           }
           if (b && cand.info.size && b.length !== cand.info.size){
-            cap.log("Assembled ROM size mismatch for " + cand.rom + ": the core author's recipe expects " + cand.info.size.toLocaleString("en-US") + " bytes, got " + b.length.toLocaleString("en-US") + " — not written.", "err");
+            cap.log(bazsetConfigRefusal(cand.info, cand.rom, b.length)
+              || ("Assembled ROM size mismatch for " + cand.rom + ": the core author's recipe expects " + cand.info.size.toLocaleString("en-US") + " bytes, got " + b.length.toLocaleString("en-US") + " \u2014 not written."), "err");
+            b = null;
+          }
+          if (b && cand.info.sha256 && await sha256hex(b) !== cand.info.sha256.toLowerCase()){
+            cap.log(bazsetConfigRefusal(cand.info, cand.rom, b.length)
+              || ("Assembled ROM does not match the core author's recipe SHA-256 for " + cand.rom + " \u2014 not written. Wrong MAME set variant, or build it with the core author's ROM Builder and put the ready .rom in your library."), "err");
             b = null;
           }
           if (b){ bytes = b; chosen = cand; break; }
           failedErrs.push(...cap.errs);
         }
-        if (!bytes){
+        if (!bytes && !candidates[0].info.config){
           // Le manifeste builder peut ne nommer qu'une archive
           // (Rally2 : gtmr2.zip) alors que la recette MRA auteur
           // accepte aussi le clone split (gtmr2a.zip). Repli exact
