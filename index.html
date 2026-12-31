@@ -8598,7 +8598,7 @@ refreshCardUI();
 // until corrections load (2026-12-20).
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-31 05:30";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-31 05:35";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
 // The version used to live only in the Games table Screenshot header:
 // invisible in the Cores view, in grid mode, and with the Screenshot
 // column hidden (Syl, 2026-12-16: "je vois plus le numéro de version").
@@ -11918,18 +11918,326 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   // passe a un convertisseur (RTL du core) avec les 25 octets
   // de config en ioctl : graphismes et son sont dechiffres et
   // rearranges, taille finale tres superieure a l'assemblage
-  // (Viper : 22 740 992 assembles, 33 554 432 attendus). On
-  // tente quand meme la conversion reelle depuis le zip MAME
-  // de la bibliotheque, et ce sont les garde-fous taille +
-  // SHA-256 du manifeste qui decident : si l'assemblage
-  // correspond, il est ecrit ; sinon refus propre ci-dessous,
-  // rien n'est ecrit.
+  // (Viper : 22 740 992 assembles, 33 554 432 attendus). Le
+  // convertisseur auteur est porte en JS ci-dessous
+  // (finalizeSeibuSpiRom, d'apres les sources publiques
+  // SeibuSPI/tools/ du repo auteur) et branche dans
+  // convertFromMame pour bazset.SeibuSPI uniquement. Ce sont
+  // les garde-fous taille + SHA-256 du manifeste qui decident
+  // ensuite : correspondance = ROM ecrite, ecart = refus
+  // propre ci-dessous, rien n'est ecrit.
   function bazsetConfigRefusal(info, romName, assembledSize){
     if (!info || !info.config) return null;
     const sizes = assembledSize && info.size
       ? " (assembled " + assembledSize.toLocaleString("en-US") + " bytes, manifest expects " + info.size.toLocaleString("en-US") + " bytes)"
       : "";
-    return romName + " was assembled from your MAME zip, but it does not match the core author's manifest size/SHA-256" + sizes + ": this core's ROM Builder decrypts and rearranges the game data, which a plain recipe cannot do. Build " + romName + " with the core author's BAZSET ROM Builder, put the ready .rom in your library, and install again \u2014 nothing was written.";
+    return romName + " was assembled from your MAME zip and put through the Seibu SPI conversion (decrypt/rearrange), but the result does not match the core author's manifest size/SHA-256" + sizes + ". Build " + romName + " with the core author's BAZSET ROM Builder, put the ready .rom in your library, and install again \u2014 nothing was written.";
+  }
+  // Seibu SPI (bazset) : port JS du convertisseur auteur.
+  //
+  // Sources auteur (bazset/OpenFPGA_BAZSET, commit
+  // 08aedc8fe9f3f95177935ab1429dbcedb2cceb3e, dossier SeibuSPI/tools/) :
+  //   Builder.cs:43-60   Assemble() concatene la recette, Convert_() ecrit le
+  //                      flux en ioctl0 et les 25 octets config en ioctl1, lance
+  //                      seibuspi_conv.exe, exige taille + SHA-256 du manifeste.
+  //   tb.cpp:13-32       le convertisseur : cfg[0] -> set_id = 1+((cfg[0]>>1)&7),
+  //                      set_upd=1, part_codec=0 (RAW) ; job_table = cfg[16..19]
+  //                      LE, stamp_addr = cfg[20..23] LE, gen = cfg[24]&3 ;
+  //                      rom_loader sur un modele SDRAM 64 Mo initialise a zero,
+  //                      puis spi_flash_derive (stamp_en=1, start_blank=0,
+  //                      snd01_en = sid!=4, pcmsrc_en=1, pcmsrc_1lane = sid>=4,
+  //                      pcmsrc_base = 0x1100000+3*(sid==2?0x600000:
+  //                      sid==3?0x800000:0x400000)) ; sortie = mem[0..end+0x300000)
+  //                      avec end = pcmsrc_base.
+  //   rom_loader.sv      scatter de chaque partie (modes l.92-135, formules
+  //                      l.606-633), tables par jeu (rdft l.260, rdft2 l.292,
+  //                      rfjet l.345, viprp1 l.400, senkyu l.432), bras
+  //                      set_upd des tails (rdft l.285-289, rdft2 l.334-342,
+  //                      rfjet l.389-397). Un flux plus court que la table
+  //                      laisse la fin a zero, un flux plus long reboucle sur
+  //                      la derniere partie (l.594, part_done l.695-700) :
+  //                      reproduit tel quel, le SHA du manifeste tranche.
+  //   spi_defs.vh:27-89  carte SDRAM (PRG 0, CHARS 0x240000, PCM 0x280000,
+  //                      SND01 0x480000, TILES 0x500000, SPRITES 0x1100000,
+  //                      PCMSRC = SPRITES + 3*chunk).
+  //   spi_flash_derive.sv jobs de 12 octets lus dans l'image programme
+  //                      (l.519-576), src 0xFFFFFFFF termine, src hors
+  //                      [0x200000,0x1400000) ou >16 jobs = err_badjob,
+  //                      payload a PCM+4.. (FLASH_START=4, FLASH_SIZE=0x200000
+  //                      l.155-156), stamp 4 octets ecrit en dernier a PCM+0
+  //                      (l.626-643), verbatim selon gen (l.353-356), avance
+  //                      fetcher + bank skip 2 Mo (l.333-345).
+  //   spi_snd_window.sv  fenetre source 386 (l.100-135), reduite ci-dessous en
+  //                      formules d'index directes (equivalentes : les groupes
+  //                      SDRAM lus sont alignes 8, tb.cpp:27).
+  //   spi_rom_decode.sv  BPE + DPCM (en-tete l.19-42, table l.216-245,
+  //                      expansion l.250-278) ; acc remis a zero a chaque job.
+  //
+  // finalizeSeibuSpiRom(bytes, info) -> Uint8Array(info.size) ou null.
+  // bytes = flux assemble par la recette du manifeste, info.config = les
+  // 50 hex du manifeste, info.size = taille finale du manifeste. Aucune
+  // verification SHA ici : l'appelant compare au manifeste avant ecriture,
+  // comme Builder.cs:49.
+
+  function seibuSpiConfig(info){
+    const hex = String((info && info.config) || "").toLowerCase();
+    if (!/^[0-9a-f]{50}$/.test(hex)) return null;
+    const cfg = new Uint8Array(25);
+    for (let i = 0; i < 25; i++) cfg[i] = parseInt(hex.substr(i * 2, 2), 16);
+    // tb.cpp:16 ; seuls les 5 mod bytes authentiques du manifeste sont
+    // acceptes (spi_defs.vh:107-112 : 0x11/13/15/17/19).
+    if (![0x11, 0x13, 0x15, 0x17, 0x19].includes(cfg[0])) return null;
+    const sid = 1 + ((cfg[0] >> 1) & 7); // 1 rdft, 2 rdft2, 3 rfjet, 4 viprp1, 5 senkyu
+    const u32 = o => (cfg[o] | (cfg[o + 1] << 8) | (cfg[o + 2] << 16) | (cfg[o + 3] << 24)) >>> 0;
+    return { cfg, sid, jobTable: u32(16), stampAddr: u32(20), gen: cfg[24] & 3 };
+  }
+
+  // Modes de scatter (rom_loader.sv:92-135). 32_W01/W23 et EEDEF ne servent
+  // a aucun des 5 jeux et ne sont pas portes.
+  const SEIBU_M = { LIN: 0, B32_0: 1, B32_1: 2, B32_2: 3, B32_3: 4,
+                    B24_0: 5, B24_1: 6, B24_2: 7, W24: 8, SPR: 9, SPRR: 10 };
+
+  // Tables de parties, bras set_upd=1 uniquement (tb.cpp:16).
+  // [base, taille, mode] dans l'ordre du flux de la recette.
+  function seibuSpiParts(sid){
+    const PRG = 0, CHARS = 0x240000, PCM = 0x280000, SND01 = 0x480000,
+          TILES = 0x500000, SPR = 0x1100000;
+    const PCMSRC = SPR + 3 * (sid === 2 ? 0x600000 : sid === 3 ? 0x800000 : 0x400000);
+    const M = SEIBU_M;
+    const prg32 = (base, size) => [[base, size, M.B32_0], [base, size, M.B32_1],
+                                   [base, size, M.B32_2], [base, size, M.B32_3]];
+    const spr3 = chunk => [[SPR, chunk, M.SPR], [SPR + 2, chunk, M.SPR], [SPR + 4, chunk, M.SPR]];
+    const spr3r = chunk => [[SPR, chunk, M.SPRR], [SPR + 2, chunk, M.SPRR], [SPR + 4, chunk, M.SPRR]];
+    const chars3 = order => order.map(m => [CHARS, 0x10000, m]);
+    switch (sid){
+      case 1: return [ // rdft, rom_loader.sv:261-289
+        ...prg32(PRG, 0x80000),
+        ...chars3([M.B24_0, M.B24_1, M.B24_2]),
+        [TILES, 0x200000, M.W24], [TILES, 0x100000, M.B24_2],
+        [TILES + 0x300000, 0x200000, M.W24], [TILES + 0x300000, 0x100000, M.B24_2],
+        ...spr3(0x400000),
+        [PCMSRC, 0x200000, M.LIN], [SND01, 0x80000, M.LIN], [PCM, 0x200000, M.LIN]];
+      case 2: return [ // rdft2, rom_loader.sv:313-342
+        ...prg32(PRG, 0x80000),
+        ...chars3([M.B24_1, M.B24_0, M.B24_2]),
+        [TILES, 0x400000, M.W24], [TILES, 0x200000, M.B24_2],
+        [TILES + 0x600000, 0x400000, M.W24], [TILES + 0x600000, 0x200000, M.B24_2],
+        ...spr3r(0x600000),
+        [PCMSRC, 0x200000, M.LIN], [SND01, 0x80000, M.LIN], [PCM, 0x200000, M.LIN]];
+      case 3: return [ // rfjet, rom_loader.sv:369-397
+        ...prg32(PRG, 0x80000),
+        ...chars3([M.B24_1, M.B24_0, M.B24_2]),
+        [TILES, 0x400000, M.W24], [TILES, 0x200000, M.B24_2],
+        [TILES + 0x600000, 0x200000, M.W24], [TILES + 0x600000, 0x100000, M.B24_2],
+        ...spr3r(0x800000),
+        [PCMSRC, 0x200000, M.LIN], [SND01, 0x80000, M.LIN], [PCM, 0x200000, M.LIN]];
+      case 4: return [ // viprp1, rom_loader.sv:414-430
+        ...prg32(PRG, 0x80000),
+        [CHARS, 0x20000, M.W24], [CHARS, 0x10000, M.B24_2],
+        [TILES, 0x200000, M.W24], [TILES, 0x100000, M.B24_2],
+        [TILES + 0x300000, 0x100000, M.W24], [TILES + 0x300000, 0x80000, M.B24_2],
+        ...spr3(0x400000),
+        [PCMSRC, 0x100000, M.LIN], [PCM, 0x200000, M.LIN]];
+      case 5: return [ // senkyu, rom_loader.sv:439-454 (partie 0 : 1 Mo de zeros)
+        [PRG, 0x100000, M.LIN],
+        ...prg32(PRG + 0x100000, 0x40000),
+        [CHARS, 0x20000, M.W24], [CHARS, 0x10000, M.B24_2],
+        [TILES, 0x200000, M.W24], [TILES, 0x100000, M.B24_2],
+        ...spr3(0x400000),
+        [PCMSRC, 0x100000, M.LIN], [SND01, 0x80000, M.LIN], [PCM, 0x200000, M.LIN]];
+    }
+    return null;
+  }
+
+  // Permutation sprite dans un groupe de 64 octets source (rom_loader.sv:
+  // 606-613) : dest = tile*192 + ((siv>>2)&15)*12 + ((siv>>1)&1)*6 + (siv&1),
+  // siv = i (SPR) ou i avec bits [5:2]=i[4:1], bit1=i[5] (SPRR, sprite_reorder).
+  const SEIBU_SPR_PERM = [false, true].map(reorder => {
+    const p = new Uint8Array(64);
+    for (let i = 0; i < 64; i++){
+      const siv = reorder ? ((i & ~63) | (((i >> 1) & 0xF) << 2) | (((i >> 5) & 1) << 1) | (i & 1)) : i;
+      p[i] = ((siv >> 2) & 15) * 12 + ((siv >> 1) & 1) * 6 + (siv & 1);
+    }
+    return p;
+  });
+
+  // Scatter des n premiers octets d'une partie (n <= taille de la partie ;
+  // n < taille seulement si le flux est tronque, les destinations des
+  // octets absents gardent leur valeur SDRAM).
+  function seibuSpiScatter(mem, src, srcOff, base, n, mode){
+    const M = SEIBU_M;
+    if (mode === M.LIN){ mem.set(src.subarray(srcOff, srcOff + n), base); return; }
+    if (mode >= M.B32_0 && mode <= M.B32_3){
+      const k = mode - M.B32_0;
+      for (let i = 0, d = base + k; i < n; i++, d += 4) mem[d] = src[srcOff + i];
+      return;
+    }
+    if (mode >= M.B24_0 && mode <= M.B24_2){
+      const k = mode - M.B24_0;
+      for (let i = 0, d = base + k; i < n; i++, d += 3) mem[d] = src[srcOff + i];
+      return;
+    }
+    if (mode === M.W24){ // dest groupe de 3 : [src impaire, src paire, (B24_2)]
+      for (let i = 0, d = base; i < n; i += 2, d += 3){
+        if (i + 1 < n) mem[d] = src[srcOff + i + 1];
+        mem[d + 1] = src[srcOff + i];
+      }
+      return;
+    }
+    // SPR / SPRR : paires d'octets contigues des deux cotes (dest paire),
+    // copie en u16 quand l'alignement le permet, sinon octet par octet.
+    const perm = SEIBU_SPR_PERM[mode === M.SPRR ? 1 : 0];
+    const tiles = n >> 6;
+    if ((src.byteOffset + srcOff) % 2 === 0 && base % 2 === 0 && mem.byteOffset % 2 === 0){
+      const s16 = new Uint16Array(src.buffer, src.byteOffset + srcOff, tiles * 32);
+      const m16 = new Uint16Array(mem.buffer, mem.byteOffset, mem.length >> 1);
+      const base16 = base >> 1;
+      for (let t = 0; t < tiles; t++){
+        const s = t * 32, d = base16 + t * 96;
+        for (let j = 0; j < 32; j++) m16[d + (perm[j * 2] >> 1)] = s16[s + j];
+      }
+    } else {
+      for (let t = 0; t < tiles; t++){
+        const s = srcOff + t * 64, d = base + t * 192;
+        for (let j = 0; j < 64; j++) mem[d + perm[j]] = src[s + j];
+      }
+    }
+    for (let j = tiles * 64; j < n; j++)
+      mem[base + (j >> 6) * 192 + perm[j & 63]] = src[srcOff + j];
+  }
+
+  // Octet source a l'adresse 386 esi (spi_flash_derive.sv:185-225 +
+  // spi_snd_window.sv:100-135, groupes alignes 8 donc index direct).
+  function seibuSpiSrcByte(mem, esi, sid, pcmsrcBase){
+    if ((esi >>> 23) === 0) return mem[esi & 0x1FFFFF]; // programme, masque 2 Mo
+    if (sid !== 4 && (esi >>> 21) === 0x009){ // sound1 : 0x1200000-0x13FFFFF
+      return (esi & 3) ? 0 : mem[0x480000 + ((esi >> 2) & 0x7FFFF)];
+    }
+    if ((esi >>> 24) === 0 && (esi & 0x800000) && (esi & 0x200000)){ // PCM source
+      if (sid >= 4){ // gen A, 1 lane : index bit19 = esi[22]
+        return (esi & 3) ? 0
+          : mem[pcmsrcBase + (((esi >> 22) & 1) << 19) + ((esi >> 2) & 0x7FFFF)];
+      }
+      // gen B, 2 lanes : index bit20 = esi[22], bits bas = esi[20:2] tasse
+      return (esi & 2) ? 0
+        : mem[pcmsrcBase + (((esi >> 22) & 1) << 20) + ((esi >> 1) & 0xFFFFE) + (esi & 1)];
+    }
+    return 0; // trou ROM_CONTINUE / hors fenetre : ERASE00
+  }
+
+  function finalizeSeibuSpiRom(bytes, info){
+    const conf = seibuSpiConfig(info);
+    if (!conf || !bytes || typeof bytes.length !== "number") return null;
+    const { sid, jobTable, stampAddr, gen } = conf;
+    const pcmsrcBase = 0x1100000 + 3 * (sid === 2 ? 0x600000 : sid === 3 ? 0x800000 : 0x400000);
+    const outSize = pcmsrcBase + 0x300000; // tb.cpp:32
+    if (info && info.size && info.size !== outSize) return null;
+    const mem = new Uint8Array(outSize); // SDRAM a zero, tb.cpp:9
+
+    // 1. rom_loader : scatter du flux, partie par partie.
+    const parts = seibuSpiParts(sid);
+    let off = 0;
+    for (let p = 0; off < bytes.length; p = Math.min(p + 1, parts.length - 1)){
+      const [base, size, mode] = parts[p];
+      const n = Math.min(size, bytes.length - off);
+      seibuSpiScatter(mem, bytes, off, base, n, mode);
+      off += n;
+    }
+
+    // 2. spi_flash_derive : jobs lus dans l'image programme.
+    const PCM = 0x280000, FLASH_SIZE = 0x200000;
+    let pos = 4, jobsDone = 0, job = jobTable;
+    for (;;){
+      let src = 0, len = 0, mode = 0, dec = 0;
+      for (let i = 0; i < 12; i++){
+        const b = seibuSpiSrcByte(mem, (job + i) >>> 0, sid, pcmsrcBase);
+        if (i < 4) src = (src | (b << (i * 8))) >>> 0;
+        else if (i < 8) len = (len | (b << ((i - 4) * 8))) >>> 0;
+        else if (i === 8) mode = b;
+        else if (i === 9) dec = b;
+      }
+      if (src === 0xFFFFFFFF) break; // fin de table, stamp ensuite
+      if (src < 0x200000 || src >= 0x1400000 || jobsDone >= 16) return null; // err_badjob
+      if (pos + len > FLASH_SIZE) return null; // err_overrun (ou flux BPE epuise)
+      const verbatim = gen === 1 ? true : gen === 0 ? false : dec !== 0;
+      let esi = src, produced = 0, fetches = 0;
+      const nextEsi = () => {
+        let step;
+        if (gen === 0) step = (esi + mode) >>> 0;
+        else if (mode === 0) step = (esi + 4) >>> 0;
+        else if (mode === 1 && ((esi + 1) & 1) === 0) step = (esi + 3) >>> 0;
+        else step = (esi + 1) >>> 0;
+        if (step >= 0x400000 && (step & 0x1FFFFF) === 0) step = (step + 0x200000) >>> 0;
+        return step;
+      };
+      const fetch = () => {
+        if (++fetches > 0x2000000) throw new Error("seibu fetch runaway");
+        const b = seibuSpiSrcByte(mem, esi, sid, pcmsrcBase);
+        esi = nextEsi();
+        return b;
+      };
+      try {
+        if (verbatim){
+          while (produced < len){ mem[PCM + pos++] = fetch(); produced++; }
+        } else {
+          // BPE + DPCM (spi_rom_decode.sv)
+          let acc = 0;
+          let nblocks = fetch() | (fetch() << 8);
+          const left = new Uint8Array(256), right = new Uint8Array(256);
+          const stack = new Uint8Array(256);
+          while (produced < len){
+            if (nblocks === 0) return null; // decodeur epuise avant len : l'auteur pend/echoue
+            nblocks--;
+            for (let i = 0; i < 256; i++){ left[i] = i; right[i] = 0; }
+            let ti = 0;
+            for (;;){
+              const count = fetch();
+              let rem;
+              if (count >= 0x80){ ti += count - 127; rem = 0; }
+              else rem = count;
+              if (ti >= 256) break;
+              for (;;){
+                const l = fetch();
+                if (l !== (ti & 0xFF)){
+                  const r = fetch();
+                  if (ti < 256){ left[ti] = l; right[ti] = r; }
+                }
+                ti++;
+                if (rem === 0) break;
+                rem--;
+              }
+              if (ti >= 256) break;
+              if (ti > 511) return null;
+            }
+            let bsize = (fetch() << 8) | fetch(); // BE
+            while (bsize > 0 && produced < len){
+              bsize--;
+              let sym = fetch(), sp = 0;
+              for (;;){
+                while (left[sym] !== sym){
+                  if (sp >= 256) return null;
+                  stack[sp++] = right[sym];
+                  sym = left[sym];
+                }
+                acc = (acc + sym) & 0xFF;
+                mem[PCM + pos++] = acc;
+                produced++;
+                if (produced >= len || sp === 0) break;
+                sym = stack[--sp];
+              }
+            }
+          }
+        }
+      } catch (e){ return null; }
+      jobsDone++;
+      job = (job + 12) >>> 0;
+    }
+
+    // 3. Stamp : 4 octets depuis stamp_addr, ecrits en dernier a PCM+0.
+    for (let i = 0; i < 4; i++)
+      mem[PCM + i] = seibuSpiSrcByte(mem, (stampAddr + i) >>> 0, sid, pcmsrcBase);
+
+    return mem;
   }
   // Cache des recettes : bazsetRecipe redecodait tout le builder
   // (latin1 + regex) a chaque appel, plusieurs fois par install.
@@ -13589,10 +13897,20 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     // pareil : SHA-256 final si le manifest le donne (sans header,
     // l'assemblage EST le fichier final ; avec header, finalize
     // verifie le SHA-256 apres ajout), payload_md5 si declare.
+    if (info && info.config && info.coreId === "bazset.SeibuSPI"){
+      L("Seibu SPI conversion (decrypt/rearrange)\u2026");
+      const assembledSize = res.bytes.length;
+      const converted = finalizeSeibuSpiRom(res.bytes, info);
+      if (!converted){
+        L(bazsetConfigRefusal(info, info.output || (main.set + ".rom"), assembledSize), "err");
+        return null;
+      }
+      res = { ...res, bytes: converted, seibuAssembledSize: assembledSize };
+    }
     if (info && info.sha256 && !info.header && !info.tail){
       const actual = await sha256hex(res.bytes);
       if (actual && actual !== info.sha256.toLowerCase()){
-        L(bazsetConfigRefusal(info, info.output || (main.set + ".rom"), res.bytes.length)
+        L(bazsetConfigRefusal(info, info.output || (main.set + ".rom"), res.seibuAssembledSize || res.bytes.length)
           || ("Assembled ROM does not match the recipe SHA-256 (" + actual + " vs " + info.sha256.toLowerCase() + ") — wrong MAME set variant?"), "err");
         return null;
       }
@@ -17861,7 +18179,8 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
           const cap = errCapture(L, true);
           // config (SeibuSPI) compris : conversion reelle tentee,
           // garde-fous taille + SHA-256 du manifeste ensuite.
-          let b = await convertFromMame({ ...main, set: cand.set }, cap.log, cand.info);
+          let b = await convertFromMame({ ...main, set: cand.set }, cap.log,
+            cand.info && cand.info.config ? { ...cand.info, coreId: core.coreId } : cand.info);
           if (b && (cand.info.header || cand.info.tail) && cand.info.size && b.length < cand.info.size){
             const fin = await finalizeBazsetRom(b, cand.info, cand.slot && cand.slot.md5);
             if (fin){
