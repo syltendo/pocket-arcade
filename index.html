@@ -3372,7 +3372,10 @@ function titleSet(r){
     const b = bucketOf(e);
     if (!b) continue;
     if (!(e.r.includes("Japan") || e.r.includes("Europe") || e.r.includes("UK") || e.r.includes("World") || e.r.includes("China") || e.r.includes("Korea") || e === usE)) continue;
-    const tsv = b === "jp" ? ' data-tsv="jp"' : b === "us" ? ' data-tsv="us"' : b === "eu" ? ' data-tsv="eu"' : "";
+    // World bucket too (Syl, 2026-12-31 — Block Hole under Quarth): a
+    // USA+World name buckets as world, and its title screen is the
+    // default tsnap, so the line must carry the hover like jp/us/eu.
+    const tsv = (b === "jp" || b === "us" || b === "eu" || b === "world") ? ` data-tsv="${b}"` : "";
     altLines.push({ b, html: `<div class="ports"${tsv}>${entryFlags(e)} ${esc(e.t)}</div>` });
   }
   const MIXRANK = { us: 0, world: 1, eu: 2, jp: 3, cn: 4, kr: 5 };
@@ -3408,7 +3411,7 @@ function titleSet(r){
       let b = slotKey, flag = flagSvg(slotKey);
       const srcE = t === r.west ? null : srcOf(t);
       if (srcE) { flag = entryFlags(srcE) || flag; b = bucketOf(srcE) || b; }
-      const tsv = b === "jp" ? ' data-tsv="jp"' : b === "us" ? ' data-tsv="us"' : b === "eu" ? ' data-tsv="eu"' : "";
+      const tsv = (b === "jp" || b === "us" || b === "eu" || b === "world") ? ` data-tsv="${b}"` : "";
       const html = ((t === r.west && r.west_console) || (t === r.title && r.title_console))
         ? `<div class="ports"${tsv}><span class="westcon" data-tip="${esc(westTip(r))}">${esc(t)}</span></div>`
         : `<div class="ports"${tsv}>${flag} ${esc(t)}</div>`;
@@ -6626,7 +6629,7 @@ document.addEventListener("DOMContentLoaded", () => {
       if (!line || line.contains(e.relatedTarget)) return;
       const r = LB_LIST[LB_IDX], it = LB_MEDIA[LB_MI];
       if (!r || !it || it.t !== "img" || it.tab !== "Title Screen") return;
-      const f = line.dataset.tsv === "jp" ? (r.tsnap_jp || r.tsnap) : line.dataset.tsv === "eu" ? (r.tsnap_eu || r.tsnap) : (r.tsnap_us || r.tsnap);
+      const f = line.dataset.tsv === "world" ? (r.tsnap || r.tsnap_us || r.tsnap_eu || r.tsnap_jp) : line.dataset.tsv === "jp" ? (r.tsnap_jp || r.tsnap) : line.dataset.tsv === "eu" ? (r.tsnap_eu || r.tsnap) : (r.tsnap_us || r.tsnap);
       if (!f) return;
       const lb = $("lb-img"), target = snapUrl(f);
       if (lb.getAttribute("src") === target) return;
@@ -8612,7 +8615,7 @@ refreshCardUI();
 // until corrections load (2026-12-20).
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2026-12-31 11:46";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2026-12-31 12:06";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
 // The version used to live only in the Games table Screenshot header:
 // invisible in the Cores view, in grid mode, and with the Screenshot
 // column hidden (Syl, 2026-12-16: "je vois plus le numéro de version").
@@ -9614,7 +9617,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       const img0 = tr.querySelector("img.snap");
       if (img0) {
         const r0 = LB_LIST[+img0.dataset.lbi];
-        if (r0 && !matureMediaHidden(r0)) for (const f of [r0.tsnap_jp, r0.tsnap_us, r0.tsnap_eu]) {
+        if (r0 && !matureMediaHidden(r0)) for (const f of [r0.tsnap, r0.tsnap_jp, r0.tsnap_us, r0.tsnap_eu]) {
           if (f && !_tsPre.has(f)) { _tsPre.add(f); const p = new Image(); p.src = snapUrl(f); }
         }
       }
@@ -9627,7 +9630,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     if (!img) return;
     const r = LB_LIST[+img.dataset.lbi];
     if (matureMediaHidden(r)) return;
-    const f = r && (line.dataset.tsv === "jp" ? (r.tsnap_jp || r.tsnap) : line.dataset.tsv === "eu" ? (r.tsnap_eu || r.tsnap) : (r.tsnap_us || r.tsnap));
+    const f = r && (line.dataset.tsv === "world" ? (r.tsnap || r.tsnap_us || r.tsnap_eu || r.tsnap_jp) : line.dataset.tsv === "jp" ? (r.tsnap_jp || r.tsnap) : line.dataset.tsv === "eu" ? (r.tsnap_eu || r.tsnap) : (r.tsnap_us || r.tsnap));
     if (!f) return;
     const target = snapUrl(f);
     if (img.getAttribute("src") === target) return;
