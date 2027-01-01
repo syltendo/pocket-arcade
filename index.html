@@ -8615,7 +8615,7 @@ refreshCardUI();
 // until corrections load (2026-12-20).
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2027-01-01 05:54";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2027-01-01 07:02";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
 // The version used to live only in the Games table Screenshot header:
 // invisible in the Cores view, in grid mode, and with the Screenshot
 // column hidden (Syl, 2026-12-16: "je vois plus le numéro de version").
@@ -13186,7 +13186,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     "nulliocaesar.ATetris": "https://raw.githubusercontent.com/nulliocaesar/ATetris-Pocket/main/pkg/rom-recipes/xml/",
     "danimanx.KillerInstinct": { base: "https://raw.githubusercontent.com/DanimanX/LittleInstinct/master/apf/Assets/killerinstinct/danimanx.KillerInstinct/", files: { kinst: "Killer Instinct (v1.5d).mra", kinst2: "Killer Instinct 2 (v1.4).mra" } },
     "littleinstinct.KillerInstinct": { base: "https://raw.githubusercontent.com/DanimanX/LittleInstinct/master/apf/Assets/killerinstinct/danimanx.KillerInstinct/", files: { kinst: "Killer Instinct (v1.5d).mra", kinst2: "Killer Instinct 2 (v1.4).mra" } },
-    "bazset.GalsPanicII": { base: "https://raw.githubusercontent.com/bazset/OpenFPGA_BAZSET/main/Gals_Panic_II/mra/", files: { galpani2: "Gals Panic II (Asia).mra", galpani2e: "Gals Panic II (English).mra" }, expect: { galpani2: [44040200, null], galpani2e: [44040200, null] } },
+    "bazset.GalsPanicII": { base: "https://raw.githubusercontent.com/bazset/OpenFPGA_BAZSET/main/Gals_Panic_II/mra/", files: { galpani2: "Gals Panic II (Asia).mra", galpani2e: "Gals Panic II (English).mra" }, expect: { galpani2: [44040200, "a6635e316d5a21bbb8d3fcff8f6021fdb4253ba41a85465e24c161600f6b2846"], galpani2e: [44040200, "a4dd89e6bde5815949ad2cd896a3538e34e6e8c22e6a94fbb61c070146b737cf"] } },
     "obsidian.AsteroidsDeluxe": { base: "https://raw.githubusercontent.com/obsidian-dot-dev/openFPGA-asteroidsdeluxe/main/mra/", files: { astdelux: "Asteroids Deluxe.mra" } },
     "obsidian.Bagman": { base: "https://raw.githubusercontent.com/obsidian-dot-dev/openFPGA-Bagman/main/mra/", files: { bagman: "Bagman.mra", botanic: "Botanic (English, Spanish, Set 1).mra", pickin: "Pickin'.mra", squaitsa: "Squash.mra", sbagman: "Super Bagman.mra" } },
     "obsidian.Defender": { base: "https://raw.githubusercontent.com/obsidian-dot-dev/openFPGA-Defender/main/mra/", files: { colony7: "Colony 7 (Set 1).mra", defender: "Defender (Red Label).mra", jin: "Jin.mra", mayday: "Mayday (Set 1).mra" } },
@@ -19023,14 +19023,19 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     return (v && v.set) || (v && v === (g.versions || [])[0] ? g.set : null) || null;
   }
   // ROM nommee par le titre exact : Galaxian Hardware (toutes ses
-  // variantes) et variantes principales set:null dont le builder
-  // auteur produit "<titre>.rom" (Rally2). Meme identite pour
-  // detection, popup variantes et Remove.
+  // variantes), Gals Panic II (jsonless, titre exact auteur dans
+  // common/ alors que les variantes portent un set) et variantes
+  // principales set:null dont le builder auteur produit
+  // "<titre>.rom" (Rally2). Meme identite pour detection, popup
+  // variantes et Remove : sans GalsPanicII ici, la ROM ecrite
+  // n'etait jamais reconnue installee et Remove la laissait
+  // (Syl, 2027-01-01).
   function titleRomNames(g, versions){
     const galaxian = (g.platforms || []).some(p => String(p).includes("GalaxianHardware"));
     const expro02 = (g.platforms || []).some(p => String(p).includes("EXPRO02"));
+    const galsPanicII = (g.platforms || []).some(p => String(p).includes("GalsPanicII"));
     return [...new Set((versions || g.versions || [])
-      .filter(v => v && v.title && (galaxian || expro02 || !v.set))
+      .filter(v => v && v.title && (galaxian || expro02 || galsPanicII || !v.set))
       .map(v => v.title + (expro02 ? ".bin" : ".rom")))];
   }
   function gameSets(g){
