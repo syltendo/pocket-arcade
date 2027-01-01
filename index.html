@@ -7833,8 +7833,32 @@ function cardImgSrc(pid, m){
   // du core frere du meme jeu plutot qu'un blanc (Syl, 2026-12-16).
   const fallback = { jtbombjack: "bombjack.png", jtnemsis: "gradius.png" }[pid];
   const key = ((m && m.img) || (pid + ".png")).replace(/\.png$/i, "").toLowerCase();
-  const alias = { neomillie: "ng", neogeo: "ng" }[key];
-  return CARD_BIN_IMGS[key] || CARD_BIN_IMGS[pid] || (alias && CARD_BIN_IMGS[alias]) || ("pimgs/" + encodeURIComponent((m && m.img) || fallback || "blank.png"));
+  // L'image de la carte gagne partout, tableau/grille comme page
+  // core : elle est indexee par le vrai platform_id
+  // (Platforms/_images/<platform_id>.bin, cores.json cs[].p), pas
+  // par le pid catalogue ni par le nom de l'image catalogue. Sans
+  // cs[].p en tete, Toaplan V1 (pid "toaplan v1", img truxton2.png
+  // empruntee) montrait la banniere Tatsujin du catalogue dans le
+  // tableau alors que sa page montrait toaplan1.bin de la carte
+  // (Syl, 2027-01-01) ; 102 entrees ont ainsi un platform_id reel
+  // different du pid et du nom d'image. Le nom d'image reste en
+  // repli pour les cores beta/injects sans cs[].p dont l'image
+  // empruntee designe le core frere (cps1netlist -> jtcps1), et
+  // l'entree catalogue de cette image fournit aussi son
+  // platform_id reel (toaplan2beta -> "toaplan v2" -> toaplan2).
+  const realPids = meta => {
+    const out = [];
+    for (const c of (meta && meta.cs) || []) for (const p of c.p || []){
+      const k = String(p).toLowerCase();
+      if (k && !out.includes(k)) out.push(k);
+    }
+    return out;
+  };
+  const imgEntry = (typeof CORES !== "undefined" && CORES && CORES[key]) || null;
+  const candidates = [...realPids(m), String(pid).toLowerCase(), key,
+    ...realPids(imgEntry), { neomillie: "ng", neogeo: "ng" }[key]];
+  for (const k of candidates) if (k && CARD_BIN_IMGS[k]) return CARD_BIN_IMGS[k];
+  return ("pimgs/" + encodeURIComponent((m && m.img) || fallback || "blank.png"));
 }
 loadCardImgs();
 let CARDSET = new Set(CARD && CARD.games ? CARD.games : []);
@@ -8615,7 +8639,7 @@ refreshCardUI();
 // until corrections load (2026-12-20).
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2027-01-01 07:02";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2027-01-01 11:45";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
 // The version used to live only in the Games table Screenshot header:
 // invisible in the Cores view, in grid mode, and with the Screenshot
 // column hidden (Syl, 2026-12-16: "je vois plus le numéro de version").
