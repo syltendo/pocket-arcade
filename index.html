@@ -7222,7 +7222,10 @@ const normTitle = s => s.toLowerCase().replace(/\s*\([^)]*\)\s*$/g, "").replace(
 const KEY_ALIASES = {"title:samurai shodown v perfect": "samsh5pf",
   "title:samurai shodown v special final edition": "samsh5fe",
   "title:space race": "spacerace",
-  "title:dodonpachi daioujou blue label arrange": "title:dodonpachi dai ou jou blue label arrange"};
+  "title:dodonpachi daioujou blue label arrange": "title:dodonpachi dai ou jou blue label arrange",
+  // Labyrinth Runner (labyrunrf) merged into Trick Trap (tricktrp)
+  // 2027-01-01: Admin correction and lists follow the merged fiche.
+  "labyrunrf": "tricktrp"};
 const canonKey = k => KEY_ALIASES[k] || k;
 // _basekey is stamped from the pristine games.json record before any
 // override is applied, so an Admin title correction can never move
@@ -8639,7 +8642,7 @@ refreshCardUI();
 // until corrections load (2026-12-20).
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2027-01-01 11:45";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2027-01-01 12:07";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
 // The version used to live only in the Games table Screenshot header:
 // invisible in the Cores view, in grid mode, and with the Screenshot
 // column hidden (Syl, 2026-12-16: "je vois plus le numéro de version").
