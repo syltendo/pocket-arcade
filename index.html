@@ -8615,7 +8615,7 @@ refreshCardUI();
 // until corrections load (2026-12-20).
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2027-01-01 01:05";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2027-01-01 04:22";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
 // The version used to live only in the Games table Screenshot header:
 // invisible in the Cores view, in grid mode, and with the Screenshot
 // column hidden (Syl, 2026-12-16: "je vois plus le numéro de version").
@@ -11947,13 +11947,17 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
   // cores recents livrent les .mra a cote des instances, et le
   // builder vit a cote du zip dans le repo auteur, nomme
   // BAZSET_<stem du zip sans _Pocket>_ROM_Builder.exe (verifie sur
-  // les 76 cores bazset du catalogue le 2026-12-31 : 56 builders
-  // freres, dont SeibuSPI). On ne le recupere que si ni recette
-  // embarquee ni .mra de release ni recette distante connue ne
-  // couvrent le jeu : sinon le chemin actuel ne change pas, et on
-  // ne telecharge jamais les gros builders PyInstaller (CPS3,
-  // DragonGun, LockedNLoaded, GalaxianHardware, > 10 Mo, manifeste
-  // compresse illisible ici de toute facon).
+  // les 80 cores bazset du catalogue le 2027-01-01 : 60 builders
+  // freres, 56 lisibles <= 4 Mo, mediane 87 Ko, cache de session).
+  // On le recupere a chaque install bazset, MRA de release ou non
+  // (force) : son manifeste porte la taille et le SHA-256 finaux
+  // de la ROM, seuls gardes qui prouvent la ROM deja sur la carte
+  // ou prete dans la bibliotheque. Sans lui, le chemin MRA de
+  // release ne controle que size_maximum et Repair gardait une
+  // ROM fausse de la bonne taille (Xexex ecran noir, 2027-01-01).
+  // Les gros builders PyInstaller (CPS3, DragonGun, LockedNLoaded,
+  // GalaxianHardware, > 10 Mo, manifeste compresse illisible ici
+  // de toute facon) ne sont jamais telecharges.
   const BAZSET_SIBLING_CACHE = new Map(); // url -> Uint8Array (session)
   const BAZSET_SIBLING_TRIED = new WeakSet(); // un essai par install
   function bazsetSiblingBuilderUrl(core){
@@ -13127,7 +13131,15 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     for (const k of cands){
       const text = new TextDecoder().decode(files.get(k));
       const low = text.toLowerCase();
-      if (main.set && (low.includes("<setname>" + main.set.toLowerCase() + "</setname>") || low.includes(main.set.toLowerCase() + ".zip"))) return text;
+      // Le set doit etre le setname de la recette ou sa premiere
+      // archive : un clone declare zip="clone.zip|parent.zip", et
+      // chercher parent.zip n'importe ou rendait la recette du
+      // clone pour le parent (Orius pour Xexex EAA), ROM d'une
+      // autre region ecrite sous le nom du parent.
+      const setLow = (main.set || "").toLowerCase();
+      if (setLow && (low.includes("<setname>" + setLow + "</setname>")
+          || low.includes('zip="' + setLow + '.zip"')
+          || low.includes('zip="' + setLow + '.zip|'))) return text;
     }
     // Un seul MRA dans la release : ne le prendre que si le jeu n'a
     // qu'une version, sinon on assemblerait la ROM principale sous
@@ -17662,7 +17674,9 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     // exact auteur dans common/, pas <set>.rom (README du zip).
     if (core.coreId === "bazset.GalsPanicII" && main.title) romName = main.title + ".rom";
     if (core.coreId.startsWith("bazset.") && core.coreId !== "bazset.EXPRO02" && main.title){
-      await ensureBazsetSiblingBuilder(files, core, romName, main, g, L);
+      // force : manifeste auteur requis meme si une MRA de release
+      // couvre le jeu (taille + SHA-256 finaux, voir plus bas).
+      await ensureBazsetSiblingBuilder(files, core, romName, main, g, L, true);
       // Instances bazset au titre exact (2026-12-29 : Asuka, Blood
       // Warrior, Bonze Adventure, Galaxian Hardware, Rally2, CPS3) :
       // le slot de l'instance auteur nomme la ROM par le titre
@@ -18007,6 +18021,27 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
         if (Array.isArray(cfg) && Number.isInteger(cfg[1]) && cfg[1] > 0)
           expect = { ...(expect || {}), sizeExact: cfg[1], sizeMax: cfg[1] };
       } catch (e) {}
+    }
+    // bazset : le manifeste du builder auteur fait foi pour la
+    // taille et le SHA-256 finaux de la ROM. Sans ceci, expect ne
+    // portait que le size_maximum du data.json : une ROM deja sur
+    // la carte ou prete dans la bibliotheque, de la bonne taille
+    // mais fausse (autre variante, autre layout), etait gardee
+    // telle quelle par Repair et le jeu lancait un ecran noir
+    // sans message (Xexex, 2027-01-01). Avec le SHA du manifeste,
+    // la ROM fausse est nommee et remplacee par une conversion
+    // verifiee. Les cores a packing special (GalaxianHardware,
+    // UPL, MeikyuJima, EXPRO02) gardent leurs gardes propres ;
+    // Seta ne publie pas de SHA final (sha256 null), la taille
+    // exacte reste controlee.
+    if (core.coreId.startsWith("bazset.")
+        && !["bazset.EXPRO02", "bazset.GalaxianHardware", "bazset.UPLArcade", "bazset.MeikyuJima"].includes(core.coreId)){
+      const bzInfo = bazsetRecipe(files, romName);
+      if (bzInfo && (bzInfo.size || bzInfo.sha256))
+        expect = { ...(expect || {}),
+          sizeExact: bzInfo.size || (expect && expect.sizeExact) || null,
+          sizeMax: bzInfo.size || (expect && expect.sizeMax) || null,
+          sha256: bzInfo.sha256 || (expect && expect.sha256) || null };
     }
     const slotParams = coreSlot ? (typeof coreSlot.parameters === "string" ? parseInt(coreSlot.parameters, 16) : coreSlot.parameters) : null;
     const coreSpecific = slotParams != null && !isNaN(slotParams) ? !!(slotParams & 2)
@@ -18487,14 +18522,23 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
         if (!bytes && !candidates[0].info.config){
           // Le manifeste builder peut ne nommer qu'une archive
           // (Rally2 : gtmr2.zip) alors que la recette MRA auteur
-          // accepte aussi le clone split (gtmr2a.zip). Repli exact
-          // seulement, erreurs tenues comme les candidates bazset.
+          // accepte aussi le clone split (gtmr2a.zip), ou la recette
+          // du manifeste peut decrire un assemblage amont que la
+          // MRA de release assemble deja en forme finale. Repli
+          // MRA de release puis distante, seulement si le resultat
+          // passe la taille et le SHA-256 du manifeste : sinon
+          // refus propre, jamais une ROM non prouvee ecrite.
+          const fallbackRecipes = [];
+          const relRecipe = releaseMra(files, main, g);
+          if (relRecipe) fallbackRecipes.push(relRecipe);
           const remoteRecipe = await remoteMra(core.coreId,
             { ...main, romStem: (romName || "").replace(/\.[^.]+$/, "").toLowerCase() }, g);
-          if (remoteRecipe){
+          if (remoteRecipe && remoteRecipe !== relRecipe) fallbackRecipes.push(remoteRecipe);
+          for (const fallbackRecipe of fallbackRecipes){
+            if (bytes) break;
             L("Trying the core author's MRA recipe instead…");
             const cap = errCapture(L, true);
-            let b = await convertFromMame(main, cap.log, { recipe: remoteRecipe });
+            let b = await convertFromMame(main, cap.log, { recipe: fallbackRecipe });
             const info = candidates[0].info;
             if (b && info.size && b.length !== info.size){
               cap.log("Assembled ROM size mismatch for " + romName + ": the core author's recipe expects " + info.size.toLocaleString("en-US") + " bytes, got " + b.length.toLocaleString("en-US") + " — not written.", "err");
@@ -18520,7 +18564,9 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
             destParts[destParts.length - 1] = chosen.rom;
             destName = chosen.rom;
             expect = { sizeExact: chosen.info.size || apfSize(chosen.slot && chosen.slot.size) || null,
-                       sizeMax: expect && expect.sizeMax, md5: (chosen.slot && chosen.slot.md5) || null };
+                       sizeMax: chosen.info.size || (expect && expect.sizeMax),
+                       sha256: chosen.info.sha256 || null,
+                       md5: (chosen.slot && chosen.slot.md5) || null };
             L("Installing the " + chosen.set + " variant (" + jsonName + ").", "ok");
           }
           if (prog) prog.update(null, "Writing " + romName + "…");
