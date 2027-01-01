@@ -8615,7 +8615,7 @@ refreshCardUI();
 // until corrections load (2026-12-20).
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2027-01-01 00:57";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2027-01-01 01:05";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
 // The version used to live only in the Games table Screenshot header:
 // invisible in the Cores view, in grid mode, and with the Screenshot
 // column hidden (Syl, 2026-12-16: "je vois plus le numéro de version").
@@ -16358,6 +16358,11 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
           main.set === "vformula" ? "vr" : null, sibling];
         const idx = await zipEntriesForSets(zipSets, L, prog);
         if (!idx.found.length) return null;
+        // Zips searched but absent from the library (e.g. the
+        // sibling set): named in the error, so the search is
+        // visible instead of looking like it never happened.
+        const absentZips = [...new Set(zipSets.filter(Boolean))]
+          .map(s => s + ".zip").filter(z => !idx.found.includes(z));
         const img = new Uint8Array(0x2C00000).fill(0xFF);
         const missing = [], missingCrcs = [];
         for (const e of man.entries){
@@ -16389,13 +16394,20 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
           // c5ddb8fc, two wrong bits) that the author refuses,
           // because the Wing War machine gun then does no damage.
           // Name the real problem instead of a bare "missing".
-          if (missingCrcs.includes("6a21f304") && idx.byCrc.has("c5ddb8fc"))
+          const namedTgp = idx.byName.get("315-5711.bin");
+          const namedTgpCrc = namedTgp ? crc32hex(namedTgp) : null;
+          if (missingCrcs.includes("6a21f304")
+              && (idx.byCrc.has("c5ddb8fc") || (namedTgpCrc && namedTgpCrc !== "6a21f304")))
             throw new Error("your 315-5711.bin is the faulty dump from MAME sets "
-              + "up to 0.288 (CRC32 c5ddb8fc, two wrong bits) — the core author "
+              + "up to 0.288 (CRC32 " + (namedTgpCrc || "c5ddb8fc")
+              + (namedTgpCrc && namedTgpCrc !== "c5ddb8fc" ? "" : ", two wrong bits")
+              + ") — the core author "
               + "refuses it because the Wing War machine gun would do no damage. "
               + "Update wingwar.zip and swa.zip to the MAME 0.289 or newer sets "
               + "(315-5711.bin CRC32 6a21f304) and retry. Nothing was installed.");
           throw new Error("missing " + missing.slice(0, 6).join(", ") + " in " + idx.found.join(" + ")
+            + (absentZips.length
+              ? " (also looked for " + absentZips.join(", ") + " — not in your library)" : "")
             + (missingCrcs.includes("6a21f304")
               ? ". Note: 315-5711.bin must come from the MAME 0.289 or newer "
                 + "wingwar.zip / swa.zip (CRC32 6a21f304); older sets carry a faulty dump."
