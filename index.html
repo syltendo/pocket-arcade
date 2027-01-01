@@ -322,6 +322,7 @@
   .b-brew{background:#45c8dc;color:#05303a}
   .b-proto{background:var(--hl);color:var(--hl-text)}
   .b-mature{background:#c92a2a;color:#fff}
+  .b-enhanced{background:var(--accent);color:#fff}
   .b-savestates{background:transparent;border:1px solid var(--ok);color:var(--ok)}
   .b-update{background:transparent;border:1px solid var(--accent);color:var(--accent);white-space:normal;line-height:1.35}
   .update-badge-slot:empty{display:none}
@@ -3186,6 +3187,7 @@ function ensureAbout(){
       <p>Sign in to build your own lists and sync them across devices.</p>
       <h3>Managing your SD card</h3>
       <p>In Chrome or Edge, you can also manage your card right from this site: pick your SD card in the sidebar to see what is already on it, then install or remove cores and games, update cores, organize games into genre folders, and change platform images. Games install from your own ROM library \u2013 no ROMs are provided, but your MAME sets are converted for you, locally in your browser. This feature is experimental: keep a backup of your card.</p>
+      <p>Games carrying an <strong>ENHANCED</strong> badge also have a curated quality-of-life entry in <a href="https://github.com/syltendo/openfpga-enhanced" target="_blank" rel="noopener">openFPGA Enhanced</a>, shown in their Manage popup; ready entries install from your own ROM set, prototypes are marked as such.</p>
       <p>Game data comes from the openFPGA Library and MAME; Pocket Arcade is refreshed as new cores are released.</p>
       <p class="about-suggest"><a href="https://github.com/syltendo/pocket-arcade/issues/new?template=suggestion.yml" target="_blank" rel="noopener">Suggest an improvement</a> \u2013 a missing game, wrong data, or an idea for the site.</p>
     </div>
@@ -3504,11 +3506,57 @@ function playersHtml(r){
 }
 // Badges de nature (Syl, 2026-12-17) : meme rendu tableau, grille
 // et lightbox, a droite du titre.
+
+// openFPGA Enhanced (Syl, 2027-01-01): his curated collection of
+// quality-of-life JSON and Enhanced MRA entries, public repo
+// github.com/syltendo/openfpga-enhanced, no ROMs. One entry per
+// game, shown on the game fiche with an ENHANCED badge and in the
+// Manage popup under its own heading, distinct from the stock
+// variants. Only an entry whose files are ready is installable
+// from here; planned and draft prototypes are named honestly and
+// cannot be installed. Status mirrors the repo manifests, so
+// update this table when an entry changes state there.
+const ENHANCED_REPO = "https://github.com/syltendo/openfpga-enhanced";
+const ENHANCED_ENTRIES = {
+  vulcan: { name: "Vulcan Venture Enhanced", status: "Hardware retest pending",
+    installable: true, pid: "jttwin16", coreId: "jotego.jttwin16",
+    coreLabel: "Jotego jttwin16", zip: "vulcan.zip",
+    romName: "gradius2-enhanced-vulcan.rom",
+    blurb: "Free Play, Konami Code, Hitbox, Weapon Assist, Start Stage and Loop, Start/Pause. One version, based on Vulcan Venture (new).",
+    repoPath: "games/jotego.jttwin16/gradius-enhanced",
+    files: [
+      "Assets/jttwin16/jotego.jttwin16/_enhanced/Vulcan Venture Enhanced.json",
+      "Assets/jttwin16/jotego.jttwin16/_enhanced/Vulcan Venture Enhanced.mra",
+      "Presets/jotego.jttwin16/Interact/jttwin16/jotego.jttwin16/_enhanced/Vulcan Venture Enhanced.json",
+    ] },
+  gng: { name: "Ghosts'n Goblins Enhanced", status: "Planned prototype",
+    installable: false, pid: "jtgng", coreId: "jotego.jtgng",
+    coreLabel: "Jotego jtgng",
+    blurb: "Design only: Free Play, Difficulty, Start Stage and Loop, Weapon and Armor choice, Invincibility. Nothing built or installable yet.",
+    repoPath: "games/jotego.jtgng/ghosts-n-goblins-enhanced" },
+  ghouls: { name: "Ghouls'n Ghosts Enhanced", status: "Planned prototype",
+    installable: false, pid: "jtcps1", coreId: "jotego.jtcps1",
+    coreLabel: "Jotego jtcps1",
+    blurb: "Design only, World version as the planned base: Free Play, Start Stage and Loop, Weapon and Armor choice, Invincibility. Nothing built or installable yet.",
+    repoPath: "games/jotego.jtcps1/ghouls-n-ghosts-enhanced" },
+  xexex: { name: "Xexex Enhanced", status: "Draft prototype",
+    installable: false, pid: "xexex", coreId: "bazset.Xexex",
+    coreLabel: "bazset Xexex",
+    blurb: "Japanese version with baked Free Play, difficulty, 5 Ships, Start Stage and Loop 2 variants. Hardware test pending, not installable yet.",
+    repoPath: "games/bazset.xexex/xexex-enhanced" },
+  parodius: { name: "Parodius Da! Enhanced", status: "Draft prototype",
+    installable: false, pid: "jtparoda", coreId: "jotego.jtparoda",
+    coreLabel: "Jotego jtparoda",
+    blurb: "World version with Free Play, Rank and Bell Stock settings planned. Program patch still pending, not installable yet.",
+    repoPath: "games/jotego.jtparoda/parodius-da-enhanced" },
+};
+function enhancedOf(r){ return r ? (ENHANCED_ENTRIES[r.set] || null) : null; }
 function kindBadgesHtml(r){
   return (r.hack ? ' <span class="badge b-hack">HACK</span>'
     : r.brew ? ' <span class="badge b-brew">HOMEBREW</span>' : "")
     + (r.proto ? ' <span class="badge b-proto">PROTO</span>' : "")
-    + (r.mature ? ' <span class="badge b-mature">MATURE</span>' : "");
+    + (r.mature ? ' <span class="badge b-mature">MATURE</span>' : "")
+    + (enhancedOf(r) ? ' <span class="badge b-enhanced" title="' + esc(enhancedOf(r).name + " — " + enhancedOf(r).status) + '">ENHANCED</span>' : "");
 }
 function cardHtml(r){
   const ts = titleSet(r);
@@ -8642,7 +8690,7 @@ refreshCardUI();
 // until corrections load (2026-12-20).
 // Design: ADMIN_PROPOSAL.md. Writing requires an "admins" row (RLS).
 let IS_ADMIN = false, ADMIN_MODE = false;
-const SITE_VERSION = "2027-01-01 12:07";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
+const SITE_VERSION = "2027-01-01 12:38";   // bump at each deploy; shown to admins only, beside the Statistics button, so Syl can tell whether Pages cache served the new code
 // The version used to live only in the Games table Screenshot header:
 // invisible in the Cores view, in grid mode, and with the Screenshot
 // column hidden (Syl, 2026-12-16: "je vois plus le numéro de version").
@@ -8900,8 +8948,10 @@ function applyOverrideNotes(){
   }
 }
 function rebuildSearch(r){
+  const _enh = enhancedOf(r);
   r._q = normSearch([r.title, r.set || "", ...r.regional.map(e => e.t), ...(r.west ? [r.west] : []),
     ...Object.values(r.ports_aka || {}), ...(r.series || []),
+    ...(_enh ? ["enhanced", _enh.name] : []),
     ...r.versions.flatMap(v => [v.set || "", v.title])].join(" "));
   r._qt = new Set(r._q.split(/[^a-z0-9]+/).filter(Boolean));
   r._qc = [r.title, r.set || "", ...r.regional.map(e => e.t), ...(r.west ? [r.west] : []),
@@ -9568,6 +9618,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
     _q: normSearch([r.title, r.set||"", ...r.regional.map(e => e.t), ...(r.west ? [r.west] : []),
                     ...Object.values(r.ports_aka || {}),
                     ...(r.series || []),
+                    ...(enhancedOf(r) ? ["enhanced", enhancedOf(r).name] : []),
                     ...r.versions.flatMap(v => [v.set||"", v.title])].join(" "))}));
   DATA_ALL.forEach(r => { r._qt = new Set(r._q.split(/[^a-z0-9]+/).filter(Boolean));
     r._qc = [r.title, r.set||"", ...r.regional.map(e => e.t), ...(r.west ? [r.west] : []),
@@ -20504,7 +20555,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       const choose = mode => {
         const selected = selectedStates()
           .filter(state => mode !== "remove" || state.installed);
-        finish({ mode, selected });
+        finish({ mode, selected, enhanced: !!enhSel[mode] });
         pop.dismiss();
       };
       backBtn.addEventListener("click", renderCoreStep);
@@ -20711,12 +20762,12 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       return { v, installed, path, alt, pid: matchedPid, coreId: matchedCoreId };
     });
   }
-  function chooseVersions(g, states, scopePid){
+  function chooseVersions(g, states, scopePid, enhState){
     return new Promise(resolve => {
       let settled = false;
       const single = states.length === 1;
       const coreOnly = states.some(x => x.coreOnly);
-      const anyInstalled = states.some(x => x.installed);
+      const anyInstalled = states.some(x => x.installed) || !!(enhState && enhState.installed);
       const finish = value => { if (!settled){ settled = true; resolve(value); } };
       const scopeAssoc = (scopePid && typeof COREVIEW !== "undefined" && COREVIEW
         && typeof corePageAssocOf === "function") ? corePageAssocOf(g) : null;
@@ -20748,11 +20799,18 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
         remove: new Set(),
       };
       const modeSwitch = installModeSwitch(anyInstalled && !coreOnly, () => sync());
+      // Enhanced entry (Syl, 2027-01-01): its own section in this
+      // popup, one checkbox per mode like the variants, only when
+      // the entry is ready; a prototype row is shown disabled with
+      // its status and can never be checked.
+      const enh = (enhState && enhState.entry) || null;
+      const enhSel = { install: false, remove: false };
+      let enhCb = null, enhLab = null;
       const selectedBoxes = () => single ? boxes
         : boxes.filter(x => selection[modeSwitch.mode].has(x.v));
       const sync = () => {
         const mode = modeSwitch.mode;
-        const n = selectedBoxes().length;
+        const n = selectedBoxes().length + (enhSel[mode] ? 1 : 0);
         go.textContent = single
           ? "Confirm " + mode
           : "Confirm " + mode + (n ? " (" + n + ")" : "");
@@ -20762,6 +20820,11 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
           box.cb.checked = selection[mode].has(box.v);
           box.cb.disabled = mode === "remove" && !box.installed;
           box.lab.classList.toggle("pp-verdisabled", box.cb.disabled);
+        }
+        if (enhCb){
+          enhCb.checked = enhSel[mode];
+          enhCb.disabled = mode === "remove" && !(enhState && enhState.installed);
+          if (enhLab) enhLab.classList.toggle("pp-verdisabled", enhCb.disabled);
         }
         if (introEl){
           introEl.textContent = coreOnly
@@ -20838,6 +20901,46 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
           });
           return { v, installed, alt: !!alt, cb, lab };
         });
+        if (enh){
+          const head = document.createElement("div");
+          head.className = "pp-versechead";
+          head.textContent = "Enhanced (syltendo)";
+          list.appendChild(head);
+          const lab = document.createElement("label"); lab.className = "ask-check";
+          enhLab = lab;
+          const mainEl = document.createElement("span"); mainEl.className = "pp-vermain";
+          const name = document.createElement("span"); name.className = "pp-vername";
+          name.textContent = enh.name;
+          const meta = document.createElement("div"); meta.className = "pp-vermeta";
+          meta.textContent = enh.blurb + " Runs on " + enh.coreLabel + ". " + enh.status + ".";
+          const link = document.createElement("a");
+          link.href = ENHANCED_REPO + "/tree/main/" + enh.repoPath;
+          link.target = "_blank"; link.rel = "noopener";
+          link.textContent = "openFPGA Enhanced";
+          link.addEventListener("click", e => e.stopPropagation());
+          meta.appendChild(document.createTextNode(" "));
+          meta.appendChild(link);
+          mainEl.append(name, meta);
+          const state = document.createElement("span");
+          const enhInstalled = !!(enhState && enhState.installed);
+          state.className = "pp-verstate" + (enhInstalled ? " on" : "");
+          state.textContent = !enh.installable ? enh.status
+            : enhInstalled ? "\u2713 Installed" : "Not installed";
+          if (enh.installable){
+            const cb = document.createElement("input"); cb.type = "checkbox";
+            enhCb = cb;
+            cb.dataset.enhanced = "1";
+            cb.addEventListener("change", () => {
+              enhSel[modeSwitch.mode] = cb.checked;
+              sync();
+            });
+            lab.append(cb, mainEl, state);
+          } else {
+            lab.classList.add("pp-verdisabled");
+            lab.append(mainEl, state);
+          }
+          list.appendChild(lab);
+        }
         sync();
       };
       go.addEventListener("click", () => {
@@ -20898,6 +21001,97 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
       });
     if (typeof CARDF !== "undefined" && CARDF !== "all" && typeof apply === "function") apply();
   }
+
+  // --- openFPGA Enhanced entries (Syl, 2027-01-01) -------------
+  // A ready entry installs beside the stock variants, never over
+  // them: the ROM is assembled in the browser from the user's own
+  // MAME set with the entry's Enhanced MRA (patches applied), and
+  // the instance JSON, MRA and preset are fetched from Syl's
+  // public repo into _enhanced/, presets mirroring that path.
+  // Nothing is written until every file is fetched and the ROM is
+  // assembled. Remove deletes exactly those files and the ROM;
+  // the save file and the player's Settings stay.
+  async function enhancedStateOf(g){
+    const entry = enhancedOf(g);
+    if (!entry) return null;
+    let installed = false;
+    if (entry.installable && SD){
+      const scan = await scanPlatform(entry.pid);
+      const jsonPath = (entry.coreId + "/_enhanced/" + entry.name + ".json").toLowerCase();
+      const romPath = ("common/" + entry.romName).toLowerCase();
+      installed = (scan.jsonPathList || []).some(p => p.toLowerCase() === jsonPath)
+        && (scan.romPathList || []).some(p => p.toLowerCase() === romPath);
+    }
+    return { entry, installed };
+  }
+  async function installEnhanced(g, entry){
+    const L = batchLog;
+    L("— Installing " + entry.name + " (" + entry.coreId + ") —");
+    try {
+      if (!(await coreState(entry.coreId))){
+        L("Installing the " + entry.coreId + " core first…");
+        if (!(await installCore(entry.pid, L, barProg)))
+          throw new Error("the " + entry.coreId + " core could not be installed");
+      }
+      const rawBase = "https://raw.githubusercontent.com/syltendo/openfpga-enhanced/main/"
+        + entry.repoPath + "/files/";
+      const fetched = [];
+      for (const dest of entry.files){
+        const res = await fetch(rawBase + dest.split("/").map(encodeURIComponent).join("/"),
+          { cache: "no-cache" });
+        if (!res.ok) throw new Error("could not fetch " + dest.split("/").pop()
+          + " from the openFPGA Enhanced repo (HTTP " + res.status + ")");
+        fetched.push([dest, new Uint8Array(await res.arrayBuffer())]);
+      }
+      const mraFile = fetched.find(([d]) => d.endsWith(".mra"));
+      if (!mraFile) throw new Error("the entry carries no Enhanced MRA");
+      const fh = await findLibraryFile(entry.zip);
+      if (!fh) throw new Error(entry.zip + " not found in your ROM library — the Enhanced ROM is built from your own set, no ROM is provided");
+      const zipMap = await unzipLibraryFile(fh);
+      const rom = assembleMra(new TextDecoder().decode(mraFile[1]), [zipMap],
+        { applyPatch: true }).bytes;
+      L("Assembled " + entry.romName + " from " + entry.zip
+        + " with the Enhanced MRA patches applied (" + rom.length.toLocaleString("en-US") + " bytes).", "ok");
+      await writeFile(SD, ["Assets", entry.pid, "common", entry.romName], rom);
+      for (const [dest, data] of fetched)
+        await writeFile(SD, dest.split("/"), data);
+      L("✓ " + entry.name + " installed in _enhanced. The stock variants are untouched.", "ok");
+      invalidateScan(entry.pid, true);
+      return true;
+    } catch (e) {
+      L(entry.name + " was not installed: " + e.message, "err");
+      return false;
+    }
+  }
+  async function removeEnhanced(g, entry){
+    const L = batchLog;
+    const removed = [];
+    const targets = [...entry.files,
+      "Assets/" + entry.pid + "/common/" + entry.romName];
+    for (const dest of targets){
+      const parts = dest.split("/");
+      const dir = await getDir(SD, parts.slice(0, -1), false);
+      if (!dir) continue;
+      const fh = await getFileH(dir, parts[parts.length - 1]);
+      if (fh){ await dir.removeEntry(fh.name); removed.push(parts[parts.length - 1]); }
+    }
+    const enhDir = await getDir(SD,
+      ["Assets", entry.pid, entry.coreId, "_enhanced"], false);
+    if (enhDir){
+      let hasJson = false;
+      for await (const h of enhDir.values())
+        if (h.kind === "file" && /\.json$/i.test(h.name)) hasJson = true;
+      if (!hasJson){
+        const coreDir = await getDir(SD, ["Assets", entry.pid, entry.coreId], false);
+        if (coreDir) try { await coreDir.removeEntry("_enhanced", { recursive: true }); } catch (e) {}
+      }
+    }
+    L(removed.length
+      ? "Removed " + entry.name + ": " + removed.join(", ") + ". The save file and your Settings stay."
+      : entry.name + " was not on the card.", removed.length ? "ok" : undefined);
+    invalidateScan(entry.pid, true);
+    return true;
+  }
   async function rowAction(key, b, format){
     const g = recByKey(key);
     if (!g) return;
@@ -20950,15 +21144,19 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
         if (await gameInstalled(g, await scanPlatform(p2), scopePid)) { inst = true; break; }
       if (!inst && !hasLibrarySource() && !coreOnlyGame(g)){ askAlert("Pick your ROM library in the sidebar first."); b.disabled = false; return; }
       const states = await versionStates(g, versions, scopePid);
+      const enhState = await enhancedStateOf(g);
       // Jeu installe mais aucune version reconnue (nom de ROM libre) :
       // la principale represente l'installation existante.
       if (inst && !states.some(x => x.installed)){
         const mainState = states.find(x => x.v === (g.versions || [])[0]) || states[0];
         if (mainState) mainState.installed = true;
       }
-      const choice = await chooseVersions(g, states, scopePid);
-      if (choice && choice.selected.length){
-        if (choice.mode === "remove") await uninstall(g, batchLog, scopePid, choice.selected);
+      const choice = await chooseVersions(g, states, scopePid, enhState);
+      if (choice && (choice.selected.length || choice.enhanced)){
+        if (choice.mode === "remove"){
+          if (choice.selected.length) await uninstall(g, batchLog, scopePid, choice.selected);
+          if (choice.enhanced && enhState) await removeEnhanced(g, enhState.entry);
+        }
         else if (!hasLibrarySource() && !coreOnlyGame(g)) askAlert("Pick your ROM library in the sidebar first.");
         else {
           const failed = [];
@@ -20976,6 +21174,7 @@ fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(async d => {
             for (const p2 of (g.platforms || [])) invalidateScan(ppid(p2), true);
           }
           installFailedPopups(g, failed, todo.length);
+          if (choice.enhanced && enhState) await installEnhanced(g, enhState.entry);
         }
       }
     } else if ((!folderAction || folderInstalled) && await gameInstalled(g, scan, scopePid)){
